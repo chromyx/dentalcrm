@@ -36,6 +36,21 @@ If it is ever missing, copy `.env.example` to `.env` and fill in the values (ins
 
 The first start downloads about 1 GB and takes a few minutes. Later starts take seconds.
 
+## The login
+Every page needs a login. Release 1 uses **one shared administrator account**.
+
+| What | Command |
+|---|---|
+| Create the admin (once; it asks for a username and password, minimum 12 characters) | `docker compose exec web python manage.py createsuperuser` |
+| Reset a forgotten password | `docker compose exec web python manage.py changepassword <username>` |
+| Unlock after too many wrong passwords | `docker compose exec web python manage.py axes_reset` |
+
+- **Lockout:** after 5 wrong passwords, that username is blocked **from that device or network** for 30 minutes. Other locations can still log in, so a stranger guessing passwords can't lock the clinic out.
+- **Automatic logout:** after 8 hours without activity, or when the browser is closed.
+- **Change the password:** use the link in the CRM. Everyone sharing the login then needs the new one.
+- **On the live server:** the admin is created once from two temporary hosting variables, `DJANGO_ADMIN_USERNAME` and `DJANGO_ADMIN_PASSWORD`, with `python manage.py ensure_admin`. Delete the variables afterwards. There is no default password.
+- **Limitation of a shared login:** the history of changes shows *the shared account*, not which person made a change. Individual staff logins can be added later without redesigning anything.
+
 ## What is running
 | Container | Job |
 |---|---|

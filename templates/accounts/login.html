@@ -1,0 +1,16 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Log in" %}{% endblock %}
+{% block content %}
+<p class="lead">{% translate "Log in to the CRM" %}</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="error">{% translate "Wrong username or password." %}</div>{% endif %}
+  <label for="id_username">{% translate "Username" %}</label>
+  <input id="id_username" name="username" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+  <label for="id_password">{% translate "Password" %}</label>
+  <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">{% translate "Log in" %}</button>
+</form>
+{% endblock %}

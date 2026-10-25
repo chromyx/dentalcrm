@@ -26,10 +26,9 @@ def test_pdf_engine_renders_accents_and_currency():
     assert len(pdf) > 1000
 
 
-def test_system_check_hidden_from_anonymous_users_outside_development(client, settings):
-    settings.DEBUG = False
-    assert client.get(reverse("core:system_check")).status_code == 404
-    assert client.get(reverse("core:test_pdf")).status_code == 404
+def test_system_check_and_test_pdf_need_login(client):
+    assert client.get(reverse("core:system_check")).status_code == 302
+    assert client.get(reverse("core:test_pdf")).status_code == 302
 
 
 def test_custom_user_model_is_active(django_user_model):

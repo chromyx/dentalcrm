@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 
@@ -6,8 +7,8 @@ from .services import system_check
 
 
 def _require_dev_or_staff(request):
-    # Until the real login screens (step A2), these pages exist only in local development or for staff.
-    if not (settings.DEBUG or (request.user.is_authenticated and request.user.is_staff)):
+    # Login is already required by middleware. On the live server, only administrators see system details.
+    if not (settings.DEBUG or request.user.is_staff):
         raise Http404
 
 
@@ -15,6 +16,7 @@ def home(request):
     return redirect("core:system_check")
 
 
+@login_not_required
 def health(request):
     """Minimal public check for the hosting provider. Reveals nothing beyond up/down."""
     ok = system_check.check_database().ok

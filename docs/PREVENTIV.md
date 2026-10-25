@@ -60,6 +60,15 @@ The goal: everything those PDFs do, the CRM does in a few taps, with **totals al
 6. Tick the text blocks (included services, materials and quality, clinical note…) and edit their wording if needed.
 7. **Preview → Generate PDF → Share / Download.** The PDF is saved to the patient's Quotations folder.
 
+## Proposed patient flow (under discussion, 2026-10-25, not final)
+The clinic's input: *prices vary per patient, so prices are always set on the preventiv. What was done at each visit is entered on the patient's file, with its price, and the needed PDF is generated from it.*
+1. **Lead → patient.** The name is pre-filled from the lead. If it looks like a Facebook username (dots, underscores, digits), a warning asks you to type the real first and last name. You can add a profile photo from the camera or the gallery.
+2. **Patient file.** Photo, name, contacts, source campaign, editable tags; then Preventivs, then Visits.
+3. **Preventiv.** Services from the price list with default prices, every price editable. The total is calculated, and the €3,000 block is suggested. Generate PDF.
+4. **+ New visit.** Date, status (Projected / Booked / Done), and the items planned or done with this patient's prices. A projected or booked visit automatically shows a tag on the profile (e.g. "Visit 1 projected 08.11"). A Done visit can produce a visit PDF (treatment report or receipt).
+
+There is a clickable sketch of this flow in the conversation of 2026-10-25. Confirm or change it before building A6 and A8.
+
 ## Rules (from the spec)
 - **Draft** can be edited freely. **Generating the PDF or marking it Sent locks it.** To change it afterwards you tap **Revise**, which creates `v2`. Version 1 and its PDF stay exactly as they were.
 - Statuses: Draft → Sent → Accepted / Declined / Expired. **Accepted** is a manual tap ("patient confirmed"), recording the **chosen option**, with an optional upload of a signed copy.

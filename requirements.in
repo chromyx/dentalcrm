@@ -6,6 +6,7 @@ django-environ
 celery[redis]>=5.4
 gunicorn
 whitenoise
+django-axes
 weasyprint
 
 # Tests
