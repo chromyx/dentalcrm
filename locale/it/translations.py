@@ -695,7 +695,6 @@ IT = {
     'The last restore test failed.': "L'ultimo test di ripristino non è riuscito.",
     'Open Backups': 'Apri Backup',
     'Backups': 'Backup',
-    'Every night the database and all private files (photos, PDFs, logo) are copied, encrypted and checked. Daily backups are kept 30 days, monthly backups 12 months. Every Sunday a real restore is tested in a separate database.': 'Ogni notte il database e tutti i file privati (foto, PDF, logo) vengono copiati, cifrati e verificati. I backup giornalieri restano 30 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato.',
     'Last good backup': 'Ultimo backup riuscito',
     'Last restore test': 'Ultimo test di ripristino',
     '%(t)s tables and %(f)s files matched': '%(t)s tabelle e %(f)s file corrispondono',
@@ -756,6 +755,11 @@ IT = {
     "The page doesn't exist, or the record was archived.": 'La pagina non esiste, oppure la scheda è stata archiviata.',
     'Go back and try again.': 'Torna indietro e riprova.',
     'Back to Today': 'Torna a Oggi',
+    # A10b incremental backups
+    'Every night the whole database is copied, and every new photo or document is added once; everything is encrypted and checked. Daily backups are kept 30 days, monthly backups 12 months. Every Sunday a real restore is tested in a separate database.': "Ogni notte viene copiato l'intero database e ogni nuova foto o documento viene aggiunto una sola volta; tutto è cifrato e verificato. I backup giornalieri restano 30 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato.",
+    'Files kept in backup': 'File conservati nel backup',
+    '(each stored once)': '(ognuno conservato una sola volta)',
+    'files': 'file',
 }
 
 PLURALS = {

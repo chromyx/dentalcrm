@@ -10,14 +10,20 @@
 
 Times are clinic time (Europe/Tirane). The jobs run by themselves in the background worker.
 
-## How a backup is made
-1. **Database:** `pg_dump` takes a consistent snapshot, even while people are working.
-2. **Files:** all private files are packed into one archive.
-3. **Encryption:** both are encrypted with **your backup key** (AES + an integrity check). Without the key a backup is unreadable, and a damaged or tampered file is detected.
-4. **Verification:** the backup is **decrypted again straight away** and checked against fingerprints taken before encryption. The database dump is also checked for readability. Only then is it marked **OK**.
-5. **Retention:** old backups past the periods above are removed automatically. The record that they existed stays.
+## How a backup is made (incremental since step A10b)
+1. **Database:** `pg_dump` takes a full, consistent snapshot, even while people are working. It is small (well under 1 GB even after years), so a **full copy every night** is simplest and safest: each night can be restored on its own.
+2. **Files: only what's new.** Every private file (photo, X-ray, PDF, logo) is identified by a fingerprint of its content (SHA-256).
+   - **A new or changed file** is encrypted and stored **once** in the backup storage (`objects/…`).
+   - **A file already stored** is never uploaded again, even if it appears in 42 kept backups.
+   - **Unchanged files** are recognised by size and date without being read again.
+3. **File list:** each backup also stores an encrypted list of which file had which content that night, so **any kept night can be restored exactly**, even if the database is lost.
+4. **Encryption:** everything is encrypted with **your backup key** (AES + an integrity check). A damaged or tampered file is detected.
+5. **Verification:** the database dump is decrypted again straight away and checked. Every new file copy is checked by size. Only then is the backup marked **OK**.
+6. **Retention:** daily backups are kept 30 days and monthly backups 12 months. **File copies that no kept backup needs any more are deleted automatically.**
 
-A small `manifest.json` next to each backup holds only counts, sizes and fingerprints, never patient data.
+**Why this matters (COSTS.md):** at 50 patients a month, copying all photos every night would grow to about 1 TB of backups in a year. Now backups stay about the size of the photo collection itself.
+
+A small `manifest.json` next to each backup holds only counts, sizes and fingerprints, never patient data or file names.
 
 ## Restore tests
 Every Sunday the newest backup is restored for real into a throw-away database (`dentalcrm_restore_test`).
@@ -52,26 +58,18 @@ docker compose exec web python manage.py test_restore
 
 ## Disaster recovery: step by step
 For when the database or server is lost. Take your time; nothing here is rushed.
-1. **Get a working CRM installation** (this PC with Docker, or a new hosting setup following A11) with an **empty** database, and the same `BACKUP_ENCRYPTION_KEY` in its settings.
-2. **Make the backups reachable:**
-   - on this PC they are already in the `backups` volume
-   - for live, copy the backup folder from the backup storage into the backup location
-3. **Register the backup.** Recreate the empty database structure (`python manage.py migrate`), then register the backup:
-   ```
-   docker compose exec web python manage.py shell -c "from apps.backups.models import BackupRun; BackupRun.objects.create(kind='manual', status='ok', folder='daily/20261025-023000-41')"
-   ```
-   Use the folder name you are restoring from. This prints nothing; the new record gets the next free number.
-4. **Restore into a separate, empty database and folder.** The command refuses to overwrite the live database. Use the backup number that matches that folder: `1` is only an example (check the list in Settings → Backups).
+1. **Get a working CRM installation** with an **empty** database and the same `BACKUP_ENCRYPTION_KEY`: this PC with Docker, or a new server following DEPLOY.md steps 3–7.
+2. **Find the backup folder** to restore, in the backup storage (B2 → `ddc-backups` → `daily/…` or `monthly/…`), e.g. `daily/20261025-023000-41`. The newest is usually right. The database with the list of backups isn't needed: the folder is enough.
+3. **Restore into a separate, empty database.** The command refuses to overwrite the live database.
    ```
    docker compose exec db createdb -U dentalcrm dentalcrm_restored
-   docker compose exec web python manage.py restore_backup 1 --database dentalcrm_restored --media-dir /app/private_media_restored
+   docker compose exec web python manage.py restore_backup --folder daily/20261025-023000-41 --database dentalcrm_restored --media-dir /app/private_media_restored
    ```
-5. **Switch over:**
-   - point `DATABASE_URL` at `dentalcrm_restored` and `PRIVATE_MEDIA_ROOT` at the restored folder (or move the folder into place)
-   - restart, then log in and check a few patients, preventivs and photos
-6. **Run a fresh backup** (`backup_now`) once everything works.
+   Every file is checked against its fingerprint while restoring. If the private file storage (R2) was lost too, add `--into-private-storage` to put the files back there.
+4. **Switch over:** point `DATABASE_URL` at `dentalcrm_restored` and restart. Log in and check a few patients, preventivs and photos.
+5. **Run a fresh backup** (`backup_now`) once everything works.
 
-**Expected time:** minutes for a clinic-sized database. Photos take longer the more there are.
+**Expected time:** minutes for the database. Photos take longer the more there are.
 
 ## If the hosting company or storage fails
 - **Hosting gone, backup storage fine:** set up new hosting (A11 runbook), then follow the disaster recovery above.

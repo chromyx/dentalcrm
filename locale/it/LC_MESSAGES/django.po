@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 15:32+0100\n"
+"POT-Creation-Date: 2026-10-25 15:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1715,17 +1715,17 @@ msgstr "Backup"
 
 #: templates/backups/backups.html:12
 msgid ""
-"Every night the database and all private files (photos, PDFs, logo) are "
-"copied, encrypted and checked. Daily backups are kept 30 days, monthly "
-"backups 12 months. Every Sunday a real restore is tested in a separate "
-"database."
-msgstr "Ogni notte il database e tutti i file privati (foto, PDF, logo) vengono copiati, cifrati e verificati. I backup giornalieri restano 30 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato."
+"Every night the whole database is copied, and every new photo or document is "
+"added once; everything is encrypted and checked. Daily backups are kept 30 "
+"days, monthly backups 12 months. Every Sunday a real restore is tested in a "
+"separate database."
+msgstr "Ogni notte viene copiato l'intero database e ogni nuova foto o documento viene aggiunto una sola volta; tutto è cifrato e verificato. I backup giornalieri restano 30 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato."
 
 #: templates/backups/backups.html:14
 msgid "Last good backup"
 msgstr "Ultimo backup riuscito"
 
-#: templates/backups/backups.html:14
+#: templates/backups/backups.html:14 templates/backups/backups.html:15
 #, python-format
 msgid "%(n)s file"
 msgid_plural "%(n)s files"
@@ -1733,35 +1733,47 @@ msgstr[0] "%(n)s file"
 msgstr[1] "%(n)s file"
 
 #: templates/backups/backups.html:15
+msgid "Files kept in backup"
+msgstr "File conservati nel backup"
+
+#: templates/backups/backups.html:15
+msgid "(each stored once)"
+msgstr "(ognuno conservato una sola volta)"
+
+#: templates/backups/backups.html:16
 msgid "Last restore test"
 msgstr "Ultimo test di ripristino"
 
-#: templates/backups/backups.html:15 templates/backups/backups.html:46
+#: templates/backups/backups.html:16 templates/backups/backups.html:47
 #, python-format
 msgid "%(t)s tables and %(f)s files matched"
 msgstr "%(t)s tabelle e %(f)s file corrispondono"
 
-#: templates/backups/backups.html:18
+#: templates/backups/backups.html:19
 msgid "Back up now"
 msgstr "Esegui backup ora"
 
-#: templates/backups/backups.html:19
+#: templates/backups/backups.html:20
 msgid "Test a restore now"
 msgstr "Prova un ripristino ora"
 
-#: templates/backups/backups.html:24
+#: templates/backups/backups.html:25
 msgid "Backup history"
 msgstr "Storico dei backup"
 
-#: templates/backups/backups.html:34
+#: templates/backups/backups.html:33
+msgid "files"
+msgstr "file"
+
+#: templates/backups/backups.html:35
 msgid "No backups yet."
 msgstr "Ancora nessun backup."
 
-#: templates/backups/backups.html:40
+#: templates/backups/backups.html:41
 msgid "Restore tests"
 msgstr "Test di ripristino"
 
-#: templates/backups/backups.html:52
+#: templates/backups/backups.html:53
 msgid ""
 "How to restore after a disaster, and where the encryption key must be kept: "
 "docs/BACKUPS.md."
