@@ -6,7 +6,6 @@ import subprocess
 from pathlib import Path
 
 IT = {
-    "Dashboard": "Bacheca",
     "Leads": "Contatti",
     "Patients": "Pazienti",
     "Preventivs": "Preventivi",
@@ -39,13 +38,6 @@ IT = {
     "Logged in as": "Accesso come",
     "shared login": "accesso condiviso",
     "Log out": "Esci",
-    "Open menu": "Apri menu",
-    "The CRM is being built step by step": "Il CRM viene costruito passo dopo passo",
-    "Menu items marked with a step code (for example A6) are not built yet. They open a page that says when they arrive.":
-        "Le voci del menu con un codice di fase (per esempio A6) non sono ancora pronte. Aprono una pagina che indica quando arriveranno.",
-    "Next: clinic settings, history of changes, patients, price list and preventivs.":
-        "Prossimi passi: impostazioni della clinica, cronologia delle modifiche, pazienti, listino prezzi e preventivi.",
-    "System": "Sistema",
     "System check": "Controllo del sistema",
     "Not built yet": "Non ancora disponibile",
     "This section arrives in roadmap step %(step)s.": "Questa sezione arriva nella fase %(step)s.",
@@ -316,14 +308,11 @@ IT = {
     "Came from": "Provenienza",
     "Preventivs, visits, appointments, travel and payments will show their summary here as they are built.":
         "Preventivi, visite, appuntamenti, viaggi e pagamenti mostreranno qui il loro riepilogo man mano che vengono costruiti.",
-    "Recent activity": "Attività recenti",
-    "Full history": "Cronologia completa",
     "Search notes": "Cerca nelle note",
     "No notes found.": "Nessuna nota trovata.",
     "Campaign": "Campagna",
     "Ad set": "Gruppo di inserzioni",
     "Ad": "Inserzione",
-    "Follow up on": "Richiamare il",
     "Reason lost": "Motivo della perdita",
     "First name": "Nome",
     "Last name": "Cognome",
@@ -442,18 +431,142 @@ IT = {
         "Servizi e prezzi, pacchetti e le sezioni di testo usate nei preventivi.",
     "Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp connections (D4, E1–E4), export options (F1).":
         "Campi personalizzati (B3), regole di richiamo (D2), collegamenti Google Calendar, Meta e WhatsApp (D4, E1–E4), opzioni di esportazione (F1).",
+    # A7b/A7c contact tracking, Today, board
+    'lead turns red after (days without contact)': 'il contatto diventa rosso dopo (giorni senza contatto)',
+    'On the lead board and the Today page.': 'Nella bacheca dei contatti e nella pagina Oggi.',
+    'Today': 'Oggi',
+    'First contact': 'Primo contatto',
+    'No follow-up': 'Nessun richiamo',
+    'Tomorrow': 'Domani',
+    'In 2 days': 'Tra 2 giorni',
+    'In a week': 'Tra una settimana',
+    'Pick a date': 'Scegli una data',
+    'how': 'come',
+    'result': 'esito',
+    'what was said': 'cosa è stato detto',
+    'next follow-up': 'prossimo richiamo',
+    'follow-up date': 'data del richiamo',
+    'follow-up reason': 'motivo del richiamo',
+    'lead stage': 'fase del contatto',
+    'why lost': 'perché perso',
+    'when': 'quando',
+    'Change only to record an earlier contact.': 'Cambia solo per registrare un contatto precedente.',
+    'Keep: %(stage)s': 'Mantieni: %(stage)s',
+    'Pick the follow-up date.': 'Scegli la data del richiamo.',
+    'Say why the lead was lost.': 'Indica perché il contatto è stato perso.',
+    'last contacted': 'ultimo contatto',
+    'Phone call': 'Telefonata',
+    'Facebook / Instagram message': 'Messaggio Facebook / Instagram',
+    'In person': 'Di persona',
+    'Spoke with them': 'Ho parlato con lui/lei',
+    'No answer': 'Nessuna risposta',
+    'Left a message': 'Lasciato un messaggio',
+    'Not interested': 'Non interessato',
+    'Booked a visit': 'Ha prenotato una visita',
+    'They contacted us': 'Ci ha contattato',
+    'Entered by hand': 'Inserito a mano',
+    'Synced from an integration': "Sincronizzato da un'integrazione",
+    'channel': 'canale',
+    'summary': 'riepilogo',
+    'contact': 'contatto',
+    'contacts': 'contatti',
+    'To do': 'Da fare',
+    'Done': 'Fatto',
+    'Cancelled': 'Annullato',
+    'due': 'scadenza',
+    'reason': 'motivo',
+    'status': 'stato',
+    'done': 'fatto',
+    'follow-up': 'richiamo',
+    'follow-ups': 'richiami',
+    'Unknown stage.': 'Fase sconosciuta.',
+    'Follow up': 'Richiamare',
+    'Contact saved.': 'Contatto registrato.',
+    'Contact removed. It stays in the history.': 'Contatto rimosso. Resta nella cronologia.',
+    'Contact corrected.': 'Contatto corretto.',
+    'Follow-up planned.': 'Richiamo pianificato.',
+    'Follow-up cancelled.': 'Richiamo annullato.',
+    'Follow-up moved.': 'Richiamo spostato.',
+    'Stage changed to %(stage)s.': 'Fase cambiata in %(stage)s.',
+    'Quick navigation': 'Navigazione rapida',
+    'Find a person to log a contact': 'Trova una persona per registrare un contatto',
+    'overdue': 'in ritardo',
+    'last contact %(when)s ago': 'ultimo contatto %(when)s fa',
+    'arrived %(when)s ago': 'arrivato %(when)s fa',
+    'Log contact': 'Registra contatto',
+    'synced': 'sincronizzato',
+    'Correct': 'Correggi',
+    'Follow-up': 'Richiamo',
+    'Stage': 'Fase',
+    'Lead received': 'Contatto ricevuto',
+    'Became a patient': 'Diventato paziente',
+    'Nothing yet. Log the first contact.': 'Ancora nulla. Registra il primo contatto.',
+    'Correct contact': 'Correggi contatto',
+    'The earlier version stays in the history.': 'La versione precedente resta nella cronologia.',
+    'Remove this contact': 'Rimuovi questo contatto',
+    'Move follow-up': 'Sposta richiamo',
+    'Plan a follow-up': 'Pianifica un richiamo',
+    'Cancel this follow-up': 'Annulla questo richiamo',
+    'Lead board': 'Bacheca contatti',
+    'List': 'Elenco',
+    'Name or campaign': 'Nome o campagna',
+    'not contacted yet': 'non ancora contattato',
+    'contacted today': 'contattato oggi',
+    'Lost leads are not shown on the board; find them under List → Lost. Completed leads show for 30 days.': 'I contatti persi non compaiono nella bacheca; li trovi in Elenco → Persi. I contatti completati restano visibili per 30 giorni.',
+    'Why was the lead lost?': 'Perché il contatto è stato perso?',
+    'Could not save. Check the connection and try again.': 'Impossibile salvare. Controlla la connessione e riprova.',
+    'Board': 'Bacheca',
+    'Answers the follow-up “%(reason)s” due %(due)s. It will be marked done.': 'Risponde al richiamo “%(reason)s” del %(due)s. Verrà segnato come fatto.',
+    'Earlier contact? Change the time': "Contatto precedente? Cambia l'orario",
+    'Save contact': 'Salva contatto',
+    'Lead stage': 'Fase del contatto',
+    'Last contact': 'Ultimo contatto',
+    'never': 'mai',
+    'today': 'oggi',
+    'Follow-ups': 'Richiami',
+    'Move': 'Sposta',
+    'none planned': 'nessuno pianificato',
+    'Timeline': 'Cronologia',
+    'Full history of changes': 'Cronologia completa delle modifiche',
+    'Name, phone, email or campaign': 'Nome, telefono, email o campagna',
+    'People': 'Persone',
+    'No one found.': 'Nessuno trovato.',
+    'Leads from matching campaigns': 'Contatti dalle campagne trovate',
+    'Type at least 2 characters.': 'Scrivi almeno 2 caratteri.',
+    'Nothing due today.': 'Niente in scadenza oggi.',
+    'New leads to contact': 'Nuovi contatti da chiamare',
+    'Every new lead has been contacted.': 'Tutti i nuovi contatti sono stati contattati.',
+    'Going cold': 'Si stanno raffreddando',
+    'No lead is going cold.': 'Nessun contatto si sta raffreddando.',
+    'Next 7 days': 'Prossimi 7 giorni',
+    'No follow-ups planned this week.': 'Nessun richiamo pianificato questa settimana.',
+    'Appointments, arrivals and departures join this page as those parts are built.': 'Appuntamenti, arrivi e partenze compariranno qui quando quelle parti saranno pronte.',
+}
+
+PLURALS = {
+    # singular msgid: (Italian singular, Italian plural)
+    "%(days)s day since contact": ("%(days)s giorno dall'ultimo contatto", "%(days)s giorni dall'ultimo contatto"),
+    "%(days)s day ago": ("%(days)s giorno fa", "%(days)s giorni fa"),
+    "Drag a card to change its stage. Red: no contact for %(days)s day or more.": (
+        "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorno o più.",
+        "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorni o più."),
+    "Open leads with no contact for %(days)s day or more and no follow-up planned.": (
+        "Contatti aperti senza contatto da %(days)s giorno o più e senza richiamo pianificato.",
+        "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."),
 }
 
 PO = Path(__file__).with_name("LC_MESSAGES") / "django.po"
-ENTRY = re.compile(r'msgid ((?:"(?:[^"\\]|\\.)*"\s*)+)msgstr ((?:"(?:[^"\\]|\\.)*"\s*)+)')
+STR = r'((?:"(?:[^"\\]|\\.)*"\s*)+)'
+ENTRY = re.compile(r"msgid " + STR + r"msgstr " + STR)
+PLURAL = re.compile(r"msgid " + STR + r"msgid_plural " + STR + r"msgstr\[0\] " + STR + r"msgstr\[1\] " + STR)
 
 
 def join(chunks):
-    return "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', chunks)).replace('\\"', '"')
+    return "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', chunks)).replace('\\"', '"').replace("\\n", "\n")
 
 
 def esc(text):
-    return text.replace("\\", "\\\\").replace('"', '\\"')
+    return text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
 def fill(match):
@@ -464,16 +577,30 @@ def fill(match):
     translated = IT.get(msgid)
     if translated is None:
         untranslated.append(msgid)
-        return match.group(0)
+        translated = ""  # never keep a machine guess from a "fuzzy" match
     return f'msgid {match.group(1)}msgstr "{esc(translated)}"\n\n'
 
 
+def fill_plural(match):
+    msgid = join(match.group(1))
+    missing_plurals.discard(msgid)
+    one, many = PLURALS.get(msgid, ("", ""))
+    if not one:
+        untranslated.append(msgid)
+    return f'msgid {match.group(1)}msgid_plural {match.group(2)}msgstr[0] "{esc(one)}"\nmsgstr[1] "{esc(many)}"\n\n'
+
+
 if __name__ == "__main__":
-    missing, untranslated = set(IT), []
-    text = PO.read_text(encoding="utf-8").replace("#, fuzzy\n", "")
-    PO.write_text(ENTRY.sub(fill, text), encoding="utf-8")
+    missing, missing_plurals, untranslated = set(IT), set(PLURALS), []
+    text = PO.read_text(encoding="utf-8")
+    text = re.sub(r"^#\| .*\n", "", text, flags=re.M)          # previous-version hints from fuzzy matching
+    text = re.sub(r"^#, fuzzy\n", "", text, flags=re.M)
+    text = re.sub(r"^#, fuzzy, ", "#, ", text, flags=re.M)     # fuzzy entries are ignored when compiling
+    text = PLURAL.sub(fill_plural, text)
+    text = ENTRY.sub(fill, text)
+    PO.write_text(text, encoding="utf-8")
     subprocess.run(["python", "manage.py", "compilemessages", "-l", "it", "--ignore=.venv"], check=True)
     if untranslated:
         print("NOT TRANSLATED YET:", *untranslated, sep="\n  ")
-    if missing:
-        print("Translations no longer used:", *sorted(missing), sep="\n  ")
+    if missing or missing_plurals:
+        print("Translations no longer used:", *sorted(missing | missing_plurals), sep="\n  ")

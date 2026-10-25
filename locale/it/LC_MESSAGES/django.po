@@ -253,14 +253,12 @@ msgid "text blocks"
 msgstr "blocchi di testo"
 
 #: apps/catalogue/views.py:27
-#, fuzzy, python-format
-#| msgid "Edit %(name)s"
+#, python-format
 msgid "Added %(name)s."
 msgstr "Aggiunto %(name)s."
 
 #: apps/catalogue/views.py:34 apps/catalogue/views.py:55
-#, fuzzy, python-format
-#| msgid "Edit %(name)s"
+#, python-format
 msgid "Saved %(name)s."
 msgstr "Salvato %(name)s."
 
@@ -318,8 +316,7 @@ msgid "Use a PNG, JPEG or WEBP image."
 msgstr "Usa un'immagine PNG, JPEG o WEBP."
 
 #: apps/core/images.py:20
-#, fuzzy, python-format
-#| msgid "The logo must be smaller than 2 MB."
+#, python-format
 msgid "The image must be smaller than %(mb)s MB."
 msgstr "L'immagine deve essere più piccola di %(mb)s MB."
 
@@ -385,11 +382,11 @@ msgstr "Usato quando un numero è scritto senza +prefisso internazionale. Due le
 
 #: apps/core/models.py:86
 msgid "lead turns red after (days without contact)"
-msgstr ""
+msgstr "il contatto diventa rosso dopo (giorni senza contatto)"
 
 #: apps/core/models.py:87
 msgid "On the lead board and the Today page."
-msgstr ""
+msgstr "Nella bacheca dei contatti e nella pagina Oggi."
 
 #: apps/core/models.py:90
 msgid "default preventiv currency"
@@ -458,7 +455,7 @@ msgstr "nota"
 #: templates/people/today.html:3 templates/people/today.html:4
 #: templates/people/today.html:7
 msgid "Today"
-msgstr ""
+msgstr "Oggi"
 
 #: apps/core/navigation.py:25 templates/base.html:64
 #: templates/people/lead_form.html:6 templates/people/lead_list.html:3
@@ -584,9 +581,8 @@ msgid "notes"
 msgstr "note"
 
 #: apps/people/forms.py:141
-#| msgid "First name"
 msgid "First contact"
-msgstr "Nome"
+msgstr "Primo contatto"
 
 #: apps/people/forms.py:148 apps/people/models.py:36
 msgid "first name"
@@ -597,82 +593,77 @@ msgid "last name"
 msgstr "cognome"
 
 #: apps/people/forms.py:163
-#| msgid "follow up on"
 msgid "No follow-up"
-msgstr "richiamare il"
+msgstr "Nessun richiamo"
 
 #: apps/people/forms.py:163
 msgid "Tomorrow"
-msgstr ""
+msgstr "Domani"
 
 #: apps/people/forms.py:163
 msgid "In 2 days"
-msgstr ""
+msgstr "Tra 2 giorni"
 
 #: apps/people/forms.py:163
 msgid "In a week"
-msgstr ""
+msgstr "Tra una settimana"
 
 #: apps/people/forms.py:163
 msgid "Pick a date"
-msgstr ""
+msgstr "Scegli una data"
 
 #: apps/people/forms.py:166
 msgid "how"
-msgstr ""
+msgstr "come"
 
 #: apps/people/forms.py:168 apps/people/models.py:236 apps/people/models.py:266
 msgid "result"
-msgstr ""
+msgstr "esito"
 
 #: apps/people/forms.py:170
 msgid "what was said"
-msgstr ""
+msgstr "cosa è stato detto"
 
 #: apps/people/forms.py:171
-#| msgid "follow up on"
 msgid "next follow-up"
-msgstr "richiamare il"
+msgstr "prossimo richiamo"
 
 #: apps/people/forms.py:172
-#| msgid "Follow-up due"
 msgid "follow-up date"
-msgstr "Da richiamare"
+msgstr "data del richiamo"
 
 #: apps/people/forms.py:173
-#| msgid "follow up on"
 msgid "follow-up reason"
-msgstr "richiamare il"
+msgstr "motivo del richiamo"
 
 #: apps/people/forms.py:174
-#| msgid "stage"
 msgid "lead stage"
-msgstr "fase"
+msgstr "fase del contatto"
 
 #: apps/people/forms.py:175
 msgid "why lost"
-msgstr ""
+msgstr "perché perso"
 
 #: apps/people/forms.py:176 apps/people/models.py:234
 msgid "when"
-msgstr ""
+msgstr "quando"
 
 #: apps/people/forms.py:176
 msgid "Change only to record an earlier contact."
-msgstr ""
+msgstr "Cambia solo per registrare un contatto precedente."
 
 #: apps/people/forms.py:185
 #, python-format
 msgid "Keep: %(stage)s"
-msgstr ""
+msgstr "Mantieni: %(stage)s"
 
 #: apps/people/forms.py:191
 msgid "Pick the follow-up date."
-msgstr ""
+msgstr "Scegli la data del richiamo."
 
 #: apps/people/forms.py:193 apps/people/services.py:143
 msgid "Say why the lead was lost."
-msgstr ""
+msgstr "Indica perché il contatto è stato perso."
 
 #: apps/people/models.py:39
 msgid "Facebook / Instagram name"
@@ -716,9 +707,8 @@ msgid "profile photo"
 msgstr "foto profilo"
 
 #: apps/people/models.py:55
-#| msgid "Contacted"
 msgid "last contacted"
-msgstr "Contattato"
+msgstr "ultimo contatto"
 
 #: apps/people/models.py:62
 msgid "person"
@@ -862,9 +852,8 @@ msgid "patients"
 msgstr "pazienti"
 
 #: apps/people/models.py:213
-#| msgid "Phone"
 msgid "Phone call"
-msgstr "Telefono"
+msgstr "Telefonata"
 
 #: apps/people/models.py:214 templates/people/person_detail.html:60
 #: templates/people/person_detail.html:131
@@ -873,108 +862,97 @@ msgid "Email"
 msgstr "Email"
 
 #: apps/people/models.py:216
-#| msgid "Facebook / Instagram name"
 msgid "Facebook / Instagram message"
-msgstr "nome Facebook / Instagram"
+msgstr "Messaggio Facebook / Instagram"
 
 #: apps/people/models.py:217
-#| msgid "person"
 msgid "In person"
-msgstr "persona"
+msgstr "Di persona"
 
 #: apps/people/models.py:221
 msgid "Spoke with them"
-msgstr ""
+msgstr "Ho parlato con lui/lei"
 
 #: apps/people/models.py:222
 msgid "No answer"
-msgstr ""
+msgstr "Nessuna risposta"
 
 #: apps/people/models.py:223
 msgid "Left a message"
-msgstr ""
+msgstr "Lasciato un messaggio"
 
 #: apps/people/models.py:225
-#| msgid "Interested"
 msgid "Not interested"
-msgstr "Interessato"
+msgstr "Non interessato"
 
 #: apps/people/models.py:226
-#| msgid "Booked"
 msgid "Booked a visit"
-msgstr "Prenotato"
+msgstr "Ha prenotato una visita"
 
 #: apps/people/models.py:227
-#| msgid "Contacted"
 msgid "They contacted us"
-msgstr "Contattato"
+msgstr "Ci ha contattato"
 
 #: apps/people/models.py:230
 msgid "Entered by hand"
-msgstr ""
+msgstr "Inserito a mano"
 
 #: apps/people/models.py:231
 msgid "Synced from an integration"
-msgstr ""
+msgstr "Sincronizzato da un'integrazione"
 
 #: apps/people/models.py:235
 msgid "channel"
-msgstr ""
+msgstr "canale"
 
 #: apps/people/models.py:237
 msgid "summary"
-msgstr ""
+msgstr "riepilogo"
 
 #: apps/people/models.py:243
-#| msgid "Contacted"
 msgid "contact"
-msgstr "Contattato"
+msgstr "contatto"
 
 #: apps/people/models.py:244
-#| msgid "Contacted"
 msgid "contacts"
-msgstr "Contattato"
+msgstr "contatti"
 
 #: apps/people/models.py:257
 msgid "To do"
-msgstr ""
+msgstr "Da fare"
 
 #: apps/people/models.py:258 templates/people/_fu_row.html:9
 #: templates/people/person_detail.html:92
 msgid "Done"
-msgstr ""
+msgstr "Fatto"
 
 #: apps/people/models.py:259
 msgid "Cancelled"
-msgstr ""
+msgstr "Annullato"
 
 #: apps/people/models.py:262
 msgid "due"
-msgstr ""
+msgstr "scadenza"
 
 #: apps/people/models.py:263
-#| msgid "reason lost"
 msgid "reason"
-msgstr "motivo della perdita"
+msgstr "motivo"
 
 #: apps/people/models.py:264
-#| msgid "Status"
 msgid "status"
-msgstr "Stato"
+msgstr "stato"
 
 #: apps/people/models.py:265
 msgid "done"
-msgstr ""
+msgstr "fatto"
 
 #: apps/people/models.py:272
-#| msgid "follow up on"
 msgid "follow-up"
-msgstr "richiamare il"
+msgstr "richiamo"
 
 #: apps/people/models.py:273
-#| msgid "follow up on"
 msgid "follow-ups"
-msgstr "richiamare il"
+msgstr "richiami"
 
 #: apps/people/services.py:28
 msgid "This doesn't look like a phone number."
@@ -991,12 +969,11 @@ msgstr "Questa persona è già un paziente."
 
 #: apps/people/services.py:141
 msgid "Unknown stage."
-msgstr ""
+msgstr "Fase sconosciuta."
 
 #: apps/people/services.py:178 templates/people/log_contact.html:8
-#| msgid "Follow up on"
 msgid "Follow up"
-msgstr "Richiamare il"
+msgstr "Richiamare"
 
 #: apps/people/views.py:87
 msgid "Patient created."
@@ -1078,39 +1055,33 @@ msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
 #: apps/people/views_contact.py:34
-#| msgid "Contacted"
 msgid "Contact saved."
-msgstr "Contattato"
+msgstr "Contatto registrato."
 
 #: apps/people/views_contact.py:49
-#| msgid "Note archived. It stays in the history."
 msgid "Contact removed. It stays in the history."
-msgstr "Nota archiviata. Resta nella cronologia."
+msgstr "Contatto rimosso. Resta nella cronologia."
 
 #: apps/people/views_contact.py:54
-#| msgid "Contacted"
 msgid "Contact corrected."
-msgstr "Contattato"
+msgstr "Contatto corretto."
 
 #: apps/people/views_contact.py:64
-#| msgid "Follow-up due"
 msgid "Follow-up planned."
-msgstr "Da richiamare"
+msgstr "Richiamo pianificato."
 
 #: apps/people/views_contact.py:76
-#| msgid "Follow-up due"
 msgid "Follow-up cancelled."
-msgstr "Da richiamare"
+msgstr "Richiamo annullato."
 
 #: apps/people/views_contact.py:80
-#| msgid "Follow-up due"
 msgid "Follow-up moved."
-msgstr "Da richiamare"
+msgstr "Richiamo spostato."
 
 #: apps/people/views_contact.py:100
 #, python-format
 msgid "Stage changed to %(stage)s."
-msgstr ""
+msgstr "Fase cambiata in %(stage)s."
 
 #: templates/accounts/locked_out.html:3
 msgid "Temporarily locked"
@@ -1274,7 +1245,7 @@ msgstr "Esci"
 
 #: templates/base.html:60
 msgid "Quick navigation"
-msgstr ""
+msgstr "Navigazione rapida"
 
 #: templates/base.html:65 templates/catalogue/service_list.html:15
 msgid "Add"
@@ -1286,7 +1257,7 @@ msgstr "Altro"
 
 #: templates/base.html:74
 msgid "Find a person to log a contact"
-msgstr ""
+msgstr "Trova una persona per registrare un contatto"
 
 #: templates/catalogue/_row_fields.html:4
 msgid "Price €"
@@ -1637,7 +1608,7 @@ msgstr "Apri la scheda esistente, oppure spunta “Crea comunque” qui sotto e 
 
 #: templates/people/_fu_row.html:5
 msgid "overdue"
-msgstr ""
+msgstr "in ritardo"
 
 #: templates/people/_lead_row.html:4 templates/people/lead_board.html:28
 #: templates/people/lead_list.html:38 templates/people/patient_list.html:30
@@ -1648,19 +1619,18 @@ msgstr "ESEMPIO"
 #: templates/people/_lead_row.html:5
 #, python-format
 msgid "last contact %(when)s ago"
-msgstr ""
+msgstr "ultimo contatto %(when)s fa"
 
 #: templates/people/_lead_row.html:5
 #, python-format
 msgid "arrived %(when)s ago"
-msgstr ""
+msgstr "arrivato %(when)s fa"
 
 #: templates/people/_lead_row.html:9 templates/people/log_contact.html:3
 #: templates/people/log_contact.html:4 templates/people/log_contact.html:7
 #: templates/people/person_detail.html:57
-#| msgid "Log out"
 msgid "Log contact"
-msgstr "Esci"
+msgstr "Registra contatto"
 
 #: templates/people/_note.html:2
 msgid "Pinned"
@@ -1684,11 +1654,11 @@ msgstr "Archivia"
 
 #: templates/people/_timeline.html:7
 msgid "synced"
-msgstr ""
+msgstr "sincronizzato"
 
 #: templates/people/_timeline.html:9
 msgid "Correct"
-msgstr ""
+msgstr "Correggi"
 
 #: templates/people/_timeline.html:11 templates/people/person_detail.html:61
 msgid "Note"
@@ -1697,72 +1667,62 @@ msgstr "Nota"
 #: templates/people/_timeline.html:14 templates/people/follow_up_form.html:3
 #: templates/people/follow_up_form.html:4 templates/people/lead_board.html:33
 #: templates/people/person_detail.html:96
-#| msgid "Follow-up due"
 msgid "Follow-up"
-msgstr "Da richiamare"
+msgstr "Richiamo"
 
 #: templates/people/_timeline.html:16 templates/people/lead_board.html:34
-#| msgid "stage"
 msgid "Stage"
-msgstr "fase"
+msgstr "Fase"
 
 #: templates/people/_timeline.html:19
-#| msgid "received"
 msgid "Lead received"
-msgstr "ricevuto"
+msgstr "Contatto ricevuto"
 
 #: templates/people/_timeline.html:21
-#| msgid "Became patients"
 msgid "Became a patient"
-msgstr "Diventati pazienti"
+msgstr "Diventato paziente"
 
 #: templates/people/_timeline.html:26
-#| msgid "No services yet. Add the first one above."
 msgid "Nothing yet. Log the first contact."
-msgstr "Ancora nessun servizio. Aggiungi il primo qui sopra."
+msgstr "Ancora nulla. Registra il primo contatto."
 
 #: templates/people/contact_edit.html:3 templates/people/contact_edit.html:4
 #: templates/people/contact_edit.html:7
 msgid "Correct contact"
-msgstr ""
+msgstr "Correggi contatto"
 
 #: templates/people/contact_edit.html:8
-#| msgid "Note archived. It stays in the history."
 msgid "The earlier version stays in the history."
-msgstr "Nota archiviata. Resta nella cronologia."
+msgstr "La versione precedente resta nella cronologia."
 
 #: templates/people/contact_edit.html:14
-#| msgid "Remove tag"
 msgid "Remove this contact"
-msgstr "Rimuovi etichetta"
+msgstr "Rimuovi questo contatto"
 
 #: templates/people/follow_up_form.html:7
-#| msgid "follow up on"
 msgid "Move follow-up"
-msgstr "richiamare il"
+msgstr "Sposta richiamo"
 
 #: templates/people/follow_up_form.html:7
 msgid "Plan a follow-up"
-msgstr ""
+msgstr "Pianifica un richiamo"
 
 #: templates/people/follow_up_form.html:13
 msgid "Cancel this follow-up"
-msgstr ""
+msgstr "Annulla questo richiamo"
 
 #: templates/people/lead_board.html:3 templates/people/lead_board.html:4
 #: templates/people/lead_board.html:7 templates/people/today.html:8
-#| msgid "Lead converted"
 msgid "Lead board"
-msgstr "Contatto convertito"
+msgstr "Bacheca contatti"
 
 #: templates/people/lead_board.html:9
 msgid "List"
-msgstr ""
+msgstr "Elenco"
 
 #: templates/people/lead_board.html:14
-#| msgid "Lead and campaign"
 msgid "Name or campaign"
-msgstr "Contatto e campagna"
+msgstr "Nome o campagna"
 
 #: templates/people/lead_board.html:17
 #, python-format
@@ -1770,39 +1730,37 @@ msgid ""
 "Drag a card to change its stage. Red: no contact for %(days)s day or more."
 msgid_plural ""
 "Drag a card to change its stage. Red: no contact for %(days)s days or more."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorno o più."
+msgstr[1] "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorni o più."
 
 #: templates/people/lead_board.html:31
-#| msgid "Contacted"
 msgid "not contacted yet"
-msgstr "Contattato"
+msgstr "non ancora contattato"
 
 #: templates/people/lead_board.html:31
-#| msgid "Contacted"
 msgid "contacted today"
-msgstr "Contattato"
+msgstr "contattato oggi"
 
 #: templates/people/lead_board.html:31
 #, python-format
 msgid "%(days)s day since contact"
 msgid_plural "%(days)s days since contact"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(days)s giorno dall'ultimo contatto"
+msgstr[1] "%(days)s giorni dall'ultimo contatto"
 
 #: templates/people/lead_board.html:46
 msgid ""
 "Lost leads are not shown on the board; find them under List → Lost. "
 "Completed leads show for 30 days."
-msgstr ""
+msgstr "I contatti persi non compaiono nella bacheca; li trovi in Elenco → Persi. I contatti completati restano visibili per 30 giorni."
 
 #: templates/people/lead_board.html:51 templates/people/person_detail.html:74
 msgid "Why was the lead lost?"
-msgstr ""
+msgstr "Perché il contatto è stato perso?"
 
 #: templates/people/lead_board.html:62
 msgid "Could not save. Check the connection and try again."
-msgstr ""
+msgstr "Impossibile salvare. Controlla la connessione e riprova."
 
 #: templates/people/lead_convert.html:3 templates/people/lead_convert.html:4
 #: templates/people/lead_convert.html:7 templates/people/person_detail.html:63
@@ -1832,7 +1790,7 @@ msgstr "Salva contatto"
 
 #: templates/people/lead_list.html:8
 msgid "Board"
-msgstr ""
+msgstr "Bacheca"
 
 #: templates/people/lead_list.html:13 templates/people/patient_list.html:12
 msgid "Name, phone or email"
@@ -1890,16 +1848,15 @@ msgstr "Nessun contatto qui."
 #: templates/people/log_contact.html:8
 #, python-format
 msgid "Answers the follow-up “%(reason)s” due %(due)s. It will be marked done."
-msgstr ""
+msgstr "Risponde al richiamo “%(reason)s” del %(due)s. Verrà segnato come fatto."
 
 #: templates/people/log_contact.html:33
 msgid "Earlier contact? Change the time"
-msgstr ""
+msgstr "Contatto precedente? Cambia l'orario"
 
 #: templates/people/log_contact.html:36
-#| msgid "Save note"
 msgid "Save contact"
-msgstr "Salva nota"
+msgstr "Salva contatto"
 
 #: templates/people/note_form.html:3 templates/people/note_form.html:4
 #: templates/people/note_form.html:7
@@ -1966,43 +1923,39 @@ msgid "Call"
 msgstr "Chiama"
 
 #: templates/people/person_detail.html:73
-#| msgid "Lead saved."
 msgid "Lead stage"
-msgstr "Contatto salvato."
+msgstr "Fase del contatto"
 
 #: templates/people/person_detail.html:81
-#| msgid "Last name"
 msgid "Last contact"
-msgstr "Cognome"
+msgstr "Ultimo contatto"
 
 #: templates/people/person_detail.html:83
 msgid "never"
-msgstr ""
+msgstr "mai"
 
 #: templates/people/person_detail.html:84
 msgid "today"
-msgstr ""
+msgstr "oggi"
 
 #: templates/people/person_detail.html:84
 #, python-format
 msgid "%(days)s day ago"
 msgid_plural "%(days)s days ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(days)s giorno fa"
+msgstr[1] "%(days)s giorni fa"
 
 #: templates/people/person_detail.html:88 templates/people/today.html:13
-#| msgid "Follow-up due"
 msgid "Follow-ups"
-msgstr "Da richiamare"
+msgstr "Richiami"
 
 #: templates/people/person_detail.html:93
 msgid "Move"
-msgstr ""
+msgstr "Sposta"
 
 #: templates/people/person_detail.html:95
-#| msgid "Visit planned"
 msgid "none planned"
-msgstr "Visita pianificata"
+msgstr "nessuno pianificato"
 
 #: templates/people/person_detail.html:106
 msgid "Type a note…"
@@ -2026,8 +1979,7 @@ msgid "Patient file sections"
 msgstr "Sezioni della scheda paziente"
 
 #: templates/people/person_detail.html:125
-#, fuzzy, python-format
-#| msgid "This section arrives in roadmap step %(step)s."
+#, python-format
 msgid "This part of the patient file arrives in roadmap step %(step)s."
 msgstr "Questa parte della scheda paziente arriva nella fase %(step)s."
 
@@ -2053,12 +2005,11 @@ msgstr "Preventivi, visite, appuntamenti, viaggi e pagamenti mostreranno qui il 
 
 #: templates/people/person_detail.html:136
 msgid "Timeline"
-msgstr ""
+msgstr "Cronologia"
 
 #: templates/people/person_detail.html:138
-#| msgid "History of changes"
 msgid "Full history of changes"
-msgstr "Cronologia delle modifiche"
+msgstr "Cronologia completa delle modifiche"
 
 #: templates/people/person_detail.html:142
 msgid "Search notes"
@@ -2133,45 +2084,40 @@ msgid "More details (optional)"
 msgstr "Altri dettagli (facoltativi)"
 
 #: templates/people/search.html:7
-#| msgid "Name, phone or email"
 msgid "Name, phone, email or campaign"
-msgstr "Nome, telefono o email"
+msgstr "Nome, telefono, email o campagna"
 
 #: templates/people/search.html:11
-#| msgid "people"
 msgid "People"
-msgstr "persone"
+msgstr "Persone"
 
 #: templates/people/search.html:19
-#| msgid "No notes found."
 msgid "No one found."
-msgstr "Nessuna nota trovata."
+msgstr "Nessuno trovato."
 
 #: templates/people/search.html:22
-#| msgid "Lead and campaign"
 msgid "Leads from matching campaigns"
-msgstr "Contatto e campagna"
+msgstr "Contatti dalle campagne trovate"
 
 #: templates/people/search.html:31
 msgid "Type at least 2 characters."
-msgstr ""
+msgstr "Scrivi almeno 2 caratteri."
 
 #: templates/people/today.html:16
-#| msgid "Nothing recorded yet."
 msgid "Nothing due today."
-msgstr "Ancora nessuna registrazione."
+msgstr "Niente in scadenza oggi."
 
 #: templates/people/today.html:20
 msgid "New leads to contact"
-msgstr ""
+msgstr "Nuovi contatti da chiamare"
 
 #: templates/people/today.html:21
 msgid "Every new lead has been contacted."
-msgstr ""
+msgstr "Tutti i nuovi contatti sono stati contattati."
 
 #: templates/people/today.html:25
 msgid "Going cold"
-msgstr ""
+msgstr "Si stanno raffreddando"
 
 #: templates/people/today.html:26
 #, python-format
@@ -2180,26 +2126,26 @@ msgid ""
 msgid_plural ""
 "Open leads with no contact for %(days)s days or more and no follow-up "
 "planned."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Contatti aperti senza contatto da %(days)s giorno o più e senza richiamo pianificato."
+msgstr[1] "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."
 
 #: templates/people/today.html:27
 msgid "No lead is going cold."
-msgstr ""
+msgstr "Nessun contatto si sta raffreddando."
 
 #: templates/people/today.html:31
 msgid "Next 7 days"
-msgstr ""
+msgstr "Prossimi 7 giorni"
 
 #: templates/people/today.html:32
 msgid "No follow-ups planned this week."
-msgstr ""
+msgstr "Nessun richiamo pianificato questa settimana."
 
 #: templates/people/today.html:35
 msgid ""
 "Appointments, arrivals and departures join this page as those parts are "
 "built."
-msgstr ""
+msgstr "Appuntamenti, arrivi e partenze compariranno qui quando quelle parti saranno pronte."
 
 #~ msgid "Dashboard"
 #~ msgstr "Bacheca"

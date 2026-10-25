@@ -62,3 +62,14 @@ def test_phone_viewport_and_installable_manifest(client, logged_in):
     data = manifest.json()
     assert data["display"] == "standalone"
     assert {icon["sizes"] for icon in data["icons"]} >= {"192x192", "512x512"}
+
+
+def test_every_italian_text_is_translated_and_confirmed():
+    """Guards the EN/IT promise (spec §4): no empty or 'fuzzy' (ignored) Italian entries."""
+    import re
+    from pathlib import Path
+
+    po = (Path(__file__).resolve().parents[3] / "locale" / "it" / "LC_MESSAGES" / "django.po").read_text(encoding="utf-8")
+    assert "#, fuzzy" not in po.split("\n\n", 1)[1]
+    empty = re.findall(r'\nmsgid "(.+)"\nmsgstr ""\n\n', po) + re.findall(r'msgstr\[\d\] ""\n', po)
+    assert not empty, empty

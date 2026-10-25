@@ -53,4 +53,24 @@ class Command(BaseCommand):
                 person.tags.add(Tag.get_or_create_by_name(tag))
             Note.objects.create(person=person, text="Sample note: prefers appointments in the morning.", is_sample=True)
             Note.objects.create(person=person, text="Sample pinned note: allergic to penicillin.", pinned=True, is_sample=True)
+        add_sample_activity()
         self.stdout.write(self.style.SUCCESS(f"Added {len(LEADS)} sample leads and {len(PATIENTS)} sample patients."))
+
+
+def add_sample_activity():
+    """Contacts, follow-ups and stage moves on the sample leads, so Today and the lead board show something."""
+    from apps.people import services
+
+    today = timezone.localdate()
+    leads = {lead.person.display_name: lead for lead in Lead.objects.filter(is_sample=True).select_related("person")}
+    if (lead := leads.get("giulia_b")) and not lead.person.contacts.exists():
+        services.log_contact(lead.person, "whatsapp", "interested", summary="Sample: wants zirconia crowns, asked for prices.",
+                             at=timezone.now() - timedelta(days=5))
+        services.change_stage(lead, Lead.Stage.INTERESTED)
+        services.add_follow_up(lead.person, today - timedelta(days=1), "Sample: send preventiv")
+    if (lead := leads.get("Luca Bianchi")) and not lead.person.contacts.exists():
+        services.log_contact(lead.person, "call", "reached", summary="Sample: called, will discuss with family.",
+                             at=timezone.now() - timedelta(hours=3))
+        services.add_follow_up(lead.person, today, "Sample: call back after family decision")
+    if (lead := leads.get("anna.verdi")) and not lead.person.contacts.exists():
+        services.log_contact(lead.person, "social", "no_answer", at=timezone.now() - timedelta(days=8))
