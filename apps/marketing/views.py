@@ -53,8 +53,7 @@ def meta_page(request):
             messages.success(request, _("Saved."))
             return redirect("marketing:meta")
         elif action == "sync":
-            services.refresh_forms()
-            runs = [services.sync_leads(), services.sync_spend(days=30)]
+            runs = [services.refresh_forms(), services.sync_leads(), services.sync_spend(days=30)]
             failed = [r for r in runs if r and not r.ok]
             if failed:
                 messages.error(request, failed[0].error)
@@ -67,6 +66,7 @@ def meta_page(request):
             return redirect("marketing:meta")
     return render(request, "marketing/meta.html", {
         "conn": conn, "form": form, "forms": MetaForm.objects.all(), "runs": SyncRun.objects.all()[:15],
+        "problems": services.problems(),
         "pages": request.session.get("meta_pages", []), "nav_active": "settings",
     })
 

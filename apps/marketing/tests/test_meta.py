@@ -141,3 +141,17 @@ def test_pages(client, django_user_model, connected):
 def test_meta_settings_are_for_administrators_only(client, django_user_model):
     client.force_login(django_user_model.objects.create_user("plain", password="x" * 12))
     assert client.get(reverse("marketing:meta")).status_code == 404
+
+
+def test_a_failing_part_stays_visible_when_another_part_works(connected, graph, monkeypatch):
+    original = graph.get
+
+    def forms_refused(path, token, **params):
+        if path.endswith("leadgen_forms"):
+            raise meta.MetaError("(#200) Requires pages_manage_ads permission to manage the object")
+        return original(path, token, **params)
+    monkeypatch.setattr(meta, "get", forms_refused)
+    services.refresh_forms()
+    services.sync_spend()  # works
+    assert [r.kind for r in services.problems()] == ["forms"]
+    assert "pages_manage_ads" in MetaConnection.get().last_error

@@ -1036,7 +1036,7 @@ IT = {
     'Leads last fetched': 'Ultimo scaricamento contatti',
     'Ad spend last fetched': 'Ultimo scaricamento spesa',
     'add the ad account ID to fetch spend': "aggiungi l'ID account pubblicitario per scaricare la spesa",
-    'Last problem': 'Ultimo problema',
+    'not working': 'non funziona',
     'Sync now': 'Sincronizza ora',
     'Disconnect Meta? Imported leads and spend stay.': 'Scollegare Meta? Contatti e spese importati restano.',
     'Disconnect': 'Scollega',

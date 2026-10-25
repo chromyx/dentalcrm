@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 20:31+0100\n"
+"POT-Creation-Date: 2026-10-25 21:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1007,18 +1007,18 @@ msgstr "Spesa pubblicitaria"
 msgid "Forms"
 msgstr "Moduli"
 
-#: apps/marketing/services.py:53
+#: apps/marketing/services.py:64
 msgid ""
 "This key doesn't give access to any Facebook page. Assign the clinic's page "
 "to the system user."
 msgstr "Questa chiave non dà accesso a nessuna pagina Facebook. Assegna la pagina della clinica all'utente di sistema."
 
-#: apps/marketing/services.py:177
+#: apps/marketing/services.py:188
 #, python-format
 msgid "Phone as typed (check it): %(phone)s"
 msgstr "Telefono come scritto (da controllare): %(phone)s"
 
-#: apps/marketing/services.py:179
+#: apps/marketing/services.py:190
 msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
@@ -1049,11 +1049,11 @@ msgstr "Meta non ha accettato la chiave: %(error)s"
 msgid "Connected to Meta."
 msgstr "Collegato a Meta."
 
-#: apps/marketing/views.py:62
+#: apps/marketing/views.py:61
 msgid "Synced with Meta."
 msgstr "Sincronizzato con Meta."
 
-#: apps/marketing/views.py:66
+#: apps/marketing/views.py:65
 msgid "Disconnected. Imported leads and spend stay in the CRM."
 msgstr "Scollegato. Contatti e spese importati restano nel CRM."
 
@@ -3341,8 +3341,8 @@ msgid "add the ad account ID to fetch spend"
 msgstr "aggiungi l'ID account pubblicitario per scaricare la spesa"
 
 #: templates/marketing/meta.html:17
-msgid "Last problem"
-msgstr "Ultimo problema"
+msgid "not working"
+msgstr "non funziona"
 
 #: templates/marketing/meta.html:19
 msgid "Sync now"
@@ -4406,6 +4406,9 @@ msgstr "Salva visita"
 #: templates/visits/visit_form.html:69
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Last problem"
+#~ msgstr "Ultimo problema"
 
 #~ msgid "Campaigns and analytics"
 #~ msgstr "Campagne e statistiche"

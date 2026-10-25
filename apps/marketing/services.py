@@ -31,7 +31,8 @@ def _record(kind, func):
     try:
         run.count = func(conn) or 0
         run.ok = True
-        conn.last_error = ""
+        if not problems():  # only clear the warning once every part (forms, leads, spend) works again
+            conn.last_error = ""
     except meta.MetaError as exc:
         run.error = conn.last_error = str(exc)[:1000]
         conn.last_error_at = timezone.now()
@@ -43,6 +44,16 @@ def _record(kind, func):
         conn.last_spend_sync = run.finished_at
     conn.save()
     return run
+
+
+def problems():
+    """The latest run of each kind that failed: one failing part is never hidden by another part succeeding."""
+    found = []
+    for kind in SyncRun.Kind.values:
+        last = SyncRun.objects.filter(kind=kind).exclude(finished_at=None).first()
+        if last and not last.ok:
+            found.append(last)
+    return found
 
 
 def connect(token, ad_account_id=""):
