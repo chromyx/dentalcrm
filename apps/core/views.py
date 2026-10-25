@@ -75,3 +75,38 @@ def error_404(request, exception=None):
 @login_not_required
 def error_500(request):
     return render(request, "errors/error.html", {"code": 500}, status=500)
+
+
+def data_page(request):
+    """Settings → Data and exports (administrators): live counts of everything stored, and the full export."""
+    from . import exports
+
+    _require_dev_or_staff(request)
+    if request.GET.get("download") == "all":
+        from django.http import FileResponse
+        from django.utils import timezone
+
+        response = FileResponse(exports.everything_zip(), content_type="application/zip", as_attachment=True,
+                                filename=f"dentalcrm-export-{timezone.localdate():%Y-%m-%d}.zip")
+        response["Cache-Control"] = "private, no-store"
+        return response
+    return render(request, "core/data.html", {"rows": exports.counts(), "nav_active": "settings"})
+
+
+def patient_export(request, pk):
+    """Everything about one patient in one ZIP (e.g. when they ask for their data)."""
+    from django.http import FileResponse
+    from django.shortcuts import get_object_or_404
+    from django.utils import timezone
+
+    from apps.people.models import Person
+
+    from . import exports
+
+    _require_dev_or_staff(request)
+    person = get_object_or_404(Person.all_objects, pk=pk)
+    zipped, _failed = exports.patient_zip(person)
+    response = FileResponse(zipped, content_type="application/zip", as_attachment=True,
+                            filename=f"{exports._slug(person.display_name)}-{timezone.localdate():%Y-%m-%d}.zip")
+    response["Cache-Control"] = "private, no-store"
+    return response

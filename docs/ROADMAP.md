@@ -104,8 +104,7 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 ## Milestone F — Exports and final operations
 | | Step | Contents |
 |---|---|---|
-| ⬜ | F1 CSV export | ZIP of related CSVs, UTF-8, formula-injection protection |
-| ⬜ | F2 Files ZIP export | Originals by patient and category, every preventiv version, manifest, progress, failure report and retry |
+| ✅ | F1+F2 Exports | **Settings → Data and exports**: live counts of every kind of record (archived included) and **Download everything** (ZIP, one Excel-ready CSV per table, formulas neutralised, keys never exported). **Per patient** (Details tab): ZIP with their data as CSV, original photos and documents by folder, every preventiv PDF, visit PDFs, payment receipts, cost receipts and a manifest (anything unreadable is listed, never stops the rest). Administrators only |
 | ⬜ | F3 Hardening | Second security pass, monitoring, backup coverage for every new kind of data, privacy notes; exports and integrations reached from Settings; 💡 a **"Data" page** in Settings: the live version of [DATA.md](DATA.md), counts of every kind of record with links, archived ones included |
 
 ## Milestone G — Testing and acceptance

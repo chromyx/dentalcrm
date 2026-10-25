@@ -83,6 +83,12 @@
 </section>
 
 <section class="card">
+  <h2>{% translate "Data and exports" %}</h2>
+  <p class="muted">{% translate "How much the CRM holds, and every table as Excel-ready files." %}</p>
+  <a class="btn" href="{% url 'core:data' %}">{% translate "Open Data and exports" %}</a>
+</section>
+
+<section class="card">
   <h2>Google Calendar</h2>
   <p class="muted">{% translate "Visits, appointments, calls and flights shown in the clinic's Google Calendar." %}</p>
   <a class="btn" href="{% url 'gcal:page' %}">{% translate "Open Google Calendar settings" %}</a>

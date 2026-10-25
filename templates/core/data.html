@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Data and exports" %}{% endblock %}
+{% block mobile_title %}{% translate "Data and exports" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<div class="page-head">
+  <h1>{% translate "Data and exports" %}</h1>
+  <span class="actions"><a class="btn primary" href="?download=all">{% translate "Download everything (ZIP of CSV files)" %}</a></span>
+</div>
+<p class="muted small">{% translate "Every table as a CSV file that opens in Excel. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md." %}</p>
+<section class="card">
+  <h2>{% translate "What the CRM holds" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Records" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "of which archived" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.count }}</td><td class="num muted">{% if r.archived %}{{ r.archived }}{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted small">{% translate "Archived records are kept, never deleted, and can be restored." %}</p>
+</section>
+{% endblock %}

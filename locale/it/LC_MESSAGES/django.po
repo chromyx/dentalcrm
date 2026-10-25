@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 22:08+0100\n"
+"POT-Creation-Date: 2026-10-25 22:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -595,9 +595,9 @@ msgstr "Campagne"
 
 #: apps/core/navigation.py:31 templates/audit/history.html:6
 #: templates/backups/backups.html:6 templates/catalogue/_subnav.html:1
-#: templates/core/settings.html:3 templates/core/settings.html:4
-#: templates/core/settings.html:6 templates/gcal/google.html:6
-#: templates/marketing/meta.html:6
+#: templates/core/data.html:6 templates/core/settings.html:3
+#: templates/core/settings.html:4 templates/core/settings.html:6
+#: templates/gcal/google.html:6 templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Impostazioni"
 
@@ -1717,7 +1717,7 @@ msgstr "Soldi"
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:117 templates/people/person_detail.html:178
+#: apps/people/views.py:117 templates/people/person_detail.html:179
 msgid "Details"
 msgstr "Dati"
 
@@ -2411,7 +2411,7 @@ msgid "Back to the CRM"
 msgstr "Torna al CRM"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:100
+#: templates/audit/history.html:7 templates/core/settings.html:106
 msgid "History of changes"
 msgstr "Cronologia delle modifiche"
 
@@ -2501,12 +2501,12 @@ msgstr "Nessun test di ripristino nell'ultima settimana."
 msgid "The last restore test failed."
 msgstr "L'ultimo test di ripristino non è riuscito."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:95
+#: templates/backups/_problems.html:13 templates/core/settings.html:101
 msgid "Open Backups"
 msgstr "Apri Backup"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:92
+#: templates/backups/backups.html:7 templates/core/settings.html:98
 msgid "Backups"
 msgstr "Backup"
 
@@ -2825,6 +2825,45 @@ msgstr "suggerito sopra €%(amount)s"
 msgid "No text blocks yet."
 msgstr "Ancora nessun blocco di testo."
 
+#: templates/core/data.html:3 templates/core/data.html:4
+#: templates/core/data.html:8 templates/core/settings.html:86
+msgid "Data and exports"
+msgstr "Dati ed esportazioni"
+
+#: templates/core/data.html:9
+msgid "Download everything (ZIP of CSV files)"
+msgstr "Scarica tutto (ZIP di file CSV)"
+
+#: templates/core/data.html:11
+msgid ""
+"Every table as a CSV file that opens in Excel. Photos and documents are "
+"exported per patient: patient file → Details → “Download everything about "
+"this patient”. The meaning of each table is in docs/DATA.md."
+msgstr "Ogni tabella come file CSV che si apre in Excel. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → “Scarica tutto su questo paziente”. Il significato di ogni tabella è in docs/DATA.md."
+
+#: templates/core/data.html:13
+msgid "What the CRM holds"
+msgstr "Cosa contiene il CRM"
+
+#: templates/core/data.html:15
+msgid "Records"
+msgstr "Record"
+
+#: templates/core/data.html:15 templates/quotations/_pdf_lines.html:6
+#: templates/quotations/pdf.html:92 templates/quotations/pdf.html:111
+#: templates/quotations/version.html:190 templates/visits/pdf.html:81
+#: templates/visits/visit_form.html:46
+msgid "Total"
+msgstr "Totale"
+
+#: templates/core/data.html:15
+msgid "of which archived"
+msgstr "di cui archiviati"
+
+#: templates/core/data.html:18
+msgid "Archived records are kept, never deleted, and can be restored."
+msgstr "I record archiviati vengono conservati, mai cancellati, e si possono ripristinare."
+
 #: templates/core/section_planned.html:8
 msgid "Not built yet"
 msgstr "Non ancora disponibile"
@@ -2931,42 +2970,50 @@ msgid "Open Meta settings"
 msgstr "Apri le impostazioni Meta"
 
 #: templates/core/settings.html:87
+msgid "How much the CRM holds, and every table as Excel-ready files."
+msgstr "Quanto contiene il CRM, e ogni tabella come file pronti per Excel."
+
+#: templates/core/settings.html:88
+msgid "Open Data and exports"
+msgstr "Apri Dati ed esportazioni"
+
+#: templates/core/settings.html:93
 msgid ""
 "Visits, appointments, calls and flights shown in the clinic's Google "
 "Calendar."
 msgstr "Visite, appuntamenti, chiamate e voli mostrati nel Google Calendar della clinica."
 
-#: templates/core/settings.html:88 templates/people/today.html:12
+#: templates/core/settings.html:94 templates/people/today.html:12
 msgid "Open Google Calendar settings"
 msgstr "Apri le impostazioni di Google Calendar"
 
-#: templates/core/settings.html:94
+#: templates/core/settings.html:100
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Ultimo backup riuscito: %(when)s."
 
-#: templates/core/settings.html:94
+#: templates/core/settings.html:100
 msgid "No backup yet."
 msgstr "Ancora nessun backup."
 
-#: templates/core/settings.html:101
+#: templates/core/settings.html:107
 msgid "Every change in the CRM is recorded automatically."
 msgstr "Ogni modifica nel CRM viene registrata automaticamente."
 
-#: templates/core/settings.html:103
+#: templates/core/settings.html:109
 msgid "Open history"
 msgstr "Apri cronologia"
 
-#: templates/core/settings.html:104 templates/core/system_check.html:3
+#: templates/core/settings.html:110 templates/core/system_check.html:3
 #: templates/core/system_check.html:4 templates/core/system_check.html:6
 msgid "System check"
 msgstr "Controllo del sistema"
 
-#: templates/core/settings.html:109
+#: templates/core/settings.html:115
 msgid "Coming to Settings later"
 msgstr "In arrivo nelle Impostazioni"
 
-#: templates/core/settings.html:110
+#: templates/core/settings.html:116
 msgid ""
 "Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp "
 "connections (D4, E1–E4), export options (F1)."
@@ -3143,7 +3190,7 @@ msgstr "Ripristina"
 
 #: templates/documents/detail.html:33 templates/finance/expense_form.html:33
 #: templates/finance/payment_form.html:22 templates/people/_note.html:7
-#: templates/people/person_detail.html:185 templates/visits/visit_form.html:96
+#: templates/people/person_detail.html:186 templates/visits/visit_form.html:96
 msgid "Archive"
 msgstr "Archivia"
 
@@ -4235,7 +4282,11 @@ msgstr "Aggiunto direttamente come paziente."
 msgid "Full history of changes"
 msgstr "Cronologia completa delle modifiche"
 
-#: templates/people/person_detail.html:184
+#: templates/people/person_detail.html:175
+msgid "Download everything about this patient (ZIP)"
+msgstr "Scarica tutto su questo paziente (ZIP)"
+
+#: templates/people/person_detail.html:185
 msgid "Archive this person? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa persona? Nulla viene eliminato e si può ripristinare."
 
@@ -4370,12 +4421,6 @@ msgstr "Standard"
 #: templates/quotations/_pdf_lines.html:5
 msgid "Promo"
 msgstr "Promo"
-
-#: templates/quotations/_pdf_lines.html:6 templates/quotations/pdf.html:92
-#: templates/quotations/pdf.html:111 templates/quotations/version.html:190
-#: templates/visits/pdf.html:81 templates/visits/visit_form.html:46
-msgid "Total"
-msgstr "Totale"
 
 #: templates/quotations/_pdf_lines.html:14
 #: templates/quotations/_pdf_lines.html:15
@@ -4916,9 +4961,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Payments and expenses"
 #~ msgstr "Pagamenti e spese"
-
-#~ msgid "Documents and exports"
-#~ msgstr "Documenti ed esportazioni"
 
 #~ msgid "Integrations"
 #~ msgstr "Integrazioni"

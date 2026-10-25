@@ -1139,6 +1139,17 @@ IT = {
     'Sync is on': 'Sincronizzazione attiva',
     'Events never contain phone numbers, notes or prices. With initials only, call reasons are left out too.': 'Gli eventi non contengono mai numeri di telefono, note o prezzi. Con le sole iniziali vengono esclusi anche i motivi delle chiamate.',
     'Google Calendar sync problem:': 'Problema di sincronizzazione Google Calendar:',
+    # Exports
+    'Data and exports': 'Dati ed esportazioni',
+    'Download everything (ZIP of CSV files)': 'Scarica tutto (ZIP di file CSV)',
+    'Every table as a CSV file that opens in Excel. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md.': 'Ogni tabella come file CSV che si apre in Excel. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → “Scarica tutto su questo paziente”. Il significato di ogni tabella è in docs/DATA.md.',
+    'What the CRM holds': 'Cosa contiene il CRM',
+    'Records': 'Record',
+    'of which archived': 'di cui archiviati',
+    'Archived records are kept, never deleted, and can be restored.': 'I record archiviati vengono conservati, mai cancellati, e si possono ripristinare.',
+    'How much the CRM holds, and every table as Excel-ready files.': 'Quanto contiene il CRM, e ogni tabella come file pronti per Excel.',
+    'Open Data and exports': 'Apri Dati ed esportazioni',
+    'Download everything about this patient (ZIP)': 'Scarica tutto su questo paziente (ZIP)',
 }
 
 PLURALS = {

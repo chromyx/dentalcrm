@@ -128,30 +128,47 @@ def test_the_whole_flow(client, django_user_model):
     assert client.get(reverse("finance:payment_receipt", args=[payment.pk]))["Content-Type"] == "application/pdf"
     assert client.get(reverse("visits:pdf", args=[v1.pk]))["Content-Type"] == "application/pdf"
 
+    # 8b. Visit 2 gets an appointment (booking it), the flight to the clinic and a payment due at that visit.
+    day = timezone.localdate() + timedelta(days=30)
+    client.post(reverse("visits:appointment_new", args=[v2.pk]), {"starts_at": f"{day}T10:00", "duration_minutes": 60,
+                                                                 "what": "Crowns", "status": "planned"})
+    v2.refresh_from_db()
+    assert v2.status == "booked" and v2.date == day
+    client.post(reverse("finance:expense_create", args=[person.pk]), {
+        "category": "flight", "amount": "95", "currency": "EUR", "date": timezone.localdate().isoformat(), "status": "paid",
+        "paid_by": "clinic", "visit": v2.pk, "direction": "arrival", "ends_at": f"{day}T08:40", "route": "BGY → TIA"})
+    client.post(reverse("finance:payment_create", args=[person.pk]), {
+        "kind": "payment", "status": "expected", "amount": "1200", "currency": "EUR", "date": day.isoformat(),
+        "method": "cash", "visit": v2.pk})
+    week = client.get(reverse("visits:calendar"), {"week": day.isoformat()}).content.decode()
+    assert "Crowns" in week and "BGY → TIA" in week
+
     # 9. Money tab: price from the visits, paid, still to pay; due now for the done visit.
     money = client.get(reverse("people:detail", args=[person.pk]), {"tab": "money"}).content.decode()
-    assert "€2,400.00" in money and "€500.00" in money and "€1,900.00" in money
+    assert "€2,400.00" in money and "€500.00" in money and "€1,900.00" in money and "To be paid at the next visit" in money
 
     # 10. A flight cost, a photo in Before photos, and the before/after page.
     client.post(reverse("finance:expense_create", args=[person.pk]), {
         "category": "flight", "amount": "130", "currency": "EUR", "date": timezone.localdate().isoformat(),
         "status": "paid", "paid_by": "clinic"})
     client.post(reverse("documents:upload", args=[person.pk]), {"folder": "before", "files": [photo()]})
-    assert Expense.objects.count() == 1 and Document.objects.count() == 1
+    assert Expense.objects.count() == 2 and Document.objects.count() == 1
     assert client.get(reverse("documents:compare", args=[person.pk])).status_code == 200
 
     # 11. Every page of the patient file and the clinic pages open.
     for tab in ("overview", "preventivs", "visits", "money", "documents", "details", "history"):
         assert client.get(reverse("people:detail", args=[person.pk]), {"tab": tab}).status_code == 200, tab
     for name in ("core:home", "people:lead_list", "people:lead_board", "people:patient_list", "quotations:list",
-                 "finance:overview", "marketing:campaigns", "core:settings", "marketing:meta", "backups:page"):
+                 "finance:overview", "marketing:campaigns", "core:settings", "marketing:meta", "backups:page",
+                 "visits:calendar", "gcal:page", "core:data"):
         assert client.get(reverse(name)).status_code == 200, name
 
     # 12. Finances: received €500, costs €130; the patient is in the list and still owes; the export includes both.
     finances = client.get(reverse("finance:overview")).content.decode()
-    assert "Giulia Bianchi" in finances and "€370.00" in finances  # net
+    assert "Giulia Bianchi" in finances and "€275.00" in finances  # net: €500 − €130 − €95
     export = client.get(reverse("finance:overview"), {"export": "csv"}).content.decode("utf-8-sig")
-    assert "500.00" in export and "-130.00" in export
+    assert "500.00" in export and "-130.00" in export and "1200.00" not in export  # not paid yet: not in the export
+    assert client.get(reverse("core:patient_export", args=[person.pk]))["Content-Type"] == "application/zip"
 
     # 13. Every change was recorded in the history.
     assert AuditLog.objects.filter(object_id=str(person.pk)).exists() and AuditLog.objects.count() > 20
