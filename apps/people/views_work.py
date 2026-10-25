@@ -54,6 +54,9 @@ def today(request):
         from apps.marketing.models import MetaConnection
 
         context["meta"] = MetaConnection.get()
+        from apps.gcal.models import GoogleConnection
+
+        context["gcal"] = GoogleConnection.get()
         from apps.backups.service import status as backup_status
 
         context["backup_status"] = backup_status()

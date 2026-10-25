@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}Google Calendar{% endblock %}
+{% block mobile_title %}Google Calendar{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>Google Calendar</h1>
+
+<section class="card">
+  <h2>{% translate "Status" %}</h2>
+  {% if conn.is_connected %}
+    <p><span class="pill status-accepted">{% translate "Connected" %}</span> {{ conn.calendar_name }}{% if conn.account_email %} · {{ conn.account_email }}{% endif %}</p>
+    <p class="muted">{% translate "Last sync" %}: {{ conn.last_sync|date:"d.m.Y H:i"|default:"—" }}</p>
+    {% if conn.last_error %}<p class="warn card small"><strong>{% translate "Last problem" %} ({{ conn.last_error_at|date:"d.m.Y H:i" }}):</strong> {{ conn.last_error }}</p>{% endif %}
+    <div class="actions">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sync"><button class="btn primary" type="submit">{% translate "Sync now" %}</button></form>
+      <form method="post" onsubmit="return confirm('{% filter escapejs %}{% translate "Disconnect Google Calendar? The events already there stay." %}{% endfilter %}')">{% csrf_token %}<input type="hidden" name="action" value="disconnect"><button class="btn" type="submit">{% translate "Disconnect" %}</button></form>
+    </div>
+    <p class="muted small">{% translate "Visits, appointments, calls and video calls, and flights are sent to Google every 5 minutes. Changes are made in the CRM; Google only shows them." %}</p>
+  {% else %}
+    <p class="muted">{% translate "Not connected. Follow docs/GOOGLE_CALENDAR.md: create the OAuth key in Google Cloud, paste it below, then Connect." %}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>1. {% translate "OAuth key from Google Cloud" %}</h2>
+  <p class="small">{% translate "In Google Cloud, add this exact address as an “Authorised redirect URI”:" %}<br><code>{{ redirect_uri }}</code></p>
+  <form method="post" class="form" autocomplete="off">
+    {% csrf_token %}<input type="hidden" name="action" value="client">
+    {% include "partials/form_fields.html" %}
+    <button class="btn" type="submit">{% translate "Save" %}</button>
+  </form>
+</section>
+
+{% if conn.client_id and conn.client_secret %}
+<section class="card">
+  <h2>2. {% translate "Connect" %}</h2>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="connect">
+    <button class="btn primary" type="submit">{% if conn.is_connected %}{% translate "Connect again" %}{% else %}{% translate "Connect with Google" %}{% endif %}</button></form>
+  <p class="muted small">{% translate "You log in with the clinic's Google account. The CRM creates a calendar called “Dream Dental CRM” in it (or uses it if it exists)." %}</p>
+</section>
+{% endif %}
+
+{% if conn.is_connected %}
+<section class="card">
+  <h2>{% translate "Privacy and sync" %}</h2>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="settings">
+    <label class="check-row">{% translate "Patient names in events" %}
+      <select name="names">{% for value, label in conn.Names.choices %}<option value="{{ value }}"{% if value == conn.names %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="check-row"><input type="checkbox" name="active"{% if conn.active %} checked{% endif %}> {% translate "Sync is on" %}</label>
+    <button class="btn" type="submit">{% translate "Save" %}</button>
+  </form>
+  <p class="muted small">{% translate "Events never contain phone numbers, notes or prices. With initials only, call reasons are left out too." %}</p>
+</section>
+{% endif %}
+{% endblock %}

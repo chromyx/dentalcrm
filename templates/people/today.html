@@ -9,6 +9,7 @@
 </div>
 
 {% if backup_status %}{% include "backups/_problems.html" with status=backup_status %}{% endif %}
+{% if gcal.is_connected and gcal.last_error %}<p class="card warn small">{% translate "Google Calendar sync problem:" %} {{ gcal.last_error|truncatechars:200 }} <a href="{% url 'gcal:page' %}">{% translate "Open Google Calendar settings" %}</a></p>{% endif %}
 {% if meta.is_connected and meta.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ meta.last_error|truncatechars:200 }} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a></p>{% endif %}
 <section class="card schedule">
   <h2>{% translate "Today's schedule" %} <span class="count">{{ schedule_today|length }}</span></h2>

@@ -46,6 +46,8 @@ def active_slug(request):
         return "calendar"
     if match.namespace == "finance":
         return "finance"
+    if match.namespace == "gcal":
+        return "settings"
     if match.namespace == "marketing":
         return "settings" if match.url_name == "meta" else "campaigns"
     if match.namespace in ("audit", "catalogue", "backups"):

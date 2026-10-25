@@ -83,6 +83,12 @@
 </section>
 
 <section class="card">
+  <h2>Google Calendar</h2>
+  <p class="muted">{% translate "Visits, appointments, calls and flights shown in the clinic's Google Calendar." %}</p>
+  <a class="btn" href="{% url 'gcal:page' %}">{% translate "Open Google Calendar settings" %}</a>
+</section>
+
+<section class="card">
   <h2>{% translate "Backups" %}</h2>
   {% include "backups/_problems.html" with status=backup_status %}
   <p class="muted">{% if backup_status.last_ok %}{% blocktranslate with when=backup_status.last_ok.finished_at|date:"d.m.Y H:i" %}Last good backup: {{ when }}.{% endblocktranslate %}{% else %}{% translate "No backup yet." %}{% endif %}</p>

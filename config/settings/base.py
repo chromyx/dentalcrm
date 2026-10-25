@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.finance",
     "apps.documents",
     "apps.marketing",
+    "apps.gcal",
     "apps.backups",
 ]
 
@@ -154,7 +155,8 @@ CELERY_BEAT_SCHEDULE = {
     "backup-monthly": {"task": "backups.monthly", "schedule": crontab(day_of_month=1, hour=3, minute=30)},
     "restore-test-weekly": {"task": "backups.restore_test", "schedule": crontab(day_of_week="sunday", hour=4, minute=30)},
     "journeys": {"task": "people.refresh_journeys", "schedule": crontab(hour=0, minute=20)},
-    "meta-leads": {"task": "marketing.sync_leads", "schedule": 15 * 60},  # does nothing until Meta is connected
+    "meta-leads": {"task": "marketing.sync_leads", "schedule": 15 * 60},
+    "google-calendar": {"task": "gcal.sync", "schedule": 5 * 60},  # does nothing until Google is connected  # does nothing until Meta is connected
     "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
 }
 

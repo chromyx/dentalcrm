@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 22:04+0100\n"
+"POT-Creation-Date: 2026-10-25 22:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -581,7 +581,7 @@ msgstr "Preventivi"
 msgid "Finances"
 msgstr "Finanze"
 
-#: apps/core/navigation.py:29 templates/people/today.html:20
+#: apps/core/navigation.py:29 templates/people/today.html:21
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
 #: templates/visits/calendar.html:7
 msgid "Calendar"
@@ -596,7 +596,8 @@ msgstr "Campagne"
 #: apps/core/navigation.py:31 templates/audit/history.html:6
 #: templates/backups/backups.html:6 templates/catalogue/_subnav.html:1
 #: templates/core/settings.html:3 templates/core/settings.html:4
-#: templates/core/settings.html:6 templates/marketing/meta.html:6
+#: templates/core/settings.html:6 templates/gcal/google.html:6
+#: templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Impostazioni"
 
@@ -750,7 +751,7 @@ msgstr "%(n)s file erano già nelle cartelle del paziente e non sono stati aggiu
 msgid "Choose at least one file."
 msgstr "Scegli almeno un file."
 
-#: apps/documents/views.py:74 apps/marketing/views.py:55
+#: apps/documents/views.py:74 apps/gcal/views.py:46 apps/marketing/views.py:55
 #: apps/quotations/views.py:161
 msgid "Saved."
 msgstr "Salvato."
@@ -1025,6 +1026,87 @@ msgstr "Spesa salvata."
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
+#: apps/gcal/models.py:18
+msgid "Initials only (e.g. G.B.)"
+msgstr "Solo iniziali (es. G.B.)"
+
+#: apps/gcal/models.py:19
+msgid "Full name"
+msgstr "Nome completo"
+
+#: apps/gcal/models.py:21 apps/gcal/views.py:17
+msgid "OAuth client ID"
+msgstr "ID client OAuth"
+
+#: apps/gcal/models.py:27
+msgid "patient names in events"
+msgstr "nomi dei pazienti negli eventi"
+
+#: apps/gcal/models.py:28
+msgid "sync is on"
+msgstr "sincronizzazione attiva"
+
+#: apps/gcal/services.py:36
+msgid ""
+"Google did not give a lasting key. Remove the CRM's access in your Google "
+"account (Security → Third-party access) and connect again."
+msgstr "Google non ha dato una chiave permanente. Togli l'accesso del CRM nel tuo account Google (Sicurezza → Accesso di terze parti) e collega di nuovo."
+
+#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: templates/visits/calendar.html:28
+msgid "lands"
+msgstr "atterra"
+
+#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: templates/visits/calendar.html:28
+msgid "pickup"
+msgstr "ritiro"
+
+#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: templates/visits/calendar.html:28
+msgid "flies home"
+msgstr "rientra a casa"
+
+#: apps/gcal/views.py:18
+msgid "OAuth client secret"
+msgstr "Segreto client OAuth"
+
+#: apps/gcal/views.py:20
+msgid ""
+"Stored encrypted and never shown again. Leave empty to keep the saved one."
+msgstr "Salvato cifrato e mai più mostrato. Lascia vuoto per tenere quello salvato."
+
+#: apps/gcal/views.py:35
+msgid "Saved. Now press Connect and log in with the clinic's Google account."
+msgstr "Salvato. Ora premi Collega e accedi con l'account Google della clinica."
+
+#: apps/gcal/views.py:52 apps/gcal/views.py:78
+#, python-format
+msgid "Google refused: %(error)s"
+msgstr "Google ha rifiutato: %(error)s"
+
+#: apps/gcal/views.py:54
+#, python-format
+msgid "Google Calendar is up to date (%(n)s changes)."
+msgstr "Google Calendar è aggiornato (%(n)s modifiche)."
+
+#: apps/gcal/views.py:58
+msgid "Disconnected. The events already in Google stay there."
+msgstr "Scollegato. Gli eventi già in Google restano."
+
+#: apps/gcal/views.py:69
+msgid "The Google login could not be confirmed. Please press Connect again."
+msgstr "L'accesso Google non è stato confermato. Premi di nuovo Collega."
+
+#: apps/gcal/views.py:72
+msgid "Google login was cancelled."
+msgstr "Accesso Google annullato."
+
+#: apps/gcal/views.py:80
+#, python-format
+msgid "Connected to Google Calendar (%(n)s events added)."
+msgstr "Collegato a Google Calendar (%(n)s eventi aggiunti)."
+
 #: apps/marketing/models.py:24
 msgid "ad account ID"
 msgstr "ID account pubblicitario"
@@ -1206,7 +1288,7 @@ msgstr "cognome"
 msgid "No follow-up"
 msgstr "Nessun richiamo"
 
-#: apps/people/forms.py:163 templates/people/today.html:17
+#: apps/people/forms.py:163 templates/people/today.html:18
 msgid "Tomorrow"
 msgstr "Domani"
 
@@ -1622,7 +1704,7 @@ msgstr "Contatto salvato."
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:114 templates/people/today.html:52
+#: apps/people/views.py:114 templates/people/today.html:53
 #: templates/quotations/version.html:216
 msgid "Visits"
 msgstr "Visite"
@@ -2329,7 +2411,7 @@ msgid "Back to the CRM"
 msgstr "Torna al CRM"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:94
+#: templates/audit/history.html:7 templates/core/settings.html:100
 msgid "History of changes"
 msgstr "Cronologia delle modifiche"
 
@@ -2419,12 +2501,12 @@ msgstr "Nessun test di ripristino nell'ultima settimana."
 msgid "The last restore test failed."
 msgstr "L'ultimo test di ripristino non è riuscito."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:89
+#: templates/backups/_problems.html:13 templates/core/settings.html:95
 msgid "Open Backups"
 msgstr "Apri Backup"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:86
+#: templates/backups/backups.html:7 templates/core/settings.html:92
 msgid "Backups"
 msgstr "Backup"
 
@@ -2655,6 +2737,7 @@ msgstr "Ancora nessun pacchetto."
 #: templates/catalogue/service_form.html:11
 #: templates/catalogue/service_list.html:33
 #: templates/catalogue/text_form.html:11 templates/documents/detail.html:28
+#: templates/gcal/google.html:31 templates/gcal/google.html:51
 #: templates/marketing/meta.html:57 templates/marketing/spend_form.html:12
 #: templates/people/contact_edit.html:13
 #: templates/people/follow_up_form.html:12 templates/people/person_form.html:25
@@ -2843,37 +2926,47 @@ msgid "Leads from your Meta forms and ad spend, fetched automatically."
 msgstr "Contatti dai moduli Meta e spesa pubblicitaria, scaricati automaticamente."
 
 #: templates/core/settings.html:82 templates/marketing/campaigns.html:11
-#: templates/people/today.html:12
+#: templates/people/today.html:13
 msgid "Open Meta settings"
 msgstr "Apri le impostazioni Meta"
 
-#: templates/core/settings.html:88
+#: templates/core/settings.html:87
+msgid ""
+"Visits, appointments, calls and flights shown in the clinic's Google "
+"Calendar."
+msgstr "Visite, appuntamenti, chiamate e voli mostrati nel Google Calendar della clinica."
+
+#: templates/core/settings.html:88 templates/people/today.html:12
+msgid "Open Google Calendar settings"
+msgstr "Apri le impostazioni di Google Calendar"
+
+#: templates/core/settings.html:94
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Ultimo backup riuscito: %(when)s."
 
-#: templates/core/settings.html:88
+#: templates/core/settings.html:94
 msgid "No backup yet."
 msgstr "Ancora nessun backup."
 
-#: templates/core/settings.html:95
+#: templates/core/settings.html:101
 msgid "Every change in the CRM is recorded automatically."
 msgstr "Ogni modifica nel CRM viene registrata automaticamente."
 
-#: templates/core/settings.html:97
+#: templates/core/settings.html:103
 msgid "Open history"
 msgstr "Apri cronologia"
 
-#: templates/core/settings.html:98 templates/core/system_check.html:3
+#: templates/core/settings.html:104 templates/core/system_check.html:3
 #: templates/core/system_check.html:4 templates/core/system_check.html:6
 msgid "System check"
 msgstr "Controllo del sistema"
 
-#: templates/core/settings.html:103
+#: templates/core/settings.html:109
 msgid "Coming to Settings later"
 msgstr "In arrivo nelle Impostazioni"
 
-#: templates/core/settings.html:104
+#: templates/core/settings.html:110
 msgid ""
 "Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp "
 "connections (D4, E1–E4), export options (F1)."
@@ -3388,6 +3481,93 @@ msgstr "Rilasciata dalla clinica a conferma dell'importo ricevuto. Non è una fa
 msgid "Printed on"
 msgstr "Stampata il"
 
+#: templates/gcal/google.html:10 templates/marketing/meta.html:10
+#: templates/people/lead_list.html:14 templates/people/person_detail.html:109
+#: templates/quotations/list.html:10
+msgid "Status"
+msgstr "Stato"
+
+#: templates/gcal/google.html:12 templates/marketing/meta.html:12
+msgid "Connected"
+msgstr "Collegato"
+
+#: templates/gcal/google.html:13
+msgid "Last sync"
+msgstr "Ultima sincronizzazione"
+
+#: templates/gcal/google.html:14
+msgid "Last problem"
+msgstr "Ultimo problema"
+
+#: templates/gcal/google.html:16 templates/marketing/meta.html:19
+msgid "Sync now"
+msgstr "Sincronizza ora"
+
+#: templates/gcal/google.html:17
+msgid "Disconnect Google Calendar? The events already there stay."
+msgstr "Scollegare Google Calendar? Gli eventi già presenti restano."
+
+#: templates/gcal/google.html:17 templates/marketing/meta.html:20
+msgid "Disconnect"
+msgstr "Scollega"
+
+#: templates/gcal/google.html:19
+msgid ""
+"Visits, appointments, calls and video calls, and flights are sent to Google "
+"every 5 minutes. Changes are made in the CRM; Google only shows them."
+msgstr "Visite, appuntamenti, chiamate e videochiamate, e voli vengono inviati a Google ogni 5 minuti. Le modifiche si fanno nel CRM; Google le mostra soltanto."
+
+#: templates/gcal/google.html:21
+msgid ""
+"Not connected. Follow docs/GOOGLE_CALENDAR.md: create the OAuth key in "
+"Google Cloud, paste it below, then Connect."
+msgstr "Non collegato. Segui docs/GOOGLE_CALENDAR.md: crea la chiave OAuth in Google Cloud, incollala qui sotto, poi Collega."
+
+#: templates/gcal/google.html:26
+msgid "OAuth key from Google Cloud"
+msgstr "Chiave OAuth da Google Cloud"
+
+#: templates/gcal/google.html:27
+msgid ""
+"In Google Cloud, add this exact address as an “Authorised redirect URI”:"
+msgstr "In Google Cloud, aggiungi esattamente questo indirizzo come “URI di reindirizzamento autorizzato”:"
+
+#: templates/gcal/google.html:37 templates/marketing/meta.html:29
+msgid "Connect"
+msgstr "Collega"
+
+#: templates/gcal/google.html:39
+msgid "Connect again"
+msgstr "Collega di nuovo"
+
+#: templates/gcal/google.html:39
+msgid "Connect with Google"
+msgstr "Collega con Google"
+
+#: templates/gcal/google.html:40
+msgid ""
+"You log in with the clinic's Google account. The CRM creates a calendar "
+"called “Dream Dental CRM” in it (or uses it if it exists)."
+msgstr "Accedi con l'account Google della clinica. Il CRM vi crea un calendario chiamato “Dream Dental CRM” (o lo usa se esiste)."
+
+#: templates/gcal/google.html:46
+msgid "Privacy and sync"
+msgstr "Privacy e sincronizzazione"
+
+#: templates/gcal/google.html:48
+msgid "Patient names in events"
+msgstr "Nomi dei pazienti negli eventi"
+
+#: templates/gcal/google.html:50
+msgid "Sync is on"
+msgstr "Sincronizzazione attiva"
+
+#: templates/gcal/google.html:53
+msgid ""
+"Events never contain phone numbers, notes or prices. With initials only, "
+"call reasons are left out too."
+msgstr "Gli eventi non contengono mai numeri di telefono, note o prezzi. Con le sole iniziali vengono esclusi anche i motivi delle chiamate."
+
 #: templates/marketing/campaigns.html:8 templates/marketing/campaigns.html:63
 #: templates/marketing/spend_form.html:3 templates/marketing/spend_form.html:7
 msgid "Spend entered by hand"
@@ -3403,7 +3583,7 @@ msgstr "Meta non è ancora collegato: spese e contatti da Facebook e Instagram a
 msgid "Connect Meta"
 msgstr "Collega Meta"
 
-#: templates/marketing/campaigns.html:11 templates/people/today.html:12
+#: templates/marketing/campaigns.html:11 templates/people/today.html:13
 msgid "Meta sync problem:"
 msgstr "Problema di sincronizzazione Meta:"
 
@@ -3474,15 +3654,6 @@ msgstr "Contatti: persone arrivate nel CRM dalla campagna in questo periodo. Rit
 msgid "No campaigns or spend in this period."
 msgstr "Nessuna campagna o spesa in questo periodo."
 
-#: templates/marketing/meta.html:10 templates/people/lead_list.html:14
-#: templates/people/person_detail.html:109 templates/quotations/list.html:10
-msgid "Status"
-msgstr "Stato"
-
-#: templates/marketing/meta.html:12
-msgid "Connected"
-msgstr "Collegato"
-
 #: templates/marketing/meta.html:14
 msgid "Leads last fetched"
 msgstr "Ultimo scaricamento contatti"
@@ -3499,17 +3670,9 @@ msgstr "aggiungi l'ID account pubblicitario per scaricare la spesa"
 msgid "not working"
 msgstr "non funziona"
 
-#: templates/marketing/meta.html:19
-msgid "Sync now"
-msgstr "Sincronizza ora"
-
 #: templates/marketing/meta.html:20
 msgid "Disconnect Meta? Imported leads and spend stay."
 msgstr "Scollegare Meta? Contatti e spese importati restano."
-
-#: templates/marketing/meta.html:20
-msgid "Disconnect"
-msgstr "Scollega"
 
 #: templates/marketing/meta.html:22
 msgid "New leads are fetched every 15 minutes, ad spend every morning."
@@ -3524,10 +3687,6 @@ msgstr "Non ancora collegato. Segui docs/META.md per creare la chiave nelle Impo
 #: templates/marketing/meta.html:29
 msgid "Change the access key"
 msgstr "Cambia la chiave di accesso"
-
-#: templates/marketing/meta.html:29
-msgid "Connect"
-msgstr "Collega"
 
 #: templates/marketing/meta.html:33
 msgid "Check and connect"
@@ -3652,18 +3811,6 @@ msgstr "Fissa"
 #: templates/quotations/version.html:21 templates/visits/_tab.html:15
 msgid "Edit"
 msgstr "Modifica"
-
-#: templates/people/_schedule_row.html:12 templates/visits/calendar.html:28
-msgid "lands"
-msgstr "atterra"
-
-#: templates/people/_schedule_row.html:12 templates/visits/calendar.html:28
-msgid "flies home"
-msgstr "rientra a casa"
-
-#: templates/people/_schedule_row.html:12 templates/visits/calendar.html:28
-msgid "pickup"
-msgstr "ritiro"
 
 #: templates/people/_schedule_row.html:16 templates/visits/calendar.html:30
 msgid "arrives today"
@@ -3954,7 +4101,7 @@ msgstr "Percorso"
 msgid "Lead stage"
 msgstr "Fase del contatto"
 
-#: templates/people/person_detail.html:72 templates/people/today.html:25
+#: templates/people/person_detail.html:72 templates/people/today.html:26
 msgid "Follow-ups"
 msgstr "Richiami"
 
@@ -4120,63 +4267,67 @@ msgstr "Contatti dalle campagne trovate"
 msgid "Type at least 2 characters."
 msgstr "Scrivi almeno 2 caratteri."
 
-#: templates/people/today.html:14
+#: templates/people/today.html:12
+msgid "Google Calendar sync problem:"
+msgstr "Problema di sincronizzazione Google Calendar:"
+
+#: templates/people/today.html:15
 msgid "Today's schedule"
 msgstr "Programma di oggi"
 
-#: templates/people/today.html:15
+#: templates/people/today.html:16
 msgid "No appointments, calls or video calls today."
 msgstr "Nessun appuntamento, chiamata o videochiamata oggi."
 
-#: templates/people/today.html:28
+#: templates/people/today.html:29
 msgid "Nothing due today."
 msgstr "Niente in scadenza oggi."
 
-#: templates/people/today.html:32
+#: templates/people/today.html:33
 msgid "New leads to contact"
 msgstr "Nuovi contatti da chiamare"
 
-#: templates/people/today.html:33
+#: templates/people/today.html:34
 msgid "Every new lead has been contacted."
 msgstr "Tutti i nuovi contatti sono stati contattati."
 
-#: templates/people/today.html:34
+#: templates/people/today.html:35
 #, python-format
 msgid "See all %(n)s →"
 msgstr "Vedi tutti i %(n)s →"
 
-#: templates/people/today.html:38
+#: templates/people/today.html:39
 msgid "Preventivs waiting for an answer"
 msgstr "Preventivi in attesa di risposta"
 
-#: templates/people/today.html:44
+#: templates/people/today.html:45
 #, python-format
 msgid "sent %(days)s day ago"
 msgid_plural "sent %(days)s days ago"
 msgstr[0] "inviato %(days)s giorno fa"
 msgstr[1] "inviato %(days)s giorni fa"
 
-#: templates/people/today.html:48
+#: templates/people/today.html:49
 msgid "No preventiv is waiting for an answer."
 msgstr "Nessun preventivo in attesa di risposta."
 
-#: templates/people/today.html:54
+#: templates/people/today.html:55
 msgid "update"
 msgstr "aggiornare"
 
-#: templates/people/today.html:54
+#: templates/people/today.html:55
 msgid "date passed: mark it done or move it"
 msgstr "data passata: segnala come fatta o spostala"
 
-#: templates/people/today.html:59
+#: templates/people/today.html:60
 msgid "No visits in the next 14 days."
 msgstr "Nessuna visita nei prossimi 14 giorni."
 
-#: templates/people/today.html:63
+#: templates/people/today.html:64
 msgid "Going cold"
 msgstr "Si stanno raffreddando"
 
-#: templates/people/today.html:64
+#: templates/people/today.html:65
 #, python-format
 msgid ""
 "Open leads with no contact for %(days)s day or more and no follow-up planned."
@@ -4186,15 +4337,15 @@ msgid_plural ""
 msgstr[0] "Contatti aperti senza contatto da %(days)s giorno o più e senza richiamo pianificato."
 msgstr[1] "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."
 
-#: templates/people/today.html:65
+#: templates/people/today.html:66
 msgid "No lead is going cold."
 msgstr "Nessun contatto si sta raffreddando."
 
-#: templates/people/today.html:69
+#: templates/people/today.html:70
 msgid "Next 7 days"
 msgstr "Prossimi 7 giorni"
 
-#: templates/people/today.html:70
+#: templates/people/today.html:71
 msgid "No follow-ups planned this week."
 msgstr "Nessun richiamo pianificato questa settimana."
 
@@ -4703,9 +4854,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #, python-format
 #~ msgid "All notes (%(n)s)"
 #~ msgstr "Tutte le note (%(n)s)"
-
-#~ msgid "Last problem"
-#~ msgstr "Ultimo problema"
 
 #~ msgid "Campaigns and analytics"
 #~ msgstr "Campagne e statistiche"
