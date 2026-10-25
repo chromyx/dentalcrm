@@ -49,6 +49,8 @@ def meta_page(request):
                     f.import_enabled = f.form_id in enabled
                     f.save()
             conn.active = bool(request.POST.get("active"))
+            if request.POST.get("import_days", "").isdigit():
+                conn.import_days = min(max(int(request.POST["import_days"]), 1), 90)
             conn.save()
             messages.success(request, _("Saved."))
             return redirect("marketing:meta")

@@ -21,6 +21,10 @@
     <option value="">{% translate "All sources" %}</option>
     {% for s in sources %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == filters.source %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
   </select>
+  <select name="campaign" aria-label="{% translate 'Campaign' %}">
+    <option value="">{% translate "All campaigns" %}</option>
+    {% for value, label, n in campaigns %}<option value="{{ value }}" {% if value == filters.campaign %}selected{% endif %}>{{ label }} ({{ n }})</option>{% endfor %}
+  </select>
   <select name="sort" aria-label="{% translate 'Sort' %}">
     <option value="-received" {% if filters.sort == "-received" %}selected{% endif %}>{% translate "Newest first" %}</option>
     <option value="received" {% if filters.sort == "received" %}selected{% endif %}>{% translate "Oldest first" %}</option>
@@ -37,7 +41,7 @@
       <strong>{{ lead.person.display_name }}</strong>
       {% if lead.person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
       {% if lead.converted_at %}<span class="pill">{% translate "Patient" %}</span>{% endif %}
-      <small class="muted">{{ lead.received_at|date:"d.m.Y" }}{% if lead.source %} · {{ lead.source }}{% endif %}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %}</small>
+      <small class="muted">{{ lead.received_at|date:"d.m.Y" }}{% if lead.source %} · {{ lead.source }}{% endif %}{% if lead.campaign_label %} · {{ lead.campaign_label }}{% endif %}</small>
       <small class="muted">{{ lead.person.phone|phone }}</small>
     </span>
   </a>

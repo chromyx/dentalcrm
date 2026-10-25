@@ -70,11 +70,17 @@ def lead_list(request):
         qs = qs.filter(stage=Lead.Stage.LOST)
     if source.isdigit():
         qs = qs.filter(source_id=int(source))
+    campaign = request.GET.get("campaign", "")
+    campaigns, form_names = services.campaign_choices(qs)
+    if campaign:
+        qs = qs.filter(**services.campaign_filter(campaign))
     qs = qs.order_by(*LEAD_SORTS.get(sort, LEAD_SORTS["-received"]))
     page, query_string = _page(request, qs)
+    for lead in page:
+        lead.campaign_label = lead.campaign_name or (form_names.get(lead.form_id) and _("Form: %(name)s") % {"name": form_names[lead.form_id]}) or ""
     return render(request, "people/lead_list.html", {
-        "page": page, "query_string": query_string, "sources": LeadSource.objects.all(),
-        "filters": {"q": q, "status": status, "source": source, "sort": sort},
+        "page": page, "query_string": query_string, "sources": LeadSource.objects.all(), "campaigns": campaigns,
+        "filters": {"q": q, "status": status, "source": source, "sort": sort, "campaign": campaign},
     })
 
 

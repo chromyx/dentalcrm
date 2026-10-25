@@ -17,9 +17,22 @@ from .models import AdSpend, MetaConnection, MetaForm, SyncRun
 
 ZERO = Decimal("0")
 LEAD_FIELDS = "id,created_time,field_data,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,form_id,platform"
-NAME_KEYS = {"full_name", "nome_completo", "first_name", "last_name", "nome", "cognome"}
-PHONE_KEYS = {"phone_number", "phone", "numero_di_telefono", "telefono"}
-EMAIL_KEYS = {"email", "e-mail"}
+# Forms ask in any language and with custom questions ("Nom complet", "Numéro whatsapp"…), so fields are recognised
+# by words in their name. Order matters: the first matching question wins.
+FULL_NAME_WORDS = ("full_name", "full name", "nome_completo", "nome completo", "nom_complet", "nom complet", "nome e cognome",
+                   "name", "nome", "nom")
+FIRST_NAME_WORDS = ("first_name", "first name", "prénom", "prenom", "nome")
+LAST_NAME_WORDS = ("last_name", "last name", "surname", "cognome", "nom de famille")
+PHONE_WORDS = ("phone", "telefon", "téléphone", "whatsapp", "cellulare", "mobile", "numéro", "numero", "number")
+EMAIL_WORDS = ("email", "e-mail", "mail")
+NOT_A_NAME = ("url", "inbox", "country", "pays", "paese", "city", "città", "ville")
+
+
+def _find(answers, words, exclude=()):
+    for key, value in answers.items():
+        if value and any(w in key for w in words) and not any(x in key for x in exclude):
+            return key
+    return None
 
 
 # ---------- Connection ----------
@@ -116,11 +129,13 @@ def sync_leads():
     def run(conn):
         page_token, count = _page_token(conn), 0
         for form in MetaForm.objects.filter(import_enabled=True):
-            params = {"fields": LEAD_FIELDS, "limit": 100}
-            if form.last_lead_at:
-                params["filtering"] = [{"field": "time_created", "operator": "GREATER_THAN",
-                                        "value": int(form.last_lead_at.timestamp()) - 60}]
+            window_start = timezone.now() - timedelta(days=conn.import_days)
+            since = max(form.last_lead_at - timedelta(minutes=1), window_start) if form.last_lead_at else window_start
+            params = {"fields": LEAD_FIELDS, "limit": 100,
+                      "filtering": [{"field": "time_created", "operator": "GREATER_THAN", "value": int(since.timestamp())}]}
             for data in meta.get_all(f"{form.form_id}/leads", page_token, **params):
+                if _received(data.get("created_time")) < window_start:
+                    continue  # Meta's filter is the main guard; this keeps older leads out whatever Meta sends
                 lead, created = import_lead(data)
                 count += created
                 if lead and (form.last_lead_at is None or lead.received_at > form.last_lead_at):
@@ -147,14 +162,23 @@ def import_lead(data):
     """One lead from Meta -> (Lead, created). The same Meta lead is never imported twice. A known phone or email
     joins the existing person (a returning contact) instead of creating a duplicate."""
     external_id = f"meta:{data['id']}"
-    existing = Lead.all_objects.filter(external_id=external_id).first()
-    if existing:
-        return existing, False
+    existing = Lead.all_objects.filter(external_id=external_id).select_related("person").first()
     answers = _answers(data.get("field_data"))
-    full = answers.get("full_name") or answers.get("nome_completo") or " ".join(
-        x for x in (answers.get("first_name") or answers.get("nome"), answers.get("last_name") or answers.get("cognome")) if x)
-    raw_phone = next((answers[k] for k in PHONE_KEYS if answers.get(k)), "")
-    email = next((answers[k] for k in EMAIL_KEYS if answers.get(k)), "")
+    used = set()
+    first_key, last_key = _find(answers, FIRST_NAME_WORDS, NOT_A_NAME), _find(answers, LAST_NAME_WORDS, NOT_A_NAME)
+    if first_key and last_key and first_key != last_key:
+        full, used = f"{answers[first_key]} {answers[last_key]}", {first_key, last_key}
+    else:
+        name_key = _find(answers, FULL_NAME_WORDS, NOT_A_NAME + EMAIL_WORDS + PHONE_WORDS)
+        full, used = (answers[name_key], {name_key}) if name_key else ("", set())
+    phone_key = _find(answers, PHONE_WORDS, ("url",))
+    email_key = _find(answers, EMAIL_WORDS, ("url",))
+    raw_phone = answers[phone_key] if phone_key else ""
+    email = answers[email_key] if email_key and "@" in answers[email_key] else ""
+    used |= {k for k in (phone_key, email_key) if k}
+    if existing:
+        _fill_missing(existing.person, full, raw_phone, email)  # earlier imports get what they missed
+        return existing, False
     try:
         phone = people.normalize_phone(raw_phone)
     except ValidationError:
@@ -183,13 +207,71 @@ def import_lead(data):
         adset_id=data.get("adset_id") or "", ad_id=data.get("ad_id") or "", form_id=data.get("form_id") or "",
         platform=platform[:10],
     )
-    other = [f"{k.replace('_', ' ').capitalize()}: {v}" for k, v in answers.items()
-             if v and k not in NAME_KEYS | PHONE_KEYS | EMAIL_KEYS]
+    other = [f"{k.replace('_', ' ').capitalize()}: {v}" for k, v in answers.items() if v and k not in used]
     if raw_phone and not phone:
         other.append(_("Phone as typed (check it): %(phone)s") % {"phone": raw_phone})
     if other:
         Note.objects.create(person=person, text=_("Answers from the Meta form:") + "\n" + "\n".join(other))
     return lead, True
+
+
+def _fill_missing(person, full, raw_phone, email):
+    """Only empty fields are filled: anything typed in the CRM is never overwritten."""
+    changed = False
+    if full and not (person.first_name or person.last_name):
+        first, last, _username = people.name_from_handle(full)
+        person.first_name, person.last_name = first[:80], last[:80]
+        person.social_handle = person.social_handle or full[:120]
+        changed = True
+    if raw_phone and not person.phone:
+        try:
+            phone = people.normalize_phone(raw_phone)
+        except ValidationError:
+            phone = ""
+        if phone and not people.find_duplicates(phone=phone, exclude_pk=person.pk).exists():
+            person.phone, changed = phone, True
+    if email and not person.email:
+        person.email, changed = email[:254], True
+    if changed:
+        person.save()
+
+
+def remove_old_imports(days=None):
+    """Remove leads imported from Meta that are older than the import window AND that nobody has worked on:
+    no contact, follow-up, preventiv, visit, payment, cost, document, own note or patient file. Anything touched stays.
+    The person goes too when they came only from such a lead. Returns (leads removed, people removed)."""
+    from apps.people.models import Note
+
+    days = days or MetaConnection.get().import_days
+    cutoff = timezone.now() - timedelta(days=days)
+    answers_title = _("Answers from the Meta form:")
+    removed_leads = removed_people = 0
+    for lead in Lead.all_objects.filter(external_id__startswith="meta:", received_at__lt=cutoff).select_related("person"):
+        person = lead.person
+        own_notes = Note.all_objects.filter(person=person).exclude(text__startswith=answers_title)
+        touched = (hasattr(person, "patient") or own_notes.exists() or person.contacts.exists() or person.follow_ups.exists()
+                   or person.quotations.exists() or person.visits.exists() or person.payments.exists()
+                   or person.expenses.exists() or person.documents.exists() or lead.stage != Lead.Stage.NEW)
+        if touched:
+            continue
+        with transaction.atomic():
+            lead.hard_delete()
+            removed_leads += 1
+            if not Lead.all_objects.filter(person=person).exists():
+                for note in Note.all_objects.filter(person=person):
+                    note.hard_delete()
+                person.tags.clear()
+                person.hard_delete()
+                removed_people += 1
+    return removed_leads, removed_people
+
+
+def refill_from_meta():
+    """Read every lead again from the switched-on forms and fill in names, phones and emails that are still empty."""
+    for form in MetaForm.objects.filter(import_enabled=True):
+        form.last_lead_at = None
+        form.save()
+    return sync_leads()
 
 
 # ---------- Ad spend ----------
@@ -265,7 +347,8 @@ def campaigns(start=None, end=None):
     from apps.finance.models import Payment
 
     spends = AdSpend.objects.all()
-    leads = Lead.all_objects.exclude(campaign_name="", campaign_id="").select_related("person")
+    leads = Lead.all_objects.exclude(campaign_name="", campaign_id="", form_id="").select_related("person")
+    form_names = dict(MetaForm.objects.values_list("form_id", "name"))
     if start:
         spends = spends.filter(date__gte=start, date__lte=end)
         leads = leads.filter(received_at__date__gte=start, received_at__date__lte=end)
@@ -283,7 +366,11 @@ def campaigns(start=None, end=None):
         r["platform_leads"] += s.platform_leads
         r["manual"] |= s.source == AdSpend.Source.MANUAL
     for lead in leads:
-        r = row(lead.campaign_id or f"name:{lead.campaign_name}", lead.campaign_name or lead.campaign_id)
+        if lead.campaign_id or lead.campaign_name:
+            r = row(lead.campaign_id or f"name:{lead.campaign_name}", lead.campaign_name or lead.campaign_id)
+        else:
+            r = row(f"form:{lead.form_id}", _("Form: %(name)s") % {"name": form_names.get(lead.form_id, lead.form_id)})
+            r["by_form"] = True
         r["leads"] += 1
         r["person_ids"].add(lead.person_id)
         if lead.converted_at:

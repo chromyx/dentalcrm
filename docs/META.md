@@ -28,22 +28,22 @@
 ## 2. A "system user" for the CRM
 1. **business.facebook.com → Settings (Business settings) → Users → System users → Add**.
 2. **Name:** "CRM". **Role:** Admin.
-3. **Assign assets** to it:
-   - **Pages:** the clinic's page, with permission to **manage leads** (or full control).
-   - **Ad accounts:** the clinic's ad account, with permission to **view performance**.
-   - **Apps:** "Dream Dental CRM".
+3. **Assign assets** to it (read-only, checked 2026-10-25):
+   - **Pages:** the clinic's page, partial access with **only "Leads"** on.
+   - **Ad accounts:** the clinic's ad account, **only "View performance"**. Meta then blocks creating, editing or paying for ads.
+   - **Apps:** "Dream Dental CRM", **"Develop app"** (Manage app off).
 
 ## 3. Create the access key (token)
 1. Still on the system user, press **Generate new token**.
 2. **App:** Dream Dental CRM. **Expiry:** **Never**.
-3. Tick these permissions:
+3. Tick **only** these five permissions:
    - `leads_retrieval`
    - `pages_show_list`
    - `pages_read_engagement`
-   - `pages_manage_metadata`
-   - `pages_manage_ads`
+   - `pages_manage_ads` (Meta requires it to read lead forms; the page access above limits it to leads)
    - `ads_read`
-   - `business_management`
+
+   Never tick `ads_management` or `business_management`.
 4. **Copy the token straight into your password manager.** Meta shows it only once.
 
 ## 4. Allow the CRM to see leads
@@ -60,7 +60,9 @@
 5. Press **Sync now**. New leads appear under **Leads** and on **Today**, and spend appears under **Campaigns**.
 
 ## Good to know
-- **Only new leads:** the first sync brings the leads Meta still keeps (normally the last 90 days). After that, only new ones.
+- **Only the last 14 days** are imported (Settings → Meta, changeable 1–90). Older leads in Meta are left out.
+- **Any question wording works:** name, phone and email are recognised in any language ("Nom complet", "Numéro whatsapp", "Whatsapp number"…); other answers become a note.
+- **Leads without a campaign** came from ads in an ad account the key can't see. They're grouped by their form, both in the Leads filter and on Campaigns. To get their campaigns and spend, assign that ad account to the system user too (View performance only).
 - **If Meta refuses later** (key removed, permission changed, password reset on the business): the CRM shows the problem on **Today** (administrators) and on **Settings → Meta**. Nothing is lost; generate a new key and paste it again.
 - **The key is stored encrypted** in the database and never shown again. If the CRM's `DJANGO_SECRET_KEY` is ever changed, paste the key once more.
 - **Other channels** (Google, flyers, an agency): **Campaigns → + Spend entered by hand**. Use the same campaign name the leads have, and the cost per lead works the same way.

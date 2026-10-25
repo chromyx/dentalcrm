@@ -246,3 +246,36 @@ def timeline(person, limit=100):
             items.append({"at": visit.done_at, "kind": "visit_done", "obj": visit})
     items.sort(key=lambda i: i["at"], reverse=True)
     return items[:limit]
+
+
+def campaign_choices(leads):
+    """[(value, label, count)] for the campaign filter on the leads list, biggest first, plus {form id: form name}.
+    Leads whose ad ran in an ad account the CRM can't see have no campaign: they are grouped by their Meta form."""
+    from collections import Counter
+
+    from apps.marketing.models import MetaForm
+
+    form_names = dict(MetaForm.objects.values_list("form_id", "name"))
+    counts, labels = Counter(), {}
+    for campaign_id, name, form_id in leads.values_list("campaign_id", "campaign_name", "form_id"):
+        if campaign_id or name:
+            key, label = (f"c:{campaign_id}" if campaign_id else f"n:{name}"), name or campaign_id
+        elif form_id:
+            key, label = f"f:{form_id}", _("Form: %(name)s") % {"name": form_names.get(form_id, form_id)}
+        else:
+            key, label = "none", _("No campaign")
+        counts[key] += 1
+        labels[key] = label
+    return [(key, labels[key], n) for key, n in counts.most_common()], form_names
+
+
+def campaign_filter(value):
+    """The lookup for one campaign-filter value (see campaign_choices)."""
+    kind, _sep, rest = value.partition(":")
+    if kind == "c":
+        return {"campaign_id": rest}
+    if kind == "n":
+        return {"campaign_name": rest, "campaign_id": ""}
+    if kind == "f":
+        return {"form_id": rest, "campaign_id": "", "campaign_name": ""}
+    return {"campaign_id": "", "campaign_name": "", "form_id": ""}

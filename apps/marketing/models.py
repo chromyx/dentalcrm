@@ -25,6 +25,8 @@ class MetaConnection(models.Model):
     page_id = models.CharField(max_length=40, blank=True)
     page_name = models.CharField(max_length=200, blank=True)
     active = models.BooleanField(_("import is on"), default=True)
+    import_days = models.PositiveSmallIntegerField(_("import leads from the last … days"), default=14,
+                                                   help_text=_("Older leads in Meta are left out."))
     connected_at = models.DateTimeField(null=True, blank=True)
     last_leads_sync = models.DateTimeField(null=True, blank=True)
     last_spend_sync = models.DateTimeField(null=True, blank=True)

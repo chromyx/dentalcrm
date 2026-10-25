@@ -17,7 +17,7 @@ TOKEN = "fake-system-user-token"
 
 def lead_data(n, **extra):
     data = {
-        "id": f"9{n:04d}", "created_time": "2026-10-20T09:30:00+0000", "platform": "ig", "form_id": "F1",
+        "id": f"9{n:04d}", "created_time": timezone_now_text(), "platform": "ig", "form_id": "F1",
         "campaign_id": "C1", "campaign_name": "Implants Italia", "adset_id": "S1", "adset_name": "Bari 35-65",
         "ad_id": "A1", "ad_name": "Video 1",
         "field_data": [{"name": "full_name", "values": [f"mario.rossi{n}"]}, {"name": "phone_number", "values": ["+39 345 123 45" + f"{n:02d}"]},
@@ -160,3 +160,86 @@ def test_a_failing_part_stays_visible_when_another_part_works(connected, graph, 
 def test_changing_only_the_key_keeps_the_ad_account(connected):
     services.connect(TOKEN)
     assert MetaConnection.get().ad_account_id == "act_1234567"
+
+
+def test_custom_questions_in_other_languages_are_recognised(connected, graph):
+    graph.leads = [{"id": "77", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1", "field_data": [
+        {"name": "nom_complet", "values": ["Claire Dubois"]}, {"name": "numéro_whatsapp", "values": ["+33 6 12 34 56 78"]},
+        {"name": "pays", "values": ["France"]}, {"name": "inbox_url", "values": ["https://example.com/inbox"]}]}]
+    services.sync_leads()
+    person = Lead.objects.get(external_id="meta:77").person
+    assert (person.first_name, person.last_name, person.phone) == ("Claire", "Dubois", "+33612345678")
+    note = Note.objects.get(person=person).text
+    assert "Pays: France" in note and "Claire" not in note
+
+
+def test_refill_fills_only_empty_fields_of_earlier_imports(connected, graph):
+    graph.leads = [{"id": "78", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1",
+                    "field_data": [{"name": "whatsapp_number", "values": ["+39 333 111 2222"]}]}]
+    services.sync_leads()
+    lead = Lead.objects.get(external_id="meta:78")
+    lead.person.first_name = "Typed in CRM"
+    lead.person.save()
+    graph.leads[0]["field_data"].append({"name": "full_name", "values": ["Luca Bianchi"]})
+    services.refill_from_meta()
+    lead.person.refresh_from_db()
+    assert lead.person.first_name == "Typed in CRM" and lead.person.phone == "+393331112222"
+    assert Lead.objects.filter(external_id="meta:78").count() == 1
+
+
+def test_leads_without_campaign_are_grouped_by_form(connected, graph):
+    graph.leads = [{"id": "79", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1",
+                    "field_data": [{"name": "full_name", "values": ["A B"]}]}]
+    services.sync_leads()
+    names = [r["name"] for r in services.campaigns(date(2026, 10, 1), date(2026, 10, 31))["rows"]]
+    assert "Form: Implants form IT" in names
+
+
+def test_only_the_last_14_days_are_imported(connected, graph):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    recent = (timezone.now() - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    old = (timezone.now() - timedelta(days=40)).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    graph.leads = [lead_data(5, created_time=recent), lead_data(6, created_time=old)]
+    services.sync_leads()
+    assert list(Lead.objects.values_list("external_id", flat=True)) == ["meta:90005"]
+    filtering = next(p for path, p in graph.calls if path == "F1/leads")["filtering"]
+    assert filtering[0]["field"] == "time_created"
+
+
+def test_removing_old_imports_keeps_anything_worked_on(connected, graph):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.people.models import FollowUp
+
+    services.sync_leads()  # the fixture leads are from 20.10.2026
+    old = Lead.objects.get(external_id="meta:90001")
+    worked = Lead.objects.get(external_id="meta:90002")
+    for lead in (old, worked):
+        lead.received_at = timezone.now() - timedelta(days=30)
+        lead.save()
+    FollowUp.objects.create(person=worked.person, due_on=timezone.localdate())
+    assert services.remove_old_imports(14) == (1, 1)
+    assert not Person.objects.filter(pk=old.person_id).exists() and Lead.objects.filter(pk=worked.pk).exists()
+
+
+def test_leads_list_campaign_filter(client, django_user_model, connected, graph):
+    graph.leads = [lead_data(1), {"id": "80", "created_time": lead_data(1)["created_time"], "form_id": "F1",
+                                  "field_data": [{"name": "full_name", "values": ["Nina Form"]}]}]
+    graph.leads[0]["created_time"] = graph.leads[1]["created_time"] = timezone_now_text()
+    services.sync_leads()
+    client.force_login(django_user_model.objects.create_user("c", password="x" * 12))
+    page = client.get(reverse("people:lead_list"), {"campaign": "f:F1"}).content.decode()
+    assert "Nina Form" in page and "Mario" not in page and "Form: Implants form IT (1)" in page
+    page = client.get(reverse("people:lead_list"), {"campaign": "c:C1"}).content.decode()
+    assert "Mario" in page and "Nina Form" not in page
+
+
+def timezone_now_text():
+    from django.utils import timezone
+
+    return timezone.now().strftime("%Y-%m-%dT%H:%M:%S+0000")

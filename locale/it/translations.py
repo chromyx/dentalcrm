@@ -1054,6 +1054,14 @@ IT = {
     'Sync history': 'Storico sincronizzazioni',
     'For channels other than Meta (Google, flyers, agencies…), or spend from before Meta was connected.': 'Per canali diversi da Meta (Google, volantini, agenzie…), o spese di prima del collegamento a Meta.',
     'Remove this spend?': 'Togliere questa spesa?',
+    # Meta import window and campaign filter
+    'import leads from the last … days': 'importa i contatti degli ultimi … giorni',
+    'Older leads in Meta are left out.': 'I contatti più vecchi in Meta vengono esclusi.',
+    'Form: %(name)s': 'Modulo: %(name)s',
+    'No campaign': 'Nessuna campagna',
+    'Import leads from the last': 'Importa i contatti degli ultimi',
+    'days (older leads in Meta are left out)': 'giorni (i contatti più vecchi in Meta vengono esclusi)',
+    'All campaigns': 'Tutte le campagne',
 }
 
 PLURALS = {
