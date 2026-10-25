@@ -82,7 +82,7 @@ def generated(person):
                                  "kind": _("Visit PDF")})
     from apps.finance.models import Payment
 
-    for p in Payment.objects.filter(person=person).order_by("-date"):
+    for p in Payment.objects.filter(person=person, status=Payment.Status.PAID).order_by("-date"):
         items["payments"].append({"title": f"{p.number} · {p.get_kind_display()}", "date": p.date,
                                   "url_name": "finance:payment_receipt", "pk": p.pk, "kind": _("Payment receipt")})
     for e in Expense.objects.filter(person=person).exclude(receipt="").order_by("-date"):

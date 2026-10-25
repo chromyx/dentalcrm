@@ -65,6 +65,10 @@ class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
         PAYMENT = "payment", _("Payment")
         REFUND = "refund", _("Refund")
 
+    class Status(models.TextChoices):
+        PAID = "paid", pgettext_lazy("payment status", "Paid")
+        EXPECTED = "expected", _("To be paid at the next visit")
+
     class Method(models.TextChoices):
         CASH = "cash", _("Cash")
         CARD = "card", _("Card")
@@ -74,6 +78,8 @@ class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
 
     person = models.ForeignKey("people.Person", on_delete=models.PROTECT, related_name="payments")
     kind = models.CharField(_("type"), max_length=10, choices=Kind.choices, default=Kind.PAYMENT)
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PAID, db_index=True,
+                              help_text=_("“To be paid at the next visit” is not counted as paid until you mark it paid."))
     amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
     currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices, default=Currency.EUR)
     date = models.DateField(_("date"), default=timezone.localdate)
@@ -94,7 +100,9 @@ class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
 
     @property
     def signed_eur(self):
-        """Euro value counted in the balance: refunds count negative."""
+        """Euro value counted in the balance: refunds count negative; a payment still to be made counts nothing."""
+        if self.status == self.Status.EXPECTED:
+            return Decimal("0")
         value = self.amount_eur or Decimal("0")
         return -value if self.kind == self.Kind.REFUND else value
 

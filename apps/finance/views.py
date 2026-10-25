@@ -79,6 +79,21 @@ def payment_archive(request, pk):
     return redirect(_expenses_tab(payment.person_id))
 
 
+@require_POST
+def payment_mark_paid(request, pk):
+    """An amount that was to be paid at the visit has now been paid: one tap, dated today."""
+    from django.utils import timezone
+
+    payment = get_object_or_404(Payment, pk=pk)
+    if payment.status == Payment.Status.EXPECTED:
+        payment.status, payment.date = Payment.Status.PAID, timezone.localdate()
+        if request.POST.get("method") in Payment.Method.values:
+            payment.method = request.POST["method"]
+        payment.save()
+        messages.success(request, _("Marked as paid."))
+    return redirect(request.POST.get("next") or _expenses_tab(payment.person_id))
+
+
 @require_GET
 def payment_receipt(request, pk):
     """A payment receipt PDF in the patient's language, made from the payment each time."""

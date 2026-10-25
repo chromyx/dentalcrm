@@ -64,13 +64,17 @@ class ExpenseForm(forms.ModelForm):
 class PaymentForm(forms.ModelForm):
     class Meta:
         model = Payment
-        fields = ["kind", "amount", "currency", "date", "method", "visit", "note"]
+        fields = ["kind", "status", "amount", "currency", "date", "method", "visit", "note"]
         widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), "amount": forms.NumberInput(attrs=MONEY)}
 
     def __init__(self, *args, person, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["visit"].queryset = person.visits.all()
         self.fields["visit"].required = False
+        self.fields["status"].required = False  # paid unless "to be paid at the next visit" is chosen
+
+    def clean_status(self):
+        return self.cleaned_data.get("status") or Payment.Status.PAID
 
     def clean(self):
         cleaned = super().clean()

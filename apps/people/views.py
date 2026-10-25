@@ -177,6 +177,9 @@ def person_detail(request, pk):
 
         context["expenses"] = person.expenses.select_related("visit")
         context["money"] = money(person)
+        from apps.finance.models import Payment
+
+        context["payment_methods"] = Payment.Method.choices
         context["lead_cost"] = person_lead_cost(person)
     if tab == "overview":
         open_quote = person.quotations.prefetch_related("versions").first()

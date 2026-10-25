@@ -68,13 +68,6 @@
     <input type="hidden" name="lost_reason" value="">
   </form>
   {% endif %}
-  <div class="strip-item">
-    <span class="muted">{% translate "Last contact" %}</span>
-    {% with days=person.days_since_contact %}
-      {% if days is None %}<strong class="stale">{% translate "never" %}</strong>
-      {% else %}<strong class="{% if days >= stale_days %}stale{% endif %}">{% if days == 0 %}{% translate "today" %}{% else %}{% blocktranslate count days=days %}{{ days }} day ago{% plural %}{{ days }} days ago{% endblocktranslate %}{% endif %}</strong>{% endif %}
-    {% endwith %}
-  </div>
   <div class="strip-item follow-ups">
     <span class="muted">{% translate "Follow-ups" %}</span>
     {% for f in open_follow_ups %}

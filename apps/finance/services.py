@@ -22,13 +22,16 @@ PERIODS = [("month", _("This month")), ("last_month", _("Last month")), ("quarte
 
 
 def summary(person):
-    """Cost totals per group and currency for one patient:
+    """Cost totals per group and currency for one patient, the lead cost (from the ad spend) included:
     [{"group": "travel", "label": "Travel and stay", "totals": {"EUR": Decimal, ...}}, ...] in a fixed order."""
-    return _by_group(Expense.objects.filter(person=person))
+    from apps.marketing.services import person_lead_cost
+
+    lead_cost = person_lead_cost(person)
+    return _by_group(Expense.objects.filter(person=person), extra={"acquisition": lead_cost} if lead_cost else None)
 
 
-def _by_group(expenses):
-    totals = {}
+def _by_group(expenses, extra=None):
+    totals = {group: {"EUR": amount} for group, amount in (extra or {}).items()}
     for e in expenses.exclude(status=Expense.Status.CANCELLED):
         group = totals.setdefault(e.group, {})
         group[e.currency] = group.get(e.currency, ZERO) + e.amount
@@ -72,11 +75,13 @@ def money(person):
     """Everything for the Money tab: price, paid, balance, what's due for done visits, payments and visit status."""
     payments = list(person.payments.select_related("visit"))
     paid = sum((p.signed_eur for p in payments), ZERO)
+    expected = [p for p in payments if p.status == Payment.Status.EXPECTED]
     agreed = price(person)
     balance = agreed["total"] - paid if agreed["total"] is not None else None
     due_now = max(agreed["done"] - paid, ZERO) if agreed["done"] is not None else None
     credit = -balance if balance is not None and balance < 0 else None  # paid more than the price so far
-    return {"price": agreed, "paid": paid, "balance": balance, "credit": credit, "due_now": due_now, "payments": payments}
+    return {"price": agreed, "paid": paid, "balance": balance, "credit": credit, "due_now": due_now, "payments": payments,
+            "expected": expected, "expected_total": sum((p.amount_eur or ZERO for p in expected), ZERO)}
 
 
 def visit_payments(person):
@@ -127,7 +132,7 @@ def _months_back(last_day, count=12):
 def clinic_overview(period="month", start=None, end=None):
     """The Finances page: key figures for the period, a 12-month chart, breakdowns, every patient, who still owes."""
     start, end = period_range(period, start=start, end=end)
-    payments = _in(Payment.objects.select_related("person"), start, end)
+    payments = _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person"), start, end)
     expenses = _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end)
     from apps.marketing.services import ad_spend_total
 
@@ -169,11 +174,15 @@ def clinic_overview(period="month", start=None, end=None):
 
     owing_candidates |= set(Visit.objects.values_list("person_id", flat=True))
     owing_candidates |= set(QuotationVersion.objects.filter(status=QuotationVersion.Status.ACCEPTED).values_list("quotation__person_id", flat=True))
+    from apps.marketing.services import lead_costs
+
+    lead_costs = lead_costs(start, end)  # each patient's share of the ad spend (already in the clinic's costs once)
+    ids |= set(lead_costs)
     rows, owing, outstanding = [], [], ZERO
     for person in Person.objects.filter(pk__in=ids | owing_candidates):
         m = money(person)
         paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
-        costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO)
+        costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO) + lead_costs.get(person.pk, ZERO)
         if m["balance"] and m["balance"] > 0:
             outstanding += m["balance"]
             owing.append({"person": person, "balance": m["balance"], "price": m["price"]["total"], "paid": m["paid"]})
@@ -233,7 +242,7 @@ def export_csv(start, end):
         text = str(text or "")
         return "'" + text if text[:1] in ("=", "+", "-", "@") else text
 
-    for p in _in(Payment.objects.select_related("person"), start, end).order_by("date", "id"):
+    for p in _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person"), start, end).order_by("date", "id"):
         writer.writerow([p.date.isoformat(), p.get_kind_display(), safe(p.person.display_name), safe(p.get_method_display()),
                          f"{p.amount:.2f}", p.currency, f"{p.signed_eur:.2f}"])
     for e in _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end).order_by("date", "id"):

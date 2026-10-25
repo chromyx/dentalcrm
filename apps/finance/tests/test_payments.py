@@ -74,3 +74,19 @@ def test_receipts_appear_in_the_payments_folder(person):
 
     Payment.objects.create(person=person, amount=D("50"))
     assert {f["key"]: f["count"] for f in folders(person)}["payments"] == 1
+
+
+def test_to_be_paid_at_the_next_visit_counts_only_once_marked_paid(logged_in, person):
+    visit = Visit.objects.create(person=person, number=2, status="projected")
+    VisitItem.objects.create(visit=visit, name="Crowns", unit_price=D("1000"))
+    post(logged_in, person, status="expected", amount="600", visit=visit.pk, note="second half")
+    payment = Payment.objects.get()
+    from apps.finance.services import money
+
+    m = money(person)
+    assert (m["paid"], m["balance"], m["expected_total"]) == (D("0"), D("1000.00"), D("600.00"))
+    tab = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "money"}).content.decode()
+    assert "To be paid at the next visit" in tab and reverse("finance:payment_mark_paid", args=[payment.pk]) in tab
+    logged_in.post(reverse("finance:payment_mark_paid", args=[payment.pk]), {"method": "cash"})
+    payment.refresh_from_db()
+    assert (payment.status, payment.method) == ("paid", "cash") and money(person)["balance"] == D("400.00")

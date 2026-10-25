@@ -243,3 +243,18 @@ def timezone_now_text():
     from django.utils import timezone
 
     return timezone.now().strftime("%Y-%m-%dT%H:%M:%S+0000")
+
+
+def test_lead_cost_counts_in_the_patients_costs(connected, graph):
+    from apps.finance.services import clinic_overview, summary
+
+    graph.insights = [{"campaign_id": "C1", "campaign_name": "Implants Italia", "date_start": timezone_now_text()[:10],
+                       "spend": "80.00", "account_currency": "EUR"}]
+    services.sync_leads()
+    services.sync_spend()
+    person = Lead.objects.get(external_id="meta:90001").person
+    groups = {g["group"]: g["totals"] for g in summary(person)}
+    assert groups["acquisition"] == {"EUR": D("40.00")}  # €80 ÷ 2 leads
+    data = clinic_overview("all")
+    row = next(r for r in data["rows"] if r["person"] == person)
+    assert row["costs"] == D("40.00") and data["costs"] == D("80.00")  # the clinic counts the spend once

@@ -335,6 +335,19 @@ def person_lead_cost(person):
     return sum(costs, ZERO) if costs else None
 
 
+def lead_costs(start=None, end=None):
+    """{person id: euros} for the leads received in the period that have a cost from the ad spend."""
+    leads = Lead.all_objects.exclude(campaign_id="", campaign_name="")
+    if start:
+        leads = leads.filter(received_at__date__gte=start, received_at__date__lte=end)
+    costs = {}
+    for lead in leads:
+        cost = lead_cost(lead)
+        if cost:
+            costs[lead.person_id] = costs.get(lead.person_id, ZERO) + cost
+    return costs
+
+
 def ad_spend_total(start=None, end=None):
     qs = AdSpend.objects.all()
     if start:
