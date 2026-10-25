@@ -155,3 +155,8 @@ def test_a_failing_part_stays_visible_when_another_part_works(connected, graph, 
     services.sync_spend()  # works
     assert [r.kind for r in services.problems()] == ["forms"]
     assert "pages_manage_ads" in MetaConnection.get().last_error
+
+
+def test_changing_only_the_key_keeps_the_ad_account(connected):
+    services.connect(TOKEN)
+    assert MetaConnection.get().ad_account_id == "act_1234567"

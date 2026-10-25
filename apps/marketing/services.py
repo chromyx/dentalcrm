@@ -65,7 +65,8 @@ def connect(token, ad_account_id=""):
     conn = MetaConnection.get()
     conn.set_token(token)
     account = ad_account_id.strip()
-    conn.ad_account_id = account if not account or account.startswith("act_") else f"act_{account}"
+    if account:  # left empty when only the key is changed: keep the saved ad account
+        conn.ad_account_id = account if account.startswith("act_") else f"act_{account}"
     conn.connected_at = timezone.now()
     if len(pages) == 1 or not any(p["id"] == conn.page_id for p in pages):
         conn.page_id, conn.page_name = pages[0]["id"], pages[0].get("name", "")
