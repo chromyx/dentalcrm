@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n people_tags %}
+{% block title %}{% translate "Today" %}{% endblock %}
+{% block mobile_title %}{% translate "Today" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% translate "Today" %} <span class="muted h-sub">{% now "l d.m.Y" %}</span></h1>
+  <span class="actions"><a class="btn" href="{% url 'people:lead_board' %}">{% translate "Lead board" %}</a><a class="btn primary" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a></span>
+</div>
+
+<div class="today-grid">
+  <section class="card">
+    <h2>{% translate "Follow-ups" %} <span class="count{% if overdue %} danger{% endif %}">{{ due_count }}</span></h2>
+    {% for f in overdue %}{% include "people/_fu_row.html" %}{% endfor %}
+    {% for f in due_today %}{% include "people/_fu_row.html" %}{% endfor %}
+    {% if not overdue and not due_today %}<p class="muted">{% translate "Nothing due today." %}</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{% translate "New leads to contact" %} <span class="count">{{ new_leads|length }}</span></h2>
+    {% for lead in new_leads %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every new lead has been contacted." %}</p>{% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Going cold" %} <span class="count">{{ going_cold|length }}</span></h2>
+    <p class="muted small">{% blocktranslate count days=stale_days %}Open leads with no contact for {{ days }} day or more and no follow-up planned.{% plural %}Open leads with no contact for {{ days }} days or more and no follow-up planned.{% endblocktranslate %}</p>
+    {% for lead in going_cold %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "No lead is going cold." %}</p>{% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Next 7 days" %} <span class="count">{{ upcoming|length }}</span></h2>
+    {% for f in upcoming %}{% include "people/_fu_row.html" %}{% empty %}<p class="muted">{% translate "No follow-ups planned this week." %}</p>{% endfor %}
+  </section>
+</div>
+<p class="muted small">{% translate "Appointments, arrivals and departures join this page as those parts are built." %}</p>
+{% endblock %}

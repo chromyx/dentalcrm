@@ -1,7 +1,25 @@
 {% extends "base.html" %}
-{% load i18n %}
-{% block title %}{{ person.display_name }}{% endblock %}
-{% block mobile_title %}{{ person.display_name }}{% endblock %}
+{% load i18n people_tags %}
+{% block title %}{{ person.display_name }}<script>
+  // After tapping Call / WhatsApp / Email, offer to log the contact (nothing is logged automatically).
+  document.querySelectorAll("[data-log]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var url = link.dataset.log;
+      setTimeout(function () { window.location.href = url; }, 600);
+    });
+  });
+</script>
+{% endblock %}
+{% block mobile_title %}{{ person.display_name }}<script>
+  // After tapping Call / WhatsApp / Email, offer to log the contact (nothing is logged automatically).
+  document.querySelectorAll("[data-log]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var url = link.dataset.log;
+      setTimeout(function () { window.location.href = url; }, 600);
+    });
+  });
+</script>
+{% endblock %}
 {% block content %}
 <p><a href="{% if person.is_patient %}{% url 'people:patient_list' %}{% else %}{% url 'people:lead_list' %}{% endif %}">← {% if person.is_patient %}{% translate "Patients" %}{% else %}{% translate "Leads" %}{% endif %}</a></p>
 
@@ -12,6 +30,7 @@
 </div>
 {% endif %}
 
+{# ---------- Header: always visible ---------- #}
 <section class="card profile">
   {% include "people/_avatar.html" with big=1 %}
   <div class="profile-main">
@@ -21,75 +40,159 @@
       {% if person.is_patient %}<span class="pill">{% translate "Patient" %}</span>{% else %}<span class="pill">{% translate "Lead" %}</span>{% endif %}
       {% if person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
       {% if person.age is not None %}{% blocktranslate with age=person.age %}{{ age }} years{% endblocktranslate %}{% endif %}
+      {% if person.phone %}· {{ person.phone|phone }}{% endif %}
+    </div>
+    <div class="tags">
+      {% for t in person.tags.all %}
+        <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-form">{% csrf_token %}
+          <span class="tag">{{ t.name }} <button type="submit" name="remove" value="{{ t.pk }}" aria-label="{% translate 'Remove tag' %} {{ t.name }}">×</button></span>
+        </form>
+      {% endfor %}
+      <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-add">{% csrf_token %}
+        <input name="add" list="tag-options" placeholder="+ {% translate 'tag' %}" aria-label="{% translate 'Add tag' %}" required maxlength="40">
+        <datalist id="tag-options">{% for t in all_tags %}<option value="{{ t.name }}">{% endfor %}</datalist>
+      </form>
     </div>
     <div class="actions">
-      {% if person.phone %}<a class="btn" href="tel:{{ person.phone }}">{% translate "Call" %}</a>
-      <a class="btn" href="{{ person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
-      {% if person.email %}<a class="btn" href="mailto:{{ person.email }}">{% translate "Email" %}</a>{% endif %}
+      <a class="btn primary" href="{% url 'people:log_contact' person.pk %}">{% translate "Log contact" %}</a>
+      {% if person.phone %}<a class="btn" href="tel:{{ person.phone }}" data-log="{% url 'people:log_contact' person.pk %}?channel=call">{% translate "Call" %}</a>
+      <a class="btn" href="{{ person.whatsapp_url }}" target="_blank" rel="noopener" data-log="{% url 'people:log_contact' person.pk %}?channel=whatsapp">WhatsApp</a>{% endif %}
+      {% if person.email %}<a class="btn" href="mailto:{{ person.email }}" data-log="{% url 'people:log_contact' person.pk %}?channel=email">{% translate "Email" %}</a>{% endif %}
+      <a class="btn" href="#note-text">+ {% translate "Note" %}</a>
       <a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit" %}</a>
       {% if open_lead and not person.is_patient %}<a class="btn primary" href="{% url 'people:lead_convert' open_lead.pk %}">{% translate "Make patient" %}</a>{% endif %}
     </div>
   </div>
 </section>
 
-<section class="card">
-  <h2>{% translate "Tags" %}</h2>
-  <div class="tags">
-    {% for t in person.tags.all %}
-      <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-form">{% csrf_token %}
-        <span class="tag">{{ t.name }} <button type="submit" name="remove" value="{{ t.pk }}" aria-label="{% translate 'Remove tag' %} {{ t.name }}">×</button></span>
-      </form>
-    {% empty %}<span class="muted">{% translate "No tags yet." %}</span>{% endfor %}
-  </div>
-  <form method="post" action="{% url 'people:tags' person.pk %}" class="inline-add">{% csrf_token %}
-    <input name="add" list="tag-options" placeholder="{% translate 'Add tag' %}" aria-label="{% translate 'Add tag' %}" required maxlength="40">
-    <datalist id="tag-options">{% for t in all_tags %}<option value="{{ t.name }}">{% endfor %}</datalist>
-    <button class="btn" type="submit">+</button>
+{# ---------- Status strip: where this person stands right now ---------- #}
+<section class="card status-strip">
+  {% if current_lead %}
+  <form method="post" action="{% url 'people:lead_stage' current_lead.pk %}" class="stage-form">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label class="muted" for="stage-select">{% translate "Lead stage" %}</label>
+    <select id="stage-select" name="stage" onchange="if(this.value==='lost'){var r=prompt('{% filter escapejs %}{% translate "Why was the lead lost?" %}{% endfilter %}');if(!r){this.value='{{ current_lead.stage }}';return;}this.form.lost_reason.value=r;}this.form.submit()">
+      {% for value, label in stages %}<option value="{{ value }}" {% if value == current_lead.stage %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <input type="hidden" name="lost_reason" value="">
   </form>
+  {% endif %}
+  <div class="strip-item">
+    <span class="muted">{% translate "Last contact" %}</span>
+    {% with days=person.days_since_contact %}
+      {% if days is None %}<strong class="stale">{% translate "never" %}</strong>
+      {% else %}<strong class="{% if days >= stale_days %}stale{% endif %}">{% if days == 0 %}{% translate "today" %}{% else %}{% blocktranslate count days=days %}{{ days }} day ago{% plural %}{{ days }} days ago{% endblocktranslate %}{% endif %}</strong>{% endif %}
+    {% endwith %}
+  </div>
+  <div class="strip-item follow-ups">
+    <span class="muted">{% translate "Follow-ups" %}</span>
+    {% for f in open_follow_ups %}
+      <span class="fu{% if f.is_overdue %} overdue{% endif %}">
+        <strong>{{ f.due_on|date:"d.m" }}</strong> {{ f.reason }}
+        <a href="{% url 'people:log_contact' person.pk %}?follow_up={{ f.pk }}">{% translate "Done" %}</a>
+        <a href="{% url 'people:follow_up_edit' f.pk %}">{% translate "Move" %}</a>
+      </span>
+    {% empty %}<span class="muted">{% translate "none planned" %}</span>{% endfor %}
+    <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}">+ {% translate "Follow-up" %}</a>
+  </div>
 </section>
 
-<section class="card">
-  <h2>{% translate "Contact details" %}</h2>
-  <dl class="facts">
-    <dt>{% translate "Phone" %}</dt><dd>{{ phone_display|default:"—" }}</dd>
-    {% if person.phone_alt %}<dt>{% translate "Second phone" %}</dt><dd>{{ phone_alt_display }}</dd>{% endif %}
-    <dt>{% translate "Email" %}</dt><dd>{{ person.email|default:"—" }}</dd>
-    <dt>{% translate "Date of birth" %}</dt><dd>{{ person.date_of_birth|date:"d.m.Y"|default:"—" }}</dd>
-    <dt>{% translate "Nationality" %}</dt><dd>{{ person.nationality|default:"—" }}</dd>
-    <dt>{% translate "Document language" %}</dt><dd>{{ person.get_preferred_language_display }}</dd>
-    <dt>{% translate "Address" %}</dt><dd>{{ person.address|linebreaksbr|default:"—" }}</dd>
-  </dl>
-  {% if person.notes %}<h3 class="h3">{% translate "Notes" %}</h3><p>{{ person.notes|linebreaksbr }}</p>{% endif %}
-</section>
+<div class="file-grid">
+  {# ---------- Notes: always visible, beside the tabs on a computer, above them on a phone ---------- #}
+  <aside class="card notes-panel" id="notes">
+    <h2>{% translate "Notes" %} <span class="muted">({{ notes_count }})</span></h2>
+    <form method="post" action="{% url 'people:note_add' person.pk %}" class="note-add">
+      {% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
+      <textarea id="note-text" name="text" rows="2" required placeholder="{% translate 'Type a note…' %}" aria-label="{% translate 'New note' %}"></textarea>
+      <label class="muted"><input type="checkbox" name="pinned"> {% translate "Pin" %}</label>
+      <button class="btn primary" type="submit">{% translate "Save note" %}</button>
+    </form>
+    {% for note in notes_preview %}{% include "people/_note.html" %}{% empty %}<p class="muted">{% translate "No notes yet." %}</p>{% endfor %}
+    {% if notes_count > notes_preview|length %}<a href="?tab=notes">{% blocktranslate with n=notes_count %}All notes ({{ n }}){% endblocktranslate %} →</a>{% endif %}
+  </aside>
 
-<section class="card">
-  <h2>{% translate "Preventivs" %}</h2>
-  <p class="muted">{% translate "Creating preventivs from here arrives in step A8." %}</p>
-</section>
+  <div class="file-main">
+    {# ---------- Tabs ---------- #}
+    <nav class="tabs" aria-label="{% translate 'Patient file sections' %}">
+      {% for key, label, step in tabs %}
+        <a href="?tab={{ key }}" class="{% if key == tab %}active{% endif %}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}{% if step %} <span class="soon">{{ step }}</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
 
-<section class="card">
-  <h2>{% translate "Visits" %}</h2>
-  <p class="muted">{% translate "“+ New visit” arrives in step A9b." %}</p>
-</section>
+    <section class="card tab-body">
+    {% if planned_step %}
+      <p><span class="pill">{% translate "Not built yet" %}</span></p>
+      <p>{% blocktranslate with step=planned_step %}This part of the patient file arrives in roadmap step {{ step }}.{% endblocktranslate %}</p>
 
-<section class="card">
-  <h2>{% translate "How they reached us" %}</h2>
-  {% for lead in leads %}
-    <div class="lead-row">
-      <strong>{{ lead.received_at|date:"d.m.Y" }}</strong>
-      {% if lead.source %}· {{ lead.source }}{% endif %}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %}
-      · {{ lead.get_stage_display }}
-      {% if lead.converted_at %}<span class="pill">{% translate "became patient" %} {{ lead.converted_at|date:"d.m.Y" }}</span>{% endif %}
-      {% if lead.notes %}<div class="muted">{{ lead.notes|linebreaksbr }}</div>{% endif %}
-    </div>
-  {% empty %}
-    <p class="muted">{% translate "Added directly as a patient." %}</p>
-  {% endfor %}
-</section>
+    {% elif tab == "overview" %}
+      <dl class="facts">
+        <dt>{% translate "Status" %}</dt><dd>{% if person.is_patient %}{{ person.patient.get_journey_stage_display }}{% else %}{% translate "Lead" %}{% if open_lead %} · {{ open_lead.get_stage_display }}{% endif %}{% endif %}</dd>
+        <dt>{% translate "Phone" %}</dt><dd>{{ person.phone|phone|default:"—" }}</dd>
+        <dt>{% translate "Email" %}</dt><dd>{{ person.email|default:"—" }}</dd>
+        <dt>{% translate "Document language" %}</dt><dd>{{ person.get_preferred_language_display }}</dd>
+        {% with lead=leads.0 %}{% if lead %}<dt>{% translate "Came from" %}</dt><dd>{{ lead.source|default:"—" }}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %} · {{ lead.received_at|date:"d.m.Y" }}</dd>{% endif %}{% endwith %}
+      </dl>
+      <p class="muted" style="font-size:.85rem">{% translate "Preventivs, visits, appointments, travel and payments will show their summary here as they are built." %}</p>
+      <h3 class="h3">{% translate "Timeline" %}</h3>
+      {% include "people/_timeline.html" %}
+      <a href="?tab=history">{% translate "Full history of changes" %} →</a>
 
-{% if not person.is_archived %}
-<form method="post" action="{% url 'people:archive' person.pk %}" onsubmit="return confirm('{% filter escapejs %}{% translate "Archive this person? Nothing is deleted and it can be restored." %}{% endfilter %}')">
-  {% csrf_token %}<button class="btn" type="submit">{% translate "Archive" %}</button>
-</form>
-{% endif %}
+    {% elif tab == "notes" %}
+      <form method="get" class="inline-add"><input type="hidden" name="tab" value="notes">
+        <input type="search" name="q" value="{{ notes_q }}" placeholder="{% translate 'Search notes' %}" aria-label="{% translate 'Search notes' %}">
+        <button class="btn" type="submit">{% translate "Search" %}</button></form>
+      {% for note in notes_all %}{% include "people/_note.html" with full=1 %}{% empty %}<p class="muted">{% translate "No notes found." %}</p>{% endfor %}
+
+    {% elif tab == "lead" %}
+      {% for lead in leads %}
+        <div class="lead-row">
+          <strong>{{ lead.received_at|date:"d.m.Y H:i" }}</strong> · {{ lead.source|default:"—" }} · {{ lead.get_stage_display }}
+          {% if lead.converted_at %}<span class="pill">{% translate "became patient" %} {{ lead.converted_at|date:"d.m.Y" }}</span>{% endif %}
+          <dl class="facts" style="margin-top:6px">
+            {% if lead.campaign_name %}<dt>{% translate "Campaign" %}</dt><dd>{{ lead.campaign_name }}</dd>{% endif %}
+            {% if lead.adset_name %}<dt>{% translate "Ad set" %}</dt><dd>{{ lead.adset_name }}</dd>{% endif %}
+            {% if lead.ad_name %}<dt>{% translate "Ad" %}</dt><dd>{{ lead.ad_name }}</dd>{% endif %}
+            {% if lead.lost_reason %}<dt>{% translate "Reason lost" %}</dt><dd>{{ lead.lost_reason }}</dd>{% endif %}
+          </dl>
+        </div>
+      {% empty %}
+        <p class="muted">{% translate "Added directly as a patient." %}</p>
+      {% endfor %}
+
+    {% elif tab == "details" %}
+      <dl class="facts">
+        <dt>{% translate "First name" %}</dt><dd>{{ person.first_name|default:"—" }}</dd>
+        <dt>{% translate "Last name" %}</dt><dd>{{ person.last_name|default:"—" }}</dd>
+        <dt>{% translate "Facebook / Instagram" %}</dt><dd>{{ person.social_handle|default:"—" }}</dd>
+        <dt>{% translate "Phone" %}</dt><dd>{{ person.phone|phone|default:"—" }}</dd>
+        <dt>{% translate "Second phone" %}</dt><dd>{{ person.phone_alt|phone|default:"—" }}</dd>
+        <dt>{% translate "Email" %}</dt><dd>{{ person.email|default:"—" }}</dd>
+        <dt>{% translate "Date of birth" %}</dt><dd>{{ person.date_of_birth|date:"d.m.Y"|default:"—" }}</dd>
+        <dt>{% translate "Nationality" %}</dt><dd>{{ person.nationality|default:"—" }}</dd>
+        <dt>{% translate "Document language" %}</dt><dd>{{ person.get_preferred_language_display }}</dd>
+        <dt>{% translate "Address" %}</dt><dd>{{ person.address|linebreaksbr|default:"—" }}</dd>
+      </dl>
+      <p><a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit details" %}</a></p>
+
+    {% elif tab == "history" %}
+      {% include "people/_activity.html" %}
+    {% endif %}
+    </section>
+
+    {% if not person.is_archived and tab == "details" %}
+    <form method="post" action="{% url 'people:archive' person.pk %}" onsubmit="return confirm('{% filter escapejs %}{% translate "Archive this person? Nothing is deleted and it can be restored." %}{% endfilter %}')">
+      {% csrf_token %}<button class="btn" type="submit">{% translate "Archive" %}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<script>
+  // After tapping Call / WhatsApp / Email, offer to log the contact (nothing is logged automatically).
+  document.querySelectorAll("[data-log]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var url = link.dataset.log;
+      setTimeout(function () { window.location.href = url; }, 600);
+    });
+  });
+</script>
 {% endblock %}

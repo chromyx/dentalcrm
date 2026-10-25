@@ -7,7 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.models import Tag
-from apps.people.models import Lead, LeadSource, PatientProfile, Person
+from apps.people.models import Lead, LeadSource, Note, PatientProfile, Person
 
 LEADS = [
     # (social handle or name, phone, source, campaign)
@@ -51,4 +51,6 @@ class Command(BaseCommand):
             PatientProfile.objects.create(person=person, journey_stage=PatientProfile.Journey.INTERESTED, is_sample=True)
             for tag in tags:
                 person.tags.add(Tag.get_or_create_by_name(tag))
+            Note.objects.create(person=person, text="Sample note: prefers appointments in the morning.", is_sample=True)
+            Note.objects.create(person=person, text="Sample pinned note: allergic to penicillin.", pinned=True, is_sample=True)
         self.stdout.write(self.style.SUCCESS(f"Added {len(LEADS)} sample leads and {len(PATIENTS)} sample patients."))

@@ -1,0 +1,75 @@
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+from .models import Package, PackageLine, Service, ServiceCategory, TextBlock
+
+MONEY = {"step": "0.01", "min": "0", "inputmode": "decimal"}
+
+
+class ServiceRowForm(forms.ModelForm):
+    """The one-row editor on the price list."""
+
+    class Meta:
+        model = Service
+        fields = ["category", "name_en", "name_it", "price", "standard_price", "unit", "included", "active"]
+        widgets = {
+            "price": forms.NumberInput(attrs=MONEY),
+            "standard_price": forms.NumberInput(attrs=MONEY),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        std, price = cleaned.get("standard_price"), cleaned.get("price")
+        if std is not None and price is not None and std < price:
+            self.add_error("standard_price", _("The standard price should not be lower than the price."))
+        return cleaned
+
+
+class ServiceForm(ServiceRowForm):
+    """Full editor with descriptions, warranty and notes."""
+
+    class Meta(ServiceRowForm.Meta):
+        fields = [
+            "category", "name_en", "name_it", "description_en", "description_it", "unit", "price", "standard_price",
+            "currency", "included", "warranty_en", "warranty_it", "active", "notes", "order",
+        ]
+        widgets = {
+            **ServiceRowForm.Meta.widgets,
+            "description_en": forms.Textarea(attrs={"rows": 2}),
+            "description_it": forms.Textarea(attrs={"rows": 2}),
+        }
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = ServiceCategory
+        fields = ["name_en", "name_it", "order"]
+
+
+class PackageForm(forms.ModelForm):
+    class Meta:
+        model = Package
+        fields = ["name", "description", "active"]
+
+
+class PackageLineForm(forms.ModelForm):
+    class Meta:
+        model = PackageLine
+        fields = ["service", "quantity", "visit_no"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["service"].queryset = Service.objects.filter(active=True).select_related("category")
+
+
+PackageLineFormSet = forms.inlineformset_factory(
+    Package, PackageLine, form=PackageLineForm, extra=3, can_delete=True, min_num=1, validate_min=True,
+)
+
+
+class TextBlockForm(forms.ModelForm):
+    class Meta:
+        model = TextBlock
+        fields = ["kind", "title_en", "title_it", "body_en", "body_it", "default_on", "suggest_above", "active", "order"]
+        widgets = {"body_en": forms.Textarea(attrs={"rows": 5}), "body_it": forms.Textarea(attrs={"rows": 5}),
+                   "suggest_above": forms.NumberInput(attrs=MONEY)}

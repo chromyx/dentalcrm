@@ -49,10 +49,10 @@ class Person(ArchivableModel, SampleDataMixin):
         help_text=_("Language of this person's preventivs and documents."),
     )
     address = models.TextField(_("address"), blank=True)
-    notes = models.TextField(_("notes"), blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name="people", verbose_name=_("tags"))
     photo = models.ImageField(_("profile photo"), storage=private_storage, upload_to="people/photos/", blank=True)
     merged_into = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    last_contacted_at = models.DateTimeField(_("last contacted"), null=True, blank=True, db_index=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -92,6 +92,12 @@ class Person(ArchivableModel, SampleDataMixin):
         return f"https://wa.me/{digits}" if digits else ""
 
     @property
+    def days_since_contact(self):
+        if not self.last_contacted_at:
+            return None
+        return (timezone.now() - self.last_contacted_at).days
+
+    @property
     def is_patient(self):
         profile = getattr(self, "patient", None)
         return profile is not None and not profile.is_archived
@@ -123,7 +129,6 @@ class Lead(ArchivableModel, SampleDataMixin):
     external_id = models.CharField(_("external lead ID"), max_length=100, blank=True, db_index=True)
     stage = models.CharField(_("stage"), max_length=20, choices=Stage.choices, default=Stage.NEW)
     lost_reason = models.CharField(_("reason lost"), max_length=200, blank=True)
-    follow_up_on = models.DateField(_("follow up on"), null=True, blank=True)
     notes = models.TextField(_("notes"), blank=True)
     converted_at = models.DateTimeField(_("became patient"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -135,6 +140,24 @@ class Lead(ArchivableModel, SampleDataMixin):
 
     def __str__(self):
         return f"{self.person.display_name} ({self.received_at:%d.%m.%Y})"
+
+
+class Note(ArchivableModel, SampleDataMixin):
+    """A dated note on a person's file. Pinned notes always show first (spec §7, §8)."""
+
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="person_notes")
+    text = models.TextField(_("note"))
+    pinned = models.BooleanField(_("pinned"), default=False)
+    created_at = models.DateTimeField(_("written"), default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-pinned", "-created_at", "-id"]
+        verbose_name = _("note")
+        verbose_name_plural = _("notes")
+
+    def __str__(self):
+        return self.text[:60]
 
 
 class PatientProfile(ArchivableModel, SampleDataMixin):
@@ -164,3 +187,97 @@ class PatientProfile(ArchivableModel, SampleDataMixin):
 
     def __str__(self):
         return self.person.display_name
+
+
+class LeadStageChange(models.Model):
+    """Every move of a lead between stages, recorded automatically by services.change_stage()."""
+
+    lead = models.ForeignKey(Lead, on_delete=models.CASCADE, related_name="stage_changes")
+    from_stage = models.CharField(max_length=20, choices=Lead.Stage.choices, blank=True)
+    to_stage = models.CharField(max_length=20, choices=Lead.Stage.choices)
+    at = models.DateTimeField(default=timezone.now)
+    note = models.CharField(max_length=250, blank=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+
+    def __str__(self):
+        return f"{self.get_from_stage_display() or '—'} → {self.get_to_stage_display()}"
+
+
+class ContactEvent(ArchivableModel, SampleDataMixin):
+    """One contact with a person: a call, a WhatsApp, an email... (spec §7, §15, §16)."""
+
+    class Channel(models.TextChoices):
+        WHATSAPP = "whatsapp", "WhatsApp"
+        CALL = "call", _("Phone call")
+        EMAIL = "email", _("Email")
+        SMS = "sms", "SMS"
+        SOCIAL = "social", _("Facebook / Instagram message")
+        IN_PERSON = "in_person", _("In person")
+        OTHER = "other", _("Other")
+
+    class Outcome(models.TextChoices):
+        REACHED = "reached", _("Spoke with them")
+        NO_ANSWER = "no_answer", _("No answer")
+        LEFT_MESSAGE = "left_message", _("Left a message")
+        INTERESTED = "interested", _("Interested")
+        NOT_INTERESTED = "not_interested", _("Not interested")
+        BOOKED = "booked", _("Booked a visit")
+        REPLIED = "replied", _("They contacted us")
+
+    class Source(models.TextChoices):
+        MANUAL = "manual", _("Entered by hand")
+        SYNCED = "synced", _("Synced from an integration")
+
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="contacts")
+    at = models.DateTimeField(_("when"), default=timezone.now)
+    channel = models.CharField(_("channel"), max_length=12, choices=Channel.choices, default=Channel.WHATSAPP)
+    outcome = models.CharField(_("result"), max_length=15, choices=Outcome.choices, default=Outcome.REACHED)
+    summary = models.TextField(_("summary"), blank=True)
+    source = models.CharField(max_length=8, choices=Source.choices, default=Source.MANUAL)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+        verbose_name = _("contact")
+        verbose_name_plural = _("contacts")
+
+    def __str__(self):
+        return f"{self.get_channel_display()} · {self.get_outcome_display()}"
+
+
+class FollowUp(ArchivableModel, SampleDataMixin):
+    """A reminder to contact someone on a date. Shown on the Today page until done (spec §15).
+
+    `rule_key` makes automatic follow-ups idempotent: the same rule never creates the same reminder twice.
+    """
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("To do")
+        DONE = "done", _("Done")
+        CANCELLED = "cancelled", _("Cancelled")
+
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="follow_ups")
+    due_on = models.DateField(_("due"))
+    reason = models.CharField(_("reason"), max_length=200, blank=True)
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN, db_index=True)
+    done_at = models.DateTimeField(_("done"), null=True, blank=True)
+    result = models.CharField(_("result"), max_length=250, blank=True)
+    rule_key = models.CharField(max_length=120, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["due_on", "id"]
+        verbose_name = _("follow-up")
+        verbose_name_plural = _("follow-ups")
+        constraints = [
+            models.UniqueConstraint(fields=["rule_key"], condition=~models.Q(rule_key=""), name="followup_rule_key_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.due_on:%d.%m.%Y} {self.reason}".strip()
+
+    @property
+    def is_overdue(self):
+        return self.status == self.Status.OPEN and self.due_on < timezone.localdate()

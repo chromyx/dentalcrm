@@ -1,0 +1,28 @@
+{% load i18n %}<ol class="timeline">
+{% for item in timeline %}
+  <li class="tl tl-{{ item.kind }}">
+    <span class="tl-when muted">{{ item.at|date:"d.m.Y H:i" }}</span>
+    {% with o=item.obj %}
+    {% if item.kind == "contact" %}
+      <span class="tl-what"><strong>{{ o.get_channel_display }}</strong> · {{ o.get_outcome_display }}{% if o.source == "synced" %} <span class="pill">{% translate "synced" %}</span>{% endif %}</span>
+      {% if o.summary %}<span class="tl-text">{{ o.summary|linebreaksbr }}</span>{% endif %}
+      <a class="tl-edit" href="{% url 'people:contact_edit' o.pk %}">{% translate "Correct" %}</a>
+    {% elif item.kind == "note" %}
+      <span class="tl-what"><strong>{% translate "Note" %}</strong>{% if o.pinned %} 📌{% endif %}</span>
+      <span class="tl-text">{{ o.text|truncatechars:300|linebreaksbr }}</span>
+    {% elif item.kind == "follow_up" %}
+      <span class="tl-what"><strong>{% translate "Follow-up" %}</strong> {{ o.get_status_display|lower }}: {{ o.reason }}{% if o.result %} · {{ o.result }}{% endif %}</span>
+    {% elif item.kind == "stage" %}
+      <span class="tl-what"><strong>{% translate "Stage" %}</strong> {{ o.get_from_stage_display|default:"—" }} → {{ o.get_to_stage_display }}</span>
+      {% if o.note %}<span class="tl-text">{{ o.note }}</span>{% endif %}
+    {% elif item.kind == "lead" %}
+      <span class="tl-what"><strong>{% translate "Lead received" %}</strong> {{ o.source|default:"" }}{% if o.campaign_name %} · {{ o.campaign_name }}{% endif %}</span>
+    {% elif item.kind == "converted" %}
+      <span class="tl-what"><strong>{% translate "Became a patient" %}</strong></span>
+    {% endif %}
+    {% endwith %}
+  </li>
+{% empty %}
+  <li class="muted">{% translate "Nothing yet. Log the first contact." %}</li>
+{% endfor %}
+</ol>

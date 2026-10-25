@@ -10,7 +10,7 @@ from PIL import Image
 from apps.audit.models import AuditLog
 from apps.core.models import Tag
 from apps.people import services
-from apps.people.models import Lead, LeadSource, PatientProfile, Person
+from apps.people.models import Lead, LeadSource, Note, PatientProfile, Person
 
 pytestmark = pytest.mark.django_db
 
@@ -67,7 +67,8 @@ class TestLeadToPatient:
         assert Lead.objects.get().campaign_name == "Implants Italy"
 
     def test_convert_prefills_name_warns_and_keeps_same_person(self, logged_in):
-        person = Person.objects.create(social_handle="marco.rossi_92", phone="+393451234567", notes="called once")
+        person = Person.objects.create(social_handle="marco.rossi_92", phone="+393451234567")
+        Note.objects.create(person=person, text="called once")
         person.tags.add(Tag.get_or_create_by_name("Implants"))
         lead = Lead.objects.create(person=person, campaign_name="Implants Italy")
         page = logged_in.get(reverse("people:lead_convert", args=[lead.pk])).content.decode()
@@ -79,7 +80,8 @@ class TestLeadToPatient:
         assert Person.objects.count() == 1  # no duplicate person
         assert person.is_patient and person.patient.converted_from_lead == lead
         assert lead.converted_at is not None
-        assert person.notes == "called once" and list(person.tags.values_list("name", flat=True)) == ["Implants"]
+        assert list(person.person_notes.values_list("text", flat=True)) == ["called once"]
+        assert list(person.tags.values_list("name", flat=True)) == ["Implants"]
         assert person.social_handle == "marco.rossi_92"  # kept for reference
 
     def test_converting_twice_is_refused(self):
@@ -210,3 +212,66 @@ class TestSampleData:
     def test_sample_records_are_labelled(self, logged_in):
         call_command("load_sample_data")
         assert "SAMPLE" in logged_in.get(reverse("people:patient_list")).content.decode()
+
+
+class TestPatientFile:
+    def test_every_tab_opens(self, logged_in):
+        from apps.people.views import TABS
+        person = Person.objects.create(first_name="A", last_name="B")
+        Lead.objects.create(person=person, campaign_name="Promo")
+        for key, _label, _step in TABS:
+            response = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": key})
+            assert response.status_code == 200, key
+        assert logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "bogus"}).status_code == 200
+
+    def test_unbuilt_tabs_say_so(self, logged_in):
+        person = Person.objects.create(first_name="A")
+        html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "travel"}).content.decode()
+        assert "Not built yet" in html and "D3" in html
+
+    def test_add_note_from_any_tab_pin_and_it_shows_first(self, logged_in):
+        person = Person.objects.create(first_name="A")
+        url = reverse("people:note_add", args=[person.pk])
+        logged_in.post(url, {"text": "Called, decides Friday", "tab": "details"})
+        response = logged_in.post(url, {"text": "Allergic to penicillin", "pinned": "on", "tab": "overview"})
+        assert response.url.endswith("?tab=overview#notes")
+        notes = list(Note.objects.filter(person=person).values_list("text", flat=True))
+        assert notes == ["Allergic to penicillin", "Called, decides Friday"]  # pinned first
+        for tab in ("overview", "details", "lead"):  # notes panel on every tab
+            html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": tab}).content.decode()
+            assert "Allergic to penicillin" in html
+
+    def test_empty_note_is_not_saved(self, logged_in):
+        person = Person.objects.create(first_name="A")
+        logged_in.post(reverse("people:note_add", args=[person.pk]), {"text": "  "})
+        assert not Note.objects.exists()
+
+    def test_edit_pin_archive_note_keeps_history(self, logged_in):
+        person = Person.objects.create(first_name="A")
+        note = Note.objects.create(person=person, text="first text")
+        logged_in.post(reverse("people:note_edit", args=[note.pk]), {"text": "corrected text"})
+        logged_in.post(reverse("people:note_pin", args=[note.pk]))
+        note.refresh_from_db()
+        assert note.text == "corrected text" and note.pinned
+        logged_in.post(reverse("people:note_archive", args=[note.pk]))
+        assert not Note.objects.exists() and Note.all_objects.filter(pk=note.pk).exists()
+        logged = str(list(AuditLog.objects.filter(object_id=str(note.pk)).values_list("changes", flat=True)))
+        assert "first text" in logged and "corrected text" in logged
+
+    def test_search_notes(self, logged_in):
+        person = Person.objects.create(first_name="A")
+        Note.objects.create(person=person, text="wants zirconia")
+        Note.objects.create(person=person, text="flight from Bari")
+        html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "notes", "q": "bari"}).content.decode()
+        assert "flight from Bari" in html and "wants zirconia" not in html.split("Search notes")[1]
+
+    def test_notes_typed_when_creating_become_first_note(self, logged_in):
+        logged_in.post(reverse("people:lead_create"), {"name": "x.y", "received_at": "2026-10-25T10:00", "notes": "saw the ad twice"})
+        logged_in.post(reverse("people:patient_create"), {"first_name": "P", "last_name": "Q", "preferred_language": "it", "first_note": "prefers mornings"})
+        assert set(Note.objects.values_list("text", flat=True)) == {"saw the ad twice", "prefers mornings"}
+
+    def test_activity_shows_changes_to_person_and_notes(self, logged_in):
+        person = Person.objects.create(first_name="A")
+        Note.objects.create(person=person, text="hello")
+        html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "history"}).content.decode()
+        assert "Created" in html and "note: hello" in html

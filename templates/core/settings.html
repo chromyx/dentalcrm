@@ -5,6 +5,16 @@
 {% block content %}
 <h1>{% translate "Settings" %}</h1>
 
+<section class="card">
+  <h2>{% translate "Price list and preventiv texts" %}</h2>
+  <p class="muted">{% translate "Services and prices, packages, and the text sections used on preventivs." %}</p>
+  <div class="actions">
+    <a class="btn primary" href="{% url 'catalogue:services' %}">{% translate "Price list" %}</a>
+    <a class="btn" href="{% url 'catalogue:packages' %}">{% translate "Packages" %}</a>
+    <a class="btn" href="{% url 'catalogue:texts' %}">{% translate "Text blocks" %}</a>
+  </div>
+</section>
+
 <section class="card" id="details">
   <h2>{% translate "Clinic details" %}</h2>
   <p class="muted">{% translate "Used on preventivs, PDFs and across the CRM." %}</p>
@@ -68,11 +78,14 @@
 <section class="card">
   <h2>{% translate "History of changes" %}</h2>
   <p class="muted">{% translate "Every change in the CRM is recorded automatically." %}</p>
-  <a class="btn" href="{% url 'audit:history' %}">{% translate "Open history" %}</a>
+  <div class="actions">
+    <a class="btn" href="{% url 'audit:history' %}">{% translate "Open history" %}</a>
+    {% if user.is_staff %}<a class="btn" href="{% url 'core:system_check' %}">{% translate "System check" %}</a>{% endif %}
+  </div>
 </section>
 
 <section class="card">
   <h2>{% translate "Coming to Settings later" %}</h2>
-  <p class="muted">{% translate "Price list and text blocks (A7), custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp connections (D4, E1–E4), export options (F1)." %}</p>
+  <p class="muted">{% translate "Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp connections (D4, E1–E4), export options (F1)." %}</p>
 </section>
 {% endblock %}

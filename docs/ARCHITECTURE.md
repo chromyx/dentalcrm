@@ -94,7 +94,7 @@ Downloads go through a view that checks login and then streams the file (dev) or
 ### Quotations
 ```
 CatalogueCategory  name_en, name_it, order
-CatalogueItem      category, name_en/it, description_en/it, unit (each/arch/treatment),
+Service (built A7) category, name_en/it, description_en/it, unit (each/arch/treatment),
                    price, standard_price (optional, for "savings"), currency, is_included_by_default,
                    warranty_en/it, active, notes
 Package            name, lines → PackageLine(catalogue_item, qty, visit_no, option)

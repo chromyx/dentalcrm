@@ -14,6 +14,7 @@ from decimal import Decimal
 
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
+from django.utils.functional import Promise
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 
 _current_user = contextvars.ContextVar("audit_current_user", default=None)
@@ -66,6 +67,8 @@ def _plain(value, field=None):
         return value.isoformat()
     if hasattr(value, "name") and hasattr(value, "storage"):  # FieldFile: keep the file name only
         return value.name or None
+    if isinstance(value, Promise):  # lazy translation text
+        return str(value)
     return value
 
 

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Correct contact" %}{% endblock %}
+{% block mobile_title %}{% translate "Correct contact" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' contact.person_id %}">← {{ contact.person.display_name }}</a></p>
+<h1>{% translate "Correct contact" %}</h1>
+<p class="muted">{% translate "The earlier version stays in the history." %}</p>
+<form method="post" class="form card">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <div class="actions">
+    <button class="btn primary" type="submit">{% translate "Save" %}</button>
+    <button class="btn" type="submit" name="archive" value="1">{% translate "Remove this contact" %}</button>
+  </div>
+</form>
+{% endblock %}

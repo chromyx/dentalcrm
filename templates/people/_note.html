@@ -1,0 +1,9 @@
+{% load i18n %}<div class="note{% if note.pinned %} pinned{% endif %}">
+  <div class="note-text">{% if note.pinned %}<span class="pin" title="{% translate 'Pinned' %}">📌</span> {% endif %}{% if full %}{{ note.text|linebreaksbr }}{% else %}{{ note.text|truncatechars:220|linebreaksbr }}{% endif %}</div>
+  <div class="note-meta muted">
+    {{ note.created_at|date:"d.m.Y H:i" }}
+    <form method="post" action="{% url 'people:note_pin' note.pk %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}"><button class="linkbtn" type="submit">{% if note.pinned %}{% translate "Unpin" %}{% else %}{% translate "Pin" %}{% endif %}</button></form>
+    <a href="{% url 'people:note_edit' note.pk %}">{% translate "Edit" %}</a>
+    {% if full %}<form method="post" action="{% url 'people:note_archive' note.pk %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}"><button class="linkbtn" type="submit">{% translate "Archive" %}</button></form>{% endif %}
+  </div>
+</div>

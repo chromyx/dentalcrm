@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if package.pk %}{{ package.name }}{% else %}{% translate "New package" %}{% endif %}{% endblock %}
+{% block mobile_title %}{% translate "Package" %}{% endblock %}
+{% block content %}
+{% include "catalogue/_subnav.html" with section="packages" %}
+<h1>{% if package.pk %}{{ package.name }}{% else %}{% translate "New package" %}{% endif %}</h1>
+<form method="post" class="form card">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <h2>{% translate "Services in this package" %}</h2>
+  {{ formset.management_form }}
+  {% for error in formset.non_form_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  {% for line in formset %}
+    <div class="pkg-line">
+      {{ line.id }}
+      <label>{% translate "Service" %}{{ line.service }}</label>
+      <label class="c-num">{% translate "Qty" %}{{ line.quantity }}</label>
+      <label class="c-num">{% translate "Visit" %}{{ line.visit_no }}</label>
+      {% if line.instance.pk %}<label class="c-check">{{ line.DELETE }} {% translate "Remove" %}</label>{% endif %}
+      {% for field in line %}{% for error in field.errors %}<div class="error c-full">{{ error }}</div>{% endfor %}{% endfor %}
+    </div>
+  {% endfor %}
+  <p class="muted">{% translate "Leave a row empty to ignore it. Save, and three new empty rows appear for more services." %}</p>
+  <button class="btn primary" type="submit">{% translate "Save package" %}</button>
+</form>
+{% if package.pk %}
+<form method="post" action="{% url 'catalogue:package_archive' package.pk %}">{% csrf_token %}<button class="btn" type="submit">{% translate "Remove package" %}</button></form>
+{% endif %}
+{% endblock %}

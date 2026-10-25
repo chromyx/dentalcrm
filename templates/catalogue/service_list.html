@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Price list" %}{% endblock %}
+{% block mobile_title %}{% translate "Price list" %}{% endblock %}
+{% block content %}
+{% include "catalogue/_subnav.html" with section="services" %}
+<h1>{% translate "Price list" %}</h1>
+<p class="muted">{% translate "These are starting prices. You can change any price on a preventiv for that patient; the price list stays as it is, and saved preventivs never change." %}</p>
+
+<section class="card">
+  <h2>+ {% translate "Add a service" %}</h2>
+  <form method="post" class="svc-row">
+    {% csrf_token %}<input type="hidden" name="action" value="add">
+    {% include "catalogue/_row_fields.html" with form=new_form %}
+    <button class="btn primary c-btn" type="submit">{% translate "Add" %}</button>
+  </form>
+</section>
+
+<div class="page-head">
+  <h2 style="margin:0">{% translate "Services" %}</h2>
+  <span>
+    {% if show == "active" %}<a href="?show=all">{% translate "Show inactive too" %}</a>{% else %}<a href="?show=active">{% translate "Active only" %}</a>{% endif %}
+  </span>
+</div>
+{% regroup rows by 0.category as groups %}
+{% for group in groups %}
+  <h3 class="h3">{{ group.grouper|default:_("No category") }}</h3>
+  {% for service, form in group.list %}
+    <form method="post" class="card svc-row{% if not service.active %} inactive{% endif %}" id="service-{{ service.pk }}">
+      {% csrf_token %}<input type="hidden" name="action" value="save"><input type="hidden" name="pk" value="{{ service.pk }}">
+      {% include "catalogue/_row_fields.html" %}
+      <span class="c-btn">
+        <button class="btn primary" type="submit">{% translate "Save" %}</button>
+        <a class="btn" href="{% url 'catalogue:service_edit' service.pk %}">{% translate "More" %}</a>
+      </span>
+    </form>
+  {% endfor %}
+{% empty %}
+  <div class="card muted">{% translate "No services yet. Add the first one above." %}</div>
+{% endfor %}
+
+<section class="card">
+  <h2>{% translate "Categories" %}</h2>
+  <p>{% for c in categories %}<span class="tag">{{ c }}</span> {% empty %}<span class="muted">{% translate "None yet." %}</span>{% endfor %}</p>
+  <form method="post" class="form inline-cat">
+    {% csrf_token %}<input type="hidden" name="action" value="category">
+    {% include "partials/form_fields.html" with form=category_form %}
+    <button class="btn" type="submit">{% translate "Add category" %}</button>
+  </form>
+</section>
+{% endblock %}

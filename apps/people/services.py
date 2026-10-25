@@ -97,5 +97,138 @@ def make_patient(person):
     )
 
 
+def person_activity(person, limit=10):
+    """Everything recorded about this person and their linked records, newest first.
+
+    Later steps add their own record types here (preventivs, visits, payments...)."""
+    from django.contrib.contenttypes.models import ContentType
+
+    from apps.audit.models import AuditLog
+
+    from .models import ContactEvent, FollowUp, LeadStageChange, Note
+
+    def ids(qs):
+        return [str(pk) for pk in qs.values_list("pk", flat=True)]
+
+    related = {
+        Person: [str(person.pk)],
+        Lead: ids(Lead.all_objects.filter(person=person)),
+        PatientProfile: ids(PatientProfile.all_objects.filter(person=person)),
+        Note: ids(Note.all_objects.filter(person=person)),
+        ContactEvent: ids(ContactEvent.all_objects.filter(person=person)),
+        FollowUp: ids(FollowUp.all_objects.filter(person=person)),
+        LeadStageChange: ids(LeadStageChange.objects.filter(lead__person=person)),
+    }
+    query = Q()
+    for model, pks in related.items():
+        if pks:
+            query |= Q(content_type=ContentType.objects.get_for_model(model), object_id__in=pks)
+    return AuditLog.objects.filter(query).exclude(action__in=["login", "logout"]).select_related("content_type")[:limit]
+
+
 def latest_lead(person):
     return Lead.objects.filter(person=person).select_related("source").first()
+
+
+# ---------- Contact tracking (step A7b) ----------
+
+@transaction.atomic
+def change_stage(lead, stage, note="", lost_reason=""):
+    """Move a lead to another stage and record the move. Lost needs a reason (spec §7)."""
+    from .models import LeadStageChange
+
+    if stage not in Lead.Stage.values:
+        raise ValidationError(_("Unknown stage."))
+    if stage == Lead.Stage.LOST and not (lost_reason or lead.lost_reason).strip():
+        raise ValidationError(_("Say why the lead was lost."))
+    if stage == lead.stage:
+        return lead
+    LeadStageChange.objects.create(lead=lead, from_stage=lead.stage, to_stage=stage, note=note[:250])
+    lead.stage = stage
+    if stage == Lead.Stage.LOST:
+        lead.lost_reason = (lost_reason or lead.lost_reason).strip()[:200]
+    lead.save()
+    return lead
+
+
+def refresh_last_contacted(person):
+    """Last-contacted date = the most recent contact on the file, so corrections are always reflected."""
+    from .models import ContactEvent
+
+    latest = ContactEvent.objects.filter(person=person).order_by("-at").values_list("at", flat=True).first()
+    if person.last_contacted_at != latest:
+        person.last_contacted_at = latest
+        person.save()
+
+
+@transaction.atomic
+def log_contact(person, channel, outcome, summary="", at=None, next_follow_up=None, follow_up_reason="",
+                close_follow_up=None, stage=None, lost_reason=""):
+    """Record a contact; optionally close the follow-up it answers, plan the next one and move the lead."""
+    from .models import ContactEvent
+
+    event = ContactEvent.objects.create(
+        person=person, channel=channel, outcome=outcome, summary=summary.strip(),
+        at=at or timezone.now(), is_sample=person.is_sample,
+    )
+    refresh_last_contacted(person)
+    if close_follow_up is not None:
+        complete_follow_up(close_follow_up, result=event.get_outcome_display())
+    if next_follow_up:
+        add_follow_up(person, next_follow_up, follow_up_reason or _("Follow up"))
+    lead = open_lead(person)
+    if lead and stage:
+        change_stage(lead, stage, note=summary, lost_reason=lost_reason)
+    elif lead and lead.stage == Lead.Stage.NEW and outcome != "no_answer":
+        change_stage(lead, Lead.Stage.CONTACTED)  # first real contact moves a new lead on by itself
+    return event
+
+
+def add_follow_up(person, due_on, reason="", rule_key=""):
+    """Create a follow-up. With a rule_key it is created at most once, however often the rule runs."""
+    from .models import FollowUp
+
+    if rule_key:
+        follow_up, _created = FollowUp.objects.get_or_create(
+            rule_key=rule_key, defaults={"person": person, "due_on": due_on, "reason": reason, "is_sample": person.is_sample},
+        )
+        return follow_up
+    return FollowUp.objects.create(person=person, due_on=due_on, reason=reason, is_sample=person.is_sample)
+
+
+def complete_follow_up(follow_up, result=""):
+    from .models import FollowUp
+
+    if follow_up.status != FollowUp.Status.OPEN:
+        return follow_up
+    follow_up.status = FollowUp.Status.DONE
+    follow_up.done_at = timezone.now()
+    follow_up.result = result[:250]
+    follow_up.save()
+    return follow_up
+
+
+def open_lead(person):
+    """The lead currently being worked on (newest that is not lost or archived)."""
+    return Lead.objects.filter(person=person).exclude(stage=Lead.Stage.LOST).order_by("-received_at").first()
+
+
+def timeline(person, limit=100):
+    """One chronological feed for the patient file: contacts, notes, follow-ups, stage moves, lead arrivals."""
+    from .models import ContactEvent, FollowUp, LeadStageChange, Note
+
+    items = []
+    for c in ContactEvent.objects.filter(person=person):
+        items.append({"at": c.at, "kind": "contact", "obj": c})
+    for n in Note.objects.filter(person=person):
+        items.append({"at": n.created_at, "kind": "note", "obj": n})
+    for f in FollowUp.objects.filter(person=person).exclude(status=FollowUp.Status.OPEN):  # open ones show under "Coming up"
+        items.append({"at": f.done_at or f.created_at, "kind": "follow_up", "obj": f})
+    for s in LeadStageChange.objects.filter(lead__person=person):
+        items.append({"at": s.at, "kind": "stage", "obj": s})
+    for lead in Lead.all_objects.filter(person=person):
+        items.append({"at": lead.received_at, "kind": "lead", "obj": lead})
+        if lead.converted_at:
+            items.append({"at": lead.converted_at, "kind": "converted", "obj": lead})
+    items.sort(key=lambda i: i["at"], reverse=True)
+    return items[:limit]

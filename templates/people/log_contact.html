@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n people_tags %}
+{% block title %}{% translate "Log contact" %}{% endblock %}
+{% block mobile_title %}{% translate "Log contact" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' person.pk %}">← {{ person.display_name }}</a></p>
+<h1>{% translate "Log contact" %} · {{ person.display_name }}</h1>
+{% if follow_up %}<div class="card warn">{% blocktranslate with reason=follow_up.reason|default:_("Follow up") due=follow_up.due_on|date:"d.m.Y" %}Answers the follow-up “{{ reason }}” due {{ due }}. It will be marked done.{% endblocktranslate %}</div>{% endif %}
+<form method="post" class="form card">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if follow_up %}<input type="hidden" name="close_follow_up" value="{{ follow_up.pk }}">{% endif %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+
+  <fieldset class="chips"><legend>{{ form.channel.label|capfirst }}</legend>{% for radio in form.channel %}{{ radio.tag }}<label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>{% endfor %}</fieldset>
+  <fieldset class="chips"><legend>{{ form.outcome.label|capfirst }}</legend>{% for radio in form.outcome %}{{ radio.tag }}<label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>{% endfor %}</fieldset>
+
+  <div class="field"><label for="{{ form.summary.id_for_label }}">{{ form.summary.label|capfirst }} <span class="muted">({% translate "optional" %})</span></label>{{ form.summary }}</div>
+
+  <fieldset class="chips"><legend>{{ form.follow_up.label|capfirst }}</legend>{% for radio in form.follow_up %}{{ radio.tag }}<label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>{% endfor %}</fieldset>
+  <div class="field follow-up-extra">
+    <label for="{{ form.follow_up_date.id_for_label }}">{{ form.follow_up_date.label|capfirst }}</label>{{ form.follow_up_date }}
+    {% for error in form.follow_up_date.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    <label for="{{ form.follow_up_reason.id_for_label }}">{{ form.follow_up_reason.label|capfirst }} <span class="muted">({% translate "optional" %})</span></label>{{ form.follow_up_reason }}
+  </div>
+
+  {% if form.stage %}
+  <div class="field"><label for="{{ form.stage.id_for_label }}">{{ form.stage.label|capfirst }}</label>{{ form.stage }}</div>
+  <div class="field"><label for="{{ form.lost_reason.id_for_label }}">{{ form.lost_reason.label|capfirst }}</label>{{ form.lost_reason }}
+    {% for error in form.lost_reason.errors %}<div class="error">{{ error }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <details class="more"><summary>{% translate "Earlier contact? Change the time" %}</summary>
+    <div class="field">{{ form.at }}<small class="muted">{{ form.at.help_text }}</small>{% for error in form.at.errors %}<div class="error">{{ error }}</div>{% endfor %}</div>
+  </details>
+  <button class="btn primary" type="submit">{% translate "Save contact" %}</button>
+</form>
+{% endblock %}

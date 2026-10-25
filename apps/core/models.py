@@ -82,6 +82,10 @@ class ClinicSettings(models.Model):
         _("default phone country"), max_length=2, default="IT",
         help_text=_("Used when a phone number is typed without +country code. Two letters, e.g. IT, AL."),
     )
+    lead_stale_days = models.PositiveSmallIntegerField(
+        _("lead turns red after (days without contact)"), default=3,
+        help_text=_("On the lead board and the Today page."),
+    )
     default_currency = models.CharField(
         _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
     )

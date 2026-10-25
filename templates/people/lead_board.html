@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n people_tags %}
+{% block title %}{% translate "Lead board" %}{% endblock %}
+{% block mobile_title %}{% translate "Lead board" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% translate "Lead board" %}</h1>
+  <span class="actions">
+    <a class="btn" href="{% url 'people:lead_list' %}">{% translate "List" %}</a>
+    <a class="btn primary" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a>
+  </span>
+</div>
+<form method="get" class="filters board-filter">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name or campaign' %}" aria-label="{% translate 'Search' %}">
+  <button class="btn" type="submit">{% translate "Search" %}</button>
+</form>
+<p class="muted small board-hint">{% blocktranslate count days=stale_days %}Drag a card to change its stage. Red: no contact for {{ days }} day or more.{% plural %}Drag a card to change its stage. Red: no contact for {{ days }} days or more.{% endblocktranslate %}</p>
+
+<div class="board" data-csrf="{{ csrf_token }}">
+{% for stage, label, leads in columns %}
+  <section class="board-col" data-stage="{{ stage }}">
+    <h2 class="board-head">{{ label }} <span class="count">{{ leads|length }}</span></h2>
+    <div class="board-cards">
+      {% for lead in leads %}
+        {% with days=lead.person.days_since_contact %}
+        <article class="lead-card{% if days is None or days >= stale_days %} stale{% endif %}" draggable="true" data-url="{% url 'people:lead_stage' lead.pk %}" data-stage="{{ lead.stage }}">
+          <a href="{% url 'people:detail' lead.person_id %}" class="lead-card-name">{{ lead.person.display_name }}</a>
+          {% if lead.person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
+          <small class="muted">{% if lead.campaign_name %}{{ lead.campaign_name }}{% elif lead.source %}{{ lead.source }}{% endif %}</small>
+          <small class="{% if days is None or days >= stale_days %}danger-text{% else %}muted{% endif %}">
+            {% if days is None %}{% translate "not contacted yet" %}{% elif days == 0 %}{% translate "contacted today" %}{% else %}{% blocktranslate count days=days %}{{ days }} day since contact{% plural %}{{ days }} days since contact{% endblocktranslate %}{% endif %}
+          </small>
+          {% if lead.person.open_fu %}<small>{% translate "Follow-up" %} {{ lead.person.open_fu.0.due_on|date:"d.m" }}</small>{% endif %}
+          <select class="card-stage" aria-label="{% translate 'Stage' %}">
+            {% for value, slabel in stages %}<option value="{{ value }}" {% if value == lead.stage %}selected{% endif %}>{{ slabel }}</option>{% endfor %}
+          </select>
+        </article>
+        {% endwith %}
+      {% empty %}
+        <p class="muted small board-empty">—</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+</div>
+<p class="muted small">{% blocktranslate %}Lost leads are not shown on the board; find them under List → Lost. Completed leads show for 30 days.{% endblocktranslate %}</p>
+
+<script>
+(function () {
+  var board = document.querySelector(".board"), csrf = board.dataset.csrf, dragged = null;
+  var lostPrompt = "{% filter escapejs %}{% translate 'Why was the lead lost?' %}{% endfilter %}";
+  function move(card, stage, done) {
+    var body = new URLSearchParams({stage: stage});
+    if (stage === "lost") {
+      var reason = prompt(lostPrompt);
+      if (!reason) { done(false); return; }
+      body.set("lost_reason", reason);
+    }
+    fetch(card.dataset.url, {method: "POST", headers: {"X-CSRFToken": csrf, "x-requested-with": "fetch"}, body: body})
+      .then(function (r) { return r.json(); })
+      .then(function (data) { if (!data.ok) { alert(data.error); } done(data.ok); })
+      .catch(function () { alert("{% filter escapejs %}{% translate 'Could not save. Check the connection and try again.' %}{% endfilter %}"); done(false); });
+  }
+  function place(card, stage) {
+    var col = board.querySelector('.board-col[data-stage="' + stage + '"] .board-cards');
+    if (stage === "lost") { card.remove(); }
+    else if (col) { col.prepend(card); }
+    card.dataset.stage = stage;
+    card.querySelector(".card-stage").value = stage;
+    board.querySelectorAll(".board-col").forEach(function (c) {
+      c.querySelector(".count").textContent = c.querySelectorAll(".lead-card").length;
+    });
+  }
+  board.addEventListener("dragstart", function (e) { dragged = e.target.closest(".lead-card"); });
+  board.querySelectorAll(".board-col").forEach(function (col) {
+    col.addEventListener("dragover", function (e) { e.preventDefault(); col.classList.add("drop"); });
+    col.addEventListener("dragleave", function () { col.classList.remove("drop"); });
+    col.addEventListener("drop", function (e) {
+      e.preventDefault(); col.classList.remove("drop");
+      if (!dragged || dragged.dataset.stage === col.dataset.stage) { return; }
+      var card = dragged;
+      move(card, col.dataset.stage, function (ok) { if (ok) { place(card, col.dataset.stage); } });
+    });
+  });
+  board.addEventListener("change", function (e) {
+    if (!e.target.classList.contains("card-stage")) { return; }
+    var card = e.target.closest(".lead-card"), stage = e.target.value;
+    move(card, stage, function (ok) { if (ok) { place(card, stage); } else { e.target.value = card.dataset.stage; } });
+  });
+})();
+</script>
+{% endblock %}

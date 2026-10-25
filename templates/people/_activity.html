@@ -1,0 +1,9 @@
+{% load i18n %}{% for log in activity %}
+  <div class="activity">
+    <span class="muted">{{ log.at|date:"d.m.Y H:i" }}</span>
+    <strong>{{ log.get_action_display }}</strong> {{ log.content_type.name }}{% if log.content_type.model != "person" %}: {{ log.object_repr|truncatechars:60 }}{% endif %}
+    {% if log.action == "update" %}<span class="muted">({{ log.changes.keys|join:", " }})</span>{% endif %}
+  </div>
+{% empty %}
+  <p class="muted">{% translate "Nothing recorded yet." %}</p>
+{% endfor %}

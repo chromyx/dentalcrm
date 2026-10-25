@@ -9,6 +9,7 @@ urlpatterns = [
     path("settings/history/", include("apps.audit.urls")),
     # Language switcher (POST only). Public so the login page can switch language too.
     path("i18n/setlang/", login_not_required(set_language), name="set_language"),
+    path("price-list/", include("apps.catalogue.urls")),
     path("", include("apps.people.urls")),
     path("", include("apps.core.urls")),
 ]

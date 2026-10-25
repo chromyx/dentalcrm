@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Text block" %}{% endblock %}
+{% block mobile_title %}{% translate "Text block" %}{% endblock %}
+{% block content %}
+{% include "catalogue/_subnav.html" with section="texts" %}
+<h1>{% if block.pk %}{{ block.title_en }}{% else %}{% translate "New text" %}{% endif %}</h1>
+<form method="post" class="form card">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <button class="btn primary" type="submit">{% translate "Save" %}</button>
+</form>
+{% if block.pk %}
+<form method="post" action="{% url 'catalogue:text_archive' block.pk %}">{% csrf_token %}<button class="btn" type="submit">{% translate "Remove text" %}</button></form>
+{% endif %}
+{% endblock %}

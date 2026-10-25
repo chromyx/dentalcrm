@@ -15,8 +15,13 @@
 </head>
 <body>
 <div class="shell">
+  {# Side menu: always shown on a computer; on a phone it opens from "More" in the bottom bar. #}
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
     <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}">{% else %}{{ clinic.name }}{% endif %}</div>
+    <form class="side-search" method="get" action="{% url 'people:search' %}" role="search">
+      <input type="search" name="q" placeholder="{% translate 'Search' %}…" aria-label="{% translate 'Search' %}">
+    </form>
+    <a class="btn primary side-add" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a>
     <ul class="nav">
       {% for item in nav_items %}
         <li>
@@ -29,35 +34,70 @@
     </ul>
     <div class="account">
       <div>{% translate "Logged in as" %} <strong>{{ request.user.username }}</strong> ({% translate "shared login" %})</div>
-      <div style="margin-top:6px">
+      <div class="account-links">
         <a href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a> ·
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkbtn" type="submit">{% translate "Log out" %}</button></form>
       </div>
       {% include "partials/language_switch.html" %}
     </div>
   </nav>
+
   <div class="main">
     <header class="topbar">
-      <button class="menu-btn" id="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="{% translate 'Open menu' %}">&#9776;</button>
       <span class="title">{% block mobile_title %}{{ clinic.name }}{% endblock %}</span>
+      <a class="icon-btn" href="{% url 'people:search' %}" aria-label="{% translate 'Search' %}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </a>
     </header>
     <main class="content">
-      {% if messages %}<ul class="messages">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>
 </div>
+
+{# Bottom bar: phones only #}
+<nav class="bottom-bar" aria-label="{% translate 'Quick navigation' %}">
+  <a href="{% url 'core:home' %}" class="{% if nav_active == 'dashboard' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>{% translate "Today" %}</a>
+  <a href="{% url 'people:lead_board' %}" class="{% if nav_active == 'leads' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>{% translate "Leads" %}</a>
+  <button type="button" class="bb-add" id="quick-add-btn" aria-controls="quick-add" aria-expanded="false" aria-label="{% translate 'Add' %}">+</button>
+  <a href="{% url 'people:patient_list' %}" class="{% if nav_active == 'patients' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>{% translate "Patients" %}</a>
+  <button type="button" id="menu-btn" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>{% translate "More" %}</button>
+</nav>
+<div class="quick-sheet" id="quick-add" hidden>
+  <a class="btn primary" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a>
+  <a class="btn" href="{% url 'people:patient_create' %}">+ {% translate "New patient" %}</a>
+  <a class="btn" href="{% url 'people:search' %}">{% translate "Find a person to log a contact" %}</a>
+</div>
+
 <script>
   (function () {
-    var btn = document.getElementById("menu-btn"), bar = document.getElementById("sidebar"), scrim;
-    function close() { bar.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if (scrim) { scrim.remove(); scrim = null; } }
-    btn.addEventListener("click", function () {
-      if (bar.classList.contains("open")) { close(); return; }
-      bar.classList.add("open"); btn.setAttribute("aria-expanded", "true");
-      scrim = document.createElement("div"); scrim.className = "scrim"; scrim.addEventListener("click", close);
+    var scrim = null;
+    function closeAll() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("quick-add").hidden = true;
+      document.querySelectorAll("[aria-expanded]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+      if (scrim) { scrim.remove(); scrim = null; }
+    }
+    function open(button, show) {
+      var wasOpen = button.getAttribute("aria-expanded") === "true";
+      closeAll();
+      if (wasOpen) { return; }
+      show(); button.setAttribute("aria-expanded", "true");
+      scrim = document.createElement("div"); scrim.className = "scrim"; scrim.addEventListener("click", closeAll);
       document.body.appendChild(scrim);
+    }
+    document.getElementById("menu-btn").addEventListener("click", function () {
+      open(this, function () { document.getElementById("sidebar").classList.add("open"); });
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    document.getElementById("quick-add-btn").addEventListener("click", function () {
+      open(this, function () { document.getElementById("quick-add").hidden = false; });
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
   })();
 </script>
 </body>

@@ -1,0 +1,46 @@
+# The patient file: everything about a person in one place
+
+Agreed with the clinic on 2026-10-25: *"I need to see everything in one file, that's why it's called a patient file. Notes are very important and must be easy to reach."*
+
+## Layout
+```
+┌──────────────────────────────────────────────────────────┐
+│ [photo]  Marco Rossi   Patient · 58 years · SAMPLE       │  header: always visible
+│          tags: Implants · Visit 1 projected 08.11  [+]   │
+│ [Call] [WhatsApp] [Email] [Edit]                         │
+│ [+ Note] [+ Preventiv] [+ Visit] [+ Payment] [+ Upload]  │  quick actions
+├──────────────────────────────────────────────────────────┤
+│ 📌 NOTES   (pinned + 3 latest, on every tab)             │  notes: always visible
+│ [ type a note…                             ] [Save]      │
+│ 📌 Allergic to penicillin               25.10 · pinned   │
+│    Called, wants zirconia, decides Friday 24.10          │
+│    all notes (12) →                                      │
+├──────────────────────────────────────────────────────────┤
+│ Overview | Preventivs | Visits | Appointments | Travel | │  tabs (swipe on phone)
+│ Payments | Documents | Lead & campaign | Details | Hist. │
+├──────────────────────────────────────────────────────────┤
+│ (selected tab content)                                   │
+└──────────────────────────────────────────────────────────┘
+```
+On a computer the notes panel sits on the right, next to the tabs. On a phone it sits above them.
+
+## Tabs
+| Tab | Shows | Built in |
+|---|---|---|
+| **Overview** | Key facts, the next appointment and arrival, open preventiv, balance, recent activity | Now, filled in as each step lands |
+| **Notes** | All notes, newest first, pinned on top, search | Now |
+| **Preventivs** | Every preventiv and version with status and PDF | A8–A9 |
+| **Visits** | Projected, booked and done visits, items and prices, visit PDF | A9b |
+| **Appointments** | Appointments, reschedule, no-shows | D1 |
+| **Travel** | Flights, hotels, transfers, arrivals and departures | D3 |
+| **Payments** | Charges, deposits, payments, refunds, balance, expenses | C1–C2 |
+| **Documents** | The 11 folders, photos, X-rays, generated PDFs | B4 |
+| **Lead & campaign** | How they reached the clinic: source, campaign, ad, stage | Now |
+| **Details** | Contact details, date of birth, language, address, custom fields | Now |
+| **History** | Every change to this person and their records | Now |
+
+## Notes
+- **Typing a note takes one tap** and is available on every tab: type, press Save. It is stamped with date and time.
+- **Pin** important notes (allergies, special requests) so they always show at the top.
+- Notes can be edited or archived, never silently lost; every edit is in the history.
+- Notes typed when a lead is created are saved as the person's first note.

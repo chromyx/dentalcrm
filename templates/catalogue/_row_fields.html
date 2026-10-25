@@ -1,0 +1,11 @@
+{% load i18n %}
+<label class="c-name">{{ form.name_en.label|capfirst }}{{ form.name_en }}</label>
+<label class="c-name">{{ form.name_it.label|capfirst }}{{ form.name_it }}</label>
+<label class="c-num">{% translate "Price €" %}{{ form.price }}</label>
+<label class="c-num">{% translate "Standard €" %}{{ form.standard_price }}</label>
+<label class="c-unit">{{ form.unit.label|capfirst }}{{ form.unit }}</label>
+<label class="c-cat">{{ form.category.label|capfirst }}{{ form.category }}</label>
+<label class="c-check">{{ form.included }} {% translate "Included" %}</label>
+<label class="c-check">{{ form.active }} {% translate "Active" %}</label>
+{% for field in form %}{% for error in field.errors %}<div class="error c-full">{{ field.label|capfirst }}: {{ error }}</div>{% endfor %}{% endfor %}
+{% for error in form.non_field_errors %}<div class="error c-full">{{ error }}</div>{% endfor %}

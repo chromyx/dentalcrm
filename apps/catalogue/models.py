@@ -1,0 +1,149 @@
+"""Price list, packages and reusable preventiv texts (spec §10). All editable in the app.
+
+Prices here are only starting points: every preventiv line can be changed for that patient, and a
+preventiv keeps its own copy of names and prices, so editing the list never changes old preventivs.
+"""
+
+from decimal import Decimal
+
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.utils.translation import get_language
+from django.utils.translation import gettext_lazy as _
+
+from apps.core.models import ArchivableModel
+from apps.core.money import Currency
+
+
+class Bilingual:
+    """name / description / title / body in the current language, falling back to the other one."""
+
+    def tr(self, field, language=None):
+        lang = (language or get_language() or "en")[:2]
+        first, second = (f"{field}_it", f"{field}_en") if lang == "it" else (f"{field}_en", f"{field}_it")
+        return getattr(self, first) or getattr(self, second)
+
+
+class ServiceCategory(Bilingual, models.Model):
+    name_en = models.CharField(_("name (English)"), max_length=80)
+    name_it = models.CharField(_("name (Italian)"), max_length=80, blank=True)
+    order = models.PositiveSmallIntegerField(_("order"), default=0)
+
+    class Meta:
+        ordering = ["order", "name_en"]
+        verbose_name = _("service category")
+        verbose_name_plural = _("service categories")
+
+    def __str__(self):
+        return self.tr("name")
+
+
+class Service(Bilingual, ArchivableModel):
+    class Unit(models.TextChoices):
+        EACH = "each", _("each")
+        ARCH = "arch", _("per arch")
+        TREATMENT = "treatment", _("per treatment")
+
+    category = models.ForeignKey(ServiceCategory, null=True, blank=True, on_delete=models.PROTECT, verbose_name=_("category"))
+    name_en = models.CharField(_("name (English)"), max_length=150)
+    name_it = models.CharField(_("name (Italian)"), max_length=150, blank=True)
+    description_en = models.TextField(_("description (English)"), blank=True)
+    description_it = models.TextField(_("description (Italian)"), blank=True)
+    unit = models.CharField(_("unit"), max_length=10, choices=Unit.choices, default=Unit.EACH)
+    price = models.DecimalField(_("price"), max_digits=10, decimal_places=2, default=Decimal("0"), validators=[MinValueValidator(0)])
+    standard_price = models.DecimalField(
+        _("standard price"), max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)],
+        help_text=_("Optional. Shown crossed out next to the price when a preventiv shows savings."),
+    )
+    currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices, default=Currency.EUR)
+    included = models.BooleanField(
+        _("included (free)"), default=False, help_text=_("Shown as INCLUDED instead of a price, e.g. 3D scan."),
+    )
+    warranty_en = models.CharField(_("warranty (English)"), max_length=120, blank=True)
+    warranty_it = models.CharField(_("warranty (Italian)"), max_length=120, blank=True)
+    active = models.BooleanField(_("active"), default=True, help_text=_("Inactive services are hidden when building a preventiv."))
+    notes = models.CharField(_("internal notes"), max_length=250, blank=True)
+    order = models.PositiveSmallIntegerField(_("order"), default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["category__order", "order", "name_en"]
+        verbose_name = _("service")
+        verbose_name_plural = _("services")
+
+    def __str__(self):
+        return self.tr("name")
+
+
+class Package(ArchivableModel):
+    """A saved group of services, e.g. "All-on-4", to fill a preventiv in one tap."""
+
+    name = models.CharField(_("name"), max_length=120)
+    description = models.CharField(_("description"), max_length=250, blank=True)
+    active = models.BooleanField(_("active"), default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = _("package")
+        verbose_name_plural = _("packages")
+
+    def __str__(self):
+        return self.name
+
+    def total(self):
+        return sum((line.amount for line in self.lines.select_related("service")), Decimal("0"))
+
+
+class PackageLine(models.Model):
+    package = models.ForeignKey(Package, on_delete=models.CASCADE, related_name="lines")
+    service = models.ForeignKey(Service, on_delete=models.PROTECT, verbose_name=_("service"))
+    quantity = models.PositiveSmallIntegerField(_("quantity"), default=1, validators=[MinValueValidator(1)])
+    visit_no = models.PositiveSmallIntegerField(_("visit"), null=True, blank=True, help_text=_("1, 2… or empty."))
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.quantity} × {self.service}"
+
+    @property
+    def amount(self):
+        return Decimal("0") if self.service.included else self.service.price * self.quantity
+
+
+class TextBlock(Bilingual, ArchivableModel):
+    """Reusable preventiv sections ("Materials and quality", "Included services"...), written once."""
+
+    class Kind(models.TextChoices):
+        INCLUDED = "included", _("Included services")
+        PAYMENT = "payment", _("Payment")
+        CLINICAL = "clinical", _("Clinical phases")
+        MATERIALS = "materials", _("Materials and quality")
+        DIAGNOSTICS = "diagnostics", _("Diagnostics")
+        NOTE = "note", _("Clinical note")
+        OTHER = "other", _("Other")
+
+    kind = models.CharField(_("kind"), max_length=15, choices=Kind.choices, default=Kind.OTHER)
+    title_en = models.CharField(_("title (English)"), max_length=120)
+    title_it = models.CharField(_("title (Italian)"), max_length=120, blank=True)
+    body_en = models.TextField(_("text (English)"))
+    body_it = models.TextField(_("text (Italian)"), blank=True)
+    default_on = models.BooleanField(_("ticked by default"), default=False, help_text=_("Pre-ticked on every new preventiv."))
+    suggest_above = models.DecimalField(
+        _("suggest when total is above (EUR)"), max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text=_("Optional. Only a suggestion: you still decide whether to include it."),
+    )
+    active = models.BooleanField(_("active"), default=True)
+    order = models.PositiveSmallIntegerField(_("order"), default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "title_en"]
+        verbose_name = _("text block")
+        verbose_name_plural = _("text blocks")
+
+    def __str__(self):
+        return self.tr("title")

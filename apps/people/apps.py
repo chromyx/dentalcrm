@@ -9,7 +9,7 @@ class PeopleConfig(AppConfig):
         from apps.audit import recorder
         from apps.core.models import Tag
 
-        from .models import Lead, LeadSource, PatientProfile, Person
+        from .models import ContactEvent, FollowUp, Lead, LeadSource, LeadStageChange, Note, PatientProfile, Person
 
-        for model in (Person, Lead, PatientProfile, LeadSource, Tag):
+        for model in (Person, Lead, PatientProfile, Note, ContactEvent, FollowUp, LeadStageChange, LeadSource, Tag):
             recorder.register(model)

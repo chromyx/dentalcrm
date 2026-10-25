@@ -1,0 +1,70 @@
+"""Daily work screens: Today, the lead board and global search (step A7c)."""
+
+from datetime import timedelta
+
+from django.db.models import Prefetch, Q
+from django.shortcuts import render
+from django.utils import timezone
+
+from apps.core.models import ClinicSettings
+
+from . import services
+from .models import FollowUp, Lead, Person
+
+BOARD_STAGES = [s for s in Lead.Stage if s not in (Lead.Stage.LOST, Lead.Stage.RETURNING)]
+COMPLETED_SHOWN_DAYS = 30
+
+
+def today(request):
+    """Who needs attention today (spec §6 daily operations; dashboard summaries come in B9)."""
+    now = timezone.now()
+    today_date = timezone.localdate()
+    stale_days = ClinicSettings.get().lead_stale_days
+    open_follow_ups = FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person")
+    working = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.COMPLETED])
+               .filter(converted_at__isnull=True).select_related("person", "source"))
+    overdue = list(open_follow_ups.filter(due_on__lt=today_date))
+    due_today = list(open_follow_ups.filter(due_on=today_date))
+    context = {
+        "overdue": overdue,
+        "due_today": due_today,
+        "due_count": len(overdue) + len(due_today),
+        "upcoming": open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=7)),
+        "new_leads": working.filter(person__last_contacted_at__isnull=True).order_by("received_at"),
+        "going_cold": working.filter(person__last_contacted_at__lt=now - timedelta(days=stale_days))
+                             .exclude(person__follow_ups__status=FollowUp.Status.OPEN)
+                             .order_by("person__last_contacted_at"),
+        "stale_days": stale_days,
+    }
+    return render(request, "people/today.html", context)
+
+
+def lead_board(request):
+    stale_days = ClinicSettings.get().lead_stale_days
+    open_fu = Prefetch("person__follow_ups", queryset=FollowUp.objects.filter(status=FollowUp.Status.OPEN), to_attr="open_fu")
+    leads = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.RETURNING])
+             .exclude(stage=Lead.Stage.COMPLETED, received_at__lt=timezone.now() - timedelta(days=COMPLETED_SHOWN_DAYS))
+             .select_related("person", "source").prefetch_related(open_fu).order_by("received_at"))
+    q = request.GET.get("q", "").strip()
+    if q:
+        leads = leads.filter(Q(person__first_name__icontains=q) | Q(person__last_name__icontains=q)
+                             | Q(person__social_handle__icontains=q) | Q(campaign_name__icontains=q))
+    by_stage = {stage: [] for stage in BOARD_STAGES}
+    for lead in leads:
+        by_stage.setdefault(lead.stage, []).append(lead)
+    columns = [(stage, stage.label, by_stage[stage]) for stage in BOARD_STAGES]
+    return render(request, "people/lead_board.html", {
+        "columns": columns, "stale_days": stale_days, "stages": Lead.Stage.choices, "q": q,
+    })
+
+
+def search(request):
+    """Global search (spec §5): names, Facebook names, phones, emails, campaigns. Preventiv references join in A8."""
+    q = request.GET.get("q", "").strip()
+    people, campaigns = [], []
+    if len(q) >= 2:
+        from .views import _search
+
+        people = list(_search(Person.objects.select_related("patient"), q)[:30])
+        campaigns = list(Lead.objects.filter(campaign_name__icontains=q).select_related("person")[:30])
+    return render(request, "people/search.html", {"q": q, "people": people, "campaign_leads": campaigns})

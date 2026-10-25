@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n people_tags %}
+{% block title %}{% translate "Search" %}{% endblock %}
+{% block mobile_title %}{% translate "Search" %}{% endblock %}
+{% block content %}
+<form method="get" class="card filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone, email or campaign' %}" aria-label="{% translate 'Search' %}" autofocus>
+  <button class="btn primary" type="submit">{% translate "Search" %}</button>
+</form>
+{% if q|length >= 2 %}
+  <h2>{% translate "People" %} <span class="count">{{ people|length }}</span></h2>
+  <div class="list">
+    {% for person in people %}
+      <a class="row" href="{% url 'people:detail' person.pk %}">
+        {% include "people/_avatar.html" %}
+        <span class="row-main"><strong>{{ person.display_name }}</strong>
+          <small class="muted">{% if person.is_patient %}{% translate "Patient" %}{% else %}{% translate "Lead" %}{% endif %} · {{ person.phone|phone }}{% if person.email %} · {{ person.email }}{% endif %}</small></span>
+      </a>
+    {% empty %}<p class="muted">{% translate "No one found." %}</p>{% endfor %}
+  </div>
+  {% if campaign_leads %}
+    <h2>{% translate "Leads from matching campaigns" %} <span class="count">{{ campaign_leads|length }}</span></h2>
+    <div class="list">
+      {% for lead in campaign_leads %}
+        <a class="row" href="{% url 'people:detail' lead.person_id %}">{% include "people/_avatar.html" with person=lead.person %}
+          <span class="row-main"><strong>{{ lead.person.display_name }}</strong><small class="muted">{{ lead.campaign_name }} · {{ lead.received_at|date:"d.m.Y" }}</small></span></a>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% elif q %}
+  <p class="muted">{% translate "Type at least 2 characters." %}</p>
+{% endif %}
+{% endblock %}

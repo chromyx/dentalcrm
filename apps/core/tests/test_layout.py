@@ -20,7 +20,7 @@ def test_every_menu_item_opens(logged_in):
 
 def test_menu_lists_all_spec_sections(logged_in):
     html = logged_in.get(reverse("core:home")).content.decode()
-    for label in ["Dashboard", "Leads", "Patients", "Preventivs", "Appointments", "Travel",
+    for label in ["Today", "Leads", "Patients", "Preventivs", "Appointments", "Travel",
                   "Payments and expenses", "Campaigns and analytics", "Documents and exports",
                   "Integrations", "Settings"]:
         assert label in html
@@ -43,9 +43,9 @@ def test_active_menu_item_is_marked(logged_in):
 def test_switch_to_italian_and_back(logged_in):
     logged_in.post(reverse("set_language"), {"language": "it", "next": "/"})
     html = logged_in.get(reverse("core:home")).content.decode()
-    assert "Bacheca" in html and "Pazienti" in html and 'lang="it"' in html
+    assert "Oggi" in html and "Pazienti" in html and 'lang="it"' in html
     logged_in.post(reverse("set_language"), {"language": "en", "next": "/"})
-    assert "Dashboard" in logged_in.get(reverse("core:home")).content.decode()
+    assert "Today" in logged_in.get(reverse("core:home")).content.decode()
 
 
 def test_login_page_can_switch_language_before_login(client):

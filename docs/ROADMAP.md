@@ -11,6 +11,12 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done and approved
 5. **Lock in:** git commit, docs updated, roadmap ticked. Anything blocked gets a clear label and a manual fallback, never a fake button.
 
 ## Order of work: get the preventiv live first
+
+**Decisions of 2026-10-25 (round 2):**
+- Lead and follow-up tracking come before the preventiv: "working leads now matters as much as everyone contacted in the past".
+- Design: get the foundation right now (page structure, navigation, reusable building blocks, a clean professional base look) and do the visual polish later in one pass. Keep it simple, and make the patient file work smoothly.
+- Phones get a bottom bar; computers keep the side menu.
+- Leads appear as a board on a computer and a grouped list on a phone.
 The spec's stage order is changed (decision of 2026-10-25). The goal is that **the clinic uses the CRM for real preventivs as early as possible**, with everything else added in later updates.
 Real patients can only go into a version that has login security, private storage, backups and a tested restore (spec §26). That's why milestone A includes backups and going online.
 
@@ -23,7 +29,10 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A4 Clinic settings | Name, logo, contacts, default currency, EUR→ALL rate with history, preventiv defaults (validity, terms, included services) |
 | ✅ | A5 Audit and archiving | Audit log, archive-not-delete, sample-data loader and remover |
 | ✅ | A6 Patients and leads | Create, edit, list and search patients and leads; profile photo (camera or gallery); tags; phone/email duplicate warning; **lead → patient in one tap** (name pre-filled, with a warning when it looks like a Facebook username); 💡 one-tap WhatsApp chat button |
-| ⬜ | A7 Price list and text blocks | Services (add or edit in one row, price + standard price, "Included"), packages, reusable text blocks (EN/IT) |
+| ✅ | A6b One-file patient file | Header with photo, tags and quick actions; **notes always visible** (quick add, pin, edit, search) on every tab; tabs for every part of the patient (see PATIENT_FILE.md); recent activity and full history |
+| ✅ | A7 Price list and text blocks | Services (add or edit in one row, price + standard price, "Included"), packages, reusable text blocks (EN/IT) |
+| 🟨 | A7b Contact tracking | **Contact log** (WhatsApp, call, email…, result, short summary), **follow-ups** (due date, reason, done with result, next one scheduled), **lead stages with history** (Lost needs a reason), last-contacted date and days since contact, one **timeline** per person |
+| ⬜ | A7c Today, lead board, navigation | **Today** page (overdue and due follow-ups, new leads not contacted, leads going cold), **lead board** (drag between stages on a computer, grouped list on a phone), global search, **bottom bar on phones** and side menu on computers, clean professional base look |
 | ⬜ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance; 💡 **copy a previous preventiv** or start from a package |
 | ⬜ | A9b Visits | **+ New visit** on the patient (Projected / Booked / Done), items and this patient's prices, automatic tag on the profile, visit PDF; 💡 **"mark visit done" from the preventiv** fills the visit in |
 | ⬜ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
@@ -33,7 +42,7 @@ Real patients can only go into a version that has login security, private storag
 ## Milestone B — Core CRM
 | | Step | Contents |
 |---|---|---|
-| ⬜ | B1 Pipeline and journey | Lead stages (plus Lost and Returning), patient journey, "confirmed to come", notes, contact log; 💡 the WhatsApp button logs "contacted today" automatically |
+| ⬜ | B1 Patient journey | Lead stages and the contact log arrive in A7b. B1 adds the patient journey stages and "confirmed to come"; 💡 the WhatsApp button offers to log the contact (built in A7b) |
 | ⬜ | B2 Conversion history | Basic conversion arrives in A6. B2 adds the stage and contact history carried over and shown on the patient timeline |
 | ⬜ | B3 Custom fields | Admin screen; text, number, date, dropdown and checkbox fields |
 | ⬜ | B4 Patient folders | 11 folders, camera and gallery upload, HEIC support, thumbnails, private downloads; 💡 **batch upload**: several photos at once, folder picked once |

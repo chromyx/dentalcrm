@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Packages" %}{% endblock %}
+{% block mobile_title %}{% translate "Packages" %}{% endblock %}
+{% block content %}
+{% include "catalogue/_subnav.html" with section="packages" %}
+<div class="page-head">
+  <h1>{% translate "Packages" %}</h1>
+  <a class="btn primary" href="{% url 'catalogue:package_new' %}">+ {% translate "New package" %}</a>
+</div>
+<p class="muted">{% translate "A package fills a preventiv with several services in one tap, e.g. “All-on-4”. You can still change everything afterwards." %}</p>
+{% for package in packages %}
+  <a class="card row" href="{% url 'catalogue:package_edit' package.pk %}">
+    <span class="row-main">
+      <strong>{{ package.name }}</strong>{% if not package.active %} <span class="pill">{% translate "inactive" %}</span>{% endif %}
+      {% if package.description %}<small class="muted">{{ package.description }}</small>{% endif %}
+      <small>{% for line in package.lines.all %}{{ line.quantity }} × {{ line.service }}{% if line.visit_no %} ({% translate "visit" %} {{ line.visit_no }}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</small>
+      <small class="muted">{% translate "List price total" %}: € {{ package.total|floatformat:2 }}</small>
+    </span>
+  </a>
+{% empty %}
+  <div class="card muted">{% translate "No packages yet." %}</div>
+{% endfor %}
+{% endblock %}

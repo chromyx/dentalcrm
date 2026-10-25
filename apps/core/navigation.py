@@ -21,7 +21,7 @@ class NavItem:
 
 
 NAV = [
-    NavItem("dashboard", _("Dashboard"), "core:home"),
+    NavItem("dashboard", _("Today"), "core:home"),
     NavItem("leads", _("Leads"), "people:lead_list"),
     NavItem("patients", _("Patients"), "people:patient_list"),
     NavItem("quotations", _("Preventivs"), "", "A8"),
@@ -43,9 +43,11 @@ def active_slug(request):
         return ""
     if match.view_name == "core:section":
         return match.kwargs.get("slug", "")
-    if match.namespace == "audit":
+    if match.namespace in ("audit", "catalogue"):
         return "settings"
     if match.namespace == "people":
+        if match.url_name == "search":
+            return ""
         return "leads" if match.url_name.startswith("lead") else "patients"
     for item in NAV:
         if not item.planned_step and item.url_name == match.view_name:

@@ -14,7 +14,9 @@ def _require_dev_or_staff(request):
 
 
 def home(request):
-    return render(request, "core/dashboard.html")
+    from apps.people.views_work import today
+
+    return today(request)
 
 
 def section(request, slug):

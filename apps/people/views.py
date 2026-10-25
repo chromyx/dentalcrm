@@ -4,14 +4,16 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.models import Tag
+from apps.core.models import ClinicSettings, Tag
 
 from . import services
-from .forms import ConvertLeadForm, LeadForm, PersonForm
-from .models import Lead, LeadSource, Person
+from .forms import ConvertLeadForm, LeadForm, NoteForm, PersonForm
+from .models import FollowUp, Lead, LeadSource, Note, Person
 
 PAGE_SIZE = 25
 PATIENT_SORTS = {"name": ("last_name", "first_name"), "-created": ("-created_at",), "created": ("created_at",)}
@@ -96,17 +98,54 @@ def lead_create(request):
     return render(request, "people/lead_form.html", {"form": form})
 
 
+TABS = [
+    # (key, label, roadmap step that fills it; "" = available now)
+    ("overview", gettext_lazy("Overview"), ""),
+    ("notes", gettext_lazy("Notes"), ""),
+    ("preventivs", gettext_lazy("Preventivs"), "A8"),
+    ("visits", gettext_lazy("Visits"), "A9b"),
+    ("appointments", gettext_lazy("Appointments"), "D1"),
+    ("travel", gettext_lazy("Travel"), "D3"),
+    ("payments", gettext_lazy("Payments"), "C1"),
+    ("documents", gettext_lazy("Documents"), "B4"),
+    ("lead", gettext_lazy("Lead and campaign"), ""),
+    ("details", gettext_lazy("Details"), ""),
+    ("history", gettext_lazy("History"), ""),
+]
+
+
 def person_detail(request, pk):
     person = get_object_or_404(Person.all_objects.select_related("patient").prefetch_related("tags"), pk=pk)
+    tab = request.GET.get("tab", "overview")
+    if tab not in {key for key, _label, _step in TABS}:
+        tab = "overview"
     leads = Lead.all_objects.filter(person=person).select_related("source")
-    return render(request, "people/person_detail.html", {
+    notes = Note.objects.filter(person=person)
+    context = {
         "person": person,
+        "tab": tab,
+        "tabs": TABS,
+        "planned_step": next(step for key, _label, step in TABS if key == tab),
         "leads": leads,
         "open_lead": next((lead for lead in leads if not lead.converted_at and not lead.is_archived), None),
-        "phone_display": services.format_phone(person.phone),
-        "phone_alt_display": services.format_phone(person.phone_alt),
+        "notes_preview": notes[:4],
+        "notes_count": notes.count(),
+        "note_form": NoteForm(),
         "all_tags": Tag.objects.exclude(pk__in=person.tags.all()),
-    })
+    }
+    if tab == "notes":
+        q = request.GET.get("q", "").strip()
+        context["notes_all"] = notes.filter(text__icontains=q) if q else notes
+        context["notes_q"] = q
+    context["current_lead"] = services.open_lead(person)
+    context["open_follow_ups"] = FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN)
+    context["stale_days"] = ClinicSettings.get().lead_stale_days
+    context["stages"] = Lead.Stage.choices
+    if tab == "overview":
+        context["timeline"] = services.timeline(person, limit=30)
+    if tab == "history":
+        context["activity"] = services.person_activity(person, limit=200)
+    return render(request, "people/person_detail.html", context)
 
 
 def person_edit(request, pk):
@@ -175,3 +214,49 @@ def person_photo(request, pk):
     response = FileResponse(person.photo.open("rb"), content_type="image/jpeg")
     response["Cache-Control"] = "private, max-age=300"
     return response
+
+
+@require_POST
+def note_add(request, pk):
+    person = get_object_or_404(Person, pk=pk)
+    form = NoteForm(request.POST)
+    if form.is_valid():
+        note = form.save(commit=False)
+        note.person = person
+        note.is_sample = person.is_sample
+        note.save()
+        messages.success(request, _("Note saved."))
+    else:
+        messages.error(request, _("The note was empty, nothing saved."))
+    return redirect(_back_to_file(request, person))
+
+
+def note_edit(request, pk):
+    note = get_object_or_404(Note.objects.select_related("person"), pk=pk)
+    form = NoteForm(request.POST or None, instance=note)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Note saved."))
+        return redirect(f"{reverse('people:detail', args=[note.person_id])}?tab=notes")
+    return render(request, "people/note_form.html", {"form": form, "note": note})
+
+
+@require_POST
+def note_pin(request, pk):
+    note = get_object_or_404(Note, pk=pk)
+    note.pinned = not note.pinned
+    note.save()
+    return redirect(_back_to_file(request, note.person))
+
+
+@require_POST
+def note_archive(request, pk):
+    note = get_object_or_404(Note, pk=pk)
+    note.archive()
+    messages.success(request, _("Note archived. It stays in the history."))
+    return redirect(_back_to_file(request, note.person))
+
+
+def _back_to_file(request, person):
+    tab = request.POST.get("tab", "overview")
+    return f"{reverse('people:detail', args=[person.pk])}?tab={tab}#notes"

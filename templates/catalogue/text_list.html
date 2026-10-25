@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Text blocks" %}{% endblock %}
+{% block mobile_title %}{% translate "Text blocks" %}{% endblock %}
+{% block content %}
+{% include "catalogue/_subnav.html" with section="texts" %}
+<div class="page-head">
+  <h1>{% translate "Text blocks" %}</h1>
+  <a class="btn primary" href="{% url 'catalogue:text_new' %}">+ {% translate "New text" %}</a>
+</div>
+<p class="muted">{% translate "Sections you tick on a preventiv (included services, materials, clinical note…). Write them once in English and Italian; adjust per preventiv when needed." %}</p>
+{% for block in blocks %}
+  <a class="card row" href="{% url 'catalogue:text_edit' block.pk %}">
+    <span class="row-main">
+      <strong>{{ block.title_en }}</strong>
+      {% if block.title_it %}<small class="muted">{{ block.title_it }}</small>{% endif %}
+      <small>{{ block.get_kind_display }}{% if block.default_on %} · {% translate "ticked by default" %}{% endif %}{% if block.suggest_above %} · {% blocktranslate with amount=block.suggest_above|floatformat:0 %}suggested above €{{ amount }}{% endblocktranslate %}{% endif %}{% if not block.active %} · {% translate "inactive" %}{% endif %}</small>
+      <small class="muted">{{ block.body_en|truncatechars:140 }}</small>
+    </span>
+  </a>
+{% empty %}
+  <div class="card muted">{% translate "No text blocks yet." %}</div>
+{% endfor %}
+{% endblock %}
