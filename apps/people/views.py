@@ -159,6 +159,13 @@ def person_detail(request, pk):
     from apps.visits import services as visit_services
 
     context["visit_tags"] = visit_services.auto_tags(person)
+    context["summary_next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
+    last_quote = person.quotations.prefetch_related("versions").first()
+    context["summary_quote"] = max(last_quote.versions.all(), key=lambda v: v.version_no) if last_quote else None
+    if person.is_patient:
+        from apps.finance.services import money as patient_money
+
+        context["summary_money"] = patient_money(person)
     if tab == "visits":
         from apps.finance.services import visit_payments
 
@@ -181,9 +188,7 @@ def person_detail(request, pk):
 
         context["payment_methods"] = Payment.Method.choices
         context["lead_cost"] = person_lead_cost(person)
-    if tab == "overview":
-        open_quote = person.quotations.prefetch_related("versions").first()
-        context["latest_quote"] = max(open_quote.versions.all(), key=lambda v: v.version_no) if open_quote else None
+
     if tab == "documents":
         from apps.documents import services as documents
         from apps.documents.models import Document
@@ -199,7 +204,6 @@ def person_detail(request, pk):
         else:
             context["recent_docs"] = person.documents.order_by("-uploaded_at")[:12]
     if tab == "overview":
-        context["next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
         context["timeline"] = services.timeline(person, limit=30)
     if tab == "history":
         context["activity"] = services.person_activity(person, limit=200)

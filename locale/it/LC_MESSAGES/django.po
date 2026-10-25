@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 22:10+0100\n"
+"POT-Creation-Date: 2026-10-25 22:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -581,7 +581,7 @@ msgstr "Preventivi"
 msgid "Finances"
 msgstr "Finanze"
 
-#: apps/core/navigation.py:29 templates/people/today.html:21
+#: apps/core/navigation.py:29 templates/people/today.html:29
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
 #: templates/visits/calendar.html:7
 msgid "Calendar"
@@ -757,7 +757,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:85 apps/finance/views.py:75
-#: apps/finance/views.py:142 apps/people/views.py:257 apps/visits/views.py:80
+#: apps/finance/views.py:142 apps/people/views.py:264 apps/visits/views.py:80
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -998,11 +998,11 @@ msgstr "Senza provenienza"
 msgid "Advertising (Meta and others)"
 msgstr "Pubblicità (Meta e altri)"
 
-#: apps/finance/services.py:249 templates/finance/_tab.html:34
+#: apps/finance/services.py:250 templates/finance/_tab.html:34
 msgid "Cost"
 msgstr "Costo"
 
-#: apps/finance/services.py:258
+#: apps/finance/services.py:259
 msgid "Advertising"
 msgstr "Pubblicità"
 
@@ -1288,7 +1288,7 @@ msgstr "cognome"
 msgid "No follow-up"
 msgstr "Nessun richiamo"
 
-#: apps/people/forms.py:163 templates/people/today.html:18
+#: apps/people/forms.py:163 templates/people/today.html:26
 msgid "Tomorrow"
 msgstr "Domani"
 
@@ -1483,7 +1483,7 @@ msgstr "fase"
 msgid "reason lost"
 msgstr "motivo della perdita"
 
-#: apps/people/models.py:139 templates/people/person_detail.html:163
+#: apps/people/models.py:139 templates/people/person_detail.html:173
 msgid "became patient"
 msgstr "diventato paziente"
 
@@ -1551,8 +1551,8 @@ msgstr "pazienti"
 msgid "Phone call"
 msgstr "Telefonata"
 
-#: apps/people/models.py:220 templates/people/person_detail.html:43
-#: templates/people/person_detail.html:152
+#: apps/people/models.py:220 templates/people/person_detail.html:53
+#: templates/people/person_detail.html:162
 msgid "Email"
 msgstr "Email"
 
@@ -1561,7 +1561,7 @@ msgid "Facebook / Instagram message"
 msgstr "Messaggio Facebook / Instagram"
 
 #: apps/people/models.py:223 apps/people/models.py:271
-#: templates/people/person_detail.html:81
+#: templates/people/person_detail.html:91
 msgid "Video call"
 msgstr "Videochiamata"
 
@@ -1618,7 +1618,7 @@ msgid "To do"
 msgstr "Da fare"
 
 #: apps/people/models.py:265 templates/people/_fu_row.html:9
-#: templates/people/_schedule_row.html:6 templates/people/person_detail.html:76
+#: templates/people/_schedule_row.html:6 templates/people/person_detail.html:86
 #: templates/visits/visit_form.html:73
 msgid "Done"
 msgstr "Fatto"
@@ -1630,7 +1630,7 @@ msgstr "Annullato"
 #: apps/people/models.py:269 templates/people/_timeline.html:18
 #: templates/people/follow_up_form.html:3
 #: templates/people/follow_up_form.html:4 templates/people/lead_board.html:33
-#: templates/people/person_detail.html:80
+#: templates/people/person_detail.html:90
 msgid "Follow-up"
 msgstr "Richiamo"
 
@@ -1671,7 +1671,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:223
+#: apps/people/services.py:80 apps/people/views.py:230
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -1704,7 +1704,7 @@ msgstr "Contatto salvato."
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:114 templates/people/today.html:53
+#: apps/people/views.py:114 templates/people/today.html:61
 #: templates/quotations/version.html:216
 msgid "Visits"
 msgstr "Visite"
@@ -1717,37 +1717,37 @@ msgstr "Soldi"
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:117 templates/people/person_detail.html:179
+#: apps/people/views.py:117 templates/people/person_detail.html:189
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:214
+#: apps/people/views.py:221
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:216
+#: apps/people/views.py:223
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:230
+#: apps/people/views.py:237
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:263
+#: apps/people/views.py:270
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."
 
-#: apps/people/views.py:286 apps/people/views.py:297
+#: apps/people/views.py:293 apps/people/views.py:304
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:288
+#: apps/people/views.py:295
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:314
+#: apps/people/views.py:321
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -2025,7 +2025,7 @@ msgstr "nota interna"
 msgid "Never printed."
 msgstr "Mai stampata."
 
-#: apps/quotations/models.py:86 templates/people/person_detail.html:125
+#: apps/quotations/models.py:86 templates/people/person_detail.html:135
 #: templates/quotations/list.html:24
 msgid "sent"
 msgstr "inviato"
@@ -2689,7 +2689,7 @@ msgid "Qty"
 msgstr "Q.tà"
 
 #: templates/catalogue/package_form.html:19 templates/documents/_tab.html:19
-#: templates/finance/receipt_pdf.html:34 templates/people/person_detail.html:45
+#: templates/finance/receipt_pdf.html:34 templates/people/person_detail.html:55
 #: templates/quotations/_row.html:12
 msgid "Visit"
 msgstr "Visita"
@@ -3183,14 +3183,14 @@ msgstr "Archiviare questo file? Non viene cancellato nulla e si può ripristinar
 #: templates/documents/detail.html:32 templates/finance/expense_form.html:32
 #: templates/finance/payment_form.html:21
 #: templates/people/person_detail.html:11
-#: templates/people/person_detail.html:132 templates/quotations/version.html:12
+#: templates/people/person_detail.html:142 templates/quotations/version.html:12
 #: templates/visits/visit_form.html:95
 msgid "Restore"
 msgstr "Ripristina"
 
 #: templates/documents/detail.html:33 templates/finance/expense_form.html:33
 #: templates/finance/payment_form.html:22 templates/people/_note.html:7
-#: templates/people/person_detail.html:186 templates/visits/visit_form.html:96
+#: templates/people/person_detail.html:196 templates/visits/visit_form.html:96
 msgid "Archive"
 msgstr "Archivia"
 
@@ -3250,7 +3250,7 @@ msgstr "ancora nessun preventivo accettato o visita"
 msgid "Paid"
 msgstr "Pagato"
 
-#: templates/finance/_tab.html:6
+#: templates/finance/_tab.html:6 templates/people/person_detail.html:32
 msgid "Paid in advance"
 msgstr "Pagato in anticipo"
 
@@ -3259,7 +3259,7 @@ msgid "more than the price so far"
 msgstr "più del prezzo finora"
 
 #: templates/finance/_tab.html:7 templates/finance/overview.html:86
-#: templates/finance/payment_form.html:9
+#: templates/finance/payment_form.html:9 templates/people/person_detail.html:32
 msgid "Still to pay"
 msgstr "Da pagare"
 
@@ -3529,7 +3529,7 @@ msgid "Printed on"
 msgstr "Stampata il"
 
 #: templates/gcal/google.html:10 templates/marketing/meta.html:10
-#: templates/people/lead_list.html:14 templates/people/person_detail.html:109
+#: templates/people/lead_list.html:14 templates/people/person_detail.html:119
 #: templates/quotations/list.html:10
 msgid "Status"
 msgstr "Stato"
@@ -3663,7 +3663,7 @@ msgid "Per campaign"
 msgstr "Per campagna"
 
 #: templates/marketing/campaigns.html:38 templates/people/lead_list.html:25
-#: templates/people/person_detail.html:165
+#: templates/people/person_detail.html:175
 msgid "Campaign"
 msgstr "Campagna"
 
@@ -3838,7 +3838,7 @@ msgstr "arrivato %(when)s fa"
 
 #: templates/people/_lead_row.html:9 templates/people/log_contact.html:3
 #: templates/people/log_contact.html:4 templates/people/log_contact.html:7
-#: templates/people/person_detail.html:40
+#: templates/people/person_detail.html:50
 msgid "Log contact"
 msgstr "Registra contatto"
 
@@ -3921,7 +3921,7 @@ msgid "Remove this contact"
 msgstr "Rimuovi questo contatto"
 
 #: templates/people/follow_up_form.html:7
-#: templates/people/person_detail.html:77
+#: templates/people/person_detail.html:87
 msgid "Move"
 msgstr "Sposta"
 
@@ -3976,7 +3976,7 @@ msgid ""
 "Completed leads show for 30 days."
 msgstr "I contatti persi non compaiono nella bacheca; li trovi in Elenco → Persi. I contatti completati restano visibili per 30 giorni."
 
-#: templates/people/lead_board.html:51 templates/people/person_detail.html:65
+#: templates/people/lead_board.html:51 templates/people/person_detail.html:75
 msgid "Why was the lead lost?"
 msgstr "Perché il contatto è stato perso?"
 
@@ -3985,7 +3985,7 @@ msgid "Could not save. Check the connection and try again."
 msgstr "Impossibile salvare. Controlla la connessione e riprova."
 
 #: templates/people/lead_convert.html:3 templates/people/lead_convert.html:4
-#: templates/people/lead_convert.html:7 templates/people/person_detail.html:46
+#: templates/people/lead_convert.html:7 templates/people/person_detail.html:56
 msgid "Make patient"
 msgstr "Rendi paziente"
 
@@ -4085,7 +4085,7 @@ msgstr "Modifica nota"
 msgid "Written %(when)s. The earlier text stays in the history."
 msgstr "Scritta il %(when)s. Il testo precedente resta nella cronologia."
 
-#: templates/people/note_form.html:12 templates/people/person_detail.html:92
+#: templates/people/note_form.html:12 templates/people/person_detail.html:102
 msgid "Save note"
 msgstr "Salva nota"
 
@@ -4106,7 +4106,7 @@ msgid "No patients yet. Add one, or convert a lead."
 msgstr "Ancora nessun paziente. Aggiungine uno o converti un contatto."
 
 #: templates/people/person_detail.html:22
-#: templates/people/person_detail.html:109 templates/people/search.html:23
+#: templates/people/person_detail.html:119 templates/people/search.html:23
 msgid "Lead"
 msgstr "Contatto"
 
@@ -4116,177 +4116,181 @@ msgid "%(age)s years"
 msgstr "%(age)s anni"
 
 #: templates/people/person_detail.html:28
-msgid "Automatic, from the visits"
-msgstr "Automatico, dalle visite"
-
-#: templates/people/person_detail.html:31
-msgid "Remove tag"
-msgstr "Rimuovi etichetta"
-
-#: templates/people/person_detail.html:35
-msgid "tag"
-msgstr "etichetta"
-
-#: templates/people/person_detail.html:35
-msgid "Add tag"
-msgstr "Aggiungi etichetta"
-
-#: templates/people/person_detail.html:41
-msgid "Call"
-msgstr "Chiama"
-
-#: templates/people/person_detail.html:44
-#: templates/people/person_detail.html:111 templates/quotations/version.html:9
-msgid "Preventiv"
-msgstr "Preventivo"
-
-#: templates/people/person_detail.html:56
+#: templates/people/person_detail.html:66
 msgid "Journey"
 msgstr "Percorso"
 
-#: templates/people/person_detail.html:64
+#: templates/people/person_detail.html:28
+#: templates/people/person_detail.html:74
 msgid "Lead stage"
 msgstr "Fase del contatto"
 
-#: templates/people/person_detail.html:72 templates/people/today.html:26
+#: templates/people/person_detail.html:30
+#: templates/people/person_detail.html:120
+msgid "Next visit"
+msgstr "Prossima visita"
+
+#: templates/people/person_detail.html:34
+#: templates/people/person_detail.html:54
+#: templates/people/person_detail.html:121 templates/quotations/version.html:9
+msgid "Preventiv"
+msgstr "Preventivo"
+
+#: templates/people/person_detail.html:38
+msgid "Automatic, from the visits"
+msgstr "Automatico, dalle visite"
+
+#: templates/people/person_detail.html:41
+msgid "Remove tag"
+msgstr "Rimuovi etichetta"
+
+#: templates/people/person_detail.html:45
+msgid "tag"
+msgstr "etichetta"
+
+#: templates/people/person_detail.html:45
+msgid "Add tag"
+msgstr "Aggiungi etichetta"
+
+#: templates/people/person_detail.html:51
+msgid "Call"
+msgstr "Chiama"
+
+#: templates/people/person_detail.html:82 templates/people/today.html:34
 msgid "Follow-ups"
 msgstr "Richiami"
 
-#: templates/people/person_detail.html:79
+#: templates/people/person_detail.html:89
 msgid "none planned"
 msgstr "nessuno pianificato"
 
-#: templates/people/person_detail.html:88 templates/visits/pdf.html:84
+#: templates/people/person_detail.html:98 templates/visits/pdf.html:84
 msgid "Notes"
 msgstr "Note"
 
-#: templates/people/person_detail.html:91
+#: templates/people/person_detail.html:101
 msgid "Type a note…"
 msgstr "Scrivi una nota…"
 
-#: templates/people/person_detail.html:91
+#: templates/people/person_detail.html:101
 msgid "New note"
 msgstr "Nuova nota"
 
-#: templates/people/person_detail.html:95
+#: templates/people/person_detail.html:105
 #, python-format
 msgid "%(n)s note in the timeline"
 msgid_plural "%(n)s notes in the timeline"
 msgstr[0] "%(n)s nota nella cronologia"
 msgstr[1] "%(n)s note nella cronologia"
 
-#: templates/people/person_detail.html:95
+#: templates/people/person_detail.html:105
 msgid "Pin important ones from the timeline to keep them here."
 msgstr "Fissa quelle importanti dalla cronologia per tenerle qui."
 
-#: templates/people/person_detail.html:100
+#: templates/people/person_detail.html:110
 msgid "Patient file sections"
 msgstr "Sezioni della scheda paziente"
 
-#: templates/people/person_detail.html:110
-msgid "Next visit"
-msgstr "Prossima visita"
-
-#: templates/people/person_detail.html:113
+#: templates/people/person_detail.html:123
 msgid "Came from"
 msgstr "Provenienza"
 
-#: templates/people/person_detail.html:115
+#: templates/people/person_detail.html:125
 msgid "Timeline"
 msgstr "Cronologia"
 
-#: templates/people/person_detail.html:119
+#: templates/people/person_detail.html:129
 msgid "New preventiv"
 msgstr "Nuovo preventivo"
 
-#: templates/people/person_detail.html:125
+#: templates/people/person_detail.html:135
 msgid "draft"
 msgstr "bozza"
 
-#: templates/people/person_detail.html:126
+#: templates/people/person_detail.html:136
 msgid "earlier versions"
 msgstr "versioni precedenti"
 
-#: templates/people/person_detail.html:128 templates/quotations/list.html:29
+#: templates/people/person_detail.html:138 templates/quotations/list.html:29
 msgid "No preventivs yet."
 msgstr "Ancora nessun preventivo."
 
-#: templates/people/person_detail.html:130
+#: templates/people/person_detail.html:140
 #, python-format
 msgid "%(n)s deleted preventiv"
 msgid_plural "%(n)s deleted preventivs"
 msgstr[0] "%(n)s preventivo eliminato"
 msgstr[1] "%(n)s preventivi eliminati"
 
-#: templates/people/person_detail.html:147
+#: templates/people/person_detail.html:157
 msgid "First name"
 msgstr "Nome"
 
-#: templates/people/person_detail.html:148
+#: templates/people/person_detail.html:158
 msgid "Last name"
 msgstr "Cognome"
 
-#: templates/people/person_detail.html:149
+#: templates/people/person_detail.html:159
 msgid "Facebook / Instagram"
 msgstr "Facebook / Instagram"
 
-#: templates/people/person_detail.html:150
+#: templates/people/person_detail.html:160
 msgid "Phone"
 msgstr "Telefono"
 
-#: templates/people/person_detail.html:151
+#: templates/people/person_detail.html:161
 msgid "Second phone"
 msgstr "Secondo telefono"
 
-#: templates/people/person_detail.html:153
+#: templates/people/person_detail.html:163
 msgid "Date of birth"
 msgstr "Data di nascita"
 
-#: templates/people/person_detail.html:154
+#: templates/people/person_detail.html:164
 msgid "Nationality"
 msgstr "Nazionalità"
 
-#: templates/people/person_detail.html:155
+#: templates/people/person_detail.html:165
 msgid "Document language"
 msgstr "Lingua dei documenti"
 
-#: templates/people/person_detail.html:156
+#: templates/people/person_detail.html:166
 msgid "Address"
 msgstr "Indirizzo"
 
-#: templates/people/person_detail.html:158
+#: templates/people/person_detail.html:168
 msgid "Edit details"
 msgstr "Modifica dati"
 
-#: templates/people/person_detail.html:159
+#: templates/people/person_detail.html:169
 msgid "Lead and campaign"
 msgstr "Contatto e campagna"
 
-#: templates/people/person_detail.html:166
+#: templates/people/person_detail.html:176
 msgid "Ad set"
 msgstr "Gruppo di inserzioni"
 
-#: templates/people/person_detail.html:167
+#: templates/people/person_detail.html:177
 msgid "Ad"
 msgstr "Inserzione"
 
-#: templates/people/person_detail.html:168
+#: templates/people/person_detail.html:178
 msgid "Reason lost"
 msgstr "Motivo della perdita"
 
-#: templates/people/person_detail.html:172
+#: templates/people/person_detail.html:182
 msgid "Added directly as a patient."
 msgstr "Aggiunto direttamente come paziente."
 
-#: templates/people/person_detail.html:174
+#: templates/people/person_detail.html:184
 msgid "Full history of changes"
 msgstr "Cronologia completa delle modifiche"
 
-#: templates/people/person_detail.html:175
+#: templates/people/person_detail.html:185
 msgid "Download everything about this patient (ZIP)"
 msgstr "Scarica tutto su questo paziente (ZIP)"
 
-#: templates/people/person_detail.html:185
+#: templates/people/person_detail.html:195
 msgid "Archive this person? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa persona? Nulla viene eliminato e si può ripristinare."
 
@@ -4322,63 +4326,83 @@ msgstr "Scrivi almeno 2 caratteri."
 msgid "Google Calendar sync problem:"
 msgstr "Problema di sincronizzazione Google Calendar:"
 
-#: templates/people/today.html:15
+#: templates/people/today.html:14
+msgid "The day at a glance"
+msgstr "La giornata in breve"
+
+#: templates/people/today.html:15 templates/people/today.html:23
 msgid "Today's schedule"
 msgstr "Programma di oggi"
 
 #: templates/people/today.html:16
+msgid "Follow-ups due"
+msgstr "Richiami da fare"
+
+#: templates/people/today.html:17
+msgid "New leads"
+msgstr "Nuovi contatti"
+
+#: templates/people/today.html:18
+msgid "Preventivs waiting"
+msgstr "Preventivi in attesa"
+
+#: templates/people/today.html:19
+msgid "Visits, 14 days"
+msgstr "Visite, 14 giorni"
+
+#: templates/people/today.html:24
 msgid "No appointments, calls or video calls today."
 msgstr "Nessun appuntamento, chiamata o videochiamata oggi."
 
-#: templates/people/today.html:29
+#: templates/people/today.html:37
 msgid "Nothing due today."
 msgstr "Niente in scadenza oggi."
 
-#: templates/people/today.html:33
+#: templates/people/today.html:41
 msgid "New leads to contact"
 msgstr "Nuovi contatti da chiamare"
 
-#: templates/people/today.html:34
+#: templates/people/today.html:42
 msgid "Every new lead has been contacted."
 msgstr "Tutti i nuovi contatti sono stati contattati."
 
-#: templates/people/today.html:35
+#: templates/people/today.html:43
 #, python-format
 msgid "See all %(n)s →"
 msgstr "Vedi tutti i %(n)s →"
 
-#: templates/people/today.html:39
+#: templates/people/today.html:47
 msgid "Preventivs waiting for an answer"
 msgstr "Preventivi in attesa di risposta"
 
-#: templates/people/today.html:45
+#: templates/people/today.html:53
 #, python-format
 msgid "sent %(days)s day ago"
 msgid_plural "sent %(days)s days ago"
 msgstr[0] "inviato %(days)s giorno fa"
 msgstr[1] "inviato %(days)s giorni fa"
 
-#: templates/people/today.html:49
+#: templates/people/today.html:57
 msgid "No preventiv is waiting for an answer."
 msgstr "Nessun preventivo in attesa di risposta."
 
-#: templates/people/today.html:55
+#: templates/people/today.html:63
 msgid "update"
 msgstr "aggiornare"
 
-#: templates/people/today.html:55
+#: templates/people/today.html:63
 msgid "date passed: mark it done or move it"
 msgstr "data passata: segnala come fatta o spostala"
 
-#: templates/people/today.html:60
+#: templates/people/today.html:68
 msgid "No visits in the next 14 days."
 msgstr "Nessuna visita nei prossimi 14 giorni."
 
-#: templates/people/today.html:64
+#: templates/people/today.html:72
 msgid "Going cold"
 msgstr "Si stanno raffreddando"
 
-#: templates/people/today.html:65
+#: templates/people/today.html:73
 #, python-format
 msgid ""
 "Open leads with no contact for %(days)s day or more and no follow-up planned."
@@ -4388,15 +4412,15 @@ msgid_plural ""
 msgstr[0] "Contatti aperti senza contatto da %(days)s giorno o più e senza richiamo pianificato."
 msgstr[1] "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."
 
-#: templates/people/today.html:66
+#: templates/people/today.html:74
 msgid "No lead is going cold."
 msgstr "Nessun contatto si sta raffreddando."
 
-#: templates/people/today.html:70
+#: templates/people/today.html:78
 msgid "Next 7 days"
 msgstr "Prossimi 7 giorni"
 
-#: templates/people/today.html:71
+#: templates/people/today.html:79
 msgid "No follow-ups planned this week."
 msgstr "Nessun richiamo pianificato questa settimana."
 

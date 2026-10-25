@@ -1150,6 +1150,11 @@ IT = {
     'How much the CRM holds, and every table as Excel-ready files.': 'Quanto contiene il CRM, e ogni tabella come file pronti per Excel.',
     'Open Data and exports': 'Apri Dati ed esportazioni',
     'Download everything about this patient (ZIP)': 'Scarica tutto su questo paziente (ZIP)',
+    'The day at a glance': 'La giornata in breve',
+    'Follow-ups due': 'Richiami da fare',
+    'New leads': 'Nuovi contatti',
+    'Preventivs waiting': 'Preventivi in attesa',
+    'Visits, 14 days': 'Visite, 14 giorni',
 }
 
 PLURALS = {

@@ -33,7 +33,7 @@ def test_plan_a_video_call_and_it_shows_in_todays_schedule_by_time(logged_in, pe
     logged_in.post(url, {"kind": "call", "due_on": today.isoformat(), "time": "09:15", "reason": "confirm flight"})
     assert [f.time for f in FollowUp.objects.order_by("time")] == [time(9, 15), time(16, 30)]
     html = logged_in.get(reverse("core:home")).content.decode()
-    schedule = html.split("Today's schedule")[1].split("Follow-ups")[0]
+    schedule = html.split('id="schedule"')[1].split("Follow-ups")[0]
     assert schedule.index("09:15") < schedule.index("16:30") and "Zoom: implants" in schedule
 
 

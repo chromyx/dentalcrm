@@ -11,7 +11,15 @@
 {% if backup_status %}{% include "backups/_problems.html" with status=backup_status %}{% endif %}
 {% if gcal.is_connected and gcal.last_error %}<p class="card warn small">{% translate "Google Calendar sync problem:" %} {{ gcal.last_error|truncatechars:200 }} <a href="{% url 'gcal:page' %}">{% translate "Open Google Calendar settings" %}</a></p>{% endif %}
 {% if meta.is_connected and meta.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ meta.last_error|truncatechars:200 }} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a></p>{% endif %}
-<section class="card schedule">
+<nav class="glance" aria-label="{% translate 'The day at a glance' %}">
+  <a href="#schedule" class="glance-tile"><strong>{{ schedule_today|length }}</strong><span>{% translate "Today's schedule" %}</span></a>
+  <a href="#followups" class="glance-tile{% if overdue %} alert{% endif %}"><strong>{{ due_count }}</strong><span>{% translate "Follow-ups due" %}</span></a>
+  <a href="#newleads" class="glance-tile"><strong>{{ new_leads_count }}</strong><span>{% translate "New leads" %}</span></a>
+  <a href="#waiting" class="glance-tile"><strong>{{ waiting_quotes|length }}</strong><span>{% translate "Preventivs waiting" %}</span></a>
+  <a href="#visits" class="glance-tile{% if visits.to_update %} alert{% endif %}"><strong>{{ visits.upcoming|length|add:visits.to_update|length }}</strong><span>{% translate "Visits, 14 days" %}</span></a>
+</nav>
+
+<section class="card schedule" id="schedule">
   <h2>{% translate "Today's schedule" %} <span class="count">{{ schedule_today|length }}</span></h2>
   {% for item in schedule_today %}{% include "people/_schedule_row.html" %}{% empty %}<p class="muted">{% translate "No appointments, calls or video calls today." %}</p>{% endfor %}
   {% if schedule_tomorrow %}
@@ -22,20 +30,20 @@
 </section>
 
 <div class="today-grid">
-  <section class="card">
+  <section class="card" id="followups">
     <h2>{% translate "Follow-ups" %} <span class="count{% if overdue %} danger{% endif %}">{{ due_count }}</span></h2>
     {% for f in overdue %}{% include "people/_fu_row.html" %}{% endfor %}
     {% for f in due_today %}{% include "people/_fu_row.html" %}{% endfor %}
     {% if not overdue and not due_today %}<p class="muted">{% translate "Nothing due today." %}</p>{% endif %}
   </section>
 
-  <section class="card">
+  <section class="card" id="newleads">
     <h2>{% translate "New leads to contact" %} <span class="count">{{ new_leads_count }}</span></h2>
     {% for lead in new_leads %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every new lead has been contacted." %}</p>{% endfor %}
     {% if new_leads_count > new_leads|length %}<p><a href="{% url 'people:lead_list' %}?status=new&amp;sort=received">{% blocktranslate with n=new_leads_count %}See all {{ n }} →{% endblocktranslate %}</a></p>{% endif %}
   </section>
 
-  <section class="card">
+  <section class="card" id="waiting">
     <h2>{% translate "Preventivs waiting for an answer" %} <span class="count">{{ waiting_quotes|length }}</span></h2>
     {% for v in waiting_quotes %}
       <div class="work-row">
@@ -49,7 +57,7 @@
     {% empty %}<p class="muted">{% translate "No preventiv is waiting for an answer." %}</p>{% endfor %}
   </section>
 
-  <section class="card">
+  <section class="card" id="visits">
     <h2>{% translate "Visits" %} <span class="count{% if visits.to_update %} danger{% endif %}">{{ visits.upcoming|length|add:visits.to_update|length }}</span></h2>
     {% for v in visits.to_update %}
       <div class="lead-row"><span class="pill danger">{% translate "update" %}</span> <a href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a> · {{ v.date|date:"d.m" }} <span class="muted small">{% translate "date passed: mark it done or move it" %}</span></div>

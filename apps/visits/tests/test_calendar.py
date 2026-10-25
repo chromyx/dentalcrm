@@ -114,5 +114,23 @@ class TestCalendar:
         Appointment.objects.create(visit=visit, starts_at=at(today, 10, 30), what="Implants")
         appointment_saved(visit.appointments.first())
         html = logged_in.get(reverse("core:home")).content.decode()
-        schedule = html.split("Today's schedule")[1].split("Follow-ups")[0]
+        schedule = html.split('id="schedule"')[1].split("Follow-ups")[0]
         assert "10:30" in schedule and "Implants" in schedule
+
+
+def test_patient_summary_line_on_every_tab(logged_in, patient):
+    from decimal import Decimal
+
+    from apps.visits.models import VisitItem
+
+    visit = Visit.objects.create(person=patient, number=1, status="booked", date=date(2026, 12, 3))
+    VisitItem.objects.create(visit=visit, name="Implant", unit_price=Decimal("900"))
+    for tab in ("overview", "documents", "details"):
+        html = logged_in.get(reverse("people:detail", args=[patient.pk]), {"tab": tab}).content.decode()
+        line = html.split('class="summary-line"')[1].split("</dl>")[0]
+        assert "Visit 1 · 03.12" in line and "€900.00" in line, tab
+
+
+def test_today_glance_tiles(logged_in, patient):
+    html = logged_in.get(reverse("core:home")).content.decode()
+    assert 'class="glance"' in html and 'href="#newleads"' in html

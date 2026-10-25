@@ -35,13 +35,13 @@ def test_arrival_flight_on_today_and_fills_the_visit(logged_in, person):
     assert r.status_code == 302
     visit.refresh_from_db()
     assert visit.date == today  # the landing day became the visit's first day
-    schedule = logged_in.get(reverse("core:home")).content.decode().split("Today's schedule")[1].split("Follow-ups")[0]
+    schedule = logged_in.get(reverse("core:home")).content.decode().split('id="schedule"')[1].split("Follow-ups")[0]
     assert "10:20" in schedule and "BGY → TIA" in schedule and "FR1234" in schedule and "arrives today" not in schedule
 
 
 def test_visit_without_flight_still_shows_as_arriving(logged_in, person):
     Visit.objects.create(person=person, number=1, status="booked", date=timezone.localdate())
-    schedule = logged_in.get(reverse("core:home")).content.decode().split("Today's schedule")[1].split("Follow-ups")[0]
+    schedule = logged_in.get(reverse("core:home")).content.decode().split('id="schedule"')[1].split("Follow-ups")[0]
     assert "arrives today" in schedule and "Giulia" in schedule
 
 
