@@ -230,5 +230,13 @@ def timeline(person, limit=100):
         items.append({"at": lead.received_at, "kind": "lead", "obj": lead})
         if lead.converted_at:
             items.append({"at": lead.converted_at, "kind": "converted", "obj": lead})
+    from apps.quotations.models import QuotationVersion
+
+    for v in QuotationVersion.objects.filter(quotation__person=person).select_related("quotation"):
+        items.append({"at": v.created_at, "kind": "quote_created", "obj": v})
+        if v.sent_at:
+            items.append({"at": v.sent_at, "kind": "quote_sent", "obj": v})
+        if v.status in ("accepted", "declined"):
+            items.append({"at": v.updated_at, "kind": f"quote_{v.status}", "obj": v})
     items.sort(key=lambda i: i["at"], reverse=True)
     return items[:limit]

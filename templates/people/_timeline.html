@@ -17,6 +17,9 @@
       {% if o.note %}<span class="tl-text">{{ o.note }}</span>{% endif %}
     {% elif item.kind == "lead" %}
       <span class="tl-what"><strong>{% translate "Lead received" %}</strong> {{ o.source|default:"" }}{% if o.campaign_name %} · {{ o.campaign_name }}{% endif %}</span>
+    {% elif item.kind|slice:":6" == "quote_" %}
+      <span class="tl-what"><strong>{% if item.kind == "quote_created" %}{% translate "Preventiv started" %}{% elif item.kind == "quote_sent" %}{% translate "Preventiv sent" %}{% elif item.kind == "quote_accepted" %}{% translate "Preventiv accepted" %}{% else %}{% translate "Preventiv declined" %}{% endif %}</strong>
+        <a href="{% url 'quotations:version' o.pk %}">{{ o.display_ref }}</a>{% if o.decision_note %} · {{ o.decision_note }}{% endif %}</span>
     {% elif item.kind == "converted" %}
       <span class="tl-what"><strong>{% translate "Became a patient" %}</strong></span>
     {% endif %}

@@ -4,10 +4,16 @@
 {% block mobile_title %}{% translate "Search" %}{% endblock %}
 {% block content %}
 <form method="get" class="card filters">
-  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone, email or campaign' %}" aria-label="{% translate 'Search' %}" autofocus>
+  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone, email, campaign or preventiv' %}" aria-label="{% translate 'Search' %}" autofocus>
   <button class="btn primary" type="submit">{% translate "Search" %}</button>
 </form>
 {% if q|length >= 2 %}
+  {% if quotations %}
+    <h2>{% translate "Preventivs" %} <span class="count">{{ quotations|length }}</span></h2>
+    <div class="list">{% for quotation in quotations %}
+      <a class="row" href="{% url 'quotations:list' %}?q={{ quotation.reference|urlencode }}"><span class="row-main"><strong>{{ quotation.reference }}</strong><small class="muted">{{ quotation.person.display_name }}</small></span></a>
+    {% endfor %}</div>
+  {% endif %}
   <h2>{% translate "People" %} <span class="count">{{ people|length }}</span></h2>
   <div class="list">
     {% for person in people %}

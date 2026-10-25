@@ -60,7 +60,7 @@ def test_invalid_email_is_rejected(logged_in):
 
 def test_preventiv_defaults_validation(logged_in):
     data = {
-        "section": "preventiv", "default_phone_region": "AL", "lead_stale_days": 3, "default_currency": "ALL", "quote_validity_days": 14,
+        "section": "preventiv", "default_phone_region": "AL", "lead_stale_days": 3, "followup_after_quote_days": 2, "default_currency": "ALL", "quote_validity_days": 14,
         "quote_reference_prefix": "ddc", "included_services_threshold": "3500",
         "pdf_header_color": "#112233", "pdf_section_color": "#445566", "pdf_total_color": "#778899",
     }

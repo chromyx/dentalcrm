@@ -1,0 +1,11 @@
+from django.urls import path
+
+from . import views
+
+app_name = "quotations"
+
+urlpatterns = [
+    path("", views.quotation_list, name="list"),
+    path("new/<int:person_pk>/", views.create, name="create"),
+    path("v/<int:pk>/", views.version_detail, name="version"),
+]

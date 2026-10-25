@@ -24,7 +24,7 @@ NAV = [
     NavItem("dashboard", _("Today"), "core:home"),
     NavItem("leads", _("Leads"), "people:lead_list"),
     NavItem("patients", _("Patients"), "people:patient_list"),
-    NavItem("quotations", _("Preventivs"), "", "A8"),
+    NavItem("quotations", _("Preventivs"), "quotations:list"),
     NavItem("appointments", _("Appointments"), "", "D1"),
     NavItem("travel", _("Travel"), "", "D3"),
     NavItem("finance", _("Payments and expenses"), "", "C1"),
@@ -43,6 +43,8 @@ def active_slug(request):
         return ""
     if match.view_name == "core:section":
         return match.kwargs.get("slug", "")
+    if match.namespace == "quotations":
+        return "quotations"
     if match.namespace in ("audit", "catalogue"):
         return "settings"
     if match.namespace == "people":

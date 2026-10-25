@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Preventivs" %}{% endblock %}
+{% block mobile_title %}{% translate "Preventivs" %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% translate "Preventivs" %}</h1></div>
+<p class="muted small">{% translate "To start a preventiv, open the patient or lead and tap “+ Preventiv”." %}</p>
+<form method="get" class="card filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Reference or name' %}" aria-label="{% translate 'Search' %}">
+  <select name="status" aria-label="{% translate 'Status' %}">
+    <option value="">{% translate "All statuses" %}</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">{% translate "Search" %}</button>
+</form>
+<div class="list">
+{% for quotation, v in page %}
+  <a class="row" href="{% url 'quotations:version' v.pk %}">
+    {% include "people/_avatar.html" with person=quotation.person %}
+    <span class="row-main">
+      <strong>{{ v.display_ref }} · {{ quotation.person.display_name }}</strong>
+      <small class="muted"><span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span>
+        {% for o in v.totals.options %}{% if o.label %}{{ o.label }}: {% endif %}{% money o.total v.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}
+        {% if v.sent_at %} · {% translate "sent" %} {{ v.sent_at|date:"d.m.Y" }}{% else %} · {% translate "started" %} {{ v.created_at|date:"d.m.Y" }}{% endif %}
+        {% if v.valid_until and v.status == "sent" %} · {% translate "valid until" %} {{ v.valid_until|date:"d.m.Y" }}{% endif %}</small>
+    </span>
+  </a>
+{% empty %}
+  <div class="card muted">{% translate "No preventivs yet." %}</div>
+{% endfor %}
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

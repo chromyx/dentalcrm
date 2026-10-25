@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.people",
     "apps.catalogue",
+    "apps.quotations",
 ]
 
 MIDDLEWARE = [
@@ -131,6 +132,10 @@ CELERY_RESULT_BACKEND = env("REDIS_URL")
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_BEAT_SCHEDULE = {
+    # Automatic jobs (spec: everything automated). Each one is safe to run twice.
+    "expire-preventivs": {"task": "quotations.expire", "schedule": 60 * 60},  # hourly; cheap and idempotent
+}
 
 # Sessions: logged out after 8 hours without activity (a working day), or when the browser closes.
 SESSION_COOKIE_AGE = env.int("SESSION_IDLE_SECONDS", default=60 * 60 * 8)

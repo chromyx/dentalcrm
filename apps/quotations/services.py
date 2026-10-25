@@ -1,0 +1,379 @@
+"""Preventiv rules. Views only call these functions."""
+
+import re
+import unicodedata
+from datetime import timedelta
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import override
+
+from apps.catalogue.models import Service, TextBlock
+from apps.core.models import ClinicSettings, ExchangeRate
+
+from . import totals as calc
+from .models import Quotation, QuotationLine, QuotationOption, QuotationText, QuotationVersion
+
+VALID_TEETH = {q * 10 + n for q in (1, 2, 3, 4) for n in range(1, 9)}
+UPPER_ORDER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
+LOWER_ORDER = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]
+
+
+# ---------- References ----------
+
+def _initials(person):
+    def first_letter(text):
+        text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
+        letters = re.sub(r"[^A-Za-z]", "", text)
+        return letters[:1].upper()
+
+    initials = first_letter(person.first_name) + first_letter(person.last_name)
+    return initials or first_letter(person.display_name) or "X"
+
+
+def next_reference(person, when=None):
+    """DDC + month + 2-digit year + patient initials, e.g. DDC1026-MF; DDC1026-MF2 if taken."""
+    when = when or timezone.localdate()
+    prefix = ClinicSettings.get().quote_reference_prefix
+    base = f"{prefix}{when:%m%y}-{_initials(person)}"
+    reference, n = base, 1
+    while Quotation.all_objects.filter(reference=reference).exists():
+        n += 1
+        reference = f"{base}{n}"
+    return reference
+
+
+# ---------- Teeth ----------
+
+def parse_teeth(text):
+    """'14-24, 36 46' -> [14, 13, 12, 11, 21, 22, 23, 24, 36, 46]. Ranges follow the arch across the midline."""
+    teeth = []
+    for token in re.split(r"[,\s;]+", (text or "").strip()):
+        if not token:
+            continue
+        if "-" in token:
+            start, _sep, end = token.partition("-")
+            if not (start.isdigit() and end.isdigit()):
+                raise ValidationError(_("“%(token)s” is not a tooth range.") % {"token": token})
+            a, b = int(start), int(end)
+            arch = UPPER_ORDER if a in UPPER_ORDER and b in UPPER_ORDER else LOWER_ORDER if a in LOWER_ORDER and b in LOWER_ORDER else None
+            if arch is None:
+                raise ValidationError(_("A range must stay on one arch (upper 11–28 or lower 31–48)."))
+            i, j = arch.index(a), arch.index(b)
+            teeth.extend(arch[min(i, j): max(i, j) + 1])
+        elif token.isdigit() and int(token) in VALID_TEETH:
+            teeth.append(int(token))
+        else:
+            raise ValidationError(_("“%(token)s” is not a tooth number (11–48).") % {"token": token})
+    seen = set()
+    return [t for t in teeth if not (t in seen or seen.add(t))]
+
+
+def format_teeth(teeth):
+    return ", ".join(str(t) for t in teeth or [])
+
+
+# ---------- Money ----------
+
+def _convert(amount, version):
+    """List prices are in EUR; on a lek preventiv they are converted once with the frozen rate."""
+    if amount is None or version.currency == "EUR":
+        return amount
+    if version.rate_used is None:
+        rate = ExchangeRate.current()
+        if rate is None:
+            raise ValidationError(_("Add the EUR → ALL exchange rate in Settings before making a preventiv in lek."))
+        version.rate_used = rate.all_per_eur
+        version.save()
+    return calc.rnd(amount * version.rate_used, "ALL")
+
+
+def ensure_draft(version):
+    if version.is_locked:
+        raise ValidationError(_("This version was already sent and can't change. Use “Revise” to make a new version."))
+
+
+# ---------- Creating and editing ----------
+
+@transaction.atomic
+def create_quotation(person):
+    clinic = ClinicSettings.get()
+    quotation = Quotation.objects.create(person=person, reference=next_reference(person), is_sample=person.is_sample)
+    language = person.preferred_language or "it"
+    with override(language):
+        title = _("Treatment quotation")
+    version = QuotationVersion.objects.create(
+        quotation=quotation, language=language, currency=clinic.default_currency, title=title,
+        valid_days=clinic.quote_validity_days,
+    )
+    for order, block in enumerate(TextBlock.objects.filter(active=True, default_on=True)):
+        QuotationText.objects.create(version=version, source=block, title=block.tr("title", language),
+                                     body=block.tr("body", language), order=order)
+    return version
+
+
+def _next_order(version):
+    last = version.lines.order_by("-order").values_list("order", flat=True).first()
+    return 0 if last is None else last + 1
+
+
+def add_service_line(version, service, quantity=1, option=None, visit_no=None, teeth=None):
+    ensure_draft(version)
+    teeth = teeth or []
+    return QuotationLine.objects.create(
+        version=version, service=service, option=option, visit_no=visit_no, teeth=teeth,
+        name=service.tr("name", version.language), description=service.tr("description", version.language)[:300],
+        quantity=len(teeth) or quantity, unit_price=_convert(service.price, version) or 0,
+        standard_price=_convert(service.standard_price, version), is_included=service.included, order=_next_order(version),
+    )
+
+
+@transaction.atomic
+def add_package(version, package, option=None):
+    ensure_draft(version)
+    return [add_service_line(version, pl.service, pl.quantity, option=option, visit_no=pl.visit_no)
+            for pl in package.lines.select_related("service")]
+
+
+@transaction.atomic
+def add_custom_line(version, name, unit_price, quantity=1, visit_no=None, option=None, save_to_list=False):
+    """A treatment typed by hand. Optionally saved to the price list for next time."""
+    ensure_draft(version)
+    service = None
+    if save_to_list:
+        eur_price = unit_price if version.currency == "EUR" else calc.rnd(unit_price / (version.rate_used or _rate()), "EUR")
+        field = "name_it" if version.language == "it" else "name_en"
+        service = Service.objects.create(**{"name_en": name, field: name}, price=eur_price)
+    return QuotationLine.objects.create(
+        version=version, service=service, option=option, visit_no=visit_no, name=name, quantity=quantity,
+        unit_price=unit_price, order=_next_order(version),
+    )
+
+
+def _rate():
+    rate = ExchangeRate.current()
+    if rate is None:
+        raise ValidationError(_("Add the EUR → ALL exchange rate in Settings first."))
+    return rate.all_per_eur
+
+
+def update_line(line, **fields):
+    ensure_draft(line.version)
+    for key, value in fields.items():
+        setattr(line, key, value)
+    if line.service_id:
+        list_price = _convert(line.service.price, line.version)
+        line.price_changed = line.unit_price != list_price
+    line.save()
+    return line
+
+
+def remove_line(line):
+    ensure_draft(line.version)
+    line.delete()
+
+
+@transaction.atomic
+def change_language(version, language):
+    """Switch the preventiv language; lines and texts from the library follow, typed ones stay as written."""
+    ensure_draft(version)
+    old = version.language
+    if old == language:
+        return
+    for line in version.lines.select_related("service"):
+        if line.service and line.name == line.service.tr("name", old):
+            line.name = line.service.tr("name", language)
+            line.description = line.service.tr("description", language)[:300]
+            line.save()
+    for text in version.texts.select_related("source"):
+        if text.source and text.title == text.source.tr("title", old) and text.body == text.source.tr("body", old):
+            text.title, text.body = text.source.tr("title", language), text.source.tr("body", language)
+            text.save()
+    with override(old):
+        old_default = _("Treatment quotation")
+    if version.title == old_default:
+        with override(language):
+            version.title = _("Treatment quotation")
+    version.language = language
+    version.save()
+
+
+@transaction.atomic
+def change_currency(version, currency):
+    """Convert every price with the frozen EUR→ALL rate. Never mixes currencies."""
+    ensure_draft(version)
+    if version.currency == currency:
+        return
+    rate = version.rate_used or _rate()
+    for line in version.lines.all():
+        for field in ("unit_price", "standard_price"):
+            value = getattr(line, field)
+            if value is not None:
+                setattr(line, field, calc.rnd(value * rate, "ALL") if currency == "ALL" else calc.rnd(value / rate, "EUR"))
+        line.save()
+    for field in ("previous_quote_amount",):
+        value = getattr(version, field)
+        if value is not None:
+            setattr(version, field, calc.rnd(value * rate, "ALL") if currency == "ALL" else calc.rnd(value / rate, "EUR"))
+    if version.discount_type == "amount":
+        version.discount_value = calc.rnd(version.discount_value * rate, "ALL") if currency == "ALL" else calc.rnd(version.discount_value / rate, "EUR")
+    version.rate_used = rate
+    version.currency = currency
+    version.save()
+
+
+def add_option(version, label):
+    ensure_draft(version)
+    order = version.options.count()
+    return QuotationOption.objects.create(version=version, label=label, order=order)
+
+
+def add_text(version, block=None, title="", body=""):
+    ensure_draft(version)
+    order = version.texts.count()
+    if block is not None:
+        title, body = block.tr("title", version.language), block.tr("body", version.language)
+    return QuotationText.objects.create(version=version, source=block, title=title, body=body, order=order)
+
+
+def suggested_texts(version, result):
+    """Text blocks worth adding because the total passed their threshold (only a suggestion, spec §14)."""
+    present = set(version.texts.exclude(source=None).values_list("source_id", flat=True))
+    total_eur = result["highest_total"] if version.currency == "EUR" else result["highest_total"] / (version.rate_used or Decimal(1))
+    return [b for b in TextBlock.objects.filter(active=True, suggest_above__isnull=False)
+            if b.pk not in present and total_eur > b.suggest_above]
+
+
+# ---------- Life cycle ----------
+
+def check_ready(version, result=None):
+    result = result or calc.compute(version)
+    problems = []
+    if not version.lines.exists():
+        problems.append(_("Add at least one treatment."))
+    if version.options.exists() and any(not r["lines"] for r in result["options"]):
+        problems.append(_("Every option needs at least one treatment."))
+    if not result["plan_ok"]:
+        problems.append(_("The payment plan amounts must add up to the total."))
+    return problems
+
+
+@transaction.atomic
+def mark_sent(version):
+    """Lock this version: its prices, texts and totals can never change again."""
+    from apps.people import services as people
+
+    ensure_draft(version)
+    result = calc.compute(version)
+    problems = check_ready(version, result)
+    if problems:
+        raise ValidationError(problems)
+    now = timezone.now()
+    version.totals = calc.frozen(result)
+    version.locked_at = version.sent_at = now
+    version.valid_until = timezone.localdate() + timedelta(days=version.valid_days)
+    version.status = QuotationVersion.Status.SENT
+    version.save()
+    for older in version.quotation.versions.exclude(pk=version.pk).filter(status=QuotationVersion.Status.SENT):
+        older.status = QuotationVersion.Status.REPLACED
+        older.save()
+
+    person = version.quotation.person
+    days = ClinicSettings.get().followup_after_quote_days
+    people.add_follow_up(person, timezone.localdate() + timedelta(days=days),
+                         _("Preventiv %(ref)s sent: any questions?") % {"ref": version.display_ref},
+                         rule_key=f"quote-sent:{version.pk}")
+    lead = people.open_lead(person)
+    early = {"new", "contacted", "info_sent", "follow_up"}
+    if lead and lead.stage in early:
+        people.change_stage(lead, "quote_sent", note=version.display_ref)
+    return version
+
+
+@transaction.atomic
+def revise(version):
+    """New draft version copied from this one. The old version stays exactly as it was."""
+    quotation = version.quotation
+    latest = quotation.versions.order_by("-version_no").first()
+    if latest.pk != version.pk:
+        raise ValidationError(_("Only the newest version can be revised."))
+    if not version.is_locked:
+        raise ValidationError(_("This version is still a draft; edit it directly."))
+    return _copy(version, quotation, version.version_no + 1)
+
+
+@transaction.atomic
+def duplicate(version, person=None):
+    """Copy as a brand-new preventiv (new reference), e.g. to reuse a previous plan."""
+    person = person or version.quotation.person
+    quotation = Quotation.objects.create(person=person, reference=next_reference(person), is_sample=person.is_sample)
+    return _copy(version, quotation, 1)
+
+
+def _copy(version, quotation, version_no):
+    fields = ["language", "currency", "rate_used", "title", "subtitle", "summary", "valid_days", "discount_type",
+              "discount_value", "previous_quote_amount", "show_standard_prices", "payment_plan", "installments", "notes",
+              "internal_note"]
+    new = QuotationVersion.objects.create(quotation=quotation, version_no=version_no,
+                                          **{f: getattr(version, f) for f in fields})
+    option_map = {}
+    for opt in version.options.all():
+        option_map[opt.pk] = QuotationOption.objects.create(version=new, label=opt.label, order=opt.order)
+    for line in version.lines.all():
+        QuotationLine.objects.create(
+            version=new, option=option_map.get(line.option_id), service=line.service, name=line.name,
+            description=line.description, teeth=line.teeth, visit_no=line.visit_no, quantity=line.quantity,
+            unit_price=line.unit_price, standard_price=line.standard_price, is_included=line.is_included,
+            price_changed=line.price_changed, order=line.order,
+        )
+    for text in version.texts.all():
+        QuotationText.objects.create(version=new, source=text.source, title=text.title, body=text.body, order=text.order)
+    return new
+
+
+def accept(version, accepted_on=None, option=None, note=""):
+    """The patient said yes (by phone, WhatsApp or in person). No e-signature needed (spec §10)."""
+    if version.status not in (QuotationVersion.Status.SENT, QuotationVersion.Status.EXPIRED):
+        raise ValidationError(_("Only a sent preventiv can be accepted."))
+    if version.options.exists() and (option is None or option.version_id != version.pk):
+        raise ValidationError(_("Choose which option the patient accepted."))
+    version.status = QuotationVersion.Status.ACCEPTED
+    version.accepted_on = accepted_on or timezone.localdate()
+    version.accepted_option = option
+    version.decision_note = note[:250]
+    version.save()
+    return version
+
+
+def decline(version, note=""):
+    if version.status not in (QuotationVersion.Status.SENT, QuotationVersion.Status.EXPIRED):
+        raise ValidationError(_("Only a sent preventiv can be declined."))
+    version.status = QuotationVersion.Status.DECLINED
+    version.decision_note = note[:250]
+    version.save()
+    return version
+
+
+def expire_overdue():
+    """Sent preventivs past their validity become Expired. Runs every night (and is safe to run any time)."""
+    count = 0
+    for version in QuotationVersion.objects.filter(status=QuotationVersion.Status.SENT, valid_until__lt=timezone.localdate()):
+        version.status = QuotationVersion.Status.EXPIRED
+        version.save()
+        count += 1
+    return count
+
+
+@transaction.atomic
+def discard_draft(version):
+    """A draft that was never sent can be thrown away; a first-version draft archives the whole preventiv."""
+    ensure_draft(version)
+    quotation = version.quotation
+    if version.version_no == 1:
+        quotation.archive()
+    else:
+        version.delete()
+    return quotation

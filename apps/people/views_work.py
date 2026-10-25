@@ -59,12 +59,15 @@ def lead_board(request):
 
 
 def search(request):
-    """Global search (spec §5): names, Facebook names, phones, emails, campaigns. Preventiv references join in A8."""
+    """Global search (spec §5): names, Facebook names, phones, emails, campaigns and preventiv references."""
     q = request.GET.get("q", "").strip()
-    people, campaigns = [], []
+    people, campaigns, quotations = [], [], []
     if len(q) >= 2:
+        from apps.quotations.models import Quotation
+
+        quotations = list(Quotation.objects.filter(reference__icontains=q).select_related("person")[:20])
         from .views import _search
 
         people = list(_search(Person.objects.select_related("patient"), q)[:30])
         campaigns = list(Lead.objects.filter(campaign_name__icontains=q).select_related("person")[:30])
-    return render(request, "people/search.html", {"q": q, "people": people, "campaign_leads": campaigns})
+    return render(request, "people/search.html", {"q": q, "people": people, "campaign_leads": campaigns, "quotations": quotations})

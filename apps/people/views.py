@@ -102,7 +102,7 @@ TABS = [
     # (key, label, roadmap step that fills it; "" = available now)
     ("overview", gettext_lazy("Overview"), ""),
     ("notes", gettext_lazy("Notes"), ""),
-    ("preventivs", gettext_lazy("Preventivs"), "A8"),
+    ("preventivs", gettext_lazy("Preventivs"), ""),
     ("visits", gettext_lazy("Visits"), "A9b"),
     ("appointments", gettext_lazy("Appointments"), "D1"),
     ("travel", gettext_lazy("Travel"), "D3"),
@@ -142,6 +142,12 @@ def person_detail(request, pk):
     context["open_follow_ups"] = FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN)
     context["stale_days"] = ClinicSettings.get().lead_stale_days
     context["stages"] = Lead.Stage.choices
+    if tab == "preventivs":
+        quotations = list(person.quotations.prefetch_related("versions"))
+        for q in quotations:
+            versions = sorted(q.versions.all(), key=lambda v: -v.version_no)
+            q.current_version, q.older_versions = versions[0], versions[1:]
+        context["quotations"] = quotations
     if tab == "overview":
         context["timeline"] = services.timeline(person, limit=30)
     if tab == "history":

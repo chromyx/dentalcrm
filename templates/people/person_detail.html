@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n people_tags %}
+{% load i18n people_tags money %}
 {% block title %}{{ person.display_name }}{% endblock %}
 {% block mobile_title %}{{ person.display_name }}{% endblock %}
 {% block content %}
@@ -41,6 +41,7 @@
       <a class="btn" href="{{ person.whatsapp_url }}" target="_blank" rel="noopener" data-log="{% url 'people:log_contact' person.pk %}?channel=whatsapp">WhatsApp</a>{% endif %}
       {% if person.email %}<a class="btn" href="mailto:{{ person.email }}" data-log="{% url 'people:log_contact' person.pk %}?channel=email">{% translate "Email" %}</a>{% endif %}
       <a class="btn" href="#note-text">+ {% translate "Note" %}</a>
+      <form method="post" action="{% url 'quotations:create' person.pk %}" class="inline-form">{% csrf_token %}<button class="btn" type="submit">+ {% translate "Preventiv" %}</button></form>
       <a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit" %}</a>
       {% if open_lead and not person.is_patient %}<a class="btn primary" href="{% url 'people:lead_convert' open_lead.pk %}">{% translate "Make patient" %}</a>{% endif %}
     </div>
@@ -118,6 +119,18 @@
       <h3 class="h3">{% translate "Timeline" %}</h3>
       {% include "people/_timeline.html" %}
       <a href="?tab=history">{% translate "Full history of changes" %} →</a>
+
+    {% elif tab == "preventivs" %}
+      <form method="post" action="{% url 'quotations:create' person.pk %}">{% csrf_token %}<button class="btn primary" type="submit">+ {% translate "New preventiv" %}</button></form>
+      {% for q in quotations %}
+        <div class="lead-row">
+          <strong><a href="{% url 'quotations:version' q.current_version.pk %}">{{ q.current_version.display_ref }}</a></strong>
+          <span class="pill status-{{ q.current_version.status }}">{{ q.current_version.get_status_display }}</span>
+          {% for o in q.current_version.totals.options %}{% if o.label %}{{ o.label }}: {% endif %}{% money o.total q.current_version.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}
+          <div class="muted small">{{ q.current_version.title }} · {% if q.current_version.sent_at %}{% translate "sent" %} {{ q.current_version.sent_at|date:"d.m.Y" }}{% else %}{% translate "draft" %}, {{ q.current_version.created_at|date:"d.m.Y" }}{% endif %}
+            {% if q.older_versions %} · {% translate "earlier versions" %}: {% for v in q.older_versions %}<a href="{% url 'quotations:version' v.pk %}">v{{ v.version_no }}</a> {% endfor %}{% endif %}</div>
+        </div>
+      {% empty %}<p class="muted">{% translate "No preventivs yet." %}</p>{% endfor %}
 
     {% elif tab == "notes" %}
       <form method="get" class="inline-add"><input type="hidden" name="tab" value="notes">

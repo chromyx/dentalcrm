@@ -75,3 +75,25 @@ There is a clickable sketch of this flow in the conversation of 2026-10-25. Conf
 - One currency per preventiv (EUR by default, ALL possible). No VAT.
 - After acceptance: "Create treatment plan" and "Set final treatment price" are each a deliberate tap, never automatic.
 - Follow-up rule: preventiv **Sent → reminder after 2 days** (spec §15).
+
+## Built in A8 (2026-10-25)
+- **Start:** "+ Preventiv" on any patient or lead file. The reference is made automatically (`DDC1026-MF`), the language follows the patient, and the default texts are ticked.
+- **Treatments:**
+  - **From the price list:** pick a treatment, then tap teeth in the grid (or type `14-24, 36`); the quantity follows the number of teeth.
+  - **Other ways:** add a whole package, or type a treatment that isn't in the list, with an option to save it to the list.
+  - **Per line:** change the name, teeth, quantity, price, standard price, visit, option, or mark it "included".
+  - A changed price is marked "price changed for this patient", and the price list itself never changes.
+- **Options A/B**, discount (% or amount), earlier-quote comparison, standard prices and savings.
+- **Payment plan:** per visit, 50/50, or custom amounts. Custom amounts must add up exactly to the total before the preventiv can be sent.
+- **Text sections:** add from the library (a section is suggested automatically above its threshold, e.g. €3,000), edit the text for this patient, or write a one-off text.
+- **Currency:** EUR or ALL. Lek prices are converted once with the rate of that day and stay fixed after that.
+- **Totals** update after every change: per option, per visit, with savings. The calculations are checked against the clinic's own preventivs: Michele, Marta, Marin, Mirko, Francesco.
+- **Mark as sent:**
+  - locks the version and freezes its totals
+  - sets "valid until"
+  - plans a follow-up after N days (a setting; created once)
+  - moves the lead to "Preventiv sent"
+- **Afterwards:** Accepted (which option, date, how they confirmed), Declined, **Revise** (new version; the old one kept exactly as sent), **Copy as a new preventiv**.
+- **Expiry:** sent preventivs past their validity become **Expired** automatically, checked every hour.
+- **Where preventivs appear:** the Preventivs tab on the patient file, the Preventivs list in the menu, the timeline, and global search (by reference).
+- **Not yet:** the PDF itself (download, share, save to the folder) arrives in **A9**.
