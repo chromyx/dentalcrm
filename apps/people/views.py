@@ -99,26 +99,25 @@ def lead_create(request):
 
 
 TABS = [
-    # (key, label, roadmap step that fills it; "" = available now)
+    # Six tabs, nothing repeated (decided with the clinic 2026-10-25). Notes live in the notes panel; appointments
+    # will live inside visits; payments, costs and financing share Money; lead/campaign and history are in Details.
     ("overview", gettext_lazy("Overview"), ""),
-    ("notes", gettext_lazy("Notes"), ""),
     ("preventivs", gettext_lazy("Preventivs"), ""),
     ("visits", gettext_lazy("Visits"), ""),
-    ("appointments", gettext_lazy("Appointments"), "D1"),
-    ("travel", gettext_lazy("Travel"), "D3"),
-    ("expenses", gettext_lazy("Expenses"), ""),
-    ("payments", gettext_lazy("Payments"), "C1"),
+    ("money", gettext_lazy("Money"), ""),
     ("documents", gettext_lazy("Documents"), ""),
-    ("lead", gettext_lazy("Lead and campaign"), ""),
     ("details", gettext_lazy("Details"), ""),
-    ("history", gettext_lazy("History"), ""),
 ]
+HIDDEN_TABS = {"history"}  # reached from Details, not shown in the tab bar
+OLD_TABS = {"notes": "overview", "lead": "details", "expenses": "money", "payments": "money", "travel": "money",
+            "appointments": "visits"}  # old links keep working
 
 
 def person_detail(request, pk):
     person = get_object_or_404(Person.all_objects.select_related("patient").prefetch_related("tags"), pk=pk)
     tab = request.GET.get("tab", "overview")
-    if tab not in {key for key, _label, _step in TABS}:
+    tab = OLD_TABS.get(tab, tab)
+    if tab not in {key for key, _label, _step in TABS} | HIDDEN_TABS:
         tab = "overview"
     leads = Lead.all_objects.filter(person=person).select_related("source")
     notes = Note.objects.filter(person=person)
@@ -127,18 +126,17 @@ def person_detail(request, pk):
         "nav_active": "patients" if person.is_patient else "leads",
         "tab": tab,
         "tabs": TABS,
-        "planned_step": next(step for key, _label, step in TABS if key == tab),
         "leads": leads,
         "open_lead": next((lead for lead in leads if not lead.converted_at and not lead.is_archived), None),
-        "notes_preview": notes[:4],
         "notes_count": notes.count(),
         "note_form": NoteForm(),
         "all_tags": Tag.objects.exclude(pk__in=person.tags.all()),
     }
-    if tab == "notes":
-        q = request.GET.get("q", "").strip()
-        context["notes_all"] = notes.filter(text__icontains=q) if q else notes
-        context["notes_q"] = q
+    # Notes panel: pinned and latest by default; "All notes" or a search shows every note, right in the panel.
+    notes_q = request.GET.get("q", "").strip()
+    context["notes_all_mode"] = bool(notes_q) or request.GET.get("notes") == "all"
+    context["notes_preview"] = notes.filter(text__icontains=notes_q) if notes_q else (notes if context["notes_all_mode"] else notes[:4])
+    context["notes_q"] = notes_q
     context["current_lead"] = services.open_lead(person)
     context["open_follow_ups"] = FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN)
     context["stale_days"] = ClinicSettings.get().lead_stale_days
@@ -154,12 +152,15 @@ def person_detail(request, pk):
     context["visit_tags"] = visit_services.auto_tags(person)
     if tab == "visits":
         context["visits"] = person.visits.prefetch_related("items")
-    if tab in ("expenses", "overview"):
+    if tab in ("money", "overview"):
         from apps.finance.services import summary
 
         context["expense_summary"] = summary(person)
-    if tab == "expenses":
+    if tab == "money":
         context["expenses"] = person.expenses.select_related("visit")
+    if tab == "overview":
+        open_quote = person.quotations.prefetch_related("versions").first()
+        context["latest_quote"] = max(open_quote.versions.all(), key=lambda v: v.version_no) if open_quote else None
     if tab == "documents":
         from apps.documents import services as documents
         from apps.documents.models import Document
@@ -270,7 +271,7 @@ def note_edit(request, pk):
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, _("Note saved."))
-        return redirect(f"{reverse('people:detail', args=[note.person_id])}?tab=notes")
+        return redirect(f"{reverse('people:detail', args=[note.person_id])}?notes=all#notes")
     return render(request, "people/note_form.html", {"form": form, "note": note})
 
 

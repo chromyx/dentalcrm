@@ -40,9 +40,10 @@ Most of it is reached from **one place: the patient file** (Patients → a name)
 ## Money
 | What | Main details | See and change it | Since |
 |---|---|---|---|
-| **Expenses** | Group (getting the patient / travel and stay / clinic), category (lead cost, flight, hotel, transfer/taxi, X-ray, other), amount, currency, date, paid by, supplier, status, visit, **receipt**, notes | Patient file → **Expenses** (totals also in Overview) | C2 (started) |
-| Payments, deposits, refunds, balance | | Patient file → Payments | C1 (planned) |
-| Financing | | Patient file + preventiv | C3 (planned) |
+| **Expenses** | Group (getting the patient / travel and stay / clinic), category (lead cost, flight, hotel, transfer/taxi, X-ray, other), amount, currency, date, paid by, supplier, status, visit, **receipt**, notes | Patient file → **Money** (totals also in Overview) | C2 (started) |
+| Payments, deposits, refunds, balance | Amount, how they paid, date, visit | Patient file → **Money**; **Finances** page | C1 (planned) |
+| Financing | | Patient file → Money + preventiv | C3 (planned) |
+| **Clinic totals** | Costs per group for a period, then per patient | **Finances** page | 2026-10-25 |
 | Exchange rates | EUR → ALL, with history | Settings | A4 |
 
 ## Clinic and system
@@ -54,7 +55,7 @@ Most of it is reached from **one place: the patient file** (Patients → a name)
 | Backups and restore tests | Settings → Backups | A10–A10b |
 
 ## Coming in later steps
-Before/after comparison (B5), treatment plans and clinical notes (B6), custom fields (B3), appointments (D1), travel bookings attached to visits (D3), Google Calendar links (D4), Meta lead import and ad spend (E2–E3).
+Before/after comparison (B5), treatment plans and clinical notes (B6), custom fields (B3), appointments **inside visits** (D1), booking details **on the travel expense rows** (D3, no separate table), Google Calendar links (D4), Meta lead import and ad spend (E2–E3).
 
 ## 💡 To revise as the clinic grows
 - **A "Data" page in Settings** showing this map live: how many records of each kind, with links. It would also show what's archived, so nothing is ever lost from view.

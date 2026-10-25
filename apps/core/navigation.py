@@ -25,13 +25,10 @@ NAV = [
     NavItem("leads", _("Leads"), "people:lead_list"),
     NavItem("patients", _("Patients"), "people:patient_list"),
     NavItem("quotations", _("Preventivs"), "quotations:list"),
-    NavItem("appointments", _("Appointments"), "", "D1"),
-    NavItem("travel", _("Travel"), "", "D3"),
-    NavItem("finance", _("Payments and expenses"), "", "C1"),
+    NavItem("finance", _("Finances"), "finance:overview"),
+    NavItem("calendar", _("Calendar"), "", "D1"),
     NavItem("campaigns", _("Campaigns and analytics"), "", "E3"),
-    NavItem("documents", _("Documents and exports"), "", "F1"),
-    NavItem("integrations", _("Integrations"), "", "E1"),
-    NavItem("settings", _("Settings"), "core:settings"),
+    NavItem("settings", _("Settings"), "core:settings"),  # integrations (E1) and exports (F1) will live in Settings
 ]
 
 PLANNED = {item.slug: item for item in NAV if item.planned_step}
@@ -45,6 +42,8 @@ def active_slug(request):
         return match.kwargs.get("slug", "")
     if match.namespace == "quotations":
         return "quotations"
+    if match.namespace == "finance":
+        return "finance"
     if match.namespace in ("audit", "catalogue", "backups"):
         return "settings"
     if match.namespace == "people":

@@ -45,12 +45,12 @@ def test_add_expense_with_receipt_photo(logged_in, person, settings):
         "status": "paid", "paid_by": "clinic", "supplier": "Ryanair",
         "receipt": SimpleUploadedFile("Boarding pass Marta.jpg", buf.getvalue(), content_type="image/jpeg"),
     })
-    assert response.status_code == 302 and response.url.endswith("?tab=expenses")
+    assert response.status_code == 302 and response.url.endswith("?tab=money")
     expense = Expense.objects.get()
     assert "Marta" not in expense.receipt.name  # no patient names in stored file names
     receipt = logged_in.get(reverse("finance:expense_receipt", args=[expense.pk]))
     assert receipt["Content-Type"] == "image/jpeg" and receipt["Cache-Control"] == "private, no-store"
-    tab = logged_in.get(reverse("people:detail", args=[person.pk]) + "?tab=expenses").content.decode()
+    tab = logged_in.get(reverse("people:detail", args=[person.pk]) + "?tab=money").content.decode()
     assert "Ryanair BGY–TIA" in tab
 
 

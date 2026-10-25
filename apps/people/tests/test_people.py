@@ -224,10 +224,14 @@ class TestPatientFile:
             assert response.status_code == 200, key
         assert logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "bogus"}).status_code == 200
 
-    def test_unbuilt_tabs_say_so(self, logged_in):
+    def test_six_tabs_and_old_links_still_work(self, logged_in):
+        from apps.people.views import TABS
         person = Person.objects.create(first_name="A")
-        html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "travel"}).content.decode()
-        assert "Not built yet" in html and "D3" in html
+        Lead.objects.create(person=person, campaign_name="Promo Bari")
+        assert [key for key, _l, _s in TABS] == ["overview", "preventivs", "visits", "money", "documents", "details"]
+        html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "lead"}).content.decode()
+        assert "Promo Bari" in html and "Full history of changes" in html  # lead and campaign now inside Details
+        assert logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "history"}).status_code == 200
 
     def test_add_note_from_any_tab_pin_and_it_shows_first(self, logged_in):
         person = Person.objects.create(first_name="A")

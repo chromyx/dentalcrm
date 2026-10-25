@@ -3,7 +3,7 @@
 {% block title %}{% if expense.pk %}{% translate "Expense" %}{% else %}{% translate "New expense" %}{% endif %} · {{ person.display_name }}{% endblock %}
 {% block mobile_title %}{% if expense.pk %}{% translate "Expense" %}{% else %}{% translate "New expense" %}{% endif %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'people:detail' person.pk %}?tab=expenses">← {{ person.display_name }}</a></p>
+<p><a href="{% url 'people:detail' person.pk %}?tab=money">← {{ person.display_name }}</a></p>
 <h1>{% if expense.pk %}{% translate "Expense" %}{% else %}{% translate "New expense" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
 {% if expense.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
 

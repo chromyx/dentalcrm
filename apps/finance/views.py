@@ -14,8 +14,18 @@ from .forms import ExpenseForm
 from .models import Expense
 
 
+def overview(request):
+    """Finances for the whole clinic: totals for the period, and every patient's costs (payments join in C1)."""
+    from . import services
+
+    period = request.GET.get("period", "month")
+    period = period if period in dict(services.PERIODS) else "month"
+    return render(request, "finance/overview.html", {**services.clinic_overview(period), "period": period,
+                                                     "periods": services.PERIODS, "nav_active": "finance"})
+
+
 def _expenses_tab(person_pk):
-    return f"{reverse('people:detail', args=[person_pk])}?tab=expenses"
+    return f"{reverse('people:detail', args=[person_pk])}?tab=money"
 
 
 def _page(request, person, expense):

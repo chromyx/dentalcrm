@@ -20,6 +20,16 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done and approved
 The spec's stage order is changed (decision of 2026-10-25). The goal is that **the clinic uses the CRM for real preventivs as early as possible**, with everything else added in later updates.
 Real patients can only go into a version that has login security, private storage, backups and a tested restore (spec §26). That's why milestone A includes backups and going online.
 
+## Keep it compact (decided with the clinic, 2026-10-25)
+Build function first; one place for each thing; nothing shown twice; no tables that copy each other. The clinic says what it needs and doesn't need, and the design pass later trims and polishes.
+- **Patient file: 6 tabs.** Overview · Preventivs · Visits · Money · Documents · Details. Notes stay in the notes panel (all notes and search inside it). Lead and campaign and History are inside Details. Header: Log contact, Call, WhatsApp, Email, + Preventiv, + Visit.
+- **Menu:** Today, Leads, Patients, Preventivs, Finances, Calendar, Campaigns, Settings. Travel is part of Money and Visits. Exports and Integrations will live in Settings.
+- **Appointments live inside visits** (D1): a visit has its days and times; the Calendar shows them all. No separate appointment list.
+- **Travel bookings are expense rows** (D3): a flight or hotel is one record with its cost *and* its booking details (times, reference). No second table copying itself into expenses.
+- **Two stage lists stay:** lead stages for leads, and the journey for patients (B1).
+- **Finances page:** clinic totals for a period, then each patient: costs now; paid, how they paid and balance from C1.
+- **For the design pass:** review every button and field with the clinic and remove what isn't used (e.g. the status strip, quick-action duplicates, rarely used fields).
+
 ## Milestone A — Preventiv live (first real use)
 | | Step | Contents |
 |---|---|---|
@@ -58,16 +68,16 @@ Real patients can only go into a version that has login security, private storag
 ## Milestone C — Money
 | | Step | Contents |
 |---|---|---|
-| ⬜ | C1 Payments and balances | Final treatment price, deposits, payments, refunds, corrections, frozen exchange rates; 💡 a payment can be linked to a visit, so each visit shows paid / still due |
+| ⬜ | C1 Payments and balances | Final treatment price, deposits, payments (with **how they paid**: cash, card, bank transfer, financing partner), refunds, corrections, frozen exchange rates, balance on the Money tab and on the **Finances** page per patient; 💡 a payment can be linked to a visit, so each visit shows paid / still due |
 | 🟨 | C2 Expenses | **Done early (2026-10-25):** **Expenses** tab on the patient file. Lead/advertising cost kept apart from travel and stay (flight, hotel, transfer/taxi) and clinic costs (X-ray, other). Amount and currency, date, paid by, supplier, status, linked visit, **receipt photo or PDF** (private), notes; totals per group in Overview. **Still to do:** the €3,000 suggestion setting, and expenses created automatically from travel bookings (D3) |
 | ⬜ | C3 Financing | **Added 2026-10-25: the clinic plans to offer financing soon.** This replaces the spec's "financing tag only" (§13). Proposed, to confirm with the clinic once the financing partner is known: **(1)** on the preventiv, an optional "from € X / month" line (amount, months, rate entered once in Settings per partner), printed on the PDF; **(2)** on the patient file, a **financing record**: partner, amount financed, months, monthly instalment, status (asked → approved / refused → active → paid off), contract documents; **(3)** payments received from the partner count in the balance (C1); **(4)** a list of patients by financing status. 💡 The monthly amount is calculated automatically from the preventiv total |
 
 ## Milestone D — Appointments and travel
 | | Step | Contents |
 |---|---|---|
-| ⬜ | D1 Appointments | Types, reschedule, cancel, no-show, calendar view |
+| ⬜ | D1 Calendar (appointments inside visits) | Each visit gets its appointments (day, time, what's done, no-show / moved); the **Calendar** page shows all of them by week and day. Reschedule, cancel, no-show. No separate appointment records outside visits |
 | ⬜ | D2 Follow-up rules | 💡 Automatic in-CRM reminders: +2 / +7 / same-day / +1 rules, editable, no duplicates |
-| ⬜ | D3 Travel | Trips, bookings, statuses, 💡 booking → expense filled in automatically (created once), "needs review" flag; flights and hotels **attach to the visit** from A9b (arrival = visit start, departure = visit end) |
+| ⬜ | D3 Travel | Flights, hotels and transfers **are the expense rows** from C2, with booking details added (times, reference, booking status) and linked to the visit (arrival = visit start, departure = visit end). One table: no copies to keep in sync. "Needs review" when a booking changes. Arrivals and departures on Today |
 | ⬜ | D4 Google Calendar | OAuth, calendar choice, two-way sync, conflict screen, retries, field privacy settings |
 
 ## Milestone E — Integrations and analytics
@@ -83,7 +93,7 @@ Real patients can only go into a version that has login security, private storag
 |---|---|---|
 | ⬜ | F1 CSV export | ZIP of related CSVs, UTF-8, formula-injection protection |
 | ⬜ | F2 Files ZIP export | Originals by patient and category, every preventiv version, manifest, progress, failure report and retry |
-| ⬜ | F3 Hardening | Second security pass, monitoring, backup coverage for every new kind of data, privacy notes; 💡 a **"Data" page** in Settings: the live version of [DATA.md](DATA.md), counts of every kind of record with links, archived ones included |
+| ⬜ | F3 Hardening | Second security pass, monitoring, backup coverage for every new kind of data, privacy notes; exports and integrations reached from Settings; 💡 a **"Data" page** in Settings: the live version of [DATA.md](DATA.md), counts of every kind of record with links, archived ones included |
 
 ## Milestone G — Testing and acceptance
 | | Step | Contents |

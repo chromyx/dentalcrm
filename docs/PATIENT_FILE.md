@@ -1,5 +1,7 @@
 # The patient file: everything about a person in one place
 
+> **Update 2026-10-25: six tabs.** Overview · Preventivs · Visits · Money · Documents · Details. Notes live only in the notes panel (all notes and search inside it). Lead and campaign and History moved into Details; appointments will be inside Visits; travel, expenses, payments and financing are in Money. The layout sketch below is the original and is kept for reference.
+
 Agreed with the clinic on 2026-10-25: *"I need to see everything in one file, that's why it's called a patient file. Notes are very important and must be easy to reach."*
 
 ## Layout

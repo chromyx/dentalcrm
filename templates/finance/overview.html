@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Finances" %}{% endblock %}
+{% block mobile_title %}{% translate "Finances" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% translate "Finances" %}{% if start %} <span class="muted h-sub">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}</h1>
+</div>
+<nav class="tabs" aria-label="{% translate 'Period' %}">
+  {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
+<section class="card">
+  <h2>{% translate "Costs" %}</h2>
+  {% if groups %}
+    <dl class="facts">
+      {% for g in groups %}<dt>{{ g.label }}</dt><dd class="num">{% for cur, amount in g.totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</dd>{% endfor %}
+      <dt class="grand">{% translate "Total costs" %}</dt><dd class="num grand">{% for cur, amount in totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</dd>
+    </dl>
+  {% else %}<p class="muted">{% translate "No costs in this period." %}</p>{% endif %}
+  <p class="muted small">{% translate "Payments received, balances and financing are added here in the next money step (C1)." %}</p>
+</section>
+
+{% if rows %}
+<section class="card">
+  <h2>{% translate "Per patient" %} <span class="count">{{ rows|length }}</span></h2>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Patient" %}</th>{% for label in group_labels %}<th class="num">{{ label }}</th>{% endfor %}<th class="num">{% translate "Total" %}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{% url 'people:detail' r.person.pk %}?tab=money">{{ r.person.display_name }}</a></td>
+        {% for g in r.by_group %}<td class="num">{% for cur, amount in g.items %}{% money amount cur %}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</td>{% endfor %}
+        <td class="num"><strong>{% for cur, amount in r.totals.items %}{% money amount cur %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</strong></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

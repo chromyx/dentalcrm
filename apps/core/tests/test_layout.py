@@ -18,17 +18,16 @@ def test_every_menu_item_opens(logged_in):
         assert response.status_code == 200, item.slug
 
 
-def test_menu_lists_all_spec_sections(logged_in):
+def test_menu_is_compact(logged_in):
+    """Decided 2026-10-25: travel lives in Money, appointments in visits/Calendar, exports and integrations in Settings."""
     html = logged_in.get(reverse("core:home")).content.decode()
-    for label in ["Today", "Leads", "Patients", "Preventivs", "Appointments", "Travel",
-                  "Payments and expenses", "Campaigns and analytics", "Documents and exports",
-                  "Integrations", "Settings"]:
+    for label in ["Today", "Leads", "Patients", "Preventivs", "Finances", "Calendar", "Campaigns and analytics", "Settings"]:
         assert label in html
 
 
 def test_unbuilt_section_says_so_honestly(logged_in):
-    html = logged_in.get(reverse("core:section", args=["travel"])).content.decode()
-    assert "Not built yet" in html and "D3" in html
+    html = logged_in.get(reverse("core:section", args=["calendar"])).content.decode()
+    assert "Not built yet" in html and "D1" in html
 
 
 def test_unknown_section_is_404(logged_in):
@@ -36,7 +35,7 @@ def test_unknown_section_is_404(logged_in):
 
 
 def test_active_menu_item_is_marked(logged_in):
-    html = logged_in.get(reverse("core:section", args=["travel"])).content.decode()
+    html = logged_in.get(reverse("core:section", args=["calendar"])).content.decode()
     assert 'aria-current="page"' in html
 
 
