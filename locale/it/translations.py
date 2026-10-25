@@ -117,6 +117,35 @@ IT = {
     "Coming to Settings later": "In arrivo nelle Impostazioni",
     "Price list and text blocks (A7), custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp connections (D4, E1–E4), export options (F1).":
         "Listino e blocchi di testo (A7), campi personalizzati (B3), regole di richiamo (D2), collegamenti Google Calendar, Meta e WhatsApp (D4, E1–E4), opzioni di esportazione (F1).",
+    # A5 history, archiving
+    "Created": "Creato",
+    "Changed": "Modificato",
+    "Deleted": "Eliminato",
+    "Archived": "Archiviato",
+    "Restored": "Ripristinato",
+    "Logged in": "Accesso",
+    "Logged out": "Uscita",
+    "archived": "archiviato",
+    "Records are archived, not deleted. Use archive() instead.":
+        "I record vengono archiviati, non eliminati. Usa archive().",
+    "sample data": "dati di esempio",
+    "History of changes": "Cronologia delle modifiche",
+    "Every change is recorded automatically and can't be edited or deleted. With the shared login, the history shows the shared account, not which person made the change.":
+        "Ogni modifica viene registrata automaticamente e non può essere modificata o eliminata. Con l'accesso condiviso, la cronologia mostra l'account condiviso, non la persona che ha fatto la modifica.",
+    "Search record": "Cerca record",
+    "Action": "Azione",
+    "All actions": "Tutte le azioni",
+    "Record type": "Tipo di record",
+    "All record types": "Tutti i tipi",
+    "From": "Dal",
+    "To": "Al",
+    "Filter": "Filtra",
+    "Nothing recorded for these filters.": "Nessuna registrazione per questi filtri.",
+    "Newer": "Più recenti",
+    "Page %(n)s of %(total)s": "Pagina %(n)s di %(total)s",
+    "Older": "Meno recenti",
+    "Every change in the CRM is recorded automatically.": "Ogni modifica nel CRM viene registrata automaticamente.",
+    "Open history": "Apri cronologia",
 }
 
 PO = Path(__file__).with_name("LC_MESSAGES") / "django.po"

@@ -5,7 +5,8 @@ from pathlib import Path
 
 from .base import *  # noqa: F403
 
-PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]  # fast hashing, tests only
+INSTALLED_APPS = [*INSTALLED_APPS, "apps.testapp"]  # noqa: F405 - test-only models
+PASSWORD_HASHERS =["django.contrib.auth.hashers.MD5PasswordHasher"]  # fast hashing, tests only
 PRIVATE_MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="dentalcrm-test-media-"))
 MIDDLEWARE = [m for m in MIDDLEWARE if m != "whitenoise.middleware.WhiteNoiseMiddleware"]  # noqa: F405 - no collected static files in tests
 CELERY_TASK_ALWAYS_EAGER = True

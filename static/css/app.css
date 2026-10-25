@@ -60,6 +60,15 @@ h2 { font-size: 1.1rem; margin: 0 0 8px; }
 .messages li { padding: 10px 14px; border-radius: 8px; background: #dcfce7; color: #14532d; margin-bottom: 8px; }
 .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .table td { padding: 8px 6px; border-top: 1px solid var(--line); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters input, .filters select { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); max-width: 100%; }
+.filters input[type=search] { flex: 1 1 200px; }
+.log-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.log-meta { margin-left: auto; font-size: .85rem; }
+.changes { margin-top: 8px; table-layout: fixed; }
+.changes td { word-break: break-word; }
+.changes td:first-child { width: 30%; } .changes td:nth-child(3) { width: 24px; }
+.pager { display: flex; gap: 12px; align-items: center; }
 .brand img { max-width: 100%; max-height: 48px; display: block; }
 
 @media (max-width: 899px) {

@@ -12,6 +12,57 @@ from .storage import private_storage
 hex_color = RegexValidator(r"^#[0-9A-Fa-f]{6}$", _("Use a colour like #967E80."))
 
 
+class ActiveManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(archived_at__isnull=True)
+
+
+class ArchivableModel(models.Model):
+    """Base for records that are archived instead of deleted (spec §20).
+
+    `objects` hides archived rows; `all_objects` includes them. Archiving keeps related records and
+    their history. Permanent deletion is only possible through `hard_delete()`, used by controlled admin tools.
+    """
+
+    archived_at = models.DateTimeField(_("archived"), null=True, blank=True, db_index=True)
+
+    objects = ActiveManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        abstract = True
+        base_manager_name = "all_objects"
+
+    @property
+    def is_archived(self):
+        return self.archived_at is not None
+
+    def archive(self):
+        if self.archived_at is None:
+            self.archived_at = timezone.now()
+            self.save()
+
+    def restore(self):
+        if self.archived_at is not None:
+            self.archived_at = None
+            self.save()
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError(_("Records are archived, not deleted. Use archive() instead."))
+
+    def hard_delete(self):
+        return super().delete()
+
+
+class SampleDataMixin(models.Model):
+    """Marks demo records so they are clearly labelled and can be removed before launch (spec §26)."""
+
+    is_sample = models.BooleanField(_("sample data"), default=False, db_index=True)
+
+    class Meta:
+        abstract = True
+
+
 class ClinicSettings(models.Model):
     """The clinic's branding and business defaults. There is exactly one row (spec §4, §23).
 

@@ -52,7 +52,10 @@ Each app has `models.py`, `services.py` (all business rules, run inside transact
 - **Archiving, not deleting:** important models have `archived_at`. Default queries hide archived rows. Permanent deletion is a separate, guarded admin action.
 - **`is_sample`:** a flag on Person and the records hanging off it. `manage.py load_sample_data` and `manage.py purge_sample_data` add and remove sample data. The UI shows a "SAMPLE" badge on these records.
 - **Money:** a `Decimal` amount with a `currency` field (EUR or ALL). Fields are named for what they mean, for example `amount_eur` is the frozen converted value. Floats are never used.
-- **Audit:** every service writes `AuditLog(at, user, action, content_type, object_id, repr, changes{field: [before, after]})`. Secret and token fields are redacted. The user is always the shared account, and the UI labels it "shared login".
+- **Audit (built in A5):** automatic. Each model is registered once with `apps.audit.recorder.register(Model)` in its app's `ready()`, and from then on every ORM save and delete writes `AuditLog(at, user, action, content_type, object_id, repr, changes{field: [before, after]})` with no code in views.
+  - Password, secret and token fields are redacted, and saves with no real change are skipped. Logins and logouts are recorded too.
+  - The account comes from the request; background jobs log as "system". The UI labels the account "shared login".
+  - **Rule:** never use `queryset.update()` or `bulk_create()` on audited models, because they bypass the log.
 - **Translations:** every string is wrapped for gettext, with EN and IT `.po` files. Each user picks a language; each patient has a preferred language for PDFs.
 
 ## Core data model

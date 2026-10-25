@@ -21,7 +21,7 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A2 Secure login | Custom user model, login page, lockout after failed attempts, session expiry, creating the admin |
 | ✅ | A3 Layout and languages | Sidebar, phone menu, EN/IT switch, visual style, empty pages for every section, installable on the phone home screen |
 | ✅ | A4 Clinic settings | Name, logo, contacts, default currency, EUR→ALL rate with history, preventiv defaults (validity, terms, included services) |
-| ⬜ | A5 Audit and archiving | Audit log, archive-not-delete, sample-data loader and remover |
+| ✅ | A5 Audit and archiving | Audit log, archive-not-delete, sample-data loader and remover |
 | ⬜ | A6 Patients (basic) | Create, edit, list and search patients and leads; phone/email duplicate warning |
 | ⬜ | A7 Price list and text blocks | Services (add or edit in one row, price + standard price, "Included"), packages, reusable text blocks (EN/IT) |
 | ⬜ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance |

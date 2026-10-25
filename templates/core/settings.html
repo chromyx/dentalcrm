@@ -66,6 +66,12 @@
 </section>
 
 <section class="card">
+  <h2>{% translate "History of changes" %}</h2>
+  <p class="muted">{% translate "Every change in the CRM is recorded automatically." %}</p>
+  <a class="btn" href="{% url 'audit:history' %}">{% translate "Open history" %}</a>
+</section>
+
+<section class="card">
   <h2>{% translate "Coming to Settings later" %}</h2>
   <p class="muted">{% translate "Price list and text blocks (A7), custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp connections (D4, E1–E4), export options (F1)." %}</p>
 </section>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "History of changes" %}{% endblock %}
+{% block mobile_title %}{% translate "History of changes" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "History of changes" %}</h1>
+<p class="muted">{% translate "Every change is recorded automatically and can't be edited or deleted. With the shared login, the history shows the shared account, not which person made the change." %}</p>
+
+<form method="get" class="card filters">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'Search record' %}" aria-label="{% translate 'Search record' %}">
+  <select name="action" aria-label="{% translate 'Action' %}">
+    <option value="">{% translate "All actions" %}</option>
+    {% for value, label in actions %}<option value="{{ value }}" {% if value == filters.action %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="type" aria-label="{% translate 'Record type' %}">
+    <option value="">{% translate "All record types" %}</option>
+    {% for t in types %}<option value="{{ t.pk }}" {% if t.pk|stringformat:"s" == filters.type %}selected{% endif %}>{{ t.name|capfirst }}</option>{% endfor %}
+  </select>
+  <label>{% translate "From" %} <input type="date" name="from" value="{{ filters.from }}"></label>
+  <label>{% translate "To" %} <input type="date" name="to" value="{{ filters.to }}"></label>
+  <button class="btn primary" type="submit">{% translate "Filter" %}</button>
+</form>
+
+{% for log in page %}
+  <div class="card log">
+    <div class="log-head">
+      <strong>{{ log.get_action_display }}</strong>
+      {% if log.content_type %}<span class="pill">{{ log.content_type.name|capfirst }}</span>{% endif %}
+      <span>{{ log.object_repr }}</span>
+      <span class="muted log-meta">{{ log.at|date:"d.m.Y H:i" }} · {{ log.user_label }}{% if log.user_label != "system" %} ({% translate "shared login" %}){% endif %}</span>
+    </div>
+    {% if log.changes %}
+      <table class="table changes">
+        {% for field, values in log.changes.items %}
+          <tr><td class="muted">{{ field }}</td><td>{{ values.0|default_if_none:"—"|truncatechars:80 }}</td><td>→</td><td>{{ values.1|default_if_none:"—"|truncatechars:80 }}</td></tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="card muted">{% translate "Nothing recorded for these filters." %}</div>
+{% endfor %}
+
+{% if page.has_other_pages %}
+  <p class="pager">
+    {% if page.has_previous %}<a class="btn" href="?{{ query_string }}&page={{ page.previous_page_number }}">← {% translate "Newer" %}</a>{% endif %}
+    <span class="muted">{% blocktranslate with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a class="btn" href="?{{ query_string }}&page={{ page.next_page_number }}">{% translate "Older" %} →</a>{% endif %}
+  </p>
+{% endif %}
+{% endblock %}

@@ -43,6 +43,8 @@ def active_slug(request):
         return ""
     if match.view_name == "core:section":
         return match.kwargs.get("slug", "")
+    if match.namespace == "audit":
+        return "settings"
     for item in NAV:
         if not item.planned_step and item.url_name == match.view_name:
             return item.slug
