@@ -2,14 +2,15 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from apps.people.models import Person
 
-from . import services
+from . import pdf, services
 from . import totals as calc
 from .forms import (AcceptForm, AddCustomForm, AddPackageForm, AddServiceForm, AddTextForm, DeclineForm, HeaderForm,
                     LineForm, OptionForm, PaymentForm, PricingForm, TextForm, errors_text)
@@ -70,7 +71,7 @@ def _context(request, version):
             "suggestions": services.suggested_texts(version, result),
         })
     else:
-        ctx.update({"accept_form": AcceptForm(version=version), "decline_form": DeclineForm()})
+        ctx.update({"accept_form": AcceptForm(version=version), "decline_form": DeclineForm(), "pdf_name": pdf.filename(version)})
     return ctx
 
 
@@ -236,3 +237,19 @@ def quotation_list(request):
         "page": page, "query_string": params.urlencode(), "q": q, "status": status,
         "statuses": QuotationVersion.Status.choices, "nav_active": "quotations",
     })
+
+
+@require_GET
+def version_pdf(request, pk):
+    """Sent versions: the stored PDF, exactly as it was created. Drafts: a preview marked DRAFT, never stored."""
+    version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person"), pk=pk)
+    disposition = "attachment" if request.GET.get("download") else "inline"
+    if version.is_locked:
+        stored = pdf.store_pdf(version)  # versions sent before PDFs existed get theirs once, from their locked content
+        response = FileResponse(stored.open("rb"), content_type="application/pdf")
+        response["Content-Disposition"] = f'{disposition}; filename="{pdf.filename(version)}"'
+    else:
+        response = HttpResponse(pdf.render_pdf(version, draft=True), content_type="application/pdf")
+        response["Content-Disposition"] = f'{disposition}; filename="DRAFT-{pdf.filename(version)}"'
+    response["Cache-Control"] = "private, no-store"
+    return response

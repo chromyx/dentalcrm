@@ -1,0 +1,137 @@
+{% load i18n money %}<!doctype html>
+<html lang="{{ pdf_lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ version.display_ref }}</title>
+<style>
+  @page {
+    size: A4; margin: 14mm 13mm 20mm 13mm;
+    @bottom-center { content: element(footer); }
+    @bottom-right { content: counter(page) " / " counter(pages); font-family: "DejaVu Sans", sans-serif; font-size: 7.5pt; color: #8a8a8a; }
+  }
+  :root { --head: {{ clinic.pdf_header_color }}; --section: {{ clinic.pdf_section_color }}; --total: {{ clinic.pdf_total_color }}; --ink: #2b2b2b; --line: #e7dadd; --muted: #8a7f81; --ok: #2e7d5b; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: var(--ink); margin: 0; line-height: 1.35; }
+  .footer { position: running(footer); text-align: center; font-size: 7.5pt; color: #8a8a8a; }
+  .watermark { position: fixed; top: 38%; left: 0; right: 0; text-align: center; font-size: 90pt; font-weight: bold; color: rgba(150, 126, 128, .13); transform: rotate(-28deg); }
+
+  .head { text-align: center; margin-bottom: 8px; }
+  .head img { max-height: 22mm; max-width: 70mm; margin-bottom: 4px; }
+  .head .clinic { font-size: 8pt; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  h1 { color: var(--head); font-size: 22pt; margin: 2px 0 0; letter-spacing: .02em; text-transform: uppercase; }
+  .subtitle { color: #6f6668; font-size: 10pt; margin-top: 1px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  .info { margin: 10px auto 12px; width: 95%; }
+  .info td { border: 1px solid var(--line); padding: 5px 8px; background: #f8f1f3; font-size: 8.5pt; }
+  .info td.k { color: var(--muted); text-transform: uppercase; font-size: 7.5pt; width: 14%; }
+  .info td.v { font-weight: bold; background: #fbf6f7; }
+
+  .summary { border: 1px solid var(--head); background: #f9f5f4; padding: 10px 16px; text-align: center; color: var(--head); font-weight: bold; font-size: 10pt; margin-bottom: 12px; }
+
+  .hero { background: var(--head); color: #fff; text-align: center; padding: 12px; margin-bottom: 8px; }
+  .hero .k { font-weight: bold; font-size: 10.5pt; letter-spacing: .03em; }
+  .hero .old { font-size: 12pt; font-weight: bold; margin: 4px 0 8px; }
+  .hero .new { font-size: 26pt; font-weight: bold; }
+
+  .bar { background: var(--head); color: #fff; font-weight: bold; font-size: 11pt; padding: 7px 12px; text-transform: uppercase; margin-top: 12px; }
+  .lines { table-layout: fixed; }
+  .lines th { background: var(--section); text-align: left; font-size: 7.5pt; padding: 5px 7px; border: 1px solid var(--line); text-transform: uppercase; }
+  .lines td { padding: 6px 7px; border: 1px solid var(--line); vertical-align: top; }
+  .lines tr { break-inside: avoid; }
+  .lines .n { width: 8%; } .lines .p { width: 15%; white-space: nowrap; } .lines .a { width: 15%; font-weight: bold; white-space: nowrap; }
+  .lines td:first-child { overflow-wrap: break-word; }
+  .lines .detail { display: block; color: var(--muted); font-size: 7.5pt; margin-top: 2px; }
+  .lines .inc { font-weight: bold; }
+  .lines .std { color: var(--muted); text-decoration: line-through; }
+
+  .sums { margin-top: 8px; break-inside: avoid; }
+  .sums td { border: 1px solid var(--line); background: #f9f5f4; padding: 7px 9px; }
+  .sums td.amt { width: 34%; font-weight: bold; white-space: nowrap; }
+  .sums tr.total td { background: var(--total); padding: 10px 9px; }
+  .sums tr.total td:first-child { font-weight: bold; text-transform: uppercase; font-size: 9pt; vertical-align: bottom; }
+  .sums tr.total td.amt { color: var(--head); font-size: 18pt; text-align: center; }
+  .sums tr.saving td { background: #edf5f1; } .sums tr.saving td.amt { color: var(--ok); font-size: 11pt; text-align: center; }
+
+  .section { margin-top: 12px; border: 1px solid var(--line); break-inside: avoid; }
+  .section h2 { margin: 0; background: var(--section); color: var(--head); font-size: 11pt; padding: 7px 10px; text-transform: uppercase; }
+  .section .body { padding: 8px 10px; white-space: pre-line; }
+  .plan td { padding: 3px 0; } .plan td.amt { text-align: right; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="footer">{{ clinic.name }}{% if clinic.address %} · {{ clinic.address|linebreaksbr|striptags }}{% endif %}{% if clinic.phone %} · {{ clinic.phone }}{% endif %}{% if clinic.email %} · {{ clinic.email }}{% endif %}{% if clinic.website %} · {{ clinic.website }}{% endif %}</div>
+{% if draft %}<div class="watermark">{% translate "DRAFT" %}</div>{% endif %}
+
+<div class="head">
+  {% if logo %}<img src="{{ logo }}" alt="{{ clinic.name }}"><br>{% else %}<div class="clinic">{{ clinic.name }}</div>{% endif %}
+  <h1>{{ version.title|default:_("Treatment quotation") }}</h1>
+  {% if version.subtitle %}<div class="subtitle">{{ version.subtitle }}</div>{% endif %}
+</div>
+
+<table class="info">
+  <tr><td class="k">{% translate "Patient" %}</td><td class="v">{{ person.full_name|default:person.display_name }}</td>
+      <td class="k">{% translate "Date" %}</td><td class="v">{{ date|date:"d.m.Y" }}</td></tr>
+  <tr><td class="k">{% translate "Ref." %}</td><td class="v">{{ version.display_ref }}</td>
+      <td class="k">{% translate "Validity" %}</td><td class="v">{% blocktranslate count days=version.valid_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %} ({% translate "until" %} {{ valid_until|date:"d.m.Y" }})</td></tr>
+</table>
+
+{% if version.summary %}<div class="summary">{{ version.summary|linebreaksbr }}</div>{% endif %}
+
+{% if show_standard and not multi %}{% with r=result.options.0 %}{% if r.savings %}
+  <div class="hero">
+    <div class="k">{% translate "Standard value of the treatment" %}</div>
+    <div class="old">{% pm r.standard %}</div>
+    <div class="k">{% translate "Your price" %}</div>
+    <div class="new">{% pm r.total %}</div>
+  </div>
+{% endif %}{% endwith %}{% endif %}
+
+{# ---------- Treatments shared by every option (or all treatments) ---------- #}
+{% if result.shared_lines %}
+<div class="bar">{% if multi %}{% translate "Treatment common to all options" %}{% else %}{% translate "Treatment plan" %}{% endif %}</div>
+{% include "quotations/_pdf_lines.html" with lines=result.shared_lines %}
+{% endif %}
+
+{% for r in result.options %}
+  {% if multi %}
+    <div class="bar">{{ r.label }}</div>
+    {% include "quotations/_pdf_lines.html" with lines=r.lines only_option=r.option %}
+  {% endif %}
+  <table class="sums">
+    {% if version.payment_plan == "by_visit" %}{% for v in r.visits %}{% if v.visit or v.amount %}<tr><td>{% visit_label v.visit %}</td><td class="amt">{% pm v.amount %}</td></tr>{% endif %}{% endfor %}{% endif %}
+    {% if r.discount %}
+      <tr><td>{% translate "Subtotal" %}</td><td class="amt">{% pm r.subtotal %}</td></tr>
+      <tr><td>{% translate "Discount" %}{% if version.discount_type == "percent" %} {{ version.discount_value|floatformat:"-2" }}%{% endif %}</td><td class="amt">− {% pm r.discount %}</td></tr>
+    {% endif %}
+    <tr class="total"><td>{% translate "Final total" %}</td><td class="amt">{% pm r.total %}</td></tr>
+    {% if r.savings %}<tr class="saving"><td>{% if multi %}{% translate "Saving on the standard price" %}{% else %}{% translate "Total saving" %}{% endif %}</td><td class="amt">{% pm r.savings %}</td></tr>{% endif %}
+  </table>
+{% endfor %}
+
+{% if version.previous_quote_amount %}
+  <table class="sums">
+    <tr><td>{% translate "Quote given earlier" %}</td><td class="amt">{% pm version.previous_quote_amount %}</td></tr>
+    {% for r in result.options %}{% if r.previous_saving %}<tr class="saving"><td>{% translate "Saving" %}{% if r.label %} · {{ r.label }}{% endif %}</td><td class="amt">{% pm r.previous_saving %}</td></tr>{% endif %}{% endfor %}
+  </table>
+{% endif %}
+
+{% if version.payment_plan == "split" or version.payment_plan == "custom" %}
+  <div class="section">
+    <h2>{% if version.payment_plan == "split" %}{% translate "Payment 50/50" %}{% else %}{% translate "Payment" %}{% endif %}</h2>
+    <div class="body" style="white-space: normal">
+      {% for r in result.options %}
+        {% if r.label %}<strong>{{ r.label }}</strong>{% endif %}
+        <table class="plan">{% for p in r.plan %}<tr><td>{% if p.share == "first" %}{% translate "First visit" %} (50%){% elif p.share == "second" %}{% translate "Second visit" %} (50%){% else %}{{ p.label }}{% endif %}</td><td class="amt">{% pm p.amount %}</td></tr>{% endfor %}</table>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% for text in texts %}
+  <div class="section"><h2>{{ text.title }}</h2><div class="body">{{ text.body }}</div></div>
+{% endfor %}
+
+{% if version.notes %}<div class="section"><h2>{% translate "Notes" %}</h2><div class="body">{{ version.notes }}</div></div>{% endif %}
+</body>
+</html>

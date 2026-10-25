@@ -1,0 +1,61 @@
+"""Preventiv PDF (spec §10). The look follows the clinic's own preventivs; colours come from Settings."""
+
+import base64
+import re
+import unicodedata
+
+from django.core.files.base import ContentFile
+from django.template.loader import render_to_string
+from django.utils import timezone, translation
+from weasyprint import HTML
+
+from apps.core.models import ClinicSettings
+
+from . import totals as calc
+
+
+def _logo_data_uri(clinic):
+    """The logo is private, so it is embedded in the PDF instead of being fetched by URL."""
+    if not clinic.logo:
+        return ""
+    with clinic.logo.open("rb") as f:
+        data = f.read()
+    mime = "image/png" if data[:8] == b"\x89PNG\r\n\x1a\n" else "image/webp" if data[8:12] == b"WEBP" else "image/jpeg"
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+
+def filename(version):
+    """DDC1026-MF-v2.pdf, plus the patient name made filename-safe."""
+    name = unicodedata.normalize("NFKD", version.quotation.person.display_name).encode("ascii", "ignore").decode()
+    name = re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_")[:40]
+    ref = version.quotation.reference + (f"-v{version.version_no}" if version.version_no > 1 else "")
+    return f"{ref}{'-' + name if name else ''}.pdf"
+
+
+def render_html(version, draft=False):
+    clinic = ClinicSettings.get()
+    language = version.language
+    result = calc.compute(version)
+
+    date = timezone.localtime(version.sent_at).date() if version.sent_at else timezone.localdate()
+    with translation.override(language):
+        return render_to_string("quotations/pdf.html", {
+            "version": version, "person": version.quotation.person, "clinic": clinic, "result": result,
+            "texts": list(version.texts.all()), "logo": _logo_data_uri(clinic), "draft": draft,
+            "date": date, "valid_until": version.valid_until or date + timezone.timedelta(days=version.valid_days),
+            "currency": version.currency, "pdf_lang": language, "cents": clinic.pdf_show_cents,
+            "multi": result["options"][0]["option"] is not None,  # any option, even just one, uses the option layout
+            "show_standard": version.show_standard_prices,
+        })
+
+
+def render_pdf(version, draft=False):
+    return HTML(string=render_html(version, draft=draft)).write_pdf()
+
+
+def store_pdf(version):
+    """Create the final PDF once, at sending time. It is never regenerated afterwards."""
+    if version.pdf:
+        return version.pdf
+    version.pdf.save(filename(version), ContentFile(render_pdf(version)), save=True)
+    return version.pdf

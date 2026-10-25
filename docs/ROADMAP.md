@@ -35,7 +35,7 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A7c Today, lead board, navigation | **Today** page (overdue and due follow-ups, new leads not contacted, leads going cold), **lead board** (drag between stages on a computer, grouped list on a phone), global search, **bottom bar on phones** and side menu on computers, clean professional base look |
 | ✅ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance; 💡 **copy a previous preventiv** or start from a package |
 | ⬜ | A9b Visits | **+ New visit** on the patient (Projected / Booked / Done), items and this patient's prices, automatic tag on the profile, visit PDF; 💡 **"mark visit done" from the preventiv** fills the visit in |
-| ⬜ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
+| ✅ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
 | ⬜ | A10 Backups and restore | Daily (30 days) and monthly (12 months) backups of the database and files, encrypted, status panel, restore tested on your PC |
 | ⬜ | A11 Security and go live | Security pass, hosting, domain, HTTPS, production storage, runbook. **Then real patients can be entered.** |
 

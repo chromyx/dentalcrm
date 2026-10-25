@@ -263,7 +263,7 @@ def check_ready(version, result=None):
 
 @transaction.atomic
 def mark_sent(version):
-    """Lock this version: its prices, texts and totals can never change again."""
+    """Lock this version and create its PDF: prices, texts, totals and the PDF can never change again."""
     from apps.people import services as people
 
     ensure_draft(version)
@@ -277,6 +277,9 @@ def mark_sent(version):
     version.valid_until = timezone.localdate() + timedelta(days=version.valid_days)
     version.status = QuotationVersion.Status.SENT
     version.save()
+    from .pdf import store_pdf
+
+    store_pdf(version)  # inside the same transaction: if the PDF fails, nothing is marked as sent
     for older in version.quotation.versions.exclude(pk=version.pk).filter(status=QuotationVersion.Status.SENT):
         older.status = QuotationVersion.Status.REPLACED
         older.save()

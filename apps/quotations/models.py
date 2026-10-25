@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import ArchivableModel, SampleDataMixin
 from apps.core.money import Currency
+from apps.core.storage import private_storage
 
 
 class Quotation(ArchivableModel, SampleDataMixin):
@@ -89,6 +90,8 @@ class QuotationVersion(models.Model):
     accepted_on = models.DateField(_("accepted on"), null=True, blank=True)
     accepted_option = models.ForeignKey("QuotationOption", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     decision_note = models.CharField(_("note on the decision"), max_length=250, blank=True)
+    pdf = models.FileField(_("PDF"), storage=private_storage, upload_to="quotations/", blank=True,
+                           help_text=_("Created once when the version is sent; never changed afterwards."))
 
     class Meta:
         ordering = ["quotation", "-version_no"]

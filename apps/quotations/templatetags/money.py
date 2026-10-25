@@ -33,3 +33,19 @@ def money(amount, currency="EUR", language=None):
 @register.filter
 def eur(amount):
     return format_money(amount, "EUR")
+
+
+@register.simple_tag(takes_context=True)
+def pm(context, amount):
+    """Money on the PDF: the preventiv's own currency and language, and the clinic's cents setting."""
+    return format_money(amount, context["currency"], context["pdf_lang"], cents=context["cents"])
+
+
+@register.simple_tag
+def visit_label(number):
+    from django.utils.translation import gettext as _
+
+    names = {1: _("First visit"), 2: _("Second visit"), 3: _("Third visit")}
+    if number is None:
+        return _("Other treatments")
+    return names.get(number) or _("Visit %(n)s") % {"n": number}

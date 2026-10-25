@@ -1,0 +1,149 @@
+"""Preventiv PDF: created once on sending, never changed; Italian/English; long lists; drafts are marked."""
+
+import io
+from decimal import Decimal
+
+import pytest
+from django.core.exceptions import ValidationError
+from django.urls import reverse
+from PIL import Image
+from weasyprint import HTML
+
+from apps.catalogue.models import Service
+from apps.core.models import ClinicSettings
+from apps.people.models import FollowUp, Person
+from apps.quotations import pdf, services
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def logged_in(client, django_user_model):
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True))
+    return client
+
+
+def michele(language="it"):
+    version = services.create_quotation(Person.objects.create(first_name="Michele", last_name="Fortuno", preferred_language=language))
+    services.add_service_line(version, Service.objects.get(name_en="Premium titanium dental implant + abutment"), 4, visit_no=1)
+    services.add_service_line(version, Service.objects.get(name_en="Metal-ceramic crown"), visit_no=2,
+                              teeth=services.parse_teeth("15-25 36"))
+    return version
+
+
+def test_italian_layout_numbers_and_labels():
+    html = pdf.render_html(michele("it"))
+    assert "Piano di trattamento" in html and "Totale finale" in html and "Prima visita" in html
+    assert "€ 1.200,00" in html and "€ 990,00" in html and "€ 2.190,00" in html  # 4×300 · 11×90 · total
+    assert "15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 36" in html
+    assert "Michele Fortuno" in html and "DDC" in html
+
+
+def test_english_layout():
+    html = pdf.render_html(michele("en"))
+    assert "Treatment plan" in html and "Final total" in html and "€2,190.00" in html
+
+
+def test_cents_can_be_hidden():
+    clinic = ClinicSettings.get()
+    clinic.pdf_show_cents = False
+    clinic.save()
+    assert "€ 2.190<" in pdf.render_html(michele("it")).replace("</td>", "<")
+
+
+def test_sending_stores_pdf_once_and_it_never_changes(logged_in):
+    version = michele()
+    services.mark_sent(version)
+    version.refresh_from_db()
+    assert version.pdf.name.startswith("quotations/") and version.pdf.name.endswith(".pdf")
+    original = version.pdf.open("rb").read()
+    assert original.startswith(b"%PDF")
+
+    service = Service.objects.get(name_en="Metal-ceramic crown")
+    service.price = Decimal("120")
+    service.save()
+    clinic = ClinicSettings.get()
+    clinic.name = "Renamed clinic"
+    clinic.save()
+
+    response = logged_in.get(reverse("quotations:pdf", args=[version.pk]))
+    assert b"".join(response.streaming_content) == original
+    download = logged_in.get(reverse("quotations:pdf", args=[version.pk]), {"download": 1})
+    assert download["Content-Disposition"].startswith("attachment;") and "DDC" in download["Content-Disposition"]
+
+
+def test_draft_preview_is_marked_and_not_stored(logged_in):
+    version = michele()
+    assert "BOZZA" in pdf.render_html(version, draft=True)
+    response = logged_in.get(reverse("quotations:pdf", args=[version.pk]))
+    assert response.status_code == 200 and response.content.startswith(b"%PDF")
+    assert "DRAFT-" in response["Content-Disposition"]
+    version.refresh_from_db()
+    assert not version.pdf
+
+
+def test_if_the_pdf_fails_nothing_is_sent(monkeypatch):
+    version = michele()
+
+    def broken(*args, **kwargs):
+        raise ValidationError("PDF engine failed")
+
+    monkeypatch.setattr(pdf, "render_pdf", broken)
+    with pytest.raises(ValidationError):
+        services.mark_sent(version)
+    version.refresh_from_db()
+    assert version.status == "draft" and not version.is_locked and not FollowUp.objects.exists()
+
+
+def test_long_preventiv_breaks_into_pages_without_error():
+    version = michele()
+    crown = Service.objects.get(name_en="Zirconia crown")
+    for i in range(60):
+        line = services.add_service_line(version, crown, 1, visit_no=1 + i % 2)
+        services.update_line(line, description=f"Line {i}")
+    document = HTML(string=pdf.render_html(version)).render()
+    assert len(document.pages) >= 2
+
+
+def test_missing_optional_details_still_render():
+    person = Person.objects.create(social_handle="only.a.handle")
+    version = services.create_quotation(person)
+    version.texts.all().delete()
+    version.title = ""
+    version.save()
+    services.add_custom_line(version, "Cleaning", Decimal("50"))
+    html = pdf.render_html(version)
+    assert "only.a.handle" in html and "Preventivo" in html  # falls back to the default title
+    assert pdf.render_pdf(version).startswith(b"%PDF")
+
+
+def test_options_and_earlier_quote_on_pdf():
+    version = michele()
+    a = services.add_option(version, "Opzione A")
+    services.add_service_line(version, Service.objects.get(name_en="Zirconia crown"), 2, option=a)
+    version.previous_quote_amount = Decimal("5000")
+    version.save()
+    html = pdf.render_html(version)
+    assert "Trattamenti comuni a tutte le opzioni" in html and "Opzione A" in html
+    assert "Preventivo fornito in precedenza" in html
+
+
+def test_logo_is_embedded_not_linked():
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    buf = io.BytesIO()
+    Image.new("RGB", (20, 10), "#967E80").save(buf, "PNG")
+    clinic = ClinicSettings.get()
+    clinic.logo.save("logo.png", SimpleUploadedFile("logo.png", buf.getvalue()), save=True)
+    assert 'src="data:image/png;base64,' in pdf.render_html(michele())
+
+
+def test_pdf_needs_login(client):
+    version = michele()
+    assert client.get(reverse("quotations:pdf", args=[version.pk])).status_code == 302
+
+
+def test_safe_filename():
+    version = services.create_quotation(Person.objects.create(first_name="José", last_name="O'Brien / Ä"))
+    name = pdf.filename(version)
+    assert name.endswith("-Jose_O_Brien_A.pdf") and "/" not in name

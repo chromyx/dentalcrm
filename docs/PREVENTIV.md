@@ -96,4 +96,14 @@ There is a clickable sketch of this flow in the conversation of 2026-10-25. Conf
 - **Afterwards:** Accepted (which option, date, how they confirmed), Declined, **Revise** (new version; the old one kept exactly as sent), **Copy as a new preventiv**.
 - **Expiry:** sent preventivs past their validity become **Expired** automatically, checked every hour.
 - **Where preventivs appear:** the Preventivs tab on the patient file, the Preventivs list in the menu, the timeline, and global search (by reference).
-- **Not yet:** the PDF itself (download, share, save to the folder) arrives in **A9**.
+
+## PDF, built in A9 (2026-10-25)
+- **Look:** the clinic's own design: logo, mauve title and bars, rose section headers, beige total box, green savings, DejaVu Sans, A4. The colours come from Settings, and cents can be hidden.
+- **Language:** the PDF uses the preventiv's language (Italian or English) for every label, date and number (`€ 2.190,00` or `€2,190.00`; lek as `ALL 270.750`).
+- **Contents:** patient, date, reference, validity with its end date, summary box, a "standard value → your price" box when savings are shown, the treatment table (with standard and promo columns when needed, teeth under each treatment, INCLUDED lines), and per-option tables with "Treatment common to all options". After that come per-visit amounts, the discount, the final total, savings, the comparison with an earlier quote, the 50/50 or custom payment plan, the text sections, notes, and a footer with clinic details and page numbers.
+- **Long preventivs** continue onto more pages: the table header repeats and no row is split.
+- **Draft preview:** "Preview PDF" on a draft gives a PDF marked DRAFT/BOZZA that isn't stored.
+- **Final PDF:** created at the moment of "Mark as sent", in the same step. If the PDF can't be made, nothing is marked as sent. It is stored privately and **never regenerated**, so later price, text or clinic-name changes never alter it.
+- **Afterwards:** **Open**, **Download**, and **Share**. Share opens the phone's share menu (WhatsApp, email…) with the PDF attached; browsers that can't share download it instead.
+- **Saved to the patient's folder:** the PDF belongs to its version and is listed under the patient's Preventivs tab. It joins the Quotations folder when the patient folders arrive (B4).
+- **Design check:** `python manage.py render_example_pdfs <folder>` writes the Marin, Mirko and a long example as PDFs without saving anything.

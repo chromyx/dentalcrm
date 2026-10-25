@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 12:47+0100\n"
+"POT-Creation-Date: 2026-10-25 13:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,7 +70,8 @@ msgstr "categoria"
 msgid "service categories"
 msgstr "categorie"
 
-#: apps/catalogue/models.py:43
+#: apps/catalogue/models.py:43 templates/quotations/_pdf_lines.html:15
+#: templates/quotations/_pdf_lines.html:16
 msgid "each"
 msgstr "cad."
 
@@ -99,11 +100,11 @@ msgid "unit"
 msgstr "unità"
 
 #: apps/catalogue/models.py:53 apps/quotations/forms.py:135
-#: apps/quotations/models.py:134
+#: apps/quotations/models.py:138
 msgid "price"
 msgstr "prezzo"
 
-#: apps/catalogue/models.py:55 apps/quotations/models.py:135
+#: apps/catalogue/models.py:55 apps/quotations/models.py:139
 msgid "standard price"
 msgstr "prezzo standard"
 
@@ -113,11 +114,11 @@ msgid ""
 msgstr "Facoltativo. Mostrato barrato accanto al prezzo quando il preventivo mostra il risparmio."
 
 #: apps/catalogue/models.py:58 apps/quotations/forms.py:38
-#: apps/quotations/models.py:61
+#: apps/quotations/models.py:63
 msgid "currency"
 msgstr "valuta"
 
-#: apps/catalogue/models.py:60 apps/quotations/models.py:136
+#: apps/catalogue/models.py:60 apps/quotations/models.py:140
 msgid "included (free)"
 msgstr "incluso (gratuito)"
 
@@ -158,7 +159,7 @@ msgstr "servizi"
 msgid "name"
 msgstr "nome"
 
-#: apps/catalogue/models.py:83 apps/quotations/models.py:130
+#: apps/catalogue/models.py:83 apps/quotations/models.py:134
 msgid "description"
 msgstr "descrizione"
 
@@ -171,12 +172,12 @@ msgid "packages"
 msgstr "pacchetti"
 
 #: apps/catalogue/models.py:102 apps/quotations/forms.py:121
-#: apps/quotations/forms.py:136 apps/quotations/models.py:133
+#: apps/quotations/forms.py:136 apps/quotations/models.py:137
 msgid "quantity"
 msgstr "quantità"
 
 #: apps/catalogue/models.py:103 apps/quotations/forms.py:123
-#: apps/quotations/forms.py:137 apps/quotations/models.py:132
+#: apps/quotations/forms.py:137 apps/quotations/models.py:136
 #: templates/catalogue/package_list.html:17
 msgid "visit"
 msgstr "visita"
@@ -189,7 +190,7 @@ msgstr "1, 2… o vuoto."
 msgid "Included services"
 msgstr "Servizi inclusi"
 
-#: apps/catalogue/models.py:122
+#: apps/catalogue/models.py:122 templates/quotations/pdf.html:121
 msgid "Payment"
 msgstr "Pagamento"
 
@@ -954,7 +955,7 @@ msgstr "scadenza"
 msgid "reason"
 msgstr "motivo"
 
-#: apps/people/models.py:264 apps/quotations/models.py:59
+#: apps/people/models.py:264 apps/quotations/models.py:61
 msgid "status"
 msgstr "stato"
 
@@ -1009,6 +1010,7 @@ msgid "Overview"
 msgstr "Riepilogo"
 
 #: apps/people/views.py:104 templates/people/person_detail.html:86
+#: templates/quotations/pdf.html:135
 msgid "Notes"
 msgstr "Note"
 
@@ -1099,7 +1101,8 @@ msgstr "Richiamo spostato."
 msgid "Stage changed to %(stage)s."
 msgstr "Fase cambiata in %(stage)s."
 
-#: apps/quotations/forms.py:20 apps/quotations/models.py:131
+#: apps/quotations/forms.py:20 apps/quotations/models.py:135
+#: templates/quotations/_pdf_lines.html:12
 #: templates/quotations/version.html:181
 msgid "teeth"
 msgstr "denti"
@@ -1108,7 +1111,7 @@ msgstr "denti"
 msgid "All options"
 msgstr "Tutte le opzioni"
 
-#: apps/quotations/forms.py:37 apps/quotations/models.py:60
+#: apps/quotations/forms.py:37 apps/quotations/models.py:62
 msgid "language"
 msgstr "lingua"
 
@@ -1125,7 +1128,7 @@ msgid "treatment from the price list"
 msgstr "trattamento dal listino"
 
 #: apps/quotations/forms.py:124 apps/quotations/forms.py:138
-#: apps/quotations/forms.py:148 apps/quotations/models.py:127
+#: apps/quotations/forms.py:148 apps/quotations/models.py:131
 msgid "option"
 msgstr "opzione"
 
@@ -1137,7 +1140,7 @@ msgstr "trattamento non presente nel listino"
 msgid "also save to the price list"
 msgstr "salva anche nel listino"
 
-#: apps/quotations/forms.py:156 apps/quotations/models.py:112
+#: apps/quotations/forms.py:156 apps/quotations/models.py:116
 msgid "option name"
 msgstr "nome dell'opzione"
 
@@ -1145,12 +1148,12 @@ msgstr "nome dell'opzione"
 msgid "e.g. Option B – zirconia"
 msgstr "es. Opzione B – zirconia"
 
-#: apps/quotations/forms.py:160 apps/quotations/models.py:66
-#: apps/quotations/models.py:158
+#: apps/quotations/forms.py:160 apps/quotations/models.py:68
+#: apps/quotations/models.py:162
 msgid "title"
 msgstr "titolo"
 
-#: apps/quotations/forms.py:161 apps/quotations/models.py:159
+#: apps/quotations/forms.py:161 apps/quotations/models.py:163
 msgid "text"
 msgstr "testo"
 
@@ -1158,7 +1161,7 @@ msgstr "testo"
 msgid "add a text from the library"
 msgstr "aggiungi un testo dalla raccolta"
 
-#: apps/quotations/forms.py:169 apps/quotations/models.py:88
+#: apps/quotations/forms.py:169 apps/quotations/models.py:90
 msgid "accepted on"
 msgstr "accettato il"
 
@@ -1178,144 +1181,152 @@ msgstr "es. Confermato al telefono"
 msgid "reason (optional)"
 msgstr "motivo (facoltativo)"
 
-#: apps/quotations/models.py:17
+#: apps/quotations/models.py:18
 msgid "reference"
 msgstr "riferimento"
 
-#: apps/quotations/models.py:22
+#: apps/quotations/models.py:23
 msgid "preventiv"
 msgstr "preventivo"
 
-#: apps/quotations/models.py:23
+#: apps/quotations/models.py:24
 msgid "preventivs"
 msgstr "preventivi"
 
-#: apps/quotations/models.py:35
+#: apps/quotations/models.py:36
 msgid "Draft"
 msgstr "Bozza"
 
-#: apps/quotations/models.py:36 templates/quotations/version.html:169
+#: apps/quotations/models.py:37 templates/quotations/version.html:169
 msgid "Sent"
 msgstr "Inviato"
 
-#: apps/quotations/models.py:37
+#: apps/quotations/models.py:38
 msgid "Accepted"
 msgstr "Accettato"
 
-#: apps/quotations/models.py:38
+#: apps/quotations/models.py:39
 msgid "Declined"
 msgstr "Rifiutato"
 
-#: apps/quotations/models.py:39
+#: apps/quotations/models.py:40
 msgid "Expired"
 msgstr "Scaduto"
 
-#: apps/quotations/models.py:40
+#: apps/quotations/models.py:41
 msgid "Replaced by a newer version"
 msgstr "Sostituito da una versione più recente"
 
-#: apps/quotations/models.py:43
+#: apps/quotations/models.py:44
 msgid "No discount"
 msgstr "Nessuno sconto"
 
-#: apps/quotations/models.py:44
+#: apps/quotations/models.py:45
 msgid "Percentage"
 msgstr "Percentuale"
 
-#: apps/quotations/models.py:45
+#: apps/quotations/models.py:46
 msgid "Fixed amount"
 msgstr "Importo fisso"
 
-#: apps/quotations/models.py:48
+#: apps/quotations/models.py:49
 msgid "Not shown"
 msgstr "Non mostrato"
 
-#: apps/quotations/models.py:49
+#: apps/quotations/models.py:50
 msgid "Per visit"
 msgstr "Per visita"
 
-#: apps/quotations/models.py:50
+#: apps/quotations/models.py:51
 msgid "50 / 50"
 msgstr "50 / 50"
 
-#: apps/quotations/models.py:51
+#: apps/quotations/models.py:52
 msgid "Custom amounts"
 msgstr "Importi personalizzati"
 
-#: apps/quotations/models.py:63
+#: apps/quotations/models.py:65
 msgid "lek per euro used"
 msgstr "lek per euro usati"
 
-#: apps/quotations/models.py:64
+#: apps/quotations/models.py:66
 msgid "Frozen when list prices were converted to lek."
 msgstr "Fissato quando i prezzi di listino sono stati convertiti in lek."
 
-#: apps/quotations/models.py:67
+#: apps/quotations/models.py:69
 msgid "subtitle"
 msgstr "sottotitolo"
 
-#: apps/quotations/models.py:68
+#: apps/quotations/models.py:70
 msgid "summary box"
 msgstr "riquadro di riepilogo"
 
-#: apps/quotations/models.py:69
+#: apps/quotations/models.py:71
 msgid "valid for (days)"
 msgstr "valido per (giorni)"
 
-#: apps/quotations/models.py:70
+#: apps/quotations/models.py:72
 msgid "discount"
 msgstr "sconto"
 
-#: apps/quotations/models.py:71
+#: apps/quotations/models.py:73
 msgid "discount value"
 msgstr "valore dello sconto"
 
-#: apps/quotations/models.py:73
+#: apps/quotations/models.py:75
 msgid "earlier quote amount"
 msgstr "importo del preventivo precedente"
 
-#: apps/quotations/models.py:74
+#: apps/quotations/models.py:76
 msgid "Optional. Shows the saving compared with a quote given before."
 msgstr "Facoltativo. Mostra il risparmio rispetto a un preventivo dato prima."
 
-#: apps/quotations/models.py:76
+#: apps/quotations/models.py:78
 msgid "show standard prices and savings"
 msgstr "mostra prezzi standard e risparmio"
 
-#: apps/quotations/models.py:77
+#: apps/quotations/models.py:79
 msgid "payment plan"
 msgstr "piano di pagamento"
 
-#: apps/quotations/models.py:79
+#: apps/quotations/models.py:81
 msgid "notes on the preventiv"
 msgstr "note sul preventivo"
 
-#: apps/quotations/models.py:80
+#: apps/quotations/models.py:82
 msgid "internal note"
 msgstr "nota interna"
 
-#: apps/quotations/models.py:80
+#: apps/quotations/models.py:82
 msgid "Never printed."
 msgstr "Mai stampata."
 
-#: apps/quotations/models.py:84 templates/people/person_detail.html:130
+#: apps/quotations/models.py:86 templates/people/person_detail.html:130
 #: templates/quotations/list.html:24
 msgid "sent"
 msgstr "inviato"
 
-#: apps/quotations/models.py:85 templates/quotations/list.html:25
+#: apps/quotations/models.py:87 templates/quotations/list.html:25
 msgid "valid until"
 msgstr "valido fino al"
 
-#: apps/quotations/models.py:90
+#: apps/quotations/models.py:92
 msgid "note on the decision"
 msgstr "nota sulla decisione"
 
-#: apps/quotations/models.py:127
+#: apps/quotations/models.py:93
+msgid "PDF"
+msgstr "PDF"
+
+#: apps/quotations/models.py:94
+msgid "Created once when the version is sent; never changed afterwards."
+msgstr "Creato una sola volta all'invio della versione; mai modificato in seguito."
+
+#: apps/quotations/models.py:131
 msgid "Empty = part of every option."
 msgstr "Vuoto = fa parte di ogni opzione."
 
-#: apps/quotations/models.py:129
+#: apps/quotations/models.py:133
 msgid "treatment"
 msgstr "trattamento"
 
@@ -1345,7 +1356,7 @@ msgid ""
 msgstr "Questa versione è già stata inviata e non può cambiare. Usa “Rivedi” per creare una nuova versione."
 
 #: apps/quotations/services.py:107 apps/quotations/services.py:196
-#: apps/quotations/services.py:199
+#: apps/quotations/services.py:199 templates/quotations/pdf.html:68
 msgid "Treatment quotation"
 msgstr "Preventivo"
 
@@ -1365,63 +1376,85 @@ msgstr "Ogni opzione deve avere almeno un trattamento."
 msgid "The payment plan amounts must add up to the total."
 msgstr "Gli importi del piano di pagamento devono corrispondere al totale."
 
-#: apps/quotations/services.py:287
+#: apps/quotations/services.py:290
 #, python-format
 msgid "Preventiv %(ref)s sent: any questions?"
 msgstr "Preventivo %(ref)s inviato: ci sono domande?"
 
-#: apps/quotations/services.py:302
+#: apps/quotations/services.py:305
 msgid "Only the newest version can be revised."
 msgstr "Si può rivedere solo la versione più recente."
 
-#: apps/quotations/services.py:304
+#: apps/quotations/services.py:307
 msgid "This version is still a draft; edit it directly."
 msgstr "Questa versione è ancora una bozza; modificala direttamente."
 
-#: apps/quotations/services.py:340
+#: apps/quotations/services.py:343
 msgid "Only a sent preventiv can be accepted."
 msgstr "Si può accettare solo un preventivo inviato."
 
-#: apps/quotations/services.py:342 apps/quotations/views.py:208
+#: apps/quotations/services.py:345 apps/quotations/views.py:209
 msgid "Choose which option the patient accepted."
 msgstr "Scegli quale opzione ha accettato il paziente."
 
-#: apps/quotations/services.py:353
+#: apps/quotations/services.py:356
 msgid "Only a sent preventiv can be declined."
 msgstr "Si può rifiutare solo un preventivo inviato."
 
-#: apps/quotations/views.py:27
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:125
+msgid "First visit"
+msgstr "Prima visita"
+
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:125
+msgid "Second visit"
+msgstr "Seconda visita"
+
+#: apps/quotations/templatetags/money.py:48
+msgid "Third visit"
+msgstr "Terza visita"
+
+#: apps/quotations/templatetags/money.py:50
+msgid "Other treatments"
+msgstr "Altri trattamenti"
+
+#: apps/quotations/templatetags/money.py:51
+#: templates/quotations/version.html:207
+#, python-format
+msgid "Visit %(n)s"
+msgstr "Visita %(n)s"
+
+#: apps/quotations/views.py:28
 #, python-format
 msgid "Preventiv %(ref)s started."
 msgstr "Preventivo %(ref)s iniziato."
 
-#: apps/quotations/views.py:80
+#: apps/quotations/views.py:81
 msgid "Please check the highlighted fields."
 msgstr "Controlla i campi evidenziati."
 
-#: apps/quotations/views.py:184
+#: apps/quotations/views.py:185
 msgid "Preventiv marked as sent and locked. A follow-up was planned."
 msgstr "Preventivo segnato come inviato e bloccato. È stato pianificato un richiamo."
 
-#: apps/quotations/views.py:188
+#: apps/quotations/views.py:189
 msgid "Draft discarded."
 msgstr "Bozza eliminata."
 
-#: apps/quotations/views.py:196
+#: apps/quotations/views.py:197
 #, python-format
 msgid "Version %(n)s created. The earlier version is kept unchanged."
 msgstr "Versione %(n)s creata. La versione precedente resta invariata."
 
-#: apps/quotations/views.py:200
+#: apps/quotations/views.py:201
 #, python-format
 msgid "Copied as a new preventiv %(ref)s."
 msgstr "Copiato come nuovo preventivo %(ref)s."
 
-#: apps/quotations/views.py:206
+#: apps/quotations/views.py:207
 msgid "Marked as accepted."
 msgstr "Segnato come accettato."
 
-#: apps/quotations/views.py:214
+#: apps/quotations/views.py:215
 msgid "Marked as declined."
 msgstr "Segnato come rifiutato."
 
@@ -1661,7 +1694,7 @@ msgid "Service"
 msgstr "Servizio"
 
 #: templates/catalogue/package_form.html:18
-#: templates/quotations/version.html:70
+#: templates/quotations/_pdf_lines.html:4 templates/quotations/version.html:70
 msgid "Qty"
 msgstr "Q.tà"
 
@@ -2100,6 +2133,7 @@ msgstr[1] "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(da
 
 #: templates/people/lead_board.html:28 templates/people/lead_list.html:39
 #: templates/people/person_detail.html:22 templates/people/search.html:23
+#: templates/quotations/pdf.html:73
 msgid "Patient"
 msgstr "Paziente"
 
@@ -2533,6 +2567,32 @@ msgid ""
 "built."
 msgstr "Appuntamenti, arrivi e partenze compariranno qui quando quelle parti saranno pronte."
 
+#: templates/quotations/_pdf_lines.html:3 templates/quotations/version.html:68
+msgid "Treatment"
+msgstr "Trattamento"
+
+#: templates/quotations/_pdf_lines.html:5 templates/quotations/version.html:72
+msgid "Standard"
+msgstr "Standard"
+
+#: templates/quotations/_pdf_lines.html:5
+msgid "Promo"
+msgstr "Promo"
+
+#: templates/quotations/_pdf_lines.html:5
+msgid "Unit price"
+msgstr "Prezzo unit."
+
+#: templates/quotations/_pdf_lines.html:6
+msgid "Amount"
+msgstr "Importo"
+
+#: templates/quotations/_pdf_lines.html:16
+#: templates/quotations/_pdf_lines.html:17 templates/quotations/version.html:78
+#: templates/quotations/version.html:183
+msgid "INCLUDED"
+msgstr "INCLUSO"
+
 #: templates/quotations/list.html:7
 msgid "To start a preventiv, open the patient or lead and tap “+ Preventiv”."
 msgstr "Per iniziare un preventivo, apri il paziente o il contatto e tocca “+ Preventivo”."
@@ -2548,6 +2608,81 @@ msgstr "Tutti gli stati"
 #: templates/quotations/list.html:24
 msgid "started"
 msgstr "iniziato"
+
+#: templates/quotations/pdf.html:64
+msgid "DRAFT"
+msgstr "BOZZA"
+
+#: templates/quotations/pdf.html:74
+msgid "Date"
+msgstr "Data"
+
+#: templates/quotations/pdf.html:75
+msgid "Ref."
+msgstr "Rif."
+
+#: templates/quotations/pdf.html:76
+msgid "Validity"
+msgstr "Validità"
+
+#: templates/quotations/pdf.html:76
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] "%(days)s giorno"
+msgstr[1] "%(days)s giorni"
+
+#: templates/quotations/pdf.html:76
+msgid "until"
+msgstr "fino al"
+
+#: templates/quotations/pdf.html:83
+msgid "Standard value of the treatment"
+msgstr "Valore standard del trattamento"
+
+#: templates/quotations/pdf.html:85
+msgid "Your price"
+msgstr "Prezzo riservato"
+
+#: templates/quotations/pdf.html:92
+msgid "Treatment common to all options"
+msgstr "Trattamenti comuni a tutte le opzioni"
+
+#: templates/quotations/pdf.html:92
+msgid "Treatment plan"
+msgstr "Piano di trattamento"
+
+#: templates/quotations/pdf.html:104 templates/quotations/version.html:202
+msgid "Subtotal"
+msgstr "Subtotale"
+
+#: templates/quotations/pdf.html:105 templates/quotations/version.html:203
+msgid "Discount"
+msgstr "Sconto"
+
+#: templates/quotations/pdf.html:107
+msgid "Final total"
+msgstr "Totale finale"
+
+#: templates/quotations/pdf.html:108
+msgid "Saving on the standard price"
+msgstr "Risparmio sul prezzo standard"
+
+#: templates/quotations/pdf.html:108
+msgid "Total saving"
+msgstr "Risparmio complessivo"
+
+#: templates/quotations/pdf.html:114
+msgid "Quote given earlier"
+msgstr "Preventivo fornito in precedenza"
+
+#: templates/quotations/pdf.html:115 templates/quotations/version.html:205
+msgid "Saving"
+msgstr "Risparmio"
+
+#: templates/quotations/pdf.html:121
+msgid "Payment 50/50"
+msgstr "Pagamento 50/50"
 
 #: templates/quotations/version.html:13
 msgid "Versions"
@@ -2570,17 +2705,9 @@ msgstr "Aggiungi un pacchetto o un trattamento che non è nel listino"
 msgid "Add package"
 msgstr "Aggiungi pacchetto"
 
-#: templates/quotations/version.html:68
-msgid "Treatment"
-msgstr "Trattamento"
-
 #: templates/quotations/version.html:71
 msgid "Price"
 msgstr "Prezzo"
-
-#: templates/quotations/version.html:72
-msgid "Standard"
-msgstr "Standard"
 
 #: templates/quotations/version.html:74
 msgid "Option"
@@ -2589,10 +2716,6 @@ msgstr "Opzione"
 #: templates/quotations/version.html:76
 msgid "Description (optional)"
 msgstr "Descrizione (facoltativa)"
-
-#: templates/quotations/version.html:78 templates/quotations/version.html:183
-msgid "INCLUDED"
-msgstr "INCLUSO"
 
 #: templates/quotations/version.html:79
 msgid "price changed for this patient"
@@ -2686,30 +2809,13 @@ msgstr "Totali"
 msgid "Standard value"
 msgstr "Valore standard"
 
-#: templates/quotations/version.html:202
-msgid "Subtotal"
-msgstr "Subtotale"
-
-#: templates/quotations/version.html:203
-msgid "Discount"
-msgstr "Sconto"
-
 #: templates/quotations/version.html:204
 msgid "Total"
 msgstr "Totale"
 
-#: templates/quotations/version.html:205
-msgid "Saving"
-msgstr "Risparmio"
-
 #: templates/quotations/version.html:206
 msgid "Saving vs earlier quote"
 msgstr "Risparmio rispetto al preventivo precedente"
-
-#: templates/quotations/version.html:207
-#, python-format
-msgid "Visit %(n)s"
-msgstr "Visita %(n)s"
 
 #: templates/quotations/version.html:207
 msgid "No visit set"
@@ -2742,61 +2848,79 @@ msgid "Add it"
 msgstr "Aggiungi"
 
 #: templates/quotations/version.html:229
-msgid ""
-"The PDF to download and share arrives in the next step (A9). Marking as sent "
-"locks this version: prices and texts can't change any more; use “Revise” for "
-"a new version."
-msgstr "Il PDF da scaricare e condividere arriva nella prossima fase (A9). Segnare come inviato blocca questa versione: prezzi e testi non possono più cambiare; usa “Rivedi” per una nuova versione."
+msgid "Preview PDF"
+msgstr "Anteprima PDF"
 
 #: templates/quotations/version.html:230
+msgid ""
+"Marking as sent creates the final PDF and locks this version: prices and "
+"texts can't change any more; use “Revise” for a new version."
+msgstr "Segnare come inviato crea il PDF definitivo e blocca questa versione: prezzi e testi non possono più cambiare; usa “Rivedi” per una nuova versione."
+
+#: templates/quotations/version.html:231
 msgid "Mark as sent and lock this version?"
 msgstr "Segnare come inviato e bloccare questa versione?"
 
-#: templates/quotations/version.html:232
+#: templates/quotations/version.html:233
 msgid "Mark as sent"
 msgstr "Segna come inviato"
 
-#: templates/quotations/version.html:234
+#: templates/quotations/version.html:235
 msgid "Discard this draft?"
 msgstr "Eliminare questa bozza?"
 
-#: templates/quotations/version.html:236
+#: templates/quotations/version.html:237
 msgid "Discard draft"
 msgstr "Elimina bozza"
 
-#: templates/quotations/version.html:242
+#: templates/quotations/version.html:244
+msgid "Open"
+msgstr "Apri"
+
+#: templates/quotations/version.html:245
+msgid "Download"
+msgstr "Scarica"
+
+#: templates/quotations/version.html:246
+msgid "Share"
+msgstr "Condividi"
+
+#: templates/quotations/version.html:248
+msgid ""
+"Sharing isn't available in this browser, so the PDF was downloaded instead. "
+"Send it from your downloads."
+msgstr "La condivisione non è disponibile in questo browser, quindi il PDF è stato scaricato. Invialo dai tuoi download."
+
+#: templates/quotations/version.html:252
 msgid "Patient said yes"
 msgstr "Il paziente ha detto sì"
 
-#: templates/quotations/version.html:245
+#: templates/quotations/version.html:255
 msgid "Mark as accepted"
 msgstr "Segna come accettato"
 
-#: templates/quotations/version.html:247
+#: templates/quotations/version.html:257
 msgid "Patient said no"
 msgstr "Il paziente ha detto no"
 
-#: templates/quotations/version.html:250
+#: templates/quotations/version.html:260
 msgid "Mark as declined"
 msgstr "Segna come rifiutato"
 
-#: templates/quotations/version.html:255
+#: templates/quotations/version.html:265
 msgid "Revise (new version)"
 msgstr "Rivedi (nuova versione)"
 
-#: templates/quotations/version.html:258
+#: templates/quotations/version.html:268
 msgid "Copy as a new preventiv"
 msgstr "Copia come nuovo preventivo"
 
-#: templates/quotations/version.html:275
+#: templates/quotations/version.html:305
 msgid "Pick teeth"
 msgstr "Scegli i denti"
 
 #~ msgid "Dashboard"
 #~ msgstr "Bacheca"
-
-#~ msgid "Open menu"
-#~ msgstr "Apri menu"
 
 #~ msgid "The CRM is being built step by step"
 #~ msgstr "Il CRM viene costruito passo dopo passo"
