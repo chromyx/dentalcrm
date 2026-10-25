@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 22:00+0100\n"
+"POT-Creation-Date: 2026-10-25 22:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -756,7 +756,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:85 apps/finance/views.py:75
-#: apps/finance/views.py:140 apps/people/views.py:257 apps/visits/views.py:80
+#: apps/finance/views.py:142 apps/people/views.py:257 apps/visits/views.py:80
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -764,7 +764,7 @@ msgstr "Ripristinato."
 msgid "File archived. Nothing was deleted; it can be restored."
 msgstr "File archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/forms.py:48
+#: apps/finance/forms.py:50
 #, python-format
 msgid "The file must be smaller than %(mb)s MB."
 msgstr "Il file deve essere più piccolo di %(mb)s MB."
@@ -908,7 +908,7 @@ msgstr "Paziente"
 msgid "e.g. Ryanair BGY–TIA 12.11, Hotel Rogner 3 nights"
 msgstr "es. Ryanair BGY–TIA 12.11, Hotel Rogner 3 notti"
 
-#: apps/finance/models.py:147 templates/finance/_tab.html:50
+#: apps/finance/models.py:147 templates/finance/_tab.html:51
 msgid "paid by"
 msgstr "pagato da"
 
@@ -917,7 +917,7 @@ msgid "supplier"
 msgstr "fornitore"
 
 #: apps/finance/models.py:152 templates/finance/_tab.html:28
-#: templates/finance/_tab.html:50
+#: templates/finance/_tab.html:51
 msgid "receipt"
 msgstr "ricevuta"
 
@@ -925,11 +925,47 @@ msgstr "ricevuta"
 msgid "Photo or PDF, up to 15 MB."
 msgstr "Foto o PDF, fino a 15 MB."
 
+#: apps/finance/models.py:156
+msgid "trip"
+msgstr "viaggio"
+
+#: apps/finance/models.py:157
+msgid "Arrival at the clinic"
+msgstr "Arrivo in clinica"
+
+#: apps/finance/models.py:157
+msgid "Going home"
+msgstr "Ritorno a casa"
+
+#: apps/finance/models.py:158
+msgid "departs / check-in / pickup"
+msgstr "partenza / check-in / ritiro"
+
+#: apps/finance/models.py:159
+msgid "lands / check-out"
+msgstr "atterraggio / check-out"
+
 #: apps/finance/models.py:160
+msgid "route or place"
+msgstr "tratta o luogo"
+
+#: apps/finance/models.py:160
+msgid "e.g. BGY → TIA, Hotel Rogner"
+msgstr "es. BGY → TIA, Hotel Rogner"
+
+#: apps/finance/models.py:161
+msgid "booking reference"
+msgstr "codice di prenotazione"
+
+#: apps/finance/models.py:161
+msgid "e.g. flight FR1234 or booking code"
+msgstr "es. volo FR1234 o codice di prenotazione"
+
+#: apps/finance/models.py:167
 msgid "expense"
 msgstr "spesa"
 
-#: apps/finance/models.py:161
+#: apps/finance/models.py:168
 msgid "expenses"
 msgstr "spese"
 
@@ -981,11 +1017,11 @@ msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinar
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:116
+#: apps/finance/views.py:118
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:143
+#: apps/finance/views.py:145
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
@@ -2115,7 +2151,7 @@ msgid ""
 "Planned date, or the day it took place. Can stay empty while only projected."
 msgstr "Data prevista, o il giorno in cui si è svolta. Può restare vuota finché è solo prevista."
 
-#: apps/visits/models.py:29
+#: apps/visits/models.py:29 templates/people/_schedule_row.html:16
 msgid "until"
 msgstr "fino al"
 
@@ -3004,7 +3040,7 @@ msgstr "Caricato"
 msgid "Archive this file? Nothing is deleted and it can be restored."
 msgstr "Archiviare questo file? Non viene cancellato nulla e si può ripristinare."
 
-#: templates/documents/detail.html:32 templates/finance/expense_form.html:19
+#: templates/documents/detail.html:32 templates/finance/expense_form.html:32
 #: templates/finance/payment_form.html:21
 #: templates/people/person_detail.html:11
 #: templates/people/person_detail.html:132 templates/quotations/version.html:12
@@ -3012,7 +3048,7 @@ msgstr "Archiviare questo file? Non viene cancellato nulla e si può ripristinar
 msgid "Restore"
 msgstr "Ripristina"
 
-#: templates/documents/detail.html:33 templates/finance/expense_form.html:20
+#: templates/documents/detail.html:33 templates/finance/expense_form.html:33
 #: templates/finance/payment_form.html:22 templates/people/_note.html:7
 #: templates/people/person_detail.html:185 templates/visits/visit_form.html:96
 msgid "Archive"
@@ -3123,15 +3159,15 @@ msgid ""
 "from travel costs."
 msgstr "Le spese annullate non sono contate. I costi di contatti e pubblicità restano separati dalle spese di viaggio."
 
-#: templates/finance/_tab.html:52
+#: templates/finance/_tab.html:53
 msgid "No costs yet."
 msgstr "Ancora nessun costo."
 
-#: templates/finance/_tab.html:53
+#: templates/finance/_tab.html:54
 msgid "Lead cost"
 msgstr "Costo del contatto"
 
-#: templates/finance/_tab.html:53
+#: templates/finance/_tab.html:54
 msgid ""
 "calculated from the campaign's ad spend; counted in “Getting the patient” "
 "above"
@@ -3155,7 +3191,7 @@ msgstr "Apri la ricevuta"
 msgid "Save expense"
 msgstr "Salva spesa"
 
-#: templates/finance/expense_form.html:18
+#: templates/finance/expense_form.html:31
 msgid "Archive this expense? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa spesa? Non viene cancellato nulla e si può ripristinare."
 
@@ -3616,6 +3652,22 @@ msgstr "Fissa"
 #: templates/quotations/version.html:21 templates/visits/_tab.html:15
 msgid "Edit"
 msgstr "Modifica"
+
+#: templates/people/_schedule_row.html:12 templates/visits/calendar.html:28
+msgid "lands"
+msgstr "atterra"
+
+#: templates/people/_schedule_row.html:12 templates/visits/calendar.html:28
+msgid "flies home"
+msgstr "rientra a casa"
+
+#: templates/people/_schedule_row.html:12 templates/visits/calendar.html:28
+msgid "pickup"
+msgstr "ritiro"
+
+#: templates/people/_schedule_row.html:16 templates/visits/calendar.html:30
+msgid "arrives today"
+msgstr "arriva oggi"
 
 #: templates/people/_timeline.html:7
 msgid "synced"
@@ -4530,7 +4582,7 @@ msgstr "Questa settimana"
 msgid "Next week"
 msgstr "Settimana successiva"
 
-#: templates/visits/calendar.html:36
+#: templates/visits/calendar.html:40
 msgid ""
 "Appointments are added on each visit. Calls and video calls come from the "
 "patient's follow-ups."

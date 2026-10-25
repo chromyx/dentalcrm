@@ -152,6 +152,13 @@ class Expense(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
     receipt = models.FileField(_("receipt"), storage=private_storage, upload_to="expenses/", blank=True,
                                help_text=_("Photo or PDF, up to 15 MB."))
     notes = models.TextField(_("notes"), blank=True)
+    # Booking details (D3): flights, hotels and transfers are these same rows, never a second table.
+    direction = models.CharField(_("trip"), max_length=10, blank=True, choices=[
+        ("arrival", _("Arrival at the clinic")), ("departure", _("Going home"))])
+    starts_at = models.DateTimeField(_("departs / check-in / pickup"), null=True, blank=True)
+    ends_at = models.DateTimeField(_("lands / check-out"), null=True, blank=True)
+    route = models.CharField(_("route or place"), max_length=120, blank=True, help_text=_("e.g. BGY → TIA, Hotel Rogner"))
+    reference = models.CharField(_("booking reference"), max_length=60, blank=True, help_text=_("e.g. flight FR1234 or booking code"))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

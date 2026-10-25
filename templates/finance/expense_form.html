@@ -13,6 +13,19 @@
   {% if expense.receipt %}<p><a href="{% url 'finance:expense_receipt' expense.pk %}" target="_blank" rel="noopener">{% translate "Open the receipt" %}</a></p>{% endif %}
   <button class="btn primary wide" type="submit">{% translate "Save expense" %}</button>
 </form>
+<script>
+/* Booking details (trip, times, route, reference) only for flights, hotels and transfers. */
+(function () {
+  var category = document.getElementById("id_category");
+  var names = ["direction", "starts_at", "ends_at", "route", "reference"];
+  function show() {
+    var travel = ["flight", "hotel", "transfer"].indexOf(category.value) >= 0;
+    names.forEach(function (n) { var f = document.getElementById("id_" + n); if (f) { f.closest(".field").hidden = !travel; } });
+    var dir = document.getElementById("id_direction"); if (dir) { dir.closest(".field").hidden = category.value !== "flight" && category.value !== "transfer"; }
+  }
+  category.addEventListener("change", show); show();
+})();
+</script>
 
 {% if expense.pk %}
 <form method="post" action="{% url 'finance:expense_archive' expense.pk %}" style="margin-top:12px"{% if not expense.is_archived %} onsubmit="return confirm('{% filter escapejs %}{% translate "Archive this expense? Nothing is deleted and it can be restored." %}{% endfilter %}')"{% endif %}>{% csrf_token %}

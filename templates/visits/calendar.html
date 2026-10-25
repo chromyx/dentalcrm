@@ -24,6 +24,10 @@
           <a class="cal-item appt{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
             <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %}
             {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
+        {% elif item.kind == "lands" or item.kind == "departs" or item.kind == "pickup" %}
+          <a class="cal-item travel" href="{% url 'finance:expense_edit' o.pk %}"><strong>{{ item.time|time:"H:i" }}</strong> {% if item.kind == "pickup" %}🚐{% else %}✈{% endif %} {{ o.person.display_name }} · {% if item.kind == "lands" %}{% translate "lands" %}{% elif item.kind == "departs" %}{% translate "flies home" %}{% else %}{% translate "pickup" %}{% endif %}{% if o.route %} · {{ o.route }}{% endif %}</a>
+        {% elif item.kind == "arrives" %}
+          <a class="cal-item travel" href="{% url 'visits:edit' o.pk %}">✈ {{ o.person.display_name }} · {% translate "arrives today" %}</a>
         {% else %}
           <a class="cal-item call" href="{% url 'people:detail' o.person_id %}"><strong>{{ item.time|time:"H:i" }}</strong> {% if item.kind == "video" %}🎥{% else %}📞{% endif %} {{ o.person.display_name }}{% if o.reason %} · {{ o.reason }}{% endif %}</a>
         {% endif %}

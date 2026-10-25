@@ -329,6 +329,7 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
 .cal-visit.status-done { background: var(--ok-soft); color: #166534; }
 .cal-item { display: block; font-size: .8rem; padding: 4px 6px; border-left: 3px solid var(--brand); background: var(--bg); color: var(--ink); text-decoration: none; border-radius: 0 4px 4px 0; }
 .cal-item.call { border-left-color: #a855f7; }
+.cal-item.travel { border-left-color: #f59e0b; }
 .cal-item.no_show, .cal-item.cancelled { opacity: .6; }
 .pill.status-no_show { background: var(--danger-soft); color: #991b1b; }
 .appt-add { display: grid; grid-template-columns: auto 90px 1fr auto; gap: 8px; align-items: end; margin-top: 10px; }

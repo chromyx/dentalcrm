@@ -16,9 +16,11 @@ class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
         fields = ["category", "description", "amount", "currency", "date", "status", "paid_by", "supplier", "visit",
-                  "receipt", "notes"]
+                  "direction", "starts_at", "ends_at", "route", "reference", "receipt", "notes"]
         widgets = {
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "starts_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "ends_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
             "amount": forms.NumberInput(attrs=MONEY),
             "notes": forms.Textarea(attrs={"rows": 2}),
             "receipt": forms.ClearableFileInput(attrs={"accept": "image/*,application/pdf"}),

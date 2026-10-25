@@ -112,7 +112,9 @@ def _expenses_tab(person_pk):
 def _page(request, person, expense):
     form = ExpenseForm(request.POST or None, request.FILES or None, instance=expense, person=person)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        from apps.visits.services import travel_saved
+
+        travel_saved(form.save())
         messages.success(request, _("Expense saved."))
         return redirect(_expenses_tab(person.pk))
     return render(request, "finance/expense_form.html", {

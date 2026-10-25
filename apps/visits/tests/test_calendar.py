@@ -103,7 +103,8 @@ class TestCalendar:
         FollowUp.objects.create(person=patient, kind="video", due_on=monday, time=time(12), reason="sister's questions")
         days = calendar_week(monday)
         assert [len(d["visits"]) for d in days] == [1, 1, 1, 0, 0, 0, 0]
-        assert [i["time"] for i in days[0]["items"]] == [time(9), time(12), time(15)]
+        assert [i["time"] for i in days[0]["items"]] == [None, time(9), time(12), time(15)]  # arrival first
+        assert days[0]["items"][0]["kind"] == "arrives"
         html = logged_in.get(reverse("visits:calendar"), {"week": "2026-11-11"}).content.decode()
         assert "Implants" in html and "sister" in html and "Cancelled one" not in html and "09.11" in html
 

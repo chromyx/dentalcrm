@@ -90,7 +90,7 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 |---|---|---|
 | ✅ | D1 Calendar (appointments inside visits) | Each visit has its **appointments** (date and time, minutes, what, note; planned / done / no-show / cancelled, one tap). Adding one **books the visit and sets its dates**. **Calendar** page: the week with visit days, appointments and calls / video calls by time; on a phone, day by day (empty days hidden). **Today's schedule** shows appointments too, with Done / No-show |
 | ⬜ | D2 Follow-up rules | 💡 Automatic in-CRM reminders: +2 / +7 / same-day / +1 rules, editable, no duplicates |
-| ⬜ | D3 Travel | Flights, hotels and transfers **are the expense rows** from C2, with booking details added (times, reference, booking status) and linked to the visit (arrival = visit start, departure = visit end). One table: no copies to keep in sync. "Needs review" when a booking changes. Arrivals and departures on Today |
+| ✅ | D3 Travel | Flights, hotels and transfers are the cost rows with booking details: trip (arrival at the clinic / going home), departs-check-in-pickup and lands-check-out times, route or place, booking reference. **Today's schedule and the Calendar** show landings, flights home and pickups by time; a visit starting today without a flight shows as "arrives today". A flight linked to a visit fills the visit's first / last day when empty. (No booking sync, so no "needs review" flag yet) |
 | ⬜ | D4 Google Calendar | OAuth, calendar choice, two-way sync, conflict screen, retries, field privacy settings |
 
 ## Milestone E — Integrations and analytics

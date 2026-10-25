@@ -1092,6 +1092,20 @@ IT = {
     'of which at the next visit': 'di cui alla prossima visita',
     'Mark paid': 'Segna pagato',
     "calculated from the campaign's ad spend; counted in “Getting the patient” above": 'calcolato dalla spesa della campagna; contato in “Acquisizione del paziente” sopra',
+    # D3 travel
+    'trip': 'viaggio',
+    'Arrival at the clinic': 'Arrivo in clinica',
+    'Going home': 'Ritorno a casa',
+    'departs / check-in / pickup': 'partenza / check-in / ritiro',
+    'lands / check-out': 'atterraggio / check-out',
+    'route or place': 'tratta o luogo',
+    'e.g. BGY → TIA, Hotel Rogner': 'es. BGY → TIA, Hotel Rogner',
+    'booking reference': 'codice di prenotazione',
+    'e.g. flight FR1234 or booking code': 'es. volo FR1234 o codice di prenotazione',
+    'lands': 'atterra',
+    'flies home': 'rientra a casa',
+    'pickup': 'ritiro',
+    'arrives today': 'arriva oggi',
 }
 
 PLURALS = {

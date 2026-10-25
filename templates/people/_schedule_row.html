@@ -6,4 +6,12 @@
     <form method="post" action="{% url 'visits:appointment_status' a.pk %}">{% csrf_token %}<input type="hidden" name="status" value="done"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn small primary" type="submit">{% translate "Done" %}</button></form>
     <form method="post" action="{% url 'visits:appointment_status' a.pk %}">{% csrf_token %}<input type="hidden" name="status" value="no_show"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn small" type="submit">{% translate "No-show" %}</button></form>
   </span>{% endif %}
+</div>{% endwith %}{% elif item.kind == "lands" or item.kind == "departs" or item.kind == "pickup" %}{% with e=item.obj %}<div class="work-row">
+  <span class="fu-time">{{ item.time|time:"H:i" }}</span>{% include "people/_avatar.html" with person=e.person %}
+  <a class="work-main" href="{% url 'finance:expense_edit' e.pk %}"><strong>{{ e.person.display_name }}</strong>
+    <small>{% if item.kind == "lands" %}✈ {% translate "lands" %}{% elif item.kind == "departs" %}✈ {% translate "flies home" %}{% else %}🚐 {% translate "pickup" %}{% endif %}{% if e.route %} · {{ e.route }}{% endif %}{% if e.reference %} · {{ e.reference }}{% endif %}</small></a>
+</div>{% endwith %}{% elif item.kind == "arrives" %}{% with v=item.obj %}<div class="work-row">
+  <span class="fu-time">—</span>{% include "people/_avatar.html" with person=v.person %}
+  <a class="work-main" href="{% url 'visits:edit' v.pk %}"><strong>{{ v.person.display_name }}</strong>
+    <small>✈ {% translate "arrives today" %} · {{ v.label }}{% if v.end_date and v.end_date != v.date %} · {% translate "until" %} {{ v.end_date|date:"d.m" }}{% endif %}</small></a>
 </div>{% endwith %}{% else %}{% include "people/_fu_row.html" with f=item.obj hide_date=1 %}{% endif %}
