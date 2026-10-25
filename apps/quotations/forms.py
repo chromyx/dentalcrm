@@ -98,11 +98,12 @@ class BuilderForm(forms.ModelForm):
 
 
 class LineRowForm(forms.Form):
-    """One treatment row. Pick from the price list (prices fill in), or type a name for something not in it."""
+    """One treatment row, picked from the price list (prices fill in). The name always comes from the price list,
+    in the preventiv's language; rows typed by hand before 2026-10-25 keep their name."""
 
     id = forms.IntegerField(required=False, widget=forms.HiddenInput)
     service = forms.ModelChoiceField(label=_("treatment"), queryset=Service.objects.none(), required=False)
-    name = forms.CharField(label=_("name on the preventiv"), max_length=200, required=False)
+    name = forms.CharField(max_length=200, required=False, widget=forms.HiddenInput)
     teeth = TeethField()
     quantity = forms.IntegerField(label=_("qty"), min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "qty-input", "min": 1}))
     standard_price = forms.DecimalField(label=_("standard"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs={**MONEY, "class": "std-input"}))
@@ -119,8 +120,10 @@ class LineRowForm(forms.Form):
         cleaned = super().clean()
         if not self.has_changed() or cleaned.get("DELETE"):
             return cleaned
+        if not cleaned.get("service") and not cleaned.get("id"):
+            raise ValidationError(_("Pick a treatment from the price list. New treatments are added in the price list."))
         if not cleaned.get("service") and not (cleaned.get("name") or "").strip():
-            raise ValidationError(_("Pick a treatment or type its name."))
+            raise ValidationError(_("Pick a treatment from the price list."))
         if not cleaned.get("service") and cleaned.get("unit_price") is None and not cleaned.get("is_included"):
             self.add_error("unit_price", _("Enter the price."))
         return cleaned
@@ -152,7 +155,7 @@ class ExtraRowForm(forms.Form):
         return cleaned
 
 
-LineFormSet = forms.formset_factory(LineRowForm, extra=2, can_delete=True)
+LineFormSet = forms.formset_factory(LineRowForm, extra=0, can_delete=True)  # one open row is added by the page
 ExtraFormSet = forms.formset_factory(ExtraRowForm, extra=0, can_delete=True)
 TextFormSet = forms.formset_factory(TextRowForm, extra=1, can_delete=True)
 

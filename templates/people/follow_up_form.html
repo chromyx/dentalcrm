@@ -4,13 +4,13 @@
 {% block mobile_title %}{% translate "Follow-up" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'people:detail' person.pk %}">← {{ person.display_name }}</a></p>
-<h1>{% if follow_up %}{% translate "Move follow-up" %}{% else %}{% translate "Plan a follow-up" %}{% endif %}</h1>
+<h1>{% if follow_up %}{% translate "Move" %}: {{ follow_up.get_kind_display }}{% else %}{% translate "Plan a follow-up or call" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
 <form method="post" class="form card">
   {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
   {% include "partials/form_fields.html" %}
   <div class="actions">
     <button class="btn primary" type="submit">{% translate "Save" %}</button>
-    {% if follow_up %}<button class="btn" type="submit" name="cancel" value="1">{% translate "Cancel this follow-up" %}</button>{% endif %}
+    {% if follow_up %}<button class="btn" type="submit" name="cancel" value="1">{% translate "Cancel it" %}</button>{% endif %}
   </div>
 </form>
 {% endblock %}

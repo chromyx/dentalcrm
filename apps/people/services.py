@@ -184,7 +184,7 @@ def log_contact(person, channel, outcome, summary="", at=None, next_follow_up=No
     return event
 
 
-def add_follow_up(person, due_on, reason="", rule_key=""):
+def add_follow_up(person, due_on, reason="", rule_key="", kind="follow_up", time=None):
     """Create a follow-up. With a rule_key it is created at most once, however often the rule runs."""
     from .models import FollowUp
 
@@ -193,7 +193,7 @@ def add_follow_up(person, due_on, reason="", rule_key=""):
             rule_key=rule_key, defaults={"person": person, "due_on": due_on, "reason": reason, "is_sample": person.is_sample},
         )
         return follow_up
-    return FollowUp.objects.create(person=person, due_on=due_on, reason=reason, is_sample=person.is_sample)
+    return FollowUp.objects.create(person=person, due_on=due_on, reason=reason, kind=kind, time=time, is_sample=person.is_sample)
 
 
 def complete_follow_up(follow_up, result=""):

@@ -36,7 +36,7 @@
       var service = row.querySelector("select[name$=-service]");
       service.addEventListener("change", function () {
         var p = prices[service.value]; if (!p) { return; }
-        row.querySelector("input[name$=-name]").value = p.name;
+        var name = row.querySelector("input[name$=-name]"); if (name) { name.value = p.name; }
         if (p.price !== null) { row.querySelector(".price-input").value = p.price; }
         var std = row.querySelector(".std-input"); if (std) { std.value = p.standard ? p.standard : ""; }
         row.querySelector("input[name$=-is_included]").checked = p.included;

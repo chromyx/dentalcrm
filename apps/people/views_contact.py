@@ -58,10 +58,12 @@ def contact_edit(request, pk):
 
 def follow_up_add(request, pk):
     person = get_object_or_404(Person, pk=pk)
-    form = FollowUpForm(request.POST or None)
+    kind = request.GET.get("kind") if request.GET.get("kind") in FollowUp.Kind.values else FollowUp.Kind.FOLLOW_UP
+    form = FollowUpForm(request.POST or None, initial={"kind": kind})
     if request.method == "POST" and form.is_valid():
-        services.add_follow_up(person, form.cleaned_data["due_on"], form.cleaned_data["reason"])
-        messages.success(request, _("Follow-up planned."))
+        data = form.cleaned_data
+        follow_up = services.add_follow_up(person, data["due_on"], data["reason"], kind=data["kind"], time=data["time"])
+        messages.success(request, _("%(what)s planned.") % {"what": follow_up.get_kind_display()})
         return redirect(_file(person))
     return render(request, "people/follow_up_form.html", {"form": form, "person": person})
 

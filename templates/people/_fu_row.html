@@ -1,11 +1,11 @@
 {% load i18n people_tags %}<div class="work-row{% if f.is_overdue %} overdue{% endif %}">
-  {% include "people/_avatar.html" with person=f.person %}
+  {% if f.time %}<span class="fu-time">{{ f.time|time:"H:i" }}</span>{% endif %}{% include "people/_avatar.html" with person=f.person %}
   <a class="work-main" href="{% url 'people:detail' f.person_id %}">
     <strong>{{ f.person.display_name }}</strong>
-    <small>{% if f.is_overdue %}<span class="danger-text">{% translate "overdue" %} {{ f.due_on|date:"d.m" }}</span>{% else %}{{ f.due_on|date:"D d.m" }}{% endif %}{% if f.reason %} · {{ f.reason }}{% endif %}</small>
+    <small>{% if f.is_overdue %}<span class="danger-text">{% translate "overdue" %} {{ f.due_on|date:"d.m" }}</span>{% elif not hide_date %}{{ f.due_on|date:"D d.m" }}{% endif %}{% if f.kind != "follow_up" %} · {% if f.kind == "video" %}🎥{% else %}📞{% endif %} {{ f.get_kind_display }}{% endif %}{% if f.reason %} · {{ f.reason }}{% endif %}</small>
   </a>
   <span class="work-actions">
     {% if f.person.phone %}<a class="btn small" href="{{ f.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
-    <a class="btn small primary" href="{% url 'people:log_contact' f.person_id %}?follow_up={{ f.pk }}&next={{ request.path|urlencode }}">{% translate "Done" %}</a>
+    <a class="btn small primary" href="{% url 'people:log_contact' f.person_id %}?follow_up={{ f.pk }}{% if f.kind != 'follow_up' %}&amp;channel={{ f.kind }}{% endif %}&amp;next={{ request.path|urlencode }}">{% translate "Done" %}</a>
   </span>
 </div>

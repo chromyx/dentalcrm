@@ -24,12 +24,22 @@ def today(request):
     working = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.COMPLETED])
                .filter(converted_at__isnull=True).select_related("person", "source"))
     overdue = list(open_follow_ups.filter(due_on__lt=today_date))
-    due_today = list(open_follow_ups.filter(due_on=today_date))
+    due_today = list(open_follow_ups.filter(due_on=today_date, time__isnull=True))  # timed ones are in the schedule
+    from apps.quotations.models import QuotationVersion
+
+    waiting = list(QuotationVersion.objects.filter(status=QuotationVersion.Status.SENT, quotation__archived_at__isnull=True)
+                   .select_related("quotation__person").order_by("sent_at"))
+    for v in waiting:
+        v.days_waiting = (today_date - timezone.localtime(v.sent_at).date()).days if v.sent_at else 0
     context = {
+        "schedule_today": list(open_follow_ups.filter(due_on=today_date, time__isnull=False).order_by("time")),
+        "schedule_tomorrow": list(open_follow_ups.filter(due_on=today_date + timedelta(days=1), time__isnull=False).order_by("time")),
         "overdue": overdue,
         "due_today": due_today,
         "due_count": len(overdue) + len(due_today),
-        "upcoming": open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=7)),
+        "waiting_quotes": waiting,
+        "upcoming": open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=7))
+                                   .exclude(due_on=today_date + timedelta(days=1), time__isnull=False),
         "new_leads": working.filter(person__last_contacted_at__isnull=True).order_by("received_at"),
         "going_cold": working.filter(person__last_contacted_at__lt=now - timedelta(days=stale_days))
                              .exclude(person__follow_ups__status=FollowUp.Status.OPEN)

@@ -30,6 +30,12 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 - **Finances page:** clinic totals for a period, then each patient: costs now; paid, how they paid and balance from C1.
 - **For the design pass:** review every button and field with the clinic and remove what isn't used (e.g. the status strip, quick-action duplicates, rarely used fields).
 
+## Phase 1 of the plan of 2026-10-25 (done)
+- ✅ **Treatment rows:** preventiv and visit start with one open row, "+ Add treatment" for more; treatments only from the price list ("+ New treatment in the price list" link); the patient's name on the preventiv always comes from the file.
+- ✅ **Video calls:** follow-ups have a type (Follow-up / Phone call / Video call) and an optional time; "+ Video call" on the file; "Done" logs it as a video call.
+- ✅ **Today:** Today's schedule (by time) and Tomorrow first, then follow-ups, new leads, **preventivs waiting for an answer**, visits, going cold, next 7 days.
+- Next: Phase 2, money: C1 payments, then the professional Finances page.
+
 ## Milestone A — Preventiv live (first real use)
 | | Step | Contents |
 |---|---|---|

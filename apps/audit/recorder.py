@@ -9,7 +9,7 @@ audited models.
 """
 
 import contextvars
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 
 from django.contrib.contenttypes.models import ContentType
@@ -63,7 +63,7 @@ def _plain(value, field=None):
         places = getattr(field, "decimal_places", None)
         # Same text whether the value came from the form (98.5) or the database (98.5000).
         return str(value.quantize(Decimal(1).scaleb(-places))) if places is not None else str(value)
-    if isinstance(value, (datetime, date)):
+    if isinstance(value, (datetime, date, time)):
         return value.isoformat()
     if hasattr(value, "name") and hasattr(value, "storage"):  # FieldFile: keep the file name only
         return value.name or None

@@ -128,7 +128,7 @@ class TestScreens:
                 "v-discount": "0", "v-notes": "", "v-internal_note": "",
                 "items-TOTAL_FORMS": 2, "items-INITIAL_FORMS": 0, "items-MIN_NUM_FORMS": 0, "items-MAX_NUM_FORMS": 1000,
                 "items-0-service": svc(METAL).pk, "items-0-teeth": "14-16", "items-0-unit_price": "",
-                "items-1-name": "Night guard", "items-1-unit_price": "80", "items-1-quantity": "1"}
+                "items-1-service": svc(IMPLANT).pk, "items-1-unit_price": "80", "items-1-quantity": "1"}
         data.update(extra)
         return client.post(reverse("visits:create", args=[person.pk]), data)
 
@@ -138,7 +138,7 @@ class TestScreens:
         visit = Visit.objects.get(person=person)
         crown, guard = visit.items.all()
         assert (crown.quantity, crown.teeth, crown.unit_price) == (3, [16, 15, 14], svc(METAL).price)
-        assert (guard.name, guard.amount) == ("Night guard", D("80.00"))
+        assert (guard.name, guard.amount) == (svc(IMPLANT).tr("name", "it"), D("80.00"))
         assert services.auto_tags(person) == ["Visit 1 booked 08.11"]
         page = logged_in.get(reverse("people:detail", args=[person.pk]))
         assert "Visit 1 booked 08.11" in page.content.decode()
@@ -163,10 +163,10 @@ class TestScreens:
             "v-number": 1, "v-status": "projected", "v-date": "2026-11-08", "v-currency": "EUR", "v-discount": "10",
             "items-TOTAL_FORMS": 2, "items-INITIAL_FORMS": 1, "items-MIN_NUM_FORMS": 0, "items-MAX_NUM_FORMS": 1000,
             "items-0-id": item.pk, "items-0-name": "Cleaning", "items-0-unit_price": "40", "items-0-quantity": "1", "items-0-DELETE": "on",
-            "items-1-name": "Whitening", "items-1-unit_price": "150", "items-1-quantity": "1",
+            "items-1-service": svc(METAL).pk, "items-1-unit_price": "150", "items-1-quantity": "1",
         })
         visit.refresh_from_db()
-        assert [i.name for i in visit.items.all()] == ["Whitening"] and visit.total == D("140.00")
+        assert [i.service_id for i in visit.items.all()] == [svc(METAL).pk] and visit.total == D("140.00")
 
     def test_plan_button_on_the_preventiv(self, logged_in, person):
         version = michele(person)

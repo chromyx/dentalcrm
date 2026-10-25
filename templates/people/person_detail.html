@@ -71,12 +71,13 @@
     <span class="muted">{% translate "Follow-ups" %}</span>
     {% for f in open_follow_ups %}
       <span class="fu{% if f.is_overdue %} overdue{% endif %}">
-        <strong>{{ f.due_on|date:"d.m" }}</strong> {{ f.reason }}
-        <a href="{% url 'people:log_contact' person.pk %}?follow_up={{ f.pk }}">{% translate "Done" %}</a>
+        <strong>{{ f.due_on|date:"d.m" }}{% if f.time %} {{ f.time|time:"H:i" }}{% endif %}</strong>{% if f.kind != "follow_up" %} {% if f.kind == "video" %}🎥{% else %}📞{% endif %} {{ f.get_kind_display }}{% endif %} {{ f.reason }}
+        <a href="{% url 'people:log_contact' person.pk %}?follow_up={{ f.pk }}{% if f.kind != 'follow_up' %}&amp;channel={{ f.kind }}{% endif %}">{% translate "Done" %}</a>
         <a href="{% url 'people:follow_up_edit' f.pk %}">{% translate "Move" %}</a>
       </span>
     {% empty %}<span class="muted">{% translate "none planned" %}</span>{% endfor %}
     <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}">+ {% translate "Follow-up" %}</a>
+    <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}?kind=video">+ {% translate "Video call" %}</a>
   </div>
 </section>
 

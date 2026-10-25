@@ -131,13 +131,12 @@ def test_edit_rows_change_price_remove_and_teeth(logged_in, version):
     assert svc("Zirconia crown").price == Decimal("150")  # price list untouched
 
 
-def test_typed_treatment_needs_a_price_and_nothing_is_saved_on_error(logged_in, version):
-    response = save(logged_in, version, title="Changed title", lines=[row("Zirconia crown"), {"name": "Whitening"}])
+def test_treatments_come_only_from_the_price_list_and_nothing_is_saved_on_error(logged_in, version):
+    """Decided 2026-10-25: new treatments are added in the price list, not typed on the preventiv."""
+    response = save(logged_in, version, title="Changed title", lines=[row("Zirconia crown"), {"name": "Whitening", "unit_price": "200"}])
     assert response.status_code == 200 and "Nothing was saved" in response.content.decode()
     version.refresh_from_db()
     assert not version.lines.exists() and version.title != "Changed title"
-    save(logged_in, version, lines=[{"name": "Whitening", "unit_price": "200", "quantity": 1}])
-    assert version.lines.get().unit_price == Decimal("200")
 
 
 def test_options_by_letter(logged_in, version):

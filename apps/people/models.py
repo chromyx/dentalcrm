@@ -214,6 +214,7 @@ class ContactEvent(ArchivableModel, SampleDataMixin):
         EMAIL = "email", _("Email")
         SMS = "sms", "SMS"
         SOCIAL = "social", _("Facebook / Instagram message")
+        VIDEO = "video", _("Video call")
         IN_PERSON = "in_person", _("In person")
         OTHER = "other", _("Other")
 
@@ -258,8 +259,15 @@ class FollowUp(ArchivableModel, SampleDataMixin):
         DONE = "done", _("Done")
         CANCELLED = "cancelled", _("Cancelled")
 
+    class Kind(models.TextChoices):
+        FOLLOW_UP = "follow_up", _("Follow-up")
+        CALL = "call", _("Phone call")
+        VIDEO = "video", _("Video call")
+
     person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="follow_ups")
+    kind = models.CharField(_("type"), max_length=10, choices=Kind.choices, default=Kind.FOLLOW_UP)
     due_on = models.DateField(_("due"))
+    time = models.TimeField(_("time"), null=True, blank=True, help_text=_("Optional. With a time it shows in Today's schedule."))
     reason = models.CharField(_("reason"), max_length=200, blank=True)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN, db_index=True)
     done_at = models.DateTimeField(_("done"), null=True, blank=True)
@@ -268,7 +276,7 @@ class FollowUp(ArchivableModel, SampleDataMixin):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["due_on", "id"]
+        ordering = ["due_on", "time", "id"]
         verbose_name = _("follow-up")
         verbose_name_plural = _("follow-ups")
         constraints = [

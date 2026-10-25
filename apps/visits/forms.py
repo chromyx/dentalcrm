@@ -34,11 +34,11 @@ class VisitForm(forms.ModelForm):
 
 
 class ItemRowForm(forms.Form):
-    """One treatment row. Pick from the price list (this patient's price fills in), or type a name."""
+    """One treatment row, picked from the price list (this patient's price fills in)."""
 
     id = forms.IntegerField(required=False, widget=forms.HiddenInput)
     service = forms.ModelChoiceField(label=_("treatment"), queryset=Service.objects.none(), required=False)
-    name = forms.CharField(label=_("name on the PDF"), max_length=200, required=False)
+    name = forms.CharField(max_length=200, required=False, widget=forms.HiddenInput)
     teeth = TeethField()
     quantity = forms.IntegerField(label=_("qty"), min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "qty-input", "min": 1}))
     unit_price = forms.DecimalField(label=_("price"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs={**MONEY, "class": "price-input"}))
@@ -52,8 +52,10 @@ class ItemRowForm(forms.Form):
         cleaned = super().clean()
         if not self.has_changed() or cleaned.get("DELETE"):
             return cleaned
+        if not cleaned.get("service") and not cleaned.get("id"):
+            raise ValidationError(_("Pick a treatment from the price list. New treatments are added in the price list."))
         if not cleaned.get("service") and not (cleaned.get("name") or "").strip():
-            raise ValidationError(_("Pick a treatment or type its name."))
+            raise ValidationError(_("Pick a treatment from the price list."))
         if not cleaned.get("service") and cleaned.get("unit_price") is None and not cleaned.get("is_included"):
             self.add_error("unit_price", _("Enter the price."))
         return cleaned

@@ -5,8 +5,7 @@
     {% if row.id.value %}<label class="qb-check r-remove">{{ row.DELETE }} {% translate "Remove" %}</label>
     {% else %}<button type="button" class="btn small row-remove" aria-label="{% translate 'Remove this treatment' %}">✕</button>{% endif %}
   </div>
-  <label class="r-svc">{% translate "Treatment" %}{{ row.service }}</label>
-  <label class="r-name">{% translate "Name on the PDF" %}{{ row.name }}</label>
+  {{ row.name }}{% if row.id.value and not row.service.value %}<div class="r-svc custom-name"><span class="muted small">{% translate "Treatment" %}</span><strong>{{ row.name.value }}</strong></div>{% else %}<label class="r-svc">{% translate "Treatment" %}{{ row.service }}</label>{% endif %}
   <label class="r-teeth">{% translate "Teeth" %}<span class="teeth-wrap">{{ row.teeth }}<button type="button" class="btn small teeth-toggle" aria-label="{% translate 'Pick teeth' %}">🦷</button></span></label>
   <label class="r-num">{% translate "Qty" %}{{ row.quantity }}</label>
   <label class="r-num">{% translate "Price" %}{{ row.unit_price }}</label>

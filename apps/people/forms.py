@@ -205,8 +205,23 @@ class LogContactForm(forms.Form):
 class FollowUpForm(forms.ModelForm):
     class Meta:
         model = FollowUp
-        fields = ["due_on", "reason"]
-        widgets = {"due_on": forms.DateInput(attrs={"type": "date"})}
+        fields = ["kind", "due_on", "time", "reason"]
+        widgets = {"due_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
+        labels = {"due_on": _("date")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kind"].required = False  # plain follow-up unless a call is chosen
+
+    def clean_kind(self):
+        return self.cleaned_data.get("kind") or FollowUp.Kind.FOLLOW_UP
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("kind") in (FollowUp.Kind.VIDEO, FollowUp.Kind.CALL) and not cleaned.get("time"):
+            self.add_error("time", _("A call needs a time."))
+        return cleaned
 
 
 class ContactEditForm(forms.ModelForm):
