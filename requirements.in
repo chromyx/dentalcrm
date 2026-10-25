@@ -11,6 +11,7 @@ weasyprint
 phonenumbers
 pillow
 pillow-heif
+cryptography
 
 # Tests
 pytest

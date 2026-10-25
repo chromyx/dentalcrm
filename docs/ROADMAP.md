@@ -34,9 +34,10 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A7b Contact tracking | **Contact log** (WhatsApp, call, email…, result, short summary), **follow-ups** (due date, reason, done with result, next one scheduled), **lead stages with history** (Lost needs a reason), last-contacted date and days since contact, one **timeline** per person |
 | ✅ | A7c Today, lead board, navigation | **Today** page (overdue and due follow-ups, new leads not contacted, leads going cold), **lead board** (drag between stages on a computer, grouped list on a phone), global search, **bottom bar on phones** and side menu on computers, clean professional base look |
 | ✅ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance; 💡 **copy a previous preventiv** or start from a package |
+| ⬜ | A9c Simpler preventiv page and PDF | Clinic feedback 2026-10-25: **one page, one Save**. Pick treatments from the price list (price and standard price fill in; change them only for discounts), add alternative options on the same page, title and language as now. Everything else as simple choices and editable fields, no button per row. **PDF simpler, like the Marzano example:** logo, title, "PAZIENTE: name", reference value → promo price box, "RISPARMIO: € 1.890 | 54,3%" line, one table (treatment, qty, standard, promo, total), visit sections ending with "Importo per le prestazioni previste: €1.050" filled in automatically, a summary/conditions section; whole euros by default |
 | ⬜ | A9b Visits | **+ New visit** on the patient (Projected / Booked / Done), items and this patient's prices, automatic tag on the profile, visit PDF; 💡 **"mark visit done" from the preventiv** fills the visit in |
 | ✅ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
-| ⬜ | A10 Backups and restore | Daily (30 days) and monthly (12 months) backups of the database and files, encrypted, status panel, restore tested on your PC |
+| ✅ | A10 Backups and restore | Daily (30 days) and monthly (12 months) backups of the database and files, encrypted, status panel, restore tested on your PC |
 | ⬜ | A11 Security and go live | Security pass, hosting, domain, HTTPS, production storage, runbook. **Then real patients can be entered.** |
 
 ## Milestone B — Core CRM
@@ -95,6 +96,15 @@ Real patients can only go into a version that has login security, private storag
 
 ## Ideas to lighten the clinic's daily load
 Ideas the clinic approved on 2026-10-25 are built into the steps above and marked 💡. New ideas get added to the right step as they come up.
+
+**💡 Local AI with Ollama (clinic PC: RTX 5070 12 GB, 32 GB RAM)**, to discuss before E-milestone:
+- Draft the visit descriptions on a preventiv from the chosen treatments, in Italian or English, for you to edit.
+- Turn a pasted WhatsApp conversation into a short contact summary and a suggested follow-up.
+- Summarise a long patient file (notes and contacts) in a few lines before a call.
+- Translate texts between Italian and English.
+- Patient data stays on the clinic's own PC (nothing is sent to an AI company).
+- Catch: the live CRM runs on a hosting server, so it can only use the PC's AI while that PC is on and connected through a secure tunnel. Every AI feature must be optional and the CRM must work without it.
+- Model size: a 32B Qwen model (~20–28 GB) doesn't fit in the 5070's 12 GB of video memory and would run slowly from system RAM. Qwen 14B (~9 GB) is the sweet spot; 8B is faster.
 
 ## Needed from you (and by when)
 | Item | Needed by | Note |

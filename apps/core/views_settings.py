@@ -6,6 +6,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET
 
+from apps.backups import service as backup_service
+
 from .forms import ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm
 from .models import ClinicSettings, ExchangeRate
 
@@ -59,6 +61,7 @@ def settings_page(request):
         "forms": forms,
         "current_rate": ExchangeRate.current(),
         "rate_history": ExchangeRate.objects.all()[:20],
+        "backup_status": backup_service.status(),
     })
 
 

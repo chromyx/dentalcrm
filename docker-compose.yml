@@ -10,6 +10,7 @@ x-app: &app
   volumes:
     - .:/app
     - private_media:/app/private_media
+    - backups:/backups
   depends_on:
     db:
       condition: service_healthy
@@ -50,3 +51,4 @@ services:
 volumes:
   pgdata:
   private_media:
+  backups:   # in production: a separate, private storage location (docs/BACKUPS.md)

@@ -19,3 +19,7 @@ STORAGES = {
         "OPTIONS": {"location": PRIVATE_MEDIA_ROOT, "base_url": None},
     },
 }
+
+BACKUP_ROOT = Path(tempfile.mkdtemp(prefix="dentalcrm-test-backups-"))
+BACKUP_ENCRYPTION_KEY = "q7hRk1y2hS7Dxw0bJ3mHq1x4bQe4WJg9m2xQf6TzZ2c="  # test-only key
+RESTORE_TEST_DATABASE_NAME = "dentalcrm_restore_test_pytest"

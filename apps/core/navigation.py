@@ -45,7 +45,7 @@ def active_slug(request):
         return match.kwargs.get("slug", "")
     if match.namespace == "quotations":
         return "quotations"
-    if match.namespace in ("audit", "catalogue"):
+    if match.namespace in ("audit", "catalogue", "backups"):
         return "settings"
     if match.namespace == "people":
         if match.url_name == "search":

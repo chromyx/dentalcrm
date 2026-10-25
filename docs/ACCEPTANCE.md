@@ -64,8 +64,8 @@ The CRM is not "ready" until every box is ticked. Each tick names the test that 
 - [ ] Export downloads are protected
 
 ## Reliability and operations
-- [ ] Daily and monthly backup schedules
-- [ ] Restore a backup in a test environment
+- [x] Daily and monthly backup schedules (apps/backups/tests: test_schedule_is_configured, test_retention_…)
+- [x] Restore a backup in a test environment (test_restore_test_really_restores_and_compares; real run on 25.10.2026: 34 tables, 1 file)
 - [ ] Mobile: navigation, uploads, quotation creation, recording a payment, exports
 - [ ] Integration failures, retries, manual recovery
 - [ ] Significant actions are audited

@@ -75,6 +75,10 @@ Every page needs a login. Release 1 uses **one shared administrator account**.
   ```
   Without `--yes` it only shows what would be deleted. Real records are never touched, and every deletion is recorded in the history.
 
+## Backups
+- **Automatic:** backups run every night, are encrypted and checked, and a restore is tested every Sunday. The full guide, including disaster recovery, is in [BACKUPS.md](BACKUPS.md).
+- **The backup key** (`BACKUP_ENCRYPTION_KEY` in `.env`) was created for this PC. **Copy it to a password manager now.** Without it, backups can't be opened.
+
 ## What is running
 | Container | Job |
 |---|---|

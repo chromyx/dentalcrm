@@ -8,6 +8,7 @@
   <span class="actions"><a class="btn" href="{% url 'people:lead_board' %}">{% translate "Lead board" %}</a><a class="btn primary" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a></span>
 </div>
 
+{% if backup_status %}{% include "backups/_problems.html" with status=backup_status %}{% endif %}
 <div class="today-grid">
   <section class="card">
     <h2>{% translate "Follow-ups" %} <span class="count{% if overdue %} danger{% endif %}">{{ due_count }}</span></h2>

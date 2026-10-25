@@ -75,6 +75,15 @@
   {% endif %}
 </section>
 
+{% if user.is_staff %}
+<section class="card">
+  <h2>{% translate "Backups" %}</h2>
+  {% include "backups/_problems.html" with status=backup_status %}
+  <p class="muted">{% if backup_status.last_ok %}{% blocktranslate with when=backup_status.last_ok.finished_at|date:"d.m.Y H:i" %}Last good backup: {{ when }}.{% endblocktranslate %}{% else %}{% translate "No backup yet." %}{% endif %}</p>
+  <a class="btn" href="{% url 'backups:page' %}">{% translate "Open Backups" %}</a>
+</section>
+{% endif %}
+
 <section class="card">
   <h2>{% translate "History of changes" %}</h2>
   <p class="muted">{% translate "Every change in the CRM is recorded automatically." %}</p>

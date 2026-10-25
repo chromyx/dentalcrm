@@ -36,6 +36,10 @@ def today(request):
                              .order_by("person__last_contacted_at"),
         "stale_days": stale_days,
     }
+    if request.user.is_staff:
+        from apps.backups.service import status as backup_status
+
+        context["backup_status"] = backup_status()
     return render(request, "people/today.html", context)
 
 

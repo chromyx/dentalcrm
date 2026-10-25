@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -30,6 +31,7 @@ INSTALLED_APPS = [
     "apps.people",
     "apps.catalogue",
     "apps.quotations",
+    "apps.backups",
 ]
 
 MIDDLEWARE = [
@@ -135,7 +137,15 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
     # Automatic jobs (spec: everything automated). Each one is safe to run twice.
     "expire-preventivs": {"task": "quotations.expire", "schedule": 60 * 60},  # hourly; cheap and idempotent
+    "backup-daily": {"task": "backups.daily", "schedule": crontab(hour=2, minute=30)},
+    "backup-monthly": {"task": "backups.monthly", "schedule": crontab(day_of_month=1, hour=3, minute=30)},
+    "restore-test-weekly": {"task": "backups.restore_test", "schedule": crontab(day_of_week="sunday", hour=4, minute=30)},
 }
+
+# Backups (spec §22, docs/BACKUPS.md). The key encrypts every backup: keep a copy somewhere safe, away from this server.
+BACKUP_ROOT = Path(env("BACKUP_ROOT", default=str(BASE_DIR / "backups")))
+BACKUP_ENCRYPTION_KEY = env("BACKUP_ENCRYPTION_KEY", default="")
+RESTORE_TEST_DATABASE_NAME = env("RESTORE_TEST_DATABASE_NAME", default="dentalcrm_restore_test")
 
 # Sessions: logged out after 8 hours without activity (a working day), or when the browser closes.
 SESSION_COOKIE_AGE = env.int("SESSION_IDLE_SECONDS", default=60 * 60 * 8)
