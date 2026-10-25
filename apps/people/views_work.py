@@ -36,6 +36,9 @@ def today(request):
                              .order_by("person__last_contacted_at"),
         "stale_days": stale_days,
     }
+    from apps.visits.services import for_today
+
+    context["visits"] = for_today()
     if request.user.is_staff:
         from apps.backups.service import status as backup_status
 

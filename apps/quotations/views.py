@@ -88,7 +88,8 @@ def _context(version, forms=None):
             "suggestions": services.suggested_texts(version, result),
         })
     else:
-        ctx.update({"accept_form": AcceptForm(version=version), "decline_form": DeclineForm(), "pdf_name": pdf.filename(version)})
+        ctx.update({"accept_form": AcceptForm(version=version), "decline_form": DeclineForm(), "pdf_name": pdf.filename(version),
+                    "planned_visits": list(version.visits.all())})
     return ctx
 
 

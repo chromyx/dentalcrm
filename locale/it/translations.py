@@ -306,8 +306,6 @@ IT = {
     "Patient file sections": "Sezioni della scheda paziente",
     "This part of the patient file arrives in roadmap step %(step)s.": "Questa parte della scheda paziente arriva nella fase %(step)s.",
     "Came from": "Provenienza",
-    "Preventivs, visits, appointments, travel and payments will show their summary here as they are built.":
-        "Preventivi, visite, appuntamenti, viaggi e pagamenti mostreranno qui il loro riepilogo man mano che vengono costruiti.",
     "Search notes": "Cerca nelle note",
     "No notes found.": "Nessuna nota trovata.",
     "Campaign": "Campagna",
@@ -760,6 +758,57 @@ IT = {
     'Files kept in backup': 'File conservati nel backup',
     '(each stored once)': '(ognuno conservato una sola volta)',
     'files': 'file',
+    # A9b visits
+    'A booked or done visit needs a date.': 'Una visita prenotata o fatta ha bisogno di una data.',
+    "The end can't be before the start.": "La fine non può essere prima dell'inizio.",
+    'Enter the start date too.': 'Inserisci anche la data di inizio.',
+    'name on the PDF': 'nome sul PDF',
+    'visit number': 'numero visita',
+    'date': 'data',
+    'Planned date, or the day it took place. Can stay empty while only projected.': 'Data prevista, o il giorno in cui si è svolta. Può restare vuota finché è solo prevista.',
+    'until': 'fino al',
+    'Optional, for visits over several days.': 'Facoltativo, per visite di più giorni.',
+    'Fixed amount taken off the visit total.': 'Importo fisso tolto dal totale della visita.',
+    'notes on the visit PDF': 'note sul PDF della visita',
+    'from preventiv': 'dal preventivo',
+    'visits': 'visite',
+    'Visit %(n)s %(status)s': 'Visita %(n)s %(status)s',
+    'Add the EUR → ALL exchange rate in Settings, or type the price.': 'Aggiungi il cambio EUR → ALL nelle Impostazioni, oppure scrivi il prezzo.',
+    'Mark the preventiv as accepted with the chosen option first.': "Prima segna il preventivo come accettato, con l'opzione scelta.",
+    'Only a sent or accepted preventiv can fill in visits.': 'Solo un preventivo inviato o accettato può compilare le visite.',
+    'The visits for this preventiv were already planned.': 'Le visite di questo preventivo sono già state pianificate.',
+    'This preventiv has no treatments.': 'Questo preventivo non ha trattamenti.',
+    'Visit saved.': 'Visita salvata.',
+    '%(visit)s marked as done.': '%(visit)s segnata come fatta.',
+    'Visit archived. Nothing was deleted; it can be restored.': 'Visita archiviata. Non è stato cancellato nulla; si può ripristinare.',
+    'Visits planned: %(list)s.': 'Visite pianificate: %(list)s.',
+    'Visit done': 'Visita fatta',
+    'Visit added': 'Visita aggiunta',
+    'Automatic, from the visits': 'Automatico, dalle visite',
+    'Next visit': 'Prossima visita',
+    'Appointments, travel and payments will show their summary here as they are built.': 'Appuntamenti, viaggi e pagamenti mostreranno qui il loro riepilogo man mano che vengono realizzati.',
+    'update': 'aggiornare',
+    'date passed: mark it done or move it': 'data passata: segnala come fatta o spostala',
+    'No visits in the next 14 days.': 'Nessuna visita nei prossimi 14 giorni.',
+    'Planned from this preventiv:': 'Pianificate da questo preventivo:',
+    'Plan the visits from this preventiv': 'Pianifica le visite da questo preventivo',
+    'Creates Visit 1, Visit 2… with these treatments and prices, ready to book and mark done.': 'Crea Visita 1, Visita 2… con questi trattamenti e prezzi, pronte da prenotare e segnare come fatte.',
+    'Name on the PDF': 'Nome sul PDF',
+    'New visit': 'Nuova visita',
+    'Tip: on an accepted preventiv, “Plan the visits from this preventiv” fills in every visit with its treatments and prices.': 'Suggerimento: su un preventivo accettato, “Pianifica le visite da questo preventivo” compila ogni visita con i suoi trattamenti e prezzi.',
+    'no date yet': 'ancora senza data',
+    'No treatments entered.': 'Nessun trattamento inserito.',
+    'Mark done': 'Segna come fatta',
+    'No visits yet.': 'Ancora nessuna visita.',
+    'Treatments carried out': 'Trattamenti eseguiti',
+    'Planned treatments': 'Trattamenti previsti',
+    'printed on': 'stampato il',
+    'Amount': 'Importo',
+    'Filled in from preventiv': 'Compilata dal preventivo',
+    'Projected: expected, no date fixed yet. Booked: the date is agreed. Done: the patient came and the treatments below were carried out.': 'Prevista: attesa, nessuna data fissata. Prenotata: la data è concordata. Fatta: il paziente è venuto e i trattamenti qui sotto sono stati eseguiti.',
+    'Pick a treatment: the price this patient was offered on a preventiv fills in, otherwise the price-list price. Tap 🦷 to choose teeth.': 'Scegli un trattamento: si compila il prezzo offerto a questo paziente in un preventivo, altrimenti quello del listino. Tocca 🦷 per scegliere i denti.',
+    'Save visit': 'Salva visita',
+    'Archive this visit? Nothing is deleted and it can be restored.': 'Archiviare questa visita? Non viene cancellato nulla e si può ripristinare.',
 }
 
 PLURALS = {
@@ -775,9 +824,16 @@ PLURALS = {
         "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."),
 }
 
+# Same English word, different Italian depending on what it describes (pgettext in the code): {(context, msgid): Italian}.
+CONTEXT = {
+    ("visit status", "Projected"): "Prevista",
+    ("visit status", "Booked"): "Prenotata",
+    ("visit status", "Done"): "Fatta",
+}
+
 PO = Path(__file__).with_name("LC_MESSAGES") / "django.po"
 STR = r'((?:"(?:[^"\\]|\\.)*"\s*)+)'
-ENTRY = re.compile(r"msgid " + STR + r"msgstr " + STR)
+ENTRY = re.compile(r"(msgctxt " + STR + r")?msgid " + STR + r"msgstr " + STR)
 PLURAL = re.compile(r"msgid " + STR + r"msgid_plural " + STR + r"msgstr\[0\] " + STR + r"msgstr\[1\] " + STR)
 
 
@@ -790,15 +846,16 @@ def esc(text):
 
 
 def fill(match):
-    msgid = join(match.group(1))
+    context, msgid = (join(match.group(2)) if match.group(1) else None), join(match.group(3))
     if not msgid:
         return match.group(0)  # header entry
-    missing.discard(msgid)
-    translated = IT.get(msgid)
+    key = (context, msgid) if context else msgid
+    missing.discard(key)
+    translated = CONTEXT.get(key) if context else IT.get(msgid)
     if translated is None:
-        untranslated.append(msgid)
+        untranslated.append(f"[{context}] {msgid}" if context else msgid)
         translated = ""  # never keep a machine guess from a "fuzzy" match
-    return f'msgid {match.group(1)}msgstr "{esc(translated)}"\n\n'
+    return f'{match.group(1) or ""}msgid {match.group(3)}msgstr "{esc(translated)}"\n\n'
 
 
 def fill_plural(match):
@@ -811,7 +868,7 @@ def fill_plural(match):
 
 
 if __name__ == "__main__":
-    missing, missing_plurals, untranslated = set(IT), set(PLURALS), []
+    missing, missing_plurals, untranslated = set(IT) | set(CONTEXT), set(PLURALS), []
     text = PO.read_text(encoding="utf-8")
     text = re.sub(r"^#\| .*\n", "", text, flags=re.M)          # previous-version hints from fuzzy matching
     text = re.sub(r"^#, fuzzy\n", "", text, flags=re.M)
@@ -823,4 +880,4 @@ if __name__ == "__main__":
     if untranslated:
         print("NOT TRANSLATED YET:", *untranslated, sep="\n  ")
     if missing or missing_plurals:
-        print("Translations no longer used:", *sorted(missing | missing_plurals), sep="\n  ")
+        print("Translations no longer used:", *sorted(map(str, missing | missing_plurals)), sep="\n  ")

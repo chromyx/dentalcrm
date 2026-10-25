@@ -256,6 +256,11 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
 .pill.status-accepted { background: var(--ok-soft); color: #166534; }
 .pill.status-declined, .pill.status-expired { background: var(--danger-soft); color: #991b1b; }
 .pill.status-replaced { background: #f1f5f9; color: #64748b; }
+.pill.status-projected { background: #f1f5f9; color: #475569; }
+.pill.status-booked { background: #dbeafe; color: #1e40af; }
+.pill.status-done { background: var(--ok-soft); color: #166534; }
+.pill.danger { background: var(--danger-soft); color: #991b1b; }
+.tag.auto { background: #dbeafe; color: #1e40af; text-decoration: none; }
 .qb-table td { vertical-align: top; }
 
 /* ---------- One-page preventiv builder (A9c) ---------- */

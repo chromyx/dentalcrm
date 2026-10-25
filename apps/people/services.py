@@ -238,5 +238,11 @@ def timeline(person, limit=100):
             items.append({"at": v.sent_at, "kind": "quote_sent", "obj": v})
         if v.status in ("accepted", "declined"):
             items.append({"at": v.updated_at, "kind": f"quote_{v.status}", "obj": v})
+    from apps.visits.models import Visit
+
+    for visit in Visit.objects.filter(person=person):
+        items.append({"at": visit.created_at, "kind": "visit_planned", "obj": visit})
+        if visit.done_at:
+            items.append({"at": visit.done_at, "kind": "visit_done", "obj": visit})
     items.sort(key=lambda i: i["at"], reverse=True)
     return items[:limit]

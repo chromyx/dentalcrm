@@ -25,6 +25,7 @@
       {% if person.phone %}· {{ person.phone|phone }}{% endif %}
     </div>
     <div class="tags">
+      {% for t in visit_tags %}<a class="tag auto" href="?tab=visits" title="{% translate 'Automatic, from the visits' %}">{{ t }}</a>{% endfor %}
       {% for t in person.tags.all %}
         <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-form">{% csrf_token %}
           <span class="tag">{{ t.name }} <button type="submit" name="remove" value="{{ t.pk }}" aria-label="{% translate 'Remove tag' %} {{ t.name }}">×</button></span>
@@ -42,6 +43,7 @@
       {% if person.email %}<a class="btn" href="mailto:{{ person.email }}" data-log="{% url 'people:log_contact' person.pk %}?channel=email">{% translate "Email" %}</a>{% endif %}
       <a class="btn" href="#note-text">+ {% translate "Note" %}</a>
       <form method="post" action="{% url 'quotations:create' person.pk %}" class="inline-form">{% csrf_token %}<button class="btn" type="submit">+ {% translate "Preventiv" %}</button></form>
+      <a class="btn" href="{% url 'visits:create' person.pk %}">+ {% translate "Visit" %}</a>
       <a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit" %}</a>
       {% if open_lead and not person.is_patient %}<a class="btn primary" href="{% url 'people:lead_convert' open_lead.pk %}">{% translate "Make patient" %}</a>{% endif %}
     </div>
@@ -110,12 +112,13 @@
     {% elif tab == "overview" %}
       <dl class="facts">
         <dt>{% translate "Status" %}</dt><dd>{% if person.is_patient %}{{ person.patient.get_journey_stage_display }}{% else %}{% translate "Lead" %}{% if open_lead %} · {{ open_lead.get_stage_display }}{% endif %}{% endif %}</dd>
+        {% if next_visit %}<dt>{% translate "Next visit" %}</dt><dd><a href="{% url 'visits:edit' next_visit.pk %}">{{ next_visit.label }}</a> · {{ next_visit.get_status_display }}{% if next_visit.date %} · {{ next_visit.date|date:"d.m.Y" }}{% endif %}</dd>{% endif %}
         <dt>{% translate "Phone" %}</dt><dd>{{ person.phone|phone|default:"—" }}</dd>
         <dt>{% translate "Email" %}</dt><dd>{{ person.email|default:"—" }}</dd>
         <dt>{% translate "Document language" %}</dt><dd>{{ person.get_preferred_language_display }}</dd>
         {% with lead=leads.0 %}{% if lead %}<dt>{% translate "Came from" %}</dt><dd>{{ lead.source|default:"—" }}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %} · {{ lead.received_at|date:"d.m.Y" }}</dd>{% endif %}{% endwith %}
       </dl>
-      <p class="muted" style="font-size:.85rem">{% translate "Preventivs, visits, appointments, travel and payments will show their summary here as they are built." %}</p>
+      <p class="muted" style="font-size:.85rem">{% translate "Appointments, travel and payments will show their summary here as they are built." %}</p>
       <h3 class="h3">{% translate "Timeline" %}</h3>
       {% include "people/_timeline.html" %}
       <a href="?tab=history">{% translate "Full history of changes" %} →</a>
@@ -131,6 +134,9 @@
             {% if q.older_versions %} · {% translate "earlier versions" %}: {% for v in q.older_versions %}<a href="{% url 'quotations:version' v.pk %}">v{{ v.version_no }}</a> {% endfor %}{% endif %}</div>
         </div>
       {% empty %}<p class="muted">{% translate "No preventivs yet." %}</p>{% endfor %}
+
+    {% elif tab == "visits" %}
+      {% include "visits/_tab.html" %}
 
     {% elif tab == "notes" %}
       <form method="get" class="inline-add"><input type="hidden" name="tab" value="notes">

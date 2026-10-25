@@ -30,7 +30,7 @@ On a computer the notes panel sits on the right, next to the tabs. On a phone it
 | **Overview** | Key facts, the next appointment and arrival, open preventiv, balance, recent activity | Now, filled in as each step lands |
 | **Notes** | All notes, newest first, pinned on top, search | Now |
 | **Preventivs** | Every preventiv and version with status and PDF | A8–A9 |
-| **Visits** | Projected, booked and done visits, items and prices, visit PDF | A9b |
+| **Visits** | Projected, booked and done visits, items and prices, visit PDF, "plan from a preventiv" | Built (A9b) |
 | **Appointments** | Appointments, reschedule, no-shows | D1 |
 | **Travel** | Flights, hotels, transfers, arrivals and departures | D3 |
 | **Payments** | Charges, deposits, payments, refunds, balance, expenses | C1–C2 |

@@ -37,7 +37,8 @@ dentalcrm/
     quotations/        CatalogueItem, Quotation, QuotationVersion, QuotationLine, PDF
     finance/           LedgerEntry, Expense, balances
     appointments/      Appointment, Google Calendar sync and conflicts
-    travel/            Visit, TravelBooking
+    visits/            Visit, VisitItem (A9b)
+    travel/            TravelBooking (attached to a Visit)
     followups/         FollowUpRule, FollowUpTask, rules engine
     integrations/      Connection, SyncRun, ExternalRef, Meta, WhatsApp
     exports/           ExportJob, CSV and ZIP builders
@@ -143,7 +144,9 @@ Appointment        person, type, starts_at, ends_at, status (Scheduled/Done/Canc
                    treatment FK?, visit FK?, notes
 CalendarLink       appointment 1:1, google_event_id UNIQUE, etag, remote_updated, last_synced_hash, state
 SyncConflict       appointment, crm_snapshot, google_snapshot, resolved_choice, resolved_at
-Visit              person, arrival_at, departure_at, second_visit_on, projected_return_on, status
+Visit              person, number, status (projected/booked/done), date, end_date, currency, discount, notes,
+                   quotation_version (when planned from a preventiv), done_at
+VisitItem          visit, service?, name/teeth/quantity/unit_price snapshot, is_included
 TravelBooking      visit, kind (flight/hotel/transfer/taxi), reference, supplier, times,
                    est_cost, actual_cost, currency, paid_by, status (Planned/Booked/Changed/Cancelled)
 FollowUpRule       trigger key, delay_days, active

@@ -13,6 +13,7 @@ urlpatterns = [
     path("i18n/setlang/", login_not_required(set_language), name="set_language"),
     path("price-list/", include("apps.catalogue.urls")),
     path("preventivs/", include("apps.quotations.urls")),
+    path("visits/", include("apps.visits.urls")),
     path("", include("apps.people.urls")),
     path("", include("apps.core.urls")),
 ]

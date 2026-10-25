@@ -1,0 +1,55 @@
+/* Treatment rows on the preventiv and visit pages: picking a treatment fills the row, the tooth picker fills the teeth
+   and the quantity, and "+ Add a row" copies the empty row template. Prices come from a JSON block on the page. */
+(function () {
+  var UPPER = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], LOWER = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+  var ORDER = UPPER.concat(LOWER);
+  function parse(v) { return v.split(/[\s,;]+/).filter(function (x) { return /^\d\d$/.test(x); }).map(Number); }
+
+  function teeth(row) {
+    var input = row.querySelector(".teeth-input"), qty = row.querySelector(".qty-input");
+    var toggle = row.querySelector(".teeth-toggle"), grid = row.querySelector(".teeth-grid");
+    if (!input || !toggle || !grid) { return; }
+    [UPPER, LOWER].forEach(function (list) {
+      var r = document.createElement("div"); r.className = "teeth-row";
+      list.forEach(function (n) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = n; b.dataset.n = n;
+        b.addEventListener("click", function () {
+          if (/-/.test(input.value)) { input.value = ""; }
+          var set = parse(input.value), i = set.indexOf(n);
+          if (i >= 0) { set.splice(i, 1); } else { set.push(n); }
+          set.sort(function (a, b) { return ORDER.indexOf(a) - ORDER.indexOf(b); });
+          input.value = set.join(", "); if (set.length && qty) { qty.value = set.length; }
+          paint();
+        });
+        r.appendChild(b);
+      });
+      grid.appendChild(r);
+    });
+    function paint() { var set = parse(input.value); grid.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", set.indexOf(Number(b.dataset.n)) >= 0); }); }
+    toggle.addEventListener("click", function () { grid.hidden = !grid.hidden; paint(); });
+  }
+
+  window.ddcRows = function (opts) {
+    var prices = JSON.parse(document.getElementById("price-data").textContent);
+    var rows = document.getElementById("rows"), total = document.getElementById(opts.totalId);
+    function setup(row) {
+      var service = row.querySelector("select[name$=-service]");
+      service.addEventListener("change", function () {
+        var p = prices[service.value]; if (!p) { return; }
+        row.querySelector("input[name$=-name]").value = p.name;
+        if (p.price !== null) { row.querySelector(".price-input").value = p.price; }
+        var std = row.querySelector(".std-input"); if (std) { std.value = p.standard ? p.standard : ""; }
+        row.querySelector("input[name$=-is_included]").checked = p.included;
+        var qty = row.querySelector(".qty-input"); if (!qty.value) { qty.value = 1; }
+      });
+      teeth(row);
+    }
+    rows.querySelectorAll(".qb-row").forEach(setup);
+    document.getElementById("add-row").addEventListener("click", function () {
+      var html = document.getElementById("row-template").innerHTML.replace(/__prefix__/g, total.value);
+      rows.insertAdjacentHTML("beforeend", html);
+      total.value = Number(total.value) + 1;
+      var row = rows.lastElementChild; setup(row); row.querySelector("select").focus();
+    });
+  };
+})();

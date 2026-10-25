@@ -15,11 +15,12 @@ def clinic(request):
 
 
 def _asset_version():
-    """In development the stylesheet link changes whenever the file changes, so browsers never show a stale design.
+    """In development the stylesheet and script links change whenever a file changes, so browsers never show a stale design.
     On the live server file names already carry a fingerprint (ManifestStaticFilesStorage)."""
     if not settings.DEBUG:
         return ""
+    files = [settings.BASE_DIR / "static" / "css" / "app.css", *(settings.BASE_DIR / "static" / "js").glob("*.js")]
     try:
-        return str(int((settings.BASE_DIR / "static" / "css" / "app.css").stat().st_mtime))
-    except OSError:
+        return str(int(max(f.stat().st_mtime for f in files)))
+    except (OSError, ValueError):
         return ""

@@ -103,7 +103,7 @@ TABS = [
     ("overview", gettext_lazy("Overview"), ""),
     ("notes", gettext_lazy("Notes"), ""),
     ("preventivs", gettext_lazy("Preventivs"), ""),
-    ("visits", gettext_lazy("Visits"), "A9b"),
+    ("visits", gettext_lazy("Visits"), ""),
     ("appointments", gettext_lazy("Appointments"), "D1"),
     ("travel", gettext_lazy("Travel"), "D3"),
     ("payments", gettext_lazy("Payments"), "C1"),
@@ -148,7 +148,13 @@ def person_detail(request, pk):
             versions = sorted(q.versions.all(), key=lambda v: -v.version_no)
             q.current_version, q.older_versions = versions[0], versions[1:]
         context["quotations"] = quotations
+    from apps.visits import services as visit_services
+
+    context["visit_tags"] = visit_services.auto_tags(person)
+    if tab == "visits":
+        context["visits"] = person.visits.prefetch_related("items")
     if tab == "overview":
+        context["next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
         context["timeline"] = services.timeline(person, limit=30)
     if tab == "history":
         context["activity"] = services.person_activity(person, limit=200)

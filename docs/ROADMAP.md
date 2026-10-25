@@ -35,7 +35,7 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A7c Today, lead board, navigation | **Today** page (overdue and due follow-ups, new leads not contacted, leads going cold), **lead board** (drag between stages on a computer, grouped list on a phone), global search, **bottom bar on phones** and side menu on computers, clean professional base look |
 | ✅ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance; 💡 **copy a previous preventiv** or start from a package |
 | ✅ | A9c Simpler preventiv page and PDF | Clinic feedback 2026-10-25: **one page, one Save**. Pick treatments from the price list (price and standard price fill in; change them only for discounts), add alternative options on the same page, title and language as now. Everything else as simple choices and editable fields, no button per row. **PDF simpler, like the Marzano example:** logo, title, "PAZIENTE: name", reference value → promo price box, "RISPARMIO: € 1.890 | 54,3%" line, one table (treatment, qty, standard, promo, total), visit sections ending with "Importo per le prestazioni previste: €1.050" filled in automatically, a summary/conditions section; whole euros by default |
-| ⬜ | A9b Visits | **+ New visit** on the patient (Projected / Booked / Done), items and this patient's prices, automatic tag on the profile, visit PDF; 💡 **"mark visit done" from the preventiv** fills the visit in |
+| ✅ | A9b Visits | **+ Visit** on the patient file (Projected / Booked / Done, date and optional end date), treatments with teeth and **this patient's prices** (the price offered on their preventiv fills in, otherwise the price list), discount, notes; one page, one Save. **Automatic tag** on the profile ("Visit 1 booked 08.11") while a visit is still to come. **Mark done** in one tap. **Visit PDF** in IT/EN: "Planned treatments" before, "Treatments carried out" after. 💡 **Plan the visits from a preventiv**: one tap on a sent or accepted preventiv creates Visit 1, Visit 2… with its treatments and prices; the discount is carried over so each visit total matches the preventiv. 💡 **Today** lists visits in the next 14 days and past visits not yet marked done. Visits also show on the timeline and in Overview ("Next visit") |
 | ✅ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
 | ✅ | A10 Backups and restore | Daily (30 days) and monthly (12 months) backups of the database and files, encrypted, status panel, restore tested on your PC |
 | ✅ | A10b Incremental photo backups | Each private file encrypted and stored in the backup bucket **once**; the database is dumped nightly as now. Keeps backups ≈ the size of the photo collection instead of 30+ full copies (COSTS.md). Before B4 (patient folders) |
@@ -44,7 +44,7 @@ Real patients can only go into a version that has login security, private storag
 ## Milestone B — Core CRM
 | | Step | Contents |
 |---|---|---|
-| ⬜ | B1 Patient journey | Lead stages and the contact log arrive in A7b. B1 adds the patient journey stages and "confirmed to come"; 💡 the WhatsApp button offers to log the contact (built in A7b) |
+| ⬜ | B1 Patient journey | Lead stages and the contact log arrive in A7b. B1 adds the patient journey stages and "confirmed to come"; 💡 the WhatsApp button offers to log the contact (built in A7b); 💡 **visits move the journey by themselves** (visit booked → "visit planned", Visit 1 done with a Visit 2 projected → "second visit required", last visit done → "completed") |
 | ⬜ | B2 Conversion history | Basic conversion arrives in A6. B2 adds the stage and contact history carried over and shown on the patient timeline |
 | ⬜ | B3 Custom fields | Admin screen; text, number, date, dropdown and checkbox fields |
 | ⬜ | B4 Patient folders | 11 folders, camera and gallery upload, HEIC support, thumbnails, private downloads; 💡 **batch upload**: several photos at once, folder picked once |
@@ -65,7 +65,7 @@ Real patients can only go into a version that has login security, private storag
 |---|---|---|
 | ⬜ | D1 Appointments | Types, reschedule, cancel, no-show, calendar view |
 | ⬜ | D2 Follow-up rules | 💡 Automatic in-CRM reminders: +2 / +7 / same-day / +1 rules, editable, no duplicates |
-| ⬜ | D3 Travel | Trips, bookings, statuses, 💡 booking → expense filled in automatically (created once), "needs review" flag |
+| ⬜ | D3 Travel | Trips, bookings, statuses, 💡 booking → expense filled in automatically (created once), "needs review" flag; flights and hotels **attach to the visit** from A9b (arrival = visit start, departure = visit end) |
 | ⬜ | D4 Google Calendar | OAuth, calendar choice, two-way sync, conflict screen, retries, field privacy settings |
 
 ## Milestone E — Integrations and analytics

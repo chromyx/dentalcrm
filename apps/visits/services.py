@@ -1,0 +1,169 @@
+"""Visit rules: numbering, this patient's prices, filling visits from a preventiv, marking them done."""
+
+from datetime import timedelta
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Max
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from apps.core.models import ExchangeRate
+from apps.quotations import totals as calc
+from apps.quotations.models import QuotationVersion
+
+from .models import Visit, VisitItem
+
+OPEN = (Visit.Status.PROJECTED, Visit.Status.BOOKED)
+
+
+def next_number(person):
+    return (Visit.objects.filter(person=person).aggregate(n=Max("number"))["n"] or 0) + 1
+
+
+def _list_price(service, currency):
+    """Price-list prices are in EUR; for a visit in lek they are converted with today's rate."""
+    if currency == "EUR":
+        return service.price
+    rate = ExchangeRate.current()
+    return None if rate is None else calc.rnd(service.price * rate.all_per_eur, "ALL")
+
+
+def patient_prices(person, currency):
+    """{service id: price} this patient was offered: accepted preventivs first, then sent ones, newest first."""
+    rank = {QuotationVersion.Status.ACCEPTED: 0, QuotationVersion.Status.SENT: 1, QuotationVersion.Status.EXPIRED: 2}
+    versions = (QuotationVersion.objects.filter(quotation__person=person, currency=currency, status__in=list(rank))
+                .order_by("-created_at"))
+    prices = {}
+    for version in sorted(versions, key=lambda v: rank[v.status]):
+        for line in version.lines.exclude(service=None).filter(is_included=False):
+            prices.setdefault(line.service_id, line.unit_price)
+    return prices
+
+
+def price_data(person, currency, services_qs):
+    """Name and price per treatment for the visit page: this patient's price if there is one, else the price list."""
+    language = person.preferred_language or "it"
+    own = patient_prices(person, currency)
+    data = {}
+    for s in services_qs:
+        price = own.get(s.pk)
+        if price is None:
+            price = _list_price(s, currency)
+        data[str(s.pk)] = {"name": s.tr("name", language), "price": None if price is None else str(price),
+                           "included": s.included, "own": s.pk in own}
+    return data
+
+
+@transaction.atomic
+def save_visit(visit, rows):
+    """Save the visit and its treatment rows together.
+    rows: [{"id", "service", "name", "teeth", "quantity", "unit_price", "is_included", "delete"}]."""
+    if visit.status == Visit.Status.DONE and visit.done_at is None:
+        visit.done_at = timezone.now()
+    elif visit.status != Visit.Status.DONE:
+        visit.done_at = None
+    visit.save()
+    own = None
+    for order, row in enumerate(rows):
+        item = visit.items.filter(pk=row["id"]).first() if row.get("id") else None
+        if row.get("delete"):
+            if item:
+                item.delete()
+            continue
+        item = item or VisitItem(visit=visit)
+        service = row.get("service")
+        teeth = row.get("teeth") or []
+        if service is not None and item.service_id != service.pk:  # new row, or the treatment was changed
+            item.service = service
+            item.name = service.tr("name", visit.person.preferred_language or "it")
+            if row.get("unit_price") is None:
+                own = own if own is not None else patient_prices(visit.person, visit.currency)
+                price = own.get(service.pk) or _list_price(service, visit.currency)
+                if price is None:
+                    raise ValidationError(_("Add the EUR → ALL exchange rate in Settings, or type the price."))
+                row["unit_price"] = price
+        if row.get("name"):
+            item.name = row["name"][:200]
+        item.teeth = teeth
+        item.quantity = row.get("quantity") or len(teeth) or 1
+        if row.get("unit_price") is not None:
+            item.unit_price = row["unit_price"]
+        item.is_included = bool(row.get("is_included"))
+        item.order = order
+        item.save()
+    return visit
+
+
+def _chosen(version):
+    """What the patient goes ahead with: the accepted option, or the only one."""
+    options = calc.compute(version)["options"]
+    if len(options) > 1:
+        if version.accepted_option_id is None:
+            raise ValidationError(_("Mark the preventiv as accepted with the chosen option first."))
+        return next(r for r in options if r["option"] and r["option"].pk == version.accepted_option_id)
+    return options[0]
+
+
+@transaction.atomic
+def plan_from_quotation(version):
+    """Create projected visits from a sent or accepted preventiv: one per visit on it, same treatments, same prices.
+    Discounts are carried over, so every visit total matches the amount printed on the preventiv."""
+    if version.status not in (QuotationVersion.Status.SENT, QuotationVersion.Status.ACCEPTED):
+        raise ValidationError(_("Only a sent or accepted preventiv can fill in visits."))
+    if version.visits.exists():
+        raise ValidationError(_("The visits for this preventiv were already planned."))
+    chosen = _chosen(version)
+    if not chosen["lines"]:
+        raise ValidationError(_("This preventiv has no treatments."))
+    groups, amounts = {}, {v["visit"]: v["amount"] for v in chosen["visits"]}
+    for line in chosen["lines"]:
+        groups.setdefault(line.visit_no, []).append(line)
+    keys = sorted((k for k in groups if k is not None))
+    if not keys:  # no visits on the preventiv: everything is one visit
+        keys, amounts = [None], {None: chosen["total"]}
+    elif None in groups:  # lines without a visit go with the first visit
+        groups[keys[0]] = groups.pop(None) + groups[keys[0]]
+        amounts[keys[0]] = amounts.get(keys[0], calc.ZERO) + amounts.pop(None, calc.ZERO)
+
+    person = version.quotation.person
+    first = next_number(person)
+    created = []
+    for i, key in enumerate(keys):
+        lines = groups[key]
+        subtotal = sum((calc.line_amount(line, version.currency) for line in lines), calc.ZERO)
+        visit = Visit.objects.create(
+            person=person, number=first + i, status=Visit.Status.PROJECTED, currency=version.currency,
+            quotation_version=version, is_sample=person.is_sample,
+            discount=max(subtotal - amounts.get(key, subtotal), calc.ZERO),
+        )
+        for order, line in enumerate(lines):
+            VisitItem.objects.create(visit=visit, service=line.service, name=line.name, teeth=line.teeth,
+                                     quantity=line.quantity, unit_price=line.unit_price, is_included=line.is_included,
+                                     order=order)
+        created.append(visit)
+    return created
+
+
+def mark_done(visit):
+    visit.status = Visit.Status.DONE
+    visit.done_at = timezone.now()
+    if visit.date is None or visit.date > timezone.localdate():
+        visit.date = timezone.localdate()
+    visit.save()
+    return visit
+
+
+def auto_tags(person):
+    """Tags shown automatically on the profile: every visit still to come, e.g. "Visit 1 projected 08.11"."""
+    return [v.tag for v in Visit.objects.filter(person=person, status__in=OPEN)]
+
+
+def for_today(days=14):
+    """Visits coming up in the next days, and past ones not yet marked done (they need an update)."""
+    today = timezone.localdate()
+    open_visits = Visit.objects.filter(status__in=OPEN).select_related("person")
+    return {
+        "upcoming": list(open_visits.filter(date__gte=today, date__lte=today + timedelta(days=days)).order_by("date")),
+        "to_update": list(open_visits.filter(date__lt=today).order_by("date")),
+    }

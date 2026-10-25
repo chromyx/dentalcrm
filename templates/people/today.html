@@ -33,5 +33,15 @@
     {% for f in upcoming %}{% include "people/_fu_row.html" %}{% empty %}<p class="muted">{% translate "No follow-ups planned this week." %}</p>{% endfor %}
   </section>
 </div>
+<section class="card">
+  <h2>{% translate "Visits" %} <span class="count{% if visits.to_update %} danger{% endif %}">{{ visits.upcoming|length|add:visits.to_update|length }}</span></h2>
+  {% for v in visits.to_update %}
+    <div class="lead-row"><span class="pill danger">{% translate "update" %}</span> <a href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a> · {{ v.date|date:"d.m" }} <span class="muted small">{% translate "date passed: mark it done or move it" %}</span></div>
+  {% endfor %}
+  {% for v in visits.upcoming %}
+    <div class="lead-row"><strong>{{ v.date|date:"D d.m" }}</strong> <a href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a> <span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span></div>
+  {% endfor %}
+  {% if not visits.upcoming and not visits.to_update %}<p class="muted">{% translate "No visits in the next 14 days." %}</p>{% endif %}
+</section>
 <p class="muted small">{% translate "Appointments, arrivals and departures join this page as those parts are built." %}</p>
 {% endblock %}

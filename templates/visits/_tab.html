@@ -1,0 +1,19 @@
+{% load i18n money %}
+<div class="actions">
+  <a class="btn primary" href="{% url 'visits:create' person.pk %}">+ {% translate "New visit" %}</a>
+</div>
+<p class="muted small">{% translate "Tip: on an accepted preventiv, “Plan the visits from this preventiv” fills in every visit with its treatments and prices." %}</p>
+{% for v in visits %}
+  <div class="lead-row visit-card">
+    <strong><a href="{% url 'visits:edit' v.pk %}">{{ v.label }}</a></strong>
+    <span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span>
+    {% if v.date %}{{ v.date|date:"d.m.Y" }}{% if v.end_date and v.end_date != v.date %} – {{ v.end_date|date:"d.m.Y" }}{% endif %}{% else %}<span class="muted">{% translate "no date yet" %}</span>{% endif %}
+    · <strong>{% money v.total v.currency %}</strong>
+    <div class="muted small">{% for i in v.items.all %}{% if i.quantity > 1 %}{{ i.quantity }} × {% endif %}{{ i.name }}{% if i.teeth %} ({{ i.teeth|join:", " }}){% endif %}{% if not forloop.last %} · {% endif %}{% empty %}{% translate "No treatments entered." %}{% endfor %}</div>
+    <div class="actions" style="margin-top:6px">
+      {% if v.status != "done" %}<form method="post" action="{% url 'visits:done' v.pk %}">{% csrf_token %}<button class="btn small" type="submit">✓ {% translate "Mark done" %}</button></form>{% endif %}
+      <a class="btn small" href="{% url 'visits:edit' v.pk %}">{% translate "Edit" %}</a>
+      <a class="btn small" href="{% url 'visits:pdf' v.pk %}" target="_blank" rel="noopener">PDF</a>
+    </div>
+  </div>
+{% empty %}<p class="muted">{% translate "No visits yet." %}</p>{% endfor %}
