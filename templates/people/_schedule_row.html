@@ -1,0 +1,9 @@
+{% load i18n %}{% if item.kind == "appointment" %}{% with a=item.obj %}<div class="work-row">
+  <span class="fu-time">{{ item.time|time:"H:i" }}</span>{% include "people/_avatar.html" with person=a.visit.person %}
+  <a class="work-main" href="{% url 'visits:edit' a.visit_id %}#appointments"><strong>{{ a.visit.person.display_name }}</strong>
+    <small>🦷 {{ a.visit.label }}{% if a.what %} · {{ a.what }}{% endif %} · {{ a.duration_minutes }}′{% if a.status != "planned" %} · {{ a.get_status_display }}{% endif %}</small></a>
+  {% if a.status == "planned" %}<span class="work-actions">
+    <form method="post" action="{% url 'visits:appointment_status' a.pk %}">{% csrf_token %}<input type="hidden" name="status" value="done"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn small primary" type="submit">{% translate "Done" %}</button></form>
+    <form method="post" action="{% url 'visits:appointment_status' a.pk %}">{% csrf_token %}<input type="hidden" name="status" value="no_show"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn small" type="submit">{% translate "No-show" %}</button></form>
+  </span>{% endif %}
+</div>{% endwith %}{% else %}{% include "people/_fu_row.html" with f=item.obj hide_date=1 %}{% endif %}

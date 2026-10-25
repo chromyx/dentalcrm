@@ -279,3 +279,49 @@ def campaign_filter(value):
     if kind == "f":
         return {"form_id": rest, "campaign_id": "", "campaign_name": ""}
     return {"campaign_id": "", "campaign_name": "", "form_id": ""}
+
+
+JOURNEY_ORDER = ["converted", "interested", "visit_planned", "travel_booked", "arrived", "in_treatment", "second_visit",
+                 "completed", "returning"]
+
+
+def journey_from_visits(person, today=None):
+    """Where the patient stands according to their visits, or None when the visits say nothing yet."""
+    today = today or timezone.localdate()
+    visits = list(person.visits.all())
+    open_visits = [v for v in visits if v.status != "done"]
+    done = [v for v in visits if v.status == "done"]
+    here = [v for v in open_visits if v.status == "booked" and v.date and v.date <= today <= (v.end_date or v.date)]
+    if here:
+        return "arrived"
+    if done:
+        return "second_visit" if open_visits else "completed"
+    if any(v.status == "booked" for v in visits):
+        return "visit_planned"
+    return None
+
+
+def refresh_journey(person, today=None):
+    """Move the patient's journey forward from their visits. It never moves back, so a stage set by hand stays
+    until the visits show real progress. After Completed (or Lost/inactive), a new booked visit means Returning."""
+    profile = PatientProfile.objects.filter(person=person).first()  # fresh: never act on a stale copy
+    if profile is None:
+        return None
+    target = journey_from_visits(person, today)
+    current = profile.journey_stage
+    if target is None:
+        return current
+    if current in ("completed", "inactive") and target in ("visit_planned", "arrived", "second_visit"):
+        new = "returning"  # a new visit after the treatment was finished (or after being lost)
+    elif current == "returning":
+        new = "completed" if target == "completed" else current
+    elif current == "inactive":
+        new = target
+    elif JOURNEY_ORDER.index(target) > JOURNEY_ORDER.index(current):
+        new = target
+    else:
+        new = current
+    if new != current:
+        profile.journey_stage = new
+        profile.save()
+    return new

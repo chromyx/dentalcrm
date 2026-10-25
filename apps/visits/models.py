@@ -87,3 +87,37 @@ class VisitItem(models.Model):
     @property
     def amount(self):
         return calc.line_amount(self, self.visit.currency)
+
+
+class Appointment(models.Model):
+    """A time at the clinic during a visit, e.g. "Mon 10:00 implants", "Thu 15:00 check" (D1).
+    Appointments live inside visits: one place, one calendar."""
+
+    class Status(models.TextChoices):
+        PLANNED = "planned", pgettext_lazy("appointment status", "Planned")
+        DONE = "done", pgettext_lazy("appointment status", "Done")
+        NO_SHOW = "no_show", _("No-show")
+        CANCELLED = "cancelled", pgettext_lazy("appointment status", "Cancelled")
+
+    visit = models.ForeignKey(Visit, on_delete=models.CASCADE, related_name="appointments")
+    starts_at = models.DateTimeField(_("date and time"))
+    duration_minutes = models.PositiveSmallIntegerField(_("duration (minutes)"), default=60, validators=[MinValueValidator(5)])
+    what = models.CharField(_("what"), max_length=200, blank=True, help_text=_("e.g. Implants, Check, Crowns fitting"))
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PLANNED, db_index=True)
+    notes = models.CharField(_("note"), max_length=250, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["starts_at", "id"]
+        verbose_name = _("appointment")
+        verbose_name_plural = _("appointments")
+
+    def __str__(self):
+        return f"{self.starts_at:%d.%m %H:%M} {self.what}".strip()
+
+    @property
+    def ends_at(self):
+        from datetime import timedelta
+
+        return self.starts_at + timedelta(minutes=self.duration_minutes)

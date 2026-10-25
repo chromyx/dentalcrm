@@ -26,4 +26,5 @@ urlpatterns = [
     path("people/<int:pk>/follow-up/", views_contact.follow_up_add, name="follow_up_add"),
     path("follow-ups/<int:pk>/", views_contact.follow_up_edit, name="follow_up_edit"),
     path("leads/<int:pk>/stage/", views_contact.lead_stage, name="lead_stage"),
+    path("people/<int:pk>/journey/", views_contact.journey_stage, name="journey_stage"),
 ]

@@ -15,8 +15,8 @@ from apps.quotations.forms import errors_text
 from apps.quotations.models import QuotationVersion
 
 from . import pdf, services
-from .forms import ItemFormSet, VisitForm, item_initial, row_data
-from .models import Visit
+from .forms import AppointmentForm, ItemFormSet, VisitForm, item_initial, row_data
+from .models import Appointment, Visit
 
 
 def _visits_tab(person_pk):
@@ -46,7 +46,7 @@ def _page(request, person, visit):
         else:
             messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
     return render(request, "visits/visit_form.html", {
-        "person": person, "visit": visit, "form": form, "items": items,
+        "person": person, "visit": visit, "form": form, "items": items, "appointment_form": AppointmentForm(),
         "price_data": services.price_data(person, form["currency"].value() or visit.currency, services_qs),
         "nav_active": "patients" if person.is_patient else "leads",
     })
@@ -106,3 +106,45 @@ def visit_pdf(request, pk):
     response["Content-Disposition"] = f'{disposition}; filename="{pdf.filename(visit)}"'
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+def appointment_edit(request, visit_pk=None, pk=None):
+    """Add an appointment to a visit, or change / move one (status: planned, done, no-show, cancelled)."""
+    appointment = get_object_or_404(Appointment.objects.select_related("visit__person"), pk=pk) if pk else None
+    visit = appointment.visit if appointment else get_object_or_404(Visit, pk=visit_pk)
+    form = AppointmentForm(request.POST or None, instance=appointment or Appointment(visit=visit))
+    if request.method == "POST" and form.is_valid():
+        saved = form.save()
+        services.appointment_saved(saved)
+        messages.success(request, _("Appointment saved."))
+        return redirect(request.POST.get("next") or reverse("visits:edit", args=[visit.pk]) + "#appointments")
+    return render(request, "visits/appointment_form.html", {"form": form, "visit": visit, "appointment": appointment,
+                                                            "person": visit.person, "next": request.GET.get("next", "")})
+
+
+@require_POST
+def appointment_status(request, pk):
+    """One tap from the visit page or the calendar: done, no-show or cancelled."""
+    appointment = get_object_or_404(Appointment, pk=pk)
+    if request.POST.get("status") in Appointment.Status.values:
+        appointment.status = request.POST["status"]
+        appointment.save()
+        services.appointment_saved(appointment)
+    return redirect(request.POST.get("next") or reverse("visits:edit", args=[appointment.visit_id]) + "#appointments")
+
+
+def calendar(request):
+    """The clinic's week: visits, appointments and calls / video calls. On a phone it reads day by day."""
+    from datetime import date, timedelta
+
+    from django.utils import timezone
+
+    try:
+        start = date.fromisoformat(request.GET.get("week", ""))
+    except ValueError:
+        start = timezone.localdate()
+    monday = start - timedelta(days=start.weekday())
+    return render(request, "visits/calendar.html", {
+        "days": services.calendar_week(monday), "monday": monday, "today": timezone.localdate(),
+        "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",
+    })

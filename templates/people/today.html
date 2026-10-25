@@ -12,11 +12,12 @@
 {% if meta.is_connected and meta.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ meta.last_error|truncatechars:200 }} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a></p>{% endif %}
 <section class="card schedule">
   <h2>{% translate "Today's schedule" %} <span class="count">{{ schedule_today|length }}</span></h2>
-  {% for f in schedule_today %}{% include "people/_fu_row.html" with hide_date=1 %}{% empty %}<p class="muted">{% translate "No calls or video calls planned today." %}</p>{% endfor %}
+  {% for item in schedule_today %}{% include "people/_schedule_row.html" %}{% empty %}<p class="muted">{% translate "No appointments, calls or video calls today." %}</p>{% endfor %}
   {% if schedule_tomorrow %}
     <h3 class="h3">{% translate "Tomorrow" %}</h3>
-    {% for f in schedule_tomorrow %}{% include "people/_fu_row.html" with hide_date=1 %}{% endfor %}
+    {% for item in schedule_tomorrow %}{% include "people/_schedule_row.html" %}{% endfor %}
   {% endif %}
+  <p class="small"><a href="{% url 'visits:calendar' %}">{% translate "Calendar" %} →</a></p>
 </section>
 
 <div class="today-grid">

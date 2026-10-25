@@ -68,7 +68,7 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 ## Milestone B — Core CRM
 | | Step | Contents |
 |---|---|---|
-| ⬜ | B1 Patient journey | Lead stages and the contact log arrive in A7b. B1 adds the patient journey stages and "confirmed to come"; 💡 the WhatsApp button offers to log the contact (built in A7b); 💡 **visits move the journey by themselves** (visit booked → "visit planned", Visit 1 done with a Visit 2 projected → "second visit required", last visit done → "completed") |
+| ✅ | B1 Patient journey | The journey moves **forward by itself** from the visits: booked → Visit planned, visit day → Arrived, a visit done with another to come → Second visit required, all done → Completed, a new visit afterwards → Returning (nightly check for visit days). Never moves back, so a stage set by hand stays (journey selector on the patient file). **No automatic follow-ups** (clinic's decision 2026-10-25; the sent-preventiv rule is off, 0 days in Settings) |
 | ⬜ | B2 Conversion history | Basic conversion arrives in A6. B2 adds the stage and contact history carried over and shown on the patient timeline |
 | ⬜ | B3 Custom fields | Admin screen; text, number, date, dropdown and checkbox fields |
 | ✅ | B4 Patient folders | **Documents** tab: the 11 folders with counts; **Take photo** (camera) or **Photos or files** (gallery/files, several at once), the folder picked once, optional date, visit and note for the whole batch. Files go up **one by one with progress**, so a slow phone connection never loses the batch. Photos (JPEG, PNG, WEBP, **iPhone HEIC**) and PDFs only, **checked by content**, up to 30 MB. **Original kept byte for byte** under a random name; one preview per photo (1280 px) shows everywhere, HEIC included; photo date read from the camera. The **same file twice is stored once**. Every file only through the login, never a public link. Move to another folder, add date/visit/note, archive. 💡 **Generated documents appear by themselves:** preventiv PDFs in Quotations, done-visit PDFs in Treatment reports, expense receipts in Payments and receipts |
@@ -88,7 +88,7 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 ## Milestone D — Appointments and travel
 | | Step | Contents |
 |---|---|---|
-| ⬜ | D1 Calendar (appointments inside visits) | Each visit gets its appointments (day, time, what's done, no-show / moved); the **Calendar** page shows all of them by week and day. Reschedule, cancel, no-show. No separate appointment records outside visits |
+| ✅ | D1 Calendar (appointments inside visits) | Each visit has its **appointments** (date and time, minutes, what, note; planned / done / no-show / cancelled, one tap). Adding one **books the visit and sets its dates**. **Calendar** page: the week with visit days, appointments and calls / video calls by time; on a phone, day by day (empty days hidden). **Today's schedule** shows appointments too, with Done / No-show |
 | ⬜ | D2 Follow-up rules | 💡 Automatic in-CRM reminders: +2 / +7 / same-day / +1 rules, editable, no duplicates |
 | ⬜ | D3 Travel | Flights, hotels and transfers **are the expense rows** from C2, with booking details added (times, reference, booking status) and linked to the visit (arrival = visit start, departure = visit end). One table: no copies to keep in sync. "Needs review" when a booking changes. Arrivals and departures on Today |
 | ⬜ | D4 Google Calendar | OAuth, calendar choice, two-way sync, conflict screen, retries, field privacy settings |

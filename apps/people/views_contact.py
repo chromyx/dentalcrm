@@ -86,6 +86,20 @@ def follow_up_edit(request, pk):
 
 
 @require_POST
+def journey_stage(request, pk):
+    """Set the patient's journey by hand (the automatic moves only go forward from here)."""
+    from .models import PatientProfile
+
+    profile = get_object_or_404(PatientProfile, person_id=pk)
+    stage = request.POST.get("journey", "")
+    if stage in PatientProfile.Journey.values:
+        profile.journey_stage = stage
+        profile.save()
+        messages.success(request, _("Journey changed to %(stage)s.") % {"stage": profile.get_journey_stage_display()})
+    return redirect(request.POST.get("next") or _file(profile.person))
+
+
+@require_POST
 def lead_stage(request, pk):
     """Change a lead's stage from the patient file or by dragging on the lead board."""
     lead = get_object_or_404(Lead, pk=pk)

@@ -50,7 +50,15 @@
 
 {# ---------- Status strip: where this person stands right now ---------- #}
 <section class="card status-strip">
-  {% if current_lead %}
+  {% if person.is_patient %}
+  <form method="post" action="{% url 'people:journey_stage' person.pk %}" class="stage-form">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label class="muted" for="journey-select">{% translate "Journey" %}</label>
+    <select id="journey-select" name="journey" onchange="this.form.submit()">
+      {% for value, label in journeys %}<option value="{{ value }}" {% if value == person.patient.journey_stage %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+  {% elif current_lead %}
   <form method="post" action="{% url 'people:lead_stage' current_lead.pk %}" class="stage-form">
     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
     <label class="muted" for="stage-select">{% translate "Lead stage" %}</label>

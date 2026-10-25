@@ -25,9 +25,10 @@ def test_menu_is_compact(logged_in):
         assert label in html
 
 
-def test_unbuilt_section_says_so_honestly(logged_in):
-    html = logged_in.get(reverse("core:section", args=["calendar"])).content.decode()
-    assert "Not built yet" in html and "D1" in html
+def test_every_menu_section_is_built():
+    from apps.core.navigation import PLANNED
+
+    assert PLANNED == {}  # no "not built yet" pages left in the menu
 
 
 def test_unknown_section_is_404(logged_in):
@@ -35,8 +36,10 @@ def test_unknown_section_is_404(logged_in):
 
 
 def test_active_menu_item_is_marked(logged_in):
-    html = logged_in.get(reverse("core:section", args=["calendar"])).content.decode()
-    assert 'aria-current="page"' in html
+    import re
+
+    html = logged_in.get(reverse("visits:calendar")).content.decode()
+    assert re.search(r'aria-current="page">\s*<span>Calendar</span>', html)
 
 
 def test_switch_to_italian_and_back(logged_in):

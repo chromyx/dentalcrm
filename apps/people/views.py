@@ -13,7 +13,7 @@ from apps.core.models import ClinicSettings, Tag
 
 from . import services
 from .forms import ConvertLeadForm, LeadForm, NoteForm, PersonForm
-from .models import FollowUp, Lead, LeadSource, Note, Person
+from .models import FollowUp, Lead, LeadSource, Note, PatientProfile, Person
 
 PAGE_SIZE = 25
 PATIENT_SORTS = {"name": ("last_name", "first_name"), "-created": ("-created_at",), "created": ("created_at",)}
@@ -146,6 +146,7 @@ def person_detail(request, pk):
     context["open_follow_ups"] = FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN)
     context["stale_days"] = ClinicSettings.get().lead_stale_days
     context["stages"] = Lead.Stage.choices
+    context["journeys"] = PatientProfile.Journey.choices
     if tab == "preventivs":
         quotations = list(person.quotations.prefetch_related("versions"))
         for q in quotations:

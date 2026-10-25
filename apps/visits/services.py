@@ -167,3 +167,51 @@ def for_today(days=14):
         "upcoming": list(open_visits.filter(date__gte=today, date__lte=today + timedelta(days=days)).order_by("date")),
         "to_update": list(open_visits.filter(date__lt=today).order_by("date")),
     }
+
+
+def appointment_saved(appointment):
+    """A new or moved appointment fills in the visit by itself: its dates span the appointments, and a projected
+    visit with an appointment is booked."""
+    visit = appointment.visit
+    active = [a for a in visit.appointments.all() if a.status != "cancelled"]
+    if not active:
+        return visit
+    first = min(timezone.localtime(a.starts_at).date() for a in active)
+    last = max(timezone.localtime(a.starts_at).date() for a in active)
+    changed = False
+    if visit.date is None or first < visit.date:
+        visit.date, changed = first, True
+    if last > (visit.end_date or visit.date):
+        visit.end_date, changed = last, True
+    if visit.status == Visit.Status.PROJECTED:
+        visit.status, changed = Visit.Status.BOOKED, True
+    if changed:
+        visit.save()
+    return visit
+
+
+def calendar_week(monday):
+    """Everything on the clinic's calendar for the week starting on `monday`, per day: visits (all day),
+    appointments and timed calls / video calls, sorted by time."""
+    from apps.people.models import FollowUp
+
+    from .models import Appointment
+
+    days = [monday + timedelta(days=i) for i in range(7)]
+    sunday = days[-1]
+    grid = {d: {"date": d, "visits": [], "items": []} for d in days}
+    for v in (Visit.objects.filter(date__isnull=False, date__lte=sunday).select_related("person")
+              .exclude(end_date__lt=monday).exclude(end_date__isnull=True, date__lt=monday)):
+        for d in days:
+            if v.date <= d <= (v.end_date or v.date):
+                grid[d]["visits"].append(v)
+    for a in (Appointment.objects.exclude(status="cancelled").select_related("visit__person")
+              .filter(starts_at__date__gte=monday, starts_at__date__lte=sunday)):
+        local = timezone.localtime(a.starts_at)
+        grid[local.date()]["items"].append({"time": local.time(), "kind": "appointment", "obj": a})
+    for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
+              .select_related("person")):
+        grid[f.due_on]["items"].append({"time": f.time, "kind": f.kind, "obj": f})
+    for day in grid.values():
+        day["items"].sort(key=lambda i: i["time"])
+    return [grid[d] for d in days]

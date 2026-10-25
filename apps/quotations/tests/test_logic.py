@@ -200,7 +200,16 @@ class TestCurrency:
 
 
 class TestLifeCycle:
+    def test_no_automatic_follow_up_by_default(self, version):
+        """Decided 2026-10-25: follow-ups are planned by hand."""
+        services.add_service_line(version, svc(METAL), 2)
+        services.mark_sent(version)
+        assert ClinicSettings.get().followup_after_quote_days == 0 and not FollowUp.objects.exists()
+
     def test_send_locks_freezes_and_plans_follow_up_once(self, version):
+        settings_row = ClinicSettings.get()
+        settings_row.followup_after_quote_days = 2  # the rule still works if the clinic switches it on
+        settings_row.save()
         lead = Lead.objects.create(person=version.quotation.person)
         services.add_service_line(version, svc(METAL), 2)
         services.mark_sent(version)

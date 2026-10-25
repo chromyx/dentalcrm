@@ -524,7 +524,6 @@ IT = {
     'No follow-ups planned this week.': 'Nessun richiamo pianificato questa settimana.',
     # A8 preventiv builder
     'follow up a sent preventiv after (days)': "richiamare dopo l'invio del preventivo (giorni)",
-    'A follow-up is planned automatically when a preventiv is marked as sent.': 'Un richiamo viene pianificato automaticamente quando il preventivo è segnato come inviato.',
     'teeth': 'denti',
     'language': 'lingua',
     "A percentage can't be more than 100.": 'Una percentuale non può superare 100.',
@@ -890,7 +889,6 @@ IT = {
     'Plan a follow-up or call': 'Pianifica un richiamo o una chiamata',
     'Cancel it': 'Annulla',
     "Today's schedule": 'Programma di oggi',
-    'No calls or video calls planned today.': 'Nessuna chiamata o videochiamata oggi.',
     'Preventivs waiting for an answer': 'Preventivi in attesa di risposta',
     'No preventiv is waiting for an answer.': 'Nessun preventivo in attesa di risposta.',
     'New treatment in the price list': 'Nuovo trattamento nel listino',
@@ -1066,6 +1064,32 @@ IT = {
     'Copy': 'Copia',
     'Delete this preventiv with all its versions? It goes to the archive and can be restored.': "Eliminare questo preventivo con tutte le versioni? Va nell'archivio e si può ripristinare.",
     'This preventiv is deleted (archived). Restore it to use it again.': 'Questo preventivo è eliminato (archiviato). Ripristinalo per usarlo di nuovo.',
+    # B1 journey, D1 calendar
+    '0 = off. Otherwise a follow-up is planned automatically when a preventiv is marked as sent.': '0 = disattivato. Altrimenti un richiamo viene pianificato automaticamente quando un preventivo è segnato come inviato.',
+    'Journey changed to %(stage)s.': 'Percorso cambiato in %(stage)s.',
+    'No-show': 'Non presentato',
+    'date and time': 'data e ora',
+    'duration (minutes)': 'durata (minuti)',
+    'what': 'cosa',
+    'e.g. Implants, Check, Crowns fitting': 'es. Impianti, Controllo, Prova corone',
+    'appointment': 'appuntamento',
+    'appointments': 'appuntamenti',
+    'Appointment saved.': 'Appuntamento salvato.',
+    'Journey': 'Percorso',
+    'No appointments, calls or video calls today.': 'Nessun appuntamento, chiamata o videochiamata oggi.',
+    'Appointment': 'Appuntamento',
+    'New appointment': 'Nuovo appuntamento',
+    'Previous week': 'Settimana precedente',
+    'This week': 'Questa settimana',
+    'Next week': 'Settimana successiva',
+    "Appointments are added on each visit. Calls and video calls come from the patient's follow-ups.": 'Gli appuntamenti si aggiungono su ogni visita. Chiamate e videochiamate vengono dai richiami del paziente.',
+    'Appointments': 'Appuntamenti',
+    'Move / edit': 'Sposta / modifica',
+    'No appointments yet. Adding one books the visit and sets its dates.': 'Ancora nessun appuntamento. Aggiungerne uno prenota la visita e ne imposta le date.',
+    'Date and time': 'Data e ora',
+    'Minutes': 'Minuti',
+    'What': 'Cosa',
+    'Add appointment': 'Aggiungi appuntamento',
 }
 
 PLURALS = {
@@ -1095,6 +1119,9 @@ CONTEXT = {
     ('expense status', 'Planned'): 'Prevista',
     ('expense status', 'Paid'): 'Pagata',
     ('expense status', 'Cancelled'): 'Annullata',
+    ('appointment status', 'Planned'): 'Previsto',
+    ('appointment status', 'Done'): 'Fatto',
+    ('appointment status', 'Cancelled'): 'Annullato',
 }
 
 PO = Path(__file__).with_name("LC_MESSAGES") / "django.po"

@@ -26,7 +26,7 @@ NAV = [
     NavItem("patients", _("Patients"), "people:patient_list"),
     NavItem("quotations", _("Preventivs"), "quotations:list"),
     NavItem("finance", _("Finances"), "finance:overview"),
-    NavItem("calendar", _("Calendar"), "", "D1"),
+    NavItem("calendar", _("Calendar"), "visits:calendar"),
     NavItem("campaigns", _("Campaigns"), "marketing:campaigns"),
     NavItem("settings", _("Settings"), "core:settings"),  # integrations (E1) and exports (F1) will live in Settings
 ]
@@ -42,6 +42,8 @@ def active_slug(request):
         return match.kwargs.get("slug", "")
     if match.namespace == "quotations":
         return "quotations"
+    if match.namespace == "visits" and match.url_name == "calendar":
+        return "calendar"
     if match.namespace == "finance":
         return "finance"
     if match.namespace == "marketing":

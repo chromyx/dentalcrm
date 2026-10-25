@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Calendar" %}{% endblock %}
+{% block mobile_title %}{% translate "Calendar" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% translate "Calendar" %} <span class="muted h-sub">{{ monday|date:"d.m" }} – {{ days.6.date|date:"d.m.Y" }}</span></h1>
+  <span class="actions">
+    <a class="btn" href="?week={{ prev|date:'Y-m-d' }}" aria-label="{% translate 'Previous week' %}">←</a>
+    <a class="btn" href="?">{% translate "This week" %}</a>
+    <a class="btn" href="?week={{ next|date:'Y-m-d' }}" aria-label="{% translate 'Next week' %}">→</a>
+  </span>
+</div>
+<div class="week">
+  {% for day in days %}
+    <section class="day card{% if day.date == today %} today{% endif %}{% if not day.visits and not day.items %} empty{% endif %}">
+      <h2 class="day-head">{{ day.date|date:"D" }} <span>{{ day.date|date:"d.m" }}</span></h2>
+      {% for v in day.visits %}
+        <a class="cal-visit status-{{ v.status }}" href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a>
+      {% endfor %}
+      {% for item in day.items %}
+        {% with o=item.obj %}
+        {% if item.kind == "appointment" %}
+          <a class="cal-item appt{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
+            <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %}
+            {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
+        {% else %}
+          <a class="cal-item call" href="{% url 'people:detail' o.person_id %}"><strong>{{ item.time|time:"H:i" }}</strong> {% if item.kind == "video" %}🎥{% else %}📞{% endif %} {{ o.person.display_name }}{% if o.reason %} · {{ o.reason }}{% endif %}</a>
+        {% endif %}
+        {% endwith %}
+      {% endfor %}
+      {% if not day.visits and not day.items %}<p class="muted small">—</p>{% endif %}
+    </section>
+  {% endfor %}
+</div>
+<p class="muted small">{% translate "Appointments are added on each visit. Calls and video calls come from the patient's follow-ups." %}</p>
+{% endblock %}

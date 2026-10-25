@@ -62,6 +62,31 @@
 </form>
 
 {% if visit.pk %}
+<section class="card" id="appointments" style="margin-top:16px">
+  <h2>{% translate "Appointments" %}</h2>
+  {% for a in visit.appointments.all %}
+    <div class="split-row appt-row{% if a.status == 'cancelled' %} muted{% endif %}">
+      <span><strong>{{ a.starts_at|date:"D d.m H:i" }}</strong> · {{ a.duration_minutes }}′{% if a.what %} · {{ a.what }}{% endif %}
+        <span class="pill status-{{ a.status }}">{{ a.get_status_display }}</span>{% if a.notes %} <small class="muted">{{ a.notes }}</small>{% endif %}</span>
+      <span class="actions">
+        {% if a.status == "planned" %}
+          <form method="post" action="{% url 'visits:appointment_status' a.pk %}">{% csrf_token %}<input type="hidden" name="status" value="done"><button class="btn small" type="submit">✓ {% translate "Done" %}</button></form>
+          <form method="post" action="{% url 'visits:appointment_status' a.pk %}">{% csrf_token %}<input type="hidden" name="status" value="no_show"><button class="btn small" type="submit">{% translate "No-show" %}</button></form>
+        {% endif %}
+        <a class="btn small" href="{% url 'visits:appointment_edit' a.pk %}">{% translate "Move / edit" %}</a>
+      </span>
+    </div>
+  {% empty %}<p class="muted">{% translate "No appointments yet. Adding one books the visit and sets its dates." %}</p>{% endfor %}
+  <form method="post" action="{% url 'visits:appointment_new' visit.pk %}" class="appt-add">
+    {% csrf_token %}
+    <label>{% translate "Date and time" %}{{ appointment_form.starts_at }}</label>
+    <label>{% translate "Minutes" %}{{ appointment_form.duration_minutes }}</label>
+    <label class="appt-what">{% translate "What" %}{{ appointment_form.what }}</label>
+    <input type="hidden" name="status" value="planned">
+    <button class="btn primary" type="submit">+ {% translate "Add appointment" %}</button>
+  </form>
+</section>
+
 <div class="actions" style="margin-top:12px">
   {% if visit.status != "done" and not visit.is_archived %}
     <form method="post" action="{% url 'visits:done' visit.pk %}">{% csrf_token %}<button class="btn" type="submit">✓ {% translate "Mark done" %}</button></form>

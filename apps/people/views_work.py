@@ -32,8 +32,8 @@ def today(request):
     for v in waiting:
         v.days_waiting = (today_date - timezone.localtime(v.sent_at).date()).days if v.sent_at else 0
     context = {
-        "schedule_today": list(open_follow_ups.filter(due_on=today_date, time__isnull=False).order_by("time")),
-        "schedule_tomorrow": list(open_follow_ups.filter(due_on=today_date + timedelta(days=1), time__isnull=False).order_by("time")),
+        "schedule_today": _schedule(today_date),
+        "schedule_tomorrow": _schedule(today_date + timedelta(days=1)),
         "overdue": overdue,
         "due_today": due_today,
         "due_count": len(overdue) + len(due_today),
@@ -58,6 +58,14 @@ def today(request):
 
         context["backup_status"] = backup_status()
     return render(request, "people/today.html", context)
+
+
+def _schedule(day):
+    """Calls, video calls and clinic appointments of one day, by time."""
+    from apps.visits.services import calendar_week
+
+    monday = day - timedelta(days=day.weekday())
+    return next(d for d in calendar_week(monday) if d["date"] == day)["items"]
 
 
 def lead_board(request):

@@ -95,8 +95,8 @@ class ClinicSettings(models.Model):
         help_text=_("References look like DDC1026-MF: prefix, month and year, patient initials."),
     )
     followup_after_quote_days = models.PositiveSmallIntegerField(
-        _("follow up a sent preventiv after (days)"), default=2,
-        help_text=_("A follow-up is planned automatically when a preventiv is marked as sent."),
+        _("follow up a sent preventiv after (days)"), default=0,
+        help_text=_("0 = off. Otherwise a follow-up is planned automatically when a preventiv is marked as sent."),
     )
     included_services_threshold = models.DecimalField(
         _("suggest 'included services' above (EUR)"), max_digits=10, decimal_places=2, default=Decimal("3000"),

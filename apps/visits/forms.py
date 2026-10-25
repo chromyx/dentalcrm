@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalogue.models import Service
 from apps.quotations.forms import MONEY, TeethField
 
-from .models import Visit
+from .models import Appointment, Visit
 
 
 class VisitForm(forms.ModelForm):
@@ -83,3 +83,11 @@ def row_data(formset):
         rows.append({**c, "delete": c.get("DELETE", False)})
     return rows
 
+
+
+class AppointmentForm(forms.ModelForm):
+    class Meta:
+        model = Appointment
+        fields = ["starts_at", "duration_minutes", "what", "status", "notes"]
+        widgets = {"starts_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+                   "duration_minutes": forms.NumberInput(attrs={"min": 5, "step": 5})}
