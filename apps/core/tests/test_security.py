@@ -89,6 +89,7 @@ def test_production_settings_are_safe(monkeypatch):
     assert prod.SESSION_COOKIE_SECURE and prod.CSRF_COOKIE_SECURE and prod.SECURE_SSL_REDIRECT
     assert prod.SECURE_HSTS_SECONDS >= 60 * 60 * 24 * 30
     assert prod.SESSION_COOKIE_HTTPONLY and prod.X_FRAME_OPTIONS == "DENY"
+    assert prod.SECURE_REDIRECT_EXEMPT == [r"^health/$"]  # only Railway's deploy check may use plain HTTP
 
 
 def test_sentry_scrubs_patient_data():

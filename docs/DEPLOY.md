@@ -1,6 +1,6 @@
-# Going live: Hetzner + Coolify, step by step
+# Going live: Railway Hobby, step by step
 
-**Decision of 2026-10-25:** self-host on one Hetzner server managed by Coolify, instead of Render (~$61/month).
+**Decision:** Railway Hobby ($5/month plan). Render (~$61/month) and the self-hosted Hetzner + Coolify server are no longer used.
 
 **Who does what:**
 - **You:** create the accounts, pay, and type the secrets into the dashboards. Secrets never go into chat or email.
@@ -9,25 +9,31 @@
 **Rule (spec §26):** enter real patients only after step 9 passes.
 
 ## What you will have
-| Part | Where | Approx. cost |
+One Railway **project** with four services, connected by Railway's private network:
+
+| Service | What it does | Public? |
 |---|---|---|
-| Server: CRM website + background worker + PostgreSQL 17 + Redis, managed by Coolify | Hetzner Cloud, **Germany** (Falkenstein or Nuremberg) | ~€5–8 / month |
-| Whole-server backup (Hetzner "Backups" add-on) | Hetzner | +20% of the server price, ~€1–1.60 |
-| Private files: photos, X-rays, PDFs | Cloudflare R2, EU jurisdiction | ~€0 for the first year (10 GB free) |
-| Encrypted backups, at a **different** company | Backblaze B2, EU Central | ~€0–5 / month |
-| Domain, e.g. `crm.dreamdentalclinic.com` | your registrar | free if you own the domain |
-| **Total** | | **≈ €7–15 / month** |
+| **web** | The CRM website (this repository, `railway/web.toml`) | Yes, at `https://crm.yourdomain.com` |
+| **worker** | Background jobs: reminders, preventiv expiry, nightly backups, weekly restore tests (`railway/worker.toml`) | No |
+| **Postgres** | PostgreSQL **17**, holds all text and data (no photos) | No |
+| **Redis** | The job queue between web and worker | No |
 
-Prices change; check them when you sign up. The full calculation is in [COSTS.md](COSTS.md).
+Outside Railway:
+- **Cloudflare R2** (EU): photos, X-rays, PDFs.
+- **Backblaze B2** (EU Central): the encrypted backups, at a **different company**.
 
-> **Note:** Hetzner Cloud has **no Frankfurt** location. Its German data centres are **Falkenstein (fsn1)** and **Nuremberg (nbg1)**. Both are in the EU and fine for patient data.
+**Costs:** see [COSTS.md](COSTS.md). In short:
+- **Railway:** the $5 plan includes $5 of usage. Four services that are always on use a little more, so expect **≈ $8–12 a month** in total.
+- **R2 and B2:** about €0 for the first year.
+
+**Storage limit (5 GB on Hobby):** only the database uses Railway storage. After a year it is well under 0.5 GB, because photos are on R2.
 
 ## 0. Before you start
-- **GitHub:** make the repository **private**, then merge `develop` into `main`. The server deploys from `main`.
+- **GitHub:** the repository `chromyx/dentalcrm` is **private**. Railway deploys from **`main`**.
 - **Password manager:** have one ready (Bitwarden / 1Password).
-- **SSH key on your PC:** in PowerShell run `ssh-keygen -t ed25519`, and press Enter for the defaults. Choose a passphrase.
+- **Railway account:** sign up with GitHub at railway.com, choose **Hobby**, and turn on **2-factor authentication** (Account → Security).
 
-## 1. Private file storage: Cloudflare R2 (unchanged)
+## 1. Private file storage: Cloudflare R2
 1. Cloudflare → **R2** → **Create bucket** `ddc-private`, location **EU jurisdiction**, public access **off**.
 2. **Manage API tokens → Create token:**
    - permission: **Object Read & Write**
@@ -37,7 +43,7 @@ Prices change; check them when you sign up. The full calculation is in [COSTS.md
    - Secret Access Key
    - the S3 endpoint `https://<account-id>.eu.r2.cloudflarestorage.com`
 
-## 2. Backup storage: Backblaze B2 (unchanged)
+## 2. Backup storage: Backblaze B2
 1. Backblaze account, region **EU Central** → **Create bucket** `ddc-backups`, set to **Private**.
 2. Turn on the bucket's **default encryption** (SSE-B2). It is an extra layer: the CRM already encrypts every backup itself.
 3. **Application Keys → Add key:**
@@ -49,144 +55,171 @@ Prices change; check them when you sign up. The full calculation is in [COSTS.md
    - endpoint, e.g. `https://s3.eu-central-003.backblazeb2.com`
    - region, e.g. `eu-central-003`
 
-## 3. The server: Hetzner
-1. Hetzner Cloud Console → **New project** → **Add server**:
-   - **Location:** Falkenstein or Nuremberg
-   - **Image:** Ubuntu 24.04
-   - **Type:** shared vCPU, **4 GB RAM** at least (e.g. CX22). 8 GB (e.g. CX32) is more comfortable; resizing later is two clicks, but the disk can only grow, never shrink.
-   - **SSH key:** paste the content of `C:\Users\<you>\.ssh\id_ed25519.pub`
-   - **Backups:** ✔ on
-2. **Firewall** (Hetzner → Firewalls → create, then apply it to the server). Inbound:
-   - **22** (SSH): **only your own IP address**
-   - **80** and **443** (web): everyone
-   - **8000** (Coolify's first-time dashboard): **only your IP**, and **remove this rule after step 5**
-3. Note the server's IPv4 address.
+## 3. The Railway project, database and Redis
+1. Railway → **New Project → Empty project**. Rename it `dentalcrm`.
+2. **Region:** for every service below, open **Settings → Deploy → Region** and choose **EU West (Amsterdam)**. Patient data then stays in the EU.
 
-## 4. Install Coolify
-From PowerShell on your PC:
-```
-ssh root@YOUR_SERVER_IP
-```
-Then on the server:
-```
-apt update && apt upgrade -y
-apt install -y unattended-upgrades && dpkg-reconfigure -f noninteractive unattended-upgrades
-curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
-```
-- The first two lines update Ubuntu and switch on automatic security updates.
-- The last line is Coolify's official installer. It installs Docker and Coolify, and ends by printing the dashboard address `http://YOUR_SERVER_IP:8000`.
-
-## 5. Coolify's own address and account
-1. Open `http://YOUR_SERVER_IP:8000`. **Immediately** create the admin account (the first visitor becomes the owner), with a long password and **2-factor authentication** (Profile → 2FA).
-2. At your domain registrar, add **A** records pointing to the server IP:
-   - `crm.yourdomain.com` (the CRM)
-   - `coolify.yourdomain.com` (the dashboard)
-3. Coolify → **Settings → Instance's domain:** `https://coolify.yourdomain.com`. From now on use that address.
-4. **Remove the port-8000 rule** from the Hetzner firewall.
-
-## 6. Database and Redis (on the same server, private)
-In Coolify: **Projects → New project** `dentalcrm` → environment `production`.
-
-**PostgreSQL:**
-1. **+ New resource → Database → PostgreSQL** → version **17**, name `dentalcrm-db`.
-2. Leave **"Make it publicly available" OFF.** The database is then reachable only from inside the server.
-3. **Start** it, and copy the **Postgres URL (internal)**. It looks like `postgres://postgres:<password>@<long-id>:5432/postgres`.
+**PostgreSQL 17:**
+1. In the project: **+ Create → Database → PostgreSQL**. Rename the service to **`Postgres`**; the variables below use that exact name.
+2. **Check the version before anything else:** Postgres → **Settings → Source → image**. It must end in **`:17`**, e.g. `ghcr.io/railwayapp-templates/postgres-ssl:17`.
+   - If it shows another number, change it to `:17` and redeploy, **while the database is still empty**.
+   - The CRM's backup tools are version 17.
+3. **Don't** add a public TCP proxy. Postgres → **Settings → Networking** must show only the **private** address `postgres.railway.internal`.
 
 **Redis:**
-1. **+ New resource → Database → Redis**, name `dentalcrm-queue`, **not** public. Start it.
-2. Copy the **Redis URL (internal)**, e.g. `redis://default:<password>@<long-id>:6379/0`.
+1. **+ Create → Database → Redis**. Rename the service to **`Redis`**.
+2. Again **no public proxy**. It is reached only at `redis.railway.internal`.
 
-The internal addresses use Coolify's private Docker network. Nothing outside the server can reach them.
+**The private network:** every Railway project has its own private network, and it is **already switched on**. Services reach each other at `<name>.railway.internal`. Nothing outside the project can reach the database or Redis, because they have no public address.
 
-## 7. The CRM
-1. **+ New resource → Private repository (with GitHub App)**:
-   - connect GitHub and allow access to `chromyx/dentalcrm` only
-   - branch **main**
-   - **Build pack: Docker Compose**, file **`/docker-compose.prod.yml`**
-2. In the resource's settings, enable **"Connect To Predefined Network"**, so the CRM can reach the database and Redis.
-3. **Domains:**
-   - for the **web** service, enter `https://crm.yourdomain.com:8000`. The `:8000` tells Coolify which container port to send traffic to; visitors use normal HTTPS on 443.
-   - the **worker** gets no domain.
-4. **Environment Variables:** Coolify lists every variable from the compose file. Fill them in, and tick **"Is secret / Is literal"** for the secrets:
+## 4. The CRM: web and worker
+**The web service:**
+1. **+ Create → GitHub Repo** → allow Railway's GitHub app access to **only `chromyx/dentalcrm`** → pick it. Rename the service to **`web`**.
+2. **Settings:**
+   - **Source → Branch:** `main`
+   - **Config-as-code → Railway Config File:** `/railway/web.toml`. This sets the start command, the migrations before each deploy, and the health check.
+   - **Region:** EU West
 
-| Variable | Value |
-|---|---|
-| `DJANGO_SECRET_KEY` | a long random string (make one as shown below) |
-| `DJANGO_ALLOWED_HOSTS` | `crm.yourdomain.com` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://crm.yourdomain.com` |
-| `DJANGO_ADMIN_URL` | something hard to guess ending in `/`, e.g. `office-7f3k2/` |
-| `DATABASE_URL` | the **internal** Postgres URL from step 6. Change the last part `/postgres` to `/dentalcrm` (see 5 below). |
-| `REDIS_URL` | the **internal** Redis URL from step 6 |
-| `PRIVATE_STORAGE_BUCKET` / `_ENDPOINT_URL` / `_ACCESS_KEY_ID` / `_SECRET_ACCESS_KEY` | from step 1 |
-| `BACKUP_STORAGE_BUCKET` / `_ENDPOINT_URL` / `_REGION` / `_ACCESS_KEY_ID` / `_SECRET_ACCESS_KEY` | from step 2 |
-| `BACKUP_ENCRYPTION_KEY` | a **new** backup key (below). **Store it in your password manager.** |
-| `SENTRY_DSN` | leave empty |
+**The worker service:**
+1. **+ Create → GitHub Repo** → `chromyx/dentalcrm` again. Rename it **`worker`**.
+2. **Settings:**
+   - **Branch:** `main`
+   - **Railway Config File:** `/railway/worker.toml`
+   - **Region:** EU West
+   - **Replicas: 1.** Never more: the scheduler for nightly jobs must run only once.
+3. **Networking:** no domain. The worker is not public.
 
-   Make the secret key and the backup key on your PC:
-   ```
-   docker compose exec web python -c "import secrets; print(secrets.token_urlsafe(50))"
-   docker compose exec web python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-   ```
-5. **Create the CRM's own database.** Open the PostgreSQL resource → **Terminal**, then run:
-   ```
-   psql -U postgres -c "CREATE DATABASE dentalcrm;"
-   ```
-6. **Deploy.** The first build takes a few minutes. Coolify then:
-   - builds the image
-   - runs the database migrations
-   - starts the website and the worker
-   - **requests the HTTPS certificate automatically** (Let's Encrypt via Coolify's proxy, renewed automatically)
-7. When the web service shows **healthy**, open `https://crm.yourdomain.com`.
+Don't press Deploy yet. Do step 5 first.
 
-**Redis and the job queue.** Nothing changes in the code. The CRM reads `REDIS_URL`, and the web service and the worker both use it, so the worker picks up nightly backups, reminders and expiry by itself.
+## 5. Variables (and hiding secrets)
+Both **web** and **worker** need the same variables. Put them in one place:
+
+1. Project → **Settings → Shared Variables** (environment `production`). Add each row below.
+2. **Hide every secret:** after adding it, open its **⋮** menu → **Seal**. A sealed value can be used by the app but never shown again in the dashboard, logs or exports. Your password manager stays the only place to read it.
+3. Then, on **web** and on **worker**, open **Variables → Shared Variable**, and add them all to the service.
+
+| Variable | Value | Seal? |
+|---|---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` | |
+| `DJANGO_SECRET_KEY` | a long random string (made as shown below) | ✔ |
+| `DJANGO_ALLOWED_HOSTS` | `crm.yourdomain.com` | |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://crm.yourdomain.com` | |
+| `DJANGO_ADMIN_URL` | something hard to guess ending in `/`, e.g. `office-7f3k2/` | ✔ |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}`: typed exactly like this; Railway fills in the **private** address | |
+| `REDIS_URL` | `${{Redis.REDIS_URL}}`: typed exactly like this | |
+| `TIME_ZONE` | `Europe/Tirane` | |
+| `PRIVATE_STORAGE_BUCKET` | `ddc-private` | |
+| `PRIVATE_STORAGE_ENDPOINT_URL` | from step 1 | |
+| `PRIVATE_STORAGE_ACCESS_KEY_ID` | from step 1 | ✔ |
+| `PRIVATE_STORAGE_SECRET_ACCESS_KEY` | from step 1 | ✔ |
+| `BACKUP_STORAGE_BUCKET` | `ddc-backups` | |
+| `BACKUP_STORAGE_ENDPOINT_URL` / `BACKUP_STORAGE_REGION` | from step 2 | |
+| `BACKUP_STORAGE_ACCESS_KEY_ID` | from step 2 | ✔ |
+| `BACKUP_STORAGE_SECRET_ACCESS_KEY` | from step 2 | ✔ |
+| `BACKUP_ENCRYPTION_KEY` | a **new** backup key (below). **Store it in your password manager first.** | ✔ |
+| `SENTRY_DSN` | leave out for now | |
+
+`DATABASE_URL` and `REDIS_URL` are **references**: they point at the other services' private addresses and contain their passwords. Railway keeps them hidden and updates them by itself.
+
+**Make the secret key and the backup key on your PC** (with Docker running):
+```
+docker compose exec web python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+```
+docker compose exec web python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+Copy each result straight into the password manager, then into Railway.
+
+## 6. Deploy and the domain with HTTPS
+1. Press **Deploy** (or **Apply changes**) on **web** and **worker**. The first build takes 3–6 minutes. Railway then:
+   - builds the image from the `Dockerfile`
+   - runs the **database migrations** (`preDeployCommand`)
+   - starts the website, and waits until `/health/` answers
+   - starts the worker
+2. **Custom domain:** web → **Settings → Networking → Custom Domain** → `crm.yourdomain.com`, port **8000**. Railway shows a **CNAME** record (and sometimes a **TXT** record to prove the domain is yours).
+3. At your domain registrar or DNS provider, add exactly those records.
+   - **If the domain's DNS is on Cloudflare:** set the CNAME to **"DNS only" (grey cloud)**, at least until Railway shows the domain as verified.
+4. Within minutes Railway shows ✔ and issues the **HTTPS certificate automatically** (Let's Encrypt), renewed by itself. Railway's proxy handles HTTPS. The CRM already trusts it and redirects any `http://` visit to `https://`.
+5. Open `https://crm.yourdomain.com`. You should see the login page.
+
+**Don't** add a "Railway-provided domain" (`…up.railway.app`) for the web service. If one exists, remove it, so the CRM has only your own address.
+
+## 7. Commands on the server (Railway CLI)
+Some steps need a command run inside the live CRM. Install the **Railway CLI** on your PC once. In PowerShell:
+```
+npm install -g @railway/cli
+```
+(If `npm` is missing, install Node.js LTS from nodejs.org first.)
+
+Then, in the project folder:
+```
+railway login
+```
+```
+railway link
+```
+`railway link`: choose the `dentalcrm` project, environment `production`.
+
+**Open a shell inside the live web service:**
+```
+railway ssh --service web
+```
+Everything below is typed inside that shell. Type `exit` to leave.
+
+**Migrations:** these run by themselves on every deploy. To run them by hand:
+```
+python manage.py migrate
+```
 
 ## 8. The administrator login
-In Coolify → the CRM resource → **Terminal** (choose the **web** container), run (with your own username and a long password):
+Inside `railway ssh --service web`, run this with your own username and a long password:
 ```
 DJANGO_ADMIN_USERNAME=clinic DJANGO_ADMIN_PASSWORD='a long passphrase you choose' python manage.py ensure_admin
 ```
-Store the password in your password manager.
+Store the password in your password manager. Then run `history -c` and `exit`, so the password isn't left in the shell history.
 
 ## 9. Check before real patients (all must pass)
 1. Log in, then **Settings**: clinic details, logo, PDF colours, exchange rate, price list.
 2. **Settings → System check:** everything **OK**.
 3. **Test preventiv** for a test person: preview it, mark it as sent, open it on your phone, and **Share** it to yourself on WhatsApp.
 4. **Profile photo** from your phone camera. Then check in Cloudflare that it appeared in `ddc-private`.
-5. **Settings → Backups → Back up now**, then **Test a restore now**. Both must be **OK**, and Backblaze must show the backup in `ddc-backups`.
+5. **Backup and restore check.** Either in **Settings → Backups** (press **Back up now**, then **Test a restore now**), or inside `railway ssh --service web`:
+   ```
+   python manage.py backup_now
+   ```
+   ```
+   python manage.py test_restore
+   ```
+   Both must say **OK**, and Backblaze must show the backup in `ddc-backups`.
+   - **The restore test** creates a throw-away database `dentalcrm_restore_test` on the same Postgres, fills it from the backup, compares every table and file, and deletes it. Railway's `postgres` user is allowed to do this; nothing needs setting.
 6. **Log out**, open `https://crm.yourdomain.com/settings/`, and check that it asks for the login.
 7. **Archive** the test person and the test preventiv.
 8. **Install on your phone** (Chrome ⋮ → Add to Home screen / Safari Share → Add to Home Screen).
 9. **Free uptime alert:** add `https://crm.yourdomain.com/health/` in UptimeRobot.
+10. **Spending alert:** Railway → **Workspace → Usage → Usage limits**. Set a **custom email alert at $10**, and a **hard limit of $25**.
+    - **Hard limit:** above it, Railway stops the services. That's a safety net against a runaway bill, not a target.
 
-## Backups on this setup: what changes
+## Backups on Railway
 | Layer | What | When | Where |
 |---|---|---|---|
-| **1. The CRM's own backups (main)** | Database dump + all private files, **encrypted with your key**, checked straight away | Every night 02:30; monthly on the 1st | Backblaze B2 (another company) |
-| **2. Weekly restore test** | The newest backup really restored into a throw-away database, and every table and file compared | Sundays 04:30 | On the same server; the test database is deleted afterwards |
-| **3. Hetzner server backup** | A copy of the whole server (Coolify, settings, database volume) | Daily, 7 kept | Hetzner |
-| *(optional)* Coolify's database backup | Extra database dump | Your choice | Can point to B2 too; **not** encrypted with your key |
+| **1. The CRM's own backups (main)** | Full database dump plus every new photo/document (each stored once), **encrypted with your key**, checked straight away | Every night 02:30; monthly on the 1st | Backblaze B2 (another company) |
+| **2. Weekly restore test** | The newest backup really restored into a throw-away database, and every table and file compared | Sundays 04:30 | On Railway's Postgres; deleted afterwards |
+| *(optional)* Railway volume backups | Postgres → **Backups** tab → schedule daily | Your choice | Railway; **not** encrypted with your key, and uses storage |
 
-**What's different from Render:**
-- **The database runs on your own server,** so layer 1 is no longer an *extra*: it is the **main** protection, together with layer 3.
-- **The restore test now works without changes:** Coolify's PostgreSQL user (`postgres`) may create and delete the throw-away test database. `RESTORE_TEST_ADMIN_DATABASE=postgres` is already the default.
-- **The weekly restore test uses the server's spare memory and disk for a few minutes.** That's fine at this size; it runs at night.
-
-**If the whole server is lost:**
-1. Create a new Hetzner server, or restore the Hetzner backup and skip to 5.
-2. Repeat steps 4–7.
-3. Copy the backup folder from B2 and register it.
-4. Restore (from [BACKUPS.md](BACKUPS.md), with `--into-private-storage` only if R2 was also lost).
-5. Check, then point DNS at the new server IP.
-
-## Your jobs as the server owner (a few minutes a month)
-- **Ubuntu** security updates install automatically. Reboot from the Hetzner console when Ubuntu asks (rarely).
-- **Coolify:** update from its dashboard when it offers (Settings → Update), after reading the release note.
-- **Each month:** glance at Settings → Backups (all green), and check that the UptimeRobot alerts work.
-- **Keep three things in your password manager:** the server's SSH key passphrase, the Coolify login, and the backup key.
+**If Railway is lost or the database is damaged:**
+1. Create a new Railway project, following steps 3–6. Any other host with Docker works too.
+2. Restore the newest backup folder from B2 with `restore_backup --folder …`. Add `--into-private-storage` only if R2 was also lost. The steps are in [BACKUPS.md](BACKUPS.md).
+3. Check, then point the domain at the new service.
 
 ## Updates to the CRM
-- **How an update goes live:** Claude makes changes on `develop`, and you merge into `main`. Coolify can redeploy automatically on every push to `main` (Webhook / "Auto Deploy"), or you press **Redeploy**. Database changes run on start.
-- **If an update misbehaves:** Coolify → the resource → **Deployments** → redeploy the previous one.
+- **How an update goes live:** Claude works on `develop` and merges into `main` when a step is finished and tested. **Every push to `main` deploys by itself**: Railway builds, runs the migrations, and switches over only when the health check passes.
+- **If an update misbehaves:** web (and worker) → **Deployments** → the previous one → **⋮ → Rollback**.
+- **Logs:** each service → **Logs** (kept 7 days on Hobby).
+
+## Your jobs as the owner (a few minutes a month)
+- **Each month:** glance at **Settings → Backups** in the CRM (all green), the **Railway usage** page, and check that the UptimeRobot alerts work.
+- **Keep in your password manager:** the Railway login (with 2FA), the CRM admin password, and **the backup key**.
+- There is no server to update: Railway maintains the machines.
 
 ## Later decisions
 - **HSTS preload:** decide after a few weeks live; it's hard to undo.

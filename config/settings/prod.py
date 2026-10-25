@@ -1,4 +1,4 @@
-"""Production (managed hosting). Completed in step A11; these are the safe defaults already enforced."""
+"""Production (Railway, docs/DEPLOY.md). Completed in step A11; these are the safe defaults already enforced."""
 
 from .base import *  # noqa: F403
 
@@ -6,6 +6,10 @@ DEBUG = False
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
+# Railway checks /health/ over plain HTTP from inside its network while deploying; everything else goes to HTTPS.
+SECURE_REDIRECT_EXEMPT = [r"^health/$"]
+if env("RAILWAY_ENVIRONMENT_NAME", default=""):  # noqa: F405
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, "healthcheck.railway.app"]  # noqa: F405
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30

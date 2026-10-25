@@ -27,7 +27,7 @@
 - **Optional error alerts** (Sentry) strip request contents, cookies, users and variables before anything leaves the server.
 
 ## What the clinic needs to do
-1. **Data processing agreements (DPAs)** with Hetzner, Cloudflare, Backblaze, and Sentry if used. Each offers a standard one. Note: with self-hosting the clinic itself runs the server, so keeping it updated (DEPLOY.md, "Your jobs as the server owner") is part of protecting the data.
+1. **Data processing agreements (DPAs)** with Railway, Cloudflare, Backblaze, and Sentry if used. Each offers a standard one. Railway runs in its EU West (Amsterdam) region; choose it for every service (DEPLOY.md step 3).
 2. **Privacy notice for patients:** what is collected, why, how long it is kept, who processes it, and their rights. This includes leads from Meta forms, where the form itself should link to it.
 3. **Legal basis and consent:** health data needs an appropriate legal basis (e.g. providing care, or explicit consent). Ask the consultant what applies to consultations, photos used for treatment, and marketing follow-ups.
 4. **How long records are kept:** medical records usually have a legal minimum period. Agree the periods, then the CRM can apply them automatically (a later step).
