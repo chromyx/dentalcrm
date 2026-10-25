@@ -1,0 +1,12 @@
+{% load i18n people_tags %}{% if form.duplicates %}
+<div class="card warn">
+  <strong>{% translate "Possible duplicate" %}</strong>
+  <ul>
+    {% for d in form.duplicates %}
+      <li><a href="{% url 'people:detail' d.pk %}" target="_blank" rel="noopener">{{ d.display_name }}</a>
+        <span class="muted">{{ d.phone|phone }} {{ d.email }}{% if d.is_archived %} · {% translate "archived" %}{% endif %}{% if d.is_patient %} · {% translate "patient" %}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="muted">{% translate "Open the existing record, or tick “Create anyway” below and save again. Merging duplicates comes in a later step." %}</p>
+</div>
+{% endif %}

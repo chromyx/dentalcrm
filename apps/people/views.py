@@ -1,0 +1,177 @@
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Q
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET, require_POST
+
+from apps.core.models import Tag
+
+from . import services
+from .forms import ConvertLeadForm, LeadForm, PersonForm
+from .models import Lead, LeadSource, Person
+
+PAGE_SIZE = 25
+PATIENT_SORTS = {"name": ("last_name", "first_name"), "-created": ("-created_at",), "created": ("created_at",)}
+LEAD_SORTS = {"-received": ("-received_at",), "received": ("received_at",), "name": ("person__last_name", "person__first_name")}
+
+
+def _search(qs, q, prefix=""):
+    if not q:
+        return qs
+    phone_digits = "".join(ch for ch in q if ch.isdigit())
+    cond = Q()
+    for word in q.split():
+        cond &= (Q(**{f"{prefix}first_name__icontains": word}) | Q(**{f"{prefix}last_name__icontains": word})
+                 | Q(**{f"{prefix}social_handle__icontains": word}) | Q(**{f"{prefix}email__icontains": word}))
+    if len(phone_digits) >= 4:
+        cond |= Q(**{f"{prefix}phone__contains": phone_digits}) | Q(**{f"{prefix}phone_alt__contains": phone_digits})
+    return qs.filter(cond)
+
+
+def _page(request, qs):
+    params = request.GET.copy()
+    params.pop("page", None)
+    return Paginator(qs, PAGE_SIZE).get_page(request.GET.get("page")), params.urlencode()
+
+
+def patient_list(request):
+    qs = Person.objects.filter(patient__isnull=False, patient__archived_at__isnull=True).prefetch_related("tags")
+    q = request.GET.get("q", "").strip()
+    tag = request.GET.get("tag", "")
+    sort = request.GET.get("sort", "name")
+    qs = _search(qs, q)
+    if tag.isdigit():
+        qs = qs.filter(tags__id=int(tag))
+    qs = qs.order_by(*PATIENT_SORTS.get(sort, PATIENT_SORTS["name"])).distinct()
+    page, query_string = _page(request, qs)
+    return render(request, "people/patient_list.html", {
+        "page": page, "query_string": query_string, "tags": Tag.objects.all(),
+        "filters": {"q": q, "tag": tag, "sort": sort},
+    })
+
+
+def lead_list(request):
+    qs = Lead.objects.select_related("person", "source").prefetch_related("person__tags")
+    q = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "open")
+    source = request.GET.get("source", "")
+    sort = request.GET.get("sort", "-received")
+    qs = _search(qs, q, prefix="person__")
+    if status == "open":
+        qs = qs.filter(converted_at__isnull=True).exclude(stage=Lead.Stage.LOST)
+    elif status == "converted":
+        qs = qs.filter(converted_at__isnull=False)
+    elif status == "lost":
+        qs = qs.filter(stage=Lead.Stage.LOST)
+    if source.isdigit():
+        qs = qs.filter(source_id=int(source))
+    qs = qs.order_by(*LEAD_SORTS.get(sort, LEAD_SORTS["-received"]))
+    page, query_string = _page(request, qs)
+    return render(request, "people/lead_list.html", {
+        "page": page, "query_string": query_string, "sources": LeadSource.objects.all(),
+        "filters": {"q": q, "status": status, "source": source, "sort": sort},
+    })
+
+
+def patient_create(request):
+    form = PersonForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            person = form.save()
+            services.make_patient(person)
+        messages.success(request, _("Patient created."))
+        return redirect("people:detail", pk=person.pk)
+    return render(request, "people/person_form.html", {"form": form, "title": _("New patient")})
+
+
+def lead_create(request):
+    form = LeadForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        lead = form.save()
+        messages.success(request, _("Lead saved."))
+        return redirect("people:detail", pk=lead.person_id)
+    return render(request, "people/lead_form.html", {"form": form})
+
+
+def person_detail(request, pk):
+    person = get_object_or_404(Person.all_objects.select_related("patient").prefetch_related("tags"), pk=pk)
+    leads = Lead.all_objects.filter(person=person).select_related("source")
+    return render(request, "people/person_detail.html", {
+        "person": person,
+        "leads": leads,
+        "open_lead": next((lead for lead in leads if not lead.converted_at and not lead.is_archived), None),
+        "phone_display": services.format_phone(person.phone),
+        "phone_alt_display": services.format_phone(person.phone_alt),
+        "all_tags": Tag.objects.exclude(pk__in=person.tags.all()),
+    })
+
+
+def person_edit(request, pk):
+    person = get_object_or_404(Person, pk=pk)
+    form = PersonForm(request.POST or None, request.FILES or None, instance=person, require_names=person.is_patient)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Changes saved."))
+        return redirect("people:detail", pk=person.pk)
+    return render(request, "people/person_form.html", {"form": form, "title": _("Edit %(name)s") % {"name": person.display_name}, "person": person})
+
+
+def lead_convert(request, pk):
+    lead = get_object_or_404(Lead.objects.select_related("person"), pk=pk)
+    person = lead.person
+    if hasattr(person, "patient"):
+        messages.info(request, _("This person is already a patient."))
+        return redirect("people:detail", pk=person.pk)
+    guess_first, guess_last, looks_like_username = services.name_from_handle(person.social_handle)
+    initial = {"first_name": person.first_name or guess_first, "last_name": person.last_name or guess_last}
+    form = ConvertLeadForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        services.convert_lead(lead, form.cleaned_data["first_name"], form.cleaned_data["last_name"])
+        messages.success(request, _("%(name)s is now a patient.") % {"name": person.display_name})
+        return redirect("people:detail", pk=person.pk)
+    return render(request, "people/lead_convert.html", {
+        "form": form, "lead": lead, "person": person,
+        "warn_username": looks_like_username and not (person.first_name and person.last_name),
+    })
+
+
+@require_POST
+def person_tags(request, pk):
+    person = get_object_or_404(Person, pk=pk)
+    if name := request.POST.get("add", "").strip():
+        person.tags.add(Tag.get_or_create_by_name(name))
+    if (remove := request.POST.get("remove", "")).isdigit():
+        person.tags.remove(int(remove))
+    return redirect("people:detail", pk=person.pk)
+
+
+@require_POST
+def person_archive(request, pk):
+    person = get_object_or_404(Person.all_objects, pk=pk)
+    with transaction.atomic():
+        if request.POST.get("restore"):
+            person.restore()
+            for record in [getattr(person, "patient", None), *Lead.all_objects.filter(person=person)]:
+                if record is not None:
+                    record.restore()
+            messages.success(request, _("Restored."))
+        else:
+            for record in [getattr(person, "patient", None), *Lead.objects.filter(person=person)]:
+                if record is not None:
+                    record.archive()
+            person.archive()
+            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+    return redirect("people:detail", pk=person.pk)
+
+
+@require_GET
+def person_photo(request, pk):
+    person = get_object_or_404(Person.all_objects, pk=pk)
+    if not person.photo:
+        raise Http404
+    response = FileResponse(person.photo.open("rb"), content_type="image/jpeg")
+    response["Cache-Control"] = "private, max-age=300"
+    return response

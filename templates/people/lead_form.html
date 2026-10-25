@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "New lead" %}{% endblock %}
+{% block mobile_title %}{% translate "New lead" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:lead_list' %}">← {% translate "Leads" %}</a></p>
+<h1>{% translate "New lead" %}</h1>
+{% include "people/_duplicates.html" %}
+<form method="post" class="form card">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  {% for field in form %}
+    {% if field.name == "confirm_duplicate" and not form.duplicates %}{% else %}
+    <div class="field{% if field.field.widget.input_type == 'checkbox' %} check{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if not field.field.required and field.field.widget.input_type != 'checkbox' %} <span class="muted">({% translate "optional" %})</span>{% endif %}</label>
+      {{ field }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+    {% endif %}
+  {% endfor %}
+  <button class="btn primary" type="submit">{% translate "Save lead" %}</button>
+</form>
+{% endblock %}

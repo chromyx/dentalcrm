@@ -27,8 +27,8 @@ def test_menu_lists_all_spec_sections(logged_in):
 
 
 def test_unbuilt_section_says_so_honestly(logged_in):
-    html = logged_in.get(reverse("core:section", args=["patients"])).content.decode()
-    assert "Not built yet" in html and "A6" in html
+    html = logged_in.get(reverse("core:section", args=["quotations"])).content.decode()
+    assert "Not built yet" in html and "A8" in html
 
 
 def test_unknown_section_is_404(logged_in):

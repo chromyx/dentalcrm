@@ -78,6 +78,10 @@ class ClinicSettings(models.Model):
     website = models.URLField(_("website"), blank=True)
     logo = models.ImageField(_("logo"), storage=private_storage, upload_to="branding/", blank=True)
 
+    default_phone_region = models.CharField(
+        _("default phone country"), max_length=2, default="IT",
+        help_text=_("Used when a phone number is typed without +country code. Two letters, e.g. IT, AL."),
+    )
     default_currency = models.CharField(
         _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
     )
@@ -114,6 +118,25 @@ class ClinicSettings(models.Model):
     def get(cls):
         obj, _created = cls.objects.get_or_create(pk=1)
         return obj
+
+
+class Tag(models.Model):
+    """Editable labels for leads and patients (spec §7). Independent of WhatsApp labels."""
+
+    name = models.CharField(_("name"), max_length=40, unique=True)
+    color = models.CharField(_("colour"), max_length=7, default="#0F766E", validators=[hex_color])
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def get_or_create_by_name(cls, name):
+        name = " ".join(name.split())[:40]
+        existing = cls.objects.filter(name__iexact=name).first()
+        return existing or cls.objects.create(name=name)
 
 
 class ExchangeRate(models.Model):

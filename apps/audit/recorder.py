@@ -14,7 +14,7 @@ from decimal import Decimal
 
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
-from django.db.models.signals import post_delete, post_save, pre_save
+from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 
 _current_user = contextvars.ContextVar("audit_current_user", default=None)
 _registry: dict[type[models.Model], set[str]] = {}
@@ -39,6 +39,8 @@ def register(model, exclude=()):
     pre_save.connect(_pre_save, sender=model, dispatch_uid=uid + "-pre")
     post_save.connect(_post_save, sender=model, dispatch_uid=uid + "-post")
     post_delete.connect(_post_delete, sender=model, dispatch_uid=uid + "-del")
+    for m2m in model._meta.many_to_many:
+        m2m_changed.connect(_m2m_changed, sender=m2m.remote_field.through, dispatch_uid=f"{uid}-m2m-{m2m.name}")
 
 
 def is_registered(model):
@@ -116,6 +118,16 @@ def _post_save(sender, instance, created, raw=False, **kwargs):
     if "archived_at" in changes:
         action = "archive" if changes["archived_at"][1] else "restore"
     _write(action, instance, changes)
+
+
+def _m2m_changed(sender, instance, action, reverse, model, pk_set, **kwargs):
+    """Tags and other many-to-many links: record what was added or removed."""
+    if reverse or action not in ("post_add", "post_remove") or not pk_set:
+        return
+    field = next((f.name for f in instance._meta.many_to_many if f.remote_field.through is sender), "links")
+    names = ", ".join(sorted(str(obj) for obj in model._base_manager.filter(pk__in=pk_set)))
+    change = [None, names] if action == "post_add" else [names, None]
+    _write("update", instance, {field: change})
 
 
 def _post_delete(sender, instance, **kwargs):

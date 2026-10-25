@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n people_tags %}
+{% block title %}{% translate "Patients" %}{% endblock %}
+{% block mobile_title %}{% translate "Patients" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% translate "Patients" %}</h1>
+  <a class="btn primary" href="{% url 'people:patient_create' %}">+ {% translate "New patient" %}</a>
+</div>
+
+<form method="get" class="card filters">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'Name, phone or email' %}" aria-label="{% translate 'Search' %}">
+  <select name="tag" aria-label="{% translate 'Tag' %}">
+    <option value="">{% translate "All tags" %}</option>
+    {% for t in tags %}<option value="{{ t.pk }}" {% if t.pk|stringformat:"s" == filters.tag %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+  </select>
+  <select name="sort" aria-label="{% translate 'Sort' %}">
+    <option value="name" {% if filters.sort == "name" %}selected{% endif %}>{% translate "Name A–Z" %}</option>
+    <option value="-created" {% if filters.sort == "-created" %}selected{% endif %}>{% translate "Newest first" %}</option>
+    <option value="created" {% if filters.sort == "created" %}selected{% endif %}>{% translate "Oldest first" %}</option>
+  </select>
+  <button class="btn" type="submit">{% translate "Search" %}</button>
+</form>
+
+<div class="list">
+{% for person in page %}
+  <a class="row" href="{% url 'people:detail' person.pk %}">
+    {% include "people/_avatar.html" %}
+    <span class="row-main">
+      <strong>{{ person.display_name }}</strong>{% if person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
+      <small class="muted">{{ person.phone|phone }}{% if person.email %} · {{ person.email }}{% endif %}</small>
+      {% if person.tags.all %}<span class="tags">{% for t in person.tags.all %}<span class="tag">{{ t.name }}</span>{% endfor %}</span>{% endif %}
+    </span>
+  </a>
+{% empty %}
+  <div class="card muted">{% if filters.q or filters.tag %}{% translate "No patients match." %}{% else %}{% translate "No patients yet. Add one, or convert a lead." %}{% endif %}</div>
+{% endfor %}
+</div>
+{% include "partials/pager.html" %}
+{% endblock %}

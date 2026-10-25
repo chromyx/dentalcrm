@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block mobile_title %}{{ title }}{% endblock %}
+{% block content %}
+<p><a href="{% if person %}{% url 'people:detail' person.pk %}{% else %}{% url 'people:patient_list' %}{% endif %}">← {% translate "Back" %}</a></p>
+<h1>{{ title }}</h1>
+{% include "people/_duplicates.html" %}
+<form method="post" enctype="multipart/form-data" class="form card">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  {% for field in form %}
+    {% if field.name == "confirm_duplicate" and not form.duplicates %}{% else %}
+    {% if field.name == "date_of_birth" %}<details class="more"{% if form.instance.pk %} open{% endif %}><summary>{% translate "More details (optional)" %}</summary>{% endif %}
+    <div class="field{% if field.field.widget.input_type == 'checkbox' %} check{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if not field.field.required and field.field.widget.input_type != 'checkbox' %} <span class="muted">({% translate "optional" %})</span>{% endif %}</label>
+      {% if field.name == "photo" and form.instance.photo %}{% include "people/_avatar.html" with person=form.instance big=1 %}{% endif %}
+      {{ field }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+    {% if field.name == "notes" %}</details>{% endif %}
+    {% endif %}
+  {% endfor %}
+  <button class="btn primary" type="submit">{% translate "Save" %}</button>
+</form>
+{% endblock %}

@@ -22,7 +22,7 @@ class PreventivDefaultsForm(forms.ModelForm):
     class Meta:
         model = ClinicSettings
         fields = [
-            "default_currency", "quote_validity_days", "quote_reference_prefix", "included_services_threshold",
+            "default_phone_region", "default_currency", "quote_validity_days", "quote_reference_prefix", "included_services_threshold",
             "pdf_header_color", "pdf_section_color", "pdf_total_color", "pdf_show_cents",
         ]
         widgets = {
@@ -30,6 +30,14 @@ class PreventivDefaultsForm(forms.ModelForm):
             "pdf_section_color": forms.TextInput(attrs={"type": "color"}),
             "pdf_total_color": forms.TextInput(attrs={"type": "color"}),
         }
+
+    def clean_default_phone_region(self):
+        import phonenumbers
+
+        region = self.cleaned_data["default_phone_region"].strip().upper()
+        if region not in phonenumbers.SUPPORTED_REGIONS:
+            raise forms.ValidationError(_("Use a two-letter country code such as IT or AL."))
+        return region
 
     def clean_quote_reference_prefix(self):
         prefix = self.cleaned_data["quote_reference_prefix"].strip().upper()

@@ -22,9 +22,10 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A3 Layout and languages | Sidebar, phone menu, EN/IT switch, visual style, empty pages for every section, installable on the phone home screen |
 | ✅ | A4 Clinic settings | Name, logo, contacts, default currency, EUR→ALL rate with history, preventiv defaults (validity, terms, included services) |
 | ✅ | A5 Audit and archiving | Audit log, archive-not-delete, sample-data loader and remover |
-| ⬜ | A6 Patients (basic) | Create, edit, list and search patients and leads; phone/email duplicate warning |
+| ✅ | A6 Patients and leads | Create, edit, list and search patients and leads; profile photo (camera or gallery); tags; phone/email duplicate warning; **lead → patient in one tap** (name pre-filled, with a warning when it looks like a Facebook username); 💡 one-tap WhatsApp chat button |
 | ⬜ | A7 Price list and text blocks | Services (add or edit in one row, price + standard price, "Included"), packages, reusable text blocks (EN/IT) |
-| ⬜ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance |
+| ⬜ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance; 💡 **copy a previous preventiv** or start from a package |
+| ⬜ | A9b Visits | **+ New visit** on the patient (Projected / Booked / Done), items and this patient's prices, automatic tag on the profile, visit PDF; 💡 **"mark visit done" from the preventiv** fills the visit in |
 | ⬜ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
 | ⬜ | A10 Backups and restore | Daily (30 days) and monthly (12 months) backups of the database and files, encrypted, status panel, restore tested on your PC |
 | ⬜ | A11 Security and go live | Security pass, hosting, domain, HTTPS, production storage, runbook. **Then real patients can be entered.** |
@@ -32,15 +33,15 @@ Real patients can only go into a version that has login security, private storag
 ## Milestone B — Core CRM
 | | Step | Contents |
 |---|---|---|
-| ⬜ | B1 Pipeline and journey | Lead stages (plus Lost and Returning), patient journey, "confirmed to come", tags, notes, contact log |
-| ⬜ | B2 Conversion | Convert lead → patient with all history |
+| ⬜ | B1 Pipeline and journey | Lead stages (plus Lost and Returning), patient journey, "confirmed to come", notes, contact log; 💡 the WhatsApp button logs "contacted today" automatically |
+| ⬜ | B2 Conversion history | Basic conversion arrives in A6. B2 adds the stage and contact history carried over and shown on the patient timeline |
 | ⬜ | B3 Custom fields | Admin screen; text, number, date, dropdown and checkbox fields |
-| ⬜ | B4 Patient folders | 11 folders, camera and gallery upload, HEIC support, thumbnails, private downloads |
+| ⬜ | B4 Patient folders | 11 folders, camera and gallery upload, HEIC support, thumbnails, private downloads; 💡 **batch upload**: several photos at once, folder picked once |
 | ⬜ | B5 Before/after | Side-by-side comparison on desktop and phone |
 | ⬜ | B6 Clinical | Treatment plans (with one tap from an accepted preventiv), clinical notes, reports |
 | ⬜ | B7 Merge | Merging duplicates with all related records |
 | ⬜ | B8 Search and quick actions | Global search across everything, the four quick actions |
-| ⬜ | B9 Dashboard v1 | Daily panel and lead and preventiv summaries. It grows as each later step adds data. |
+| ⬜ | B9 Dashboard v1 | 💡 **"Today" screen** (who to call, who arrives, preventivs waiting for an answer) plus lead and preventiv summaries. It grows as each later step adds data. |
 
 ## Milestone C — Money
 | | Step | Contents |
@@ -52,15 +53,15 @@ Real patients can only go into a version that has login security, private storag
 | | Step | Contents |
 |---|---|---|
 | ⬜ | D1 Appointments | Types, reschedule, cancel, no-show, calendar view |
-| ⬜ | D2 Follow-up rules | +2 / +7 / same-day / +1 rules, editable, no duplicates |
-| ⬜ | D3 Travel | Visits, bookings, statuses, auto-expense created once, "needs review" flag |
+| ⬜ | D2 Follow-up rules | 💡 Automatic in-CRM reminders: +2 / +7 / same-day / +1 rules, editable, no duplicates |
+| ⬜ | D3 Travel | Trips, bookings, statuses, 💡 booking → expense filled in automatically (created once), "needs review" flag |
 | ⬜ | D4 Google Calendar | OAuth, calendar choice, two-way sync, conflict screen, retries, field privacy settings |
 
 ## Milestone E — Integrations and analytics
 | | Step | Contents |
 |---|---|---|
 | ⬜ | E1 Integration health | Connections page, sync history, errors, retry buttons |
-| ⬜ | E2 Meta lead import | OAuth, form selection, attribution, duplicate-safe import, manual fallback |
+| ⬜ | E2 Meta lead import | 💡 Leads arrive by themselves: OAuth, form selection, attribution, name cleaned up from usernames, duplicate-safe import, manual fallback |
 | ⬜ | E3 Ad spend and analytics | Spend (synced, estimated or manual), cost per lead, acquisition cost, §18 reports |
 | ⬜ | E4 WhatsApp | Research first (coexistence with the Business app), then build only what is genuinely supported |
 
@@ -83,16 +84,8 @@ Real patients can only go into a version that has login security, private storag
 - One tap from an accepted preventiv → treatment plan (B6).
 - **To decide:** two-factor login for the shared account (an authenticator app on the clinic phone); an Albanian PDF template.
 
-## Ideas to lighten the clinic's daily load (to discuss later, 2026-10-25)
-The goal: fewer taps and less typing. Each idea is weighed when its milestone comes up.
-- **"Today" screen on the phone:** one list of who to call, who arrives, and which preventivs are waiting for an answer.
-- **Copy a previous preventiv** or start from a package, instead of building it line by line.
-- **"Mark visit done" from the preventiv:** tick the items done and the visit record fills in with this patient's prices, ready for the visit PDF.
-- **One-tap WhatsApp:** opens the chat with the patient's number already filled in and logs "contacted today". It only opens the chat; it never sends anything automatically.
-- **Leads arrive by themselves from Meta,** with the name cleaned up from usernames where possible.
-- **Batch photo upload:** take several photos and pick the folder once.
-- **Automatic reminders** inside the CRM: preventiv sent +2 days, missed visit, and so on.
-- **Travel booking → expense filled in automatically.**
+## Ideas to lighten the clinic's daily load
+Ideas the clinic approved on 2026-10-25 are built into the steps above and marked 💡. New ideas get added to the right step as they come up.
 
 ## Needed from you (and by when)
 | Item | Needed by | Note |

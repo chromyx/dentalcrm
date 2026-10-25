@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 11:36+0100\n"
+"POT-Creation-Date: 2026-10-25 11:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,7 +22,6 @@ msgid "Created"
 msgstr "Creato"
 
 #: apps/audit/models.py:17
-#| msgid "Change password"
 msgid "Changed"
 msgstr "Modificato"
 
@@ -39,12 +38,10 @@ msgid "Restored"
 msgstr "Ripristinato"
 
 #: apps/audit/models.py:21
-#| msgid "Logged in as"
 msgid "Logged in"
 msgstr "Accesso"
 
 #: apps/audit/models.py:22
-#| msgid "Log out"
 msgid "Logged out"
 msgstr "Uscita"
 
@@ -52,31 +49,47 @@ msgstr "Uscita"
 msgid "website"
 msgstr "sito web"
 
-#: apps/core/forms.py:37
+#: apps/core/forms.py:39
+msgid "Use a two-letter country code such as IT or AL."
+msgstr "Usa un codice paese di due lettere, come IT o AL."
+
+#: apps/core/forms.py:45
 msgid "Use letters and numbers only."
 msgstr "Usa solo lettere e numeri."
 
-#: apps/core/forms.py:50
+#: apps/core/forms.py:58
 msgid "Choose an image file."
 msgstr "Scegli un file immagine."
 
-#: apps/core/forms.py:52
+#: apps/core/forms.py:60
 msgid "The logo must be smaller than 2 MB."
 msgstr "Il logo deve essere più piccolo di 2 MB."
 
-#: apps/core/forms.py:59
+#: apps/core/forms.py:67 apps/core/images.py:27
 msgid "This file is not a readable image."
 msgstr "Questo file non è un'immagine leggibile."
 
-#: apps/core/forms.py:61
+#: apps/core/forms.py:69
 msgid "Use a PNG, JPEG or WEBP image."
 msgstr "Usa un'immagine PNG, JPEG o WEBP."
+
+#: apps/core/images.py:20
+#, fuzzy, python-format
+#| msgid "The logo must be smaller than 2 MB."
+msgid "The image must be smaller than %(mb)s MB."
+msgstr "L'immagine deve essere più piccola di %(mb)s MB."
+
+#: apps/core/images.py:31
+msgid ""
+"This image type isn't supported. Use a photo (JPEG, PNG, WEBP or iPhone "
+"HEIC)."
+msgstr "Questo tipo di immagine non è supportato. Usa una foto (JPEG, PNG, WEBP o HEIC di iPhone)."
 
 #: apps/core/models.py:12
 msgid "Use a colour like #967E80."
 msgstr "Usa un colore come #967E80."
 
-#: apps/core/models.py:27
+#: apps/core/models.py:27 templates/people/_duplicates.html:7
 msgid "archived"
 msgstr "archiviato"
 
@@ -100,15 +113,15 @@ msgstr "ragione sociale"
 msgid "tax number (NIPT)"
 msgstr "codice fiscale (NIPT)"
 
-#: apps/core/models.py:75
+#: apps/core/models.py:75 apps/people/models.py:51
 msgid "address"
 msgstr "indirizzo"
 
-#: apps/core/models.py:76
+#: apps/core/models.py:76 apps/people/forms.py:100 apps/people/models.py:42
 msgid "phone"
 msgstr "telefono"
 
-#: apps/core/models.py:77
+#: apps/core/models.py:77 apps/people/forms.py:101 apps/people/models.py:44
 msgid "email"
 msgstr "email"
 
@@ -117,60 +130,80 @@ msgid "logo"
 msgstr "logo"
 
 #: apps/core/models.py:82
+#| msgid "default preventiv currency"
+msgid "default phone country"
+msgstr "paese predefinito del telefono"
+
+#: apps/core/models.py:83
+msgid ""
+"Used when a phone number is typed without +country code. Two letters, e.g. "
+"IT, AL."
+msgstr "Usato quando un numero è scritto senza +prefisso internazionale. Due lettere, es. IT, AL."
+
+#: apps/core/models.py:86
 msgid "default preventiv currency"
 msgstr "valuta predefinita del preventivo"
 
-#: apps/core/models.py:84
+#: apps/core/models.py:88
 msgid "preventiv validity (days)"
 msgstr "validità del preventivo (giorni)"
 
-#: apps/core/models.py:86
+#: apps/core/models.py:90
 msgid "preventiv reference prefix"
 msgstr "prefisso del riferimento"
 
-#: apps/core/models.py:87
+#: apps/core/models.py:91
 msgid ""
 "References look like DDC1026-MF: prefix, month and year, patient initials."
 msgstr "I riferimenti sono come DDC1026-MF: prefisso, mese e anno, iniziali del paziente."
 
-#: apps/core/models.py:90
+#: apps/core/models.py:94
 msgid "suggest 'included services' above (EUR)"
 msgstr "suggerisci 'servizi inclusi' sopra (EUR)"
 
-#: apps/core/models.py:92
+#: apps/core/models.py:96
 msgid ""
 "Only a suggestion when building a preventiv. Nothing is added automatically."
 msgstr "Solo un suggerimento durante la creazione del preventivo. Nulla viene aggiunto automaticamente."
 
-#: apps/core/models.py:95
+#: apps/core/models.py:99
 msgid "PDF header colour"
 msgstr "colore intestazione PDF"
 
-#: apps/core/models.py:96
+#: apps/core/models.py:100
 msgid "PDF section colour"
 msgstr "colore sezioni PDF"
 
-#: apps/core/models.py:97
+#: apps/core/models.py:101
 msgid "PDF total colour"
 msgstr "colore totale PDF"
 
-#: apps/core/models.py:98
+#: apps/core/models.py:102
 msgid "show cents on PDFs"
 msgstr "mostra i centesimi nei PDF"
 
-#: apps/core/models.py:103 apps/core/models.py:104
+#: apps/core/models.py:107 apps/core/models.py:108
 msgid "clinic settings"
 msgstr "impostazioni della clinica"
 
-#: apps/core/models.py:124
+#: apps/core/models.py:126 apps/people/models.py:20
+#| msgid "Username"
+msgid "name"
+msgstr "nome"
+
+#: apps/core/models.py:127
+msgid "colour"
+msgstr "colore"
+
+#: apps/core/models.py:147
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:126
+#: apps/core/models.py:149
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:127
+#: apps/core/models.py:150
 msgid "note"
 msgstr "nota"
 
@@ -179,15 +212,19 @@ msgstr "nota"
 msgid "Dashboard"
 msgstr "Bacheca"
 
-#: apps/core/navigation.py:25
+#: apps/core/navigation.py:25 templates/people/lead_form.html:6
+#: templates/people/lead_list.html:3 templates/people/lead_list.html:4
+#: templates/people/lead_list.html:7 templates/people/person_detail.html:6
 msgid "Leads"
 msgstr "Contatti"
 
-#: apps/core/navigation.py:26
+#: apps/core/navigation.py:26 templates/people/patient_list.html:3
+#: templates/people/patient_list.html:4 templates/people/patient_list.html:7
+#: templates/people/person_detail.html:6
 msgid "Patients"
 msgstr "Pazienti"
 
-#: apps/core/navigation.py:27
+#: apps/core/navigation.py:27 templates/people/person_detail.html:66
 msgid "Preventivs"
 msgstr "Preventivi"
 
@@ -240,6 +277,308 @@ msgstr "Logo rimosso."
 #: apps/core/views_settings.py:53
 msgid "New exchange rate saved. Earlier amounts keep the rate they used."
 msgstr "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato."
+
+#: apps/people/forms.py:27
+msgid ""
+"Someone with this phone number or email already exists. Open them, or tick "
+"\"Create anyway\"."
+msgstr "Esiste già una persona con questo telefono o email. Aprila, oppure spunta \"Crea comunque\"."
+
+#: apps/people/forms.py:34
+msgid "add tags"
+msgstr "aggiungi etichette"
+
+#: apps/people/forms.py:34
+msgid "Separate with commas, e.g. Implants, VIP."
+msgstr "Separa con virgole, es. Impianti, VIP."
+
+#: apps/people/forms.py:36 apps/people/forms.py:110
+#| msgid "Created"
+msgid "Create anyway"
+msgstr "Crea comunque"
+
+#: apps/people/forms.py:78
+msgid "Enter at least a name, phone or email."
+msgstr "Inserisci almeno un nome, un telefono o un'email."
+
+#: apps/people/forms.py:97
+msgid "name or Facebook name"
+msgstr "nome o nome Facebook"
+
+#: apps/people/forms.py:98
+msgid ""
+"Type it as it appears, e.g. marco.rossi_92. You can correct it when the lead "
+"becomes a patient."
+msgstr "Scrivilo come appare, es. marco.rossi_92. Potrai correggerlo quando il contatto diventa paziente."
+
+#: apps/people/forms.py:102 apps/people/models.py:119
+msgid "source"
+msgstr "provenienza"
+
+#: apps/people/forms.py:103 apps/people/models.py:120
+msgid "campaign"
+msgstr "campagna"
+
+#: apps/people/forms.py:105 apps/people/models.py:118
+#| msgid "Archived"
+msgid "received"
+msgstr "ricevuto"
+
+#: apps/people/forms.py:108 apps/people/models.py:126
+msgid "follow up on"
+msgstr "richiamare il"
+
+#: apps/people/forms.py:109 apps/people/models.py:52 apps/people/models.py:127
+#| msgid "note"
+msgid "notes"
+msgstr "note"
+
+#: apps/people/forms.py:138 apps/people/models.py:36
+msgid "first name"
+msgstr "nome"
+
+#: apps/people/forms.py:139 apps/people/models.py:37
+#| msgid "clinic name"
+msgid "last name"
+msgstr "cognome"
+
+#: apps/people/models.py:21
+msgid "active"
+msgstr "attivo"
+
+#: apps/people/models.py:39
+msgid "Facebook / Instagram name"
+msgstr "nome Facebook / Instagram"
+
+#: apps/people/models.py:40
+msgid ""
+"The name shown on social media, kept even after the real name is entered."
+msgstr "Il nome mostrato sui social, conservato anche dopo aver inserito il nome reale."
+
+#: apps/people/models.py:42
+msgid "With country code, e.g. +39 345 123 4567."
+msgstr "Con prefisso internazionale, es. +39 345 123 4567."
+
+#: apps/people/models.py:43
+msgid "second phone"
+msgstr "secondo telefono"
+
+#: apps/people/models.py:45
+msgid "date of birth"
+msgstr "data di nascita"
+
+#: apps/people/models.py:46
+#| msgid "optional"
+msgid "nationality"
+msgstr "nazionalità"
+
+#: apps/people/models.py:48
+msgid "preferred language"
+msgstr "lingua preferita"
+
+#: apps/people/models.py:49
+msgid "Language of this person's preventivs and documents."
+msgstr "Lingua dei preventivi e dei documenti di questa persona."
+
+#: apps/people/models.py:53
+msgid "tags"
+msgstr "etichette"
+
+#: apps/people/models.py:54
+msgid "profile photo"
+msgstr "foto profilo"
+
+#: apps/people/models.py:62
+msgid "person"
+msgstr "persona"
+
+#: apps/people/models.py:63
+msgid "people"
+msgstr "persone"
+
+#: apps/people/models.py:104
+#| msgid "Newer"
+msgid "New"
+msgstr "Nuovo"
+
+#: apps/people/models.py:105
+msgid "Contacted"
+msgstr "Contattato"
+
+#: apps/people/models.py:106
+#| msgid "Integrations"
+msgid "Information sent"
+msgstr "Informazioni inviate"
+
+#: apps/people/models.py:107
+#| msgid "Preventivs"
+msgid "Preventiv sent"
+msgstr "Preventivo inviato"
+
+#: apps/people/models.py:108
+msgid "Follow-up due"
+msgstr "Da richiamare"
+
+#: apps/people/models.py:109 apps/people/models.py:143
+msgid "Interested"
+msgstr "Interessato"
+
+#: apps/people/models.py:110
+msgid "Booked"
+msgstr "Prenotato"
+
+#: apps/people/models.py:111 apps/people/models.py:146
+#| msgid "Archived"
+msgid "Arrived"
+msgstr "Arrivato"
+
+#: apps/people/models.py:112
+msgid "Treatment ongoing"
+msgstr "Trattamento in corso"
+
+#: apps/people/models.py:113 apps/people/models.py:149
+#| msgid "Deleted"
+msgid "Completed"
+msgstr "Completato"
+
+#: apps/people/models.py:114 templates/people/lead_list.html:16
+msgid "Lost"
+msgstr "Perso"
+
+#: apps/people/models.py:115 apps/people/models.py:150
+msgid "Returning patient"
+msgstr "Paziente di ritorno"
+
+#: apps/people/models.py:121
+msgid "ad set"
+msgstr "gruppo di inserzioni"
+
+#: apps/people/models.py:122
+msgid "ad"
+msgstr "inserzione"
+
+#: apps/people/models.py:123
+msgid "external lead ID"
+msgstr "ID contatto esterno"
+
+#: apps/people/models.py:124
+msgid "stage"
+msgstr "fase"
+
+#: apps/people/models.py:125
+msgid "reason lost"
+msgstr "motivo della perdita"
+
+#: apps/people/models.py:128 templates/people/person_detail.html:82
+msgid "became patient"
+msgstr "diventato paziente"
+
+#: apps/people/models.py:133
+msgid "lead"
+msgstr "contatto"
+
+#: apps/people/models.py:134
+#| msgid "Leads"
+msgid "leads"
+msgstr "contatti"
+
+#: apps/people/models.py:142
+msgid "Lead converted"
+msgstr "Contatto convertito"
+
+#: apps/people/models.py:144
+msgid "Visit planned"
+msgstr "Visita pianificata"
+
+#: apps/people/models.py:145
+#| msgid "Travel"
+msgid "Travel booked"
+msgstr "Viaggio prenotato"
+
+#: apps/people/models.py:147
+msgid "Treatment in progress"
+msgstr "Trattamento in corso"
+
+#: apps/people/models.py:148
+msgid "Second visit required"
+msgstr "Seconda visita necessaria"
+
+#: apps/people/models.py:151
+msgid "Lost or inactive"
+msgstr "Perso o inattivo"
+
+#: apps/people/models.py:155
+msgid "from lead"
+msgstr "dal contatto"
+
+#: apps/people/models.py:157
+msgid "journey"
+msgstr "percorso"
+
+#: apps/people/models.py:158
+msgid "confirmed to come"
+msgstr "confermato che verrà"
+
+#: apps/people/models.py:162 templates/people/_duplicates.html:7
+#| msgid "Patients"
+msgid "patient"
+msgstr "paziente"
+
+#: apps/people/models.py:163
+#| msgid "Patients"
+msgid "patients"
+msgstr "pazienti"
+
+#: apps/people/services.py:28
+msgid "This doesn't look like a phone number."
+msgstr "Questo non sembra un numero di telefono."
+
+#: apps/people/services.py:30
+msgid ""
+"This phone number has the wrong number of digits. Check the country code."
+msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
+
+#: apps/people/services.py:80 apps/people/views.py:126
+msgid "This person is already a patient."
+msgstr "Questa persona è già un paziente."
+
+#: apps/people/views.py:85
+msgid "Patient created."
+msgstr "Paziente creato."
+
+#: apps/people/views.py:87 templates/people/patient_list.html:8
+#| msgid "Patients"
+msgid "New patient"
+msgstr "Nuovo paziente"
+
+#: apps/people/views.py:94
+#| msgid "Leads"
+msgid "Lead saved."
+msgstr "Contatto salvato."
+
+#: apps/people/views.py:117
+#| msgid "Changed"
+msgid "Changes saved."
+msgstr "Modifiche salvate."
+
+#: apps/people/views.py:119
+#, python-format
+msgid "Edit %(name)s"
+msgstr "Modifica %(name)s"
+
+#: apps/people/views.py:133
+#, python-format
+msgid "%(name)s is now a patient."
+msgstr "%(name)s ora è un paziente."
+
+#: apps/people/views.py:160
+#| msgid "Restored"
+msgid "Restored."
+msgstr "Ripristinato."
+
+#: apps/people/views.py:166
+msgid "Archived. Nothing was deleted; it can be restored."
+msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."
 
 #: templates/accounts/locked_out.html:3
 msgid "Temporarily locked"
@@ -359,7 +698,7 @@ msgstr "Nessuna registrazione per questi filtri."
 msgid "Newer"
 msgstr "Più recenti"
 
-#: templates/audit/history.html:48
+#: templates/audit/history.html:48 templates/partials/pager.html:4
 #, python-format
 msgid "Page %(n)s of %(total)s"
 msgstr "Pagina %(n)s di %(total)s"
@@ -505,7 +844,6 @@ msgid "Every change in the CRM is recorded automatically."
 msgstr "Ogni modifica nel CRM viene registrata automaticamente."
 
 #: templates/core/settings.html:71
-#| msgid "History"
 msgid "Open history"
 msgstr "Apri cronologia"
 
@@ -536,7 +874,273 @@ msgstr "Non funziona"
 msgid "Open a test PDF"
 msgstr "Apri un PDF di prova"
 
-#: templates/partials/form_fields.html:4
+#: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
+#: templates/people/person_form.html:16
 msgid "optional"
 msgstr "facoltativo"
+
+#: templates/partials/pager.html:3
+#| msgid "Preventivs"
+msgid "Previous"
+msgstr "Precedente"
+
+#: templates/partials/pager.html:5
+msgid "Next"
+msgstr "Successiva"
+
+#: templates/people/_duplicates.html:3
+msgid "Possible duplicate"
+msgstr "Possibile duplicato"
+
+#: templates/people/_duplicates.html:10
+msgid ""
+"Open the existing record, or tick “Create anyway” below and save again. "
+"Merging duplicates comes in a later step."
+msgstr "Apri la scheda esistente, oppure spunta “Crea comunque” qui sotto e salva di nuovo. L'unione dei duplicati arriva in una fase successiva."
+
+#: templates/people/lead_convert.html:3 templates/people/lead_convert.html:4
+#: templates/people/lead_convert.html:7 templates/people/person_detail.html:30
+#| msgid "Patients"
+msgid "Make patient"
+msgstr "Rendi paziente"
+
+#: templates/people/lead_convert.html:9
+#, python-format
+msgid ""
+"“%(handle)s” looks like a Facebook username. Check the real first and last "
+"name."
+msgstr "“%(handle)s” sembra un nome utente Facebook. Controlla il nome e il cognome reali."
+
+#: templates/people/lead_convert.html:14
+msgid ""
+"Everything already saved for this lead (notes, tags, campaign) stays with "
+"the patient."
+msgstr "Tutto ciò che è già salvato per questo contatto (note, etichette, campagna) resta con il paziente."
+
+#: templates/people/lead_convert.html:15
+msgid "Create patient file"
+msgstr "Crea scheda paziente"
+
+#: templates/people/lead_form.html:3 templates/people/lead_form.html:4
+#: templates/people/lead_form.html:7 templates/people/lead_list.html:8
+msgid "New lead"
+msgstr "Nuovo contatto"
+
+#: templates/people/lead_form.html:22
+#| msgid "Save details"
+msgid "Save lead"
+msgstr "Salva contatto"
+
+#: templates/people/lead_list.html:12 templates/people/patient_list.html:12
+msgid "Name, phone or email"
+msgstr "Nome, telefono o email"
+
+#: templates/people/lead_list.html:12 templates/people/lead_list.html:28
+#: templates/people/patient_list.html:12 templates/people/patient_list.html:22
+#| msgid "Search record"
+msgid "Search"
+msgstr "Cerca"
+
+#: templates/people/lead_list.html:13
+msgid "Status"
+msgstr "Stato"
+
+#: templates/people/lead_list.html:14
+#| msgid "Open menu"
+msgid "Open leads"
+msgstr "Contatti aperti"
+
+#: templates/people/lead_list.html:15
+#| msgid "Patients"
+msgid "Became patients"
+msgstr "Diventati pazienti"
+
+#: templates/people/lead_list.html:17
+msgid "All"
+msgstr "Tutti"
+
+#: templates/people/lead_list.html:19
+msgid "Source"
+msgstr "Provenienza"
+
+#: templates/people/lead_list.html:20
+msgid "All sources"
+msgstr "Tutte le provenienze"
+
+#: templates/people/lead_list.html:23 templates/people/patient_list.html:17
+msgid "Sort"
+msgstr "Ordina"
+
+#: templates/people/lead_list.html:24 templates/people/patient_list.html:19
+msgid "Newest first"
+msgstr "Più recenti"
+
+#: templates/people/lead_list.html:25 templates/people/patient_list.html:20
+msgid "Oldest first"
+msgstr "Meno recenti"
+
+#: templates/people/lead_list.html:26 templates/people/patient_list.html:18
+msgid "Name A–Z"
+msgstr "Nome A–Z"
+
+#: templates/people/lead_list.html:37 templates/people/patient_list.html:30
+#: templates/people/person_detail.html:22
+msgid "SAMPLE"
+msgstr "ESEMPIO"
+
+#: templates/people/lead_list.html:38 templates/people/person_detail.html:21
+#| msgid "Patients"
+msgid "Patient"
+msgstr "Paziente"
+
+#: templates/people/lead_list.html:44
+msgid "No leads here."
+msgstr "Nessun contatto qui."
+
+#: templates/people/patient_list.html:13
+msgid "Tag"
+msgstr "Etichetta"
+
+#: templates/people/patient_list.html:14
+#| msgid "All actions"
+msgid "All tags"
+msgstr "Tutte le etichette"
+
+#: templates/people/patient_list.html:36
+msgid "No patients match."
+msgstr "Nessun paziente corrisponde."
+
+#: templates/people/patient_list.html:36
+#| msgid "No rate yet. Add one before recording amounts in lek."
+msgid "No patients yet. Add one, or convert a lead."
+msgstr "Ancora nessun paziente. Aggiungine uno o converti un contatto."
+
+#: templates/people/person_detail.html:10
+msgid "Archived. Nothing was deleted."
+msgstr "Archiviato. Nulla è stato eliminato."
+
+#: templates/people/person_detail.html:11
+#| msgid "Restored"
+msgid "Restore"
+msgstr "Ripristina"
+
+#: templates/people/person_detail.html:21
+#| msgid "Leads"
+msgid "Lead"
+msgstr "Contatto"
+
+#: templates/people/person_detail.html:23
+#, python-format
+msgid "%(age)s years"
+msgstr "%(age)s anni"
+
+#: templates/people/person_detail.html:26
+msgid "Call"
+msgstr "Chiama"
+
+#: templates/people/person_detail.html:28
+#: templates/people/person_detail.html:56
+#| msgid "email"
+msgid "Email"
+msgstr "Email"
+
+#: templates/people/person_detail.html:29
+msgid "Edit"
+msgstr "Modifica"
+
+#: templates/people/person_detail.html:36
+msgid "Tags"
+msgstr "Etichette"
+
+#: templates/people/person_detail.html:40
+#| msgid "Remove logo"
+msgid "Remove tag"
+msgstr "Rimuovi etichetta"
+
+#: templates/people/person_detail.html:42
+#| msgid "Not built yet"
+msgid "No tags yet."
+msgstr "Nessuna etichetta."
+
+#: templates/people/person_detail.html:45
+msgid "Add tag"
+msgstr "Aggiungi etichetta"
+
+#: templates/people/person_detail.html:52
+#| msgid "Clinic details"
+msgid "Contact details"
+msgstr "Contatti"
+
+#: templates/people/person_detail.html:54
+#| msgid "phone"
+msgid "Phone"
+msgstr "Telefono"
+
+#: templates/people/person_detail.html:55
+msgid "Second phone"
+msgstr "Secondo telefono"
+
+#: templates/people/person_detail.html:57
+msgid "Date of birth"
+msgstr "Data di nascita"
+
+#: templates/people/person_detail.html:58
+#| msgid "optional"
+msgid "Nationality"
+msgstr "Nazionalità"
+
+#: templates/people/person_detail.html:59
+#| msgid "Documents and exports"
+msgid "Document language"
+msgstr "Lingua dei documenti"
+
+#: templates/people/person_detail.html:60
+#| msgid "address"
+msgid "Address"
+msgstr "Indirizzo"
+
+#: templates/people/person_detail.html:62
+msgid "Notes"
+msgstr "Note"
+
+#: templates/people/person_detail.html:67
+msgid "Creating preventivs from here arrives in step A8."
+msgstr "La creazione dei preventivi da qui arriva nella fase A8."
+
+#: templates/people/person_detail.html:71
+msgid "Visits"
+msgstr "Visite"
+
+#: templates/people/person_detail.html:72
+msgid "“+ New visit” arrives in step A9b."
+msgstr "“+ Nuova visita” arriva nella fase A9b."
+
+#: templates/people/person_detail.html:76
+msgid "How they reached us"
+msgstr "Come ci ha trovato"
+
+#: templates/people/person_detail.html:86
+msgid "Added directly as a patient."
+msgstr "Aggiunto direttamente come paziente."
+
+#: templates/people/person_detail.html:91
+msgid "Archive this person? Nothing is deleted and it can be restored."
+msgstr "Archiviare questa persona? Nulla viene eliminato e si può ripristinare."
+
+#: templates/people/person_detail.html:92
+#| msgid "Archived"
+msgid "Archive"
+msgstr "Archivia"
+
+#: templates/people/person_form.html:6
+msgid "Back"
+msgstr "Indietro"
+
+#: templates/people/person_form.html:14
+msgid "More details (optional)"
+msgstr "Altri dettagli (facoltativi)"
+
+#: templates/people/person_form.html:25
+msgid "Save"
+msgstr "Salva"
 

@@ -69,7 +69,7 @@ Every page needs a login. Release 1 uses **one shared administrator account**.
 ## History, archiving and sample data
 - **Settings → History of changes** lists every change, login and logout, newest first. It can be filtered by action, record type, date and name. Entries can't be edited or deleted.
 - **Archiving:** records are archived, not deleted. They disappear from lists, but they and everything linked to them stay in the database and can be restored.
-- **Sample data:** demo records are marked as samples. Before entering real patients, remove them all with:
+- **Sample data:** to try the CRM with demo leads and patients (all labelled SAMPLE), run `docker compose exec web python manage.py load_sample_data`. Before entering real patients, remove them all with:
   ```
   docker compose exec web python manage.py purge_sample_data --yes
   ```

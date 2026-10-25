@@ -8,6 +8,9 @@ gunicorn
 whitenoise
 django-axes
 weasyprint
+phonenumbers
+pillow
+pillow-heif
 
 # Tests
 pytest

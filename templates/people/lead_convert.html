@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Make patient" %}{% endblock %}
+{% block mobile_title %}{% translate "Make patient" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' person.pk %}">← {{ person.display_name }}</a></p>
+<h1>{% translate "Make patient" %}</h1>
+{% if warn_username %}
+  <div class="card warn">{% blocktranslate with handle=person.social_handle %}“{{ handle }}” looks like a Facebook username. Check the real first and last name.{% endblocktranslate %}</div>
+{% endif %}
+<form method="post" class="form card">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <p class="muted">{% translate "Everything already saved for this lead (notes, tags, campaign) stays with the patient." %}</p>
+  <button class="btn primary" type="submit">{% translate "Create patient file" %}</button>
+</form>
+{% endblock %}

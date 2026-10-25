@@ -1,0 +1,1 @@
+<span class="avatar{% if big %} big{% endif %}">{% if person.photo %}<img src="{% url 'people:photo' person.pk %}?v={{ person.updated_at|date:'U' }}" alt="">{% else %}{{ person.initials }}{% endif %}</span>
