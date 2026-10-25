@@ -792,11 +792,11 @@ msgstr "Rimborso"
 #: apps/finance/models.py:69
 msgctxt "payment status"
 msgid "Paid"
-msgstr ""
+msgstr "Pagato"
 
 #: apps/finance/models.py:70 templates/finance/_tab.html:16
 msgid "To be paid at the next visit"
-msgstr ""
+msgstr "Da pagare alla prossima visita"
 
 #: apps/finance/models.py:73
 msgid "Cash"
@@ -821,7 +821,7 @@ msgstr "tipo"
 #: apps/finance/models.py:82
 msgid ""
 "“To be paid at the next visit” is not counted as paid until you mark it paid."
-msgstr ""
+msgstr "“Da pagare alla prossima visita” non viene contato come pagato finché non lo segni come pagato."
 
 #: apps/finance/models.py:83 apps/finance/models.py:144
 #: apps/quotations/forms.py:145 apps/quotations/models.py:162
@@ -979,7 +979,7 @@ msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinar
 
 #: apps/finance/views.py:93
 msgid "Marked as paid."
-msgstr ""
+msgstr "Segnato come pagato."
 
 #: apps/finance/views.py:116
 msgid "Expense saved."
@@ -3093,7 +3093,7 @@ msgstr "dovuto ora per le visite fatte"
 
 #: templates/finance/_tab.html:9
 msgid "of which at the next visit"
-msgstr ""
+msgstr "di cui alla prossima visita"
 
 #: templates/finance/_tab.html:12
 msgid "Payments"
@@ -3105,7 +3105,7 @@ msgstr "Metodo di pagamento"
 
 #: templates/finance/_tab.html:20
 msgid "Mark paid"
-msgstr ""
+msgstr "Segna pagato"
 
 #: templates/finance/_tab.html:30
 msgid "No payments yet."
@@ -3135,7 +3135,7 @@ msgstr "Costo del contatto"
 msgid ""
 "calculated from the campaign's ad spend; counted in “Getting the patient” "
 "above"
-msgstr ""
+msgstr "calcolato dalla spesa della campagna; contato in “Acquisizione del paziente” sopra"
 
 #: templates/finance/expense_form.html:3 templates/finance/expense_form.html:4
 #: templates/finance/expense_form.html:7

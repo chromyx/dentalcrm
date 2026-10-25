@@ -503,9 +503,6 @@ IT = {
     'Earlier contact? Change the time': "Contatto precedente? Cambia l'orario",
     'Save contact': 'Salva contatto',
     'Lead stage': 'Fase del contatto',
-    'Last contact': 'Ultimo contatto',
-    'never': 'mai',
-    'today': 'oggi',
     'Follow-ups': 'Richiami',
     'Move': 'Sposta',
     'none planned': 'nessuno pianificato',
@@ -998,7 +995,6 @@ IT = {
     'Leads from your Meta forms and ad spend, fetched automatically.': 'Contatti dai moduli Meta e spesa pubblicitaria, scaricati automaticamente.',
     'Open Meta settings': 'Apri le impostazioni Meta',
     'Lead cost': 'Costo del contatto',
-    "calculated from the campaign's ad spend": 'calcolato dalla spesa della campagna',
     'advertising, travel and clinic costs': 'pubblicità, viaggi e costi della clinica',
     'Spend entered by hand': 'Spesa inserita a mano',
     'Meta is not connected yet: spend and leads from Facebook and Instagram will appear here by themselves once it is.': 'Meta non è ancora collegato: spese e contatti da Facebook e Instagram appariranno qui da soli una volta collegato.',
@@ -1090,6 +1086,12 @@ IT = {
     'Minutes': 'Minuti',
     'What': 'Cosa',
     'Add appointment': 'Aggiungi appuntamento',
+    'To be paid at the next visit': 'Da pagare alla prossima visita',
+    '“To be paid at the next visit” is not counted as paid until you mark it paid.': '“Da pagare alla prossima visita” non viene contato come pagato finché non lo segni come pagato.',
+    'Marked as paid.': 'Segnato come pagato.',
+    'of which at the next visit': 'di cui alla prossima visita',
+    'Mark paid': 'Segna pagato',
+    "calculated from the campaign's ad spend; counted in “Getting the patient” above": 'calcolato dalla spesa della campagna; contato in “Acquisizione del paziente” sopra',
 }
 
 PLURALS = {
@@ -1102,7 +1104,6 @@ PLURALS = {
     "%(n)s file": ("%(n)s file", "%(n)s file"),
     # singular msgid: (Italian singular, Italian plural)
     "%(days)s day since contact": ("%(days)s giorno dall'ultimo contatto", "%(days)s giorni dall'ultimo contatto"),
-    "%(days)s day ago": ("%(days)s giorno fa", "%(days)s giorni fa"),
     "Drag a card to change its stage. Red: no contact for %(days)s day or more.": (
         "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorno o più.",
         "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorni o più."),
@@ -1122,6 +1123,7 @@ CONTEXT = {
     ('appointment status', 'Planned'): 'Previsto',
     ('appointment status', 'Done'): 'Fatto',
     ('appointment status', 'Cancelled'): 'Annullato',
+    ('payment status', 'Paid'): 'Pagato',
 }
 
 PO = Path(__file__).with_name("LC_MESSAGES") / "django.po"
