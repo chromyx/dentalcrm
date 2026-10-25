@@ -6,9 +6,23 @@
 <p><a href="{% url 'people:detail' person.pk %}?tab=preventivs">← {{ person.display_name }}</a></p>
 
 <div class="page-head">
-  <h1>{% translate "Preventiv" %} {{ version.display_ref }}</h1>
+  <h1>{% translate "Preventiv" %} {{ version.display_ref }} <span class="pill status-{{ version.status }}">{{ version.get_status_display }}</span></h1>
   <span class="actions">
-    <span class="pill status-{{ version.status }}">{{ version.get_status_display }}</span>
+    {% if quotation.is_archived %}
+      <form method="post" action="{% url 'quotations:archive' quotation.pk %}">{% csrf_token %}<input type="hidden" name="restore" value="1"><button class="btn primary" type="submit">{% translate "Restore" %}</button></form>
+    {% elif editable %}
+      <button class="btn primary" type="submit" form="builder" name="action" value="save_preview" formtarget="_blank">{% translate "PDF preview" %}</button>
+      <form method="post" onsubmit="return confirm('{% filter escapejs %}{% if version.version_no == 1 %}{% translate "Delete this preventiv? It goes to the archive and can be restored." %}{% else %}{% translate "Delete this draft version? The sent versions stay." %}{% endif %}{% endfilter %}')">
+        {% csrf_token %}<input type="hidden" name="action" value="discard"><button class="btn" type="submit">{% translate "Delete" %}</button></form>
+    {% else %}
+      <a class="btn primary" href="{% url 'quotations:pdf' version.pk %}" target="_blank" rel="noopener">PDF</a>
+      <a class="btn" href="{% url 'quotations:pdf' version.pk %}?download=1">{% translate "Download" %}</a>
+      <button class="btn" type="button" id="share-pdf" data-url="{% url 'quotations:pdf' version.pk %}" data-name="{{ pdf_name }}" data-title="{{ version.display_ref }}">{% translate "Share" %}</button>
+      {% if is_latest %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="revise"><button class="btn" type="submit" title="{% translate 'Makes a new version to change; the sent one stays exactly as it was.' %}">{% translate "Edit" %}</button></form>
+      {% else %}<a class="btn" href="{% url 'quotations:version' versions.0.pk %}">{% translate "Go to the newest version" %}</a>{% endif %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="duplicate"><button class="btn" type="submit">{% translate "Copy" %}</button></form>
+      <form method="post" action="{% url 'quotations:archive' quotation.pk %}" onsubmit="return confirm('{% filter escapejs %}{% translate "Delete this preventiv with all its versions? It goes to the archive and can be restored." %}{% endfilter %}')">{% csrf_token %}<button class="btn" type="submit">{% translate "Delete" %}</button></form>
+    {% endif %}
     {% if versions|length > 1 %}
       <span class="muted small">{% translate "Versions" %}:
         {% for v in versions %}{% if v.pk == version.pk %}<strong>v{{ v.version_no }}</strong>{% else %}<a href="{% url 'quotations:version' v.pk %}">v{{ v.version_no }}</a>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
@@ -17,6 +31,8 @@
   </span>
 </div>
 
+<p class="muted small" id="share-note" hidden>{% translate "Sharing isn't available in this browser, so the PDF was downloaded instead. Send it from your downloads." %}</p>
+{% if quotation.is_archived %}<div class="card warn">{% translate "This preventiv is deleted (archived). Restore it to use it again." %}</div>{% endif %}
 {% if version.status == "replaced" %}<div class="card warn">{% translate "This version was replaced by a newer one. It is kept exactly as it was sent." %}</div>{% endif %}
 
 <div class="qb-grid">
@@ -116,7 +132,6 @@
 
   <div class="save-bar">
     <button class="btn primary" type="submit" name="action" value="save">{% translate "Save" %}</button>
-    <button class="btn" type="submit" name="action" value="save_preview" formtarget="_blank">{% translate "Save and preview PDF" %}</button>
     <button class="btn" type="submit" name="action" value="save_send" onclick="return confirm('{% filter escapejs %}{% translate "Save, create the final PDF and lock this version?" %}{% endfilter %}')">{% translate "Save and mark as sent" %}</button>
   </div>
 </form>
@@ -183,20 +198,7 @@
 
   {% if editable %}
     {% if problems %}<section class="card"><ul class="problems">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></section>{% endif %}
-    <form method="post" onsubmit="return confirm('{% filter escapejs %}{% translate "Discard this draft?" %}{% endfilter %}')">
-      {% csrf_token %}<input type="hidden" name="action" value="discard">
-      <button class="btn wide" type="submit">{% translate "Discard draft" %}</button>
-    </form>
   {% else %}
-    <section class="card pdf-actions">
-      <h3 class="h3" style="margin-top:0">PDF</h3>
-      <div class="actions">
-        <a class="btn primary" href="{% url 'quotations:pdf' version.pk %}" target="_blank" rel="noopener">{% translate "Open" %}</a>
-        <a class="btn" href="{% url 'quotations:pdf' version.pk %}?download=1">{% translate "Download" %}</a>
-        <button class="btn" type="button" id="share-pdf" data-url="{% url 'quotations:pdf' version.pk %}" data-name="{{ pdf_name }}" data-title="{{ version.display_ref }}">{% translate "Share" %}</button>
-      </div>
-      <p class="muted small" id="share-note" hidden>{% translate "Sharing isn't available in this browser, so the PDF was downloaded instead. Send it from your downloads." %}</p>
-    </section>
     <section class="card">
       {% if version.status == "sent" or version.status == "expired" %}
         <h3 class="h3">{% translate "Patient said yes" %}</h3>
@@ -221,12 +223,6 @@
           <p class="muted small">{% translate "Creates Visit 1, Visit 2… with these treatments and prices, ready to book and mark done." %}</p>
         {% endif %}
       {% endif %}
-      {% if is_latest %}
-        <form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="revise">
-          <button class="btn wide" type="submit">{% translate "Revise (new version)" %}</button></form>
-      {% endif %}
-      <form method="post" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="action" value="duplicate">
-        <button class="btn wide" type="submit">{% translate "Copy as a new preventiv" %}</button></form>
     </section>
   {% endif %}
 </aside>

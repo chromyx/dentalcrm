@@ -40,7 +40,8 @@ def today(request):
         "waiting_quotes": waiting,
         "upcoming": open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=7))
                                    .exclude(due_on=today_date + timedelta(days=1), time__isnull=False),
-        "new_leads": working.filter(person__last_contacted_at__isnull=True).order_by("received_at"),
+        "new_leads": working.filter(stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True).order_by("received_at")[:10],
+        "new_leads_count": working.filter(stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True).count(),
         "going_cold": working.filter(person__last_contacted_at__lt=now - timedelta(days=stale_days))
                              .exclude(person__follow_ups__status=FollowUp.Status.OPEN)
                              .order_by("person__last_contacted_at"),

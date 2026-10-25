@@ -166,7 +166,7 @@ def test_save_and_send_locks_and_creates_pdf(logged_in, version):
     version.refresh_from_db()
     assert version.status == "sent" and version.pdf
     html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
-    assert 'id="builder"' not in html and "Revise" in html
+    assert 'id="builder"' not in html and 'value="revise"' in html
 
 
 def test_save_and_preview_opens_pdf(logged_in, version):
@@ -240,3 +240,34 @@ def test_money_formatting():
     assert format_money(Decimal("2707.5"), "EUR", "en") == "€2,707.50"
     assert format_money(Decimal("2707.5"), "EUR", "it", cents=False) == "€ 2.708"
     assert format_money(Decimal("270750"), "ALL", "en") == "ALL 270.750"
+
+
+def test_delete_restore_and_actions_at_the_top(logged_in, version):
+    from apps.quotations import services as qs
+    from apps.quotations.models import Quotation
+
+    url = reverse("quotations:version", args=[version.pk])
+    head = logged_in.get(url).content.decode().split('class="qb-grid"')[0]
+    assert "PDF preview" in head and 'value="discard"' in head  # draft: preview and delete at the top
+    qs.add_service_line(version, Service.objects.get(name_en="Zirconia crown"), 2)
+    qs.mark_sent(version)
+    head = logged_in.get(url).content.decode().split('class="qb-grid"')[0]
+    assert 'value="revise"' in head and reverse("quotations:pdf", args=[version.pk]) in head
+    quotation = version.quotation
+    response = logged_in.post(reverse("quotations:archive", args=[quotation.pk]))
+    assert response.status_code == 302 and not Quotation.objects.filter(pk=quotation.pk).exists()
+    tab = logged_in.get(reverse("people:detail", args=[quotation.person_id]), {"tab": "preventivs"}).content.decode()
+    assert "1 deleted preventiv" in tab
+    logged_in.post(reverse("quotations:archive", args=[quotation.pk]), {"restore": "1"})
+    assert Quotation.objects.filter(pk=quotation.pk).exists()
+
+
+def test_deleting_a_draft_version_goes_back_to_the_sent_one(logged_in, version):
+    from apps.quotations import services as qs
+
+    qs.add_service_line(version, Service.objects.get(name_en="Zirconia crown"), 2)
+    qs.mark_sent(version)
+    draft = qs.revise(version)
+    response = logged_in.post(reverse("quotations:version", args=[draft.pk]), {"action": "discard"})
+    assert response.url.endswith(reverse("quotations:version", args=[version.pk]))
+    assert version.quotation.versions.count() == 1

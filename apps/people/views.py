@@ -64,6 +64,8 @@ def lead_list(request):
     qs = _search(qs, q, prefix="person__")
     if status == "open":
         qs = qs.filter(converted_at__isnull=True).exclude(stage=Lead.Stage.LOST)
+    elif status == "new":
+        qs = qs.filter(converted_at__isnull=True, stage=Lead.Stage.NEW)
     elif status == "converted":
         qs = qs.filter(converted_at__isnull=False)
     elif status == "lost":
@@ -150,6 +152,9 @@ def person_detail(request, pk):
             versions = sorted(q.versions.all(), key=lambda v: -v.version_no)
             q.current_version, q.older_versions = versions[0], versions[1:]
         context["quotations"] = quotations
+        from apps.quotations.models import Quotation
+
+        context["archived_quotations"] = Quotation.all_objects.filter(person=person, archived_at__isnull=False)
     from apps.visits import services as visit_services
 
     context["visit_tags"] = visit_services.auto_tags(person)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 21:27+0100\n"
+"POT-Creation-Date: 2026-10-25 21:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -567,7 +567,7 @@ msgstr "Contatti"
 msgid "Patients"
 msgstr "Pazienti"
 
-#: apps/core/navigation.py:27 apps/people/views.py:111
+#: apps/core/navigation.py:27 apps/people/views.py:113
 #: templates/people/search.html:12 templates/quotations/list.html:3
 #: templates/quotations/list.html:4 templates/quotations/list.html:6
 msgid "Preventivs"
@@ -746,12 +746,12 @@ msgid "Choose at least one file."
 msgstr "Scegli almeno un file."
 
 #: apps/documents/views.py:74 apps/marketing/views.py:55
-#: apps/quotations/views.py:148
+#: apps/quotations/views.py:161
 msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:85 apps/finance/views.py:75
-#: apps/finance/views.py:125 apps/people/views.py:248 apps/visits/views.py:80
+#: apps/finance/views.py:125 apps/people/views.py:253 apps/visits/views.py:80
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -880,7 +880,7 @@ msgstr "Clinica"
 
 #: apps/finance/models.py:127 templates/finance/overview.html:85
 #: templates/finance/receipt_pdf.html:30 templates/people/lead_board.html:28
-#: templates/people/lead_list.html:43 templates/people/person_detail.html:22
+#: templates/people/lead_list.html:44 templates/people/person_detail.html:22
 #: templates/people/search.html:23
 msgid "Patient"
 msgstr "Paziente"
@@ -1031,7 +1031,7 @@ msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
 #: apps/marketing/services.py:372 apps/people/services.py:264
-#: apps/people/views.py:80
+#: apps/people/views.py:82
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
@@ -1314,7 +1314,7 @@ msgstr "Trattamento in corso"
 msgid "Completed"
 msgstr "Completato"
 
-#: apps/people/models.py:120 templates/people/lead_list.html:17
+#: apps/people/models.py:120 templates/people/lead_list.html:18
 msgid "Lost"
 msgstr "Perso"
 
@@ -1342,7 +1342,7 @@ msgstr "fase"
 msgid "reason lost"
 msgstr "motivo della perdita"
 
-#: apps/people/models.py:139 templates/people/person_detail.html:156
+#: apps/people/models.py:139 templates/people/person_detail.html:162
 msgid "became patient"
 msgstr "diventato paziente"
 
@@ -1411,7 +1411,7 @@ msgid "Phone call"
 msgstr "Telefonata"
 
 #: apps/people/models.py:220 templates/people/person_detail.html:43
-#: templates/people/person_detail.html:145
+#: templates/people/person_detail.html:151
 msgid "Email"
 msgstr "Email"
 
@@ -1529,7 +1529,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:214
+#: apps/people/services.py:80 apps/people/views.py:219
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -1545,67 +1545,67 @@ msgstr "Richiamare"
 msgid "No campaign"
 msgstr "Nessuna campagna"
 
-#: apps/people/views.py:93
+#: apps/people/views.py:95
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:95 templates/base.html:73
+#: apps/people/views.py:97 templates/base.html:73
 #: templates/people/patient_list.html:8
 msgid "New patient"
 msgstr "Nuovo paziente"
 
-#: apps/people/views.py:102
+#: apps/people/views.py:104
 msgid "Lead saved."
 msgstr "Contatto salvato."
 
-#: apps/people/views.py:110
+#: apps/people/views.py:112
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:112 templates/people/today.html:50
-#: templates/quotations/version.html:214
+#: apps/people/views.py:114 templates/people/today.html:51
+#: templates/quotations/version.html:216
 msgid "Visits"
 msgstr "Visite"
 
-#: apps/people/views.py:113
+#: apps/people/views.py:115
 msgid "Money"
 msgstr "Soldi"
 
-#: apps/people/views.py:114 templates/documents/compare.html:6
+#: apps/people/views.py:116 templates/documents/compare.html:6
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:115 templates/people/person_detail.html:171
+#: apps/people/views.py:117 templates/people/person_detail.html:177
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:205
+#: apps/people/views.py:210
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:207
+#: apps/people/views.py:212
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:221
+#: apps/people/views.py:226
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:254
+#: apps/people/views.py:259
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."
 
-#: apps/people/views.py:277 apps/people/views.py:288
+#: apps/people/views.py:282 apps/people/views.py:293
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:279
+#: apps/people/views.py:284
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:305
+#: apps/people/views.py:310
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -1641,7 +1641,7 @@ msgstr "Fase cambiata in %(stage)s."
 
 #: apps/quotations/forms.py:20 apps/quotations/models.py:135
 #: apps/visits/models.py:75 templates/quotations/_pdf_lines.html:11
-#: templates/quotations/version.html:143
+#: templates/quotations/version.html:158
 msgid "teeth"
 msgstr "denti"
 
@@ -1778,7 +1778,7 @@ msgstr "preventivi"
 msgid "Draft"
 msgstr "Bozza"
 
-#: apps/quotations/models.py:37 templates/quotations/version.html:131
+#: apps/quotations/models.py:37 templates/quotations/version.html:146
 msgid "Sent"
 msgstr "Inviato"
 
@@ -1973,7 +1973,7 @@ msgstr "Questa versione è ancora una bozza; modificala direttamente."
 msgid "Only a sent preventiv can be accepted."
 msgstr "Si può accettare solo un preventivo inviato."
 
-#: apps/quotations/services.py:351 apps/quotations/views.py:172
+#: apps/quotations/services.py:351 apps/quotations/views.py:187
 msgid "Choose which option the patient accepted."
 msgstr "Scegli quale opzione ha accettato il paziente."
 
@@ -1998,7 +1998,7 @@ msgid "Other treatments"
 msgstr "Altri trattamenti"
 
 #: apps/quotations/templatetags/money.py:51 apps/visits/models.py:51
-#: templates/quotations/version.html:99 templates/quotations/version.html:178
+#: templates/quotations/version.html:115 templates/quotations/version.html:193
 #, python-format
 msgid "Visit %(n)s"
 msgstr "Visita %(n)s"
@@ -2008,33 +2008,45 @@ msgstr "Visita %(n)s"
 msgid "Preventiv %(ref)s started."
 msgstr "Preventivo %(ref)s iniziato."
 
-#: apps/quotations/views.py:107 apps/visits/views.py:47
+#: apps/quotations/views.py:58
+#, python-format
+msgid "Preventiv %(ref)s restored."
+msgstr "Preventivo %(ref)s ripristinato."
+
+#: apps/quotations/views.py:61
+#, python-format
+msgid ""
+"Preventiv %(ref)s deleted. It can be restored from the patient's Preventivs "
+"tab."
+msgstr "Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente."
+
+#: apps/quotations/views.py:120 apps/visits/views.py:47
 msgid "Please check the highlighted fields. Nothing was saved."
 msgstr "Controlla i campi evidenziati. Non è stato salvato nulla."
 
-#: apps/quotations/views.py:146
+#: apps/quotations/views.py:159
 msgid "Preventiv marked as sent and locked. A follow-up was planned."
 msgstr "Preventivo segnato come inviato e bloccato. È stato pianificato un richiamo."
 
-#: apps/quotations/views.py:152
-msgid "Draft discarded."
-msgstr "Bozza eliminata."
+#: apps/quotations/views.py:165
+msgid "Deleted."
+msgstr "Eliminato."
 
-#: apps/quotations/views.py:160
+#: apps/quotations/views.py:175
 #, python-format
 msgid "Version %(n)s created. The earlier version is kept unchanged."
 msgstr "Versione %(n)s creata. La versione precedente resta invariata."
 
-#: apps/quotations/views.py:164
+#: apps/quotations/views.py:179
 #, python-format
 msgid "Copied as a new preventiv %(ref)s."
 msgstr "Copiato come nuovo preventivo %(ref)s."
 
-#: apps/quotations/views.py:170
+#: apps/quotations/views.py:185
 msgid "Marked as accepted."
 msgstr "Segnato come accettato."
 
-#: apps/quotations/views.py:178
+#: apps/quotations/views.py:193
 msgid "Marked as declined."
 msgstr "Segnato come rifiutato."
 
@@ -2375,7 +2387,7 @@ msgstr "Menu principale"
 
 #: templates/base.html:22 templates/base.html:48
 #: templates/people/lead_board.html:14 templates/people/lead_board.html:15
-#: templates/people/lead_list.html:13 templates/people/lead_list.html:33
+#: templates/people/lead_list.html:13 templates/people/lead_list.html:34
 #: templates/people/patient_list.html:12 templates/people/patient_list.html:22
 #: templates/people/search.html:3 templates/people/search.html:4
 #: templates/people/search.html:7 templates/people/search.html:8
@@ -2490,7 +2502,7 @@ msgstr "Visita"
 #: templates/catalogue/package_form.html:20
 #: templates/marketing/spend_form.html:16
 #: templates/quotations/_extra_row.html:5 templates/quotations/_row.html:15
-#: templates/quotations/version.html:102 templates/visits/_row.html:5
+#: templates/quotations/version.html:118 templates/visits/_row.html:5
 msgid "Remove"
 msgstr "Rimuovi"
 
@@ -2533,7 +2545,7 @@ msgstr "Ancora nessun pacchetto."
 #: templates/marketing/meta.html:57 templates/marketing/spend_form.html:12
 #: templates/people/contact_edit.html:13
 #: templates/people/follow_up_form.html:12 templates/people/person_form.html:25
-#: templates/quotations/version.html:118
+#: templates/quotations/version.html:134
 msgid "Save"
 msgstr "Salva"
 
@@ -2795,7 +2807,7 @@ msgid "Date"
 msgstr "Data"
 
 #: templates/documents/_tab.html:20 templates/finance/receipt_pdf.html:35
-#: templates/people/_timeline.html:11 templates/quotations/version.html:135
+#: templates/people/_timeline.html:11 templates/quotations/version.html:150
 msgid "Note"
 msgstr "Nota"
 
@@ -2863,7 +2875,7 @@ msgstr "Dopo"
 msgid "Share as one image"
 msgstr "Condividi come un'immagine"
 
-#: templates/documents/compare.html:28 templates/quotations/version.html:195
+#: templates/documents/compare.html:28 templates/quotations/version.html:19
 msgid "Download"
 msgstr "Scarica"
 
@@ -2916,13 +2928,15 @@ msgstr "Archiviare questo file? Non viene cancellato nulla e si può ripristinar
 
 #: templates/documents/detail.html:32 templates/finance/expense_form.html:19
 #: templates/finance/payment_form.html:21
-#: templates/people/person_detail.html:11 templates/visits/visit_form.html:70
+#: templates/people/person_detail.html:11
+#: templates/people/person_detail.html:131 templates/quotations/version.html:12
+#: templates/visits/visit_form.html:70
 msgid "Restore"
 msgstr "Ripristina"
 
 #: templates/documents/detail.html:33 templates/finance/expense_form.html:20
 #: templates/finance/payment_form.html:22 templates/people/_note.html:7
-#: templates/people/person_detail.html:178 templates/visits/visit_form.html:71
+#: templates/people/person_detail.html:184 templates/visits/visit_form.html:71
 msgid "Archive"
 msgstr "Archivia"
 
@@ -3277,7 +3291,7 @@ msgstr "nel CRM"
 msgid "Cost per lead"
 msgstr "Costo per contatto"
 
-#: templates/marketing/campaigns.html:28 templates/people/lead_list.html:16
+#: templates/marketing/campaigns.html:28 templates/people/lead_list.html:17
 msgid "Became patients"
 msgstr "Diventati pazienti"
 
@@ -3297,8 +3311,8 @@ msgstr "tutti i loro pagamenti"
 msgid "Per campaign"
 msgstr "Per campagna"
 
-#: templates/marketing/campaigns.html:38 templates/people/lead_list.html:24
-#: templates/people/person_detail.html:158
+#: templates/marketing/campaigns.html:38 templates/people/lead_list.html:25
+#: templates/people/person_detail.html:164
 msgid "Campaign"
 msgstr "Campagna"
 
@@ -3443,9 +3457,9 @@ msgstr "Togliere questa spesa?"
 
 #: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
 #: templates/people/log_contact.html:18 templates/people/log_contact.html:24
-#: templates/people/person_form.html:16 templates/quotations/version.html:35
-#: templates/quotations/version.html:39 templates/quotations/version.html:70
-#: templates/quotations/version.html:113 templates/visits/visit_form.html:29
+#: templates/people/person_form.html:16 templates/quotations/version.html:51
+#: templates/quotations/version.html:55 templates/quotations/version.html:86
+#: templates/quotations/version.html:129 templates/visits/visit_form.html:29
 #: templates/visits/visit_form.html:56
 msgid "optional"
 msgstr "facoltativo"
@@ -3477,7 +3491,7 @@ msgid "overdue"
 msgstr "in ritardo"
 
 #: templates/people/_lead_row.html:4 templates/people/lead_board.html:28
-#: templates/people/lead_list.html:42 templates/people/patient_list.html:30
+#: templates/people/lead_list.html:43 templates/people/patient_list.html:30
 #: templates/people/person_detail.html:23
 msgid "SAMPLE"
 msgstr "ESEMPIO"
@@ -3511,7 +3525,7 @@ msgid "Pin"
 msgstr "Fissa"
 
 #: templates/people/_note.html:6 templates/people/_timeline.html:15
-#: templates/visits/_tab.html:15
+#: templates/quotations/version.html:21 templates/visits/_tab.html:15
 msgid "Edit"
 msgstr "Modifica"
 
@@ -3674,39 +3688,43 @@ msgstr "Nome, telefono o email"
 msgid "Open leads"
 msgstr "Contatti aperti"
 
-#: templates/people/lead_list.html:18
+#: templates/people/lead_list.html:16
+msgid "New, not contacted yet"
+msgstr "Nuovi, non ancora contattati"
+
+#: templates/people/lead_list.html:19
 msgid "All"
 msgstr "Tutti"
 
-#: templates/people/lead_list.html:20
+#: templates/people/lead_list.html:21
 msgid "Source"
 msgstr "Provenienza"
 
-#: templates/people/lead_list.html:21
+#: templates/people/lead_list.html:22
 msgid "All sources"
 msgstr "Tutte le provenienze"
 
-#: templates/people/lead_list.html:25
+#: templates/people/lead_list.html:26
 msgid "All campaigns"
 msgstr "Tutte le campagne"
 
-#: templates/people/lead_list.html:28 templates/people/patient_list.html:17
+#: templates/people/lead_list.html:29 templates/people/patient_list.html:17
 msgid "Sort"
 msgstr "Ordina"
 
-#: templates/people/lead_list.html:29 templates/people/patient_list.html:19
+#: templates/people/lead_list.html:30 templates/people/patient_list.html:19
 msgid "Newest first"
 msgstr "Più recenti"
 
-#: templates/people/lead_list.html:30 templates/people/patient_list.html:20
+#: templates/people/lead_list.html:31 templates/people/patient_list.html:20
 msgid "Oldest first"
 msgstr "Meno recenti"
 
-#: templates/people/lead_list.html:31 templates/people/patient_list.html:18
+#: templates/people/lead_list.html:32 templates/people/patient_list.html:18
 msgid "Name A–Z"
 msgstr "Nome A–Z"
 
-#: templates/people/lead_list.html:49
+#: templates/people/lead_list.html:50
 msgid "No leads here."
 msgstr "Nessun contatto qui."
 
@@ -3874,71 +3892,78 @@ msgstr "versioni precedenti"
 msgid "No preventivs yet."
 msgstr "Ancora nessun preventivo."
 
-#: templates/people/person_detail.html:140
+#: templates/people/person_detail.html:129
+#, python-format
+msgid "%(n)s deleted preventiv"
+msgid_plural "%(n)s deleted preventivs"
+msgstr[0] "%(n)s preventivo eliminato"
+msgstr[1] "%(n)s preventivi eliminati"
+
+#: templates/people/person_detail.html:146
 msgid "First name"
 msgstr "Nome"
 
-#: templates/people/person_detail.html:141
+#: templates/people/person_detail.html:147
 msgid "Last name"
 msgstr "Cognome"
 
-#: templates/people/person_detail.html:142
+#: templates/people/person_detail.html:148
 msgid "Facebook / Instagram"
 msgstr "Facebook / Instagram"
 
-#: templates/people/person_detail.html:143
+#: templates/people/person_detail.html:149
 msgid "Phone"
 msgstr "Telefono"
 
-#: templates/people/person_detail.html:144
+#: templates/people/person_detail.html:150
 msgid "Second phone"
 msgstr "Secondo telefono"
 
-#: templates/people/person_detail.html:146
+#: templates/people/person_detail.html:152
 msgid "Date of birth"
 msgstr "Data di nascita"
 
-#: templates/people/person_detail.html:147
+#: templates/people/person_detail.html:153
 msgid "Nationality"
 msgstr "Nazionalità"
 
-#: templates/people/person_detail.html:148
+#: templates/people/person_detail.html:154
 msgid "Document language"
 msgstr "Lingua dei documenti"
 
-#: templates/people/person_detail.html:149
+#: templates/people/person_detail.html:155
 msgid "Address"
 msgstr "Indirizzo"
 
-#: templates/people/person_detail.html:151
+#: templates/people/person_detail.html:157
 msgid "Edit details"
 msgstr "Modifica dati"
 
-#: templates/people/person_detail.html:152
+#: templates/people/person_detail.html:158
 msgid "Lead and campaign"
 msgstr "Contatto e campagna"
 
-#: templates/people/person_detail.html:159
+#: templates/people/person_detail.html:165
 msgid "Ad set"
 msgstr "Gruppo di inserzioni"
 
-#: templates/people/person_detail.html:160
+#: templates/people/person_detail.html:166
 msgid "Ad"
 msgstr "Inserzione"
 
-#: templates/people/person_detail.html:161
+#: templates/people/person_detail.html:167
 msgid "Reason lost"
 msgstr "Motivo della perdita"
 
-#: templates/people/person_detail.html:165
+#: templates/people/person_detail.html:171
 msgid "Added directly as a patient."
 msgstr "Aggiunto direttamente come paziente."
 
-#: templates/people/person_detail.html:167
+#: templates/people/person_detail.html:173
 msgid "Full history of changes"
 msgstr "Cronologia completa delle modifiche"
 
-#: templates/people/person_detail.html:177
+#: templates/people/person_detail.html:183
 msgid "Archive this person? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa persona? Nulla viene eliminato e si può ripristinare."
 
@@ -3990,38 +4015,43 @@ msgstr "Nuovi contatti da chiamare"
 msgid "Every new lead has been contacted."
 msgstr "Tutti i nuovi contatti sono stati contattati."
 
-#: templates/people/today.html:36
+#: templates/people/today.html:33
+#, python-format
+msgid "See all %(n)s →"
+msgstr "Vedi tutti i %(n)s →"
+
+#: templates/people/today.html:37
 msgid "Preventivs waiting for an answer"
 msgstr "Preventivi in attesa di risposta"
 
-#: templates/people/today.html:42
+#: templates/people/today.html:43
 #, python-format
 msgid "sent %(days)s day ago"
 msgid_plural "sent %(days)s days ago"
 msgstr[0] "inviato %(days)s giorno fa"
 msgstr[1] "inviato %(days)s giorni fa"
 
-#: templates/people/today.html:46
+#: templates/people/today.html:47
 msgid "No preventiv is waiting for an answer."
 msgstr "Nessun preventivo in attesa di risposta."
 
-#: templates/people/today.html:52
+#: templates/people/today.html:53
 msgid "update"
 msgstr "aggiornare"
 
-#: templates/people/today.html:52
+#: templates/people/today.html:53
 msgid "date passed: mark it done or move it"
 msgstr "data passata: segnala come fatta o spostala"
 
-#: templates/people/today.html:57
+#: templates/people/today.html:58
 msgid "No visits in the next 14 days."
 msgstr "Nessuna visita nei prossimi 14 giorni."
 
-#: templates/people/today.html:61
+#: templates/people/today.html:62
 msgid "Going cold"
 msgstr "Si stanno raffreddando"
 
-#: templates/people/today.html:62
+#: templates/people/today.html:63
 #, python-format
 msgid ""
 "Open leads with no contact for %(days)s day or more and no follow-up planned."
@@ -4031,15 +4061,15 @@ msgid_plural ""
 msgstr[0] "Contatti aperti senza contatto da %(days)s giorno o più e senza richiamo pianificato."
 msgstr[1] "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."
 
-#: templates/people/today.html:63
+#: templates/people/today.html:64
 msgid "No lead is going cold."
 msgstr "Nessun contatto si sta raffreddando."
 
-#: templates/people/today.html:67
+#: templates/people/today.html:68
 msgid "Next 7 days"
 msgstr "Prossimi 7 giorni"
 
-#: templates/people/today.html:68
+#: templates/people/today.html:69
 msgid "No follow-ups planned this week."
 msgstr "Nessun richiamo pianificato questa settimana."
 
@@ -4052,7 +4082,7 @@ msgid "Remove this cost"
 msgstr "Togli questo costo"
 
 #: templates/quotations/_pdf_lines.html:3 templates/quotations/_row.html:7
-#: templates/quotations/version.html:238 templates/visits/_row.html:8
+#: templates/quotations/version.html:234 templates/visits/_row.html:8
 #: templates/visits/pdf.html:55 templates/visits/visit_form.html:78
 msgid "Treatment"
 msgstr "Trattamento"
@@ -4066,14 +4096,14 @@ msgid "Promo"
 msgstr "Promo"
 
 #: templates/quotations/_pdf_lines.html:6 templates/quotations/pdf.html:92
-#: templates/quotations/pdf.html:111 templates/quotations/version.html:175
+#: templates/quotations/pdf.html:111 templates/quotations/version.html:190
 #: templates/visits/pdf.html:81 templates/visits/visit_form.html:46
 msgid "Total"
 msgstr "Totale"
 
 #: templates/quotations/_pdf_lines.html:14
 #: templates/quotations/_pdf_lines.html:15
-#: templates/quotations/version.html:145
+#: templates/quotations/version.html:160
 msgid "INCLUDED"
 msgstr "INCLUSO"
 
@@ -4130,13 +4160,13 @@ msgstr "Prezzo promozionale"
 msgid "Promotional saving"
 msgstr "Risparmio promozionale"
 
-#: templates/quotations/pdf.html:85 templates/quotations/version.html:171
+#: templates/quotations/pdf.html:85 templates/quotations/version.html:186
 #: templates/visits/pdf.html:78 templates/visits/visit_form.html:45
 msgid "Subtotal"
 msgstr "Subtotale"
 
 #: templates/quotations/pdf.html:86 templates/quotations/pdf.html:106
-#: templates/quotations/version.html:172 templates/visits/pdf.html:79
+#: templates/quotations/version.html:187 templates/visits/pdf.html:79
 msgid "Discount"
 msgstr "Sconto"
 
@@ -4152,7 +4182,7 @@ msgstr "Trattamenti comuni a tutte le opzioni"
 msgid "Quote given earlier"
 msgstr "Preventivo fornito in precedenza"
 
-#: templates/quotations/pdf.html:120 templates/quotations/version.html:176
+#: templates/quotations/pdf.html:120 templates/quotations/version.html:191
 msgid "Saving"
 msgstr "Risparmio"
 
@@ -4164,8 +4194,8 @@ msgstr "Importo per le prestazioni previste"
 msgid "Payment 50/50"
 msgstr "Pagamento 50/50"
 
-#: templates/quotations/pdf.html:141 templates/quotations/version.html:70
-#: templates/quotations/version.html:153
+#: templates/quotations/pdf.html:141 templates/quotations/version.html:86
+#: templates/quotations/version.html:168
 msgid "Extra costs"
 msgstr "Costi aggiuntivi"
 
@@ -4173,193 +4203,207 @@ msgstr "Costi aggiuntivi"
 msgid "Summary and conditions"
 msgstr "Riepilogo e condizioni"
 
-#: templates/quotations/version.html:13
+#: templates/quotations/version.html:14
+msgid "PDF preview"
+msgstr "Anteprima PDF"
+
+#: templates/quotations/version.html:15
+msgid "Delete this preventiv? It goes to the archive and can be restored."
+msgstr "Eliminare questo preventivo? Va nell'archivio e si può ripristinare."
+
+#: templates/quotations/version.html:15
+msgid "Delete this draft version? The sent versions stay."
+msgstr "Eliminare questa bozza? Le versioni inviate restano."
+
+#: templates/quotations/version.html:16 templates/quotations/version.html:24
+msgid "Delete"
+msgstr "Elimina"
+
+#: templates/quotations/version.html:20
+msgid "Share"
+msgstr "Condividi"
+
+#: templates/quotations/version.html:21
+msgid "Makes a new version to change; the sent one stays exactly as it was."
+msgstr "Crea una nuova versione da modificare; quella inviata resta esattamente com'era."
+
+#: templates/quotations/version.html:22
+msgid "Go to the newest version"
+msgstr "Vai alla versione più recente"
+
+#: templates/quotations/version.html:23
+msgid "Copy"
+msgstr "Copia"
+
+#: templates/quotations/version.html:24
+msgid ""
+"Delete this preventiv with all its versions? It goes to the archive and can "
+"be restored."
+msgstr "Eliminare questo preventivo con tutte le versioni? Va nell'archivio e si può ripristinare."
+
+#: templates/quotations/version.html:27
 msgid "Versions"
 msgstr "Versioni"
 
-#: templates/quotations/version.html:20
+#: templates/quotations/version.html:34
+msgid ""
+"Sharing isn't available in this browser, so the PDF was downloaded instead. "
+"Send it from your downloads."
+msgstr "La condivisione non è disponibile in questo browser, quindi il PDF è stato scaricato. Invialo dai tuoi download."
+
+#: templates/quotations/version.html:35
+msgid "This preventiv is deleted (archived). Restore it to use it again."
+msgstr "Questo preventivo è eliminato (archiviato). Ripristinalo per usarlo di nuovo."
+
+#: templates/quotations/version.html:36
 msgid ""
 "This version was replaced by a newer one. It is kept exactly as it was sent."
 msgstr "Questa versione è stata sostituita da una più recente. Resta esattamente come è stata inviata."
 
-#: templates/quotations/version.html:45 templates/quotations/version.html:140
-#: templates/quotations/version.html:173 templates/visits/visit_form.html:35
+#: templates/quotations/version.html:61 templates/quotations/version.html:155
+#: templates/quotations/version.html:188 templates/visits/visit_form.html:35
 msgid "Treatments"
 msgstr "Trattamenti"
 
-#: templates/quotations/version.html:46
+#: templates/quotations/version.html:62
 msgid ""
 "Pick a treatment: name and prices fill in from the price list. Change the "
 "price only for this patient. Tap 🦷 to choose teeth."
 msgstr "Scegli un trattamento: nome e prezzi si compilano dal listino. Cambia il prezzo solo per questo paziente. Tocca 🦷 per scegliere i denti."
 
-#: templates/quotations/version.html:46 templates/visits/visit_form.html:36
+#: templates/quotations/version.html:62 templates/visits/visit_form.html:36
 msgid "New treatment in the price list"
 msgstr "Nuovo trattamento nel listino"
 
-#: templates/quotations/version.html:53 templates/visits/visit_form.html:42
+#: templates/quotations/version.html:69 templates/visits/visit_form.html:42
 msgid "Add treatment"
 msgstr "Aggiungi trattamento"
 
-#: templates/quotations/version.html:58
+#: templates/quotations/version.html:74
 msgid "Alternative options (A / B / C)"
 msgstr "Opzioni alternative (A / B / C)"
 
-#: templates/quotations/version.html:59
+#: templates/quotations/version.html:75
 msgid ""
 "Name an option to offer alternatives, then set the Option column of its "
 "treatments. Treatments without an option belong to every option. Clear a "
 "name to remove that option."
 msgstr "Dai un nome a un'opzione per offrire alternative, poi imposta la colonna Opzione dei suoi trattamenti. I trattamenti senza opzione valgono per tutte le opzioni. Cancella un nome per togliere quell'opzione."
 
-#: templates/quotations/version.html:71
+#: templates/quotations/version.html:87
 msgid ""
 "Travel, hotel, transfer or anything else: type what it is and the amount. "
 "Added to the total; the discount doesn't apply to it."
 msgstr "Viaggio, hotel, transfer o altro: scrivi cos'è e l'importo. Si aggiunge al totale; lo sconto non si applica."
 
-#: templates/quotations/version.html:77
+#: templates/quotations/version.html:93
 msgid "Add extra cost"
 msgstr "Aggiungi costo"
 
-#: templates/quotations/version.html:82
+#: templates/quotations/version.html:98
 msgid "Prices on the preventiv"
 msgstr "Prezzi sul preventivo"
 
-#: templates/quotations/version.html:94
+#: templates/quotations/version.html:110
 msgid "Visit descriptions and texts"
 msgstr "Descrizioni delle visite e testi"
 
-#: templates/quotations/version.html:95
+#: templates/quotations/version.html:111
 msgid ""
 "Each visit gets a description; the PDF adds “amount for the planned "
 "treatments” under it automatically. Tick a text to remove it."
 msgstr "Ogni visita ha una descrizione; il PDF aggiunge automaticamente sotto “importo per le prestazioni previste”. Spunta un testo per toglierlo."
 
-#: templates/quotations/version.html:100
+#: templates/quotations/version.html:116
 msgid "Title"
 msgstr "Titolo"
 
-#: templates/quotations/version.html:101
+#: templates/quotations/version.html:117
 msgid "Text"
 msgstr "Testo"
 
-#: templates/quotations/version.html:101
+#: templates/quotations/version.html:117
 msgid "New text (optional)"
 msgstr "Nuovo testo (facoltativo)"
 
-#: templates/quotations/version.html:106
+#: templates/quotations/version.html:122
 #, python-format
 msgid "The total is above €%(amount)s. Add “%(title)s”? (Only a suggestion.)"
 msgstr "Il totale supera €%(amount)s. Aggiungere “%(title)s”? (Solo un suggerimento.)"
 
-#: templates/quotations/version.html:107
+#: templates/quotations/version.html:123
 msgid "Add it"
 msgstr "Aggiungi"
 
-#: templates/quotations/version.html:114 templates/visits/visit_form.html:57
+#: templates/quotations/version.html:130 templates/visits/visit_form.html:57
 msgid "never printed"
 msgstr "mai stampata"
 
-#: templates/quotations/version.html:119
-msgid "Save and preview PDF"
-msgstr "Salva e vedi PDF"
-
-#: templates/quotations/version.html:120
+#: templates/quotations/version.html:135
 msgid "Save, create the final PDF and lock this version?"
 msgstr "Salvare, creare il PDF definitivo e bloccare questa versione?"
 
-#: templates/quotations/version.html:120
+#: templates/quotations/version.html:135
 msgid "Save and mark as sent"
 msgstr "Salva e segna come inviato"
 
-#: templates/quotations/version.html:132
+#: templates/quotations/version.html:147
 msgid "Valid until"
 msgstr "Valido fino al"
 
-#: templates/quotations/version.html:133
+#: templates/quotations/version.html:148
 msgid "Language"
 msgstr "Lingua"
 
-#: templates/quotations/version.html:134
+#: templates/quotations/version.html:149
 msgid "Accepted on"
 msgstr "Accettato il"
 
-#: templates/quotations/version.html:164
+#: templates/quotations/version.html:179
 msgid "Totals"
 msgstr "Totali"
 
-#: templates/quotations/version.html:165 templates/visits/visit_form.html:48
+#: templates/quotations/version.html:180 templates/visits/visit_form.html:48
 msgid "Updated when you save."
 msgstr "Aggiornati quando salvi."
 
-#: templates/quotations/version.html:170
+#: templates/quotations/version.html:185
 msgid "Standard value"
 msgstr "Valore standard"
 
-#: templates/quotations/version.html:177
+#: templates/quotations/version.html:192
 msgid "Saving vs earlier quote"
 msgstr "Risparmio rispetto al preventivo precedente"
 
-#: templates/quotations/version.html:186
-msgid "Discard this draft?"
-msgstr "Eliminare questa bozza?"
-
-#: templates/quotations/version.html:188
-msgid "Discard draft"
-msgstr "Elimina bozza"
-
-#: templates/quotations/version.html:194
-msgid "Open"
-msgstr "Apri"
-
-#: templates/quotations/version.html:196
-msgid "Share"
-msgstr "Condividi"
-
-#: templates/quotations/version.html:198
-msgid ""
-"Sharing isn't available in this browser, so the PDF was downloaded instead. "
-"Send it from your downloads."
-msgstr "La condivisione non è disponibile in questo browser, quindi il PDF è stato scaricato. Invialo dai tuoi download."
-
-#: templates/quotations/version.html:202
+#: templates/quotations/version.html:204
 msgid "Patient said yes"
 msgstr "Il paziente ha detto sì"
 
-#: templates/quotations/version.html:205
+#: templates/quotations/version.html:207
 msgid "Mark as accepted"
 msgstr "Segna come accettato"
 
-#: templates/quotations/version.html:207
+#: templates/quotations/version.html:209
 msgid "Patient said no"
 msgstr "Il paziente ha detto no"
 
-#: templates/quotations/version.html:210
+#: templates/quotations/version.html:212
 msgid "Mark as declined"
 msgstr "Segna come rifiutato"
 
-#: templates/quotations/version.html:216
+#: templates/quotations/version.html:218
 msgid "Planned from this preventiv:"
 msgstr "Pianificate da questo preventivo:"
 
-#: templates/quotations/version.html:220
+#: templates/quotations/version.html:222
 msgid "Plan the visits from this preventiv"
 msgstr "Pianifica le visite da questo preventivo"
 
-#: templates/quotations/version.html:221
+#: templates/quotations/version.html:223
 msgid ""
 "Creates Visit 1, Visit 2… with these treatments and prices, ready to book "
 "and mark done."
 msgstr "Crea Visita 1, Visita 2… con questi trattamenti e prezzi, pronte da prenotare e segnare come fatte."
-
-#: templates/quotations/version.html:226
-msgid "Revise (new version)"
-msgstr "Rivedi (nuova versione)"
-
-#: templates/quotations/version.html:229
-msgid "Copy as a new preventiv"
-msgstr "Copia come nuovo preventivo"
 
 #: templates/visits/_tab.html:3 templates/visits/visit_form.html:9
 msgid "New visit"
@@ -4426,6 +4470,27 @@ msgstr "Salva visita"
 #: templates/visits/visit_form.html:69
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Draft discarded."
+#~ msgstr "Bozza eliminata."
+
+#~ msgid "Save and preview PDF"
+#~ msgstr "Salva e vedi PDF"
+
+#~ msgid "Discard this draft?"
+#~ msgstr "Eliminare questa bozza?"
+
+#~ msgid "Discard draft"
+#~ msgstr "Elimina bozza"
+
+#~ msgid "Open"
+#~ msgstr "Apri"
+
+#~ msgid "Revise (new version)"
+#~ msgstr "Rivedi (nuova versione)"
+
+#~ msgid "Copy as a new preventiv"
+#~ msgstr "Copia come nuovo preventivo"
 
 #~ msgid "Search notes"
 #~ msgstr "Cerca nelle note"

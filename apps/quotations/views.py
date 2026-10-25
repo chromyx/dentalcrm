@@ -49,6 +49,19 @@ def _price_data(version, services_qs):
     return data
 
 
+@require_POST
+def archive(request, pk):
+    """Delete = archive: the preventiv and all its versions leave every list but can be restored (nothing is lost)."""
+    quotation = get_object_or_404(Quotation.all_objects, pk=pk)
+    if request.POST.get("restore"):
+        quotation.restore()
+        messages.success(request, _("Preventiv %(ref)s restored.") % {"ref": quotation.reference})
+        return redirect(_builder_url(quotation.versions.order_by("-version_no").first()))
+    quotation.archive()
+    messages.success(request, _("Preventiv %(ref)s deleted. It can be restored from the patient's Preventivs tab.") % {"ref": quotation.reference})
+    return redirect(f"{reverse('people:detail', args=[quotation.person_id])}?tab=preventivs")
+
+
 def version_detail(request, pk):
     version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person", "accepted_option"), pk=pk)
     forms = None
@@ -149,7 +162,9 @@ def _handle(request, version):
         return redirect(_builder_url(version)), None
     if action == "discard":
         quotation = services.discard_draft(version)
-        messages.success(request, _("Draft discarded."))
+        messages.success(request, _("Deleted."))
+        if version.version_no > 1:  # back to the newest remaining version
+            return redirect(_builder_url(quotation.versions.order_by("-version_no").first())), None
         return redirect(f"{reverse('people:detail', args=[quotation.person_id])}?tab=preventivs"), None
     return redirect(_builder_url(version)), None
 

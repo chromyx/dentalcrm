@@ -28,8 +28,9 @@
   </section>
 
   <section class="card">
-    <h2>{% translate "New leads to contact" %} <span class="count">{{ new_leads|length }}</span></h2>
+    <h2>{% translate "New leads to contact" %} <span class="count">{{ new_leads_count }}</span></h2>
     {% for lead in new_leads %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every new lead has been contacted." %}</p>{% endfor %}
+    {% if new_leads_count > new_leads|length %}<p><a href="{% url 'people:lead_list' %}?status=new&amp;sort=received">{% blocktranslate with n=new_leads_count %}See all {{ n }} →{% endblocktranslate %}</a></p>{% endif %}
   </section>
 
   <section class="card">
