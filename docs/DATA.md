@@ -40,8 +40,9 @@ Most of it is reached from **one place: the patient file** (Patients → a name)
 ## Money
 | What | Main details | See and change it | Since |
 |---|---|---|---|
-| **Expenses** | Group (getting the patient / travel and stay / clinic), category (lead cost, flight, hotel, transfer/taxi, X-ray, other), amount, currency, date, paid by, supplier, status, visit, **receipt**, notes | Patient file → **Money** (totals also in Overview) | C2 (started) |
-| Payments, deposits, refunds, balance | Amount, how they paid, date, visit | Patient file → **Money**; **Finances** page | C1 (planned) |
+| **Expenses (costs)** | Euro value frozen with the rate of its day; group (getting the patient / travel and stay / clinic), category (lead cost, flight, hotel, transfer/taxi, X-ray, other), amount, currency, date, paid by, supplier, status, visit, **receipt**, notes | Patient file → **Money** (totals also in Overview) | C2 (started) |
+| **Payments** (deposit, payment, refund) | Amount, currency, **euro value frozen with the rate of its day**, how they paid, date, visit, note; receipt PDF made from it | Patient file → **Money**; **Finances** page | C1 |
+| Price and balance | Not stored: the price comes from the visits (or the accepted preventiv); balance = price − payments | Money tab, Finances | C1 |
 | Financing | | Patient file → Money + preventiv | C3 (planned) |
 | **Clinic totals** | Costs per group for a period, then per patient | **Finances** page | 2026-10-25 |
 | Exchange rates | EUR → ALL, with history | Settings | A4 |

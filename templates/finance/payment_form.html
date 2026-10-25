@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% if payment.pk %}{{ payment.get_kind_display }}{% else %}{% translate "New payment" %}{% endif %} · {{ person.display_name }}{% endblock %}
+{% block mobile_title %}{% if payment.pk %}{{ payment.get_kind_display }}{% else %}{% translate "New payment" %}{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' person.pk %}?tab=money">← {{ person.display_name }}</a></p>
+<h1>{% if payment.pk %}{{ payment.get_kind_display }} {{ payment.number }}{% else %}{% translate "New payment" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
+{% if payment.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
+{% if money.balance is not None %}<p class="muted">{% translate "Still to pay" %}: <strong>{% money money.balance "EUR" %}</strong></p>{% endif %}
+
+<form method="post" class="card form">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <button class="btn primary wide" type="submit">{% translate "Save payment" %}</button>
+</form>
+
+{% if payment.pk %}
+<div class="actions" style="margin-top:12px">
+  <a class="btn" href="{% url 'finance:payment_receipt' payment.pk %}" target="_blank" rel="noopener">{% translate "Receipt PDF" %}</a>
+  <form method="post" action="{% url 'finance:payment_archive' payment.pk %}"{% if not payment.is_archived %} onsubmit="return confirm('{% filter escapejs %}{% translate "Archive this payment? Nothing is deleted and it can be restored." %}{% endfilter %}')"{% endif %}>{% csrf_token %}
+    {% if payment.is_archived %}<input type="hidden" name="restore" value="1"><button class="btn" type="submit">{% translate "Restore" %}</button>
+    {% else %}<button class="btn" type="submit">{% translate "Archive" %}</button>{% endif %}
+  </form>
+</div>
+{% endif %}
+{% endblock %}

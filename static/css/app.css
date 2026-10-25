@@ -273,6 +273,32 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
 .r-head .r-remove { flex-direction: row !important; align-items: center; gap: 5px; color: var(--ink) !important; }
 .add-row-btn { width: 100%; border-style: dashed; min-height: 44px; }
 .custom-name { display: flex; flex-direction: column; gap: 3px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); }
+.kpi > span { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.kpi > strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.kpi.warn { border-color: #fbbf24; background: #fffbeb; }
+.kpi.good > strong { color: #166534; } .kpi.bad > strong { color: #991b1b; }
+/* Finances page */
+.fin-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; }
+.fin-dates { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); }
+.fin-dates input { font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.legend { display: flex; gap: 16px; font-size: .85rem; color: var(--ink-2); margin-bottom: 8px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.sw-received, .bar-received { background: #2a78d6; }
+.sw-costs, .bar-costs { background: #eb6834; }
+.bar-chart { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 200px; align-items: end; border-bottom: 1px solid var(--line); padding-top: 8px; }
+.bar-month { display: flex; flex-direction: column; align-items: center; height: 100%; cursor: pointer; outline: none; border-radius: 4px; }
+.bar-month:hover, .bar-month:focus { background: var(--bg); }
+.bar-pair { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.bar { width: 38%; max-width: 18px; min-height: 0; border-radius: 4px 4px 0 0; }
+.bar-label { font-size: .7rem; color: var(--muted); padding: 4px 0 2px; }
+.chart-tip { position: absolute; top: 0; width: 160px; padding: 8px 10px; background: var(--ink, #1f2937); color: #fff; font-size: .78rem; border-radius: 6px; white-space: pre-line; pointer-events: none; z-index: 2; }
+.split-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.split-row:first-of-type { border-top: 0; }
+.fin-search { width: 100%; max-width: 320px; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 8px; }
+.sortable th { cursor: pointer; user-select: none; white-space: nowrap; }
+.sortable th[data-dir=asc]::after { content: " ▲"; font-size: .7em; } .sortable th[data-dir=desc]::after { content: " ▼"; font-size: .7em; }
 .schedule { margin-bottom: 16px; border-left: 4px solid var(--brand); }
 .fu-time { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2em; color: var(--brand-dark); }
 .new-svc { margin-left: 4px; }

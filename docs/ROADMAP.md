@@ -36,6 +36,11 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 - ✅ **Today:** Today's schedule (by time) and Tomorrow first, then follow-ups, new leads, **preventivs waiting for an answer**, visits, going cold, next 7 days.
 - Next: Phase 2, money: C1 payments, then the professional Finances page.
 
+## Phase 2 (done)
+- ✅ **C1 Payments** (see Milestone C).
+- ✅ **Finances page:** period (month, last month, quarter, year, all, own dates); cards for received, costs, net, still to be paid, preventivs accepted; 12-month chart (received vs costs, tap a month, table view); received by payment method and by lead source; costs by type; patients who still owe; per-patient table (price, paid, costs, net, still to pay) with search and sorting; payments of the period; **Excel (CSV) export**.
+- Next: B5 before/after, then Meta (E2–E3) with automatic lead cost.
+
 ## Milestone A — Preventiv live (first real use)
 | | Step | Contents |
 |---|---|---|
@@ -74,7 +79,7 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 ## Milestone C — Money
 | | Step | Contents |
 |---|---|---|
-| ⬜ | C1 Payments and balances | Final treatment price, deposits, payments (with **how they paid**: cash, card, bank transfer, financing partner), refunds, corrections, frozen exchange rates, balance on the Money tab and on the **Finances** page per patient; 💡 a payment can be linked to a visit, so each visit shows paid / still due |
+| ✅ | C1 Payments and balances | **Money tab:** price (from the visits, or the accepted preventiv), paid, **still to pay** (or paid in advance), and what's due now for done visits. **Payments**: deposit / payment / refund, amount and currency, date, **how they paid** (cash, card, bank transfer, financing partner, other), visit, note; **payment receipt PDF** (IT/EN) also in the Payments and receipts folder. Each visit shows what's paid. Every payment and cost keeps its **euro value frozen with the rate of its day**. No separate charges table: the visits are the price |
 | 🟨 | C2 Expenses | **Done early (2026-10-25):** **Expenses** tab on the patient file. Lead/advertising cost kept apart from travel and stay (flight, hotel, transfer/taxi) and clinic costs (X-ray, other). Amount and currency, date, paid by, supplier, status, linked visit, **receipt photo or PDF** (private), notes; totals per group in Overview. **Still to do:** the €3,000 suggestion setting, and expenses created automatically from travel bookings (D3) |
 | ⬜ | C3 Financing | **Added 2026-10-25: the clinic plans to offer financing soon.** This replaces the spec's "financing tag only" (§13). Proposed, to confirm with the clinic once the financing partner is known: **(1)** on the preventiv, an optional "from € X / month" line (amount, months, rate entered once in Settings per partner), printed on the PDF; **(2)** on the patient file, a **financing record**: partner, amount financed, months, monthly instalment, status (asked → approved / refused → active → paid off), contract documents; **(3)** payments received from the partner count in the balance (C1); **(4)** a list of patients by financing status. 💡 The monthly amount is calculated automatically from the preventiv total |
 

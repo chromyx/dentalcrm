@@ -1,0 +1,76 @@
+"""Payments (C1): entered on the Money tab, frozen euro value, receipt PDF, paid per visit."""
+
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from django.urls import reverse
+
+from apps.core.models import ExchangeRate
+from apps.finance import pdf
+from apps.finance.models import Payment
+from apps.people.models import Person
+from apps.visits.models import Visit, VisitItem
+
+pytestmark = pytest.mark.django_db
+D = Decimal
+
+
+@pytest.fixture
+def logged_in(client, django_user_model):
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
+    return client
+
+
+@pytest.fixture
+def person():
+    return Person.objects.create(first_name="Marta", last_name="Morales", preferred_language="it")
+
+
+def post(client, person, **data):
+    base = {"kind": "payment", "amount": "300", "currency": "EUR", "date": "2026-11-08", "method": "card", "visit": "", "note": ""}
+    return client.post(reverse("finance:payment_create", args=[person.pk]), {**base, **data})
+
+
+def test_add_payment_for_a_visit_and_see_paid_and_balance(logged_in, person):
+    visit = Visit.objects.create(person=person, number=1, status="booked", date=date(2026, 11, 8))
+    VisitItem.objects.create(visit=visit, name="Implant", unit_price=D("1200"))
+    response = post(logged_in, person, visit=visit.pk, note="deposit at arrival")
+    assert response.status_code == 302 and response.url.endswith("?tab=money")
+    payment = Payment.objects.get()
+    assert payment.amount_eur == D("300.00") and payment.visit == visit
+    money_tab = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "money"}).content.decode()
+    assert "€1,200.00" in money_tab and "€900.00" in money_tab  # price and still to pay
+    visits_tab = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "visits"}).content.decode()
+    assert "paid €300.00" in visits_tab
+
+
+def test_lek_payment_keeps_the_rate_of_its_day(logged_in, person):
+    response = post(logged_in, person, amount="10000", currency="ALL")
+    assert response.status_code == 200 and not Payment.objects.exists()  # no rate yet: the form asks for it
+    ExchangeRate.objects.create(all_per_eur=D("100"))
+    post(logged_in, person, amount="10000", currency="ALL")
+    payment = Payment.objects.get()
+    assert (payment.amount_eur, payment.rate_used) == (D("100.00"), D("100"))
+    ExchangeRate.objects.create(all_per_eur=D("50"))
+    payment.note = "changed note only"
+    payment.save()
+    payment.refresh_from_db()
+    assert payment.amount_eur == D("100.00")  # unchanged: frozen
+
+
+def test_refund_counts_negative_and_receipt_pdf(logged_in, person):
+    post(logged_in, person, amount="500")
+    post(logged_in, person, kind="refund", amount="100", method="transfer")
+    refund = Payment.objects.get(kind="refund")
+    assert refund.signed_eur == D("-100.00")
+    html_it = logged_in.get(reverse("finance:payment_receipt", args=[refund.pk]))
+    assert html_it["Content-Type"] == "application/pdf" and html_it.content[:4] == b"%PDF"
+    assert refund.number in pdf.receipt_filename(refund)
+
+
+def test_receipts_appear_in_the_payments_folder(person):
+    from apps.documents.services import folders
+
+    Payment.objects.create(person=person, amount=D("50"))
+    assert {f["key"]: f["count"] for f in folders(person)}["payments"] == 1

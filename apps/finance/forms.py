@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.images import validate_image
 from apps.quotations.forms import MONEY
 
-from .models import Expense
+from .models import Expense, Payment
 
 RECEIPT_MAX_MB = 15
 
@@ -30,6 +30,16 @@ class ExpenseForm(forms.ModelForm):
         self.fields["visit"].required = False
         self._old_receipt = Expense.all_objects.filter(pk=self.instance.pk).values_list("receipt", flat=True).first() if self.instance.pk else ""
 
+    def clean(self):
+        cleaned = super().clean()
+        try:
+            self.instance.amount, self.instance.currency = cleaned.get("amount"), cleaned.get("currency")
+            if cleaned.get("amount") is not None:
+                self.instance.freeze_eur()
+        except ValidationError as exc:
+            self.add_error("currency", exc)
+        return cleaned
+
     def clean_receipt(self):
         upload = self.cleaned_data.get("receipt")
         if not upload or not hasattr(upload, "content_type"):
@@ -49,3 +59,25 @@ class ExpenseForm(forms.ModelForm):
         if commit and self._old_receipt and self._old_receipt != expense.receipt.name:
             expense.receipt.storage.delete(self._old_receipt)  # replaced or cleared: the old file goes too
         return expense
+
+
+class PaymentForm(forms.ModelForm):
+    class Meta:
+        model = Payment
+        fields = ["kind", "amount", "currency", "date", "method", "visit", "note"]
+        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), "amount": forms.NumberInput(attrs=MONEY)}
+
+    def __init__(self, *args, person, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["visit"].queryset = person.visits.all()
+        self.fields["visit"].required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        try:
+            self.instance.amount, self.instance.currency = cleaned.get("amount"), cleaned.get("currency")
+            if cleaned.get("amount") is not None:
+                self.instance.freeze_eur()
+        except ValidationError as exc:
+            self.add_error("currency", exc)
+        return cleaned

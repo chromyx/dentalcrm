@@ -151,13 +151,21 @@ def person_detail(request, pk):
 
     context["visit_tags"] = visit_services.auto_tags(person)
     if tab == "visits":
-        context["visits"] = person.visits.prefetch_related("items")
+        from apps.finance.services import visit_payments
+
+        context["visits"] = list(person.visits.prefetch_related("items"))
+        paid = visit_payments(person)
+        for v in context["visits"]:
+            v.paid_eur = paid.get(v.pk)
     if tab in ("money", "overview"):
         from apps.finance.services import summary
 
         context["expense_summary"] = summary(person)
     if tab == "money":
+        from apps.finance.services import money
+
         context["expenses"] = person.expenses.select_related("visit")
+        context["money"] = money(person)
     if tab == "overview":
         open_quote = person.quotations.prefetch_related("versions").first()
         context["latest_quote"] = max(open_quote.versions.all(), key=lambda v: v.version_no) if open_quote else None

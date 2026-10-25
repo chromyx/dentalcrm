@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 20:09+0100\n"
+"POT-Creation-Date: 2026-10-25 20:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,7 +77,7 @@ msgstr "Rimosso (oltre il periodo di conservazione)"
 msgid "kind"
 msgstr "tipo"
 
-#: apps/backups/models.py:20 apps/finance/models.py:54
+#: apps/backups/models.py:20 apps/finance/models.py:141
 #: apps/people/models.py:272 apps/quotations/models.py:61
 #: apps/visits/models.py:26
 msgid "status"
@@ -143,7 +143,7 @@ msgstr "per arcata"
 msgid "per treatment"
 msgstr "per trattamento"
 
-#: apps/catalogue/models.py:47 apps/finance/models.py:46
+#: apps/catalogue/models.py:47 apps/finance/models.py:133
 msgid "category"
 msgstr "categoria"
 
@@ -174,9 +174,9 @@ msgid ""
 "Optional. Shown crossed out next to the price when a preventiv shows savings."
 msgstr "Facoltativo. Mostrato barrato accanto al prezzo quando il preventivo mostra il risparmio."
 
-#: apps/catalogue/models.py:58 apps/finance/models.py:50
-#: apps/quotations/forms.py:59 apps/quotations/models.py:63
-#: apps/visits/models.py:30
+#: apps/catalogue/models.py:58 apps/finance/models.py:78
+#: apps/finance/models.py:137 apps/quotations/forms.py:59
+#: apps/quotations/models.py:63 apps/visits/models.py:30
 msgid "currency"
 msgstr "valuta"
 
@@ -222,7 +222,7 @@ msgstr "servizi"
 msgid "name"
 msgstr "nome"
 
-#: apps/catalogue/models.py:83 apps/finance/models.py:47
+#: apps/catalogue/models.py:83 apps/finance/models.py:134
 #: apps/quotations/models.py:134
 msgid "description"
 msgstr "descrizione"
@@ -241,9 +241,10 @@ msgid "quantity"
 msgstr "quantità"
 
 #: apps/catalogue/models.py:103 apps/documents/models.py:39
-#: apps/finance/models.py:56 apps/quotations/forms.py:111
-#: apps/quotations/models.py:136 apps/quotations/models.py:178
-#: apps/visits/models.py:43 templates/catalogue/package_list.html:17
+#: apps/finance/models.py:82 apps/finance/models.py:143
+#: apps/quotations/forms.py:111 apps/quotations/models.py:136
+#: apps/quotations/models.py:178 apps/visits/models.py:43
+#: templates/catalogue/package_list.html:17
 msgid "visit"
 msgstr "visita"
 
@@ -255,7 +256,9 @@ msgstr "1, 2… o vuoto."
 msgid "Included services"
 msgstr "Servizi inclusi"
 
-#: apps/catalogue/models.py:122 templates/quotations/pdf.html:138
+#: apps/catalogue/models.py:122 apps/finance/models.py:65
+#: templates/finance/_tab.html:12 templates/quotations/pdf.html:138
+#: templates/visits/_tab.html:17
 msgid "Payment"
 msgstr "Pagamento"
 
@@ -276,7 +279,8 @@ msgid "Clinical note"
 msgstr "Nota clinica"
 
 #: apps/catalogue/models.py:127 apps/documents/models.py:26
-#: apps/finance/models.py:26 apps/people/models.py:219
+#: apps/finance/models.py:73 apps/finance/models.py:113
+#: apps/people/models.py:219
 msgid "Other"
 msgstr "Altro"
 
@@ -533,8 +537,8 @@ msgstr "lek per 1 euro"
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:158 apps/people/forms.py:37 apps/people/models.py:149
-#: apps/people/models.py:156
+#: apps/core/models.py:158 apps/finance/models.py:83 apps/people/forms.py:37
+#: apps/people/models.py:149 apps/people/models.py:156
 msgid "note"
 msgstr "nota"
 
@@ -663,7 +667,7 @@ msgstr "data della foto o del documento"
 msgid "Filled in from the camera when the photo has it."
 msgstr "Compilata dalla fotocamera quando la foto la contiene."
 
-#: apps/documents/models.py:40 apps/finance/models.py:59
+#: apps/documents/models.py:40 apps/finance/models.py:146
 #: apps/people/forms.py:116 apps/people/models.py:132 apps/people/models.py:157
 msgid "notes"
 msgstr "note"
@@ -702,7 +706,11 @@ msgstr "PDF del preventivo"
 msgid "Visit PDF"
 msgstr "PDF della visita"
 
-#: apps/documents/services.py:85
+#: apps/documents/services.py:87 templates/finance/receipt_pdf.html:26
+msgid "Payment receipt"
+msgstr "Ricevuta di pagamento"
+
+#: apps/documents/services.py:90
 msgid "Expense receipt"
 msgstr "Ricevuta di spesa"
 
@@ -725,8 +733,8 @@ msgstr "Scegli almeno un file."
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/documents/views.py:83 apps/finance/views.py:59 apps/people/views.py:233
-#: apps/visits/views.py:80
+#: apps/documents/views.py:83 apps/finance/views.py:75
+#: apps/finance/views.py:125 apps/people/views.py:241 apps/visits/views.py:80
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -734,126 +742,201 @@ msgstr "Ripristinato."
 msgid "File archived. Nothing was deleted; it can be restored."
 msgstr "File archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/forms.py:38
+#: apps/finance/forms.py:48
 #, python-format
 msgid "The file must be smaller than %(mb)s MB."
 msgstr "Il file deve essere più piccolo di %(mb)s MB."
 
-#: apps/finance/models.py:21
+#: apps/finance/models.py:33 apps/quotations/services.py:159
+msgid "Add the EUR → ALL exchange rate in Settings first."
+msgstr "Aggiungi prima il tasso di cambio EUR → ALL nelle Impostazioni."
+
+#: apps/finance/models.py:41 apps/quotations/models.py:65
+msgid "lek per euro used"
+msgstr "lek per euro usati"
+
+#: apps/finance/models.py:42
+msgid "value in EUR"
+msgstr "valore in EUR"
+
+#: apps/finance/models.py:64
+msgid "Deposit"
+msgstr "Acconto"
+
+#: apps/finance/models.py:66
+msgid "Refund"
+msgstr "Rimborso"
+
+#: apps/finance/models.py:69
+msgid "Cash"
+msgstr "Contanti"
+
+#: apps/finance/models.py:70
+msgid "Card"
+msgstr "Carta"
+
+#: apps/finance/models.py:71
+msgid "Bank transfer"
+msgstr "Bonifico"
+
+#: apps/finance/models.py:72
+msgid "Financing partner"
+msgstr "Finanziamento"
+
+#: apps/finance/models.py:76 apps/people/models.py:268
+msgid "type"
+msgstr "tipo"
+
+#: apps/finance/models.py:77 apps/finance/models.py:136
+#: apps/quotations/forms.py:145 apps/quotations/models.py:162
+msgid "amount"
+msgstr "importo"
+
+#: apps/finance/models.py:79 apps/finance/models.py:138
+#: apps/people/forms.py:211 apps/visits/models.py:27
+msgid "date"
+msgstr "data"
+
+#: apps/finance/models.py:80
+msgid "how they paid"
+msgstr "come ha pagato"
+
+#: apps/finance/models.py:89
+msgid "payment"
+msgstr "pagamento"
+
+#: apps/finance/models.py:90
+msgid "payments"
+msgstr "pagamenti"
+
+#: apps/finance/models.py:108
 msgid "Lead / advertising cost"
 msgstr "Costo contatto / pubblicità"
 
-#: apps/finance/models.py:22 templates/finance/_tab.html:4
+#: apps/finance/models.py:109 templates/finance/_tab.html:25
 msgid "Flight"
 msgstr "Volo"
 
-#: apps/finance/models.py:23 templates/finance/_tab.html:5
+#: apps/finance/models.py:110 templates/finance/_tab.html:26
 msgid "Hotel"
 msgstr "Hotel"
 
-#: apps/finance/models.py:24
+#: apps/finance/models.py:111
 msgid "Transfer / taxi"
 msgstr "Transfer / taxi"
 
-#: apps/finance/models.py:25
+#: apps/finance/models.py:112
 msgid "X-ray / scan"
 msgstr "Radiografia / scansione"
 
-#: apps/finance/models.py:29
+#: apps/finance/models.py:116
 msgid "Getting the patient"
 msgstr "Acquisizione del paziente"
 
-#: apps/finance/models.py:30
+#: apps/finance/models.py:117
 msgid "Travel and stay"
 msgstr "Viaggio e soggiorno"
 
-#: apps/finance/models.py:31
+#: apps/finance/models.py:118
 msgid "Clinic and other"
 msgstr "Clinica e altro"
 
-#: apps/finance/models.py:34
+#: apps/finance/models.py:121
 msgctxt "expense status"
 msgid "Planned"
 msgstr "Prevista"
 
-#: apps/finance/models.py:35
+#: apps/finance/models.py:122
 msgctxt "expense status"
 msgid "Paid"
 msgstr "Pagata"
 
-#: apps/finance/models.py:36
+#: apps/finance/models.py:123
 msgctxt "expense status"
 msgid "Cancelled"
 msgstr "Annullata"
 
-#: apps/finance/models.py:39
+#: apps/finance/models.py:126
 msgid "Clinic"
 msgstr "Clinica"
 
-#: apps/finance/models.py:40 templates/finance/overview.html:29
-#: templates/people/lead_board.html:28 templates/people/lead_list.html:39
-#: templates/people/person_detail.html:22 templates/people/search.html:23
+#: apps/finance/models.py:127 templates/finance/overview.html:85
+#: templates/finance/receipt_pdf.html:30 templates/people/lead_board.html:28
+#: templates/people/lead_list.html:39 templates/people/person_detail.html:22
+#: templates/people/search.html:23
 msgid "Patient"
 msgstr "Paziente"
 
-#: apps/finance/models.py:48
+#: apps/finance/models.py:135
 msgid "e.g. Ryanair BGY–TIA 12.11, Hotel Rogner 3 nights"
 msgstr "es. Ryanair BGY–TIA 12.11, Hotel Rogner 3 notti"
 
-#: apps/finance/models.py:49 apps/quotations/forms.py:145
-#: apps/quotations/models.py:162
-msgid "amount"
-msgstr "importo"
-
-#: apps/finance/models.py:51 apps/people/forms.py:211 apps/visits/models.py:27
-msgid "date"
-msgstr "data"
-
-#: apps/finance/models.py:52 templates/finance/_tab.html:20
+#: apps/finance/models.py:139 templates/finance/_tab.html:40
 msgid "paid by"
 msgstr "pagato da"
 
-#: apps/finance/models.py:53
+#: apps/finance/models.py:140
 msgid "supplier"
 msgstr "fornitore"
 
-#: apps/finance/models.py:57 templates/finance/_tab.html:20
+#: apps/finance/models.py:144 templates/finance/_tab.html:18
+#: templates/finance/_tab.html:40
 msgid "receipt"
 msgstr "ricevuta"
 
-#: apps/finance/models.py:58
+#: apps/finance/models.py:145
 msgid "Photo or PDF, up to 15 MB."
 msgstr "Foto o PDF, fino a 15 MB."
 
-#: apps/finance/models.py:65
+#: apps/finance/models.py:152
 msgid "expense"
 msgstr "spesa"
 
-#: apps/finance/models.py:66
+#: apps/finance/models.py:153
 msgid "expenses"
 msgstr "spese"
 
-#: apps/finance/services.py:13
+#: apps/finance/services.py:20
 msgid "This month"
 msgstr "Questo mese"
 
-#: apps/finance/services.py:13
+#: apps/finance/services.py:20
 msgid "Last month"
 msgstr "Mese scorso"
 
-#: apps/finance/services.py:13
+#: apps/finance/services.py:20
+msgid "This quarter"
+msgstr "Questo trimestre"
+
+#: apps/finance/services.py:21
 msgid "This year"
 msgstr "Quest'anno"
 
-#: apps/finance/services.py:13
+#: apps/finance/services.py:21
 msgid "All time"
 msgstr "Sempre"
 
-#: apps/finance/views.py:35
+#: apps/finance/services.py:141
+msgid "No lead source"
+msgstr "Senza provenienza"
+
+#: apps/finance/services.py:237 templates/finance/_tab.html:24
+msgid "Cost"
+msgstr "Costo"
+
+#: apps/finance/views.py:49
+msgid "Payment saved."
+msgstr "Pagamento salvato."
+
+#: apps/finance/views.py:78
+msgid "Payment archived. Nothing was deleted; it can be restored."
+msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
+
+#: apps/finance/views.py:101
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:62
+#: apps/finance/views.py:128
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
@@ -1274,10 +1357,6 @@ msgstr "Annullato"
 msgid "Follow-up"
 msgstr "Richiamo"
 
-#: apps/people/models.py:268
-msgid "type"
-msgstr "tipo"
-
 #: apps/people/models.py:269
 msgid "due"
 msgstr "scadenza"
@@ -1315,7 +1394,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:199
+#: apps/people/services.py:80 apps/people/views.py:207
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -1361,33 +1440,33 @@ msgstr "Documenti"
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:190
+#: apps/people/views.py:198
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:192
+#: apps/people/views.py:200
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:206
+#: apps/people/views.py:214
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:239
+#: apps/people/views.py:247
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."
 
-#: apps/people/views.py:262 apps/people/views.py:273
+#: apps/people/views.py:270 apps/people/views.py:281
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:264
+#: apps/people/views.py:272
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:290
+#: apps/people/views.py:298
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -1608,10 +1687,6 @@ msgstr "50 / 50"
 msgid "Custom amounts"
 msgstr "Importi personalizzati"
 
-#: apps/quotations/models.py:65
-msgid "lek per euro used"
-msgstr "lek per euro usati"
-
 #: apps/quotations/models.py:66
 msgid "Frozen when list prices were converted to lek."
 msgstr "Fissato quando i prezzi di listino sono stati convertiti in lek."
@@ -1729,10 +1804,6 @@ msgstr "Questa versione è già stata inviata e non può cambiare. Usa “Rivedi
 #: apps/quotations/services.py:199 templates/quotations/pdf.html:61
 msgid "Treatment quotation"
 msgstr "Preventivo"
-
-#: apps/quotations/services.py:159
-msgid "Add the EUR → ALL exchange rate in Settings first."
-msgstr "Aggiungi prima il tasso di cambio EUR → ALL nelle Impostazioni."
 
 #: apps/quotations/services.py:259
 msgid "Add at least one treatment."
@@ -2025,7 +2096,7 @@ msgstr "Tipo di record"
 msgid "All record types"
 msgstr "Tutti i tipi"
 
-#: templates/audit/history.html:20
+#: templates/audit/history.html:20 templates/finance/overview.html:16
 msgid "From"
 msgstr "Dal"
 
@@ -2272,7 +2343,8 @@ msgid "Qty"
 msgstr "Q.tà"
 
 #: templates/catalogue/package_form.html:19 templates/documents/_tab.html:19
-#: templates/people/person_detail.html:45 templates/quotations/_row.html:12
+#: templates/finance/receipt_pdf.html:34 templates/people/person_detail.html:45
+#: templates/quotations/_row.html:12
 msgid "Visit"
 msgstr "Visita"
 
@@ -2568,12 +2640,12 @@ msgstr "Foto o file"
 msgid "Date, visit and note (optional)"
 msgstr "Data, visita e nota (facoltativo)"
 
-#: templates/documents/_tab.html:18
+#: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
 msgid "Date"
 msgstr "Data"
 
-#: templates/documents/_tab.html:20 templates/people/_timeline.html:11
-#: templates/quotations/version.html:135
+#: templates/documents/_tab.html:20 templates/finance/receipt_pdf.html:35
+#: templates/people/_timeline.html:11 templates/quotations/version.html:135
 msgid "Note"
 msgstr "Nota"
 
@@ -2614,7 +2686,8 @@ msgid "upload failed, check the connection and try again"
 msgstr "caricamento non riuscito, controlla la connessione e riprova"
 
 #: templates/documents/detail.html:7 templates/finance/expense_form.html:8
-#: templates/people/person_detail.html:10 templates/visits/visit_form.html:16
+#: templates/finance/payment_form.html:8 templates/people/person_detail.html:10
+#: templates/visits/visit_form.html:16
 msgid "Archived. Nothing was deleted."
 msgstr "Archiviato. Nulla è stato eliminato."
 
@@ -2645,13 +2718,14 @@ msgid "Archive this file? Nothing is deleted and it can be restored."
 msgstr "Archiviare questo file? Non viene cancellato nulla e si può ripristinare."
 
 #: templates/documents/detail.html:32 templates/finance/expense_form.html:19
+#: templates/finance/payment_form.html:21
 #: templates/people/person_detail.html:11 templates/visits/visit_form.html:70
 msgid "Restore"
 msgstr "Ripristina"
 
 #: templates/documents/detail.html:33 templates/finance/expense_form.html:20
-#: templates/people/_note.html:7 templates/people/person_detail.html:185
-#: templates/visits/visit_form.html:71
+#: templates/finance/payment_form.html:22 templates/people/_note.html:7
+#: templates/people/person_detail.html:185 templates/visits/visit_form.html:71
 msgid "Archive"
 msgstr "Archivia"
 
@@ -2689,24 +2763,77 @@ msgstr "Torna indietro e riprova."
 msgid "Back to Today"
 msgstr "Torna a Oggi"
 
-#: templates/finance/_tab.html:3 templates/finance/expense_form.html:3
-#: templates/finance/expense_form.html:4 templates/finance/expense_form.html:7
-msgid "Expense"
-msgstr "Spesa"
+#: templates/finance/_tab.html:3 templates/finance/overview.html:85
+#: templates/quotations/_pdf_lines.html:5 templates/quotations/_row.html:11
+#: templates/visits/_row.html:11 templates/visits/pdf.html:58
+msgid "Price"
+msgstr "Prezzo"
+
+#: templates/finance/_tab.html:4
+msgid "from the visits"
+msgstr "dalle visite"
+
+#: templates/finance/_tab.html:4
+msgid "from the accepted preventiv"
+msgstr "dal preventivo accettato"
+
+#: templates/finance/_tab.html:4
+msgid "no accepted preventiv or visits yet"
+msgstr "ancora nessun preventivo accettato o visita"
+
+#: templates/finance/_tab.html:5
+msgid "Paid"
+msgstr "Pagato"
 
 #: templates/finance/_tab.html:6
-msgid "Lead cost"
-msgstr "Costo contatto"
+msgid "Paid in advance"
+msgstr "Pagato in anticipo"
 
-#: templates/finance/_tab.html:12
+#: templates/finance/_tab.html:6
+msgid "more than the price so far"
+msgstr "più del prezzo finora"
+
+#: templates/finance/_tab.html:7 templates/finance/overview.html:86
+#: templates/finance/payment_form.html:9
+msgid "Still to pay"
+msgstr "Da pagare"
+
+#: templates/finance/_tab.html:8
+msgid "due now for done visits"
+msgstr "dovuto ora per le visite fatte"
+
+#: templates/finance/_tab.html:11
+msgid "Payments"
+msgstr "Pagamenti"
+
+#: templates/finance/_tab.html:20
+msgid "No payments yet."
+msgstr "Ancora nessun pagamento."
+
+#: templates/finance/_tab.html:22 templates/finance/overview.html:24
+#: templates/finance/overview.html:35 templates/finance/overview.html:40
+#: templates/finance/overview.html:53
+msgid "Costs"
+msgstr "Costi"
+
+#: templates/finance/_tab.html:32
 msgid ""
 "Cancelled costs are not counted. Lead and advertising costs are kept apart "
 "from travel costs."
 msgstr "Le spese annullate non sono contate. I costi di contatti e pubblicità restano separati dalle spese di viaggio."
 
-#: templates/finance/_tab.html:22
-msgid "No expenses yet."
-msgstr "Ancora nessuna spesa."
+#: templates/finance/_tab.html:42
+msgid "No costs yet."
+msgstr "Ancora nessun costo."
+
+#: templates/finance/_tab.html:43
+msgid "Lead and advertising costs will come automatically from Meta (step E3)."
+msgstr "I costi di contatti e pubblicità arriveranno automaticamente da Meta (passo E3)."
+
+#: templates/finance/expense_form.html:3 templates/finance/expense_form.html:4
+#: templates/finance/expense_form.html:7
+msgid "Expense"
+msgstr "Spesa"
 
 #: templates/finance/expense_form.html:3 templates/finance/expense_form.html:4
 #: templates/finance/expense_form.html:7
@@ -2725,38 +2852,201 @@ msgstr "Salva spesa"
 msgid "Archive this expense? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa spesa? Non viene cancellato nulla e si può ripristinare."
 
-#: templates/finance/overview.html:9
+#: templates/finance/overview.html:8
+msgid "Export to Excel (CSV)"
+msgstr "Esporta in Excel (CSV)"
+
+#: templates/finance/overview.html:12
 msgid "Period"
 msgstr "Periodo"
 
-#: templates/finance/overview.html:14
-msgid "Costs"
-msgstr "Costi"
+#: templates/finance/overview.html:17
+msgid "to"
+msgstr "a"
 
 #: templates/finance/overview.html:18
-msgid "Total costs"
-msgstr "Totale costi"
+msgid "Show"
+msgstr "Mostra"
 
-#: templates/finance/overview.html:20
+#: templates/finance/overview.html:23 templates/finance/overview.html:34
+#: templates/finance/overview.html:40 templates/finance/overview.html:53
+msgid "Received"
+msgstr "Incassato"
+
+#: templates/finance/overview.html:23
+msgid "payments minus refunds"
+msgstr "pagamenti meno rimborsi"
+
+#: templates/finance/overview.html:24
+msgid "travel, clinic and lead costs"
+msgstr "costi di viaggio, clinica e contatti"
+
+#: templates/finance/overview.html:25 templates/finance/overview.html:86
+msgid "Net"
+msgstr "Netto"
+
+#: templates/finance/overview.html:25
+msgid "received minus costs"
+msgstr "incassato meno costi"
+
+#: templates/finance/overview.html:26
+msgid "Still to be paid"
+msgstr "Ancora da incassare"
+
+#: templates/finance/overview.html:26
+#, python-format
+msgid "%(n)s patient, today"
+msgid_plural "%(n)s patients, today"
+msgstr[0] "%(n)s paziente, oggi"
+msgstr[1] "%(n)s pazienti, oggi"
+
+#: templates/finance/overview.html:27
+msgid "Preventivs accepted"
+msgstr "Preventivi accettati"
+
+#: templates/finance/overview.html:27
+#, python-format
+msgid "%(n)s preventiv"
+msgid_plural "%(n)s preventivs"
+msgstr[0] "%(n)s preventivo"
+msgstr[1] "%(n)s preventivi"
+
+#: templates/finance/overview.html:29
+#, python-format
+msgid ""
+"%(n)s cost in lek has no exchange rate yet and is not counted. Add the rate "
+"in Settings."
+msgid_plural ""
+"%(n)s costs in lek have no exchange rate yet and are not counted. Add the "
+"rate in Settings."
+msgstr[0] "%(n)s costo in lek non ha ancora un cambio e non è contato. Aggiungi il cambio nelle Impostazioni."
+msgstr[1] "%(n)s costi in lek non hanno ancora un cambio e non sono contati. Aggiungi il cambio nelle Impostazioni."
+
+#: templates/finance/overview.html:32
+msgid "Last 12 months"
+msgstr "Ultimi 12 mesi"
+
+#: templates/finance/overview.html:37
+msgid "Received and costs per month, last 12 months"
+msgstr "Incassato e costi per mese, ultimi 12 mesi"
+
+#: templates/finance/overview.html:51
+msgid "Show as a table"
+msgstr "Mostra come tabella"
+
+#: templates/finance/overview.html:53
+msgid "Month"
+msgstr "Mese"
+
+#: templates/finance/overview.html:61
+msgid "Received by payment method"
+msgstr "Incassato per metodo di pagamento"
+
+#: templates/finance/overview.html:62 templates/finance/overview.html:70
+msgid "No payments in this period."
+msgstr "Nessun pagamento in questo periodo."
+
+#: templates/finance/overview.html:65
+msgid "Costs by type"
+msgstr "Costi per tipo"
+
+#: templates/finance/overview.html:66
 msgid "No costs in this period."
 msgstr "Nessun costo in questo periodo."
 
-#: templates/finance/overview.html:21
-msgid ""
-"Payments received, balances and financing are added here in the next money "
-"step (C1)."
-msgstr "Pagamenti ricevuti, saldi e finanziamenti si aggiungono qui nel prossimo passo (C1)."
+#: templates/finance/overview.html:69
+msgid "Received by lead source"
+msgstr "Incassato per provenienza"
 
-#: templates/finance/overview.html:26
+#: templates/finance/overview.html:73
+msgid "Patients who still owe"
+msgstr "Pazienti che devono ancora pagare"
+
+#: templates/finance/overview.html:74
+msgid "Nobody owes anything."
+msgstr "Nessuno deve nulla."
+
+#: templates/finance/overview.html:79
 msgid "Per patient"
 msgstr "Per paziente"
 
-#: templates/finance/overview.html:29 templates/quotations/_pdf_lines.html:6
-#: templates/quotations/pdf.html:92 templates/quotations/pdf.html:111
-#: templates/quotations/version.html:175 templates/visits/pdf.html:81
-#: templates/visits/visit_form.html:46
-msgid "Total"
-msgstr "Totale"
+#: templates/finance/overview.html:81
+msgid "Find a patient"
+msgstr "Trova un paziente"
+
+#: templates/finance/overview.html:85
+msgid "Paid in period"
+msgstr "Pagato nel periodo"
+
+#: templates/finance/overview.html:86
+msgid "Costs in period"
+msgstr "Costi nel periodo"
+
+#: templates/finance/overview.html:96
+msgid "in advance"
+msgstr "in anticipo"
+
+#: templates/finance/overview.html:102
+msgid ""
+"Tap a column title to sort. All amounts in euros; lek amounts use the "
+"exchange rate of their day."
+msgstr "Tocca il titolo di una colonna per ordinare. Tutti gli importi in euro; gli importi in lek usano il cambio del loro giorno."
+
+#: templates/finance/overview.html:103
+msgid "No payments or costs in this period."
+msgstr "Nessun pagamento o costo in questo periodo."
+
+#: templates/finance/overview.html:108
+msgid "Payments in this period"
+msgstr "Pagamenti in questo periodo"
+
+#: templates/finance/payment_form.html:3 templates/finance/payment_form.html:4
+#: templates/finance/payment_form.html:7
+msgid "New payment"
+msgstr "Nuovo pagamento"
+
+#: templates/finance/payment_form.html:14
+msgid "Save payment"
+msgstr "Salva pagamento"
+
+#: templates/finance/payment_form.html:19
+msgid "Receipt PDF"
+msgstr "PDF della ricevuta"
+
+#: templates/finance/payment_form.html:20
+msgid "Archive this payment? Nothing is deleted and it can be restored."
+msgstr "Archiviare questo pagamento? Non viene cancellato nulla e si può ripristinare."
+
+#: templates/finance/receipt_pdf.html:26
+msgid "Refund receipt"
+msgstr "Ricevuta di rimborso"
+
+#: templates/finance/receipt_pdf.html:27
+msgid "No."
+msgstr "N."
+
+#: templates/finance/receipt_pdf.html:32
+msgid "Type"
+msgstr "Tipo"
+
+#: templates/finance/receipt_pdf.html:33
+msgid "How they paid"
+msgstr "Metodo di pagamento"
+
+#: templates/finance/receipt_pdf.html:36 templates/quotations/_extra_row.html:4
+#: templates/visits/pdf.html:59
+msgid "Amount"
+msgstr "Importo"
+
+#: templates/finance/receipt_pdf.html:38
+msgid ""
+"Issued by the clinic as confirmation of the amount received. This is not a "
+"tax invoice."
+msgstr "Rilasciata dalla clinica a conferma dell'importo ricevuto. Non è una fattura fiscale."
+
+#: templates/finance/receipt_pdf.html:38
+msgid "Printed on"
+msgstr "Stampata il"
 
 #: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
 #: templates/people/log_contact.html:18 templates/people/log_contact.html:24
@@ -3382,10 +3672,6 @@ msgstr "Nessun richiamo pianificato questa settimana."
 msgid "What for"
 msgstr "Per cosa"
 
-#: templates/quotations/_extra_row.html:4 templates/visits/pdf.html:59
-msgid "Amount"
-msgstr "Importo"
-
 #: templates/quotations/_extra_row.html:6
 msgid "Remove this cost"
 msgstr "Togli questo costo"
@@ -3404,10 +3690,11 @@ msgstr "Standard"
 msgid "Promo"
 msgstr "Promo"
 
-#: templates/quotations/_pdf_lines.html:5 templates/quotations/_row.html:11
-#: templates/visits/_row.html:11 templates/visits/pdf.html:58
-msgid "Price"
-msgstr "Prezzo"
+#: templates/quotations/_pdf_lines.html:6 templates/quotations/pdf.html:92
+#: templates/quotations/pdf.html:111 templates/quotations/version.html:175
+#: templates/visits/pdf.html:81 templates/visits/visit_form.html:46
+msgid "Total"
+msgstr "Totale"
 
 #: templates/quotations/_pdf_lines.html:14
 #: templates/quotations/_pdf_lines.html:15
@@ -3717,6 +4004,10 @@ msgstr "Suggerimento: su un preventivo accettato, “Pianifica le visite da ques
 msgid "no date yet"
 msgstr "ancora senza data"
 
+#: templates/visits/_tab.html:11
+msgid "paid"
+msgstr "pagato"
+
 #: templates/visits/_tab.html:12 templates/visits/pdf.html:71
 msgid "No treatments entered."
 msgstr "Nessun trattamento inserito."
@@ -3725,7 +4016,7 @@ msgstr "Nessun trattamento inserito."
 msgid "Mark done"
 msgstr "Segna come fatta"
 
-#: templates/visits/_tab.html:19
+#: templates/visits/_tab.html:20
 msgid "No visits yet."
 msgstr "Ancora nessuna visita."
 
@@ -3764,6 +4055,25 @@ msgstr "Salva visita"
 #: templates/visits/visit_form.html:69
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Unknown"
+#~ msgstr "Sconosciuta"
+
+#~ msgid "Lead cost"
+#~ msgstr "Costo contatto"
+
+#~ msgid "No expenses yet."
+#~ msgstr "Ancora nessuna spesa."
+
+#~ msgid "Total costs"
+#~ msgstr "Totale costi"
+
+#~ msgid ""
+#~ "Payments received, balances and financing are added here in the next "
+#~ "money step (C1)."
+#~ msgstr ""
+#~ "Pagamenti ricevuti, saldi e finanziamenti si aggiungono qui nel prossimo "
+#~ "passo (C1)."
 
 #~ msgid "Follow-up planned."
 #~ msgstr "Richiamo pianificato."
@@ -3811,9 +4121,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgid "Expenses"
 #~ msgstr "Spese"
 
-#~ msgid "Payments"
-#~ msgstr "Pagamenti"
-
 #~ msgid "Photo"
 #~ msgstr "Foto"
 
@@ -3830,9 +4137,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "All options"
 #~ msgstr "Tutte le opzioni"
-
-#~ msgid "also save to the price list"
-#~ msgstr "salva anche nel listino"
 
 #~ msgid "e.g. Option B – zirconia"
 #~ msgstr "es. Opzione B – zirconia"
@@ -3910,9 +4214,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgid "First payment"
 #~ msgstr "Primo pagamento"
 
-#~ msgid "Second payment"
-#~ msgstr "Secondo pagamento"
-
 #~ msgid "The custom amounts don't add up to the total."
 #~ msgstr "Gli importi personalizzati non corrispondono al totale."
 
@@ -3966,6 +4267,3 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "“+ New visit” arrives in step A9b."
 #~ msgstr "“+ Nuova visita” arriva nella fase A9b."
-
-#~ msgid "How they reached us"
-#~ msgstr "Come ci ha trovato"

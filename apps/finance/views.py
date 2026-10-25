@@ -1,7 +1,8 @@
 import mimetypes
+from datetime import date
 
 from django.contrib import messages
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -10,18 +11,83 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
-from .forms import ExpenseForm
-from .models import Expense
+from . import pdf, services
+from .forms import ExpenseForm, PaymentForm
+from .models import Expense, Payment
+
+
+def _date(text):
+    try:
+        return date.fromisoformat(text)
+    except (TypeError, ValueError):
+        return None
 
 
 def overview(request):
-    """Finances for the whole clinic: totals for the period, and every patient's costs (payments join in C1)."""
-    from . import services
-
+    """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes."""
     period = request.GET.get("period", "month")
-    period = period if period in dict(services.PERIODS) else "month"
-    return render(request, "finance/overview.html", {**services.clinic_overview(period), "period": period,
-                                                     "periods": services.PERIODS, "nav_active": "finance"})
+    start, end = _date(request.GET.get("from")), _date(request.GET.get("to"))
+    if start and end:
+        period = "custom"
+    elif period not in dict(services.PERIODS):
+        period = "month"
+    if request.GET.get("export") == "csv":
+        first, last = services.period_range(period, start=start, end=end)
+        response = HttpResponse(services.export_csv(first, last), content_type="text/csv; charset=utf-8")
+        name = f"finances-{first or 'all'}-{last or 'time'}.csv"
+        response["Content-Disposition"] = f'attachment; filename="{name}"'
+        return response
+    data = services.clinic_overview(period, start=start, end=end)
+    return render(request, "finance/overview.html", {**data, "period": period, "periods": services.PERIODS,
+                                                     "query": request.GET.urlencode(), "nav_active": "finance"})
+
+
+def _payment_page(request, person, payment):
+    form = PaymentForm(request.POST or None, instance=payment, person=person)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Payment saved."))
+        return redirect(_expenses_tab(person.pk))
+    return render(request, "finance/payment_form.html", {
+        "form": form, "person": person, "payment": payment, "money": services.money(person),
+        "nav_active": "patients" if person.is_patient else "leads",
+    })
+
+
+def payment_create(request, person_pk):
+    person = get_object_or_404(Person, pk=person_pk)
+    payment = Payment(person=person, is_sample=person.is_sample, currency=ClinicSettings.get().default_currency)
+    if (visit := request.GET.get("visit", "")).isdigit():
+        payment.visit = person.visits.filter(pk=int(visit)).first()
+    return _payment_page(request, person, payment)
+
+
+def payment_edit(request, pk):
+    payment = get_object_or_404(Payment.all_objects.select_related("person"), pk=pk)
+    return _payment_page(request, payment.person, payment)
+
+
+@require_POST
+def payment_archive(request, pk):
+    payment = get_object_or_404(Payment.all_objects, pk=pk)
+    if request.POST.get("restore"):
+        payment.restore()
+        messages.success(request, _("Restored."))
+    else:
+        payment.archive()
+        messages.success(request, _("Payment archived. Nothing was deleted; it can be restored."))
+    return redirect(_expenses_tab(payment.person_id))
+
+
+@require_GET
+def payment_receipt(request, pk):
+    """A payment receipt PDF in the patient's language, made from the payment each time."""
+    payment = get_object_or_404(Payment.all_objects.select_related("person", "visit"), pk=pk)
+    response = HttpResponse(pdf.receipt_pdf(payment), content_type="application/pdf")
+    disposition = "attachment" if request.GET.get("download") else "inline"
+    response["Content-Disposition"] = f'{disposition}; filename="{pdf.receipt_filename(payment)}"'
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 def _expenses_tab(person_pk):

@@ -80,6 +80,11 @@ def generated(person):
     for visit in Visit.objects.filter(person=person, status=Visit.Status.DONE).order_by("-date"):
         items["reports"].append({"title": str(visit.label), "date": visit.date, "url_name": "visits:pdf", "pk": visit.pk,
                                  "kind": _("Visit PDF")})
+    from apps.finance.models import Payment
+
+    for p in Payment.objects.filter(person=person).order_by("-date"):
+        items["payments"].append({"title": f"{p.number} · {p.get_kind_display()}", "date": p.date,
+                                  "url_name": "finance:payment_receipt", "pk": p.pk, "kind": _("Payment receipt")})
     for e in Expense.objects.filter(person=person).exclude(receipt="").order_by("-date"):
         items["payments"].append({"title": f"{e.get_category_display()} {e.description}".strip(), "date": e.date,
                                   "url_name": "finance:expense_receipt", "pk": e.pk, "kind": _("Expense receipt")})

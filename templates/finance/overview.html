@@ -5,39 +5,145 @@
 {% block content %}
 <div class="page-head">
   <h1>{% translate "Finances" %}{% if start %} <span class="muted h-sub">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}</h1>
+  <span class="actions"><a class="btn" href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">{% translate "Export to Excel (CSV)" %}</a></span>
 </div>
-<nav class="tabs" aria-label="{% translate 'Period' %}">
-  {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-</nav>
+
+<div class="fin-filters">
+  <nav class="tabs" aria-label="{% translate 'Period' %}">
+    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <form method="get" class="inline-add fin-dates">
+    <label>{% translate "From" %} <input type="date" name="from" value="{% if period == 'custom' %}{{ start|date:'Y-m-d' }}{% endif %}" required></label>
+    <label>{% translate "to" %} <input type="date" name="to" value="{% if period == 'custom' %}{{ end|date:'Y-m-d' }}{% endif %}" required></label>
+    <button class="btn small{% if period == 'custom' %} primary{% endif %}" type="submit">{% translate "Show" %}</button>
+  </form>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong><small class="muted">{% translate "payments minus refunds" %}</small></div>
+  <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "travel, clinic and lead costs" %}</small></div>
+  <div class="kpi {% if net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% money net "EUR" %}</strong><small class="muted">{% translate "received minus costs" %}</small></div>
+  <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span><strong>{% money outstanding "EUR" %}</strong><small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
+  <div class="kpi"><span>{% translate "Preventivs accepted" %}</span><strong>{% money accepted_value "EUR" %}</strong><small class="muted">{% blocktranslate count n=accepted_count %}{{ n }} preventiv{% plural %}{{ n }} preventivs{% endblocktranslate %}</small></div>
+</div>
+{% if missing_rate %}<p class="warn card small">{% blocktranslate count n=missing_rate %}{{ n }} cost in lek has no exchange rate yet and is not counted. Add the rate in Settings.{% plural %}{{ n }} costs in lek have no exchange rate yet and are not counted. Add the rate in Settings.{% endblocktranslate %}</p>{% endif %}
 
 <section class="card">
-  <h2>{% translate "Costs" %}</h2>
-  {% if groups %}
-    <dl class="facts">
-      {% for g in groups %}<dt>{{ g.label }}</dt><dd class="num">{% for cur, amount in g.totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</dd>{% endfor %}
-      <dt class="grand">{% translate "Total costs" %}</dt><dd class="num grand">{% for cur, amount in totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</dd>
-    </dl>
-  {% else %}<p class="muted">{% translate "No costs in this period." %}</p>{% endif %}
-  <p class="muted small">{% translate "Payments received, balances and financing are added here in the next money step (C1)." %}</p>
+  <h2>{% translate "Last 12 months" %}</h2>
+  <div class="legend" aria-hidden="true">
+    <span><i class="sw sw-received"></i> {% translate "Received" %}</span>
+    <span><i class="sw sw-costs"></i> {% translate "Costs" %}</span>
+  </div>
+  <div class="bar-chart" id="fin-chart" role="img" aria-label="{% translate 'Received and costs per month, last 12 months' %}">
+    {% for c in chart %}
+      <div class="bar-month" tabindex="0"
+           data-tip="{{ c.month|date:'F Y' }}&#10;{% translate 'Received' %}: {% money c.received 'EUR' %}&#10;{% translate 'Costs' %}: {% money c.costs 'EUR' %}">
+        <div class="bar-pair">
+          <span class="bar bar-received" style="height: {{ c.received_pct|floatformat:'1u' }}%"></span>
+          <span class="bar bar-costs" style="height: {{ c.costs_pct|floatformat:'1u' }}%"></span>
+        </div>
+        <span class="bar-label">{{ c.month|date:"M" }}</span>
+      </div>
+    {% endfor %}
+    <div class="chart-tip" id="chart-tip" hidden></div>
+  </div>
+  <details class="more">
+    <summary>{% translate "Show as a table" %}</summary>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>{% translate "Month" %}</th><th class="num">{% translate "Received" %}</th><th class="num">{% translate "Costs" %}</th></tr></thead>
+      <tbody>{% for c in chart %}<tr><td>{{ c.month|date:"F Y" }}</td><td class="num">{% money c.received "EUR" %}</td><td class="num">{% money c.costs "EUR" %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
 </section>
 
-{% if rows %}
+<div class="today-grid">
+  <section class="card">
+    <h2>{% translate "Received by payment method" %}</h2>
+    {% for label, amount in by_method %}<div class="split-row"><span>{{ label }}</span><strong class="num">{% money amount "EUR" %}</strong></div>{% empty %}<p class="muted">{% translate "No payments in this period." %}</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>{% translate "Costs by type" %}</h2>
+    {% for label, amount in cost_groups %}<div class="split-row"><span>{{ label }}</span><strong class="num">{% money amount "EUR" %}</strong></div>{% empty %}<p class="muted">{% translate "No costs in this period." %}</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>{% translate "Received by lead source" %}</h2>
+    {% for label, amount in by_source %}<div class="split-row"><span>{{ label }}</span><strong class="num">{% money amount "EUR" %}</strong></div>{% empty %}<p class="muted">{% translate "No payments in this period." %}</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>{% translate "Patients who still owe" %} <span class="count{% if owing %} danger{% endif %}">{{ owing|length }}</span></h2>
+    {% for o in owing %}<div class="split-row"><a href="{% url 'people:detail' o.person.pk %}?tab=money">{{ o.person.display_name }}</a><strong class="num">{% money o.balance "EUR" %}</strong></div>{% empty %}<p class="muted">{% translate "Nobody owes anything." %}</p>{% endfor %}
+  </section>
+</div>
+
 <section class="card">
   <h2>{% translate "Per patient" %} <span class="count">{{ rows|length }}</span></h2>
+  {% if rows %}
+  <input type="search" id="fin-search" class="fin-search" placeholder="{% translate 'Find a patient' %}" aria-label="{% translate 'Find a patient' %}">
   <div class="table-wrap">
-  <table class="table">
-    <thead><tr><th>{% translate "Patient" %}</th>{% for label in group_labels %}<th class="num">{{ label }}</th>{% endfor %}<th class="num">{% translate "Total" %}</th></tr></thead>
+  <table class="table sortable" id="fin-table">
+    <thead><tr>
+      <th>{% translate "Patient" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Paid in period" %}</th>
+      <th class="num">{% translate "Costs in period" %}</th><th class="num">{% translate "Net" %}</th><th class="num">{% translate "Still to pay" %}</th>
+    </tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
         <td><a href="{% url 'people:detail' r.person.pk %}?tab=money">{{ r.person.display_name }}</a></td>
-        {% for g in r.by_group %}<td class="num">{% for cur, amount in g.items %}{% money amount cur %}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</td>{% endfor %}
-        <td class="num"><strong>{% for cur, amount in r.totals.items %}{% money amount cur %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</strong></td>
+        <td class="num" data-v="{{ r.price|default:0|stringformat:'f' }}">{% if r.price is not None %}{% money r.price "EUR" %}{% else %}—{% endif %}</td>
+        <td class="num" data-v="{{ r.paid|stringformat:'f' }}">{% money r.paid "EUR" %}</td>
+        <td class="num" data-v="{{ r.costs|stringformat:'f' }}">{% money r.costs "EUR" %}</td>
+        <td class="num {% if r.net < 0 %}danger-text{% endif %}" data-v="{{ r.net|stringformat:'f' }}">{% money r.net "EUR" %}</td>
+        <td class="num" data-v="{{ r.balance|default:0|stringformat:'f' }}">{% if r.credit %}<span class="ok-text">{% translate "in advance" %} {% money r.credit "EUR" %}</span>{% elif r.balance is not None %}{% money r.balance "EUR" %}{% else %}—{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
+  <p class="muted small">{% translate "Tap a column title to sort. All amounts in euros; lek amounts use the exchange rate of their day." %}</p>
+  {% else %}<p class="muted">{% translate "No payments or costs in this period." %}</p>{% endif %}
+</section>
+
+{% if payments %}
+<section class="card">
+  <h2>{% translate "Payments in this period" %}</h2>
+  {% for p in payments %}
+    <div class="split-row">
+      <span>{{ p.date|date:"d.m.Y" }} · <a href="{% url 'finance:payment_edit' p.pk %}">{{ p.person.display_name }}</a> · {{ p.get_kind_display }} · {{ p.get_method_display }}</span>
+      <strong class="num{% if p.kind == 'refund' %} danger-text{% endif %}">{% if p.kind == "refund" %}−{% endif %}{% money p.amount p.currency %}</strong>
+    </div>
+  {% endfor %}
 </section>
 {% endif %}
+
+<script>
+(function () {
+  // Chart: hover or tap a month to see its numbers.
+  var chart = document.getElementById("fin-chart"), tip = document.getElementById("chart-tip");
+  chart.querySelectorAll(".bar-month").forEach(function (m) {
+    function show() { tip.textContent = m.dataset.tip; tip.hidden = false; var r = m.getBoundingClientRect(), c = chart.getBoundingClientRect();
+      tip.style.left = Math.min(Math.max(r.left - c.left + r.width / 2 - 80, 0), c.width - 160) + "px"; }
+    m.addEventListener("mouseenter", show); m.addEventListener("focus", show); m.addEventListener("click", show);
+    m.addEventListener("mouseleave", function () { tip.hidden = true; }); m.addEventListener("blur", function () { tip.hidden = true; });
+  });
+  // Per-patient table: search and sort.
+  var table = document.getElementById("fin-table"), search = document.getElementById("fin-search");
+  if (!table) { return; }
+  search.addEventListener("input", function () {
+    var q = search.value.toLowerCase();
+    table.querySelectorAll("tbody tr").forEach(function (tr) { tr.hidden = q && tr.cells[0].textContent.toLowerCase().indexOf(q) < 0; });
+  });
+  table.querySelectorAll("th").forEach(function (th, i) {
+    th.addEventListener("click", function () {
+      var asc = th.dataset.dir !== "asc"; th.dataset.dir = asc ? "asc" : "desc";
+      var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+      rows.sort(function (a, b) {
+        var x = a.cells[i].dataset.v, y = b.cells[i].dataset.v;
+        var d = x !== undefined ? Number(x) - Number(y) : a.cells[i].textContent.localeCompare(b.cells[i].textContent);
+        return asc ? d : -d;
+      });
+      rows.forEach(function (r) { table.tBodies[0].appendChild(r); });
+    });
+  });
+})();
+</script>
 {% endblock %}

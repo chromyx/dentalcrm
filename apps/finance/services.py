@@ -1,20 +1,28 @@
 """Money summaries: per patient (the Money tab) and for the whole clinic (the Finances page).
-Amounts are never added across currencies; cancelled costs are never counted."""
 
+Everything is compared in euros using the values frozen on each payment and cost. Amounts in lek are shown in lek
+where they were entered, and counted in euros with the rate of their day. Cancelled costs and archived records
+are never counted.
+"""
+
+import csv
+import io
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import Expense
+from .models import Expense, Payment, to_eur
 
 ZERO = Decimal("0")
-PERIODS = [("month", _("This month")), ("last_month", _("Last month")), ("year", _("This year")), ("all", _("All time"))]
+PERIODS = [("month", _("This month")), ("last_month", _("Last month")), ("quarter", _("This quarter")),
+           ("year", _("This year")), ("all", _("All time"))]
 
 
 def summary(person):
-    """Totals per group and currency for one patient:
+    """Cost totals per group and currency for one patient:
     [{"group": "travel", "label": "Travel and stay", "totals": {"EUR": Decimal, ...}}, ...] in a fixed order."""
     return _by_group(Expense.objects.filter(person=person))
 
@@ -27,12 +35,73 @@ def _by_group(expenses):
     return [{"group": g.value, "label": g.label, "totals": totals[g.value]} for g in Expense.Group if g.value in totals]
 
 
-def period_range(period, today=None):
-    """(first day, last day) of the period; (None, None) for all time."""
+def _eur(amount, currency, rate=None):
+    try:
+        return to_eur(amount, currency, rate)[0]
+    except ValidationError:
+        return None
+
+
+# ---------- One patient ----------
+
+def price(person):
+    """What the patient pays, in euros: their visits (done + planned) or, without visits, the accepted preventiv.
+    Returns {"total", "done", "source"}; total is None when nothing is agreed yet."""
+    visits = [v for v in person.visits.prefetch_related("items") if v.items.all()]
+    if visits:
+        total = done = ZERO
+        for v in visits:
+            value = _eur(v.total, v.currency) or ZERO
+            total += value
+            done += value if v.status == v.Status.DONE else ZERO
+        return {"total": total, "done": done, "source": "visits"}
+    from apps.quotations.models import QuotationVersion
+
+    total, found = ZERO, False
+    for v in QuotationVersion.objects.filter(quotation__person=person, quotation__archived_at__isnull=True,
+                                             status=QuotationVersion.Status.ACCEPTED):
+        options = (v.totals or {}).get("options", [])
+        chosen = next((o for o in options if o.get("option_id") == v.accepted_option_id), options[0] if options else None)
+        if chosen:
+            total += _eur(Decimal(chosen["total"]), v.currency, v.rate_used) or ZERO
+            found = True
+    return {"total": total if found else None, "done": None, "source": "preventiv" if found else None}
+
+
+def money(person):
+    """Everything for the Money tab: price, paid, balance, what's due for done visits, payments and visit status."""
+    payments = list(person.payments.select_related("visit"))
+    paid = sum((p.signed_eur for p in payments), ZERO)
+    agreed = price(person)
+    balance = agreed["total"] - paid if agreed["total"] is not None else None
+    due_now = max(agreed["done"] - paid, ZERO) if agreed["done"] is not None else None
+    credit = -balance if balance is not None and balance < 0 else None  # paid more than the price so far
+    return {"price": agreed, "paid": paid, "balance": balance, "credit": credit, "due_now": due_now, "payments": payments}
+
+
+def visit_payments(person):
+    """{visit id: paid euros} for the paid / still due line on each visit."""
+    paid = {}
+    for p in person.payments.exclude(visit=None):
+        paid[p.visit_id] = paid.get(p.visit_id, ZERO) + p.signed_eur
+    return paid
+
+
+# ---------- The clinic ----------
+
+def period_range(period, today=None, start=None, end=None):
+    """(first day, last day) of the period; (None, None) for all time; "custom" uses start and end."""
     today = today or timezone.localdate()
+    if period == "custom" and start and end:
+        return min(start, end), max(start, end)
     if period == "last_month":
-        end = today.replace(day=1) - timedelta(days=1)
-        return end.replace(day=1), end
+        last = today.replace(day=1) - timedelta(days=1)
+        return last.replace(day=1), last
+    if period == "quarter":
+        first_month = 3 * ((today.month - 1) // 3) + 1
+        first = date(today.year, first_month, 1)
+        nxt = date(today.year + (first_month + 3 > 12), (first_month + 2) % 12 + 1, 1)
+        return first, nxt - timedelta(days=1)
     if period == "year":
         return date(today.year, 1, 1), date(today.year, 12, 31)
     if period == "all":
@@ -41,24 +110,131 @@ def period_range(period, today=None):
     return first, (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
 
 
-def clinic_overview(period="month"):
-    """The clinic's totals for the period, and one row per patient with their costs per group."""
-    start, end = period_range(period)
-    expenses = Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person")
+def _in(qs, start, end):
+    return qs.filter(date__gte=start, date__lte=end) if start else qs
+
+
+def _months_back(last_day, count=12):
+    """The first day of each of the `count` months ending with the month of last_day, oldest first."""
+    year, month = last_day.year, last_day.month
+    months = []
+    for _ in range(count):
+        months.append(date(year, month, 1))
+        year, month = (year - 1, 12) if month == 1 else (year, month - 1)
+    return list(reversed(months))
+
+
+def clinic_overview(period="month", start=None, end=None):
+    """The Finances page: key figures for the period, a 12-month chart, breakdowns, every patient, who still owes."""
+    start, end = period_range(period, start=start, end=end)
+    payments = _in(Payment.objects.select_related("person"), start, end)
+    expenses = _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end)
+    received = sum((p.signed_eur for p in payments), ZERO)
+    costs = sum((e.amount_eur or ZERO for e in expenses), ZERO)
+
+    by_method = {}
+    for p in payments:
+        by_method[p.get_method_display()] = by_method.get(p.get_method_display(), ZERO) + p.signed_eur
+    by_source = {}
+    first_source = _first_sources({p.person_id for p in payments})
+    for p in payments:
+        label = first_source.get(p.person_id) or str(_("No lead source"))
+        by_source[label] = by_source.get(label, ZERO) + p.signed_eur
+    cost_groups = {}
+    for e in expenses:
+        label = e.get_group_display()
+        cost_groups[label] = cost_groups.get(label, ZERO) + (e.amount_eur or ZERO)
+
+    from apps.quotations.models import QuotationVersion
+
+    accepted = _in(QuotationVersion.objects.filter(status=QuotationVersion.Status.ACCEPTED, quotation__archived_at__isnull=True), None, None)
     if start:
-        expenses = expenses.filter(date__gte=start, date__lte=end)
-    people = {}
-    for e in expenses:
-        row = people.setdefault(e.person_id, {"person": e.person, "groups": {}, "totals": {}, "count": 0})
-        group = row["groups"].setdefault(e.group, {})
-        group[e.currency] = group.get(e.currency, ZERO) + e.amount
-        row["totals"][e.currency] = row["totals"].get(e.currency, ZERO) + e.amount
-        row["count"] += 1
-    rows = sorted(people.values(), key=lambda r: -sum(r["totals"].values()))
-    for row in rows:
-        row["by_group"] = [row["groups"].get(g.value, {}) for g in Expense.Group]
-    totals = {}
-    for e in expenses:
-        totals[e.currency] = totals.get(e.currency, ZERO) + e.amount
-    return {"start": start, "end": end, "groups": _by_group(expenses), "totals": totals, "rows": rows,
-            "group_labels": [g.label for g in Expense.Group]}
+        accepted = accepted.filter(accepted_on__gte=start, accepted_on__lte=end)
+    accepted_value = ZERO
+    for v in accepted:
+        options = (v.totals or {}).get("options", [])
+        chosen = next((o for o in options if o.get("option_id") == v.accepted_option_id), options[0] if options else None)
+        if chosen:
+            accepted_value += _eur(Decimal(chosen["total"]), v.currency, v.rate_used) or ZERO
+
+    # Every patient with money in the period, plus everyone who still owes (whatever the period).
+    from apps.people.models import Person
+
+    ids = {p.person_id for p in payments} | {e.person_id for e in expenses}
+    owing_candidates = set(Payment.objects.values_list("person_id", flat=True))
+    from apps.visits.models import Visit
+
+    owing_candidates |= set(Visit.objects.values_list("person_id", flat=True))
+    owing_candidates |= set(QuotationVersion.objects.filter(status=QuotationVersion.Status.ACCEPTED).values_list("quotation__person_id", flat=True))
+    rows, owing, outstanding = [], [], ZERO
+    for person in Person.objects.filter(pk__in=ids | owing_candidates):
+        m = money(person)
+        paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
+        costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO)
+        if m["balance"] and m["balance"] > 0:
+            outstanding += m["balance"]
+            owing.append({"person": person, "balance": m["balance"], "price": m["price"]["total"], "paid": m["paid"]})
+        if person.pk in ids:
+            rows.append({"person": person, "price": m["price"]["total"], "paid_total": m["paid"], "balance": m["balance"],
+                         "credit": m["credit"],
+                         "paid": paid_period, "costs": costs_period, "net": paid_period - costs_period})
+    rows.sort(key=lambda r: -r["paid"])
+    owing.sort(key=lambda r: -r["balance"])
+
+    chart_end = end or timezone.localdate()
+    months = _months_back(chart_end)
+    chart = []
+    for first in months:
+        last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        chart.append({
+            "month": first,
+            "received": sum((p.signed_eur for p in Payment.objects.filter(date__gte=first, date__lte=last)), ZERO),
+            "costs": sum((e.amount_eur or ZERO for e in Expense.objects.exclude(status=Expense.Status.CANCELLED)
+                          .filter(date__gte=first, date__lte=last)), ZERO),
+        })
+    top = max([max(c["received"], c["costs"]) for c in chart] + [Decimal("1")])
+    for c in chart:
+        c["received_pct"] = float(c["received"] * 100 / top)
+        c["costs_pct"] = float(c["costs"] * 100 / top)
+
+    return {
+        "start": start, "end": end,
+        "received": received, "costs": costs, "net": received - costs, "outstanding": outstanding,
+        "accepted_value": accepted_value, "accepted_count": accepted.count(),
+        "by_method": sorted(by_method.items(), key=lambda kv: -kv[1]),
+        "by_source": sorted(by_source.items(), key=lambda kv: -kv[1]),
+        "cost_groups": sorted(cost_groups.items(), key=lambda kv: -kv[1]),
+        "rows": rows, "owing": owing, "chart": chart,
+        "payments": list(payments.order_by("-date", "-id")[:50]),
+        "missing_rate": expenses.filter(amount_eur__isnull=True).count(),
+    }
+
+
+def _first_sources(person_ids):
+    from apps.people.models import Lead
+
+    sources = {}
+    for lead in Lead.all_objects.filter(person_id__in=person_ids).select_related("source").order_by("received_at"):
+        sources.setdefault(lead.person_id, str(lead.source) if lead.source else None)
+    return sources
+
+
+def export_csv(start, end):
+    """Every payment and cost of the period, one per line, for Excel. Formula-like text is neutralised."""
+    buf = io.StringIO()
+    buf.write("﻿")  # so Excel opens accents correctly
+    writer = csv.writer(buf, delimiter=";")
+    writer.writerow(["date", "type", "patient", "detail", "amount", "currency", "value_eur"])
+
+    def safe(text):
+        text = str(text or "")
+        return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+    for p in _in(Payment.objects.select_related("person"), start, end).order_by("date", "id"):
+        writer.writerow([p.date.isoformat(), p.get_kind_display(), safe(p.person.display_name), safe(p.get_method_display()),
+                         f"{p.amount:.2f}", p.currency, f"{p.signed_eur:.2f}"])
+    for e in _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end).order_by("date", "id"):
+        writer.writerow([e.date.isoformat(), str(_("Cost")), safe(e.person.display_name),
+                         safe(f"{e.get_category_display()} {e.description}".strip()), f"{e.amount:.2f}", e.currency,
+                         f"-{e.amount_eur:.2f}" if e.amount_eur is not None else ""])
+    return buf.getvalue()

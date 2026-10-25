@@ -1,0 +1,40 @@
+{% load i18n money %}<!doctype html>
+<html lang="{{ pdf_lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ payment.number }}</title>
+<style>
+  @page { size: A4; margin: 16mm; @bottom-center { content: element(footer); } }
+  :root { --head: {{ clinic.pdf_header_color }}; --section: {{ clinic.pdf_section_color }}; --total: {{ clinic.pdf_total_color }}; --line: #ead9dd; --muted: #8a7f81; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #2b2b2b; margin: 0; line-height: 1.45; }
+  .footer { position: running(footer); text-align: center; font-size: 7pt; color: #9a9a9a; }
+  .head { text-align: center; margin-bottom: 16px; }
+  .head img { max-height: 24mm; max-width: 90mm; }
+  .head .clinic { font-size: 9pt; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  h1 { color: var(--head); font-size: 18pt; margin: 14px 0 2px; text-transform: uppercase; letter-spacing: .02em; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  td { padding: 8px 10px; border: 1px solid var(--line); }
+  td.k { width: 38%; background: var(--section); font-weight: bold; }
+  tr.grand td { background: var(--total); font-weight: bold; font-size: 13pt; color: var(--head); }
+  .note { margin-top: 16px; color: var(--muted); font-size: 8pt; }
+</style>
+</head>
+<body>
+<div class="footer">{{ clinic.name }}{% if clinic.address %} · {{ clinic.address|linebreaksbr|striptags }}{% endif %}{% if clinic.phone %} · {{ clinic.phone }}{% endif %}{% if clinic.email %} · {{ clinic.email }}{% endif %}</div>
+<div class="head">
+  {% if logo %}<img src="{{ logo }}" alt="{{ clinic.name }}">{% else %}<div class="clinic">{{ clinic.name }}</div>{% endif %}
+  <h1>{% if payment.kind == "refund" %}{% translate "Refund receipt" %}{% else %}{% translate "Payment receipt" %}{% endif %}</h1>
+  <div>{% translate "No." %} {{ payment.number }}</div>
+</div>
+<table>
+  <tr><td class="k">{% translate "Patient" %}</td><td>{{ person.full_name|default:person.display_name }}</td></tr>
+  <tr><td class="k">{% translate "Date" %}</td><td>{{ payment.date|date:"d.m.Y" }}</td></tr>
+  <tr><td class="k">{% translate "Type" %}</td><td>{{ payment.get_kind_display }}</td></tr>
+  <tr><td class="k">{% translate "How they paid" %}</td><td>{{ payment.get_method_display }}</td></tr>
+  {% if payment.visit %}<tr><td class="k">{% translate "Visit" %}</td><td>{{ payment.visit.label }}{% if payment.visit.date %} · {{ payment.visit.date|date:"d.m.Y" }}{% endif %}</td></tr>{% endif %}
+  {% if payment.note %}<tr><td class="k">{% translate "Note" %}</td><td>{{ payment.note }}</td></tr>{% endif %}
+  <tr class="grand"><td>{% translate "Amount" %}</td><td>{% pm payment.amount %}</td></tr>
+</table>
+<p class="note">{% translate "Issued by the clinic as confirmation of the amount received. This is not a tax invoice." %} {% translate "Printed on" %} {{ printed_on|date:"d.m.Y" }}.</p>
+</body>
+</html>

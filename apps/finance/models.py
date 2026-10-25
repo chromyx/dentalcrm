@@ -1,22 +1,109 @@
-"""Money linked to a patient. Step C2 (started early, 2026-10-25): every cost on the patient's file.
+"""Money linked to a patient: payments (C1) and costs (C2). Financing (C3) will live here too.
 
 Costs are kept in clearly separate groups (spec §18: "ad cost ≠ patient travel expense"):
 getting the patient (the lead / ad cost), travel and stay, and clinic costs such as X-rays.
-Payments, balances and financing follow in C1 and C3 and will live in this app too.
+Every payment and cost keeps its euro value frozen with the exchange rate of its day (spec §13), so reports
+never change when the rate changes. The price a patient pays comes from their visits (or the accepted preventiv):
+there is no separate "charges" table.
 """
 
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
-from apps.core.models import ArchivableModel, SampleDataMixin
+from apps.core.models import ArchivableModel, ExchangeRate, SampleDataMixin
 from apps.core.money import Currency
 from apps.core.storage import private_storage
 
 
-class Expense(ArchivableModel, SampleDataMixin):
+def to_eur(amount, currency, rate=None):
+    """(euro value, rate used). Lek is converted with the given rate or today's rate; euros stay as they are."""
+    if amount is None:
+        return None, None
+    if currency == "EUR":
+        return Decimal(amount).quantize(Decimal("0.01")), None
+    if rate is None:
+        current = ExchangeRate.current()
+        if current is None:
+            raise ValidationError(_("Add the EUR → ALL exchange rate in Settings first."))
+        rate = current.all_per_eur
+    return (Decimal(amount) / rate).quantize(Decimal("0.01")), rate
+
+
+class FrozenEuroMixin(models.Model):
+    """amount + currency, and the euro value frozen when the amount or currency is entered or changed."""
+
+    rate_used = models.DecimalField(_("lek per euro used"), max_digits=12, decimal_places=4, null=True, blank=True)
+    amount_eur = models.DecimalField(_("value in EUR"), max_digits=12, decimal_places=2, null=True, blank=True)
+
+    class Meta:
+        abstract = True
+
+    def freeze_eur(self):
+        old = type(self).all_objects.filter(pk=self.pk).values("amount", "currency").first() if self.pk else None
+        if old is None or old["amount"] != self.amount or old["currency"] != self.currency or self.amount_eur is None:
+            self.amount_eur, self.rate_used = to_eur(self.amount, self.currency)
+
+    def save(self, *args, **kwargs):
+        try:
+            self.freeze_eur()
+        except ValidationError:  # no rate yet: counted once a rate exists (forms ask for it first)
+            self.amount_eur, self.rate_used = None, None
+        super().save(*args, **kwargs)
+
+
+class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
+    """Money received from (or returned to) a patient."""
+
+    class Kind(models.TextChoices):
+        DEPOSIT = "deposit", _("Deposit")
+        PAYMENT = "payment", _("Payment")
+        REFUND = "refund", _("Refund")
+
+    class Method(models.TextChoices):
+        CASH = "cash", _("Cash")
+        CARD = "card", _("Card")
+        TRANSFER = "transfer", _("Bank transfer")
+        FINANCING = "financing", _("Financing partner")
+        OTHER = "other", _("Other")
+
+    person = models.ForeignKey("people.Person", on_delete=models.PROTECT, related_name="payments")
+    kind = models.CharField(_("type"), max_length=10, choices=Kind.choices, default=Kind.PAYMENT)
+    amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices, default=Currency.EUR)
+    date = models.DateField(_("date"), default=timezone.localdate)
+    method = models.CharField(_("how they paid"), max_length=10, choices=Method.choices, default=Method.CASH)
+    visit = models.ForeignKey("visits.Visit", null=True, blank=True, on_delete=models.SET_NULL, related_name="payments",
+                              verbose_name=_("visit"))
+    note = models.CharField(_("note"), max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        verbose_name = _("payment")
+        verbose_name_plural = _("payments")
+
+    def __str__(self):
+        return f"{self.get_kind_display()} {self.amount} {self.currency}"
+
+    @property
+    def signed_eur(self):
+        """Euro value counted in the balance: refunds count negative."""
+        value = self.amount_eur or Decimal("0")
+        return -value if self.kind == self.Kind.REFUND else value
+
+    @property
+    def number(self):
+        return f"R{self.date:%Y}-{self.pk:05d}"
+
+
+class Expense(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
     class Category(models.TextChoices):
         LEAD = "lead", _("Lead / advertising cost")
         FLIGHT = "flight", _("Flight")
