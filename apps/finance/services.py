@@ -179,7 +179,8 @@ def clinic_overview(period="month", start=None, end=None):
     lead_costs = lead_costs(start, end)  # each patient's share of the ad spend (already in the clinic's costs once)
     ids |= set(lead_costs)
     rows, owing, outstanding = [], [], ZERO
-    for person in Person.objects.filter(pk__in=ids | owing_candidates):
+    # Per patient: only people who became patients (leads that never came are not listed one by one).
+    for person in Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False):
         m = money(person)
         paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
         costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO) + lead_costs.get(person.pk, ZERO)

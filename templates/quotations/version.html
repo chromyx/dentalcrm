@@ -11,11 +11,11 @@
     {% if quotation.is_archived %}
       <form method="post" action="{% url 'quotations:archive' quotation.pk %}">{% csrf_token %}<input type="hidden" name="restore" value="1"><button class="btn primary" type="submit">{% translate "Restore" %}</button></form>
     {% elif editable %}
-      <button class="btn primary" type="submit" form="builder" name="action" value="save_preview" formtarget="_blank">{% translate "PDF preview" %}</button>
+      <button class="btn primary" type="submit" form="builder" name="action" value="save_preview">{% translate "PDF preview" %}</button>
       <form method="post" onsubmit="return confirm('{% filter escapejs %}{% if version.version_no == 1 %}{% translate "Delete this preventiv? It goes to the archive and can be restored." %}{% else %}{% translate "Delete this draft version? The sent versions stay." %}{% endif %}{% endfilter %}')">
         {% csrf_token %}<input type="hidden" name="action" value="discard"><button class="btn" type="submit">{% translate "Delete" %}</button></form>
     {% else %}
-      <a class="btn primary" href="{% url 'quotations:pdf' version.pk %}" target="_blank" rel="noopener">PDF</a>
+      <a class="btn primary" href="{% url 'quotations:pdf' version.pk %}">PDF</a>
       <a class="btn" href="{% url 'quotations:pdf' version.pk %}?download=1">{% translate "Download" %}</a>
       <button class="btn" type="button" id="share-pdf" data-url="{% url 'quotations:pdf' version.pk %}" data-name="{{ pdf_name }}" data-title="{{ version.display_ref }}">{% translate "Share" %}</button>
       {% if is_latest %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="revise"><button class="btn" type="submit" title="{% translate 'Makes a new version to change; the sent one stays exactly as it was.' %}">{% translate "Edit" %}</button></form>

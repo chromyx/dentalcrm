@@ -253,6 +253,9 @@ def test_lead_cost_counts_in_the_patients_costs(connected, graph):
     services.sync_leads()
     services.sync_spend()
     person = Lead.objects.get(external_id="meta:90001").person
+    from apps.people.services import make_patient
+
+    make_patient(person)  # only real patients are listed per patient in Finances
     groups = {g["group"]: g["totals"] for g in summary(person)}
     assert groups["acquisition"] == {"EUR": D("40.00")}  # €80 ÷ 2 leads
     data = clinic_overview("all")

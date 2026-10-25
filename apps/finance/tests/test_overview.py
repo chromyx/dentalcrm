@@ -29,8 +29,12 @@ def test_periods():
 @pytest.fixture
 def clinic():
     ExchangeRate.objects.create(all_per_eur=D("100"))
+    from apps.people.services import make_patient
+
     a = Person.objects.create(first_name="Anna", last_name="Rossi")
     b = Person.objects.create(first_name="Bruno", last_name="Verdi")
+    make_patient(a)
+    make_patient(b)
     visit = Visit.objects.create(person=a, number=1, status="done", date=date(2026, 1, 5))
     VisitItem.objects.create(visit=visit, name="Implant", unit_price=D("1000"))
     Payment.objects.create(person=a, amount=D("400"), method="cash", date=date(2026, 1, 5), visit=visit)
@@ -63,3 +67,11 @@ def test_page_and_export(client, django_user_model, clinic):
     csv = client.get(reverse("finance:overview"), {"from": "2026-01-01", "to": "2026-01-31", "export": "csv"})
     text = csv.content.decode("utf-8-sig")
     assert csv["Content-Type"].startswith("text/csv") and "Anna Rossi" in text and "-120.00" in text and "-50.00" in text
+
+
+def test_leads_that_are_not_patients_are_not_listed_per_patient(clinic):
+    lead_only = Person.objects.create(first_name="Only", last_name="Lead")
+    Expense.objects.create(person=lead_only, category="lead", amount=D("15"), date=date(2026, 1, 9))
+    data = clinic_overview("custom", date(2026, 1, 1), date(2026, 1, 31))
+    assert lead_only not in [r["person"] for r in data["rows"]]
+    assert data["costs"] == D("435.00")  # the clinic's costs still count it
