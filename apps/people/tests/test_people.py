@@ -238,7 +238,7 @@ class TestPatientFile:
         url = reverse("people:note_add", args=[person.pk])
         logged_in.post(url, {"text": "Called, decides Friday", "tab": "details"})
         response = logged_in.post(url, {"text": "Allergic to penicillin", "pinned": "on", "tab": "overview"})
-        assert response.url.endswith("?tab=overview#notes")
+        assert response.url.endswith("?tab=overview#timeline")
         notes = list(Note.objects.filter(person=person).values_list("text", flat=True))
         assert notes == ["Allergic to penicillin", "Called, decides Friday"]  # pinned first
         for tab in ("overview", "details", "lead"):  # notes panel on every tab
@@ -262,12 +262,16 @@ class TestPatientFile:
         logged = str(list(AuditLog.objects.filter(object_id=str(note.pk)).values_list("changes", flat=True)))
         assert "first text" in logged and "corrected text" in logged
 
-    def test_search_notes(self, logged_in):
+    def test_panel_shows_pinned_notes_and_timeline_has_all_with_pin_and_edit(self, logged_in):
         person = Person.objects.create(first_name="A")
-        Note.objects.create(person=person, text="wants zirconia")
-        Note.objects.create(person=person, text="flight from Bari")
-        html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "notes", "q": "bari"}).content.decode()
-        assert "flight from Bari" in html and "wants zirconia" not in html.split("Search notes")[1]
+        pinned = Note.objects.create(person=person, text="allergic to penicillin", pinned=True)
+        plain = Note.objects.create(person=person, text="flight from Bari")
+        html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "details"}).content.decode()
+        assert "allergic to penicillin" in html and "flight from Bari" not in html and 'name="pinned"' not in html
+        html = logged_in.get(reverse("people:detail", args=[person.pk])).content.decode()
+        timeline = html.split('id="timeline"')[1]
+        assert "flight from Bari" in timeline and reverse("people:note_pin", args=[plain.pk]) in timeline
+        assert reverse("people:note_edit", args=[pinned.pk]) in timeline
 
     def test_notes_typed_when_creating_become_first_note(self, logged_in):
         logged_in.post(reverse("people:lead_create"), {"name": "x.y", "received_at": "2026-10-25T10:00", "notes": "saw the ad twice"})

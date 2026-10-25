@@ -84,21 +84,14 @@
 <div class="file-grid">
   {# ---------- Notes: always visible, beside the tabs on a computer, above them on a phone ---------- #}
   <aside class="card notes-panel" id="notes">
-    <h2>{% translate "Notes" %} <span class="muted">({{ notes_count }})</span></h2>
+    <h2>{% translate "Notes" %}</h2>
     <form method="post" action="{% url 'people:note_add' person.pk %}" class="note-add">
       {% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
       <textarea id="note-text" name="text" rows="2" required placeholder="{% translate 'Type a note…' %}" aria-label="{% translate 'New note' %}"></textarea>
-      <label class="muted"><input type="checkbox" name="pinned"> {% translate "Pin" %}</label>
       <button class="btn primary" type="submit">{% translate "Save note" %}</button>
     </form>
-    {% if notes_count > 4 or notes_all_mode %}
-      <form method="get" class="inline-add notes-search"><input type="hidden" name="tab" value="{{ tab }}">
-        <input type="search" name="q" value="{{ notes_q }}" placeholder="{% translate 'Search notes' %}" aria-label="{% translate 'Search notes' %}">
-        <button class="btn small" type="submit">{% translate "Search" %}</button></form>
-    {% endif %}
-    {% for note in notes_preview %}{% include "people/_note.html" with full=notes_all_mode %}{% empty %}<p class="muted">{% if notes_q %}{% translate "No notes found." %}{% else %}{% translate "No notes yet." %}{% endif %}</p>{% endfor %}
-    {% if notes_all_mode %}<a href="?tab={{ tab }}#notes">{% translate "Show fewer" %}</a>
-    {% elif notes_count > notes_preview|length %}<a href="?tab={{ tab }}&amp;notes=all#notes">{% blocktranslate with n=notes_count %}All notes ({{ n }}){% endblocktranslate %} →</a>{% endif %}
+    {% for note in pinned_notes %}{% include "people/_note.html" with full=1 %}{% endfor %}
+    <p class="muted small">{% if notes_count %}<a href="?tab=overview#timeline">{% blocktranslate count n=notes_count %}{{ n }} note in the timeline{% plural %}{{ n }} notes in the timeline{% endblocktranslate %}</a>. {% endif %}{% translate "Pin important ones from the timeline to keep them here." %}</p>
   </aside>
 
   <div class="file-main">
@@ -118,7 +111,7 @@
         {% for g in expense_summary %}<dt>{{ g.label }}</dt><dd><a href="?tab=money">{% for cur, amount in g.totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</a></dd>{% endfor %}
         {% with lead=leads.0 %}{% if lead %}<dt>{% translate "Came from" %}</dt><dd>{{ lead.source|default:"—" }}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %} · {{ lead.received_at|date:"d.m.Y" }}</dd>{% endif %}{% endwith %}
       </dl>
-      <h3 class="h3">{% translate "Timeline" %}</h3>
+      <h3 class="h3" id="timeline">{% translate "Timeline" %}</h3>
       {% include "people/_timeline.html" %}
 
     {% elif tab == "preventivs" %}

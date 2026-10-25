@@ -295,12 +295,8 @@ IT = {
     "Note": "Nota",
     "Type a note…": "Scrivi una nota…",
     "New note": "Nuova nota",
-    "No notes yet.": "Ancora nessuna nota.",
-    "All notes (%(n)s)": "Tutte le note (%(n)s)",
     "Patient file sections": "Sezioni della scheda paziente",
     "Came from": "Provenienza",
-    "Search notes": "Cerca nelle note",
-    "No notes found.": "Nessuna nota trovata.",
     "Campaign": "Campagna",
     "Ad set": "Gruppo di inserzioni",
     "Ad": "Inserzione",
@@ -889,7 +885,6 @@ IT = {
     'Costs': 'Costi',
     'No costs in this period.': 'Nessun costo in questo periodo.',
     'Per patient': 'Per paziente',
-    'Show fewer': 'Mostra meno',
     # Phase 1: price-list rows, video calls, Today
     'A call needs a time.': 'Una chiamata ha bisogno di un orario.',
     'Video call': 'Videochiamata',
@@ -1062,9 +1057,11 @@ IT = {
     'Import leads from the last': 'Importa i contatti degli ultimi',
     'days (older leads in Meta are left out)': 'giorni (i contatti più vecchi in Meta vengono esclusi)',
     'All campaigns': 'Tutte le campagne',
+    'Pin important ones from the timeline to keep them here.': 'Fissa quelle importanti dalla cronologia per tenerle qui.',
 }
 
 PLURALS = {
+    '%(n)s note in the timeline': ('%(n)s nota nella cronologia', '%(n)s note nella cronologia'),
     '%(n)s patient, today': ('%(n)s paziente, oggi', '%(n)s pazienti, oggi'),
     '%(n)s preventiv': ('%(n)s preventivo', '%(n)s preventivi'),
     '%(n)s cost in lek has no exchange rate yet and is not counted. Add the rate in Settings.': ('%(n)s costo in lek non ha ancora un cambio e non è contato. Aggiungi il cambio nelle Impostazioni.', '%(n)s costi in lek non hanno ancora un cambio e non sono contati. Aggiungi il cambio nelle Impostazioni.'),

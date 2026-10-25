@@ -9,7 +9,11 @@
       <a class="tl-edit" href="{% url 'people:contact_edit' o.pk %}">{% translate "Correct" %}</a>
     {% elif item.kind == "note" %}
       <span class="tl-what"><strong>{% translate "Note" %}</strong>{% if o.pinned %} 📌{% endif %}</span>
-      <span class="tl-text">{{ o.text|truncatechars:300|linebreaksbr }}</span>
+      <span class="tl-text">{{ o.text|linebreaksbr }}</span>
+      <span class="note-meta">
+        <form method="post" action="{% url 'people:note_pin' o.pk %}">{% csrf_token %}<input type="hidden" name="tab" value="overview"><button class="linkbtn" type="submit">{% if o.pinned %}{% translate "Unpin" %}{% else %}{% translate "Pin" %}{% endif %}</button></form>
+        <a href="{% url 'people:note_edit' o.pk %}">{% translate "Edit" %}</a>
+      </span>
     {% elif item.kind == "follow_up" %}
       <span class="tl-what"><strong>{% translate "Follow-up" %}</strong> {{ o.get_status_display|lower }}: {{ o.reason }}{% if o.result %} · {{ o.result }}{% endif %}</span>
     {% elif item.kind == "stage" %}

@@ -138,11 +138,8 @@ def person_detail(request, pk):
         "note_form": NoteForm(),
         "all_tags": Tag.objects.exclude(pk__in=person.tags.all()),
     }
-    # Notes panel: pinned and latest by default; "All notes" or a search shows every note, right in the panel.
-    notes_q = request.GET.get("q", "").strip()
-    context["notes_all_mode"] = bool(notes_q) or request.GET.get("notes") == "all"
-    context["notes_preview"] = notes.filter(text__icontains=notes_q) if notes_q else (notes if context["notes_all_mode"] else notes[:4])
-    context["notes_q"] = notes_q
+    # Notes panel: the box to write a note, and the pinned notes. Every note is in the timeline (Pin / Edit there).
+    context["pinned_notes"] = notes.filter(pinned=True)
     context["current_lead"] = services.open_lead(person)
     context["open_follow_ups"] = FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN)
     context["stale_days"] = ClinicSettings.get().lead_stale_days
@@ -289,7 +286,7 @@ def note_edit(request, pk):
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, _("Note saved."))
-        return redirect(f"{reverse('people:detail', args=[note.person_id])}?notes=all#notes")
+        return redirect(f"{reverse('people:detail', args=[note.person_id])}?tab=overview#timeline")
     return render(request, "people/note_form.html", {"form": form, "note": note})
 
 
@@ -310,5 +307,6 @@ def note_archive(request, pk):
 
 
 def _back_to_file(request, person):
+    """A new or pinned note shows in the timeline (Overview); from another tab, stay on that tab."""
     tab = request.POST.get("tab", "overview")
-    return f"{reverse('people:detail', args=[person.pk])}?tab={tab}#notes"
+    return f"{reverse('people:detail', args=[person.pk])}?tab={tab}#{'timeline' if tab == 'overview' else 'notes'}"
