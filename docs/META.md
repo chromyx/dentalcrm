@@ -21,13 +21,13 @@
 
 ## 1. Create the clinic's own Meta app (once)
 1. Go to **developers.facebook.com** → log in → **My Apps → Create app**.
-2. Choose the option for **another/other use case**, then the app type **Business**.
+2. Choose the option for **another/other use case**, then the app type **Business**, and link it to the clinic's business portfolio. Then add the product **Marketing API** (Set up); ignore its "create a campaign" tutorial.
 3. **Name:** "Dream Dental CRM". **Business portfolio:** the clinic's.
 4. Leave it in **development mode**: the app only reads your own business's data.
 
 ## 2. A "system user" for the CRM
 1. **business.facebook.com → Settings (Business settings) → Users → System users → Add**.
-2. **Name:** "CRM". **Role:** Admin.
+2. **Name:** "CRM". **Role:** Employee if offered (Admin also works: the key's permissions and the asset access below are what limit it).
 3. **Assign assets** to it (read-only, checked 2026-10-25):
    - **Pages:** the clinic's page, partial access with **only "Leads"** on.
    - **Ad accounts:** the clinic's ad account, **only "View performance"**. Meta then blocks creating, editing or paying for ads.
