@@ -175,7 +175,8 @@ def person_detail(request, pk):
 
         folder = request.GET.get("folder", "")
         folder = folder if folder in Document.Folder.values else ""
-        context.update({"folders": documents.folders(person), "folder": folder})
+        context.update({"folders": documents.folders(person), "folder": folder,
+                        "has_photos": person.documents.exclude(thumbnail="").exists()})
         if folder:
             context["folder_label"] = Document.Folder(folder).label
             context["docs"] = person.documents.filter(folder=folder)

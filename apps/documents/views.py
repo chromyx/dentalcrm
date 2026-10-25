@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -10,7 +10,9 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 
-from . import services
+from apps.core.models import ClinicSettings
+
+from . import compare, services
 from .models import Document
 
 
@@ -110,4 +112,26 @@ def preview(request, pk):
         raise Http404
     response = _serve(doc.thumbnail, "image/jpeg")
     response["Cache-Control"] = "private, max-age=300"  # previews are small and change never; fine to keep briefly
+    return response
+
+
+def comparison(request, person_pk):
+    """Before/after: two photos side by side. Tap a photo below to put it on the left (before) or right (after)."""
+    person = get_object_or_404(Person, pk=person_pk)
+    all_photos, before, after = compare.pick(person, request.GET.get("before"), request.GET.get("after"))
+    return render(request, "documents/compare.html", {
+        "person": person, "photos": all_photos, "before": before, "after": after,
+        "nav_active": "patients" if person.is_patient else "leads",
+    })
+
+
+@require_GET
+def comparison_image(request, person_pk):
+    """The pair as one JPEG to download or share (no patient name on it)."""
+    person = get_object_or_404(Person, pk=person_pk)
+    _all, before, after = compare.pick(person, request.GET.get("before"), request.GET.get("after"))
+    response = HttpResponse(compare.image(person, before, after, ClinicSettings.get().name), content_type="image/jpeg")
+    disposition = "attachment" if request.GET.get("download") else "inline"
+    response["Content-Disposition"] = f'{disposition}; filename="before-after.jpg"'
+    response["Cache-Control"] = "private, no-store"
     return response

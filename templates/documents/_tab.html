@@ -25,6 +25,8 @@
   <p class="muted small" id="upload-status" aria-live="polite">{% translate "Photos (also iPhone HEIC) and PDFs, up to 30 MB each. The original is kept unchanged." %}</p>
 </form>
 
+{% if has_photos %}<p><a class="btn" href="{% url 'documents:compare' person.pk %}">⇆ {% translate "Before / after" %}</a></p>{% endif %}
+
 <div class="folder-grid">
   {% for f in folders %}
     <a class="folder{% if f.key == folder %} active{% endif %}{% if not f.count %} empty{% endif %}" href="?tab=documents&amp;folder={{ f.key }}">

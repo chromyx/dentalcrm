@@ -39,7 +39,8 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 ## Phase 2 (done)
 - ✅ **C1 Payments** (see Milestone C).
 - ✅ **Finances page:** period (month, last month, quarter, year, all, own dates); cards for received, costs, net, still to be paid, preventivs accepted; 12-month chart (received vs costs, tap a month, table view); received by payment method and by lead source; costs by type; patients who still owe; per-patient table (price, paid, costs, net, still to pay) with search and sorting; payments of the period; **Excel (CSV) export**.
-- Next: B5 before/after, then Meta (E2–E3) with automatic lead cost.
+- ✅ B5 before/after (see Milestone B).
+- Next: Meta (E2–E3) with automatic lead cost, then B1 journey and D1 Calendar.
 
 ## Milestone A — Preventiv live (first real use)
 | | Step | Contents |
@@ -70,7 +71,7 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 | ⬜ | B2 Conversion history | Basic conversion arrives in A6. B2 adds the stage and contact history carried over and shown on the patient timeline |
 | ⬜ | B3 Custom fields | Admin screen; text, number, date, dropdown and checkbox fields |
 | ✅ | B4 Patient folders | **Documents** tab: the 11 folders with counts; **Take photo** (camera) or **Photos or files** (gallery/files, several at once), the folder picked once, optional date, visit and note for the whole batch. Files go up **one by one with progress**, so a slow phone connection never loses the batch. Photos (JPEG, PNG, WEBP, **iPhone HEIC**) and PDFs only, **checked by content**, up to 30 MB. **Original kept byte for byte** under a random name; one preview per photo (1280 px) shows everywhere, HEIC included; photo date read from the camera. The **same file twice is stored once**. Every file only through the login, never a public link. Move to another folder, add date/visit/note, archive. 💡 **Generated documents appear by themselves:** preventiv PDFs in Quotations, done-visit PDFs in Treatment reports, expense receipts in Payments and receipts |
-| ⬜ | B5 Before/after | Side-by-side comparison on desktop and phone |
+| ✅ | B5 Before/after | **Before / after** from the Documents tab: two photos side by side with dates and visits; by default the newest before and after photo; tap "Before" or "After" under any photo to swap it in. **Share as one image** (phone share menu, e.g. WhatsApp) or download: both photos with PRIMA/DOPO (patient's language), dates and the clinic name, **never the patient's name**. Nothing new is stored |
 | ⬜ | B6 Clinical | Treatment plans (with one tap from an accepted preventiv), clinical notes, reports |
 | ⬜ | B7 Merge | Merging duplicates with all related records |
 | ⬜ | B8 Search and quick actions | Global search across everything, the four quick actions |

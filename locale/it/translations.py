@@ -974,6 +974,18 @@ IT = {
     'Issued by the clinic as confirmation of the amount received. This is not a tax invoice.': "Rilasciata dalla clinica a conferma dell'importo ricevuto. Non è una fattura fiscale.",
     'Printed on': 'Stampata il',
     'paid': 'pagato',
+    # B5 before/after
+    'BEFORE': 'PRIMA',
+    'AFTER': 'DOPO',
+    'Before / after': 'Prima / dopo',
+    'No photos yet. Upload them in the Before photos and After photos folders.': 'Ancora nessuna foto. Caricale nelle cartelle Foto prima e Foto dopo.',
+    'Before': 'Prima',
+    'Pick a photo below': 'Scegli una foto qui sotto',
+    'After': 'Dopo',
+    'Share as one image': "Condividi come un'immagine",
+    "The image shows both photos with “before / after” and their dates in the patient's language, and the clinic name. It never shows the patient's name. Share photos only with the patient's consent.": "L'immagine mostra le due foto con “prima / dopo” e le date nella lingua del paziente, e il nome della clinica. Non mostra mai il nome del paziente. Condividi le foto solo con il consenso del paziente.",
+    'Choose the photos': 'Scegli le foto',
+    'Tap “Before” or “After” under a photo to put it on that side.': 'Tocca “Prima” o “Dopo” sotto una foto per metterla da quel lato.',
 }
 
 PLURALS = {

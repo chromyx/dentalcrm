@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 20:20+0100\n"
+"POT-Creation-Date: 2026-10-25 20:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -607,6 +607,14 @@ msgstr "Logo rimosso."
 msgid "New exchange rate saved. Earlier amounts keep the rate they used."
 msgstr "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato."
 
+#: apps/documents/compare.py:66
+msgid "BEFORE"
+msgstr "PRIMA"
+
+#: apps/documents/compare.py:66
+msgid "AFTER"
+msgstr "DOPO"
+
 #: apps/documents/models.py:16
 msgid "Before photos"
 msgstr "Foto prima"
@@ -714,31 +722,31 @@ msgstr "Ricevuta di pagamento"
 msgid "Expense receipt"
 msgstr "Ricevuta di spesa"
 
-#: apps/documents/views.py:45 templates/documents/_tab.html:2
+#: apps/documents/views.py:47 templates/documents/_tab.html:2
 #, python-format
 msgid "%(n)s file(s) saved."
 msgstr "%(n)s file salvati."
 
-#: apps/documents/views.py:47
+#: apps/documents/views.py:49
 #, python-format
 msgid ""
 "%(n)s file(s) were already in the patient's folders and were not added again."
 msgstr "%(n)s file erano già nelle cartelle del paziente e non sono stati aggiunti di nuovo."
 
-#: apps/documents/views.py:51
+#: apps/documents/views.py:53
 msgid "Choose at least one file."
 msgstr "Scegli almeno un file."
 
-#: apps/documents/views.py:72 apps/quotations/views.py:148
+#: apps/documents/views.py:74 apps/quotations/views.py:148
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/documents/views.py:83 apps/finance/views.py:75
-#: apps/finance/views.py:125 apps/people/views.py:241 apps/visits/views.py:80
+#: apps/documents/views.py:85 apps/finance/views.py:75
+#: apps/finance/views.py:125 apps/people/views.py:242 apps/visits/views.py:80
 msgid "Restored."
 msgstr "Ripristinato."
 
-#: apps/documents/views.py:86
+#: apps/documents/views.py:88
 msgid "File archived. Nothing was deleted; it can be restored."
 msgstr "File archiviato. Non è stato cancellato nulla; si può ripristinare."
 
@@ -1394,7 +1402,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:207
+#: apps/people/services.py:80 apps/people/views.py:208
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -1432,7 +1440,7 @@ msgstr "Visite"
 msgid "Money"
 msgstr "Soldi"
 
-#: apps/people/views.py:108
+#: apps/people/views.py:108 templates/documents/compare.html:6
 msgid "Documents"
 msgstr "Documenti"
 
@@ -1440,33 +1448,33 @@ msgstr "Documenti"
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:198
+#: apps/people/views.py:199
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:200
+#: apps/people/views.py:201
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:214
+#: apps/people/views.py:215
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:247
+#: apps/people/views.py:248
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."
 
-#: apps/people/views.py:270 apps/people/views.py:281
+#: apps/people/views.py:271 apps/people/views.py:282
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:272
+#: apps/people/views.py:273
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:298
+#: apps/people/views.py:299
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -2665,25 +2673,72 @@ msgid ""
 "unchanged."
 msgstr "Foto (anche HEIC di iPhone) e PDF, fino a 30 MB ciascuno. L'originale resta invariato."
 
-#: templates/documents/_tab.html:51
+#: templates/documents/_tab.html:28 templates/documents/compare.html:3
+#: templates/documents/compare.html:4 templates/documents/compare.html:7
+msgid "Before / after"
+msgstr "Prima / dopo"
+
+#: templates/documents/_tab.html:53
 msgid "This folder is empty."
 msgstr "Questa cartella è vuota."
 
-#: templates/documents/_tab.html:53
+#: templates/documents/_tab.html:55
 msgid "Latest uploads"
 msgstr "Ultimi caricamenti"
 
-#: templates/documents/_tab.html:79
+#: templates/documents/_tab.html:81
 msgid "Show the folder"
 msgstr "Mostra la cartella"
 
-#: templates/documents/_tab.html:82
+#: templates/documents/_tab.html:84
 msgid "Uploading"
 msgstr "Caricamento"
 
-#: templates/documents/_tab.html:90
+#: templates/documents/_tab.html:92
 msgid "upload failed, check the connection and try again"
 msgstr "caricamento non riuscito, controlla la connessione e riprova"
+
+#: templates/documents/compare.html:10
+msgid ""
+"No photos yet. Upload them in the Before photos and After photos folders."
+msgstr "Ancora nessuna foto. Caricale nelle cartelle Foto prima e Foto dopo."
+
+#: templates/documents/compare.html:15 templates/documents/compare.html:16
+#: templates/documents/compare.html:43
+msgid "Before"
+msgstr "Prima"
+
+#: templates/documents/compare.html:16 templates/documents/compare.html:21
+msgid "Pick a photo below"
+msgstr "Scegli una foto qui sotto"
+
+#: templates/documents/compare.html:20 templates/documents/compare.html:21
+#: templates/documents/compare.html:44
+msgid "After"
+msgstr "Dopo"
+
+#: templates/documents/compare.html:27
+msgid "Share as one image"
+msgstr "Condividi come un'immagine"
+
+#: templates/documents/compare.html:28 templates/quotations/version.html:195
+msgid "Download"
+msgstr "Scarica"
+
+#: templates/documents/compare.html:30
+msgid ""
+"The image shows both photos with “before / after” and their dates in the "
+"patient's language, and the clinic name. It never shows the patient's name. "
+"Share photos only with the patient's consent."
+msgstr "L'immagine mostra le due foto con “prima / dopo” e le date nella lingua del paziente, e il nome della clinica. Non mostra mai il nome del paziente. Condividi le foto solo con il consenso del paziente."
+
+#: templates/documents/compare.html:35
+msgid "Choose the photos"
+msgstr "Scegli le foto"
+
+#: templates/documents/compare.html:36
+msgid "Tap “Before” or “After” under a photo to put it on that side."
+msgstr "Tocca “Prima” o “Dopo” sotto una foto per metterla da quel lato."
 
 #: templates/documents/detail.html:7 templates/finance/expense_form.html:8
 #: templates/finance/payment_form.html:8 templates/people/person_detail.html:10
@@ -3937,10 +3992,6 @@ msgstr "Elimina bozza"
 #: templates/quotations/version.html:194
 msgid "Open"
 msgstr "Apri"
-
-#: templates/quotations/version.html:195
-msgid "Download"
-msgstr "Scarica"
 
 #: templates/quotations/version.html:196
 msgid "Share"
