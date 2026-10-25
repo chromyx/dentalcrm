@@ -271,6 +271,24 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
 .r-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: .85rem; }
 .r-head .r-remove { flex-direction: row !important; align-items: center; gap: 5px; color: var(--ink) !important; }
 .add-row-btn { width: 100%; border-style: dashed; min-height: 44px; }
+/* Patient folders (B4) */
+.upload-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--bg); margin-bottom: 14px; }
+.upload-folder { display: flex; flex-direction: column; gap: 3px; font-size: .75rem; color: var(--muted); }
+.upload-folder select, .upload-box input:not([type=file]), .upload-box select { font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); width: 100%; }
+.upload-box .qb-head label { display: flex; flex-direction: column; gap: 3px; font-size: .75rem; color: var(--muted); }
+.upload-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.upload-buttons .btn { min-height: 48px; justify-content: center; cursor: pointer; }
+.folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.folder { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); text-decoration: none; font-size: .88rem; }
+.folder.empty { color: var(--muted); }
+.folder.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.thumb { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--card); color: var(--ink); text-decoration: none; }
+.thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--bg); }
+.thumb .pdf-icon { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #b91c1c; background: #fef2f2; }
+.thumb-cap { font-size: .72rem; padding: 4px 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-image { max-width: 100%; max-height: 70vh; display: block; margin: 0 auto 8px; border-radius: var(--radius-sm); }
+.card.ok { background: var(--ok-soft); }
 .extra-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) auto; gap: 6px 8px; align-items: end; margin-bottom: 8px; }
 .extra-row label { display: flex; flex-direction: column; gap: 3px; font-size: .75rem; color: var(--muted); min-width: 0; }
 .extra-row input:not([type=checkbox]) { width: 100%; min-width: 0; font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); }

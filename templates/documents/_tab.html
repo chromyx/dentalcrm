@@ -1,0 +1,97 @@
+{% load i18n %}
+{% if request.GET.uploaded %}<div class="card ok small">{% blocktranslate with n=request.GET.uploaded %}{{ n }} file(s) saved.{% endblocktranslate %}{% if request.GET.dupes and request.GET.dupes != "0" %} {% blocktranslate with n=request.GET.dupes %}{{ n }} already there, not added again.{% endblocktranslate %}{% endif %}</div>{% endif %}
+
+<form method="post" enctype="multipart/form-data" action="{% url 'documents:upload' person.pk %}" id="upload-form" class="upload-box">
+  {% csrf_token %}
+  <label class="upload-folder">{% translate "Folder" %}
+    <select name="folder" required>
+      {% for f in folders %}<option value="{{ f.key }}"{% if f.key == folder %} selected{% endif %}>{{ f.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="upload-buttons">
+    <label class="btn primary">📷 {% translate "Take photo" %}<input type="file" name="files" accept="image/*" capture="environment" hidden></label>
+    <label class="btn">🖼 {% translate "Photos or files" %}<input type="file" name="files" accept="image/*,application/pdf" multiple hidden></label>
+  </div>
+  <details class="more">
+    <summary>{% translate "Date, visit and note (optional)" %}</summary>
+    <div class="qb-head" style="margin-top:8px">
+      <label>{% translate "Date" %}<input type="date" name="date"></label>
+      <label>{% translate "Visit" %}<select name="visit"><option value="">—</option>{% for v in person.visits.all %}<option value="{{ v.pk }}">{{ v.label }}{% if v.date %} · {{ v.date|date:"d.m.Y" }}{% endif %}</option>{% endfor %}</select></label>
+      <label class="qb-span2">{% translate "Note" %}<input name="notes" maxlength="250"></label>
+    </div>
+    <p class="muted small">{% translate "Applies to every file in this upload. Photo dates come from the camera when left empty." %}</p>
+  </details>
+  <noscript><button class="btn primary" type="submit">{% translate "Upload" %}</button></noscript>
+  <p class="muted small" id="upload-status" aria-live="polite">{% translate "Photos (also iPhone HEIC) and PDFs, up to 30 MB each. The original is kept unchanged." %}</p>
+</form>
+
+<div class="folder-grid">
+  {% for f in folders %}
+    <a class="folder{% if f.key == folder %} active{% endif %}{% if not f.count %} empty{% endif %}" href="?tab=documents&amp;folder={{ f.key }}">
+      <span class="folder-name">{{ f.label }}</span><span class="count">{{ f.count }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+{% if folder %}
+  <h3 class="h3">{{ folder_label }}</h3>
+  {% if docs %}
+    <div class="thumbs">
+      {% for d in docs %}
+        <a class="thumb" href="{% url 'documents:detail' d.pk %}" title="{{ d.original_filename }}">
+          {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% else %}<span class="pdf-icon">PDF</span>{% endif %}
+          <span class="thumb-cap">{% if d.taken_on %}{{ d.taken_on|date:"d.m.Y" }}{% else %}{{ d.uploaded_at|date:"d.m.Y" }}{% endif %}{% if d.notes %} · {{ d.notes|truncatechars:30 }}{% endif %}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% for g in generated_docs %}
+    <div class="lead-row"><span class="pill">{{ g.kind }}</span> <a href="{% url g.url_name g.pk %}" target="_blank" rel="noopener">{{ g.title }}</a> <span class="muted small">{{ g.date|date:"d.m.Y" }}</span></div>
+  {% endfor %}
+  {% if not docs and not generated_docs %}<p class="muted">{% translate "This folder is empty." %}</p>{% endif %}
+{% elif recent_docs %}
+  <h3 class="h3">{% translate "Latest uploads" %}</h3>
+  <div class="thumbs">
+    {% for d in recent_docs %}
+      <a class="thumb" href="{% url 'documents:detail' d.pk %}" title="{{ d.original_filename }}">
+        {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% else %}<span class="pdf-icon">PDF</span>{% endif %}
+        <span class="thumb-cap">{{ d.get_folder_display }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<script>
+/* Upload the chosen files one by one, with progress; then show the folder. */
+(function () {
+  var form = document.getElementById("upload-form"), status = document.getElementById("upload-status");
+  form.querySelectorAll("input[type=file]").forEach(function (input) {
+    input.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(input.files);
+      if (!files.length) { return; }
+      var folder = form.folder.value, saved = 0, dupes = 0, errors = [], i = 0;
+      form.querySelectorAll("input, select, button").forEach(function (el) { el.disabled = true; });
+      function next() {
+        if (i >= files.length) {
+          if (!errors.length) { window.location.href = "?tab=documents&folder=" + folder + "&uploaded=" + saved + "&dupes=" + dupes; return; }
+          status.innerHTML = "";
+          errors.forEach(function (e) { var d = document.createElement("div"); d.className = "error"; d.textContent = e; status.appendChild(d); });
+          var a = document.createElement("a"); a.href = "?tab=documents&folder=" + folder; a.textContent = "{% filter escapejs %}{% translate 'Show the folder' %}{% endfilter %} (" + saved + ")"; status.appendChild(a);
+          return;
+        }
+        status.textContent = "{% filter escapejs %}{% translate 'Uploading' %}{% endfilter %} " + (i + 1) + " / " + files.length + "…";
+        var data = new FormData();
+        data.append("csrfmiddlewaretoken", form.csrfmiddlewaretoken.value);
+        ["folder", "date", "visit", "notes"].forEach(function (n) { if (form[n]) { data.append(n, form[n].value); } });
+        data.append("files", files[i]);
+        fetch(form.action, {method: "POST", body: data, credentials: "same-origin", headers: {"X-Requested-With": "fetch"}})
+          .then(function (r) { return r.json(); })
+          .then(function (res) { saved += res.stored || 0; dupes += res.duplicates || 0; errors = errors.concat(res.errors || []); })
+          .catch(function () { errors.push(files[i].name + ": {% filter escapejs %}{% translate 'upload failed, check the connection and try again' %}{% endfilter %}"); })
+          .then(function () { i += 1; next(); });
+      }
+      next();
+    });
+  });
+})();
+</script>

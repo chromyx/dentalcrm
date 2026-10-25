@@ -44,6 +44,7 @@
       <a class="btn" href="#note-text">+ {% translate "Note" %}</a>
       <form method="post" action="{% url 'quotations:create' person.pk %}" class="inline-form">{% csrf_token %}<button class="btn" type="submit">+ {% translate "Preventiv" %}</button></form>
       <a class="btn" href="{% url 'visits:create' person.pk %}">+ {% translate "Visit" %}</a>
+      <a class="btn" href="?tab=documents">+ {% translate "Photo" %}</a>
       <a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit" %}</a>
       {% if open_lead and not person.is_patient %}<a class="btn primary" href="{% url 'people:lead_convert' open_lead.pk %}">{% translate "Make patient" %}</a>{% endif %}
     </div>
@@ -141,6 +142,9 @@
 
     {% elif tab == "expenses" %}
       {% include "finance/_tab.html" %}
+
+    {% elif tab == "documents" %}
+      {% include "documents/_tab.html" %}
 
     {% elif tab == "notes" %}
       <form method="get" class="inline-add"><input type="hidden" name="tab" value="notes">

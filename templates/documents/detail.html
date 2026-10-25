@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ doc.get_folder_display }} · {{ person.display_name }}{% endblock %}
+{% block mobile_title %}{{ doc.get_folder_display }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' person.pk %}?tab=documents&amp;folder={{ doc.folder }}">← {{ person.display_name }} · {{ doc.get_folder_display }}</a></p>
+{% if doc.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
+
+<section class="card doc-view">
+  {% if doc.thumbnail %}
+    <a href="{% url 'documents:original' doc.pk %}" target="_blank" rel="noopener"><img src="{% url 'documents:preview' doc.pk %}" alt="{{ doc.original_filename }}" class="doc-image"></a>
+    <p class="muted small">{% translate "Preview. Tap it to open the original, or download it below: the original is kept exactly as uploaded." %}</p>
+  {% else %}
+    <p><a class="btn primary" href="{% url 'documents:original' doc.pk %}" target="_blank" rel="noopener">{% translate "Open PDF" %}</a></p>
+  {% endif %}
+  <div class="actions" style="margin-top:10px">
+    <a class="btn" href="{% url 'documents:original' doc.pk %}?download=1">{% translate "Download original" %}</a>
+  </div>
+  <dl class="facts" style="margin-top:10px">
+    <dt>{% translate "File" %}</dt><dd>{{ doc.original_filename|default:"—" }} · {{ doc.size|filesizeformat }}</dd>
+    <dt>{% translate "Uploaded" %}</dt><dd>{{ doc.uploaded_at|date:"d.m.Y H:i" }}</dd>
+  </dl>
+</section>
+
+<form method="post" class="card form">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <button class="btn primary wide" type="submit">{% translate "Save" %}</button>
+</form>
+
+<form method="post" action="{% url 'documents:archive' doc.pk %}" style="margin-top:12px"{% if not doc.is_archived %} onsubmit="return confirm('{% filter escapejs %}{% translate "Archive this file? Nothing is deleted and it can be restored." %}{% endfilter %}')"{% endif %}>{% csrf_token %}
+  {% if doc.is_archived %}<input type="hidden" name="restore" value="1"><button class="btn" type="submit">{% translate "Restore" %}</button>
+  {% else %}<button class="btn" type="submit">{% translate "Archive" %}</button>{% endif %}
+</form>
+{% endblock %}

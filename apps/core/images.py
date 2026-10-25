@@ -2,6 +2,7 @@
 
 import io
 import uuid
+from datetime import date, datetime
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
@@ -43,3 +44,33 @@ def profile_photo(upload, max_side=800):
         buf = io.BytesIO()
         img.save(buf, "JPEG", quality=85)
     return ContentFile(buf.getvalue(), name=f"{uuid.uuid4().hex}.jpg")
+
+
+def thumbnail(upload, max_side=480):
+    """A small upright JPEG preview for browsing folders quickly. The original file is never changed."""
+    upload.seek(0)
+    with Image.open(upload) as img:
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        img.thumbnail((max_side, max_side))
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=80)
+    upload.seek(0)
+    return ContentFile(buf.getvalue(), name=f"{uuid.uuid4().hex}.jpg")
+
+
+def taken_on(upload):
+    """The date the photo was taken, from the camera's EXIF data, or None."""
+    try:
+        upload.seek(0)
+        with Image.open(upload) as img:
+            exif = img.getexif()
+            raw = exif.get_ifd(0x8769).get(36867) or exif.get(306)  # DateTimeOriginal, else DateTime
+    except Exception:
+        return None
+    finally:
+        upload.seek(0)
+    try:
+        parsed = datetime.strptime(str(raw).strip()[:19], "%Y:%m:%d %H:%M:%S").date()
+    except (TypeError, ValueError):
+        return None
+    return parsed if date(1990, 1, 1) <= parsed <= date.today() else None

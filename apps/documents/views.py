@@ -1,0 +1,113 @@
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.http import FileResponse, Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET, require_POST
+
+from apps.people.models import Person
+from apps.quotations.forms import errors_text
+
+from . import services
+from .models import Document
+
+
+def _folder_url(person_pk, folder=""):
+    url = f"{reverse('people:detail', args=[person_pk])}?tab=documents"
+    return f"{url}&folder={folder}" if folder else url
+
+
+@require_POST
+def upload(request, person_pk):
+    """One or many files into one folder. The page sends them one by one so a slow phone connection never times out;
+    without JavaScript the whole batch arrives in one request and is handled the same way."""
+    person = get_object_or_404(Person, pk=person_pk)
+    folder = request.POST.get("folder", "")
+    visit = person.visits.filter(pk=request.POST.get("visit") or None).first() if request.POST.get("visit") else None
+    try:
+        date = forms.DateField(required=False).clean(request.POST.get("date") or None)
+    except ValidationError:
+        date = None
+    stored, duplicates, errors = 0, 0, []
+    for upload in request.FILES.getlist("files"):
+        try:
+            _doc, created = services.store(person, upload, folder, visit=visit, notes=request.POST.get("notes", ""), date=date)
+        except ValidationError as exc:
+            errors.append(errors_text(exc))
+            continue
+        stored += created
+        duplicates += not created
+    if request.headers.get("x-requested-with") == "fetch":
+        return JsonResponse({"stored": stored, "duplicates": duplicates, "errors": errors}, status=200 if not errors else 400)
+    if stored:
+        messages.success(request, _("%(n)s file(s) saved.") % {"n": stored})
+    if duplicates:
+        messages.info(request, _("%(n)s file(s) were already in the patient's folders and were not added again.") % {"n": duplicates})
+    for error in errors:
+        messages.error(request, error)
+    if not (stored or duplicates or errors):
+        messages.error(request, _("Choose at least one file."))
+    return redirect(_folder_url(person.pk, folder))
+
+
+class DocumentForm(forms.ModelForm):
+    class Meta:
+        model = Document
+        fields = ["folder", "taken_on", "visit", "notes"]
+        widgets = {"taken_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["visit"].queryset = self.instance.person.visits.all()
+        self.fields["visit"].required = False
+
+
+def detail(request, pk):
+    doc = get_object_or_404(Document.all_objects.select_related("person", "visit"), pk=pk)
+    form = DocumentForm(request.POST or None, instance=doc)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Saved."))
+        return redirect(_folder_url(doc.person_id, doc.folder))
+    return render(request, "documents/detail.html", {"doc": doc, "person": doc.person, "form": form,
+                                                     "nav_active": "patients" if doc.person.is_patient else "leads"})
+
+
+@require_POST
+def archive(request, pk):
+    doc = get_object_or_404(Document.all_objects, pk=pk)
+    if request.POST.get("restore"):
+        doc.restore()
+        messages.success(request, _("Restored."))
+    else:
+        doc.archive()
+        messages.success(request, _("File archived. Nothing was deleted; it can be restored."))
+    return redirect(_folder_url(doc.person_id, doc.folder))
+
+
+def _serve(field, content_type, filename=None, download=False):
+    response = FileResponse(field.open("rb"), content_type=content_type)
+    if filename:
+        response["Content-Disposition"] = f'{"attachment" if download else "inline"}; filename="{filename}"'
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@require_GET
+def original(request, pk):
+    """The untouched original, exactly as uploaded."""
+    doc = get_object_or_404(Document.all_objects, pk=pk)
+    safe_name = "".join(c for c in doc.original_filename if c.isalnum() or c in "._- ")[:120] or doc.file.name.rsplit("/", 1)[-1]
+    return _serve(doc.file, doc.content_type, safe_name, download=bool(request.GET.get("download")))
+
+
+@require_GET
+def preview(request, pk):
+    doc = get_object_or_404(Document.all_objects, pk=pk)
+    if not doc.thumbnail:
+        raise Http404
+    response = _serve(doc.thumbnail, "image/jpeg")
+    response["Cache-Control"] = "private, max-age=300"  # previews are small and change never; fine to keep briefly
+    return response

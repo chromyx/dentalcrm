@@ -108,7 +108,7 @@ TABS = [
     ("travel", gettext_lazy("Travel"), "D3"),
     ("expenses", gettext_lazy("Expenses"), ""),
     ("payments", gettext_lazy("Payments"), "C1"),
-    ("documents", gettext_lazy("Documents"), "B4"),
+    ("documents", gettext_lazy("Documents"), ""),
     ("lead", gettext_lazy("Lead and campaign"), ""),
     ("details", gettext_lazy("Details"), ""),
     ("history", gettext_lazy("History"), ""),
@@ -160,6 +160,19 @@ def person_detail(request, pk):
         context["expense_summary"] = summary(person)
     if tab == "expenses":
         context["expenses"] = person.expenses.select_related("visit")
+    if tab == "documents":
+        from apps.documents import services as documents
+        from apps.documents.models import Document
+
+        folder = request.GET.get("folder", "")
+        folder = folder if folder in Document.Folder.values else ""
+        context.update({"folders": documents.folders(person), "folder": folder})
+        if folder:
+            context["folder_label"] = Document.Folder(folder).label
+            context["docs"] = person.documents.filter(folder=folder)
+            context["generated_docs"] = documents.generated(person).get(folder, [])
+        else:
+            context["recent_docs"] = person.documents.order_by("-uploaded_at")[:12]
     if tab == "overview":
         context["next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
         context["timeline"] = services.timeline(person, limit=30)

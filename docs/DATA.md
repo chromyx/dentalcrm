@@ -31,6 +31,12 @@ Most of it is reached from **one place: the patient file** (Patients → a name)
 | **Visits** | Visit number, Projected / Booked / Done, dates, discount, notes, from which preventiv | Patient file → **Visits**; Today | A9b |
 | ↳ Visit treatments | Treatment, teeth, quantity, price, included | Visit page | A9b |
 
+## Documents and photos
+| What | Main details | See and change it | Since |
+|---|---|---|---|
+| **Documents** (photos, X-rays, scans, PDFs) | Folder (11), the untouched original, a preview, original file name, type, size, fingerprint, photo/document date, visit, note | Patient file → **Documents** → a folder → a file | B4 |
+| Generated documents | Preventiv PDFs, visit PDFs and expense receipts are **not copied**: they show in their folders from where they are kept | Same folders | B4 |
+
 ## Money
 | What | Main details | See and change it | Since |
 |---|---|---|---|
@@ -48,7 +54,7 @@ Most of it is reached from **one place: the patient file** (Patients → a name)
 | Backups and restore tests | Settings → Backups | A10–A10b |
 
 ## Coming in later steps
-Documents and photos in 11 folders (B4), before/after (B5), treatment plans and clinical notes (B6), custom fields (B3), appointments (D1), travel bookings attached to visits (D3), Google Calendar links (D4), Meta lead import and ad spend (E2–E3).
+Before/after comparison (B5), treatment plans and clinical notes (B6), custom fields (B3), appointments (D1), travel bookings attached to visits (D3), Google Calendar links (D4), Meta lead import and ad spend (E2–E3).
 
 ## 💡 To revise as the clinic grows
 - **A "Data" page in Settings** showing this map live: how many records of each kind, with links. It would also show what's archived, so nothing is ever lost from view.

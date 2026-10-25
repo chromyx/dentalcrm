@@ -35,7 +35,7 @@ On a computer the notes panel sits on the right, next to the tabs. On a phone it
 | **Travel** | Flights, hotels, transfers, arrivals and departures | D3 |
 | **Expenses** | Lead/advertising cost, flights, hotels, transfers, X-rays, other; receipts; totals per group | Built (C2, early) |
 | **Payments** | Charges, deposits, payments, refunds, balance, financing | C1, C3 |
-| **Documents** | The 11 folders, photos, X-rays, generated PDFs | B4 |
+| **Documents** | The 11 folders, photos, X-rays, generated PDFs | Built (B4) |
 | **Lead & campaign** | How they reached the clinic: source, campaign, ad, stage | Now |
 | **Details** | Contact details, date of birth, language, address, custom fields | Now |
 | **History** | Every change to this person and their records | Now |
