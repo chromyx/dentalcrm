@@ -17,12 +17,16 @@
     .help { color: #6b7f7d; font-size: .8rem; }
     .help ul { padding-left: 18px; margin: 4px 0; }
     a { color: #0f766e; }
+    .lang { display: flex; gap: 6px; margin-top: 20px; justify-content: center; }
+    .lang button { width: auto; margin: 0; padding: 4px 12px; font-size: .85rem; background: #fff; color: #12312f; border: 1px solid #c9d6d4; border-radius: 6px; }
+    .lang button[aria-pressed="true"] { background: #0f766e; color: #fff; border-color: #0f766e; }
   </style>
 </head>
 <body>
 <main>
   <h1>DREAM DENTAL CLINIC</h1>
   {% block content %}{% endblock %}
+  {% include "partials/language_switch.html" %}
 </main>
 </body>
 </html>

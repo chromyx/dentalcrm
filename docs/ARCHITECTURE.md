@@ -12,7 +12,7 @@ Checked on 2026-10-25 on the development PC: Windows 11, Docker 29, Git 2.55, Py
 |---|---|
 | Framework | Django 5.2 LTS (supported until April 2028), Python 3.13 in the container |
 | DB driver | psycopg 3 |
-| UI | Django templates, HTMX (partial page updates), Alpine.js (small interactions), Tailwind CSS (standalone CLI, no Node needed) |
+| UI | Django templates with one plain stylesheet (`static/css/app.css`, no build step) and small inline scripts. HTMX is added when a screen needs partial updates. Visual polish comes later (decision of 2026-10-25: function first). |
 | Jobs | Celery and Redis; celery-beat for schedules |
 | PDF | WeasyPrint |
 | Images | Pillow and pillow-heif (iPhone photos are HEIC; originals stay HEIC and previews become JPEG) |

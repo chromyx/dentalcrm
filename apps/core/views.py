@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import render
 
+from .navigation import PLANNED
 from .services import system_check
 
 
@@ -13,7 +14,14 @@ def _require_dev_or_staff(request):
 
 
 def home(request):
-    return redirect("core:system_check")
+    return render(request, "core/dashboard.html")
+
+
+def section(request, slug):
+    item = PLANNED.get(slug)
+    if item is None:
+        raise Http404
+    return render(request, "core/section_planned.html", {"item": item})
 
 
 @login_not_required
@@ -21,6 +29,12 @@ def health(request):
     """Minimal public check for the hosting provider. Reveals nothing beyond up/down."""
     ok = system_check.check_database().ok
     return JsonResponse({"status": "ok" if ok else "error"}, status=200 if ok else 503)
+
+
+@login_not_required
+def manifest(request):
+    """Lets phones install the CRM on the home screen. Contains no patient data."""
+    return render(request, "core/manifest.webmanifest", content_type="application/manifest+json")
 
 
 def system_check_page(request):

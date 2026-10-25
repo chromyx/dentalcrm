@@ -1,0 +1,203 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-25 10:56+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+#: apps/core/navigation.py:24 templates/core/dashboard.html:3
+#: templates/core/dashboard.html:4 templates/core/dashboard.html:6
+msgid "Dashboard"
+msgstr "Bacheca"
+
+#: apps/core/navigation.py:25
+msgid "Leads"
+msgstr "Contatti"
+
+#: apps/core/navigation.py:26
+msgid "Patients"
+msgstr "Pazienti"
+
+#: apps/core/navigation.py:27
+msgid "Preventivs"
+msgstr "Preventivi"
+
+#: apps/core/navigation.py:28
+msgid "Appointments"
+msgstr "Appuntamenti"
+
+#: apps/core/navigation.py:29
+msgid "Travel"
+msgstr "Viaggi"
+
+#: apps/core/navigation.py:30
+msgid "Payments and expenses"
+msgstr "Pagamenti e spese"
+
+#: apps/core/navigation.py:31
+msgid "Campaigns and analytics"
+msgstr "Campagne e statistiche"
+
+#: apps/core/navigation.py:32
+msgid "Documents and exports"
+msgstr "Documenti ed esportazioni"
+
+#: apps/core/navigation.py:33
+msgid "Integrations"
+msgstr "Integrazioni"
+
+#: apps/core/navigation.py:34
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: templates/accounts/locked_out.html:3
+msgid "Temporarily locked"
+msgstr "Accesso bloccato temporaneamente"
+
+#: templates/accounts/locked_out.html:5
+msgid "Too many wrong passwords from this device."
+msgstr "Troppe password errate da questo dispositivo."
+
+#: templates/accounts/locked_out.html:6
+msgid ""
+"Login from here is paused for 30 minutes. Other devices and networks are not "
+"affected."
+msgstr "L'accesso da qui è sospeso per 30 minuti. Altri dispositivi e reti non sono interessati."
+
+#: templates/accounts/locked_out.html:7
+msgid ""
+"If you forgot the password, an administrator can reset it with the command "
+"in docs/SETUP.md."
+msgstr "Se hai dimenticato la password, un amministratore può reimpostarla con il comando in docs/SETUP.md."
+
+#: templates/accounts/login.html:3 templates/accounts/login.html:14
+msgid "Log in"
+msgstr "Accedi"
+
+#: templates/accounts/login.html:5
+msgid "Log in to the CRM"
+msgstr "Accedi al CRM"
+
+#: templates/accounts/login.html:8
+msgid "Wrong username or password."
+msgstr "Nome utente o password errati."
+
+#: templates/accounts/login.html:9
+msgid "Username"
+msgstr "Nome utente"
+
+#: templates/accounts/login.html:11
+msgid "Password"
+msgstr "Password"
+
+#: templates/accounts/password_change.html:3
+#: templates/accounts/password_change.html:5 templates/base.html:33
+msgid "Change password"
+msgstr "Cambia password"
+
+#: templates/accounts/password_change.html:14
+msgid "Save new password"
+msgstr "Salva nuova password"
+
+#: templates/accounts/password_change_done.html:3
+msgid "Password changed"
+msgstr "Password cambiata"
+
+#: templates/accounts/password_change_done.html:5
+msgid ""
+"Password changed. Everyone using the shared login needs the new password."
+msgstr "Password cambiata. Chi usa l'accesso condiviso ha bisogno della nuova password."
+
+#: templates/accounts/password_change_done.html:6
+msgid "Back to the CRM"
+msgstr "Torna al CRM"
+
+#: templates/base.html:18
+msgid "Main menu"
+msgstr "Menu principale"
+
+#: templates/base.html:25
+msgid "Planned in roadmap step"
+msgstr "Previsto nella fase"
+
+#: templates/base.html:31
+msgid "Logged in as"
+msgstr "Accesso come"
+
+#: templates/base.html:31
+msgid "shared login"
+msgstr "accesso condiviso"
+
+#: templates/base.html:34
+msgid "Log out"
+msgstr "Esci"
+
+#: templates/base.html:41
+msgid "Open menu"
+msgstr "Apri menu"
+
+#: templates/core/dashboard.html:8
+msgid "The CRM is being built step by step"
+msgstr "Il CRM viene costruito passo dopo passo"
+
+#: templates/core/dashboard.html:9
+msgid ""
+"Menu items marked with a step code (for example A6) are not built yet. They "
+"open a page that says when they arrive."
+msgstr "Le voci del menu con un codice di fase (per esempio A6) non sono ancora pronte. Aprono una pagina che indica quando arriveranno."
+
+#: templates/core/dashboard.html:10
+msgid ""
+"Next: clinic settings, history of changes, patients, price list and "
+"preventivs."
+msgstr "Prossimi passi: impostazioni della clinica, cronologia delle modifiche, pazienti, listino prezzi e preventivi."
+
+#: templates/core/dashboard.html:14
+msgid "System"
+msgstr "Sistema"
+
+#: templates/core/dashboard.html:15 templates/core/system_check.html:3
+#: templates/core/system_check.html:4 templates/core/system_check.html:6
+msgid "System check"
+msgstr "Controllo del sistema"
+
+#: templates/core/section_planned.html:8
+msgid "Not built yet"
+msgstr "Non ancora disponibile"
+
+#: templates/core/section_planned.html:9
+#, python-format
+msgid "This section arrives in roadmap step %(step)s."
+msgstr "Questa sezione arriva nella fase %(step)s."
+
+#: templates/core/section_planned.html:10
+msgid "Nothing here works yet, so no data can be entered or lost on this page."
+msgstr "Qui non funziona ancora nulla, quindi nessun dato può essere inserito o perso in questa pagina."
+
+#: templates/core/system_check.html:9
+msgid "Everything is running."
+msgstr "Tutto funziona."
+
+#: templates/core/system_check.html:9
+msgid "Something is not running. See the red line below."
+msgstr "Qualcosa non funziona. Vedi la riga rossa qui sotto."
+
+#: templates/core/system_check.html:15
+msgid "Not working"
+msgstr "Non funziona"
+
+#: templates/core/system_check.html:20
+msgid "Open a test PDF"
+msgstr "Apri un PDF di prova"
+

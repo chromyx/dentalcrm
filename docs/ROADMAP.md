@@ -19,7 +19,7 @@ Real patients can only go into a version that has login security, private storag
 |---|---|---|
 | ✅ | A1 Project and Docker | Django, Postgres, Redis and worker containers, `.env`, pinned requirements, "how to start it" guide |
 | ✅ | A2 Secure login | Custom user model, login page, lockout after failed attempts, session expiry, creating the admin |
-| ⬜ | A3 Layout and languages | Sidebar, phone menu, EN/IT switch, visual style, empty pages for every section, installable on the phone home screen |
+| ✅ | A3 Layout and languages | Sidebar, phone menu, EN/IT switch, visual style, empty pages for every section, installable on the phone home screen |
 | ⬜ | A4 Clinic settings | Name, logo, contacts, default currency, EUR→ALL rate with history, preventiv defaults (validity, terms, included services) |
 | ⬜ | A5 Audit and archiving | Audit log, archive-not-delete, sample-data loader and remover |
 | ⬜ | A6 Patients (basic) | Create, edit, list and search patients and leads; phone/email duplicate warning |

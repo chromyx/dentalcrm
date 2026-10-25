@@ -1,0 +1,63 @@
+{% load i18n static %}<!doctype html>
+{% get_current_language as LANG %}
+<html lang="{{ LANG }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{% endblock %} · DREAM DENTAL CLINIC</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="{% url 'core:manifest' %}">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dream Dental">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
+    <div class="brand">DREAM DENTAL CLINIC</div>
+    <ul class="nav">
+      {% for item in nav_items %}
+        <li>
+          <a href="{{ item.url }}" class="{% if item.slug == nav_active %}active{% endif %}"{% if item.slug == nav_active %} aria-current="page"{% endif %}>
+            <span>{{ item.label }}</span>
+            {% if item.planned_step %}<span class="soon" title="{% translate 'Planned in roadmap step' %} {{ item.planned_step }}">{{ item.planned_step }}</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="account">
+      <div>{% translate "Logged in as" %} <strong>{{ request.user.username }}</strong> ({% translate "shared login" %})</div>
+      <div style="margin-top:6px">
+        <a href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a> ·
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkbtn" type="submit">{% translate "Log out" %}</button></form>
+      </div>
+      {% include "partials/language_switch.html" %}
+    </div>
+  </nav>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="{% translate 'Open menu' %}">&#9776;</button>
+      <span class="title">{% block mobile_title %}DREAM DENTAL CLINIC{% endblock %}</span>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script>
+  (function () {
+    var btn = document.getElementById("menu-btn"), bar = document.getElementById("sidebar"), scrim;
+    function close() { bar.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if (scrim) { scrim.remove(); scrim = null; } }
+    btn.addEventListener("click", function () {
+      if (bar.classList.contains("open")) { close(); return; }
+      bar.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+      scrim = document.createElement("div"); scrim.className = "scrim"; scrim.addEventListener("click", close);
+      document.body.appendChild(scrim);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  })();
+</script>
+</body>
+</html>
