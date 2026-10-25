@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% endblock %} · DREAM DENTAL CLINIC</title>
+  <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
   <meta name="theme-color" content="#0f766e">
   <link rel="manifest" href="{% url 'core:manifest' %}">
   <link rel="icon" href="{% static 'icons/icon-192.png' %}">
@@ -16,7 +16,7 @@
 <body>
 <div class="shell">
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
-    <div class="brand">DREAM DENTAL CLINIC</div>
+    <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}">{% else %}{{ clinic.name }}{% endif %}</div>
     <ul class="nav">
       {% for item in nav_items %}
         <li>
@@ -39,9 +39,10 @@
   <div class="main">
     <header class="topbar">
       <button class="menu-btn" id="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="{% translate 'Open menu' %}">&#9776;</button>
-      <span class="title">{% block mobile_title %}DREAM DENTAL CLINIC{% endblock %}</span>
+      <span class="title">{% block mobile_title %}{{ clinic.name }}{% endblock %}</span>
     </header>
     <main class="content">
+      {% if messages %}<ul class="messages">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>

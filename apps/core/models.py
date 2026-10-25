@@ -1,0 +1,96 @@
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator, RegexValidator
+from django.db import models
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from .money import Currency
+from .storage import private_storage
+
+hex_color = RegexValidator(r"^#[0-9A-Fa-f]{6}$", _("Use a colour like #967E80."))
+
+
+class ClinicSettings(models.Model):
+    """The clinic's branding and business defaults. There is exactly one row (spec §4, §23).
+
+    Nothing in the app hard-codes the clinic name, logo or contacts: they all come from here.
+    """
+
+    name = models.CharField(_("clinic name"), max_length=120, default="DREAM DENTAL CLINIC")
+    legal_name = models.CharField(_("legal / company name"), max_length=200, blank=True)
+    tax_id = models.CharField(_("tax number (NIPT)"), max_length=40, blank=True)
+    address = models.TextField(_("address"), blank=True)
+    phone = models.CharField(_("phone"), max_length=40, blank=True)
+    email = models.EmailField(_("email"), blank=True)
+    website = models.URLField(_("website"), blank=True)
+    logo = models.ImageField(_("logo"), storage=private_storage, upload_to="branding/", blank=True)
+
+    default_currency = models.CharField(
+        _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
+    )
+    quote_validity_days = models.PositiveSmallIntegerField(_("preventiv validity (days)"), default=7)
+    quote_reference_prefix = models.CharField(
+        _("preventiv reference prefix"), max_length=10, default="DDC",
+        help_text=_("References look like DDC1026-MF: prefix, month and year, patient initials."),
+    )
+    included_services_threshold = models.DecimalField(
+        _("suggest 'included services' above (EUR)"), max_digits=10, decimal_places=2, default=Decimal("3000"),
+        validators=[MinValueValidator(0)],
+        help_text=_("Only a suggestion when building a preventiv. Nothing is added automatically."),
+    )
+
+    pdf_header_color = models.CharField(_("PDF header colour"), max_length=7, default="#967E80", validators=[hex_color])
+    pdf_section_color = models.CharField(_("PDF section colour"), max_length=7, default="#F4E9EC", validators=[hex_color])
+    pdf_total_color = models.CharField(_("PDF total colour"), max_length=7, default="#EDE1D8", validators=[hex_color])
+    pdf_show_cents = models.BooleanField(_("show cents on PDFs"), default=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("clinic settings")
+        verbose_name_plural = _("clinic settings")
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # singleton
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def get(cls):
+        obj, _created = cls.objects.get_or_create(pk=1)
+        return obj
+
+
+class ExchangeRate(models.Model):
+    """EUR→ALL rate history. A new rate is always a new row; old rows are never edited (spec §13),
+    so amounts converted in the past keep the rate they were converted with."""
+
+    all_per_eur = models.DecimalField(
+        _("lek per 1 euro"), max_digits=12, decimal_places=4, validators=[MinValueValidator(Decimal("0.0001"))]
+    )
+    effective_from = models.DateTimeField(_("valid from"), default=timezone.now)
+    note = models.CharField(_("note"), max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-effective_from", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(all_per_eur__gt=0), name="exchange_rate_positive")]
+
+    def __str__(self):
+        return f"1 EUR = {self.all_per_eur} ALL"
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise ValidationError("Exchange rates are history and cannot be edited. Add a new rate instead.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Exchange rates are history and cannot be deleted.")
+
+    @classmethod
+    def current(cls, at=None):
+        return cls.objects.filter(effective_from__lte=at or timezone.now()).first()

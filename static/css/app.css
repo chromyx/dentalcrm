@@ -47,6 +47,21 @@ h2 { font-size: 1.1rem; margin: 0 0 8px; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .pill { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: #e6f2f1; color: var(--brand); }
 
+/* Forms */
+.form .field { margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px; }
+.form .field.check { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; }
+.form label { font-size: .9rem; font-weight: 500; }
+.form input:not([type=checkbox]):not([type=color]), .form select, .form textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.form input[type=color] { width: 64px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; }
+.form input[type=checkbox] { width: 20px; height: 20px; }
+.form small { font-size: .8rem; }
+.error { background: #fee2e2; color: #991b1b; padding: 8px 10px; border-radius: 8px; font-size: .9rem; }
+.messages { list-style: none; padding: 0; margin: 0 0 16px; }
+.messages li { padding: 10px 14px; border-radius: 8px; background: #dcfce7; color: #14532d; margin-bottom: 8px; }
+.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.table td { padding: 8px 6px; border-top: 1px solid var(--line); }
+.brand img { max-width: 100%; max-height: 48px; display: block; }
+
 @media (max-width: 899px) {
   .sidebar { position: fixed; left: 0; top: 0; z-index: 30; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 24px rgba(0,0,0,.15); }
   .sidebar.open { transform: none; }

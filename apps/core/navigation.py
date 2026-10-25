@@ -31,7 +31,7 @@ NAV = [
     NavItem("campaigns", _("Campaigns and analytics"), "", "E3"),
     NavItem("documents", _("Documents and exports"), "", "F1"),
     NavItem("integrations", _("Integrations"), "", "E1"),
-    NavItem("settings", _("Settings"), "", "A4"),
+    NavItem("settings", _("Settings"), "core:settings"),
 ]
 
 PLANNED = {item.slug: item for item in NAV if item.planned_step}

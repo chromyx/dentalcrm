@@ -20,7 +20,7 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A1 Project and Docker | Django, Postgres, Redis and worker containers, `.env`, pinned requirements, "how to start it" guide |
 | ✅ | A2 Secure login | Custom user model, login page, lockout after failed attempts, session expiry, creating the admin |
 | ✅ | A3 Layout and languages | Sidebar, phone menu, EN/IT switch, visual style, empty pages for every section, installable on the phone home screen |
-| ⬜ | A4 Clinic settings | Name, logo, contacts, default currency, EUR→ALL rate with history, preventiv defaults (validity, terms, included services) |
+| ✅ | A4 Clinic settings | Name, logo, contacts, default currency, EUR→ALL rate with history, preventiv defaults (validity, terms, included services) |
 | ⬜ | A5 Audit and archiving | Audit log, archive-not-delete, sample-data loader and remover |
 | ⬜ | A6 Patients (basic) | Create, edit, list and search patients and leads; phone/email duplicate warning |
 | ⬜ | A7 Price list and text blocks | Services (add or edit in one row, price + standard price, "Included"), packages, reusable text blocks (EN/IT) |
@@ -82,6 +82,17 @@ Real patients can only go into a version that has login security, private storag
 - An installable phone app (PWA), free (A3).
 - One tap from an accepted preventiv → treatment plan (B6).
 - **To decide:** two-factor login for the shared account (an authenticator app on the clinic phone); an Albanian PDF template.
+
+## Ideas to lighten the clinic's daily load (to discuss later, 2026-10-25)
+The goal: fewer taps and less typing. Each idea is weighed when its milestone comes up.
+- **"Today" screen on the phone:** one list of who to call, who arrives, and which preventivs are waiting for an answer.
+- **Copy a previous preventiv** or start from a package, instead of building it line by line.
+- **"Mark visit done" from the preventiv:** tick the items done and the visit record fills in with this patient's prices, ready for the visit PDF.
+- **One-tap WhatsApp:** opens the chat with the patient's number already filled in and logs "contacted today". It only opens the chat; it never sends anything automatically.
+- **Leads arrive by themselves from Meta,** with the name cleaned up from usernames where possible.
+- **Batch photo upload:** take several photos and pick the folder once.
+- **Automatic reminders** inside the CRM: preventiv sent +2 days, missed visit, and so on.
+- **Travel booking → expense filled in automatically.**
 
 ## Needed from you (and by when)
 | Item | Needed by | Note |

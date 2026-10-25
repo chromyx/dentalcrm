@@ -1,0 +1,70 @@
+from django import forms
+from django.utils.translation import gettext_lazy as _
+from PIL import Image
+
+from .models import ClinicSettings, ExchangeRate
+
+LOGO_MAX_BYTES = 2 * 1024 * 1024
+LOGO_FORMATS = {"PNG", "JPEG", "WEBP"}
+
+
+class ClinicDetailsForm(forms.ModelForm):
+    # A website typed without "https://" gets it added.
+    website = forms.URLField(label=_("website"), required=False, assume_scheme="https")
+
+    class Meta:
+        model = ClinicSettings
+        fields = ["name", "legal_name", "tax_id", "address", "phone", "email", "website"]
+        widgets = {"address": forms.Textarea(attrs={"rows": 3})}
+
+
+class PreventivDefaultsForm(forms.ModelForm):
+    class Meta:
+        model = ClinicSettings
+        fields = [
+            "default_currency", "quote_validity_days", "quote_reference_prefix", "included_services_threshold",
+            "pdf_header_color", "pdf_section_color", "pdf_total_color", "pdf_show_cents",
+        ]
+        widgets = {
+            "pdf_header_color": forms.TextInput(attrs={"type": "color"}),
+            "pdf_section_color": forms.TextInput(attrs={"type": "color"}),
+            "pdf_total_color": forms.TextInput(attrs={"type": "color"}),
+        }
+
+    def clean_quote_reference_prefix(self):
+        prefix = self.cleaned_data["quote_reference_prefix"].strip().upper()
+        if not prefix.isalnum():
+            raise forms.ValidationError(_("Use letters and numbers only."))
+        return prefix
+
+
+class LogoForm(forms.ModelForm):
+    class Meta:
+        model = ClinicSettings
+        fields = ["logo"]
+        widgets = {"logo": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"})}
+
+    def clean_logo(self):
+        logo = self.cleaned_data.get("logo")
+        if not logo:
+            raise forms.ValidationError(_("Choose an image file."))
+        if logo.size > LOGO_MAX_BYTES:
+            raise forms.ValidationError(_("The logo must be smaller than 2 MB."))
+        try:
+            logo.seek(0)
+            with Image.open(logo) as img:
+                fmt = img.format
+                img.verify()
+        except Exception as exc:
+            raise forms.ValidationError(_("This file is not a readable image.")) from exc
+        if fmt not in LOGO_FORMATS:
+            raise forms.ValidationError(_("Use a PNG, JPEG or WEBP image."))
+        logo.seek(0)
+        return logo
+
+
+class ExchangeRateForm(forms.ModelForm):
+    class Meta:
+        model = ExchangeRate
+        fields = ["all_per_eur", "note"]
+        widgets = {"all_per_eur": forms.NumberInput(attrs={"step": "0.0001", "inputmode": "decimal"})}

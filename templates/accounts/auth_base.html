@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %} · DREAM DENTAL CLINIC</title>
+  <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
   <style>
     body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f6f8f8; color: #12312f; margin: 0; padding: 16px; }
     main { max-width: 380px; margin: 48px auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
@@ -24,7 +24,7 @@
 </head>
 <body>
 <main>
-  <h1>DREAM DENTAL CLINIC</h1>
+  <h1>{{ clinic.name }}</h1>
   {% block content %}{% endblock %}
   {% include "partials/language_switch.html" %}
 </main>

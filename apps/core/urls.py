@@ -1,11 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import views, views_settings
 
 app_name = "core"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("settings/", views_settings.settings_page, name="settings"),
+    path("settings/logo/", views_settings.clinic_logo, name="clinic_logo"),
     path("section/<slug:slug>/", views.section, name="section"),
     path("health/", views.health, name="health"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
