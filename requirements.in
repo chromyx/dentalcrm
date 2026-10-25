@@ -12,7 +12,11 @@ phonenumbers
 pillow
 pillow-heif
 cryptography
+sentry-sdk
+django-storages[s3]
+boto3
 
 # Tests
 pytest
 pytest-django
+moto[s3]

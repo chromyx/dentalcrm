@@ -1,0 +1,54 @@
+# Live setup on the Hetzner server, deployed by Coolify (docs/DEPLOY.md).
+# Only the CRM itself is here: PostgreSQL 17 and Redis are separate Coolify resources on the same server,
+# reached over Coolify's internal network (enable "Connect to Predefined Network" on this resource).
+# Every ${VARIABLE} below shows up in Coolify's "Environment Variables" screen; secrets are typed there, never here.
+
+x-env: &env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:?}
+  DJANGO_ADMIN_URL: ${DJANGO_ADMIN_URL:?}
+  DATABASE_URL: ${DATABASE_URL:?}
+  REDIS_URL: ${REDIS_URL:?}
+  TIME_ZONE: Europe/Tirane
+  PRIVATE_STORAGE_BUCKET: ${PRIVATE_STORAGE_BUCKET:?}
+  PRIVATE_STORAGE_ENDPOINT_URL: ${PRIVATE_STORAGE_ENDPOINT_URL:?}
+  PRIVATE_STORAGE_ACCESS_KEY_ID: ${PRIVATE_STORAGE_ACCESS_KEY_ID:?}
+  PRIVATE_STORAGE_SECRET_ACCESS_KEY: ${PRIVATE_STORAGE_SECRET_ACCESS_KEY:?}
+  BACKUP_STORAGE_BUCKET: ${BACKUP_STORAGE_BUCKET:?}
+  BACKUP_STORAGE_ENDPOINT_URL: ${BACKUP_STORAGE_ENDPOINT_URL:?}
+  BACKUP_STORAGE_REGION: ${BACKUP_STORAGE_REGION:?}
+  BACKUP_STORAGE_ACCESS_KEY_ID: ${BACKUP_STORAGE_ACCESS_KEY_ID:?}
+  BACKUP_STORAGE_SECRET_ACCESS_KEY: ${BACKUP_STORAGE_SECRET_ACCESS_KEY:?}
+  BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?}
+  RESTORE_TEST_DATABASE_NAME: ${RESTORE_TEST_DATABASE_NAME:-dentalcrm_restore_test}
+  RESTORE_TEST_ADMIN_DATABASE: ${RESTORE_TEST_ADMIN_DATABASE:-postgres}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment: *env
+    command: >-
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py collectstatic --noinput &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -"
+    expose:
+      - "8000"            # reached only through Coolify's proxy (HTTPS); never published directly
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-H", "X-Forwarded-Proto: https", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  worker:                 # reminders, preventiv expiry, nightly backups, weekly restore tests
+    build: .
+    restart: unless-stopped
+    environment: *env
+    command: celery -A config worker --beat --schedule /tmp/celerybeat-schedule --loglevel=info --concurrency=2
+    depends_on:
+      web:
+        condition: service_healthy   # the web service runs database migrations first

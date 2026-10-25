@@ -13,7 +13,33 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
+def _bucket(prefix):
+    """A private S3-compatible bucket (Cloudflare R2, Backblaze B2...). Files are never public: the app streams them
+    after checking the login, and any signed link expires after 5 minutes."""
+    return {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": env(f"{prefix}_BUCKET"),  # noqa: F405
+            "endpoint_url": env(f"{prefix}_ENDPOINT_URL"),  # noqa: F405
+            "access_key": env(f"{prefix}_ACCESS_KEY_ID"),  # noqa: F405
+            "secret_key": env(f"{prefix}_SECRET_ACCESS_KEY"),  # noqa: F405
+            "region_name": env(f"{prefix}_REGION", default="auto"),  # noqa: F405
+            "default_acl": None, "querystring_auth": True, "querystring_expire": 300,
+            "file_overwrite": False, "signature_version": "s3v4",
+        },
+    }
+
+
 STORAGES = {
-    **STORAGES,  # noqa: F405 - "private" switches to a private bucket in step A11
+    **STORAGES,  # noqa: F405
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+if env("PRIVATE_STORAGE_BUCKET", default=""):  # noqa: F405
+    STORAGES["private"] = _bucket("PRIVATE_STORAGE")
+if env("BACKUP_STORAGE_BUCKET", default=""):  # noqa: F405
+    STORAGES["backups"] = _bucket("BACKUP_STORAGE")
+
+# HSTS preload is a long-term commitment to the browsers' HTTPS list; decide after go-live (docs/DEPLOY.md).
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
+SESSION_COOKIE_NAME = "ddc_session"
+CSRF_COOKIE_NAME = "ddc_csrf"

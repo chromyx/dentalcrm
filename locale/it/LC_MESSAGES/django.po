@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 15:22+0100\n"
+"POT-Creation-Date: 2026-10-25 15:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -94,12 +94,12 @@ msgstr "terminato"
 msgid "verified"
 msgstr "verificato"
 
-#: apps/backups/views.py:25
+#: apps/backups/views.py:37
 msgid ""
 "Backup started. It runs in the background; refresh this page in a minute."
 msgstr "Backup avviato. Viene eseguito in background; aggiorna questa pagina tra un minuto."
 
-#: apps/backups/views.py:33
+#: apps/backups/views.py:45
 msgid ""
 "Restore test started. It runs in the background; refresh this page in a "
 "minute."
@@ -2147,6 +2147,40 @@ msgstr "Non funziona"
 #: templates/core/system_check.html:20
 msgid "Open a test PDF"
 msgstr "Apri un PDF di prova"
+
+#: templates/errors/error.html:17
+msgid "Page not found"
+msgstr "Pagina non trovata"
+
+#: templates/errors/error.html:17
+msgid "Not allowed"
+msgstr "Non consentito"
+
+#: templates/errors/error.html:17
+msgid "Something in the request was wrong"
+msgstr "Qualcosa nella richiesta non andava"
+
+#: templates/errors/error.html:17
+msgid "Something went wrong"
+msgstr "Qualcosa è andato storto"
+
+#: templates/errors/error.html:18
+msgid ""
+"The problem was recorded. If you were saving something, check whether it was "
+"saved, then try again."
+msgstr "Il problema è stato registrato. Se stavi salvando qualcosa, controlla se è stato salvato e riprova."
+
+#: templates/errors/error.html:18
+msgid "The page doesn't exist, or the record was archived."
+msgstr "La pagina non esiste, oppure la scheda è stata archiviata."
+
+#: templates/errors/error.html:18
+msgid "Go back and try again."
+msgstr "Torna indietro e riprova."
+
+#: templates/errors/error.html:19
+msgid "Back to Today"
+msgstr "Torna a Oggi"
 
 #: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
 #: templates/people/log_contact.html:18 templates/people/log_contact.html:24

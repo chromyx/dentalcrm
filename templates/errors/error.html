@@ -1,0 +1,22 @@
+{% load i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ code }} · {{ clinic.name|default:"DREAM DENTAL CLINIC" }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f5f7f8; color: #0f2a28; margin: 0; padding: 16px; }
+    main { max-width: 420px; margin: 12vh auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; text-align: center; }
+    h1 { color: #0f766e; font-size: 1.3rem; margin: 0 0 8px; }
+    p { color: #475569; }
+    a { display: inline-block; margin-top: 12px; padding: 10px 16px; background: #0f766e; color: #fff; border-radius: 8px; text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>{% if code == 404 %}{% translate "Page not found" %}{% elif code == 403 %}{% translate "Not allowed" %}{% elif code == 400 %}{% translate "Something in the request was wrong" %}{% else %}{% translate "Something went wrong" %}{% endif %}</h1>
+  <p>{% if code == 500 %}{% translate "The problem was recorded. If you were saving something, check whether it was saved, then try again." %}{% elif code == 404 %}{% translate "The page doesn't exist, or the record was archived." %}{% else %}{% translate "Go back and try again." %}{% endif %}</p>
+  <a href="/">{% translate "Back to Today" %}</a>
+</main>
+</body>
+</html>

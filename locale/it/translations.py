@@ -747,6 +747,15 @@ IT = {
     'Save, create the final PDF and lock this version?': 'Salvare, creare il PDF definitivo e bloccare questa versione?',
     'Save and mark as sent': 'Salva e segna come inviato',
     'Updated when you save.': 'Aggiornati quando salvi.',
+    # A11 error pages
+    'Page not found': 'Pagina non trovata',
+    'Not allowed': 'Non consentito',
+    'Something in the request was wrong': 'Qualcosa nella richiesta non andava',
+    'Something went wrong': 'Qualcosa è andato storto',
+    'The problem was recorded. If you were saving something, check whether it was saved, then try again.': 'Il problema è stato registrato. Se stavi salvando qualcosa, controlla se è stato salvato e riprova.',
+    "The page doesn't exist, or the record was archived.": 'La pagina non esiste, oppure la scheda è stata archiviata.',
+    'Go back and try again.': 'Torna indietro e riprova.',
+    'Back to Today': 'Torna a Oggi',
 }
 
 PLURALS = {

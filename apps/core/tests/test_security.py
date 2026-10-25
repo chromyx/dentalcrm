@@ -1,0 +1,100 @@
+"""Security checks across the whole app (spec §21)."""
+
+import pytest
+from django.conf import settings
+from django.urls import URLPattern, URLResolver, get_resolver, reverse
+
+pytestmark = pytest.mark.django_db
+
+PUBLIC = {"accounts:login", "core:health", "core:manifest", "set_language"}
+DUMMY = {"pk": 1, "person_pk": 1, "slug": "patients"}
+
+
+def all_named_urls(resolver=None, namespace=""):
+    """Every named page in the app, with sample values for its parameters."""
+    resolver = resolver or get_resolver()
+    for entry in resolver.url_patterns:
+        if isinstance(entry, URLResolver):
+            ns = f"{namespace}{entry.namespace}:" if entry.namespace else namespace
+            if entry.app_name == "admin":
+                continue
+            yield from all_named_urls(entry, ns)
+        elif isinstance(entry, URLPattern) and entry.name:
+            name = f"{namespace}{entry.name}"
+            params = entry.pattern.regex.groupindex.keys()
+            yield name, reverse(name, kwargs={k: DUMMY[k] for k in params})
+
+
+def test_every_page_requires_login_except_the_public_ones(client):
+    checked = 0
+    for name, url in all_named_urls():
+        if name in PUBLIC:
+            continue
+        for method in (client.get, client.post):
+            response = method(url)
+            assert response.status_code == 302 and response.url.startswith(reverse("accounts:login")), (name, method, response.status_code)
+        checked += 1
+    assert checked > 40  # the whole app was really walked
+
+
+def test_admin_requires_login(client):
+    response = client.get("/" + settings.ADMIN_URL)
+    assert response.status_code == 302 and "login" in response.url
+
+
+def test_private_files_have_no_public_address(client, django_user_model):
+    from django.core.files.base import ContentFile
+
+    from apps.people.models import Person
+
+    person = Person.objects.create(first_name="A")
+    person.photo.save("p.jpg", ContentFile(b"\xff\xd8\xff"), save=True)
+    for user in (None, django_user_model.objects.create_user("clinic", password="x" * 12)):
+        if user:
+            client.force_login(user)
+        response = client.get("/" + person.photo.name)
+        assert response.status_code in (302, 404)  # never the file itself
+
+
+def test_security_headers(client, django_user_model):
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
+    response = client.get(reverse("core:home"))
+    csp = response["Content-Security-Policy"]
+    assert "frame-ancestors 'none'" in csp and "object-src 'none'" in csp and "default-src 'self'" in csp
+    assert "camera=(self)" in response["Permissions-Policy"]
+    assert response["X-Frame-Options"] == "DENY" and response["X-Content-Type-Options"] == "nosniff"
+    assert "no-store" in response["Cache-Control"]  # patient pages are never cached
+
+
+def test_error_pages_show_no_technical_details(client, settings):
+    settings.DEBUG = False
+    response = client.get("/accounts/login/does-not-exist/")
+    assert response.status_code in (302, 404)
+    from django.test import RequestFactory
+
+    from apps.core.views import error_404, error_500
+    request = RequestFactory().get("/x")
+    body = error_404(request).content.decode() + error_500(request).content.decode()
+    assert "Traceback" not in body and "SECRET" not in body and "Page not found" in body
+
+
+def test_production_settings_are_safe(monkeypatch):
+    """Load the production settings module and check the important switches."""
+    import importlib
+
+    monkeypatch.setenv("DJANGO_DEBUG", "true")  # even if someone sets DEBUG by mistake, prod forces it off
+    prod = importlib.import_module("config.settings.prod")
+    prod = importlib.reload(prod)
+    assert prod.DEBUG is False
+    assert prod.SESSION_COOKIE_SECURE and prod.CSRF_COOKIE_SECURE and prod.SECURE_SSL_REDIRECT
+    assert prod.SECURE_HSTS_SECONDS >= 60 * 60 * 24 * 30
+    assert prod.SESSION_COOKIE_HTTPONLY and prod.X_FRAME_OPTIONS == "DENY"
+
+
+def test_sentry_scrubs_patient_data():
+    """If error monitoring is switched on, request bodies, cookies, users and variables are removed before sending."""
+    import os
+
+    os.environ["SENTRY_DSN"] = ""
+    source = (settings.BASE_DIR / "config" / "settings" / "base.py").read_text(encoding="utf-8")
+    assert "send_default_pii=False" in source and 'frame.pop("vars"' in source and 'event.pop("user"' in source

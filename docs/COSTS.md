@@ -1,43 +1,65 @@
-# What the app costs to run
+# What the app costs to run (Hetzner + Coolify, decided 2026-10-25)
 
-These are estimates from October 2026, before tax. Prices change, so the final choice is confirmed with current prices at the deployment step.
+These are estimates from October 2026, before tax. Check the prices when you sign up.
 
-## Free: no payment needed
-| Item | Why it's free |
-|---|---|
-| Django, PostgreSQL, Redis, WeasyPrint, HTMX, Tailwind | Open-source software |
-| Docker Desktop on your PC | Free for small businesses (under 250 employees and under $10M revenue) |
-| HTTPS certificate | Included free by the hosting provider (Let's Encrypt) |
-| Phone "app" | The CRM installs on the home screen as a web app (PWA). No App Store or Play Store fees. |
-| Google Calendar API | Free. A normal Google account works. |
-| Meta lead forms and ad-data API | Free. You only pay for the ads themselves, as now. |
-| Uptime monitoring (alerts if the site goes down) | Free plan, e.g. UptimeRobot |
-| Error alerts for the developer | Free plan, e.g. Sentry, configured to strip patient data |
-| Private code repository (GitHub) | Free |
-| Backup restore tests | Run on your PC in Docker, free |
+## Your numbers
+- **20–30 new patients a month, at most 50.**
+- **6–10 photos per patient,** plus about one X-ray or scan, the preventiv PDFs and a few documents.
+- **Leads:** assumed 5× the patients (100–250 a month). Leads are only text, so they barely count.
 
-## Required: monthly running costs
-| Item | What it is | Estimated cost |
+## How much space that takes
+**Per patient:**
+| Item | Low | High |
 |---|---|---|
-| App hosting | The server running the CRM, plus the background worker for reminders, sync and backups | €15–35 / month |
-| Managed database | PostgreSQL run by the host, with its own daily snapshots | €15–25 / month |
-| Redis | Small job queue for the background worker | €0–10 / month |
-| Private file storage | Patient photos, X-rays, PDFs (EU region) | €1–10 / month (grows with files; ~€0.015 per GB) |
-| Separate backup storage | Second copy at a different provider, encrypted | €1–5 / month |
-| Domain name | e.g. `crm.dreamdentalclinic.com` (a subdomain is free if you already own the domain) | €10–20 / year |
-| **Total** | | **≈ €45–85 / month + domain** |
+| Photos: 6–10, kept **original** as the spec requires (iPhone HEIC ≈ 2–2.5 MB; JPEG ≈ 3–5 MB) | 15 MB | 40 MB |
+| X-ray or scan | 2 MB | 3 MB |
+| Preventiv PDFs (≈ 70 KB each, with versions) | 0.2 MB | 0.5 MB |
+| Consent forms and other documents | 1 MB | 2 MB |
+| Small preview images for fast browsing (step B4) | 1 MB | 1.5 MB |
+| **Files per patient** | **≈ 19 MB** | **≈ 47 MB** |
+| Database (text: patient, notes, contacts, preventiv lines, history) | 0.1 MB | 0.3 MB |
 
-**Recommendation:** Render (Frankfurt, EU) for the app, database and Redis, because it's the simplest to manage without technical knowledge. Use Cloudflare R2 (EU) for files and Backblaze B2 (EU) for backups. DigitalOcean (Frankfurt or Amsterdam) is a similar-priced alternative.
-Not recommended: a cheap self-managed server (≈€5–10/month). Someone then has to do security updates and database maintenance by hand.
+**Over time:**
+| | 20 patients/month, low | 30/month, typical | 50/month, high |
+|---|---|---|---|
+| Files per month | 0.4 GB | 1 GB | 2.4 GB |
+| **Files after 1 year** | **4.6 GB** | **12 GB** | **28 GB** |
+| Files after 3 years | 14 GB | 36 GB | 85 GB |
+| Database after 1 year, including leads and history | < 0.2 GB | ≈ 0.3 GB | < 0.5 GB |
 
-## Possibly needed later
-| Item | When | Estimated cost |
+**Conclusions:**
+- **Text costs nothing.** Even after years the database stays well under 1 GB.
+- **Only photos matter,** and they live on Cloudflare R2, not on the server.
+
+## Monthly cost
+| Item | Year 1 | Notes |
 |---|---|---|
-| WhatsApp integration provider | Step 5.4, only if a compliant option fits | €0–50 / month, depending on provider. The CRM won't send messages, so Meta message fees should be about €0. |
-| Staging copy of the app (to test updates before they go live) | Optional, once real patients are in | +€15–25 / month |
-| Google Workspace (business email and calendar) | Only if you want the calendar under the clinic domain | ~€6–8 / user / month |
-| Data-protection review | Before real patient data | One-off, depends on the consultant |
-| More storage | As the photo archive grows | A few € per extra 100 GB |
+| Hetzner server, 4 GB RAM / 40 GB disk (e.g. CX22) | ≈ €4–5 | Holds the CRM, database, Redis and Coolify. The disk only needs the database and the programs: ~10 GB used. |
+| Hetzner public IPv4 address | ≈ €0.50–0.60 | |
+| Hetzner server backups (+20%) | ≈ €1 | A copy of the whole server, 7 days |
+| Cloudflare R2, private files | **€0** while under 10 GB, then ≈ €0.015 per GB (28 GB ≈ €0.30) | No download fees |
+| Backblaze B2, backups | €0 under 10 GB, then ≈ $6–7 per TB | See the recommendation below |
+| Domain | €0 if you own it (a subdomain), else €10–15 / year | |
+| Uptime alerts (UptimeRobot) and error alerts (Sentry), free plans | €0 | |
+| **Total** | **≈ €6–8 / month** | Render would have been ≈ €57 |
+
+A larger 8 GB server (e.g. CX32) adds ≈ €3–4 a month. It's only needed if the CRM feels slow; resizing is two clicks.
+
+## ⚠️ Recommendation: make photo backups incremental (step A10b)
+Today's backup copies **all** photos every night and keeps 30 daily plus 12 monthly copies.
+- **Small now:** about 160 GB of backup storage after a year at 20 patients/month, roughly €1/month.
+- **At 50 patients/month:** about **1 TB after the first year and about 2 TB after the second**, roughly €6–13/month. Every night the server would also have to encrypt and upload everything, for longer and longer.
+
+**Better:**
+- **The database:** dumped nightly as now (small).
+- **Each photo:** encrypted and stored **once**, when it's new. Nothing is ever re-uploaded.
+
+Backups then stay about the size of the photo collection itself (≈ 30 GB after a year at the high end), which costs cents a month, and the nightly run stays a few minutes. This fits well before the first photos arrive (step B4), so it's in the plan as **A10b**.
+
+## Cheaper still? Not recommended
+- **Photos on the server disk instead of R2:** saves nothing (R2 is free at this size), but puts photos and database on one machine and fills the disk.
+- **No B2 (backups only at Hetzner):** saves under €1, but one company's failure or one locked account could take everything. Medical records need the second, independent copy.
+- **A 2 GB server:** too tight for Coolify, PostgreSQL, the PDF engine and the worker together.
 
 ## Not needed
-App Store or Play Store developer accounts, SMS services, paid PDF services, paid CRM licences, separate SSL certificates.
+App Store or Play Store accounts (the CRM installs from the browser), SMS services, paid PDF services, CRM licences, separate SSL certificates (free and automatic through Coolify).

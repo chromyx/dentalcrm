@@ -48,7 +48,11 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
+    "apps.core.middleware.SecurityHeadersMiddleware",
 ]
+
+# The admin lives at a non-obvious address set per server (spec §21); "admin/" only on this PC.
+ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -126,6 +130,11 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
         "OPTIONS": {"location": PRIVATE_MEDIA_ROOT, "base_url": None},
     },
+    # Where encrypted backups are kept. Live: a separate bucket at a different provider (config/settings/prod.py).
+    "backups": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": Path(env("BACKUP_ROOT", default=str(BASE_DIR / "backups"))), "base_url": None},
+    },
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 # Background jobs
@@ -146,6 +155,8 @@ CELERY_BEAT_SCHEDULE = {
 BACKUP_ROOT = Path(env("BACKUP_ROOT", default=str(BASE_DIR / "backups")))
 BACKUP_ENCRYPTION_KEY = env("BACKUP_ENCRYPTION_KEY", default="")
 RESTORE_TEST_DATABASE_NAME = env("RESTORE_TEST_DATABASE_NAME", default="dentalcrm_restore_test")
+# Database used to create/drop the throw-away restore-test database (some hosts name it differently).
+RESTORE_TEST_ADMIN_DATABASE = env("RESTORE_TEST_ADMIN_DATABASE", default="postgres")
 
 # Sessions: logged out after 8 hours without activity (a working day), or when the browser closes.
 SESSION_COOKIE_AGE = env.int("SESSION_IDLE_SECONDS", default=60 * 60 * 8)
@@ -154,6 +165,24 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = "DENY"
+
+# Optional error monitoring. Patient data is never sent: no request bodies, cookies, users or local variables.
+SENTRY_DSN = env("SENTRY_DSN", default="")
+if SENTRY_DSN:
+    import sentry_sdk
+
+    def _scrub(event, hint):
+        event.pop("user", None)
+        request = event.get("request") or {}
+        for key in ("data", "cookies", "headers", "query_string"):
+            request.pop(key, None)
+        for exc in (event.get("exception") or {}).get("values", []):
+            for frame in (exc.get("stacktrace") or {}).get("frames", []):
+                frame.pop("vars", None)
+        return event
+
+    sentry_sdk.init(dsn=SENTRY_DSN, send_default_pii=False, include_local_variables=False, before_send=_scrub,
+                    traces_sample_rate=0.0, environment=env("SENTRY_ENVIRONMENT", default="production"))
 
 LOGGING = {
     "version": 1,

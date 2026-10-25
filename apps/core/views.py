@@ -54,3 +54,24 @@ def test_pdf(request):
     response = HttpResponse(system_check.render_test_pdf(), content_type="application/pdf")
     response["Content-Disposition"] = 'inline; filename="pdf-test.pdf"'
     return response
+
+
+# Friendly error pages that never show technical details (spec §21).
+@login_not_required
+def error_400(request, exception=None):
+    return render(request, "errors/error.html", {"code": 400}, status=400)
+
+
+@login_not_required
+def error_403(request, exception=None):
+    return render(request, "errors/error.html", {"code": 403}, status=403)
+
+
+@login_not_required
+def error_404(request, exception=None):
+    return render(request, "errors/error.html", {"code": 404}, status=404)
+
+
+@login_not_required
+def error_500(request):
+    return render(request, "errors/error.html", {"code": 500}, status=500)
