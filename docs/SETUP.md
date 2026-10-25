@@ -60,7 +60,7 @@ Every page needs a login. Release 1 uses **one shared administrator account**.
   - This works on the live server (HTTPS). On the PC version only this computer can reach it.
 - **Translations** are kept in `locale/it/translations.py`. After adding texts in the code, run:
   ```
-  docker compose exec web python manage.py makemessages -l it --ignore=.venv
+  docker compose exec web python manage.py makemessages -l it --ignore=.venv --ignore=dentalcrm
   docker compose exec web python locale/it/translations.py
   ```
   The second command lists any text still missing an Italian version.

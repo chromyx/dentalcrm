@@ -11,3 +11,6 @@ backups/
 .idea/
 .vscode/
 celerybeat-schedule*
+
+# A separate clone of this repository was placed here by mistake; never track it.
+/dentalcrm/

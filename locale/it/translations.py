@@ -599,7 +599,7 @@ if __name__ == "__main__":
     text = PLURAL.sub(fill_plural, text)
     text = ENTRY.sub(fill, text)
     PO.write_text(text, encoding="utf-8")
-    subprocess.run(["python", "manage.py", "compilemessages", "-l", "it", "--ignore=.venv"], check=True)
+    subprocess.run(["python", "manage.py", "compilemessages", "-l", "it", "--ignore=.venv", "--ignore=dentalcrm"], check=True)
     if untranslated:
         print("NOT TRANSLATED YET:", *untranslated, sep="\n  ")
     if missing or missing_plurals:
