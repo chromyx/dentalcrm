@@ -77,6 +77,12 @@
 
 {% if user.is_staff %}
 <section class="card">
+  <h2>Meta <span class="muted h-sub">Facebook · Instagram</span></h2>
+  <p class="muted">{% translate "Leads from your Meta forms and ad spend, fetched automatically." %}</p>
+  <a class="btn" href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a>
+</section>
+
+<section class="card">
   <h2>{% translate "Backups" %}</h2>
   {% include "backups/_problems.html" with status=backup_status %}
   <p class="muted">{% if backup_status.last_ok %}{% blocktranslate with when=backup_status.last_ok.finished_at|date:"d.m.Y H:i" %}Last good backup: {{ when }}.{% endblocktranslate %}{% else %}{% translate "No backup yet." %}{% endif %}</p>

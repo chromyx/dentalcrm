@@ -21,7 +21,7 @@
 
 <div class="kpis">
   <div class="kpi"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong><small class="muted">{% translate "payments minus refunds" %}</small></div>
-  <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "travel, clinic and lead costs" %}</small></div>
+  <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "advertising, travel and clinic costs" %}</small></div>
   <div class="kpi {% if net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% money net "EUR" %}</strong><small class="muted">{% translate "received minus costs" %}</small></div>
   <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span><strong>{% money outstanding "EUR" %}</strong><small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
   <div class="kpi"><span>{% translate "Preventivs accepted" %}</span><strong>{% money accepted_value "EUR" %}</strong><small class="muted">{% blocktranslate count n=accepted_count %}{{ n }} preventiv{% plural %}{{ n }} preventivs{% endblocktranslate %}</small></div>

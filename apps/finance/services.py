@@ -129,8 +129,11 @@ def clinic_overview(period="month", start=None, end=None):
     start, end = period_range(period, start=start, end=end)
     payments = _in(Payment.objects.select_related("person"), start, end)
     expenses = _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end)
+    from apps.marketing.services import ad_spend_total
+
     received = sum((p.signed_eur for p in payments), ZERO)
-    costs = sum((e.amount_eur or ZERO for e in expenses), ZERO)
+    advertising = ad_spend_total(start, end)
+    costs = sum((e.amount_eur or ZERO for e in expenses), ZERO) + advertising
 
     by_method = {}
     for p in payments:
@@ -140,7 +143,7 @@ def clinic_overview(period="month", start=None, end=None):
     for p in payments:
         label = first_source.get(p.person_id) or str(_("No lead source"))
         by_source[label] = by_source.get(label, ZERO) + p.signed_eur
-    cost_groups = {}
+    cost_groups = {str(_("Advertising (Meta and others)")): advertising} if advertising else {}
     for e in expenses:
         label = e.get_group_display()
         cost_groups[label] = cost_groups.get(label, ZERO) + (e.amount_eur or ZERO)
@@ -190,7 +193,7 @@ def clinic_overview(period="month", start=None, end=None):
             "month": first,
             "received": sum((p.signed_eur for p in Payment.objects.filter(date__gte=first, date__lte=last)), ZERO),
             "costs": sum((e.amount_eur or ZERO for e in Expense.objects.exclude(status=Expense.Status.CANCELLED)
-                          .filter(date__gte=first, date__lte=last)), ZERO),
+                          .filter(date__gte=first, date__lte=last)), ZERO) + ad_spend_total(first, last),
         })
     top = max([max(c["received"], c["costs"]) for c in chart] + [Decimal("1")])
     for c in chart:
@@ -204,7 +207,7 @@ def clinic_overview(period="month", start=None, end=None):
         "by_method": sorted(by_method.items(), key=lambda kv: -kv[1]),
         "by_source": sorted(by_source.items(), key=lambda kv: -kv[1]),
         "cost_groups": sorted(cost_groups.items(), key=lambda kv: -kv[1]),
-        "rows": rows, "owing": owing, "chart": chart,
+        "rows": rows, "owing": owing, "chart": chart, "advertising": advertising,
         "payments": list(payments.order_by("-date", "-id")[:50]),
         "missing_rate": expenses.filter(amount_eur__isnull=True).count(),
     }
@@ -237,4 +240,12 @@ def export_csv(start, end):
         writer.writerow([e.date.isoformat(), str(_("Cost")), safe(e.person.display_name),
                          safe(f"{e.get_category_display()} {e.description}".strip()), f"{e.amount:.2f}", e.currency,
                          f"-{e.amount_eur:.2f}" if e.amount_eur is not None else ""])
+    from apps.marketing.models import AdSpend
+
+    spends = AdSpend.objects.all()
+    if start:
+        spends = spends.filter(date__gte=start, date__lte=end)
+    for s in spends.order_by("date", "campaign_name"):
+        writer.writerow([s.date.isoformat(), str(_("Advertising")), "", safe(s.campaign_name), f"{s.spend:.2f}", s.currency,
+                         f"-{s.spend_eur:.2f}" if s.spend_eur is not None else ""])
     return buf.getvalue()

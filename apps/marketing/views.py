@@ -1,0 +1,125 @@
+from datetime import date
+
+from django import forms
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.http import require_POST
+
+from apps.backups.views import staff_member_required
+from apps.finance.services import PERIODS, period_range
+from apps.quotations.forms import MONEY
+
+from . import meta, services
+from .models import AdSpend, MetaConnection, MetaForm, SyncRun
+
+
+class ConnectForm(forms.Form):
+    token = forms.CharField(label=gettext_lazy("Meta access key (system user token)"), widget=forms.PasswordInput(render_value=False),
+                            help_text=gettext_lazy("Paste it from Meta Business Settings → System users. It is stored encrypted and never shown again."))
+    ad_account_id = forms.CharField(label=gettext_lazy("Ad account ID"), required=False,
+                                    help_text=gettext_lazy("For ad spend, e.g. act_1234567890 (Ads Manager → account menu)."))
+
+
+@staff_member_required
+def meta_page(request):
+    conn = MetaConnection.get()
+    form = ConnectForm(request.POST or None)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "connect" and form.is_valid():
+            try:
+                pages = services.connect(form.cleaned_data["token"], form.cleaned_data["ad_account_id"])
+            except meta.MetaError as exc:
+                messages.error(request, _("Meta did not accept the key: %(error)s") % {"error": exc})
+            else:
+                request.session["meta_pages"] = [{"id": p["id"], "name": p.get("name", "")} for p in pages]
+                services.refresh_forms()
+                messages.success(request, _("Connected to Meta."))
+                return redirect("marketing:meta")
+        elif action == "page":
+            services.choose_page(request.POST.get("page_id", ""), request.session.get("meta_pages", []))
+            services.refresh_forms()
+            return redirect("marketing:meta")
+        elif action == "forms":
+            enabled = set(request.POST.getlist("enabled"))
+            for f in MetaForm.objects.all():
+                if f.import_enabled != (f.form_id in enabled):
+                    f.import_enabled = f.form_id in enabled
+                    f.save()
+            conn.active = bool(request.POST.get("active"))
+            conn.save()
+            messages.success(request, _("Saved."))
+            return redirect("marketing:meta")
+        elif action == "sync":
+            services.refresh_forms()
+            runs = [services.sync_leads(), services.sync_spend(days=30)]
+            failed = [r for r in runs if r and not r.ok]
+            if failed:
+                messages.error(request, failed[0].error)
+            else:
+                messages.success(request, _("Synced with Meta."))
+            return redirect("marketing:meta")
+        elif action == "disconnect":
+            services.disconnect()
+            messages.success(request, _("Disconnected. Imported leads and spend stay in the CRM."))
+            return redirect("marketing:meta")
+    return render(request, "marketing/meta.html", {
+        "conn": conn, "form": form, "forms": MetaForm.objects.all(), "runs": SyncRun.objects.all()[:15],
+        "pages": request.session.get("meta_pages", []), "nav_active": "settings",
+    })
+
+
+class SpendForm(forms.ModelForm):
+    class Meta:
+        model = AdSpend
+        fields = ["date", "campaign_name", "spend", "currency", "note"]
+        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), "spend": forms.NumberInput(attrs=MONEY)}
+        help_texts = {"campaign_name": gettext_lazy("Use the same name as the leads' campaign, e.g. “Google – implants”.")}
+
+
+def _date(text):
+    try:
+        return date.fromisoformat(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def campaigns(request):
+    """Advertising for the period: spend, leads, patients, cost per lead and per patient, money received."""
+    period = request.GET.get("period", "month")
+    start, end = _date(request.GET.get("from")), _date(request.GET.get("to"))
+    if start and end:
+        period = "custom"
+    elif period not in dict(PERIODS):
+        period = "month"
+    first, last = period_range(period, start=start, end=end)
+    data = services.campaigns(first, last)
+    manual = AdSpend.objects.filter(source=AdSpend.Source.MANUAL)
+    if first:
+        manual = manual.filter(date__gte=first, date__lte=last)
+    return render(request, "marketing/campaigns.html", {
+        **data, "start": first, "end": last, "period": period, "periods": PERIODS, "conn": MetaConnection.get(),
+        "manual": manual[:50], "spend_form": SpendForm(), "nav_active": "campaigns",
+    })
+
+
+def spend_edit(request, pk=None):
+    """Spend typed by hand (other channels, or before Meta was connected). Meta's own rows can't be edited here."""
+    spend = get_object_or_404(AdSpend, pk=pk, source=AdSpend.Source.MANUAL) if pk else AdSpend(source=AdSpend.Source.MANUAL)
+    form = SpendForm(request.POST or None, instance=spend)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Spend saved."))
+        return redirect("marketing:campaigns")
+    return render(request, "marketing/spend_form.html", {"form": form, "spend": spend, "nav_active": "campaigns"})
+
+
+@require_POST
+def spend_delete(request, pk):
+    """A typing mistake in a hand-entered spend can be removed. Spend synced from Meta can't."""
+    spend = get_object_or_404(AdSpend, pk=pk, source=AdSpend.Source.MANUAL)
+    spend.delete()
+    messages.success(request, _("Spend removed."))
+    return redirect("marketing:campaigns")

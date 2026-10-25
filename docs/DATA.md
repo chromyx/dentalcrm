@@ -11,7 +11,7 @@ Most of it is reached from **one place: the patient file** (Patients → a name)
 | What | Main details | See and change it | Since |
 |---|---|---|---|
 | **Person** (lead or patient) | Name, Facebook/Instagram name, phones, email, date of birth, nationality, document language, address, profile photo, tags | Patient file → header, **Details** tab, **Edit** | A6 |
-| **Lead** (each time someone contacts the clinic) | Received, source, campaign / ad set / ad, stage, reason lost, became patient | Leads (board or list); patient file → **Lead and campaign** | A6–A7b |
+| **Lead** (each time someone contacts the clinic) | Received, source, campaign / ad set / ad (names, and Meta ids), form, platform, stage, reason lost, became patient | Leads (board or list); patient file → **Lead and campaign** | A6–A7b |
 | **Patient profile** | Journey stage, confirmed to come | Patient file → Overview | A6 (journey in B1) |
 | **Notes** | Text, pinned, written when | Patient file → notes panel (always visible), **Notes** tab | A6b |
 | **Contacts** (calls, WhatsApp, emails) | When, channel, result, summary | Patient file → **Log contact**, timeline | A7b |
@@ -44,6 +44,9 @@ Most of it is reached from **one place: the patient file** (Patients → a name)
 | **Payments** (deposit, payment, refund) | Amount, currency, **euro value frozen with the rate of its day**, how they paid, date, visit, note; receipt PDF made from it | Patient file → **Money**; **Finances** page | C1 |
 | Price and balance | Not stored: the price comes from the visits (or the accepted preventiv); balance = price − payments | Money tab, Finances | C1 |
 | Financing | | Patient file → Money + preventiv | C3 (planned) |
+| **Ad spend** | Per campaign and day: spend, euro value, views, clicks, Meta's lead count; synced from Meta or entered by hand | **Campaigns** page | E3 |
+| Lead cost | Not stored: campaign spend in the lead's month ÷ that campaign's leads that month | Money tab, Campaigns | E3 |
+| Meta connection | Encrypted key, page, ad account, lead forms on/off, sync history | Settings → Meta (administrators) | E2 |
 | **Clinic totals** | Costs per group for a period, then per patient | **Finances** page | 2026-10-25 |
 | Exchange rates | EUR → ALL, with history | Settings | A4 |
 

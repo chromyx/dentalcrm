@@ -50,6 +50,9 @@ def today(request):
 
     context["visits"] = for_today()
     if request.user.is_staff:
+        from apps.marketing.models import MetaConnection
+
+        context["meta"] = MetaConnection.get()
         from apps.backups.service import status as backup_status
 
         context["backup_status"] = backup_status()

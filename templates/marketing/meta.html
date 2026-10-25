@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}Meta{% endblock %}
+{% block mobile_title %}Meta{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>Meta <span class="muted h-sub">Facebook · Instagram</span></h1>
+
+<section class="card">
+  <h2>{% translate "Status" %}</h2>
+  {% if conn.is_connected %}
+    <p><span class="pill status-accepted">{% translate "Connected" %}</span> {{ conn.page_name }}{% if conn.ad_account_id %} · {{ conn.ad_account_id }}{% endif %}</p>
+    <dl class="facts">
+      <dt>{% translate "Leads last fetched" %}</dt><dd>{{ conn.last_leads_sync|date:"d.m.Y H:i"|default:"—" }}</dd>
+      <dt>{% translate "Ad spend last fetched" %}</dt><dd>{% if conn.ad_account_id %}{{ conn.last_spend_sync|date:"d.m.Y H:i"|default:"—" }}{% else %}{% translate "add the ad account ID to fetch spend" %}{% endif %}</dd>
+    </dl>
+    {% if conn.last_error %}<p class="warn card small"><strong>{% translate "Last problem" %} ({{ conn.last_error_at|date:"d.m.Y H:i" }}):</strong> {{ conn.last_error }}</p>{% endif %}
+    <div class="actions">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sync"><button class="btn primary" type="submit">{% translate "Sync now" %}</button></form>
+      <form method="post" onsubmit="return confirm('{% filter escapejs %}{% translate "Disconnect Meta? Imported leads and spend stay." %}{% endfilter %}')">{% csrf_token %}<input type="hidden" name="action" value="disconnect"><button class="btn" type="submit">{% translate "Disconnect" %}</button></form>
+    </div>
+    <p class="muted small">{% translate "New leads are fetched every 15 minutes, ad spend every morning." %}</p>
+  {% else %}
+    <p class="muted">{% translate "Not connected yet. Follow docs/META.md to create the access key in Meta Business Settings, then paste it below." %}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{% if conn.is_connected %}{% translate "Change the access key" %}{% else %}{% translate "Connect" %}{% endif %}</h2>
+  <form method="post" class="form" autocomplete="off">
+    {% csrf_token %}<input type="hidden" name="action" value="connect">
+    {% include "partials/form_fields.html" %}
+    <button class="btn primary" type="submit">{% translate "Check and connect" %}</button>
+  </form>
+</section>
+
+{% if pages|length > 1 %}
+<section class="card">
+  <h2>{% translate "Facebook page" %}</h2>
+  <form method="post" class="inline-add">{% csrf_token %}<input type="hidden" name="action" value="page">
+    <select name="page_id">{% for p in pages %}<option value="{{ p.id }}"{% if p.id == conn.page_id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">{% translate "Use this page" %}</button>
+  </form>
+</section>
+{% endif %}
+
+{% if conn.is_connected %}
+<section class="card">
+  <h2>{% translate "Lead forms" %}</h2>
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="forms">
+    {% for f in forms %}
+      <label class="check-row"><input type="checkbox" name="enabled" value="{{ f.form_id }}"{% if f.import_enabled %} checked{% endif %}> {{ f.name }} <span class="muted small">{{ f.status|lower }}{% if f.last_lead_at %} · {% translate "last lead" %} {{ f.last_lead_at|date:"d.m.Y H:i" }}{% endif %}</span></label>
+    {% empty %}<p class="muted">{% translate "No lead forms found on this page yet." %}</p>{% endfor %}
+    <label class="check-row" style="margin-top:10px"><input type="checkbox" name="active"{% if conn.active %} checked{% endif %}> <strong>{% translate "Import is on" %}</strong></label>
+    <button class="btn" type="submit" style="margin-top:8px">{% translate "Save" %}</button>
+  </form>
+</section>
+{% endif %}
+
+{% if runs %}
+<section class="card">
+  <h2>{% translate "Sync history" %}</h2>
+  <table class="table">
+    {% for r in runs %}
+      <tr><td>{{ r.started_at|date:"d.m H:i" }}</td><td>{{ r.get_kind_display }}</td>
+        <td>{% if r.ok %}<span class="ok-text">{% translate "OK" %}</span> · {{ r.count }}{% else %}<span class="danger-text">{% translate "Failed" %}</span> <small class="muted">{{ r.error|truncatechars:160 }}</small>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

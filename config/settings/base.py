@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.visits",
     "apps.finance",
     "apps.documents",
+    "apps.marketing",
     "apps.backups",
 ]
 
@@ -152,7 +153,12 @@ CELERY_BEAT_SCHEDULE = {
     "backup-daily": {"task": "backups.daily", "schedule": crontab(hour=2, minute=30)},
     "backup-monthly": {"task": "backups.monthly", "schedule": crontab(day_of_month=1, hour=3, minute=30)},
     "restore-test-weekly": {"task": "backups.restore_test", "schedule": crontab(day_of_week="sunday", hour=4, minute=30)},
+    "meta-leads": {"task": "marketing.sync_leads", "schedule": 15 * 60},  # does nothing until Meta is connected
+    "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
 }
+
+# Meta (docs/META.md). The Graph API version is updated here when Meta retires it (about every two years).
+META_GRAPH_VERSION = env("META_GRAPH_VERSION", default="v24.0")
 
 # Backups (spec §22, docs/BACKUPS.md). The key encrypts every backup: keep a copy somewhere safe, away from this server.
 BACKUP_ROOT = Path(env("BACKUP_ROOT", default=str(BASE_DIR / "backups")))

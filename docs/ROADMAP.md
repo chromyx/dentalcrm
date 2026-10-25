@@ -40,7 +40,8 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 - ✅ **C1 Payments** (see Milestone C).
 - ✅ **Finances page:** period (month, last month, quarter, year, all, own dates); cards for received, costs, net, still to be paid, preventivs accepted; 12-month chart (received vs costs, tap a month, table view); received by payment method and by lead source; costs by type; patients who still owe; per-patient table (price, paid, costs, net, still to pay) with search and sorting; payments of the period; **Excel (CSV) export**.
 - ✅ B5 before/after (see Milestone B).
-- Next: Meta (E2–E3) with automatic lead cost, then B1 journey and D1 Calendar.
+- ✅ E2–E3 Meta leads, ad spend and lead cost (see Milestone E). Needs the clinic's Meta setup (META.md).
+- Next: B1 patient journey (automatic), then D1 Calendar.
 
 ## Milestone A — Preventiv live (first real use)
 | | Step | Contents |
@@ -96,8 +97,8 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 | | Step | Contents |
 |---|---|---|
 | ⬜ | E1 Integration health | Connections page, sync history, errors, retry buttons |
-| ⬜ | E2 Meta lead import | 💡 Leads arrive by themselves: OAuth, form selection, attribution, name cleaned up from usernames, duplicate-safe import, manual fallback |
-| ⬜ | E3 Ad spend and analytics | Spend (synced, estimated or manual), cost per lead, acquisition cost, §18 reports |
+| ✅ | E2 Meta lead import | **Settings → Meta**: paste a system-user key (stored encrypted), page found automatically, choose lead forms. Every 15 minutes new leads arrive with campaign / ad set / ad (names and ids), source Facebook or Instagram; **same Meta lead never imported twice**; a known phone or email joins the existing person; name from the form, form answers as a note. Errors logged and shown to administrators on Today. Works without a public address (no webhook needed). Guide: [META.md](META.md). **Waiting on the clinic:** steps 1–5 of META.md |
+| ✅ | E3 Ad spend and analytics | Spend per campaign and day synced every morning (last 7 days re-read; "Sync now" reads 30). **Lead cost calculated**: campaign spend that month ÷ leads from it that month, shown on the Money tab (no copies into expenses). **Campaigns** page: spend, leads, cost per lead, patients, cost per patient, money received, return, per period. Spend **entered by hand** for other channels. Finances counts advertising as a cost (cards, chart, export) |
 | ⬜ | E4 WhatsApp | Research first (coexistence with the Business app), then build only what is genuinely supported |
 
 ## Milestone F — Exports and final operations

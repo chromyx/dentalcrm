@@ -27,7 +27,7 @@ NAV = [
     NavItem("quotations", _("Preventivs"), "quotations:list"),
     NavItem("finance", _("Finances"), "finance:overview"),
     NavItem("calendar", _("Calendar"), "", "D1"),
-    NavItem("campaigns", _("Campaigns and analytics"), "", "E3"),
+    NavItem("campaigns", _("Campaigns"), "marketing:campaigns"),
     NavItem("settings", _("Settings"), "core:settings"),  # integrations (E1) and exports (F1) will live in Settings
 ]
 
@@ -44,6 +44,8 @@ def active_slug(request):
         return "quotations"
     if match.namespace == "finance":
         return "finance"
+    if match.namespace == "marketing":
+        return "settings" if match.url_name == "meta" else "campaigns"
     if match.namespace in ("audit", "catalogue", "backups"):
         return "settings"
     if match.namespace == "people":

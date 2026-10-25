@@ -40,4 +40,4 @@
     <div class="muted small">{{ e.date|date:"d.m.Y" }} · {{ e.get_group_display }} · {% translate "paid by" %} {{ e.get_paid_by_display|lower }}{% if e.supplier %} · {{ e.supplier }}{% endif %}{% if e.visit %} · {{ e.visit.label }}{% endif %}{% if e.receipt %} · <a href="{% url 'finance:expense_receipt' e.pk %}" target="_blank" rel="noopener">{% translate "receipt" %}</a>{% endif %}</div>
   </div>
 {% empty %}<p class="muted">{% translate "No costs yet." %}</p>{% endfor %}
-<p class="muted small">{% translate "Lead and advertising costs will come automatically from Meta (step E3)." %}</p>
+<div class="split-row"><span>{% translate "Lead cost" %} <small class="muted">({% translate "calculated from the campaign's ad spend" %})</small></span><strong class="num">{% if lead_cost is not None %}{% money lead_cost "EUR" %}{% else %}—{% endif %}</strong></div>

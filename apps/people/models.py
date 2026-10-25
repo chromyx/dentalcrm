@@ -127,6 +127,12 @@ class Lead(ArchivableModel, SampleDataMixin):
     adset_name = models.CharField(_("ad set"), max_length=200, blank=True)
     ad_name = models.CharField(_("ad"), max_length=200, blank=True)
     external_id = models.CharField(_("external lead ID"), max_length=100, blank=True, db_index=True)
+    # Meta attribution (E2): ids keep working when names change in Ads Manager; platform fb / ig.
+    campaign_id = models.CharField(max_length=40, blank=True, db_index=True)
+    adset_id = models.CharField(max_length=40, blank=True)
+    ad_id = models.CharField(max_length=40, blank=True)
+    form_id = models.CharField(max_length=40, blank=True)
+    platform = models.CharField(max_length=10, blank=True)
     stage = models.CharField(_("stage"), max_length=20, choices=Stage.choices, default=Stage.NEW)
     lost_reason = models.CharField(_("reason lost"), max_length=200, blank=True)
     notes = models.TextField(_("notes"), blank=True)

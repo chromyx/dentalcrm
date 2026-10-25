@@ -164,8 +164,11 @@ def person_detail(request, pk):
     if tab == "money":
         from apps.finance.services import money
 
+        from apps.marketing.services import person_lead_cost
+
         context["expenses"] = person.expenses.select_related("visit")
         context["money"] = money(person)
+        context["lead_cost"] = person_lead_cost(person)
     if tab == "overview":
         open_quote = person.quotations.prefetch_related("versions").first()
         context["latest_quote"] = max(open_quote.versions.all(), key=lambda v: v.version_no) if open_quote else None
