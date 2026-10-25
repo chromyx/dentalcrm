@@ -113,6 +113,7 @@
       <dl class="facts">
         <dt>{% translate "Status" %}</dt><dd>{% if person.is_patient %}{{ person.patient.get_journey_stage_display }}{% else %}{% translate "Lead" %}{% if open_lead %} · {{ open_lead.get_stage_display }}{% endif %}{% endif %}</dd>
         {% if next_visit %}<dt>{% translate "Next visit" %}</dt><dd><a href="{% url 'visits:edit' next_visit.pk %}">{{ next_visit.label }}</a> · {{ next_visit.get_status_display }}{% if next_visit.date %} · {{ next_visit.date|date:"d.m.Y" }}{% endif %}</dd>{% endif %}
+        {% for g in expense_summary %}<dt>{{ g.label }}</dt><dd><a href="?tab=expenses">{% for cur, amount in g.totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</a></dd>{% endfor %}
         <dt>{% translate "Phone" %}</dt><dd>{{ person.phone|phone|default:"—" }}</dd>
         <dt>{% translate "Email" %}</dt><dd>{{ person.email|default:"—" }}</dd>
         <dt>{% translate "Document language" %}</dt><dd>{{ person.get_preferred_language_display }}</dd>
@@ -137,6 +138,9 @@
 
     {% elif tab == "visits" %}
       {% include "visits/_tab.html" %}
+
+    {% elif tab == "expenses" %}
+      {% include "finance/_tab.html" %}
 
     {% elif tab == "notes" %}
       <form method="get" class="inline-add"><input type="hidden" name="tab" value="notes">

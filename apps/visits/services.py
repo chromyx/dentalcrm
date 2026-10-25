@@ -121,7 +121,7 @@ def plan_from_quotation(version):
         groups.setdefault(line.visit_no, []).append(line)
     keys = sorted((k for k in groups if k is not None))
     if not keys:  # no visits on the preventiv: everything is one visit
-        keys, amounts = [None], {None: chosen["total"]}
+        keys, amounts = [None], {None: chosen["treatments_total"]}
     elif None in groups:  # lines without a visit go with the first visit
         groups[keys[0]] = groups.pop(None) + groups[keys[0]]
         amounts[keys[0]] = amounts.get(keys[0], calc.ZERO) + amounts.pop(None, calc.ZERO)

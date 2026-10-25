@@ -13,8 +13,8 @@ from apps.people.models import Person
 
 from . import pdf, services
 from . import totals as calc
-from .forms import (AcceptForm, BuilderForm, DeclineForm, LineFormSet, TextFormSet, errors_text, line_initial,
-                    text_initial)
+from .forms import (AcceptForm, BuilderForm, DeclineForm, ExtraFormSet, LineFormSet, TextFormSet, errors_text,
+                    extra_initial, line_initial, text_initial)
 from .models import Quotation, QuotationVersion
 
 
@@ -76,13 +76,14 @@ def _context(version, forms=None):
     }
     if editable:
         services_qs = _services_for(version)
-        builder, lines, texts = forms or (
+        builder, lines, texts, extras = forms or (
             BuilderForm(instance=version),
             LineFormSet(prefix="lines", initial=line_initial(version), form_kwargs={"services_qs": services_qs}),
             TextFormSet(prefix="texts", initial=text_initial(version)),
+            ExtraFormSet(prefix="extras", initial=extra_initial(version)),
         )
         ctx.update({
-            "form": builder, "lines": lines, "text_forms": texts,
+            "form": builder, "lines": lines, "text_forms": texts, "extra_forms": extras,
             "price_data": _price_data(version, services_qs),
             "problems": services.check_ready(version, result),
             "suggestions": services.suggested_texts(version, result),
@@ -99,9 +100,12 @@ def _save(request, version):
     builder = BuilderForm(request.POST, instance=version)
     lines = LineFormSet(request.POST, prefix="lines", initial=line_initial(version), form_kwargs={"services_qs": services_qs})
     texts = TextFormSet(request.POST, prefix="texts", initial=text_initial(version))
-    if not (builder.is_valid() and lines.is_valid() and texts.is_valid()):
+    # A page opened before extra costs existed has no extras section: leave the extras as they are.
+    has_extras = "extras-TOTAL_FORMS" in request.POST
+    extras = ExtraFormSet(request.POST if has_extras else None, prefix="extras", initial=extra_initial(version))
+    if not (builder.is_valid() and lines.is_valid() and texts.is_valid() and (extras.is_valid() or not has_extras)):
         messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
-        return (builder, lines, texts)
+        return (builder, lines, texts, extras)
     rows = []
     for form in lines.forms:
         c = form.cleaned_data
@@ -110,8 +114,11 @@ def _save(request, version):
         rows.append({**c, "delete": c.get("DELETE", False)})
     text_rows = [{**f.cleaned_data, "delete": f.cleaned_data.get("DELETE", False)}
                  for f in texts.forms if f.cleaned_data and (f.has_changed() or f.cleaned_data.get("id"))]
+    extra_rows = None if not has_extras else [
+        {**f.cleaned_data, "delete": f.cleaned_data.get("DELETE", False)}
+        for f in extras.forms if f.cleaned_data and (f.has_changed() or f.cleaned_data.get("id"))]
     services.save_builder(version, builder.header(), builder.option_names(), rows, text_rows,
-                          package=builder.cleaned_data.get("package"))
+                          package=builder.cleaned_data.get("package"), extras=extra_rows)
     return None
 
 

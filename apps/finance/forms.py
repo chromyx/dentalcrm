@@ -1,0 +1,51 @@
+import uuid
+
+from django import forms
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+
+from apps.core.images import validate_image
+from apps.quotations.forms import MONEY
+
+from .models import Expense
+
+RECEIPT_MAX_MB = 15
+
+
+class ExpenseForm(forms.ModelForm):
+    class Meta:
+        model = Expense
+        fields = ["category", "description", "amount", "currency", "date", "status", "paid_by", "supplier", "visit",
+                  "receipt", "notes"]
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "amount": forms.NumberInput(attrs=MONEY),
+            "notes": forms.Textarea(attrs={"rows": 2}),
+            "receipt": forms.ClearableFileInput(attrs={"accept": "image/*,application/pdf"}),
+        }
+
+    def __init__(self, *args, person, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["visit"].queryset = person.visits.all()
+        self.fields["visit"].required = False
+        self._old_receipt = Expense.all_objects.filter(pk=self.instance.pk).values_list("receipt", flat=True).first() if self.instance.pk else ""
+
+    def clean_receipt(self):
+        upload = self.cleaned_data.get("receipt")
+        if not upload or not hasattr(upload, "content_type"):
+            return upload  # unchanged or cleared
+        if upload.size > RECEIPT_MAX_MB * 1024 * 1024:
+            raise ValidationError(_("The file must be smaller than %(mb)s MB.") % {"mb": RECEIPT_MAX_MB})
+        upload.seek(0)
+        is_pdf = upload.read(5) == b"%PDF-"
+        upload.seek(0)
+        if not is_pdf:
+            validate_image(upload, RECEIPT_MAX_MB)
+        upload.name = f"{uuid.uuid4().hex}.{'pdf' if is_pdf else upload.name.rsplit('.', 1)[-1].lower()[:5]}"
+        return upload
+
+    def save(self, commit=True):
+        expense = super().save(commit=commit)
+        if commit and self._old_receipt and self._old_receipt != expense.receipt.name:
+            expense.receipt.storage.delete(self._old_receipt)  # replaced or cleared: the old file goes too
+        return expense

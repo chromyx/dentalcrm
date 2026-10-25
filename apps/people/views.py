@@ -106,6 +106,7 @@ TABS = [
     ("visits", gettext_lazy("Visits"), ""),
     ("appointments", gettext_lazy("Appointments"), "D1"),
     ("travel", gettext_lazy("Travel"), "D3"),
+    ("expenses", gettext_lazy("Expenses"), ""),
     ("payments", gettext_lazy("Payments"), "C1"),
     ("documents", gettext_lazy("Documents"), "B4"),
     ("lead", gettext_lazy("Lead and campaign"), ""),
@@ -153,6 +154,12 @@ def person_detail(request, pk):
     context["visit_tags"] = visit_services.auto_tags(person)
     if tab == "visits":
         context["visits"] = person.visits.prefetch_related("items")
+    if tab in ("expenses", "overview"):
+        from apps.finance.services import summary
+
+        context["expense_summary"] = summary(person)
+    if tab == "expenses":
+        context["expenses"] = person.expenses.select_related("visit")
     if tab == "overview":
         context["next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
         context["timeline"] = services.timeline(person, limit=30)

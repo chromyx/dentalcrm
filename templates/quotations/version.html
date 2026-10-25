@@ -25,7 +25,7 @@
 {% if editable %}
 <form method="post" id="builder" class="form">
   {% csrf_token %}
-  {{ lines.management_form }}{{ text_forms.management_form }}
+  {{ lines.management_form }}{{ text_forms.management_form }}{{ extra_forms.management_form }}
   {% for e in form.non_field_errors %}<div class="error">{{ e }}</div>{% endfor %}
 
   {# ===== Title and language ===== #}
@@ -63,6 +63,18 @@
         <label class="qb-span2">{{ form.option_c.label }}{{ form.option_c }}</label>
       </div>
     </details>
+  </section>
+
+  {# ===== Extra costs: typed freely, added to the total, never discounted ===== #}
+  <section class="card" id="extras">
+    <h2>{% translate "Extra costs" %} <span class="muted small">({% translate "optional" %})</span></h2>
+    <p class="muted small">{% translate "Travel, hotel, transfer or anything else: type what it is and the amount. Added to the total; the discount doesn't apply to it." %}</p>
+    {% for e in extra_forms.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
+    <div id="extra-rows">
+      {% for row in extra_forms %}{% include "quotations/_extra_row.html" %}{% endfor %}
+    </div>
+    <template id="extra-template">{% with row=extra_forms.empty_form %}{% include "quotations/_extra_row.html" %}{% endwith %}</template>
+    <button class="btn add-row-btn" type="button" id="add-extra">+ {% translate "Add extra cost" %}</button>
   </section>
 
   {# ===== Prices on the PDF ===== #}
@@ -136,6 +148,12 @@
     </table>
   </section>
   {% endfor %}
+  {% if result.extras %}
+  <section class="card">
+    <h2>{% translate "Extra costs" %}</h2>
+    <table class="table qb-table">{% for e in result.extras %}<tr><td>{{ e.name }}</td><td class="num">{% money e.amount version.currency %}</td></tr>{% endfor %}</table>
+  </section>
+  {% endif %}
   {% for text in texts %}<section class="card"><h2>{{ text.title }}</h2><p>{{ text.body|linebreaksbr }}</p></section>{% endfor %}
 {% endif %}
 </div>
@@ -152,6 +170,8 @@
           {% if r.standard %}<dt>{% translate "Standard value" %}</dt><dd class="num strike">{% money r.standard version.currency %}</dd>{% endif %}
           {% if r.discount %}<dt>{% translate "Subtotal" %}</dt><dd class="num">{% money r.subtotal version.currency %}</dd>
           <dt>{% translate "Discount" %}</dt><dd class="num">− {% money r.discount version.currency %}</dd>{% endif %}
+          {% if r.extras_total %}<dt>{% translate "Treatments" %}</dt><dd class="num">{% money r.treatments_total version.currency %}</dd>
+          {% for e in r.extras %}<dt>{{ e.name }}</dt><dd class="num">{% money e.amount version.currency %}</dd>{% endfor %}{% endif %}
           <dt class="grand">{% translate "Total" %}</dt><dd class="num grand">{% money r.total version.currency %}</dd>
           {% if r.savings %}<dt>{% translate "Saving" %}</dt><dd class="num ok-text">{% money r.savings version.currency %}</dd>{% endif %}
           {% if r.previous_saving %}<dt>{% translate "Saving vs earlier quote" %}</dt><dd class="num ok-text">{% money r.previous_saving version.currency %}</dd>{% endif %}
@@ -215,7 +235,18 @@
 {% if editable %}
 {{ price_data|json_script:"price-data" }}
 <script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
-<script>ddcRows({totalId: "id_lines-TOTAL_FORMS"});</script>
+<script>ddcRows({totalId: "id_lines-TOTAL_FORMS"});
+(function () {  // "+ Add extra cost" copies the empty row; an unsaved row can be removed with ✕
+  var rows = document.getElementById("extra-rows"), total = document.getElementById("id_extras-TOTAL_FORMS");
+  function setup(row) { var x = row.querySelector(".row-remove"); if (x) { x.addEventListener("click", function () { row.remove(); }); } }
+  rows.querySelectorAll(".extra-row").forEach(setup);
+  document.getElementById("add-extra").addEventListener("click", function () {
+    rows.insertAdjacentHTML("beforeend", document.getElementById("extra-template").innerHTML.replace(/__prefix__/g, total.value));
+    total.value = Number(total.value) + 1;
+    var row = rows.lastElementChild; setup(row); row.querySelector("input[name$=-name]").focus();
+  });
+})();
+</script>
 {% else %}
 <script>
 /* Share: on a phone this opens the share menu (WhatsApp, email...) with the PDF attached. */

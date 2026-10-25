@@ -1,0 +1,8 @@
+{% load i18n %}<div class="extra-row{% if row.errors %} has-error{% endif %}">
+  {{ row.id }}
+  <label class="x-name">{% translate "What for" %}{{ row.name }}</label>
+  <label class="x-amount">{% translate "Amount" %}{{ row.amount }}</label>
+  {% if row.id.value %}<label class="qb-check r-chk">{{ row.DELETE }} {% translate "Remove" %}</label>
+  {% else %}<button type="button" class="btn small row-remove" aria-label="{% translate 'Remove this cost' %}">✕</button>{% endif %}
+  {% for field in row %}{% for e in field.errors %}<div class="error x-full">{{ field.label|capfirst }}: {{ e }}</div>{% endfor %}{% endfor %}
+</div>

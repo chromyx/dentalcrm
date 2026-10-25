@@ -154,6 +154,21 @@ class QuotationLine(models.Model):
         return line_amount(self, self.version.currency)
 
 
+class QuotationExtra(models.Model):
+    """An extra cost typed freely, e.g. "Travel costs" or "Hotel, 3 nights". Added to the total, never discounted."""
+
+    version = models.ForeignKey(QuotationVersion, on_delete=models.CASCADE, related_name="extras")
+    name = models.CharField(_("extra cost"), max_length=200)
+    amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.name
+
+
 class QuotationText(models.Model):
     """A text section printed on the preventiv, copied from the library and editable per preventiv."""
 

@@ -1,0 +1,55 @@
+# Everything the CRM stores, and where to see and change it
+
+A living map, started 2026-10-25 at the clinic's request. It's revised whenever a step adds data. Rules that apply everywhere:
+- **Everything is in the database.** Files (photos, PDFs, receipts) live in private storage (Cloudflare R2 when live), linked from the database.
+- **Nothing is deleted.** Records are **archived** and can be restored, and every change is in **History** (who, when, before → after).
+- **Money never mixes currencies.** EUR and lek (ALL) are always kept and totalled separately.
+
+Most of it is reached from **one place: the patient file** (Patients → a name).
+
+## People
+| What | Main details | See and change it | Since |
+|---|---|---|---|
+| **Person** (lead or patient) | Name, Facebook/Instagram name, phones, email, date of birth, nationality, document language, address, profile photo, tags | Patient file → header, **Details** tab, **Edit** | A6 |
+| **Lead** (each time someone contacts the clinic) | Received, source, campaign / ad set / ad, stage, reason lost, became patient | Leads (board or list); patient file → **Lead and campaign** | A6–A7b |
+| **Patient profile** | Journey stage, confirmed to come | Patient file → Overview | A6 (journey in B1) |
+| **Notes** | Text, pinned, written when | Patient file → notes panel (always visible), **Notes** tab | A6b |
+| **Contacts** (calls, WhatsApp, emails) | When, channel, result, summary | Patient file → **Log contact**, timeline | A7b |
+| **Follow-ups** | Due date, reason, done, result | Patient file → status strip; **Today** page | A7b |
+| **Lead stage history** | From → to, when, note | Patient file → timeline | A7b |
+| **Tags** | Free tags, plus automatic visit tags | Patient file → header | A6, A9b |
+
+## Treatments, preventivs, visits
+| What | Main details | See and change it | Since |
+|---|---|---|---|
+| **Price list** | Treatments (EN/IT names, price, standard price, included), categories, packages | Price list | A7 |
+| **Text blocks** | Reusable preventiv texts (EN/IT), per-visit descriptions | Price list → Texts | A7 |
+| **Preventiv** and its **versions** | Reference, status, language, currency, options A/B/C, discount, payment plan, validity, sent / accepted / declined, the final PDF | Patient file → **Preventivs**; Preventivs page | A8–A9c |
+| ↳ Treatment lines | Treatment, teeth, quantity, price, standard price, visit, option, included | Preventiv page | A8 |
+| ↳ **Extra costs** | Free text + amount (travel, hotel…), added to the total, never discounted | Preventiv page → Extra costs | 2026-10-25 |
+| ↳ Texts | Visit descriptions and other sections | Preventiv page | A9c |
+| **Visits** | Visit number, Projected / Booked / Done, dates, discount, notes, from which preventiv | Patient file → **Visits**; Today | A9b |
+| ↳ Visit treatments | Treatment, teeth, quantity, price, included | Visit page | A9b |
+
+## Money
+| What | Main details | See and change it | Since |
+|---|---|---|---|
+| **Expenses** | Group (getting the patient / travel and stay / clinic), category (lead cost, flight, hotel, transfer/taxi, X-ray, other), amount, currency, date, paid by, supplier, status, visit, **receipt**, notes | Patient file → **Expenses** (totals also in Overview) | C2 (started) |
+| Payments, deposits, refunds, balance | | Patient file → Payments | C1 (planned) |
+| Financing | | Patient file + preventiv | C3 (planned) |
+| Exchange rates | EUR → ALL, with history | Settings | A4 |
+
+## Clinic and system
+| What | See and change it | Since |
+|---|---|---|
+| Clinic settings: name, logo, contacts, PDF colours, defaults | Settings | A4 |
+| Users and login attempts | Admin (staff only) | A2 |
+| **History of every change** | Patient file → History; Settings → History | A5 |
+| Backups and restore tests | Settings → Backups | A10–A10b |
+
+## Coming in later steps
+Documents and photos in 11 folders (B4), before/after (B5), treatment plans and clinical notes (B6), custom fields (B3), appointments (D1), travel bookings attached to visits (D3), Google Calendar links (D4), Meta lead import and ad spend (E2–E3).
+
+## 💡 To revise as the clinic grows
+- **A "Data" page in Settings** showing this map live: how many records of each kind, with links. It would also show what's archived, so nothing is ever lost from view.
+- **Exports** (F1–F2): everything above as CSV, plus all files in a ZIP per patient.

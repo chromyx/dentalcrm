@@ -39,7 +39,7 @@
       {% for row in items %}{% include "visits/_row.html" %}{% endfor %}
     </div>
     <template id="row-template">{% with row=items.empty_form %}{% include "visits/_row.html" %}{% endwith %}</template>
-    <div class="actions"><button class="btn" type="button" id="add-row">+ {% translate "Add treatment" %}</button></div>
+    <button class="btn add-row-btn" type="button" id="add-row">+ {% translate "Add treatment" %}</button>
     {% if visit.pk %}
       <dl class="facts" style="margin-top:10px">
         {% if visit.discount %}<dt>{% translate "Subtotal" %}</dt><dd class="num">{% money visit.subtotal visit.currency %}</dd>{% endif %}
@@ -75,5 +75,5 @@
 
 {{ price_data|json_script:"price-data" }}
 <script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
-<script>ddcRows({totalId: "id_items-TOTAL_FORMS"});</script>
+<script>ddcRows({totalId: "id_items-TOTAL_FORMS", rowLabel: "{% filter escapejs %}{% translate 'Treatment' %}{% endfilter %}", startWithOne: true});</script>
 {% endblock %}

@@ -1,6 +1,6 @@
 # DREAM DENTAL CLINIC CRM — Roadmap
 
-Related docs: the full spec (§1–26) is in [`docs/spec/`](spec/). Design is in [`ARCHITECTURE.md`](ARCHITECTURE.md), the preventiv design in [`PREVENTIV.md`](PREVENTIV.md), running costs in [`COSTS.md`](COSTS.md), and the release gate in [`ACCEPTANCE.md`](ACCEPTANCE.md).
+Related docs: the full spec (§1–26) is in [`docs/spec/`](spec/). Everything the CRM stores, and where to see and change it: [`DATA.md`](DATA.md). Design is in [`ARCHITECTURE.md`](ARCHITECTURE.md), the preventiv design in [`PREVENTIV.md`](PREVENTIV.md), running costs in [`COSTS.md`](COSTS.md), and the release gate in [`ACCEPTANCE.md`](ACCEPTANCE.md).
 Legend: ⬜ not started · 🟨 in progress · ✅ done and approved
 
 ## How each step works
@@ -36,6 +36,7 @@ Real patients can only go into a version that has login security, private storag
 | ✅ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance; 💡 **copy a previous preventiv** or start from a package |
 | ✅ | A9c Simpler preventiv page and PDF | Clinic feedback 2026-10-25: **one page, one Save**. Pick treatments from the price list (price and standard price fill in; change them only for discounts), add alternative options on the same page, title and language as now. Everything else as simple choices and editable fields, no button per row. **PDF simpler, like the Marzano example:** logo, title, "PAZIENTE: name", reference value → promo price box, "RISPARMIO: € 1.890 | 54,3%" line, one table (treatment, qty, standard, promo, total), visit sections ending with "Importo per le prestazioni previste: €1.050" filled in automatically, a summary/conditions section; whole euros by default |
 | ✅ | A9b Visits | **+ Visit** on the patient file (Projected / Booked / Done, date and optional end date), treatments with teeth and **this patient's prices** (the price offered on their preventiv fills in, otherwise the price list), discount, notes; one page, one Save. **Automatic tag** on the profile ("Visit 1 booked 08.11") while a visit is still to come. **Mark done** in one tap. **Visit PDF** in IT/EN: "Planned treatments" before, "Treatments carried out" after. 💡 **Plan the visits from a preventiv**: one tap on a sent or accepted preventiv creates Visit 1, Visit 2… with its treatments and prices; the discount is carried over so each visit total matches the preventiv. 💡 **Today** lists visits in the next 14 days and past visits not yet marked done. Visits also show on the timeline and in Overview ("Next visit") |
+| ✅ | A9d Extra costs on the preventiv | Added 2026-10-25: an optional **Extra costs** section (type what it is and the amount: travel, hotel, transfer…). Added to the total after the discount; never discounted, never counted as savings, not split over the visits. Printed on the PDF after the treatments, then the final total. Kept when revising, copying or switching currency |
 | ✅ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
 | ✅ | A10 Backups and restore | Daily (30 days) and monthly (12 months) backups of the database and files, encrypted, status panel, restore tested on your PC |
 | ✅ | A10b Incremental photo backups | Each private file encrypted and stored in the backup bucket **once**; the database is dumped nightly as now. Keeps backups ≈ the size of the photo collection instead of 30+ full copies (COSTS.md). Before B4 (patient folders) |
@@ -57,8 +58,9 @@ Real patients can only go into a version that has login security, private storag
 ## Milestone C — Money
 | | Step | Contents |
 |---|---|---|
-| ⬜ | C1 Payments and balances | Final treatment price, deposits, payments, refunds, corrections, frozen exchange rates, financing tag |
-| ⬜ | C2 Expenses | Patient expenses, receipts, statuses, the €3,000 suggestion setting |
+| ⬜ | C1 Payments and balances | Final treatment price, deposits, payments, refunds, corrections, frozen exchange rates; 💡 a payment can be linked to a visit, so each visit shows paid / still due |
+| 🟨 | C2 Expenses | **Done early (2026-10-25):** **Expenses** tab on the patient file. Lead/advertising cost kept apart from travel and stay (flight, hotel, transfer/taxi) and clinic costs (X-ray, other). Amount and currency, date, paid by, supplier, status, linked visit, **receipt photo or PDF** (private), notes; totals per group in Overview. **Still to do:** the €3,000 suggestion setting, and expenses created automatically from travel bookings (D3) |
+| ⬜ | C3 Financing | **Added 2026-10-25: the clinic plans to offer financing soon.** This replaces the spec's "financing tag only" (§13). Proposed, to confirm with the clinic once the financing partner is known: **(1)** on the preventiv, an optional "from € X / month" line (amount, months, rate entered once in Settings per partner), printed on the PDF; **(2)** on the patient file, a **financing record**: partner, amount financed, months, monthly instalment, status (asked → approved / refused → active → paid off), contract documents; **(3)** payments received from the partner count in the balance (C1); **(4)** a list of patients by financing status. 💡 The monthly amount is calculated automatically from the preventiv total |
 
 ## Milestone D — Appointments and travel
 | | Step | Contents |
@@ -81,7 +83,7 @@ Real patients can only go into a version that has login security, private storag
 |---|---|---|
 | ⬜ | F1 CSV export | ZIP of related CSVs, UTF-8, formula-injection protection |
 | ⬜ | F2 Files ZIP export | Originals by patient and category, every preventiv version, manifest, progress, failure report and retry |
-| ⬜ | F3 Hardening | Second security pass, monitoring, backup coverage for every new kind of data, privacy notes |
+| ⬜ | F3 Hardening | Second security pass, monitoring, backup coverage for every new kind of data, privacy notes; 💡 a **"Data" page** in Settings: the live version of [DATA.md](DATA.md), counts of every kind of record with links, archived ones included |
 
 ## Milestone G — Testing and acceptance
 | | Step | Contents |

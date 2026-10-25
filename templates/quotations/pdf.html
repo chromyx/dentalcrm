@@ -79,11 +79,15 @@
       <div class="saving">{% translate "Promotional saving" %}: {% pm r.savings %} | {{ r.savings_pct }}%</div>
     {% endif %}
     {% include "quotations/_pdf_lines.html" with lines=r.lines %}
-    {% if not r.savings or r.discount %}
+    {% if not r.savings or r.discount or r.extras_total %}
       <table class="total">
         {% if r.discount %}
           <tr><td>{% translate "Subtotal" %}</td><td class="amt">{% pm r.subtotal %}</td></tr>
           <tr><td>{% translate "Discount" %}{% if version.discount_type == "percent" %} {{ version.discount_value|floatformat:"-2" }}%{% endif %}</td><td class="amt">− {% pm r.discount %}</td></tr>
+        {% endif %}
+        {% if r.extras_total %}
+          <tr><td>{% translate "Total treatments" %}</td><td class="amt">{% pm r.treatments_total %}</td></tr>
+          {% for e in r.extras %}<tr><td>{{ e.name }}</td><td class="amt">{% pm e.amount %}</td></tr>{% endfor %}
         {% endif %}
         <tr class="grand"><td>{% translate "Total" %}</td><td class="amt">{% pm r.total %}</td></tr>
       </table>
@@ -100,6 +104,10 @@
     <table class="total">
       {% if r.standard and r.savings %}<tr><td>{% translate "Reference value" %}</td><td class="amt">{% pm r.standard %}</td></tr>{% endif %}
       {% if r.discount %}<tr><td>{% translate "Discount" %}</td><td class="amt">− {% pm r.discount %}</td></tr>{% endif %}
+      {% if r.extras_total %}
+        <tr><td>{% translate "Total treatments" %}</td><td class="amt">{% pm r.treatments_total %}</td></tr>
+        {% for e in r.extras %}<tr><td>{{ e.name }}</td><td class="amt">{% pm e.amount %}</td></tr>{% endfor %}
+      {% endif %}
       <tr class="grand"><td>{% translate "Total" %} · {{ r.label }}</td><td class="amt">{% pm r.total %}</td></tr>
       {% if r.savings %}<tr><td>{% translate "Promotional saving" %}</td><td class="amt">{% pm r.savings %} | {{ r.savings_pct }}%</td></tr>{% endif %}
     </table>
@@ -130,7 +138,7 @@
     <h2>{% if version.payment_plan == "split" %}{% translate "Payment 50/50" %}{% else %}{% translate "Payment" %}{% endif %}</h2>
     <div class="body" style="white-space: normal">
       {% for r in result.options %}{% if r.label %}<strong>{{ r.label }}</strong><br>{% endif %}
-        {% for p in r.plan %}{% if p.share == "first" %}{% translate "First visit" %} (50%){% elif p.share == "second" %}{% translate "Second visit" %} (50%){% else %}{{ p.label }}{% endif %}: <strong>{% pm p.amount %}</strong><br>{% endfor %}
+        {% for p in r.plan %}{% if p.extras %}{% translate "Extra costs" %}{% elif p.share == "first" %}{% translate "First visit" %} (50%){% elif p.share == "second" %}{% translate "Second visit" %} (50%){% else %}{{ p.label }}{% endif %}: <strong>{% pm p.amount %}</strong><br>{% endfor %}
       {% endfor %}
     </div>
   </div>

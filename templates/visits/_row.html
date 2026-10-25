@@ -1,12 +1,16 @@
 {% load i18n %}<div class="qb-row visit-row{% if row.errors %} has-error{% endif %}">
   {{ row.id }}
+  <div class="r-head">
+    <strong class="row-no"></strong>
+    {% if row.id.value %}<label class="qb-check r-remove">{{ row.DELETE }} {% translate "Remove" %}</label>
+    {% else %}<button type="button" class="btn small row-remove" aria-label="{% translate 'Remove this treatment' %}">✕</button>{% endif %}
+  </div>
   <label class="r-svc">{% translate "Treatment" %}{{ row.service }}</label>
   <label class="r-name">{% translate "Name on the PDF" %}{{ row.name }}</label>
   <label class="r-teeth">{% translate "Teeth" %}<span class="teeth-wrap">{{ row.teeth }}<button type="button" class="btn small teeth-toggle" aria-label="{% translate 'Pick teeth' %}">🦷</button></span></label>
   <label class="r-num">{% translate "Qty" %}{{ row.quantity }}</label>
   <label class="r-num">{% translate "Price" %}{{ row.unit_price }}</label>
   <label class="qb-check r-chk">{{ row.is_included }} {% translate "Included" %}</label>
-  {% if row.id.value %}<label class="qb-check r-chk">{{ row.DELETE }} {% translate "Remove" %}</label>{% endif %}
   <div class="teeth-grid" hidden></div>
   {% for e in row.non_field_errors %}<div class="error r-full">{{ e }}</div>{% endfor %}
   {% for field in row %}{% for e in field.errors %}<div class="error r-full">{{ field.label|capfirst }}: {{ e }}</div>{% endfor %}{% endfor %}

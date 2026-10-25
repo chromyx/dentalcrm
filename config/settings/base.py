@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.catalogue",
     "apps.quotations",
     "apps.visits",
+    "apps.finance",
     "apps.backups",
 ]
 

@@ -8,7 +8,7 @@ class QuotationsConfig(AppConfig):
     def ready(self):
         from apps.audit import recorder
 
-        from .models import Quotation, QuotationLine, QuotationOption, QuotationText, QuotationVersion
+        from .models import Quotation, QuotationExtra, QuotationLine, QuotationOption, QuotationText, QuotationVersion
 
-        for model in (Quotation, QuotationVersion, QuotationOption, QuotationLine, QuotationText):
+        for model in (Quotation, QuotationVersion, QuotationOption, QuotationLine, QuotationExtra, QuotationText):
             recorder.register(model)

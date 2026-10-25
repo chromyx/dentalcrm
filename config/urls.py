@@ -14,6 +14,7 @@ urlpatterns = [
     path("price-list/", include("apps.catalogue.urls")),
     path("preventivs/", include("apps.quotations.urls")),
     path("visits/", include("apps.visits.urls")),
+    path("money/", include("apps.finance.urls")),
     path("", include("apps.people.urls")),
     path("", include("apps.core.urls")),
 ]

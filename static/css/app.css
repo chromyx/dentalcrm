@@ -260,8 +260,22 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
 .pill.status-booked { background: #dbeafe; color: #1e40af; }
 .pill.status-done { background: var(--ok-soft); color: #166534; }
 .pill.danger { background: var(--danger-soft); color: #991b1b; }
+.pill.status-planned { background: #f1f5f9; color: #475569; }
+.pill.status-paid { background: var(--ok-soft); color: #166534; }
+.pill.status-cancelled { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; }
 .tag.auto { background: #dbeafe; color: #1e40af; text-decoration: none; }
 .qb-table td { vertical-align: top; }
+/* Visit treatments: one clearly separated card per treatment, added with "+ Add treatment" */
+.qb-row.visit-row { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px 12px; margin: 0 0 10px; background: var(--bg); }
+.qb-row.visit-row.has-error { margin: 0 0 10px; padding: 10px 12px 12px; }
+.r-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: .85rem; }
+.r-head .r-remove { flex-direction: row !important; align-items: center; gap: 5px; color: var(--ink) !important; }
+.add-row-btn { width: 100%; border-style: dashed; min-height: 44px; }
+.extra-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) auto; gap: 6px 8px; align-items: end; margin-bottom: 8px; }
+.extra-row label { display: flex; flex-direction: column; gap: 3px; font-size: .75rem; color: var(--muted); min-width: 0; }
+.extra-row input:not([type=checkbox]) { width: 100%; min-width: 0; font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); }
+.extra-row .row-remove { min-height: 38px; }
+.extra-row .x-full { grid-column: 1 / -1; }
 
 /* ---------- One-page preventiv builder (A9c) ---------- */
 .qb-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }

@@ -43,13 +43,20 @@
         var qty = row.querySelector(".qty-input"); if (!qty.value) { qty.value = 1; }
       });
       teeth(row);
+      var remove = row.querySelector(".row-remove");  // a row not saved yet simply disappears
+      if (remove) { remove.addEventListener("click", function () { row.remove(); number(); }); }
     }
-    rows.querySelectorAll(".qb-row").forEach(setup);
-    document.getElementById("add-row").addEventListener("click", function () {
+    function number() { rows.querySelectorAll(".row-no").forEach(function (el, i) { el.textContent = (opts.rowLabel || "") + " " + (i + 1); }); }
+    function add(focus) {
       var html = document.getElementById("row-template").innerHTML.replace(/__prefix__/g, total.value);
       rows.insertAdjacentHTML("beforeend", html);
       total.value = Number(total.value) + 1;
-      var row = rows.lastElementChild; setup(row); row.querySelector("select").focus();
-    });
+      var row = rows.lastElementChild; setup(row); number();
+      if (focus) { row.querySelector("select").focus(); }
+    }
+    rows.querySelectorAll(".qb-row").forEach(setup);
+    number();
+    if (opts.startWithOne && !rows.querySelector(".qb-row")) { add(false); }
+    document.getElementById("add-row").addEventListener("click", function () { add(true); });
   };
 })();

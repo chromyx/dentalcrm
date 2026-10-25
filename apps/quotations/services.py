@@ -15,7 +15,7 @@ from apps.catalogue.models import Service, TextBlock
 from apps.core.models import ClinicSettings, ExchangeRate
 
 from . import totals as calc
-from .models import Quotation, QuotationLine, QuotationOption, QuotationText, QuotationVersion
+from .models import Quotation, QuotationExtra, QuotationLine, QuotationOption, QuotationText, QuotationVersion
 
 VALID_TEETH = {q * 10 + n for q in (1, 2, 3, 4) for n in range(1, 9)}
 UPPER_ORDER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
@@ -214,6 +214,9 @@ def change_currency(version, currency):
             if value is not None:
                 setattr(line, field, calc.rnd(value * rate, "ALL") if currency == "ALL" else calc.rnd(value / rate, "EUR"))
         line.save()
+    for extra in version.extras.all():
+        extra.amount = calc.rnd(extra.amount * rate, "ALL") if currency == "ALL" else calc.rnd(extra.amount / rate, "EUR")
+        extra.save()
     for field in ("previous_quote_amount",):
         value = getattr(version, field)
         if value is not None:
@@ -332,8 +335,11 @@ def _copy(version, quotation, version_no):
             unit_price=line.unit_price, standard_price=line.standard_price, is_included=line.is_included,
             price_changed=line.price_changed, order=line.order,
         )
+    for extra in version.extras.all():
+        QuotationExtra.objects.create(version=new, name=extra.name, amount=extra.amount, order=extra.order)
     for text in version.texts.all():
-        QuotationText.objects.create(version=new, source=text.source, title=text.title, body=text.body, order=text.order)
+        QuotationText.objects.create(version=new, source=text.source, visit_no=text.visit_no, title=text.title,
+                                     body=text.body, order=text.order)
     return new
 
 
@@ -396,12 +402,13 @@ def option_letter(version, option):
 
 
 @transaction.atomic
-def save_builder(version, header, option_names, lines, texts, package=None):
+def save_builder(version, header, option_names, lines, texts, package=None, extras=None):
     """Apply everything from the one-page builder.
 
     header: dict of version fields (+ language, currency); option_names: {"A": "...", ...};
     lines: [{"id", "service", "name", "teeth", "quantity", "unit_price", "standard_price", "visit_no",
-             "option" (letter), "is_included", "delete"}]; texts: [{"id", "title", "body", "visit_no", "delete"}].
+             "option" (letter), "is_included", "delete"}]; texts: [{"id", "title", "body", "visit_no", "delete"}];
+    extras: [{"id", "name", "amount", "delete"}].
     """
     ensure_draft(version)
     language, currency = header.pop("language"), header.pop("currency")
@@ -470,6 +477,16 @@ def save_builder(version, header, option_names, lines, texts, package=None):
 
     if package is not None:
         add_package(version, package)
+
+    for order, row in enumerate(extras or []):  # None = the page had no extras section; nothing changes
+        extra = version.extras.filter(pk=row["id"]).first() if row.get("id") else None
+        if row.get("delete"):
+            if extra:
+                extra.delete()
+            continue
+        extra = extra or QuotationExtra(version=version)
+        extra.name, extra.amount, extra.order = row["name"][:200], row["amount"], order
+        extra.save()
 
     for order, row in enumerate(texts):
         text = version.texts.filter(pk=row["id"]).first() if row.get("id") else None

@@ -59,7 +59,7 @@ class ItemRowForm(forms.Form):
         return cleaned
 
 
-ItemFormSet = forms.formset_factory(ItemRowForm, extra=2, can_delete=True)
+ItemFormSet = forms.formset_factory(ItemRowForm, extra=0, can_delete=True)  # rows are added with “+ Add treatment”
 
 
 def item_initial(visit):

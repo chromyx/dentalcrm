@@ -133,7 +133,27 @@ class TextRowForm(forms.Form):
     body = forms.CharField(label=_("text"), required=False, widget=forms.Textarea(attrs={"rows": 3}))
 
 
+class ExtraRowForm(forms.Form):
+    """An extra cost typed freely: travel, hotel, transfer..."""
+
+    id = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    name = forms.CharField(label=_("extra cost"), max_length=200, required=False,
+                           widget=forms.TextInput(attrs={"placeholder": _("e.g. Travel costs")}))
+    amount = forms.DecimalField(label=_("amount"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs=MONEY))
+
+    def clean(self):
+        cleaned = super().clean()
+        if not self.has_changed() or cleaned.get("DELETE"):
+            return cleaned
+        if not (cleaned.get("name") or "").strip():
+            self.add_error("name", _("Type what the cost is for."))
+        if cleaned.get("amount") is None:
+            self.add_error("amount", _("Enter the amount."))
+        return cleaned
+
+
 LineFormSet = forms.formset_factory(LineRowForm, extra=2, can_delete=True)
+ExtraFormSet = forms.formset_factory(ExtraRowForm, extra=0, can_delete=True)
 TextFormSet = forms.formset_factory(TextRowForm, extra=1, can_delete=True)
 
 
@@ -143,6 +163,10 @@ def line_initial(version):
         "quantity": line.quantity, "standard_price": line.standard_price, "unit_price": line.unit_price,
         "visit_no": line.visit_no, "option": services.option_letter(version, line.option), "is_included": line.is_included,
     } for line in version.lines.select_related("option")]
+
+
+def extra_initial(version):
+    return [{"id": e.pk, "name": e.name, "amount": e.amount} for e in version.extras.all()]
 
 
 def text_initial(version):

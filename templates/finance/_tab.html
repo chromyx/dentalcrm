@@ -1,0 +1,22 @@
+{% load i18n money %}
+<div class="actions">
+  <a class="btn primary" href="{% url 'finance:expense_create' person.pk %}">+ {% translate "Expense" %}</a>
+  <a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=flight">+ {% translate "Flight" %}</a>
+  <a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=hotel">+ {% translate "Hotel" %}</a>
+  <a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=lead">+ {% translate "Lead cost" %}</a>
+</div>
+{% if expense_summary %}
+  <dl class="facts" style="margin-top:12px">
+    {% for g in expense_summary %}<dt>{{ g.label }}</dt><dd class="num">{% for cur, amount in g.totals.items %}<strong>{% money amount cur %}</strong>{% if not forloop.last %} · {% endif %}{% endfor %}</dd>{% endfor %}
+  </dl>
+  <p class="muted small">{% translate "Cancelled costs are not counted. Lead and advertising costs are kept apart from travel costs." %}</p>
+{% endif %}
+{% for e in expenses %}
+  <div class="lead-row{% if e.status == 'cancelled' %} muted{% endif %}">
+    <strong><a href="{% url 'finance:expense_edit' e.pk %}">{{ e.get_category_display }}</a></strong>
+    {% if e.description %}· {{ e.description }}{% endif %}
+    · <strong>{% money e.amount e.currency %}</strong>
+    <span class="pill status-{{ e.status }}">{{ e.get_status_display }}</span>
+    <div class="muted small">{{ e.date|date:"d.m.Y" }} · {{ e.get_group_display }} · {% translate "paid by" %} {{ e.get_paid_by_display|lower }}{% if e.supplier %} · {{ e.supplier }}{% endif %}{% if e.visit %} · {{ e.visit.label }}{% endif %}{% if e.receipt %} · <a href="{% url 'finance:expense_receipt' e.pk %}" target="_blank" rel="noopener">{% translate "receipt" %}</a>{% endif %}</div>
+  </div>
+{% empty %}<p class="muted">{% translate "No expenses yet." %}</p>{% endfor %}
