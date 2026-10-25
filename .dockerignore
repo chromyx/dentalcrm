@@ -1,0 +1,10 @@
+.git
+.env
+__pycache__
+*.pyc
+.pytest_cache
+private_media
+private_media_test
+staticfiles
+backups
+docs

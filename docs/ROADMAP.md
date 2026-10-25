@@ -1,57 +1,96 @@
-# DREAM DENTAL CLINIC CRM — Roadmap (draft)
+# DREAM DENTAL CLINIC CRM — Roadmap
 
-Status: **draft, based on spec sections 1–9 only.** It gets revised once sections 10–26 arrive.
-Spec files live in [`docs/spec/`](spec/).
+Related docs: the full spec (§1–26) is in [`docs/spec/`](spec/). Design is in [`ARCHITECTURE.md`](ARCHITECTURE.md), the preventiv design in [`PREVENTIV.md`](PREVENTIV.md), running costs in [`COSTS.md`](COSTS.md), and the release gate in [`ACCEPTANCE.md`](ACCEPTANCE.md).
+Legend: ⬜ not started · 🟨 in progress · ✅ done and approved
 
-## How we work
-Each phase follows the same loop, and every phase ends with something you can use.
-1. **Agree:** I summarize what the phase delivers and ask any open questions.
-2. **Build:** models and migrations, services (business logic), screens and translations (EN/IT).
-3. **Test:** automated tests for the logic, then a manual check on desktop and phone width.
-4. **You try it:** I give you plain steps to open it and check it.
-5. **Lock in:** commit to git, update this roadmap and move on.
+## How each step works
+1. **Explain:** what this step builds, and any decision needed from you.
+2. **Build:** models, services, screens, EN and IT text.
+3. **Test:** automated tests run, and failures are fixed before moving on.
+4. **You try it:** plain instructions, on desktop and phone.
+5. **Lock in:** git commit, docs updated, roadmap ticked. Anything blocked gets a clear label and a manual fallback, never a fake button.
 
-## Foundational decisions (hard to change later, so we settle them now)
-| Topic | Decision | Why |
+## Order of work: get the preventiv live first
+The spec's stage order is changed (decision of 2026-10-25). The goal is that **the clinic uses the CRM for real preventivs as early as possible**, with everything else added in later updates.
+Real patients can only go into a version that has login security, private storage, backups and a tested restore (spec §26). That's why milestone A includes backups and going online.
+
+## Milestone A — Preventiv live (first real use)
+| | Step | Contents |
 |---|---|---|
-| People model | One **Person** record per human. A **Lead** (pipeline, attribution) and a **Patient profile** (journey, clinical) both hang off it. | Conversion adds a patient profile to the same person, so nothing is copied or duplicated and history stays attached. Merging two people means re-pointing their records to one Person. |
-| Pipeline vs journey | Separate status fields and separate history tables | Required by §7 and §8 |
-| User model | Custom Django user model from day 1. Every audited change stores the account. | Makes it possible to add individual staff accounts and roles later without a redesign (§3) |
-| Custom fields | A definitions table plus validated JSONB values. Removed fields are archived, never deleted. | Structured, filterable, and no silent data loss (§7) |
-| Money | Decimal amounts with a currency, never floats. Quoted, finalized, received and expense amounts are kept as separate concepts. | §6 and priority 5 |
-| Files | Private storage that is never publicly reachable. Every download is permission-checked and uses short-lived signed links. Originals stay unchanged and thumbnails are separate files. | §9 |
-| Frontend | Django templates with HTMX and Alpine.js, styled with Tailwind, mobile-first | Fast and simple, with no separate app to maintain |
-| PDFs | WeasyPrint (HTML/CSS to PDF), run inside Docker | Reliable typography, and the same templates serve EN and IT |
-| Background jobs | Celery with Redis, plus scheduled tasks (beat) | Reminders, integration retries, backups |
-| Dev environment | Docker Compose: app, PostgreSQL, Redis | Same setup on every machine and close to production. Avoids Windows-specific PDF library problems. |
-| Translations | Django i18n (gettext) from the first screen | Full EN/IT, not a translation pass at the end |
-| Audit | One audit log for every change: who (the shared account), when, and before/after values | §3. The log is honest that it cannot identify individual staff. |
+| ✅ | A1 Project and Docker | Django, Postgres, Redis and worker containers, `.env`, pinned requirements, "how to start it" guide |
+| ⬜ | A2 Secure login | Custom user model, login page, lockout after failed attempts, session expiry, creating the admin |
+| ⬜ | A3 Layout and languages | Sidebar, phone menu, EN/IT switch, visual style, empty pages for every section, installable on the phone home screen |
+| ⬜ | A4 Clinic settings | Name, logo, contacts, default currency, EUR→ALL rate with history, preventiv defaults (validity, terms, included services) |
+| ⬜ | A5 Audit and archiving | Audit log, archive-not-delete, sample-data loader and remover |
+| ⬜ | A6 Patients (basic) | Create, edit, list and search patients and leads; phone/email duplicate warning |
+| ⬜ | A7 Price list and text blocks | Services (add or edit in one row, price + standard price, "Included"), packages, reusable text blocks (EN/IT) |
+| ⬜ | A8 Preventiv builder | Lines (from the list or typed new, with "save to list"), teeth, visits, Option A/B, standard-vs-promo, discount, payment plan, EUR/ALL, statuses, versions, acceptance |
+| ⬜ | A9 Preventiv PDF | The clinic's existing design (mauve/rose, A4) in IT and EN, preview, download, share from phone, auto-save to patient |
+| ⬜ | A10 Backups and restore | Daily (30 days) and monthly (12 months) backups of the database and files, encrypted, status panel, restore tested on your PC |
+| ⬜ | A11 Security and go live | Security pass, hosting, domain, HTTPS, production storage, runbook. **Then real patients can be entered.** |
 
-## Phases
-Ordered by the spec's priorities and by which parts depend on which.
+## Milestone B — Core CRM
+| | Step | Contents |
+|---|---|---|
+| ⬜ | B1 Pipeline and journey | Lead stages (plus Lost and Returning), patient journey, "confirmed to come", tags, notes, contact log |
+| ⬜ | B2 Conversion | Convert lead → patient with all history |
+| ⬜ | B3 Custom fields | Admin screen; text, number, date, dropdown and checkbox fields |
+| ⬜ | B4 Patient folders | 11 folders, camera and gallery upload, HEIC support, thumbnails, private downloads |
+| ⬜ | B5 Before/after | Side-by-side comparison on desktop and phone |
+| ⬜ | B6 Clinical | Treatment plans (with one tap from an accepted preventiv), clinical notes, reports |
+| ⬜ | B7 Merge | Merging duplicates with all related records |
+| ⬜ | B8 Search and quick actions | Global search across everything, the four quick actions |
+| ⬜ | B9 Dashboard v1 | Daily panel and lead and preventiv summaries. It grows as each later step adds data. |
 
-| # | Phase | Spec | Delivers |
-|---|---|---|---|
-| 0 | **Foundations** | §2–5 | Project skeleton, Docker dev setup, secure login (rate limiting, session expiry), clinic settings and branding, EN/IT switching, sidebar and mobile menu layout, audit log, test setup |
-| 1 | **People: leads and patients** | §7, §8 | Person, lead and patient profile; pipeline and journey; tags, notes, contact history, follow-ups; duplicate warnings; lead-to-patient conversion; custom fields; list filters, sorting and pagination; global search; quick actions |
-| 2 | **Patient folders and documents** | §9 | 11 standard folders, phone camera and gallery upload, validation, thumbnails, private signed downloads, before/after comparison |
-| 3 | **Clinical** | §8 | Treatment plans and procedures, clinical notes, treatment reports, files linked to treatments |
-| 4 | **Price catalogue and quotations** | §1 priority 2, later sections | Price list, building quotations, EN/IT PDF with branding, quotation statuses, saving to the patient folder |
-| 5 | **Appointments and calendar** | later sections | Internal calendar, second visits |
-| 6 | **Travel** | later sections | Flights, arrivals and departures, travel statuses, clinic-paid travel costs |
-| 7 | **Payments and expenses** | priority 5 | Payments, receipts, balances, expenses |
-| 8 | **Campaigns and analytics** | §6, §7 | Campaigns, ad spend, cost per lead and acquisition cost, conversion rates |
-| 9 | **Dashboard** | §6 | Daily operations panel and business summaries (built once the data from phases 1–8 exists) |
-| 10 | **Merge duplicates** | §7 | A full merge across every related record. The merge "registry" starts in phase 1, and each later phase registers its own records. |
-| 11 | **Integrations** | priority 7 | Meta lead forms, Google Calendar sync, WhatsApp, an integration health panel |
-| 12 | **Exports and backups** | priority 6, 8 | CSV and ZIP exports with original files, automated backups, a **tested** restore procedure |
-| 13 | **Deployment** | §1, §2 | Managed hosting (EU region), domain, HTTPS, secrets, production storage, runbook |
-| 14 | **Hardening** | all | End-to-end browser tests, a mobile pass, a security review, user guide |
+## Milestone C — Money
+| | Step | Contents |
+|---|---|---|
+| ⬜ | C1 Payments and balances | Final treatment price, deposits, payments, refunds, corrections, frozen exchange rates, financing tag |
+| ⬜ | C2 Expenses | Patient expenses, receipts, statuses, the €3,000 suggestion setting |
 
-## Start early (outside the code)
-- **Meta lead ads and WhatsApp Business API** need a Meta Business account, a verified business, a Meta app and possibly an app review. That process can take weeks, so it should start well before phase 11.
-- **Google Calendar** needs a Google Cloud project and an OAuth consent screen.
-- **Assets:** logo, clinic photos, the price list and an existing quotation example (needed by phase 4).
+## Milestone D — Appointments and travel
+| | Step | Contents |
+|---|---|---|
+| ⬜ | D1 Appointments | Types, reschedule, cancel, no-show, calendar view |
+| ⬜ | D2 Follow-up rules | +2 / +7 / same-day / +1 rules, editable, no duplicates |
+| ⬜ | D3 Travel | Visits, bookings, statuses, auto-expense created once, "needs review" flag |
+| ⬜ | D4 Google Calendar | OAuth, calendar choice, two-way sync, conflict screen, retries, field privacy settings |
 
-## Notes
-- Patient health data is "special category" data under GDPR. Hosting, storage and backups should be in the EU, with a data processing agreement from each provider.
+## Milestone E — Integrations and analytics
+| | Step | Contents |
+|---|---|---|
+| ⬜ | E1 Integration health | Connections page, sync history, errors, retry buttons |
+| ⬜ | E2 Meta lead import | OAuth, form selection, attribution, duplicate-safe import, manual fallback |
+| ⬜ | E3 Ad spend and analytics | Spend (synced, estimated or manual), cost per lead, acquisition cost, §18 reports |
+| ⬜ | E4 WhatsApp | Research first (coexistence with the Business app), then build only what is genuinely supported |
+
+## Milestone F — Exports and final operations
+| | Step | Contents |
+|---|---|---|
+| ⬜ | F1 CSV export | ZIP of related CSVs, UTF-8, formula-injection protection |
+| ⬜ | F2 Files ZIP export | Originals by patient and category, every preventiv version, manifest, progress, failure report and retry |
+| ⬜ | F3 Hardening | Second security pass, monitoring, backup coverage for every new kind of data, privacy notes |
+
+## Milestone G — Testing and acceptance
+| | Step | Contents |
+|---|---|---|
+| ⬜ | G1 E2E and mobile | Playwright on desktop and phone sizes, plus checks on your real phone |
+| ⬜ | G2 Acceptance | Every box in ACCEPTANCE.md ticked |
+
+## Recommended additions (beyond the spec, agreed 2026-10-25)
+- Teeth picker per preventiv line, visits/phases with subtotals, treatment packages, "included services" list, warranty text (all in A7–A9).
+- An installable phone app (PWA), free (A3).
+- One tap from an accepted preventiv → treatment plan (B6).
+- **To decide:** two-factor login for the shared account (an authenticator app on the clinic phone); an Albanian PDF template.
+
+## Needed from you (and by when)
+| Item | Needed by | Note |
+|---|---|---|
+| Docker Desktop running on this PC | A1 | Already installed |
+| Your price list | A7 | Any format: Excel, PDF, photo, text |
+| Existing preventiv example and logo | A9 | The PDF works with temporary branding until then |
+| Hosting account, domain, payment card | A11 | See COSTS.md. I'll guide you through signing up. |
+| Data-protection review | before real data | Albania's data-protection law, plus GDPR for EU (e.g. Italian) patients |
+| Google Cloud project for Calendar | D4 | Step-by-step instructions provided |
+| Meta Business verification and app setup | E2 | **Start now.** Verification and app review can take weeks. |
+| WhatsApp decision | E4 | |

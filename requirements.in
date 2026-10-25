@@ -1,0 +1,13 @@
+# Direct dependencies. The exact versions actually installed are pinned in requirements.lock.
+# To update: change this file, then regenerate the lock (see docs/SETUP.md).
+Django>=5.2,<5.3
+psycopg[binary]>=3.2
+django-environ
+celery[redis]>=5.4
+gunicorn
+whitenoise
+weasyprint
+
+# Tests
+pytest
+pytest-django

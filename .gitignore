@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+staticfiles/
+private_media/
+private_media_test/
+backups/
+*.sqlite3
+.venv/
+.idea/
+.vscode/
+celerybeat-schedule*
