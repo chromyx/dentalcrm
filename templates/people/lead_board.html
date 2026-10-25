@@ -25,7 +25,7 @@
         {% with days=lead.person.days_since_contact %}
         <article class="lead-card{% if days is None or days >= stale_days %} stale{% endif %}" draggable="true" data-url="{% url 'people:lead_stage' lead.pk %}" data-stage="{{ lead.stage }}">
           <a href="{% url 'people:detail' lead.person_id %}" class="lead-card-name">{{ lead.person.display_name }}</a>
-          {% if lead.person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
+          {% if lead.converted_at %}<span class="pill">{% translate "Patient" %}</span>{% endif %}{% if lead.person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
           <small class="muted">{% if lead.campaign_name %}{{ lead.campaign_name }}{% elif lead.source %}{{ lead.source }}{% endif %}</small>
           <small class="{% if days is None or days >= stale_days %}danger-text{% else %}muted{% endif %}">
             {% if days is None %}{% translate "not contacted yet" %}{% elif days == 0 %}{% translate "contacted today" %}{% else %}{% blocktranslate count days=days %}{{ days }} day since contact{% plural %}{{ days }} days since contact{% endblocktranslate %}{% endif %}

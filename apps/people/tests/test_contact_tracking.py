@@ -168,3 +168,10 @@ class TestWorkScreens:
                              next_follow_up=timezone.localdate() + timedelta(days=1), follow_up_reason="Send PDF")
         html = logged_in.get(reverse("people:detail", args=[lead.person.pk])).content.decode()
         assert "Likes the offer" in html and "Send PDF" in html and "Lead received" in html
+
+
+def test_patient_file_title_is_just_the_name(logged_in, lead):
+    html = logged_in.get(reverse("people:detail", args=[lead.person.pk])).content.decode()
+    title = html.split("<title>")[1].split("</title>")[0]
+    assert title.startswith("marco.rossi_92") and "<script" not in title and "script" not in html.split("<body>")[0].split("</title>")[0]
+    assert html.count("After tapping Call") == 1

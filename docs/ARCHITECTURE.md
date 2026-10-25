@@ -77,7 +77,10 @@ PatientProfile    0..1 per Person; created on conversion or directly
   financing_flag, converted_from_lead (FK), status
 
 LeadStageChange / JourneyStageChange   history of stage moves
-ContactEvent      person, at, channel, direction, summary, source (manual / synced), result
+ContactEvent      person, at, channel, outcome, summary, source (manual / synced)   # built A7b
+FollowUp          person, due_on, reason, status, done_at, result, rule_key (unique → idempotent rules)
+LeadStageChange   lead, from_stage, to_stage, at, note
+Person.last_contacted_at = latest ContactEvent (recalculated on every log or correction)
 CustomFieldDefinition  key, label_en/it, type, choices, applies_to (lead/patient), archived_at
 ```
 - **Conversion** adds a PatientProfile to the same Person. Notes, quotations, contacts and attribution are already on the Person, so nothing moves.

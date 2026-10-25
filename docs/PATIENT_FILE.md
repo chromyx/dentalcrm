@@ -44,3 +44,13 @@ On a computer the notes panel sits on the right, next to the tabs. On a phone it
 - **Pin** important notes (allergies, special requests) so they always show at the top.
 - Notes can be edited or archived, never silently lost; every edit is in the history.
 - Notes typed when a lead is created are saved as the person's first note.
+
+## Contact tracking (built in A7b/A7c)
+- **Status strip** under the header: lead stage (change it in one tap; Lost asks for a reason), **last contact** ("5 days ago", red after the number of days set in Settings), and **follow-ups** with Done and Move.
+- **Log contact:** one form with big tap choices: channel, result, what was said, next follow-up (tomorrow / 2 days / a week / a date) and, optionally, the new stage.
+  - Tapping Call, WhatsApp or Email on the file opens that app first, then offers this form. Nothing is logged without you saving.
+  - The first real contact moves a New lead to Contacted by itself.
+- **Overview timeline:** contacts, notes, finished follow-ups, stage moves, the lead's arrival and conversion, newest first. A logged contact can be corrected or removed, and its earlier version stays in the history.
+- **Today page** (the home screen): overdue and due follow-ups, new leads never contacted, open leads going cold (no contact and nothing planned), the next 7 days.
+- **Lead board:** a column per stage on a computer (drag cards between them); on a phone, a list grouped by stage with a stage picker on each card. Lost leads are hidden from the board and listed under Leads → List → Lost.
+- **Navigation:** on a phone, a bottom bar (Today, Leads, +, Patients, More) and search in the top bar. On a computer, the side menu with search and "+ New lead".

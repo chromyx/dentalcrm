@@ -123,6 +123,7 @@ def person_detail(request, pk):
     notes = Note.objects.filter(person=person)
     context = {
         "person": person,
+        "nav_active": "patients" if person.is_patient else "leads",
         "tab": tab,
         "tabs": TABS,
         "planned_step": next(step for key, _label, step in TABS if key == tab),
