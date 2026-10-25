@@ -33,22 +33,22 @@ def michele(language="it"):
 
 def test_italian_layout_numbers_and_labels():
     html = pdf.render_html(michele("it"))
-    assert "Piano di trattamento" in html and "Totale finale" in html and "Prima visita" in html
-    assert "€ 1.200,00" in html and "€ 990,00" in html and "€ 2.190,00" in html  # 4×300 · 11×90 · total
+    assert "PAZIENTE" in html and "Totale" in html and "Rif." in html
+    assert "€ 1.200" in html and "€ 990" in html and "€ 2.190" in html and ",00" not in html  # whole euros by default
     assert "15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 36" in html
     assert "Michele Fortuno" in html and "DDC" in html
 
 
 def test_english_layout():
     html = pdf.render_html(michele("en"))
-    assert "Treatment plan" in html and "Final total" in html and "€2,190.00" in html
+    assert "PATIENT" in html and "Total" in html and "€2,190" in html
 
 
-def test_cents_can_be_hidden():
+def test_cents_can_be_shown():
     clinic = ClinicSettings.get()
-    clinic.pdf_show_cents = False
+    clinic.pdf_show_cents = True
     clinic.save()
-    assert "€ 2.190<" in pdf.render_html(michele("it")).replace("</td>", "<")
+    assert "€ 2.190,00" in pdf.render_html(michele("it"))
 
 
 def test_sending_stores_pdf_once_and_it_never_changes(logged_in):

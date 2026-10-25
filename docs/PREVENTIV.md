@@ -107,3 +107,28 @@ There is a clickable sketch of this flow in the conversation of 2026-10-25. Conf
 - **Afterwards:** **Open**, **Download**, and **Share**. Share opens the phone's share menu (WhatsApp, email…) with the PDF attached; browsers that can't share download it instead.
 - **Saved to the patient's folder:** the PDF belongs to its version and is listed under the patient's Preventivs tab. It joins the Quotations folder when the patient folders arrive (B4).
 - **Design check:** `python manage.py render_example_pdfs <folder>` writes the Marin, Mirko and a long example as PDFs without saving anything.
+
+## Simplified in A9c (clinic feedback, 2026-10-25)
+**Builder: one page, one Save.**
+- **Top:** title, subtitle, language, currency, validity, summary.
+- **Treatments, one row each:**
+  - Pick from the price list, and the name, price and standard price fill in. Change the price only for this patient's discounts.
+  - Tap 🦷 for teeth; the quantity follows.
+  - Visit and option (A/B/C) are dropdowns; "included" and "remove" are tick boxes.
+  - "+ Add treatment" adds a row, and "Add a package" adds its treatments on save.
+  - A treatment that isn't in the price list can be typed in a row with its price.
+- **Alternative options:** name them A, B, C on the same page. Clearing a name removes that option.
+- **Prices on the preventiv:** show standard prices and savings, discount, earlier quote, payment plan.
+- **Visit descriptions:** every visit with treatments gets a section automatically, using the library text set for that visit. Its "amount for the planned treatments" is added on the PDF.
+- **Summary and conditions,** and an internal note that is never printed.
+- **Buttons:** **Save**, **Save and preview PDF**, **Save and mark as sent**. If anything is wrong, the fields are highlighted and **nothing** is saved.
+
+**PDF, like the Marzano example:**
+- logo, title, subtitle, "PAZIENTE: name" with a small reference / date / validity line
+- reference value → promotional price box, and "RISPARMIO PROMOZIONALE: € 1.890 | 54,3%"
+- one table: treatment, qty, standard, promo, total
+- the visit sections with "Importo per le prestazioni previste: € 1.050"
+- "Riepilogo e condizioni"
+- whole euros by default; cents can be switched on in Settings
+
+The calculations are checked by rebuilding the Marzano preventiv exactly: €3,480 → €1,590, saving €1,890 (54.3%), visit 1 €1,050, visit 2 €540.

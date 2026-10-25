@@ -56,6 +56,24 @@ class Command(BaseCommand):
             services.add_service_line(mirko, svc("Zirconia crown"), visit_no=2, teeth=services.parse_teeth("14-24"))
             (out / "mirko-it.pdf").write_bytes(pdf.render_pdf(mirko))
 
+            # Marzano (feedback 2026-10-25): standard vs promo, two visits with descriptions, conditions
+            whitening = Service.objects.create(name_en="Teeth whitening", name_it="Sbiancamento dentale", price=Decimal("90"), standard_price=Decimal("180"))
+            cleaning = Service.objects.create(name_en="Professional cleaning", name_it="Pulizia dentale professionale", price=Decimal("30"), standard_price=Decimal("60"))
+            marzano = services.create_quotation(Person.objects.create(last_name="Marzano", preferred_language="it"))
+            rows = [(svc("Premium titanium dental implant + abutment"), 3, 1), (svc("Zirconia crown"), 3, 2),
+                    (svc("Filling / root-canal filling"), 3, 1), (whitening, 1, 2), (cleaning, 1, 1)]
+            services.save_builder(
+                marzano,
+                {"title": "Offerta promozionale speciale", "subtitle": "Preventivo odontoiatrico personalizzato", "language": "it",
+                 "currency": "EUR", "valid_days": 7, "summary": "", "show_standard_prices": True, "discount_type": "none",
+                 "discount_value": 0, "previous_quote_amount": None, "payment_plan": "by_visit",
+                 "notes": "Prezzi di riferimento utilizzati per illustrare l'offerta. La distribuzione delle procedure tra le visite e le tempistiche sono soggette a valutazione medica. I servizi di viaggio e hotel non sono inclusi in questo preventivo.",
+                 "internal_note": ""},
+                {}, [{"service": s, "quantity": q, "visit_no": v, "unit_price": s.price, "standard_price": s.standard_price} for s, q, v in rows], [],
+            )
+            marzano.texts.exclude(visit_no__isnull=False).delete()
+            (out / "marzano-it.pdf").write_bytes(pdf.render_pdf(marzano))
+
             # Michele in English, 50/50, a long list to test page breaks, as a DRAFT preview
             long = services.create_quotation(Person.objects.create(first_name="Michele", last_name="Fortuno", preferred_language="en"))
             long.payment_plan = "split"
@@ -66,4 +84,4 @@ class Command(BaseCommand):
                 services.update_line(line, description=f"Line {i + 1} of a long preventiv, to check page breaks")
             (out / "long-en-draft.pdf").write_bytes(pdf.render_pdf(long, draft=True))
             transaction.set_rollback(True)
-        self.stdout.write(self.style.SUCCESS(f"Wrote 3 PDFs to {out}"))
+        self.stdout.write(self.style.SUCCESS(f"Wrote 4 PDFs to {out}"))

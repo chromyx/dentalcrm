@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .models import ClinicSettings
 from .navigation import NAV, active_slug
 
@@ -9,4 +11,15 @@ def navigation(request):
 
 
 def clinic(request):
-    return {"clinic": ClinicSettings.get()}
+    return {"clinic": ClinicSettings.get(), "asset_version": _asset_version()}
+
+
+def _asset_version():
+    """In development the stylesheet link changes whenever the file changes, so browsers never show a stale design.
+    On the live server file names already carry a fingerprint (ManifestStaticFilesStorage)."""
+    if not settings.DEBUG:
+        return ""
+    try:
+        return str(int((settings.BASE_DIR / "static" / "css" / "app.css").stat().st_mtime))
+    except OSError:
+        return ""

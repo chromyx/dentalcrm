@@ -2,18 +2,16 @@
   <thead><tr>
     <th>{% translate "Treatment" %}</th>
     <th class="n">{% translate "Qty" %}</th>
-    {% if show_standard %}<th class="p">{% translate "Standard" %}</th><th class="p">{% translate "Promo" %}</th>{% else %}<th class="p">{% translate "Unit price" %}</th>{% endif %}
-    <th class="a">{% translate "Amount" %}</th>
+    {% if show_standard %}<th class="p">{% translate "Standard" %}</th><th class="p">{% translate "Promo" %}</th>{% else %}<th class="p">{% translate "Price" %}</th>{% endif %}
+    <th class="a">{% translate "Total" %}</th>
   </tr></thead>
   <tbody>
   {% for line in lines %}{% if not only_option or line.option_id == only_option.pk %}
     <tr>
-      <td>{{ line.name }}
-        {% if line.teeth %}<span class="detail">{% translate "teeth" %} {{ line.teeth|join:", " }}</span>{% endif %}
-        {% if line.description %}<span class="detail">{{ line.description }}</span>{% endif %}</td>
+      <td>{{ line.name }}{% if line.teeth %}<span class="detail">{% translate "teeth" %} {{ line.teeth|join:", " }}</span>{% endif %}{% if line.description %}<span class="detail">{{ line.description }}</span>{% endif %}</td>
       <td class="n">{{ line.quantity }}</td>
-      {% if show_standard %}<td class="p std">{% if line.standard_price %}{% pm line.standard_price %} {% translate "each" %}{% endif %}</td>{% endif %}
-      <td class="p{% if line.is_included %} inc{% endif %}">{% if line.is_included %}{% translate "INCLUDED" %}{% else %}{% pm line.unit_price %}{% if line.quantity > 1 %} {% translate "each" %}{% endif %}{% endif %}</td>
+      {% if show_standard %}<td class="p">{% if line.standard_price %}{% pm line.standard_price %}{% endif %}</td>{% endif %}
+      <td class="p">{% if line.is_included %}{% translate "INCLUDED" %}{% else %}{% pm line.unit_price %}{% endif %}</td>
       <td class="a">{% if line.is_included %}{% translate "INCLUDED" %}{% else %}{% pm line.amount %}{% endif %}</td>
     </tr>
   {% endif %}{% endfor %}

@@ -132,6 +132,10 @@ class TextBlock(Bilingual, ArchivableModel):
     body_en = models.TextField(_("text (English)"))
     body_it = models.TextField(_("text (Italian)"), blank=True)
     default_on = models.BooleanField(_("ticked by default"), default=False, help_text=_("Pre-ticked on every new preventiv."))
+    visit_no = models.PositiveSmallIntegerField(
+        _("default text for visit"), null=True, blank=True,
+        help_text=_("Used automatically as the description of visit 1, 2… when a preventiv has treatments for it."),
+    )
     suggest_above = models.DecimalField(
         _("suggest when total is above (EUR)"), max_digits=10, decimal_places=2, null=True, blank=True,
         help_text=_("Optional. Only a suggestion: you still decide whether to include it."),

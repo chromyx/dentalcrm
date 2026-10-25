@@ -380,3 +380,124 @@ def discard_draft(version):
     else:
         version.delete()
     return quotation
+
+
+# ---------- One-page builder (A9c): the whole draft is saved in one step ----------
+
+OPTION_LETTERS = ["A", "B", "C"]
+
+
+def option_letter(version, option):
+    """Options are shown as A / B / C in the simple builder, in their order."""
+    if option is None:
+        return ""
+    ids = list(version.options.values_list("pk", flat=True))
+    return OPTION_LETTERS[ids.index(option.pk)] if option.pk in ids[: len(OPTION_LETTERS)] else ""
+
+
+@transaction.atomic
+def save_builder(version, header, option_names, lines, texts, package=None):
+    """Apply everything from the one-page builder.
+
+    header: dict of version fields (+ language, currency); option_names: {"A": "...", ...};
+    lines: [{"id", "service", "name", "teeth", "quantity", "unit_price", "standard_price", "visit_no",
+             "option" (letter), "is_included", "delete"}]; texts: [{"id", "title", "body", "visit_no", "delete"}].
+    """
+    ensure_draft(version)
+    language, currency = header.pop("language"), header.pop("currency")
+    for field, value in header.items():
+        setattr(version, field, value)
+    version.save()
+    change_language(version, language)
+    change_currency(version, currency)
+
+    # Options A/B/C: a name creates or renames; an empty name removes it (its treatments go to "all options").
+    existing = list(version.options.all())
+    options = {}
+    for i, letter in enumerate(OPTION_LETTERS):
+        name = (option_names.get(letter) or "").strip()
+        current = existing[i] if i < len(existing) else None
+        if name and current:
+            if current.label != name:
+                current.label = name[:120]
+                current.save()
+            options[letter] = current
+        elif name:
+            options[letter] = QuotationOption.objects.create(version=version, label=name[:120], order=i)
+        elif current:
+            for line in current.lines.all():
+                line.option = None
+                line.save()
+            current.delete()
+
+    for order, row in enumerate(lines):
+        line = version.lines.filter(pk=row["id"]).first() if row.get("id") else None
+        if row.get("delete"):
+            if line:
+                line.delete()
+            continue
+        service = row.get("service")
+        teeth = row.get("teeth") or []
+        quantity = row.get("quantity") or len(teeth) or 1
+        option = options.get(row.get("option") or "")
+        if line is None:
+            if service is not None:
+                line = add_service_line(version, service, quantity, option=option, visit_no=row.get("visit_no"), teeth=teeth)
+            else:
+                line = QuotationLine(version=version, name=row["name"], order=_next_order(version))
+        if service is not None and line.service_id != service.pk:  # treatment changed on an existing row
+            line.service = service
+            line.name = service.tr("name", version.language)
+            line.description = service.tr("description", version.language)[:300]
+            line.is_included = service.included
+            if row.get("unit_price") is None:
+                row["unit_price"] = _convert(service.price, version)
+            if row.get("standard_price") is None:
+                row["standard_price"] = _convert(service.standard_price, version)
+        if row.get("name"):
+            line.name = row["name"][:200]
+        line.teeth = teeth
+        line.quantity = quantity
+        line.visit_no = row.get("visit_no")
+        line.option = option
+        line.is_included = bool(row.get("is_included")) or (service is not None and service.included)
+        if row.get("unit_price") is not None:
+            line.unit_price = row["unit_price"]
+        line.standard_price = row.get("standard_price")
+        line.order = order
+        line.price_changed = bool(line.service_id) and line.unit_price != _convert(line.service.price, version)
+        line.save()
+
+    if package is not None:
+        add_package(version, package)
+
+    for order, row in enumerate(texts):
+        text = version.texts.filter(pk=row["id"]).first() if row.get("id") else None
+        if row.get("delete"):
+            if text:
+                text.delete()
+            continue
+        if not (row.get("title") or "").strip() and not (row.get("body") or "").strip():
+            continue
+        text = text or QuotationText(version=version)
+        text.title, text.body, text.visit_no, text.order = row.get("title", "")[:120], row.get("body", ""), row.get("visit_no"), order
+        text.save()
+
+    ensure_visit_texts(version)
+    return version
+
+
+def ensure_visit_texts(version):
+    """Every visit that has treatments gets a section; its text comes from the library when one is set for that visit."""
+    used = sorted({v for v in version.lines.values_list("visit_no", flat=True) if v})
+    have = set(version.texts.exclude(visit_no=None).values_list("visit_no", flat=True))
+    for visit in used:
+        if visit in have:
+            continue
+        block = TextBlock.objects.filter(active=True, visit_no=visit).first()
+        with override(version.language):
+            from .templatetags.money import visit_label
+
+            title = block.tr("title", version.language) if block else str(visit_label(visit))
+        QuotationText.objects.create(version=version, source=block, visit_no=visit, title=title,
+                                     body=block.tr("body", version.language) if block else "", order=visit)

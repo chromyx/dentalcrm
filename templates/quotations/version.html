@@ -23,141 +23,91 @@
 <div class="qb-main">
 
 {% if editable %}
-  {# ===== 1. Treatments ===== #}
+<form method="post" id="builder" class="form">
+  {% csrf_token %}
+  {{ lines.management_form }}{{ text_forms.management_form }}
+  {% for e in form.non_field_errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+  {# ===== Title and language ===== #}
+  <section class="card">
+    <div class="qb-head">
+      <label class="qb-span2">{{ form.title.label|capfirst }}{{ form.title }}{{ form.title.errors }}</label>
+      <label class="qb-span2">{{ form.subtitle.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.subtitle }}</label>
+      <label>{{ form.language.label|capfirst }}{{ form.language }}</label>
+      <label>{{ form.currency.label|capfirst }}{{ form.currency }}</label>
+      <label>{{ form.valid_days.label|capfirst }}{{ form.valid_days }}</label>
+      <label class="qb-span4">{{ form.summary.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.summary }}</label>
+    </div>
+  </section>
+
+  {# ===== Treatments ===== #}
   <section class="card" id="treatments">
-    <h2>1 · {% translate "Treatments" %}</h2>
-    <form method="post" class="qb-add">
-      {% csrf_token %}<input type="hidden" name="action" value="add_service"><input type="hidden" name="anchor" value="treatments">
-      {% with f=add_service_form %}
-      <label class="qb-wide">{{ f.service.label|capfirst }}{{ f.service }}</label>
-      <label class="qb-teeth">{{ f.teeth_text.label|capfirst }}{{ f.teeth_text }}</label>
-      <label class="qb-num">{{ f.quantity.label|capfirst }}{{ f.quantity }}</label>
-      <label class="qb-num">{{ f.visit_no.label|capfirst }}{{ f.visit_no }}</label>
-      {% if options %}<label>{{ f.option.label|capfirst }}{{ f.option }}</label>{% else %}{{ f.option }}{% endif %}
-      <button class="btn primary" type="submit">+ {% translate "Add" %}</button>
-      {% for field in f %}{% for e in field.errors %}<div class="error qb-full">{{ field.label|capfirst }}: {{ e }}</div>{% endfor %}{% endfor %}
-      {% endwith %}
-    </form>
+    <h2>{% translate "Treatments" %}</h2>
+    <p class="muted small">{% translate "Pick a treatment: name and prices fill in from the price list. Change the price only for this patient. Tap 🦷 to choose teeth." %}</p>
+    {% for e in lines.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
+    <div id="rows">
+      {% for row in lines %}{% include "quotations/_row.html" %}{% endfor %}
+    </div>
+    <template id="row-template">{% with row=lines.empty_form %}{% include "quotations/_row.html" %}{% endwith %}</template>
+    <div class="actions">
+      <button class="btn" type="button" id="add-row">+ {% translate "Add treatment" %}</button>
+      <label class="inline-select">{{ form.package.label|capfirst }} {{ form.package }}</label>
+    </div>
 
-    <details class="more">
-      <summary>{% translate "Add a package, or a treatment that isn't in the price list" %}</summary>
-      <form method="post" class="qb-add">
-        {% csrf_token %}<input type="hidden" name="action" value="add_package"><input type="hidden" name="anchor" value="treatments">
-        <label class="qb-wide">{{ add_package_form.package.label|capfirst }}{{ add_package_form.package }}</label>
-        {% if options %}<label>{{ add_package_form.option.label|capfirst }}{{ add_package_form.option }}</label>{% else %}{{ add_package_form.option }}{% endif %}
-        <button class="btn" type="submit">+ {% translate "Add package" %}</button>
-      </form>
-      <form method="post" class="qb-add">
-        {% csrf_token %}<input type="hidden" name="action" value="add_custom"><input type="hidden" name="anchor" value="treatments">
-        {% with f=add_custom_form %}
-        <label class="qb-wide">{{ f.name.label|capfirst }}{{ f.name }}</label>
-        <label class="qb-num">{{ f.unit_price.label|capfirst }}{{ f.unit_price }}</label>
-        <label class="qb-num">{{ f.quantity.label|capfirst }}{{ f.quantity }}</label>
-        <label class="qb-num">{{ f.visit_no.label|capfirst }}{{ f.visit_no }}</label>
-        {% if options %}<label>{{ f.option.label|capfirst }}{{ f.option }}</label>{% else %}{{ f.option }}{% endif %}
-        <label class="qb-check">{{ f.save_to_list }} {{ f.save_to_list.label|capfirst }}</label>
-        <button class="btn" type="submit">+ {% translate "Add" %}</button>
-        {% for field in f %}{% for e in field.errors %}<div class="error qb-full">{{ field.label|capfirst }}: {{ e }}</div>{% endfor %}{% endfor %}
-        {% endwith %}
-      </form>
-    </details>
-
-    {% for line, f in line_forms %}
-      <form method="post" class="qb-line{% if line.is_included %} included{% endif %}" id="line-{{ line.pk }}">
-        {% csrf_token %}<input type="hidden" name="action" value="line"><input type="hidden" name="line" value="{{ line.pk }}"><input type="hidden" name="anchor" value="line-{{ line.pk }}">
-        <label class="qb-wide">{% translate "Treatment" %}{{ f.name }}</label>
-        <label class="qb-teeth">{{ f.teeth_text.label|capfirst }}{{ f.teeth_text }}</label>
-        <label class="qb-num">{% translate "Qty" %}{{ f.quantity }}</label>
-        <label class="qb-num">{% translate "Price" %} ({{ version.currency }}){{ f.unit_price }}</label>
-        <label class="qb-num">{% translate "Standard" %}{{ f.standard_price }}</label>
-        <label class="qb-num">{% translate "Visit" %}{{ f.visit_no }}</label>
-        {% if options %}<label>{% translate "Option" %}{{ f.option }}</label>{% else %}{{ f.option }}{% endif %}
-        <label class="qb-check">{{ f.is_included }} {% translate "Included" %}</label>
-        <label class="qb-desc">{% translate "Description (optional)" %}{{ f.description }}</label>
-        <span class="qb-line-foot">
-          <strong>{% if line.is_included %}{% translate "INCLUDED" %}{% else %}{{ line.quantity }} × {% money line.unit_price version.currency %} = {% money line.amount version.currency %}{% endif %}</strong>
-          {% if line.price_changed %}<span class="pill">{% translate "price changed for this patient" %}</span>{% endif %}
-          <button class="btn small primary" type="submit">{% translate "Save" %}</button>
-          <button class="btn small" type="submit" name="remove" value="1">{% translate "Remove" %}</button>
-        </span>
-        {% for field in f %}{% for e in field.errors %}<div class="error qb-full">{{ field.label|capfirst }}: {{ e }}</div>{% endfor %}{% endfor %}
-      </form>
-    {% empty %}
-      <p class="muted">{% translate "No treatments yet. Pick one from the price list above." %}</p>
-    {% endfor %}
-  </section>
-
-  {# ===== 2. Options ===== #}
-  <section class="card" id="options">
-    <h2>2 · {% translate "Options (A / B)" %} <span class="muted small">{% translate "optional" %}</span></h2>
-    <p class="muted small">{% translate "Use options to offer alternatives, e.g. metal-ceramic or zirconia crowns. Treatments set to “All options” are part of every option." %}</p>
-    {% for opt in options %}
-      <form method="post" class="inline-add">{% csrf_token %}<input type="hidden" name="action" value="option"><input type="hidden" name="option" value="{{ opt.pk }}"><input type="hidden" name="anchor" value="options">
-        <input name="label" value="{{ opt.label }}" aria-label="{% translate 'Option name' %}">
-        <button class="btn small" type="submit">{% translate "Rename" %}</button>
-        <button class="btn small" type="submit" name="remove" value="1">{% translate "Remove" %}</button>
-      </form>
-    {% endfor %}
-    <form method="post" class="inline-add">{% csrf_token %}<input type="hidden" name="action" value="option_add"><input type="hidden" name="anchor" value="options">
-      {{ option_form.label }}<button class="btn" type="submit">+ {% translate "Add option" %}</button>
-    </form>
-  </section>
-
-  {# ===== 3. Details ===== #}
-  <section class="card" id="details">
-    <h2>3 · {% translate "Title, language and validity" %}</h2>
-    <form method="post" class="form two-col">
-      {% csrf_token %}<input type="hidden" name="action" value="header"><input type="hidden" name="anchor" value="details">
-      {% include "partials/form_fields.html" with form=header_form %}
-      <button class="btn primary" type="submit">{% translate "Save" %}</button>
-    </form>
-  </section>
-
-  {# ===== 4. Discount and savings ===== #}
-  <section class="card" id="pricing">
-    <h2>4 · {% translate "Discount and savings" %}</h2>
-    <form method="post" class="form two-col">
-      {% csrf_token %}<input type="hidden" name="action" value="pricing"><input type="hidden" name="anchor" value="pricing">
-      {% include "partials/form_fields.html" with form=pricing_form %}
-      <button class="btn primary" type="submit">{% translate "Save" %}</button>
-    </form>
-  </section>
-
-  {# ===== 5. Payment ===== #}
-  <section class="card" id="payment">
-    <h2>5 · {% translate "Payment plan" %}</h2>
-    <form method="post" class="form">
-      {% csrf_token %}<input type="hidden" name="action" value="payment"><input type="hidden" name="anchor" value="payment">
-      <fieldset class="chips">{% for radio in payment_form.payment_plan %}{{ radio.tag }}<label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>{% endfor %}</fieldset>
-      <div class="custom-plan">
-        <p class="muted small">{% translate "Custom amounts (only used with “Custom amounts”; they must add up to the total):" %}</p>
-        {% for label, amount in payment_form.rows %}<div class="plan-row">{{ label }}{{ amount }}</div>{% endfor %}
+    <details class="more" {% if options %}open{% endif %}>
+      <summary>{% translate "Alternative options (A / B / C)" %}</summary>
+      <p class="muted small">{% translate "Name an option to offer alternatives, then set the Option column of its treatments. Treatments without an option belong to every option. Clear a name to remove that option." %}</p>
+      <div class="qb-head">
+        <label class="qb-span2">{{ form.option_a.label }}{{ form.option_a }}</label>
+        <label class="qb-span2">{{ form.option_b.label }}{{ form.option_b }}</label>
+        <label class="qb-span2">{{ form.option_c.label }}{{ form.option_c }}</label>
       </div>
-      <button class="btn primary" type="submit">{% translate "Save" %}</button>
-    </form>
-  </section>
-
-  {# ===== 6. Texts ===== #}
-  <section class="card" id="texts">
-    <h2>6 · {% translate "Text sections" %}</h2>
-    {% for text in texts %}
-      <form method="post" class="form text-block">{% csrf_token %}<input type="hidden" name="action" value="text"><input type="hidden" name="text" value="{{ text.pk }}"><input type="hidden" name="anchor" value="texts">
-        <input name="title" value="{{ text.title }}" aria-label="{% translate 'Title' %}" maxlength="120">
-        <textarea name="body" rows="3" aria-label="{% translate 'Text' %}">{{ text.body }}</textarea>
-        <span class="actions"><button class="btn small primary" type="submit">{% translate "Save" %}</button>
-        <button class="btn small" type="submit" name="remove" value="1">{% translate "Remove" %}</button></span>
-      </form>
-    {% empty %}<p class="muted">{% translate "No text sections." %}</p>{% endfor %}
-    <form method="post" class="inline-add">{% csrf_token %}<input type="hidden" name="action" value="text_add"><input type="hidden" name="anchor" value="texts">
-      {{ add_text_form.block }}<button class="btn" type="submit">+ {% translate "Add" %}</button>
-    </form>
-    <details class="more"><summary>{% translate "Write a new text for this preventiv only" %}</summary>
-      <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="text_add"><input type="hidden" name="anchor" value="texts">
-        {% include "partials/form_fields.html" with form=text_form %}
-        <button class="btn" type="submit">+ {% translate "Add text" %}</button>
-      </form>
     </details>
   </section>
+
+  {# ===== Prices on the PDF ===== #}
+  <section class="card">
+    <h2>{% translate "Prices on the preventiv" %}</h2>
+    <div class="qb-head">
+      <label class="qb-check qb-span4">{{ form.show_standard_prices }} {{ form.show_standard_prices.label|capfirst }}</label>
+      <label>{{ form.discount_type.label|capfirst }}{{ form.discount_type }}</label>
+      <label>{{ form.discount_value.label|capfirst }}{{ form.discount_value }}{{ form.discount_value.errors }}</label>
+      <label>{{ form.previous_quote_amount.label|capfirst }}{{ form.previous_quote_amount }}</label>
+      <label>{{ form.payment_plan.label|capfirst }}{{ form.payment_plan }}</label>
+    </div>
+  </section>
+
+  {# ===== Visit sections and texts ===== #}
+  <section class="card" id="texts">
+    <h2>{% translate "Visit descriptions and texts" %}</h2>
+    <p class="muted small">{% translate "Each visit gets a description; the PDF adds “amount for the planned treatments” under it automatically. Tick a text to remove it." %}</p>
+    {% for t in text_forms %}
+      <div class="text-block{% if t.visit_no.value %} visit-text{% endif %}">
+        {{ t.id }}{{ t.visit_no }}
+        {% if t.visit_no.value %}<span class="pill">{% blocktranslate with n=t.visit_no.value %}Visit {{ n }}{% endblocktranslate %}</span>{% endif %}
+        <input name="{{ t.title.html_name }}" value="{{ t.title.value|default:'' }}" placeholder="{% translate 'Title' %}" aria-label="{% translate 'Title' %}" maxlength="120">
+        <textarea name="{{ t.body.html_name }}" rows="3" aria-label="{% translate 'Text' %}" placeholder="{% if not t.id.value %}{% translate 'New text (optional)' %}{% endif %}">{{ t.body.value|default:'' }}</textarea>
+        {% if t.id.value %}<label class="qb-check small">{{ t.DELETE }} {% translate "Remove" %}</label>{% endif %}
+      </div>
+    {% endfor %}
+    {% for block in suggestions %}
+      <p class="warn card small">{% blocktranslate with amount=block.suggest_above|floatformat:0 title=block %}The total is above €{{ amount }}. Add “{{ title }}”? (Only a suggestion.){% endblocktranslate %}
+        <button class="btn small" type="submit" name="add_block" value="{{ block.pk }}">+ {% translate "Add it" %}</button></p>
+    {% endfor %}
+  </section>
+
+  {# ===== Summary and conditions ===== #}
+  <section class="card">
+    <label>{{ form.notes.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.notes }}</label>
+    <label style="margin-top:10px">{{ form.internal_note.label|capfirst }} <span class="muted">({% translate "never printed" %})</span>{{ form.internal_note }}</label>
+  </section>
+
+  <div class="save-bar">
+    <button class="btn primary" type="submit" name="action" value="save">{% translate "Save" %}</button>
+    <button class="btn" type="submit" name="action" value="save_preview" formtarget="_blank">{% translate "Save and preview PDF" %}</button>
+    <button class="btn" type="submit" name="action" value="save_send" onclick="return confirm('{% filter escapejs %}{% translate "Save, create the final PDF and lock this version?" %}{% endfilter %}')">{% translate "Save and mark as sent" %}</button>
+  </div>
+</form>
 
 {% else %}
   {# ===== Sent / locked: read-only ===== #}
@@ -194,49 +144,29 @@
 <aside class="qb-side">
   <section class="card totals">
     <h2>{% translate "Totals" %} <span class="muted small">{{ version.currency }}</span></h2>
+    {% if editable %}<p class="muted small">{% translate "Updated when you save." %}</p>{% endif %}
     {% for r in result.options %}
       <div class="total-block">
         {% if r.label %}<h3 class="h3">{{ r.label }}</h3>{% endif %}
         <dl class="facts">
           {% if r.standard %}<dt>{% translate "Standard value" %}</dt><dd class="num strike">{% money r.standard version.currency %}</dd>{% endif %}
-          <dt>{% translate "Subtotal" %}</dt><dd class="num">{% money r.subtotal version.currency %}</dd>
-          {% if r.discount %}<dt>{% translate "Discount" %}</dt><dd class="num">− {% money r.discount version.currency %}</dd>{% endif %}
+          {% if r.discount %}<dt>{% translate "Subtotal" %}</dt><dd class="num">{% money r.subtotal version.currency %}</dd>
+          <dt>{% translate "Discount" %}</dt><dd class="num">− {% money r.discount version.currency %}</dd>{% endif %}
           <dt class="grand">{% translate "Total" %}</dt><dd class="num grand">{% money r.total version.currency %}</dd>
           {% if r.savings %}<dt>{% translate "Saving" %}</dt><dd class="num ok-text">{% money r.savings version.currency %}</dd>{% endif %}
           {% if r.previous_saving %}<dt>{% translate "Saving vs earlier quote" %}</dt><dd class="num ok-text">{% money r.previous_saving version.currency %}</dd>{% endif %}
-          {% for v in r.visits %}<dt>{% if v.visit %}{% blocktranslate with n=v.visit %}Visit {{ n }}{% endblocktranslate %}{% else %}{% translate "No visit set" %}{% endif %}</dt><dd class="num">{% money v.amount version.currency %}</dd>{% endfor %}
+          {% for v in r.visits %}{% if v.visit %}<dt>{% blocktranslate with n=v.visit %}Visit {{ n }}{% endblocktranslate %}</dt><dd class="num">{% money v.amount version.currency %}</dd>{% endif %}{% endfor %}
         </dl>
-        {% if r.plan and version.payment_plan != "by_visit" %}
-          <p class="muted small" style="margin:8px 0 2px">{% translate "Payment plan" %}</p>
-          <dl class="facts">{% for p in r.plan %}<dt>{% if p.share == "first" %}{% translate "First payment" %}{% elif p.share == "second" %}{% translate "Second payment" %}{% else %}{{ p.label|default:"—" }}{% endif %}</dt><dd class="num">{% money p.amount version.currency %}</dd>{% endfor %}</dl>
-          {% if not r.plan_ok %}<div class="error">{% translate "The custom amounts don't add up to the total." %}</div>{% endif %}
-        {% endif %}
       </div>
     {% endfor %}
-    {% if version.rate_used and version.currency == "ALL" %}<p class="muted small">{% blocktranslate with rate=version.rate_used|floatformat:"-4" %}Converted at 1 EUR = {{ rate }} ALL.{% endblocktranslate %}</p>{% endif %}
   </section>
 
   {% if editable %}
-    {% for block in suggestions %}
-      <section class="card warn">
-        <p>{% blocktranslate with amount=block.suggest_above|floatformat:0 title=block %}The total is above €{{ amount }}. Add “{{ title }}”? (Only a suggestion.){% endblocktranslate %}</p>
-        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="text_add"><input type="hidden" name="block" value="{{ block.pk }}"><input type="hidden" name="anchor" value="texts">
-          <button class="btn small" type="submit">+ {% translate "Add it" %}</button></form>
-      </section>
-    {% endfor %}
-    <section class="card">
-      {% if problems %}<ul class="problems">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
-      <a class="btn wide" href="{% url 'quotations:pdf' version.pk %}" target="_blank" rel="noopener">{% translate "Preview PDF" %}</a>
-      <p class="muted small">{% translate "Marking as sent creates the final PDF and locks this version: prices and texts can't change any more; use “Revise” for a new version." %}</p>
-      <form method="post" onsubmit="return confirm('{% filter escapejs %}{% translate "Mark as sent and lock this version?" %}{% endfilter %}')">
-        {% csrf_token %}<input type="hidden" name="action" value="send">
-        <button class="btn primary wide" type="submit"{% if problems %} disabled{% endif %}>{% translate "Mark as sent" %}</button>
-      </form>
-      <form method="post" onsubmit="return confirm('{% filter escapejs %}{% translate "Discard this draft?" %}{% endfilter %}')" style="margin-top:8px">
-        {% csrf_token %}<input type="hidden" name="action" value="discard">
-        <button class="btn wide" type="submit">{% translate "Discard draft" %}</button>
-      </form>
-    </section>
+    {% if problems %}<section class="card"><ul class="problems">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></section>{% endif %}
+    <form method="post" onsubmit="return confirm('{% filter escapejs %}{% translate "Discard this draft?" %}{% endfilter %}')">
+      {% csrf_token %}<input type="hidden" name="action" value="discard">
+      <button class="btn wide" type="submit">{% translate "Discard draft" %}</button>
+    </form>
   {% else %}
     <section class="card pdf-actions">
       <h3 class="h3" style="margin-top:0">PDF</h3>
@@ -271,7 +201,57 @@
 </aside>
 </div>
 
-{% if not editable %}
+{% if editable %}
+{{ price_data|json_script:"price-data" }}
+<script>
+(function () {
+  var prices = JSON.parse(document.getElementById("price-data").textContent);
+  var rows = document.getElementById("rows"), total = document.getElementById("id_lines-TOTAL_FORMS");
+  var upper = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], lower = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+  var order = upper.concat(lower);
+  function parse(v) { return v.split(/[\s,;]+/).filter(function (x) { return /^\d\d$/.test(x); }).map(Number); }
+
+  function setup(row) {
+    var service = row.querySelector("select[name$=-service]");
+    service.addEventListener("change", function () {   // picking a treatment fills name and prices
+      var p = prices[service.value]; if (!p) { return; }
+      row.querySelector("input[name$=-name]").value = p.name;
+      if (p.price !== null) { row.querySelector(".price-input").value = p.price; }
+      row.querySelector(".std-input").value = p.standard !== null ? p.standard : "";
+      row.querySelector("input[name$=-is_included]").checked = p.included;
+      var qty = row.querySelector(".qty-input"); if (!qty.value) { qty.value = 1; }
+    });
+    var input = row.querySelector(".teeth-input"), qty = row.querySelector(".qty-input");
+    var toggle = row.querySelector(".teeth-toggle"), grid = row.querySelector(".teeth-grid");
+    [upper, lower].forEach(function (list) {
+      var r = document.createElement("div"); r.className = "teeth-row";
+      list.forEach(function (n) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = n; b.dataset.n = n;
+        b.addEventListener("click", function () {
+          if (/-/.test(input.value)) { input.value = ""; }
+          var set = parse(input.value), i = set.indexOf(n);
+          if (i >= 0) { set.splice(i, 1); } else { set.push(n); }
+          set.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+          input.value = set.join(", "); if (set.length) { qty.value = set.length; }
+          paint();
+        });
+        r.appendChild(b);
+      });
+      grid.appendChild(r);
+    });
+    function paint() { var set = parse(input.value); grid.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", set.indexOf(Number(b.dataset.n)) >= 0); }); }
+    toggle.addEventListener("click", function () { grid.hidden = !grid.hidden; paint(); });
+  }
+  rows.querySelectorAll(".qb-row").forEach(setup);
+  document.getElementById("add-row").addEventListener("click", function () {
+    var html = document.getElementById("row-template").innerHTML.replace(/__prefix__/g, total.value);
+    rows.insertAdjacentHTML("beforeend", html);
+    total.value = Number(total.value) + 1;
+    var row = rows.lastElementChild; setup(row); row.querySelector("select").focus();
+  });
+})();
+</script>
+{% else %}
 <script>
 /* Share: on a phone this opens the share menu (WhatsApp, email...) with the PDF attached. */
 (function () {
@@ -287,44 +267,6 @@
       a.href = URL.createObjectURL(blob); a.download = btn.dataset.name; document.body.appendChild(a); a.click(); a.remove();
       document.getElementById("share-note").hidden = false;
     });
-  });
-})();
-</script>
-{% endif %}
-{% if editable %}
-<script>
-/* Teeth picker: tap teeth instead of typing; the quantity follows the number of teeth. */
-(function () {
-  var upper = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], lower = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
-  var order = upper.concat(lower);
-  function parse(v) { return v.split(/[\s,;]+/).filter(function (x) { return /^\d\d$/.test(x); }).map(Number); }
-  document.querySelectorAll(".teeth-input").forEach(function (input) {
-    var form = input.form, qty = form.querySelector(".qty-input") || form.querySelector("[name$=quantity]");
-    var toggle = document.createElement("button");
-    toggle.type = "button"; toggle.className = "btn small teeth-toggle"; toggle.textContent = "🦷";
-    toggle.setAttribute("aria-label", "{% filter escapejs %}{% translate 'Pick teeth' %}{% endfilter %}");
-    var grid = document.createElement("div"); grid.className = "teeth-grid"; grid.hidden = true;
-    [upper, lower].forEach(function (row) {
-      var r = document.createElement("div"); r.className = "teeth-row";
-      row.forEach(function (n) {
-        var b = document.createElement("button"); b.type = "button"; b.textContent = n; b.dataset.n = n;
-        b.addEventListener("click", function () {
-          if (/-/.test(input.value)) { input.value = ""; }  // ranges typed by hand are replaced by the picked teeth
-          var set = parse(input.value), i = set.indexOf(n);
-          if (i >= 0) { set.splice(i, 1); } else { set.push(n); }
-          set.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
-          input.value = set.join(", ");
-          if (qty && set.length) { qty.value = set.length; }
-          paint();
-        });
-        r.appendChild(b);
-      });
-      grid.appendChild(r);
-    });
-    function paint() { var set = parse(input.value); grid.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", set.indexOf(Number(b.dataset.n)) >= 0); }); }
-    toggle.addEventListener("click", function () { grid.hidden = !grid.hidden; paint(); });
-    input.parentNode.appendChild(toggle);
-    input.closest("form").appendChild(grid);
   });
 })();
 </script>

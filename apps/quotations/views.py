@@ -8,13 +8,14 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.catalogue.models import Service, TextBlock
 from apps.people.models import Person
 
 from . import pdf, services
 from . import totals as calc
-from .forms import (AcceptForm, AddCustomForm, AddPackageForm, AddServiceForm, AddTextForm, DeclineForm, HeaderForm,
-                    LineForm, OptionForm, PaymentForm, PricingForm, TextForm, errors_text)
-from .models import Quotation, QuotationLine, QuotationOption, QuotationText, QuotationVersion
+from .forms import (AcceptForm, BuilderForm, DeclineForm, LineFormSet, TextFormSet, errors_text, line_initial,
+                    text_initial)
+from .models import Quotation, QuotationVersion
 
 
 def _builder_url(version, anchor=""):
@@ -29,45 +30,61 @@ def create(request, person_pk):
     return redirect(_builder_url(version))
 
 
+def _services_for(version):
+    """Active treatments, plus any inactive ones already used on this preventiv."""
+    used = version.lines.exclude(service=None).values_list("service_id", flat=True)
+    return Service.objects.filter(Q(active=True) | Q(pk__in=used)).select_related("category")
+
+
+def _price_data(version, services_qs):
+    """Name and prices per treatment, in this preventiv's language and currency, so a row fills in when one is picked."""
+    data = {}
+    for s in services_qs:
+        try:
+            price, standard = services._convert(s.price, version), services._convert(s.standard_price, version)
+        except ValidationError:
+            price = standard = None  # lek preventiv without an exchange rate: the user types the price
+        data[str(s.pk)] = {"name": s.tr("name", version.language), "price": None if price is None else str(price),
+                           "standard": None if standard is None else str(standard), "included": s.included}
+    return data
+
+
 def version_detail(request, pk):
     version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person", "accepted_option"), pk=pk)
+    forms = None
     if request.method == "POST":
         try:
-            response = _handle(request, version)
+            response, forms = _handle(request, version)
         except ValidationError as exc:
             messages.error(request, errors_text(exc))
-            response = None
+            response = redirect(_builder_url(version))
         if response is not None:
             return response
-        if not getattr(request, "_form_error", False):
-            return redirect(_builder_url(version, request.POST.get("anchor", "")))
-    return render(request, "quotations/version.html", _context(request, version))
+    return render(request, "quotations/version.html", _context(version, forms))
 
 
-def _context(request, version):
+def _context(version, forms=None):
     result = calc.compute(version)
     editable = not version.is_locked
-    failed = getattr(request, "_failed_form", {})
     ctx = {
         "version": version, "quotation": version.quotation, "person": version.quotation.person,
         "result": result, "editable": editable,
         "versions": version.quotation.versions.order_by("-version_no"),
         "is_latest": version.quotation.versions.order_by("-version_no").first().pk == version.pk,
         "texts": version.texts.all(), "options": version.options.all(),
-        "problems": services.check_ready(version, result) if editable else [],
         "nav_active": "quotations",
     }
     if editable:
+        services_qs = _services_for(version)
+        builder, lines, texts = forms or (
+            BuilderForm(instance=version),
+            LineFormSet(prefix="lines", initial=line_initial(version), form_kwargs={"services_qs": services_qs}),
+            TextFormSet(prefix="texts", initial=text_initial(version)),
+        )
         ctx.update({
-            "header_form": failed.get("header") or HeaderForm(instance=version),
-            "pricing_form": failed.get("pricing") or PricingForm(instance=version),
-            "payment_form": failed.get("payment") or PaymentForm(instance=version),
-            "add_service_form": failed.get("add_service") or AddServiceForm(version=version),
-            "add_custom_form": failed.get("add_custom") or AddCustomForm(version=version),
-            "add_package_form": AddPackageForm(version=version),
-            "option_form": OptionForm(), "text_form": TextForm(), "add_text_form": AddTextForm(),
-            "line_forms": [(line, failed.get(f"line{line.pk}") or LineForm(instance=line, version=version, prefix=f"l{line.pk}"))
-                           for line in version.lines.select_related("option")],
+            "form": builder, "lines": lines, "text_forms": texts,
+            "price_data": _price_data(version, services_qs),
+            "problems": services.check_ready(version, result),
             "suggestions": services.suggested_texts(version, result),
         })
     else:
@@ -75,120 +92,58 @@ def _context(request, version):
     return ctx
 
 
-def _invalid(request, key, form):
-    request._form_error = True
-    request._failed_form = {key: form}
-    messages.error(request, _("Please check the highlighted fields."))
+def _save(request, version):
+    """Validate the whole page; save everything at once or nothing. Returns the bound forms when invalid."""
+    services_qs = _services_for(version)
+    builder = BuilderForm(request.POST, instance=version)
+    lines = LineFormSet(request.POST, prefix="lines", initial=line_initial(version), form_kwargs={"services_qs": services_qs})
+    texts = TextFormSet(request.POST, prefix="texts", initial=text_initial(version))
+    if not (builder.is_valid() and lines.is_valid() and texts.is_valid()):
+        messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
+        return (builder, lines, texts)
+    rows = []
+    for form in lines.forms:
+        c = form.cleaned_data
+        if not c or (not form.has_changed() and not c.get("id")):
+            continue
+        rows.append({**c, "delete": c.get("DELETE", False)})
+    text_rows = [{**f.cleaned_data, "delete": f.cleaned_data.get("DELETE", False)}
+                 for f in texts.forms if f.cleaned_data and (f.has_changed() or f.cleaned_data.get("id"))]
+    services.save_builder(version, builder.header(), builder.option_names(), rows, text_rows,
+                          package=builder.cleaned_data.get("package"))
     return None
 
 
 def _handle(request, version):
-    """One handler per builder section; each keeps the page where the user was (anchor)."""
     action = request.POST.get("action", "")
-    data = request.POST
-
     if action in {"accept", "decline", "revise", "duplicate"}:
-        return _handle_locked(request, version, action)
+        return _handle_locked(request, version, action), None
     services.ensure_draft(version)
 
-    if action == "header":
-        form = HeaderForm(data, instance=version)
-        if not form.is_valid():
-            return _invalid(request, "header", form)
-        form.save()
-        return None
-    if action == "pricing":
-        form = PricingForm(data, instance=version)
-        if not form.is_valid():
-            return _invalid(request, "pricing", form)
-        form.save()
-        return None
-    if action == "payment":
-        form = PaymentForm(data, instance=version)
-        if not form.is_valid():
-            return _invalid(request, "payment", form)
-        form.save()
-        return None
-    if action == "add_service":
-        form = AddServiceForm(data, version=version)
-        if not form.is_valid():
-            return _invalid(request, "add_service", form)
-        c = form.cleaned_data
-        services.add_service_line(version, c["service"], c["quantity"], option=c["option"], visit_no=c["visit_no"], teeth=c["teeth_text"])
-        return None
-    if action == "add_custom":
-        form = AddCustomForm(data, version=version)
-        if not form.is_valid():
-            return _invalid(request, "add_custom", form)
-        c = form.cleaned_data
-        services.add_custom_line(version, c["name"], c["unit_price"], c["quantity"], visit_no=c["visit_no"],
-                                 option=c["option"], save_to_list=c["save_to_list"])
-        return None
-    if action == "add_package":
-        form = AddPackageForm(data, version=version)
-        if form.is_valid():
-            services.add_package(version, form.cleaned_data["package"], option=form.cleaned_data["option"])
-        return None
-    if action == "line":
-        line = get_object_or_404(QuotationLine, pk=data.get("line"), version=version)
-        if data.get("remove"):
-            services.remove_line(line)
-            return None
-        form = LineForm(data, instance=line, version=version, prefix=f"l{line.pk}")
-        if not form.is_valid():
-            return _invalid(request, f"line{line.pk}", form)
-        c = form.cleaned_data
-        teeth_changed = c["teeth_text"] != line.teeth
-        quantity = len(c["teeth_text"]) if teeth_changed and c["teeth_text"] else c["quantity"]
-        services.update_line(line, name=c["name"], description=c["description"], teeth=c["teeth_text"], quantity=quantity,
-                             unit_price=c["unit_price"], standard_price=c["standard_price"], is_included=c["is_included"],
-                             visit_no=c["visit_no"], option=c["option"])
-        return None
-    if action == "option_add":
-        form = OptionForm(data)
-        if form.is_valid():
-            services.add_option(version, form.cleaned_data["label"])
-        return None
-    if action == "option":
-        option = get_object_or_404(QuotationOption, pk=data.get("option"), version=version)
-        if data.get("remove"):
-            for line in option.lines.all():  # its treatments go back to "all options" (saved one by one: audited)
-                line.option = None
-                line.save()
-            option.delete()
-        elif data.get("label", "").strip():
-            option.label = data["label"].strip()[:120]
-            option.save()
-        return None
-    if action == "text_add":
-        if data.get("block"):
-            form = AddTextForm(data)
-            if form.is_valid():
-                services.add_text(version, block=form.cleaned_data["block"])
+    if request.POST.get("add_block"):  # "Add it" on a suggestion also saves what was typed
+        action = "save"
+    if action in {"save", "save_preview", "save_send"}:
+        failed = _save(request, version)
+        if failed:
+            return None, failed
+        version.refresh_from_db()
+        if request.POST.get("add_block", "").isdigit():
+            block = TextBlock.objects.filter(pk=int(request.POST["add_block"])).first()
+            if block:
+                services.add_text(version, block=block)
+        if action == "save_preview":
+            return redirect(reverse("quotations:pdf", args=[version.pk])), None
+        if action == "save_send":
+            services.mark_sent(version)
+            messages.success(request, _("Preventiv marked as sent and locked. A follow-up was planned."))
         else:
-            form = TextForm(data)
-            if form.is_valid():
-                services.add_text(version, title=form.cleaned_data["title"], body=form.cleaned_data["body"])
-        return None
-    if action == "text":
-        text = get_object_or_404(QuotationText, pk=data.get("text"), version=version)
-        if data.get("remove"):
-            text.delete()
-        else:
-            form = TextForm(data)
-            if form.is_valid():
-                text.title, text.body = form.cleaned_data["title"], form.cleaned_data["body"]
-                text.save()
-        return None
-    if action == "send":
-        services.mark_sent(version)
-        messages.success(request, _("Preventiv marked as sent and locked. A follow-up was planned."))
-        return redirect(_builder_url(version))
+            messages.success(request, _("Saved."))
+        return redirect(_builder_url(version)), None
     if action == "discard":
         quotation = services.discard_draft(version)
         messages.success(request, _("Draft discarded."))
-        return redirect(f"{reverse('people:detail', args=[quotation.person_id])}?tab=preventivs")
-    return None
+        return redirect(f"{reverse('people:detail', args=[quotation.person_id])}?tab=preventivs"), None
+    return redirect(_builder_url(version)), None
 
 
 def _handle_locked(request, version, action):
@@ -214,7 +169,7 @@ def _handle_locked(request, version, action):
             services.decline(version, form.cleaned_data["note"])
             messages.success(request, _("Marked as declined."))
         return redirect(_builder_url(version))
-    return None
+    return redirect(_builder_url(version))
 
 
 def quotation_list(request):

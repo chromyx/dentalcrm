@@ -1,4 +1,4 @@
-"""The preventiv builder driven through its pages, like the clinic will use it."""
+"""The one-page preventiv builder (A9c), driven through the page like the clinic uses it."""
 
 from decimal import Decimal
 
@@ -7,7 +7,8 @@ from django.urls import reverse
 
 from apps.catalogue.models import Service
 from apps.people.models import Person
-from apps.quotations.models import Quotation, QuotationLine, QuotationVersion
+from apps.quotations import totals as calc
+from apps.quotations.models import Quotation, QuotationLine, QuotationText, QuotationVersion
 
 pytestmark = pytest.mark.django_db
 
@@ -29,118 +30,205 @@ def version(logged_in, person):
     return QuotationVersion.objects.get()
 
 
-def act(client, version, action, **data):
-    return client.post(reverse("quotations:version", args=[version.pk]), {"action": action, **data})
+def svc(name):
+    return Service.objects.get(name_en=name)
+
+
+def save(client, version, lines=(), texts=None, action="save", **header):
+    """POST the whole builder page. `lines` are dicts of row fields (id for existing rows)."""
+    version.refresh_from_db()
+    data = {
+        "action": action, "title": version.title, "subtitle": version.subtitle, "language": version.language,
+        "currency": version.currency, "valid_days": version.valid_days, "summary": version.summary,
+        "discount_type": version.discount_type, "discount_value": str(version.discount_value),
+        "previous_quote_amount": "", "payment_plan": version.payment_plan, "notes": version.notes, "internal_note": "",
+        "option_a": "", "option_b": "", "option_c": "", "package": "",
+    }
+    if version.show_standard_prices:
+        data["show_standard_prices"] = "on"
+    for key, value in header.items():
+        if value is True:
+            data[key] = "on"
+        elif value is False or value is None:
+            data.pop(key, None)
+        else:
+            data[key] = str(value)
+    lines = list(lines)
+    data.update({"lines-TOTAL_FORMS": str(len(lines)), "lines-INITIAL_FORMS": "0", "lines-MIN_NUM_FORMS": "0", "lines-MAX_NUM_FORMS": "1000"})
+    for i, row in enumerate(lines):
+        for key, value in row.items():
+            if value is True:
+                data[f"lines-{i}-{key}"] = "on"
+            elif value not in (None, False):
+                data[f"lines-{i}-{key}"] = str(value)
+    texts = list(texts if texts is not None else [
+        {"id": t.pk, "visit_no": t.visit_no or "", "title": t.title, "body": t.body} for t in version.texts.all()])
+    data.update({"texts-TOTAL_FORMS": str(len(texts)), "texts-INITIAL_FORMS": "0", "texts-MIN_NUM_FORMS": "0", "texts-MAX_NUM_FORMS": "1000"})
+    for i, row in enumerate(texts):
+        for key, value in row.items():
+            if value is True:
+                data[f"texts-{i}-{key}"] = "on"
+            elif value not in (None, False, ""):
+                data[f"texts-{i}-{key}"] = str(value)
+    return client.post(reverse("quotations:version", args=[version.pk]), data)
+
+
+def row(service=None, **kw):
+    """A row as the page sends it after picking a treatment (the page fills prices from the price list)."""
+    if service is not None:
+        s = svc(service)
+        base = {"service": s.pk, "name": s.name_en, "unit_price": s.price, "standard_price": s.standard_price or "", "quantity": 1}
+        base.update(kw)
+        return base
+    return kw
 
 
 def test_start_from_patient_file(logged_in, person):
-    html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "preventivs"}).content.decode()
-    assert reverse("quotations:create", args=[person.pk]) in html
     response = logged_in.post(reverse("quotations:create", args=[person.pk]))
     version = QuotationVersion.objects.get()
     assert response.url == reverse("quotations:version", args=[version.pk])
-    assert version.quotation.reference.endswith("-MM")
+    html = logged_in.get(response.url).content.decode()
+    assert 'id="price-data"' in html and "Save and mark as sent" in html and html.count('name="action" value="save"') == 1
 
 
-def test_build_with_teeth_override_price_and_send(logged_in, version):
-    crown = Service.objects.get(name_en="Zirconia crown")
-    act(logged_in, version, "add_service", service=crown.pk, quantity=1, teeth_text="14-24", visit_no=2)
-    line = QuotationLine.objects.get()
-    assert (line.quantity, line.teeth) == (8, [14, 13, 12, 11, 21, 22, 23, 24])
+def test_marzano_rebuilt_exactly(logged_in, version):
+    """The clinic's Marzano preventiv: €3,480 standard → €1,590, saving €1,890 (54.3%); visit 1 €1,050, visit 2 €540."""
+    whitening = Service.objects.create(name_en="Teeth whitening", name_it="Sbiancamento dentale", price=Decimal("90"), standard_price=Decimal("180"))
+    cleaning = Service.objects.create(name_en="Professional cleaning", name_it="Pulizia dentale professionale", price=Decimal("30"), standard_price=Decimal("60"))
+    response = save(logged_in, version, show_standard_prices=True, title="Offerta promozionale speciale", lines=[
+        row("Premium titanium dental implant + abutment", quantity=3, visit_no=1),
+        row("Zirconia crown", quantity=3, visit_no=2),
+        row("Filling / root-canal filling", quantity=3, visit_no=1),
+        {"service": whitening.pk, "name": whitening.name_en, "unit_price": "90", "standard_price": "180", "quantity": 1, "visit_no": 2},
+        {"service": cleaning.pk, "name": cleaning.name_en, "unit_price": "30", "standard_price": "60", "quantity": 1, "visit_no": 1},
+    ])
+    assert response.status_code == 302
+    version.refresh_from_db()
+    r = calc.compute(version)["options"][0]
+    assert (r["standard"], r["total"], r["savings"]) == (Decimal("3480.00"), Decimal("1590.00"), Decimal("1890.00"))
+    assert [(v["visit"], v["amount"]) for v in r["visits"]] == [(1, Decimal("1050.00")), (2, Decimal("540.00"))]
+    assert set(version.texts.exclude(visit_no=None).values_list("visit_no", flat=True)) == {1, 2}  # visit sections added
 
-    prefix = f"l{line.pk}"
-    act(logged_in, version, "line", line=line.pk, **{
-        f"{prefix}-name": line.name, f"{prefix}-description": "", f"{prefix}-teeth_text": "14-24",
-        f"{prefix}-quantity": 8, f"{prefix}-unit_price": "140", f"{prefix}-standard_price": "300", f"{prefix}-visit_no": 2,
-    })
-    line.refresh_from_db()
-    assert line.unit_price == Decimal("140") and line.price_changed
+    from apps.quotations import pdf
+    version.language = "it"
+    version.save()
+    html = pdf.render_html(version)
+    assert "€ 3.480" in html and "€ 1.590" in html and "€ 1.890" in html and "54,3%" in html
+    assert "€ 1.050" in html and "€ 540" in html  # amount under each visit section
+
+
+def test_edit_rows_change_price_remove_and_teeth(logged_in, version):
+    save(logged_in, version, lines=[row("Zirconia crown", teeth="14-24", quantity=8, visit_no=2), row("Metal-ceramic crown", quantity=2)])
+    crown, metal = version.lines.order_by("order")
+    assert crown.teeth == [14, 13, 12, 11, 21, 22, 23, 24] and crown.quantity == 8
+    save(logged_in, version, lines=[
+        {"id": crown.pk, "service": crown.service_id, "name": crown.name, "teeth": "14-24", "quantity": 8, "unit_price": "140", "standard_price": "300", "visit_no": 2},
+        {"id": metal.pk, "service": metal.service_id, "name": metal.name, "quantity": 2, "unit_price": "90", "DELETE": True},
+    ])
     crown.refresh_from_db()
-    assert crown.price == Decimal("150")  # price list untouched
+    assert crown.unit_price == Decimal("140") and crown.price_changed
+    assert not QuotationLine.objects.filter(pk=metal.pk).exists()
+    assert svc("Zirconia crown").price == Decimal("150")  # price list untouched
 
-    html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
-    assert "€1,120.00" in html  # 8 × 140, English formatting
 
-    act(logged_in, version, "send")
+def test_typed_treatment_needs_a_price_and_nothing_is_saved_on_error(logged_in, version):
+    response = save(logged_in, version, title="Changed title", lines=[row("Zirconia crown"), {"name": "Whitening"}])
+    assert response.status_code == 200 and "Nothing was saved" in response.content.decode()
     version.refresh_from_db()
-    assert version.status == "sent" and version.is_locked
-    locked_html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
-    assert 'name="action" value="line"' not in locked_html and "Revise" in locked_html
+    assert not version.lines.exists() and version.title != "Changed title"
+    save(logged_in, version, lines=[{"name": "Whitening", "unit_price": "200", "quantity": 1}])
+    assert version.lines.get().unit_price == Decimal("200")
 
 
-def test_bad_teeth_shows_error_and_adds_nothing(logged_in, version):
-    crown = Service.objects.get(name_en="Zirconia crown")
-    response = act(logged_in, version, "add_service", service=crown.pk, quantity=1, teeth_text="14-36")
-    assert response.status_code == 200 and b"one arch" in response.content
-    assert not QuotationLine.objects.exists()
+def test_options_by_letter(logged_in, version):
+    save(logged_in, version, option_a="Metal-ceramic", option_b="Zirconia", lines=[
+        row("Premium titanium dental implant + abutment", quantity=4),
+        row("Metal-ceramic crown", quantity=12, option="A"),
+        row("Zirconia crown", quantity=12, option="B"),
+    ])
+    a, b = calc.compute(version)["options"]
+    assert (a["label"], a["total"], b["label"], b["total"]) == ("Metal-ceramic", Decimal("2280.00"), "Zirconia", Decimal("3000.00"))
+    # clearing option B's name removes the option; its treatment then belongs to every option
+    lines = [{"id": l.pk, "service": l.service_id, "name": l.name, "quantity": l.quantity, "unit_price": l.unit_price,
+              "standard_price": l.standard_price or "", "option": "A" if l.option and l.option.label == "Metal-ceramic" else ""}
+             for l in version.lines.select_related("option")]
+    save(logged_in, version, option_a="Metal-ceramic", lines=lines)
+    assert version.options.count() == 1
 
 
-def test_custom_line_discount_and_custom_plan(logged_in, version):
-    act(logged_in, version, "add_custom", name="Whitening", unit_price="200", quantity=1)
-    act(logged_in, version, "pricing", discount_type="percent", discount_value="10", previous_quote_amount="")
-    act(logged_in, version, "payment", payment_plan="custom", label_0="Deposit", amount_0="50", label_1="At visit", amount_1="100")
-    html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
-    assert "€180.00" in html and "t add up to the total." in html
-    assert act(logged_in, version, "send").status_code == 302
-    version.refresh_from_db()
-    assert version.status == "draft"  # refused: 50 + 100 ≠ 180
-    act(logged_in, version, "payment", payment_plan="custom", label_0="Deposit", amount_0="50", label_1="At visit", amount_1="130")
-    act(logged_in, version, "send")
-    version.refresh_from_db()
-    assert version.status == "sent"
-
-
-def test_percentage_over_100_refused(logged_in, version):
-    response = act(logged_in, version, "pricing", discount_type="percent", discount_value="150")
+def test_discount_validation(logged_in, version):
+    response = save(logged_in, version, discount_type="percent", discount_value="150", lines=[row("Zirconia crown")])
     assert response.status_code == 200
+    assert not version.lines.exists()
+
+
+def test_save_and_send_locks_and_creates_pdf(logged_in, version):
+    save(logged_in, version, action="save_send", lines=[row("Zirconia crown", quantity=2)])
     version.refresh_from_db()
-    assert version.discount_type == "none"
+    assert version.status == "sent" and version.pdf
+    html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
+    assert 'id="builder"' not in html and "Revise" in html
 
 
-def test_options_texts_and_accept(logged_in, version):
-    act(logged_in, version, "option_add", label="Option A")
-    act(logged_in, version, "option_add", label="Option B")
-    a, b = version.options.all()
-    metal = Service.objects.get(name_en="Metal-ceramic crown")
-    crown = Service.objects.get(name_en="Zirconia crown")
-    act(logged_in, version, "add_service", service=metal.pk, quantity=12, option=a.pk)
-    act(logged_in, version, "add_service", service=crown.pk, quantity=12, option=b.pk)
-    act(logged_in, version, "text_add", title="Warranty", body="5 years on crowns.")
-    assert version.texts.filter(title="Warranty").exists()
-    act(logged_in, version, "send")
-    act(logged_in, version, "accept", accepted_on="2026-10-25", note="Phone")  # no option chosen
+def test_save_and_preview_opens_pdf(logged_in, version):
+    response = save(logged_in, version, action="save_preview", lines=[row("Zirconia crown")])
+    assert response.url == reverse("quotations:pdf", args=[version.pk])
+
+
+def test_suggestion_button_saves_and_adds_text(logged_in, version):
+    from apps.catalogue.models import TextBlock
+
+    save(logged_in, version, lines=[row("Zirconia crown", quantity=21)])  # €3,150 > €3,000
+    block = TextBlock.objects.get(kind="included")
+    line = version.lines.get()
+    save(logged_in, version, add_block=block.pk, title="Kept title", lines=[
+        {"id": line.pk, "service": line.service_id, "name": line.name, "quantity": 21, "unit_price": "150", "standard_price": "300"}])
     version.refresh_from_db()
-    assert version.status == "sent"
-    act(logged_in, version, "accept", accepted_on="2026-10-25", option=b.pk, note="Phone")
-    version.refresh_from_db()
-    assert version.status == "accepted" and version.accepted_option == b
+    assert version.title == "Kept title" and version.texts.filter(source=block).exists()
 
 
-def test_revise_creates_v2_and_list_shows_current(logged_in, version):
-    act(logged_in, version, "add_custom", name="Cleaning", unit_price="50", quantity=1)
-    act(logged_in, version, "send")
-    response = act(logged_in, version, "revise")
-    v2 = QuotationVersion.objects.get(version_no=2)
-    assert response.url == reverse("quotations:version", args=[v2.pk])
-    html = logged_in.get(reverse("quotations:list")).content.decode()
-    assert v2.display_ref in html and "Draft" in html
+def test_texts_edit_and_remove(logged_in, version):
+    texts = [{"id": t.pk, "visit_no": "", "title": t.title, "body": t.body} for t in version.texts.all()]
+    texts[0]["body"] = "Edited for this patient"
+    texts[1]["DELETE"] = True
+    texts.append({"title": "Warranty", "body": "5 years on crowns."})
+    save(logged_in, version, texts=texts, lines=[row("Zirconia crown")])
+    assert QuotationText.objects.filter(body="Edited for this patient").exists()
+    assert version.texts.filter(title="Warranty").exists() and version.texts.count() == len(texts) - 1
 
 
-def test_cannot_edit_locked_version_by_posting(logged_in, version):
-    act(logged_in, version, "add_custom", name="Cleaning", unit_price="50", quantity=1)
-    act(logged_in, version, "send")
-    act(logged_in, version, "add_custom", name="Sneaky", unit_price="1", quantity=1)
+def test_package_added_on_save(logged_in, version):
+    from apps.catalogue.models import Package
+    package = Package.objects.create(name="All-on-4")
+    package.lines.create(service=svc("Premium titanium dental implant + abutment"), quantity=4, visit_no=1)
+    save(logged_in, version, package=package.pk)
+    assert version.lines.get().quantity == 4
+
+
+def test_cannot_edit_locked_version(logged_in, version):
+    save(logged_in, version, action="save_send", lines=[row("Zirconia crown")])
+    save(logged_in, version, lines=[{"name": "Sneaky", "unit_price": "1", "quantity": 1}])
     assert not QuotationLine.objects.filter(name="Sneaky").exists()
 
 
+def test_accept_revise_and_list(logged_in, version):
+    save(logged_in, version, action="save_send", lines=[row("Zirconia crown")])
+    logged_in.post(reverse("quotations:version", args=[version.pk]), {"action": "accept", "accepted_on": "2026-10-25", "note": "Phone"})
+    version.refresh_from_db()
+    assert version.status == "accepted"
+    response = logged_in.post(reverse("quotations:version", args=[version.pk]), {"action": "revise"})
+    v2 = QuotationVersion.objects.get(version_no=2)
+    assert response.url == reverse("quotations:version", args=[v2.pk])
+    assert v2.display_ref in logged_in.get(reverse("quotations:list")).content.decode()
+
+
 def test_discard_draft_archives_first_version(logged_in, version):
-    act(logged_in, version, "discard")
+    logged_in.post(reverse("quotations:version", args=[version.pk]), {"action": "discard"})
     assert not Quotation.objects.exists() and Quotation.all_objects.exists()
 
 
 def test_timeline_and_search_show_preventiv(logged_in, version, person):
-    act(logged_in, version, "add_custom", name="Cleaning", unit_price="50", quantity=1)
-    act(logged_in, version, "send")
+    save(logged_in, version, action="save_send", lines=[row("Zirconia crown")])
     html = logged_in.get(reverse("people:detail", args=[person.pk])).content.decode()
     assert "Preventiv sent" in html and version.quotation.reference in html
     assert version.quotation.reference in logged_in.get(reverse("people:search"), {"q": version.quotation.reference}).content.decode()
@@ -151,4 +239,5 @@ def test_money_formatting():
 
     assert format_money(Decimal("2707.5"), "EUR", "it") == "€ 2.707,50"
     assert format_money(Decimal("2707.5"), "EUR", "en") == "€2,707.50"
+    assert format_money(Decimal("2707.5"), "EUR", "it", cents=False) == "€ 2.708"
     assert format_money(Decimal("270750"), "ALL", "en") == "ALL 270.750"

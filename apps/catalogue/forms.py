@@ -70,6 +70,6 @@ PackageLineFormSet = forms.inlineformset_factory(
 class TextBlockForm(forms.ModelForm):
     class Meta:
         model = TextBlock
-        fields = ["kind", "title_en", "title_it", "body_en", "body_it", "default_on", "suggest_above", "active", "order"]
+        fields = ["kind", "title_en", "title_it", "body_en", "body_it", "visit_no", "default_on", "suggest_above", "active", "order"]
         widgets = {"body_en": forms.Textarea(attrs={"rows": 5}), "body_it": forms.Textarea(attrs={"rows": 5}),
                    "suggest_above": forms.NumberInput(attrs=MONEY)}

@@ -37,6 +37,10 @@ def render_html(version, draft=False):
     language = version.language
     result = calc.compute(version)
 
+    for r in result["options"]:  # "RISPARMIO: € 1.890 | 54,3%"
+        if r["savings"] and r["standard"]:
+            pct = f"{(r['savings'] * 100 / r['standard']):.1f}"
+            r["savings_pct"] = pct.replace(".", ",") if language == "it" else pct
     date = timezone.localtime(version.sent_at).date() if version.sent_at else timezone.localdate()
     with translation.override(language):
         return render_to_string("quotations/pdf.html", {

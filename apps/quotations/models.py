@@ -159,12 +159,16 @@ class QuotationText(models.Model):
 
     version = models.ForeignKey(QuotationVersion, on_delete=models.CASCADE, related_name="texts")
     source = models.ForeignKey("catalogue.TextBlock", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    visit_no = models.PositiveSmallIntegerField(
+        _("visit"), null=True, blank=True,
+        help_text=_("A visit section: the PDF adds the amount of the treatments planned for that visit."),
+    )
     title = models.CharField(_("title"), max_length=120)
-    body = models.TextField(_("text"))
+    body = models.TextField(_("text"), blank=True)
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ["order", "id"]
+        ordering = ["visit_no", "order", "id"]
 
     def __str__(self):
         return self.title
