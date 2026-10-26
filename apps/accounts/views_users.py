@@ -1,0 +1,109 @@
+"""Settings → Users (administrators only). There is no public sign-up: only an administrator adds people.
+
+Admin = can open every setting, backups, Meta, Google, exports and this page. Staff = daily work only.
+Switching someone off keeps all their history; nobody is ever deleted. An administrator can't switch off or
+demote themselves, so the clinic never ends up without one.
+"""
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth import get_user_model, password_validation
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
+from apps.backups.views import staff_member_required
+
+User = get_user_model()
+ROLE_CHOICES = [("staff", gettext_lazy("Staff: daily work")), ("admin", gettext_lazy("Admin: also settings, backups, users"))]
+
+
+class UserForm(forms.ModelForm):
+    role = forms.ChoiceField(label=gettext_lazy("role"), choices=ROLE_CHOICES)
+    password = forms.CharField(label=gettext_lazy("starting password"), widget=forms.PasswordInput, required=False,
+                               help_text=gettext_lazy("At least 12 characters. Tell it to the person in person; they can change it after logging in."))
+
+    class Meta:
+        model = User
+        fields = ["username", "first_name", "last_name", "email", "is_active"]
+        labels = {"is_active": gettext_lazy("can log in")}
+
+    def __init__(self, *args, editing_self=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.editing_self = editing_self
+        self.fields["email"].required = True
+        if self.instance.pk:
+            self.fields["role"].initial = "admin" if self.instance.is_staff else "staff"
+            self.fields.pop("password")  # passwords are changed with "Set a new password"
+        else:
+            self.fields["password"].required = True
+            self.fields["is_active"].initial = True
+        if editing_self:
+            self.fields["role"].disabled = True
+            self.fields["is_active"].disabled = True
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(_("Another user already has this email."))
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("password"):
+            probe = User(username=cleaned.get("username", ""), email=cleaned.get("email", ""))
+            try:
+                password_validation.validate_password(cleaned["password"], probe)
+            except forms.ValidationError as exc:
+                self.add_error("password", exc)
+        return cleaned
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if not self.editing_self:
+            user.is_staff = self.cleaned_data["role"] == "admin"
+        if self.cleaned_data.get("password"):
+            user.set_password(self.cleaned_data["password"])
+        if commit:
+            user.save()
+        return user
+
+
+class NewPasswordForm(forms.Form):
+    password = forms.CharField(label=gettext_lazy("new password"), widget=forms.PasswordInput,
+                               help_text=gettext_lazy("At least 12 characters."))
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password_validation.validate_password(self.cleaned_data["password"], self.user)
+        return self.cleaned_data["password"]
+
+
+@staff_member_required
+def users(request):
+    return render(request, "accounts/users.html", {"users": User.objects.order_by("-is_active", "username"),
+                                                   "nav_active": "settings"})
+
+
+@staff_member_required
+def user_edit(request, pk=None):
+    user = get_object_or_404(User, pk=pk) if pk else User()
+    editing_self = user.pk == request.user.pk
+    form = UserForm(request.POST or None, instance=user, editing_self=editing_self)
+    password_form = NewPasswordForm(request.POST or None, user=user) if user.pk and request.POST.get("action") == "password" else (
+        NewPasswordForm(user=user) if user.pk else None)
+    if request.method == "POST":
+        if request.POST.get("action") == "password" and password_form.is_valid():
+            user.set_password(password_form.cleaned_data["password"])
+            user.save()
+            messages.success(request, _("New password set for %(name)s.") % {"name": user.username})
+            return redirect("accounts:users")
+        if request.POST.get("action") != "password" and form.is_valid():
+            saved = form.save()
+            messages.success(request, _("%(name)s saved.") % {"name": saved.username})
+            return redirect("accounts:users")
+    return render(request, "accounts/user_form.html", {"form": form, "password_form": password_form, "the_user": user,
+                                                       "editing_self": editing_self, "nav_active": "settings"})

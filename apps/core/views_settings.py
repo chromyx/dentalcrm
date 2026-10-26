@@ -34,6 +34,9 @@ def settings_page(request):
         "rate": ExchangeRateForm(),
     }
 
+    if request.method == "POST" and not request.user.is_staff:
+        messages.error(request, _("Only an administrator can change settings."))
+        return redirect("core:settings")
     if request.method == "POST":
         section = request.POST.get("section")
         if section in SECTIONS:

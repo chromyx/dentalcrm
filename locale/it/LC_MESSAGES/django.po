@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 11:20+0100\n"
+"POT-Creation-Date: 2026-10-26 11:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,54 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/accounts/views_users.py:18
+msgid "Staff: daily work"
+msgstr "Personale: lavoro quotidiano"
+
+#: apps/accounts/views_users.py:18
+msgid "Admin: also settings, backups, users"
+msgstr "Amministratore: anche impostazioni, backup, utenti"
+
+#: apps/accounts/views_users.py:22
+msgid "role"
+msgstr "ruolo"
+
+#: apps/accounts/views_users.py:23
+msgid "starting password"
+msgstr "password iniziale"
+
+#: apps/accounts/views_users.py:24
+msgid ""
+"At least 12 characters. Tell it to the person in person; they can change it "
+"after logging in."
+msgstr "Almeno 12 caratteri. Comunicala alla persona di persona; potrà cambiarla dopo l'accesso."
+
+#: apps/accounts/views_users.py:29
+msgid "can log in"
+msgstr "può accedere"
+
+#: apps/accounts/views_users.py:48
+msgid "Another user already has this email."
+msgstr "Un altro utente ha già questa email."
+
+#: apps/accounts/views_users.py:73
+msgid "new password"
+msgstr "nuova password"
+
+#: apps/accounts/views_users.py:74
+msgid "At least 12 characters."
+msgstr "Almeno 12 caratteri."
+
+#: apps/accounts/views_users.py:102
+#, python-format
+msgid "New password set for %(name)s."
+msgstr "Nuova password impostata per %(name)s."
+
+#: apps/accounts/views_users.py:106
+#, python-format
+msgid "%(name)s saved."
+msgstr "%(name)s salvato."
 
 #: apps/audit/models.py:16
 msgid "Created"
@@ -561,21 +609,21 @@ msgstr "valido dal"
 msgid "note"
 msgstr "nota"
 
-#: apps/core/navigation.py:24 templates/base.html:63
+#: apps/core/navigation.py:24 templates/base.html:59
 #: templates/people/today.html:3 templates/people/today.html:4
 #: templates/people/today.html:7
 msgid "Today"
 msgstr "Oggi"
 
 #: apps/core/navigation.py:25 apps/marketing/models.py:115
-#: templates/base.html:65 templates/marketing/campaigns.html:26
+#: templates/base.html:61 templates/marketing/campaigns.html:26
 #: templates/marketing/campaigns.html:38 templates/people/lead_form.html:6
 #: templates/people/lead_list.html:3 templates/people/lead_list.html:4
 #: templates/people/lead_list.html:7 templates/people/person_detail.html:6
 msgid "Leads"
 msgstr "Contatti"
 
-#: apps/core/navigation.py:26 templates/base.html:68
+#: apps/core/navigation.py:26 templates/base.html:64
 #: templates/marketing/campaigns.html:39 templates/people/patient_list.html:3
 #: templates/people/patient_list.html:4 templates/people/patient_list.html:7
 #: templates/people/person_detail.html:6
@@ -593,7 +641,7 @@ msgstr "Preventivi"
 msgid "Finances"
 msgstr "Finanze"
 
-#: apps/core/navigation.py:29 templates/people/today.html:29
+#: apps/core/navigation.py:29 templates/people/today.html:28
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
 #: templates/visits/calendar.html:7
 msgid "Calendar"
@@ -605,12 +653,12 @@ msgstr "Calendario"
 msgid "Campaigns"
 msgstr "Campagne"
 
-#: apps/core/navigation.py:31 templates/audit/history.html:6
-#: templates/backups/backups.html:6 templates/catalogue/_subnav.html:1
-#: templates/core/data.html:6 templates/core/settings.html:3
-#: templates/core/settings.html:4 templates/core/settings.html:6
-#: templates/core/settings.html:8 templates/gcal/google.html:6
-#: templates/marketing/meta.html:6
+#: apps/core/navigation.py:31 templates/accounts/users.html:6
+#: templates/audit/history.html:6 templates/backups/backups.html:6
+#: templates/catalogue/_subnav.html:1 templates/core/data.html:6
+#: templates/core/settings.html:3 templates/core/settings.html:4
+#: templates/core/settings.html:6 templates/core/settings.html:9
+#: templates/gcal/google.html:6 templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Impostazioni"
 
@@ -632,15 +680,19 @@ msgid ""
 "screen."
 msgstr "Icona salvata. I telefoni la mostrano la prossima volta che il CRM viene aggiunto alla schermata home."
 
-#: apps/core/views_settings.py:57
+#: apps/core/views_settings.py:38
+msgid "Only an administrator can change settings."
+msgstr "Solo un amministratore può cambiare le impostazioni."
+
+#: apps/core/views_settings.py:60
 msgid "Logo removed."
 msgstr "Logo rimosso."
 
-#: apps/core/views_settings.py:64
+#: apps/core/views_settings.py:67
 msgid "App icon removed. The standard icon is used again."
 msgstr "Icona tolta. Si usa di nuovo l'icona standard."
 
-#: apps/core/views_settings.py:70
+#: apps/core/views_settings.py:73
 msgid "New exchange rate saved. Earlier amounts keep the rate they used."
 msgstr "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato."
 
@@ -1311,7 +1363,7 @@ msgstr "cognome"
 msgid "No follow-up"
 msgstr "Nessun richiamo"
 
-#: apps/people/forms.py:163 templates/people/today.html:26
+#: apps/people/forms.py:163 templates/people/today.html:25
 msgid "Tomorrow"
 msgstr "Domani"
 
@@ -1574,7 +1626,8 @@ msgstr "pazienti"
 msgid "Phone call"
 msgstr "Telefonata"
 
-#: apps/people/models.py:220 templates/people/person_detail.html:51
+#: apps/people/models.py:220 templates/accounts/users.html:14
+#: templates/people/person_detail.html:51
 #: templates/people/person_detail.html:157
 msgid "Email"
 msgstr "Email"
@@ -1714,7 +1767,7 @@ msgstr "Nessuna campagna"
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:97 templates/base.html:73
+#: apps/people/views.py:97 templates/base.html:69
 #: templates/people/patient_list.html:8
 msgid "New patient"
 msgstr "Nuovo paziente"
@@ -1727,7 +1780,7 @@ msgstr "Contatto salvato."
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:114 templates/people/today.html:61
+#: apps/people/views.py:114 templates/people/today.html:60
 #: templates/quotations/version.html:219
 msgid "Visits"
 msgstr "Visite"
@@ -2412,7 +2465,7 @@ msgid "Password"
 msgstr "Password"
 
 #: templates/accounts/password_change.html:3
-#: templates/accounts/password_change.html:5 templates/base.html:38
+#: templates/accounts/password_change.html:5 templates/base.html:34
 msgid "Change password"
 msgstr "Cambia password"
 
@@ -2433,8 +2486,90 @@ msgstr "Password cambiata. Chi usa l'accesso condiviso ha bisogno della nuova pa
 msgid "Back to the CRM"
 msgstr "Torna al CRM"
 
+#: templates/accounts/user_form.html:3 templates/accounts/user_form.html:7
+#: templates/accounts/users.html:9
+msgid "Add a person"
+msgstr "Aggiungi una persona"
+
+#: templates/accounts/user_form.html:4 templates/accounts/user_form.html:6
+#: templates/accounts/users.html:3 templates/accounts/users.html:4
+#: templates/accounts/users.html:8 templates/core/settings.html:20
+msgid "Users"
+msgstr "Utenti"
+
+#: templates/accounts/user_form.html:8
+msgid ""
+"This is your own account: your role and login can't be switched off here, so "
+"the clinic always keeps an administrator."
+msgstr "Questo è il tuo account: ruolo e accesso non si possono disattivare qui, così la clinica ha sempre un amministratore."
+
+#: templates/accounts/user_form.html:12
+#: templates/catalogue/service_form.html:11
+#: templates/catalogue/service_list.html:33
+#: templates/catalogue/text_form.html:11 templates/documents/detail.html:28
+#: templates/gcal/google.html:31 templates/gcal/google.html:51
+#: templates/marketing/meta.html:57 templates/marketing/spend_form.html:12
+#: templates/people/contact_edit.html:13
+#: templates/people/follow_up_form.html:12 templates/people/person_form.html:25
+#: templates/quotations/version.html:137
+#: templates/visits/appointment_form.html:11
+msgid "Save"
+msgstr "Salva"
+
+#: templates/accounts/user_form.html:16
+msgid "Set a new password"
+msgstr "Imposta una nuova password"
+
+#: templates/accounts/user_form.html:17
+msgid "For when someone forgot theirs. Tell them the new one in person."
+msgstr "Per chi ha dimenticato la propria. Comunica quella nuova di persona."
+
+#: templates/accounts/user_form.html:20
+msgid "Set new password"
+msgstr "Imposta nuova password"
+
+#: templates/accounts/users.html:11
+msgid ""
+"Nobody can sign up by themselves: only an administrator adds people here. "
+"Switching someone off stops their login and keeps all their history."
+msgstr "Nessuno può registrarsi da solo: solo un amministratore aggiunge le persone qui. Disattivare qualcuno blocca il suo accesso e conserva tutta la sua cronologia."
+
+#: templates/accounts/users.html:14
+msgid "User"
+msgstr "Utente"
+
+#: templates/accounts/users.html:14
+msgid "Role"
+msgstr "Ruolo"
+
+#: templates/accounts/users.html:14
+msgid "Last login"
+msgstr "Ultimo accesso"
+
+#: templates/accounts/users.html:18
+msgid "you"
+msgstr "tu"
+
+#: templates/accounts/users.html:20
+msgid "switched off"
+msgstr "disattivato"
+
+#: templates/accounts/users.html:20
+msgid "Admin"
+msgstr "Amministratore"
+
+#: templates/accounts/users.html:20
+msgid "Staff"
+msgstr "Personale"
+
+#: templates/accounts/users.html:22 templates/people/_note.html:6
+#: templates/people/_timeline.html:15 templates/quotations/version.html:21
+#: templates/visits/_tab.html:18
+msgid "Edit"
+msgstr "Modifica"
+
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:21
+#: templates/audit/history.html:7 templates/core/settings.html:23
 msgid "History of changes"
 msgstr "Cronologia delle modifiche"
 
@@ -2478,7 +2613,7 @@ msgstr "Al"
 msgid "Filter"
 msgstr "Filtra"
 
-#: templates/audit/history.html:31 templates/base.html:36
+#: templates/audit/history.html:31
 msgid "shared login"
 msgstr "accesso condiviso"
 
@@ -2524,13 +2659,13 @@ msgstr "Nessun test di ripristino nell'ultima settimana."
 msgid "The last restore test failed."
 msgstr "L'ultimo test di ripristino non è riuscito."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:103
+#: templates/backups/_problems.html:13 templates/core/settings.html:105
 msgid "Open Backups"
 msgstr "Apri Backup"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:19
-#: templates/core/settings.html:100
+#: templates/backups/backups.html:7 templates/core/settings.html:21
+#: templates/core/settings.html:102
 msgid "Backups"
 msgstr "Backup"
 
@@ -2604,48 +2739,41 @@ msgstr "Come ripristinare dopo un guasto e dove conservare la chiave di cifratur
 msgid "Main menu"
 msgstr "Menu principale"
 
-#: templates/base.html:22 templates/base.html:48
-#: templates/people/lead_board.html:14 templates/people/lead_board.html:15
-#: templates/people/lead_list.html:13 templates/people/lead_list.html:34
-#: templates/people/patient_list.html:12 templates/people/patient_list.html:22
-#: templates/people/search.html:3 templates/people/search.html:4
-#: templates/people/search.html:7 templates/people/search.html:8
-#: templates/quotations/list.html:9 templates/quotations/list.html:14
-msgid "Search"
-msgstr "Cerca"
-
-#: templates/base.html:24 templates/people/lead_board.html:10
-#: templates/people/lead_form.html:3 templates/people/lead_form.html:4
-#: templates/people/lead_form.html:7 templates/people/lead_list.html:9
-#: templates/people/today.html:8
-msgid "New lead"
-msgstr "Nuovo contatto"
-
-#: templates/base.html:30
+#: templates/base.html:26
 msgid "Planned in roadmap step"
 msgstr "Previsto nella fase"
 
-#: templates/base.html:36
+#: templates/base.html:32
 msgid "Logged in as"
 msgstr "Accesso come"
 
-#: templates/base.html:39
+#: templates/base.html:35
 msgid "Log out"
 msgstr "Esci"
 
-#: templates/base.html:61
+#: templates/base.html:44 templates/people/lead_board.html:14
+#: templates/people/lead_board.html:15 templates/people/lead_list.html:13
+#: templates/people/lead_list.html:34 templates/people/patient_list.html:12
+#: templates/people/patient_list.html:22 templates/people/search.html:3
+#: templates/people/search.html:4 templates/people/search.html:7
+#: templates/people/search.html:8 templates/quotations/list.html:9
+#: templates/quotations/list.html:14
+msgid "Search"
+msgstr "Cerca"
+
+#: templates/base.html:57
 msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
-#: templates/base.html:66 templates/catalogue/service_list.html:15
+#: templates/base.html:62 templates/catalogue/service_list.html:15
 msgid "Add"
 msgstr "Aggiungi"
 
-#: templates/base.html:70 templates/catalogue/service_list.html:34
+#: templates/base.html:66 templates/catalogue/service_list.html:34
 msgid "More"
 msgstr "Altro"
 
-#: templates/base.html:74
+#: templates/base.html:70
 msgid "Find a person to log a contact"
 msgstr "Trova una persona per registrare un contatto"
 
@@ -2672,7 +2800,7 @@ msgstr "Sezioni del listino"
 
 #: templates/catalogue/_subnav.html:3 templates/catalogue/service_list.html:3
 #: templates/catalogue/service_list.html:4
-#: templates/catalogue/service_list.html:7 templates/core/settings.html:9
+#: templates/catalogue/service_list.html:7 templates/core/settings.html:10
 msgid "Price list"
 msgstr "Listino prezzi"
 
@@ -2757,18 +2885,6 @@ msgstr "Totale a listino"
 msgid "No packages yet."
 msgstr "Ancora nessun pacchetto."
 
-#: templates/catalogue/service_form.html:11
-#: templates/catalogue/service_list.html:33
-#: templates/catalogue/text_form.html:11 templates/documents/detail.html:28
-#: templates/gcal/google.html:31 templates/gcal/google.html:51
-#: templates/marketing/meta.html:57 templates/marketing/spend_form.html:12
-#: templates/people/contact_edit.html:13
-#: templates/people/follow_up_form.html:12 templates/people/person_form.html:25
-#: templates/quotations/version.html:137
-#: templates/visits/appointment_form.html:11
-msgid "Save"
-msgstr "Salva"
-
 #: templates/catalogue/service_form.html:13
 msgid ""
 "Remove this service from the price list? Old preventivs keep their copy."
@@ -2849,7 +2965,7 @@ msgid "No text blocks yet."
 msgstr "Ancora nessun blocco di testo."
 
 #: templates/core/data.html:3 templates/core/data.html:4
-#: templates/core/data.html:8 templates/core/settings.html:18
+#: templates/core/data.html:8 templates/core/settings.html:19
 msgid "Data and exports"
 msgstr "Dati ed esportazioni"
 
@@ -2900,150 +3016,158 @@ msgstr "Questa sezione arriva nella fase %(step)s."
 msgid "Nothing here works yet, so no data can be entered or lost on this page."
 msgstr "Qui non funziona ancora nulla, quindi nessun dato può essere inserito o perso in questa pagina."
 
-#: templates/core/settings.html:9
+#: templates/core/settings.html:7
+msgid "Only an administrator can change these settings."
+msgstr "Solo un amministratore può cambiare queste impostazioni."
+
+#: templates/core/settings.html:10
 msgid "Treatments, packages, texts"
 msgstr "Trattamenti, pacchetti, testi"
 
-#: templates/core/settings.html:10 templates/core/settings.html:26
+#: templates/core/settings.html:11 templates/core/settings.html:28
 msgid "Clinic details"
 msgstr "Dati della clinica"
 
-#: templates/core/settings.html:10
+#: templates/core/settings.html:11
 msgid "Name, address, contacts"
 msgstr "Nome, indirizzo, contatti"
 
-#: templates/core/settings.html:11 templates/core/settings.html:36
+#: templates/core/settings.html:12 templates/core/settings.html:38
 msgid "Logo"
 msgstr "Logo"
 
-#: templates/core/settings.html:11
+#: templates/core/settings.html:12
 msgid "On the menu and every PDF"
 msgstr "Nel menu e su ogni PDF"
 
-#: templates/core/settings.html:12 templates/core/settings.html:53
-#: templates/core/settings.html:55
+#: templates/core/settings.html:13 templates/core/settings.html:55
+#: templates/core/settings.html:57
 msgid "App icon"
 msgstr "Icona dell'app"
 
-#: templates/core/settings.html:12
+#: templates/core/settings.html:13
 msgid "Browser tab and home screen"
 msgstr "Scheda del browser e schermata home"
 
-#: templates/core/settings.html:13 templates/core/settings.html:66
+#: templates/core/settings.html:14 templates/core/settings.html:68
 msgid "Preventiv defaults"
 msgstr "Impostazioni dei preventivi"
 
-#: templates/core/settings.html:13
+#: templates/core/settings.html:14
 msgid "Validity, colours, currency"
 msgstr "Validità, colori, valuta"
 
-#: templates/core/settings.html:14
+#: templates/core/settings.html:15
 msgid "Exchange rate"
 msgstr "Cambio"
 
-#: templates/core/settings.html:16
+#: templates/core/settings.html:17
 msgid "Leads and ad spend"
 msgstr "Contatti e spesa pubblicitaria"
 
-#: templates/core/settings.html:17
+#: templates/core/settings.html:18
 msgid "Visits and calls on your phone"
 msgstr "Visite e chiamate sul telefono"
 
-#: templates/core/settings.html:18
+#: templates/core/settings.html:19
 msgid "Everything as Excel files"
 msgstr "Tutto come file Excel"
 
-#: templates/core/settings.html:19
+#: templates/core/settings.html:20
+msgid "Who can log in, and their role"
+msgstr "Chi può accedere, e il suo ruolo"
+
+#: templates/core/settings.html:21
 msgid "Every night, tested weekly"
 msgstr "Ogni notte, verificati ogni settimana"
 
-#: templates/core/settings.html:21
+#: templates/core/settings.html:23
 msgid "Who changed what, when"
 msgstr "Chi ha cambiato cosa, e quando"
 
-#: templates/core/settings.html:27
+#: templates/core/settings.html:29
 msgid "Used on preventivs, PDFs and across the CRM."
 msgstr "Usati nei preventivi, nei PDF e in tutto il CRM."
 
-#: templates/core/settings.html:31
+#: templates/core/settings.html:33
 msgid "Save details"
 msgstr "Salva i dati"
 
-#: templates/core/settings.html:38
+#: templates/core/settings.html:40
 msgid "Clinic logo"
 msgstr "Logo della clinica"
 
-#: templates/core/settings.html:40
+#: templates/core/settings.html:42
 msgid "Remove logo"
 msgstr "Rimuovi logo"
 
-#: templates/core/settings.html:42
+#: templates/core/settings.html:44
 msgid "No logo yet. Preventivs show the clinic name instead."
 msgstr "Nessun logo. I preventivi mostrano invece il nome della clinica."
 
-#: templates/core/settings.html:47
+#: templates/core/settings.html:49
 msgid "PNG, JPEG or WEBP, up to 2 MB."
 msgstr "PNG, JPEG o WEBP, fino a 2 MB."
 
-#: templates/core/settings.html:48
+#: templates/core/settings.html:50
 msgid "Upload logo"
 msgstr "Carica logo"
 
-#: templates/core/settings.html:54
+#: templates/core/settings.html:56
 msgid ""
 "The picture in the browser tab and on the phone's home screen when the CRM "
 "is installed. Any picture works: it is cut to a square from the centre. The "
 "stacked version of the logo looks best."
 msgstr "L'immagine nella scheda del browser e nella schermata home del telefono quando il CRM è installato. Va bene qualsiasi immagine: viene tagliata quadrata dal centro. La versione verticale del logo è la migliore."
 
-#: templates/core/settings.html:57
+#: templates/core/settings.html:59
 msgid "Use the standard icon"
 msgstr "Usa l'icona standard"
 
-#: templates/core/settings.html:61
+#: templates/core/settings.html:63
 msgid "Save app icon"
 msgstr "Salva icona"
 
-#: templates/core/settings.html:70
+#: templates/core/settings.html:72
 msgid "Save defaults"
 msgstr "Salva impostazioni"
 
-#: templates/core/settings.html:75
+#: templates/core/settings.html:77
 msgid "Exchange rate EUR → ALL"
 msgstr "Tasso di cambio EUR → ALL"
 
-#: templates/core/settings.html:77
+#: templates/core/settings.html:79
 msgid "Current rate"
 msgstr "Tasso attuale"
 
-#: templates/core/settings.html:78
+#: templates/core/settings.html:80
 msgid "since"
 msgstr "dal"
 
-#: templates/core/settings.html:80
+#: templates/core/settings.html:82
 msgid "No rate yet. Add one before recording amounts in lek."
 msgstr "Nessun tasso. Aggiungine uno prima di registrare importi in lek."
 
-#: templates/core/settings.html:82
+#: templates/core/settings.html:84
 msgid ""
 "A new rate applies from now on. Amounts already recorded keep the rate they "
 "were converted with."
 msgstr "Un nuovo tasso vale da ora in poi. Gli importi già registrati mantengono il tasso con cui sono stati convertiti."
 
-#: templates/core/settings.html:86
+#: templates/core/settings.html:88
 msgid "Add new rate"
 msgstr "Aggiungi nuovo tasso"
 
-#: templates/core/settings.html:89
+#: templates/core/settings.html:91
 msgid "History"
 msgstr "Storico"
 
-#: templates/core/settings.html:102
+#: templates/core/settings.html:104
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Ultimo backup riuscito: %(when)s."
 
-#: templates/core/settings.html:102
+#: templates/core/settings.html:104
 msgid "No backup yet."
 msgstr "Ancora nessun backup."
 
@@ -3662,11 +3786,11 @@ msgstr "Meta non è ancora collegato: spese e contatti da Facebook e Instagram a
 msgid "Connect Meta"
 msgstr "Collega Meta"
 
-#: templates/marketing/campaigns.html:11 templates/people/today.html:13
+#: templates/marketing/campaigns.html:11 templates/people/today.html:12
 msgid "Meta sync problem:"
 msgstr "Problema di sincronizzazione Meta:"
 
-#: templates/marketing/campaigns.html:11 templates/people/today.html:13
+#: templates/marketing/campaigns.html:11 templates/people/today.html:12
 msgid "Open Meta settings"
 msgstr "Apri le impostazioni Meta"
 
@@ -3894,11 +4018,6 @@ msgstr "Sblocca"
 msgid "Pin"
 msgstr "Fissa"
 
-#: templates/people/_note.html:6 templates/people/_timeline.html:15
-#: templates/quotations/version.html:21 templates/visits/_tab.html:18
-msgid "Edit"
-msgstr "Modifica"
-
 #: templates/people/_schedule_row.html:16 templates/visits/calendar.html:30
 msgid "arrives today"
 msgstr "arriva oggi"
@@ -3974,13 +4093,19 @@ msgid "Cancel it"
 msgstr "Annulla"
 
 #: templates/people/lead_board.html:3 templates/people/lead_board.html:4
-#: templates/people/lead_board.html:7 templates/people/today.html:8
+#: templates/people/lead_board.html:7
 msgid "Lead board"
 msgstr "Bacheca contatti"
 
 #: templates/people/lead_board.html:9
 msgid "List"
 msgstr "Elenco"
+
+#: templates/people/lead_board.html:10 templates/people/lead_form.html:3
+#: templates/people/lead_form.html:4 templates/people/lead_form.html:7
+#: templates/people/lead_list.html:9
+msgid "New lead"
+msgstr "Nuovo contatto"
 
 #: templates/people/lead_board.html:14
 msgid "Name or campaign"
@@ -4196,7 +4321,7 @@ msgstr "Percorso"
 msgid "Lead stage"
 msgstr "Fase del contatto"
 
-#: templates/people/person_detail.html:80 templates/people/today.html:34
+#: templates/people/person_detail.html:80 templates/people/today.html:33
 msgid "Follow-ups"
 msgstr "Richiami"
 
@@ -4362,91 +4487,91 @@ msgstr "Contatti dalle campagne trovate"
 msgid "Type at least 2 characters."
 msgstr "Scrivi almeno 2 caratteri."
 
-#: templates/people/today.html:12
+#: templates/people/today.html:11
 msgid "Google Calendar sync problem:"
 msgstr "Problema di sincronizzazione Google Calendar:"
 
-#: templates/people/today.html:12
+#: templates/people/today.html:11
 msgid "Open Google Calendar settings"
 msgstr "Apri le impostazioni di Google Calendar"
 
-#: templates/people/today.html:14
+#: templates/people/today.html:13
 msgid "The day at a glance"
 msgstr "La giornata in breve"
 
-#: templates/people/today.html:15 templates/people/today.html:23
+#: templates/people/today.html:14 templates/people/today.html:22
 msgid "Today's schedule"
 msgstr "Programma di oggi"
 
-#: templates/people/today.html:16
+#: templates/people/today.html:15
 msgid "Follow-ups due"
 msgstr "Richiami da fare"
 
-#: templates/people/today.html:17
+#: templates/people/today.html:16
 msgid "New leads"
 msgstr "Nuovi contatti"
 
-#: templates/people/today.html:18
+#: templates/people/today.html:17
 msgid "Preventivs waiting"
 msgstr "Preventivi in attesa"
 
-#: templates/people/today.html:19
+#: templates/people/today.html:18
 msgid "Visits, 14 days"
 msgstr "Visite, 14 giorni"
 
-#: templates/people/today.html:24
+#: templates/people/today.html:23
 msgid "No appointments, calls or video calls today."
 msgstr "Nessun appuntamento, chiamata o videochiamata oggi."
 
-#: templates/people/today.html:37
+#: templates/people/today.html:36
 msgid "Nothing due today."
 msgstr "Niente in scadenza oggi."
 
-#: templates/people/today.html:41
+#: templates/people/today.html:40
 msgid "New leads to contact"
 msgstr "Nuovi contatti da chiamare"
 
-#: templates/people/today.html:42
+#: templates/people/today.html:41
 msgid "Every new lead has been contacted."
 msgstr "Tutti i nuovi contatti sono stati contattati."
 
-#: templates/people/today.html:43
+#: templates/people/today.html:42
 #, python-format
 msgid "See all %(n)s →"
 msgstr "Vedi tutti i %(n)s →"
 
-#: templates/people/today.html:47
+#: templates/people/today.html:46
 msgid "Preventivs waiting for an answer"
 msgstr "Preventivi in attesa di risposta"
 
-#: templates/people/today.html:53
+#: templates/people/today.html:52
 #, python-format
 msgid "sent %(days)s day ago"
 msgid_plural "sent %(days)s days ago"
 msgstr[0] "inviato %(days)s giorno fa"
 msgstr[1] "inviato %(days)s giorni fa"
 
-#: templates/people/today.html:57
+#: templates/people/today.html:56
 msgid "No preventiv is waiting for an answer."
 msgstr "Nessun preventivo in attesa di risposta."
 
-#: templates/people/today.html:63
+#: templates/people/today.html:62
 msgid "update"
 msgstr "aggiornare"
 
-#: templates/people/today.html:63
+#: templates/people/today.html:62
 msgid "date passed: mark it done or move it"
 msgstr "data passata: segnala come fatta o spostala"
 
-#: templates/people/today.html:68
+#: templates/people/today.html:67
 msgid "No visits in the next 14 days."
 msgstr "Nessuna visita nei prossimi 14 giorni."
 
-#: templates/people/today.html:72
+#: templates/people/today.html:71
 msgid "Going cold"
 msgstr "Si stanno raffreddando"
 
-#: templates/people/today.html:73
+#: templates/people/today.html:72
 #, python-format
 msgid ""
 "Open leads with no contact for %(days)s day or more and no follow-up planned."
@@ -4456,15 +4581,15 @@ msgid_plural ""
 msgstr[0] "Contatti aperti senza contatto da %(days)s giorno o più e senza richiamo pianificato."
 msgstr[1] "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."
 
-#: templates/people/today.html:74
+#: templates/people/today.html:73
 msgid "No lead is going cold."
 msgstr "Nessun contatto si sta raffreddando."
 
-#: templates/people/today.html:78
+#: templates/people/today.html:77
 msgid "Next 7 days"
 msgstr "Prossimi 7 giorni"
 
-#: templates/people/today.html:79
+#: templates/people/today.html:78
 msgid "No follow-ups planned this week."
 msgstr "Nessun richiamo pianificato questa settimana."
 

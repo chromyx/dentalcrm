@@ -1,9 +1,14 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
+from . import views_users
+
 app_name = "accounts"
 
 urlpatterns = [
+    path("users/", views_users.users, name="users"),
+    path("users/new/", views_users.user_edit, name="user_new"),
+    path("users/<int:pk>/", views_users.user_edit, name="user_edit"),
     path(
         "login/",
         auth_views.LoginView.as_view(template_name="accounts/login.html", redirect_authenticated_user=True),

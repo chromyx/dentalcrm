@@ -50,7 +50,7 @@ def active_slug(request):
         return "settings"
     if match.namespace == "marketing":
         return "settings" if match.url_name == "meta" else "campaigns"
-    if match.namespace in ("audit", "catalogue", "backups"):
+    if match.namespace in ("audit", "catalogue", "backups", "accounts"):
         return "settings"
     if match.namespace == "people":
         if match.url_name == "search":

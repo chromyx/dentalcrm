@@ -4,6 +4,7 @@
 {% block mobile_title %}{% translate "Settings" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Settings" %}</h1>
+{% if not user.is_staff %}<p class="card warn small">{% translate "Only an administrator can change these settings." %}</p>{% endif %}
 
 <nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
   <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments, packages, texts" %}</small></a>
@@ -16,6 +17,7 @@
   <a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>
   <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>Google Calendar</strong><small>{% translate "Visits and calls on your phone" %}</small></a>
   <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
+  <a href="{% url 'accounts:users' %}"><span class="ico">👥</span><strong>{% translate "Users" %}</strong><small>{% translate "Who can log in, and their role" %}</small></a>
   <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% translate "Every night, tested weekly" %}</small></a>
   {% endif %}
   <a href="{% url 'audit:history' %}"><span class="ico">🕘</span><strong>{% translate "History of changes" %}</strong><small>{% translate "Who changed what, when" %}</small></a>

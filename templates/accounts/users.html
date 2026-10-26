@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Users" %}{% endblock %}
+{% block mobile_title %}{% translate "Users" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<div class="page-head">
+  <h1>{% translate "Users" %}</h1>
+  <span class="actions"><a class="btn primary" href="{% url 'accounts:user_new' %}">+ {% translate "Add a person" %}</a></span>
+</div>
+<p class="muted">{% translate "Nobody can sign up by themselves: only an administrator adds people here. Switching someone off stops their login and keeps all their history." %}</p>
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "User" %}</th><th>{% translate "Email" %}</th><th>{% translate "Role" %}</th><th>{% translate "Last login" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr{% if not u.is_active %} class="muted"{% endif %}>
+        <td><strong>{{ u.username }}</strong>{% if u.get_full_name %}<br><small class="muted">{{ u.get_full_name }}</small>{% endif %}{% if u.pk == request.user.pk %} <span class="pill">{% translate "you" %}</span>{% endif %}</td>
+        <td>{{ u.email|default:"—" }}</td>
+        <td>{% if not u.is_active %}<span class="pill status-cancelled">{% translate "switched off" %}</span>{% elif u.is_staff %}<span class="pill">{% translate "Admin" %}</span>{% else %}<span class="pill stage-contacted">{% translate "Staff" %}</span>{% endif %}</td>
+        <td>{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
+        <td class="num"><a class="btn small" href="{% url 'accounts:user_edit' u.pk %}">{% translate "Edit" %}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}
