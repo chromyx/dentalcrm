@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 12:13+0100\n"
+"POT-Creation-Date: 2026-10-26 12:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -129,12 +129,12 @@ msgstr "tipo"
 
 #: apps/backups/models.py:20 apps/finance/models.py:81
 #: apps/finance/models.py:149 apps/people/models.py:278
-#: apps/quotations/models.py:70 apps/visits/models.py:26
-#: apps/visits/models.py:106
+#: apps/quotations/models.py:70 apps/visits/models.py:25
+#: apps/visits/models.py:99
 msgid "status"
 msgstr "stato"
 
-#: apps/backups/models.py:21 templates/quotations/list.html:24
+#: apps/backups/models.py:21 templates/quotations/list.html:23
 msgid "started"
 msgstr "iniziato"
 
@@ -212,7 +212,7 @@ msgstr "unità"
 
 #: apps/catalogue/models.py:53 apps/quotations/forms.py:110
 #: apps/quotations/models.py:147 apps/visits/forms.py:44
-#: apps/visits/models.py:77
+#: apps/visits/models.py:70
 msgid "price"
 msgstr "prezzo"
 
@@ -228,12 +228,12 @@ msgstr "Facoltativo. Mostrato barrato accanto al prezzo quando il preventivo mos
 #: apps/catalogue/models.py:58 apps/finance/models.py:84
 #: apps/finance/models.py:145 apps/marketing/models.py:84
 #: apps/quotations/forms.py:59 apps/quotations/models.py:72
-#: apps/visits/models.py:30
+#: apps/visits/models.py:29
 msgid "currency"
 msgstr "valuta"
 
 #: apps/catalogue/models.py:60 apps/quotations/models.py:149
-#: apps/visits/models.py:78
+#: apps/visits/models.py:71
 msgid "included (free)"
 msgstr "incluso (gratuito)"
 
@@ -288,14 +288,14 @@ msgid "packages"
 msgstr "pacchetti"
 
 #: apps/catalogue/models.py:102 apps/quotations/models.py:146
-#: apps/visits/models.py:76
+#: apps/visits/models.py:69
 msgid "quantity"
 msgstr "quantità"
 
 #: apps/catalogue/models.py:103 apps/documents/models.py:39
 #: apps/finance/models.py:88 apps/finance/models.py:151
 #: apps/quotations/forms.py:111 apps/quotations/models.py:145
-#: apps/quotations/models.py:187 apps/visits/models.py:43
+#: apps/quotations/models.py:187 apps/visits/models.py:42
 #: templates/catalogue/package_list.html:17
 msgid "visit"
 msgstr "visita"
@@ -594,18 +594,18 @@ msgstr "impostazioni della clinica"
 msgid "colour"
 msgstr "colore"
 
-#: apps/core/models.py:157
+#: apps/core/models.py:168
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:159
+#: apps/core/models.py:170
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:160 apps/finance/models.py:89
+#: apps/core/models.py:171 apps/finance/models.py:89
 #: apps/marketing/models.py:89 apps/people/forms.py:37
 #: apps/people/models.py:155 apps/people/models.py:162
-#: apps/visits/models.py:107
+#: apps/visits/models.py:100
 msgid "note"
 msgstr "nota"
 
@@ -630,8 +630,8 @@ msgstr "Contatti"
 msgid "Patients"
 msgstr "Pazienti"
 
-#: apps/core/navigation.py:27 apps/people/views.py:113
-#: templates/people/search.html:12 templates/quotations/list.html:3
+#: apps/core/navigation.py:27 apps/people/views.py:116
+#: templates/people/search.html:11 templates/quotations/list.html:3
 #: templates/quotations/list.html:4 templates/quotations/list.html:6
 msgid "Preventivi"
 msgstr "Preventivi"
@@ -832,7 +832,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:85 apps/finance/views.py:75
-#: apps/finance/views.py:142 apps/people/views.py:262 apps/visits/views.py:80
+#: apps/finance/views.py:142 apps/people/views.py:266 apps/visits/views.py:80
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -906,7 +906,7 @@ msgstr "importo"
 
 #: apps/finance/models.py:85 apps/finance/models.py:146
 #: apps/marketing/models.py:80 apps/people/forms.py:211
-#: apps/visits/models.py:27
+#: apps/visits/models.py:26
 msgid "date"
 msgstr "data"
 
@@ -974,9 +974,9 @@ msgid "Clinic"
 msgstr "Clinica"
 
 #: apps/finance/models.py:135 templates/finance/overview.html:85
-#: templates/finance/receipt_pdf.html:30 templates/people/lead_board.html:28
+#: templates/finance/receipt_pdf.html:30 templates/people/lead_board.html:27
 #: templates/people/lead_list.html:44 templates/people/person_detail.html:22
-#: templates/people/search.html:23
+#: templates/people/search.html:22
 msgid "Patient"
 msgstr "Paziente"
 
@@ -1247,7 +1247,7 @@ msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
 #: apps/marketing/services.py:385 apps/people/services.py:264
-#: apps/people/views.py:82
+#: apps/people/views.py:85
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
@@ -1298,6 +1298,47 @@ msgstr "Spesa salvata."
 #: apps/marketing/views.py:126
 msgid "Spend removed."
 msgstr "Spesa tolta."
+
+#: apps/people/auto_tags.py:17
+msgid "In the clinic now"
+msgstr "In clinica ora"
+
+#: apps/people/auto_tags.py:18
+msgid "Visit booked"
+msgstr "Visita prenotata"
+
+#: apps/people/auto_tags.py:19
+msgid "Flight booked"
+msgstr "Volo prenotato"
+
+#: apps/people/auto_tags.py:20
+msgid "Hotel booked"
+msgstr "Hotel prenotato"
+
+#: apps/people/auto_tags.py:21
+msgid "Video call booked"
+msgstr "Videochiamata prenotata"
+
+#: apps/people/auto_tags.py:22 apps/people/models.py:113
+#: templates/people/_timeline.html:25
+msgid "Preventiv sent"
+msgstr "Preventivo inviato"
+
+#: apps/people/auto_tags.py:23 templates/people/_timeline.html:25
+msgid "Preventiv accepted"
+msgstr "Preventivo accettato"
+
+#: apps/people/auto_tags.py:24
+msgid "Preventiv expired"
+msgstr "Preventivo scaduto"
+
+#: apps/people/auto_tags.py:25
+msgid "Payment due"
+msgstr "Pagamento dovuto"
+
+#: apps/people/auto_tags.py:26
+msgid "Treatment finished"
+msgstr "Trattamento concluso"
 
 #: apps/people/forms.py:27
 msgid ""
@@ -1501,10 +1542,6 @@ msgstr "Contattato"
 msgid "Information sent"
 msgstr "Informazioni inviate"
 
-#: apps/people/models.py:113 templates/people/_timeline.html:25
-msgid "Preventiv sent"
-msgstr "Preventivo inviato"
-
 #: apps/people/models.py:114
 msgid "Follow-up due"
 msgstr "Da richiamare"
@@ -1706,7 +1743,7 @@ msgstr "Annullato"
 
 #: apps/people/models.py:269 templates/people/_timeline.html:18
 #: templates/people/follow_up_form.html:3
-#: templates/people/follow_up_form.html:4 templates/people/lead_board.html:33
+#: templates/people/follow_up_form.html:4 templates/people/lead_board.html:32
 #: templates/people/person_detail.html:98
 msgid "Follow-up"
 msgstr "Richiamo"
@@ -1748,7 +1785,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:228
+#: apps/people/services.py:80 apps/people/views.py:230
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -1764,67 +1801,67 @@ msgstr "Richiamare"
 msgid "No campaign"
 msgstr "Nessuna campagna"
 
-#: apps/people/views.py:95
+#: apps/people/views.py:98
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:97 templates/base.html:68
+#: apps/people/views.py:100 templates/base.html:68
 #: templates/people/patient_list.html:8
 msgid "New patient"
 msgstr "Nuovo paziente"
 
-#: apps/people/views.py:104
+#: apps/people/views.py:107
 msgid "Lead saved."
 msgstr "Contatto salvato."
 
-#: apps/people/views.py:112
+#: apps/people/views.py:115
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:114 templates/people/today.html:60
+#: apps/people/views.py:117 templates/people/today.html:60
 #: templates/quotations/version.html:219
 msgid "Visits"
 msgstr "Visite"
 
-#: apps/people/views.py:115
+#: apps/people/views.py:118
 msgid "Money"
 msgstr "Soldi"
 
-#: apps/people/views.py:116 templates/documents/compare.html:6
+#: apps/people/views.py:119 templates/documents/compare.html:6
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:117 templates/people/person_detail.html:195
+#: apps/people/views.py:120 templates/people/person_detail.html:195
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:219
+#: apps/people/views.py:221
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:221
+#: apps/people/views.py:223
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:235
+#: apps/people/views.py:237
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:268
+#: apps/people/views.py:272
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."
 
-#: apps/people/views.py:291 apps/people/views.py:302
+#: apps/people/views.py:295 apps/people/views.py:306
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:293
+#: apps/people/views.py:297
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:319
+#: apps/people/views.py:323
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -1864,7 +1901,7 @@ msgid "Stage changed to %(stage)s."
 msgstr "Fase cambiata in %(stage)s."
 
 #: apps/quotations/forms.py:20 apps/quotations/models.py:144
-#: apps/visits/models.py:75 templates/quotations/_pdf_lines.html:11
+#: apps/visits/models.py:68 templates/quotations/_pdf_lines.html:11
 #: templates/quotations/version.html:161
 msgid "teeth"
 msgstr "denti"
@@ -1926,7 +1963,7 @@ msgid "A percentage can't be more than 100."
 msgstr "Una percentuale non può superare 100."
 
 #: apps/quotations/forms.py:105 apps/quotations/models.py:142
-#: apps/visits/forms.py:40 apps/visits/models.py:74
+#: apps/visits/forms.py:40 apps/visits/models.py:67
 msgid "treatment"
 msgstr "trattamento"
 
@@ -2066,7 +2103,7 @@ msgstr "riquadro di riepilogo"
 msgid "valid for (days)"
 msgstr "valido per (giorni)"
 
-#: apps/quotations/models.py:81 apps/visits/models.py:31
+#: apps/quotations/models.py:81 apps/visits/models.py:30
 msgid "discount"
 msgstr "sconto"
 
@@ -2094,20 +2131,20 @@ msgstr "piano di pagamento"
 msgid "notes on the preventiv"
 msgstr "note sul preventivo"
 
-#: apps/quotations/models.py:91 apps/visits/models.py:34
+#: apps/quotations/models.py:91 apps/visits/models.py:33
 msgid "internal note"
 msgstr "nota interna"
 
-#: apps/quotations/models.py:91 apps/visits/models.py:34
+#: apps/quotations/models.py:91 apps/visits/models.py:33
 msgid "Never printed."
 msgstr "Mai stampata."
 
 #: apps/quotations/models.py:95 templates/people/person_detail.html:141
-#: templates/quotations/list.html:24
+#: templates/quotations/list.html:23
 msgid "sent"
 msgstr "inviato"
 
-#: apps/quotations/models.py:96 templates/quotations/list.html:25
+#: apps/quotations/models.py:96 templates/quotations/list.html:24
 #: templates/quotations/pdf.html:66
 msgid "valid until"
 msgstr "valido fino al"
@@ -2221,7 +2258,7 @@ msgstr "Terza visita"
 msgid "Other treatments"
 msgstr "Altri trattamenti"
 
-#: apps/quotations/templatetags/money.py:51 apps/visits/models.py:51
+#: apps/quotations/templatetags/money.py:51 apps/visits/models.py:50
 #: templates/quotations/version.html:116 templates/quotations/version.html:196
 #, python-format
 msgid "Visit %(n)s"
@@ -2286,100 +2323,95 @@ msgstr "La fine non può essere prima dell'inizio."
 msgid "Enter the start date too."
 msgstr "Inserisci anche la data di inizio."
 
-#: apps/visits/models.py:20
+#: apps/visits/models.py:19
 msgctxt "visit status"
 msgid "Projected"
 msgstr "Prevista"
 
-#: apps/visits/models.py:21
+#: apps/visits/models.py:20
 msgctxt "visit status"
 msgid "Booked"
 msgstr "Prenotata"
 
-#: apps/visits/models.py:22
+#: apps/visits/models.py:21
 msgctxt "visit status"
 msgid "Done"
 msgstr "Fatta"
 
-#: apps/visits/models.py:25
+#: apps/visits/models.py:24
 msgid "visit number"
 msgstr "numero visita"
 
-#: apps/visits/models.py:28
+#: apps/visits/models.py:27
 msgid ""
 "Planned date, or the day it took place. Can stay empty while only projected."
 msgstr "Data prevista, o il giorno in cui si è svolta. Può restare vuota finché è solo prevista."
 
-#: apps/visits/models.py:29 templates/people/_schedule_row.html:16
+#: apps/visits/models.py:28 templates/people/_schedule_row.html:16
 msgid "until"
 msgstr "fino al"
 
-#: apps/visits/models.py:29
+#: apps/visits/models.py:28
 msgid "Optional, for visits over several days."
 msgstr "Facoltativo, per visite di più giorni."
 
-#: apps/visits/models.py:32
+#: apps/visits/models.py:31
 msgid "Fixed amount taken off the visit total."
 msgstr "Importo fisso tolto dal totale della visita."
 
-#: apps/visits/models.py:33
+#: apps/visits/models.py:32
 msgid "notes on the visit PDF"
 msgstr "note sul PDF della visita"
 
-#: apps/visits/models.py:36
+#: apps/visits/models.py:35
 msgid "from preventiv"
 msgstr "dal preventivo"
 
-#: apps/visits/models.py:44
+#: apps/visits/models.py:43
 msgid "visits"
 msgstr "visite"
 
-#: apps/visits/models.py:56
-#, python-format
-msgid "Visit %(n)s %(status)s"
-msgstr "Visita %(n)s %(status)s"
-
-#: apps/visits/models.py:97
+#: apps/visits/models.py:90
 msgctxt "appointment status"
 msgid "Planned"
 msgstr "Previsto"
 
-#: apps/visits/models.py:98
+#: apps/visits/models.py:91
 msgctxt "appointment status"
 msgid "Done"
 msgstr "Fatto"
 
-#: apps/visits/models.py:99 templates/people/_schedule_row.html:7
+#: apps/visits/models.py:92 templates/people/_schedule_row.html:7
 #: templates/visits/visit_form.html:74
 msgid "No-show"
 msgstr "Non presentato"
 
-#: apps/visits/models.py:100
+#: apps/visits/models.py:93
 msgctxt "appointment status"
 msgid "Cancelled"
 msgstr "Annullato"
 
-#: apps/visits/models.py:103
+#: apps/visits/models.py:96
 msgid "date and time"
 msgstr "data e ora"
 
-#: apps/visits/models.py:104
+#: apps/visits/models.py:97
 msgid "duration (minutes)"
 msgstr "durata (minuti)"
 
-#: apps/visits/models.py:105
+#: apps/visits/models.py:98
 msgid "what"
 msgstr "cosa"
 
-#: apps/visits/models.py:105
+#: apps/visits/models.py:98
 msgid "e.g. Implants, Check, Crowns fitting"
 msgstr "es. Impianti, Controllo, Prova corone"
 
-#: apps/visits/models.py:113
+#: apps/visits/models.py:106
 msgid "appointment"
 msgstr "appuntamento"
 
-#: apps/visits/models.py:114
+#: apps/visits/models.py:107
 msgid "appointments"
 msgstr "appuntamenti"
 
@@ -2576,10 +2608,9 @@ msgstr "Cronologia delle modifiche"
 
 #: templates/audit/history.html:8
 msgid ""
-"Every change is recorded automatically and can't be edited or deleted. With "
-"the shared login, the history shows the shared account, not which person "
-"made the change."
-msgstr "Ogni modifica viene registrata automaticamente e non può essere modificata o eliminata. Con l'accesso condiviso, la cronologia mostra l'account condiviso, non la persona che ha fatto la modifica."
+"Every change is recorded automatically, with who made it, and can't be "
+"edited or deleted."
+msgstr "Ogni modifica viene registrata automaticamente, con chi l'ha fatta, e non può essere modificata o eliminata."
 
 #: templates/audit/history.html:11
 msgid "Search record"
@@ -2610,28 +2641,24 @@ msgstr "Dal"
 msgid "To"
 msgstr "Al"
 
-#: templates/audit/history.html:22
-msgid "Filter"
-msgstr "Filtra"
-
-#: templates/audit/history.html:31
+#: templates/audit/history.html:30
 msgid "shared login"
 msgstr "accesso condiviso"
 
-#: templates/audit/history.html:42
+#: templates/audit/history.html:41
 msgid "Nothing recorded for these filters."
 msgstr "Nessuna registrazione per questi filtri."
 
-#: templates/audit/history.html:47
+#: templates/audit/history.html:46
 msgid "Newer"
 msgstr "Più recenti"
 
-#: templates/audit/history.html:48 templates/partials/pager.html:4
+#: templates/audit/history.html:47 templates/partials/pager.html:4
 #, python-format
 msgid "Page %(n)s of %(total)s"
 msgstr "Pagina %(n)s di %(total)s"
 
-#: templates/audit/history.html:49
+#: templates/audit/history.html:48
 msgid "Older"
 msgstr "Meno recenti"
 
@@ -2761,12 +2788,9 @@ msgid "Log out"
 msgstr "Esci"
 
 #: templates/base.html:44 templates/people/lead_board.html:14
-#: templates/people/lead_board.html:15 templates/people/lead_list.html:13
-#: templates/people/lead_list.html:34 templates/people/patient_list.html:12
-#: templates/people/patient_list.html:22 templates/people/search.html:3
-#: templates/people/search.html:4 templates/people/search.html:7
-#: templates/people/search.html:8 templates/quotations/list.html:9
-#: templates/quotations/list.html:14
+#: templates/people/lead_list.html:13 templates/people/patient_list.html:12
+#: templates/people/search.html:3 templates/people/search.html:4
+#: templates/people/search.html:7 templates/quotations/list.html:9
 msgid "Search"
 msgstr "Cerca"
 
@@ -3831,7 +3855,7 @@ msgstr "tutti i loro pagamenti"
 msgid "Per campaign"
 msgstr "Per campagna"
 
-#: templates/marketing/campaigns.html:38 templates/people/lead_list.html:25
+#: templates/marketing/campaigns.html:38 templates/people/lead_list.html:26
 #: templates/people/person_detail.html:181
 msgid "Campaign"
 msgstr "Campagna"
@@ -4005,8 +4029,8 @@ msgstr "Apri la scheda esistente, oppure spunta “Crea comunque” qui sotto e 
 msgid "overdue"
 msgstr "in ritardo"
 
-#: templates/people/_lead_row.html:4 templates/people/lead_board.html:28
-#: templates/people/lead_list.html:43 templates/people/patient_list.html:30
+#: templates/people/_lead_row.html:4 templates/people/lead_board.html:27
+#: templates/people/lead_list.html:43 templates/people/patient_list.html:26
 #: templates/people/person_detail.html:23
 msgid "SAMPLE"
 msgstr "ESEMPIO"
@@ -4043,6 +4067,22 @@ msgstr "Fissa"
 msgid "arrives today"
 msgstr "arriva oggi"
 
+#: templates/people/_tag_filter.html:2
+msgid "Tag"
+msgstr "Etichetta"
+
+#: templates/people/_tag_filter.html:3
+msgid "All tags"
+msgstr "Tutte le etichette"
+
+#: templates/people/_tag_filter.html:4
+msgid "Set automatically"
+msgstr "Impostati automaticamente"
+
+#: templates/people/_tag_filter.html:7
+msgid "Your tags"
+msgstr "I tuoi tag"
+
 #: templates/people/_timeline.html:7
 msgid "synced"
 msgstr "sincronizzato"
@@ -4051,7 +4091,7 @@ msgstr "sincronizzato"
 msgid "Correct"
 msgstr "Correggi"
 
-#: templates/people/_timeline.html:20 templates/people/lead_board.html:34
+#: templates/people/_timeline.html:20 templates/people/lead_board.html:33
 msgid "Stage"
 msgstr "Fase"
 
@@ -4062,10 +4102,6 @@ msgstr "Contatto ricevuto"
 #: templates/people/_timeline.html:25
 msgid "Preventiv started"
 msgstr "Preventivo iniziato"
-
-#: templates/people/_timeline.html:25
-msgid "Preventiv accepted"
-msgstr "Preventivo accettato"
 
 #: templates/people/_timeline.html:25
 msgid "Preventiv declined"
@@ -4132,7 +4168,7 @@ msgstr "Nuovo contatto"
 msgid "Name or campaign"
 msgstr "Nome o campagna"
 
-#: templates/people/lead_board.html:17
+#: templates/people/lead_board.html:16
 #, python-format
 msgid ""
 "Drag a card to change its stage. Red: no contact for %(days)s day or more."
@@ -4141,36 +4177,36 @@ msgid_plural ""
 msgstr[0] "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorno o più."
 msgstr[1] "Trascina una scheda per cambiare fase. Rosso: nessun contatto da %(days)s giorni o più."
 
-#: templates/people/lead_board.html:31
+#: templates/people/lead_board.html:30
 msgid "not contacted yet"
 msgstr "non ancora contattato"
 
-#: templates/people/lead_board.html:31
+#: templates/people/lead_board.html:30
 msgid "contacted today"
 msgstr "contattato oggi"
 
-#: templates/people/lead_board.html:31
+#: templates/people/lead_board.html:30
 #, python-format
 msgid "%(days)s day since contact"
 msgid_plural "%(days)s days since contact"
 msgstr[0] "%(days)s giorno dall'ultimo contatto"
 msgstr[1] "%(days)s giorni dall'ultimo contatto"
 
-#: templates/people/lead_board.html:46
+#: templates/people/lead_board.html:45
 msgid ""
 "Lost leads are not shown on the board; find them under List → Lost. "
 "Completed leads show for 30 days."
 msgstr "I contatti persi non compaiono nella bacheca; li trovi in Elenco → Persi. I contatti completati restano visibili per 30 giorni."
 
-#: templates/people/lead_board.html:51 templates/people/person_detail.html:72
+#: templates/people/lead_board.html:50 templates/people/person_detail.html:72
 msgid "Why was the lead lost?"
 msgstr "Perché il contatto è stato perso?"
 
-#: templates/people/lead_board.html:55 templates/people/person_detail.html:72
+#: templates/people/lead_board.html:54 templates/people/person_detail.html:72
 msgid "Mark as lost"
 msgstr "Segna come perso"
 
-#: templates/people/lead_board.html:65
+#: templates/people/lead_board.html:64
 msgid "Could not save. Check the connection and try again."
 msgstr "Impossibile salvare. Controlla la connessione e riprova."
 
@@ -4228,23 +4264,23 @@ msgstr "Provenienza"
 msgid "All sources"
 msgstr "Tutte le provenienze"
 
-#: templates/people/lead_list.html:26
+#: templates/people/lead_list.html:27
 msgid "All campaigns"
 msgstr "Tutte le campagne"
 
-#: templates/people/lead_list.html:29 templates/people/patient_list.html:17
+#: templates/people/lead_list.html:30 templates/people/patient_list.html:14
 msgid "Sort"
 msgstr "Ordina"
 
-#: templates/people/lead_list.html:30 templates/people/patient_list.html:19
+#: templates/people/lead_list.html:31 templates/people/patient_list.html:16
 msgid "Newest first"
 msgstr "Più recenti"
 
-#: templates/people/lead_list.html:31 templates/people/patient_list.html:20
+#: templates/people/lead_list.html:32 templates/people/patient_list.html:17
 msgid "Oldest first"
 msgstr "Meno recenti"
 
-#: templates/people/lead_list.html:32 templates/people/patient_list.html:18
+#: templates/people/lead_list.html:33 templates/people/patient_list.html:15
 msgid "Name A–Z"
 msgstr "Nome A–Z"
 
@@ -4284,23 +4320,15 @@ msgstr "Scritta il %(when)s. Il testo precedente resta nella cronologia."
 msgid "Save note"
 msgstr "Salva nota"
 
-#: templates/people/patient_list.html:13
-msgid "Tag"
-msgstr "Etichetta"
-
-#: templates/people/patient_list.html:14
-msgid "All tags"
-msgstr "Tutte le etichette"
-
-#: templates/people/patient_list.html:36
+#: templates/people/patient_list.html:32
 msgid "No patients match."
 msgstr "Nessun paziente corrisponde."
 
-#: templates/people/patient_list.html:36
+#: templates/people/patient_list.html:32
 msgid "No patients yet. Add one, or convert a lead."
 msgstr "Ancora nessun paziente. Aggiungine uno o converti un contatto."
 
-#: templates/people/person_detail.html:22 templates/people/search.html:23
+#: templates/people/person_detail.html:22 templates/people/search.html:22
 msgid "Lead"
 msgstr "Contatto"
 
@@ -4310,8 +4338,8 @@ msgid "%(age)s years"
 msgstr "%(age)s anni"
 
 #: templates/people/person_detail.html:30
-msgid "Automatic, from the visits"
-msgstr "Automatico, dalle visite"
+msgid "Set by the CRM by itself"
+msgstr "Impostato dal CRM da solo"
 
 #: templates/people/person_detail.html:33
 msgid "Remove tag"
@@ -4405,7 +4433,7 @@ msgstr "bozza"
 msgid "earlier versions"
 msgstr "versioni precedenti"
 
-#: templates/people/person_detail.html:144 templates/quotations/list.html:29
+#: templates/people/person_detail.html:144 templates/quotations/list.html:28
 msgid "No preventivi yet."
 msgstr "Ancora nessun preventivo."
 
@@ -4505,19 +4533,19 @@ msgstr "Altri dettagli (facoltativi)"
 msgid "Name, phone, email, campaign or preventiv"
 msgstr "Nome, telefono, email, campagna o preventivo"
 
-#: templates/people/search.html:17
+#: templates/people/search.html:16
 msgid "People"
 msgstr "Persone"
 
-#: templates/people/search.html:25
+#: templates/people/search.html:24
 msgid "No one found."
 msgstr "Nessuno trovato."
 
-#: templates/people/search.html:28
+#: templates/people/search.html:27
 msgid "Leads from matching campaigns"
 msgstr "Contatti dalle campagne trovate"
 
-#: templates/people/search.html:37
+#: templates/people/search.html:36
 msgid "Type at least 2 characters."
 msgstr "Scrivi almeno 2 caratteri."
 
@@ -5105,6 +5133,25 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:94
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#, python-format
+#~ msgid "Visit %(n)s %(status)s"
+#~ msgstr "Visita %(n)s %(status)s"
+
+#~ msgid ""
+#~ "Every change is recorded automatically and can't be edited or deleted. "
+#~ "With the shared login, the history shows the shared account, not which "
+#~ "person made the change."
+#~ msgstr ""
+#~ "Ogni modifica viene registrata automaticamente e non può essere "
+#~ "modificata o eliminata. Con l'accesso condiviso, la cronologia mostra "
+#~ "l'account condiviso, non la persona che ha fatto la modifica."
+
+#~ msgid "Filter"
+#~ msgstr "Filtra"
+
+#~ msgid "Automatic, from the visits"
+#~ msgstr "Automatico, dalle visite"
 
 #~ msgid "Call"
 #~ msgstr "Chiama"

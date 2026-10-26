@@ -4,6 +4,7 @@
      data-confirm-text (smaller explanation), data-ok (button label), data-danger (red button),
      data-reason="field name" (asks for a short reason and puts it in that field of the form).
    - ddcToast(): a short message in the corner, used instead of alert(). Saved/changed messages fade by themselves.
+   - Filter bars (form.filters) apply as soon as something changes; there is no Search button.
    - The developer card in the bottom right corner flips open on a click and closes by itself. */
 (function () {
   var L = document.body.dataset;
@@ -61,6 +62,27 @@
     fade(li);
     li.addEventListener("click", function () { li.remove(); });
   });
+
+  // Filter bars apply by themselves: a choice at once, typed text after a short pause (the cursor stays in the box).
+  document.querySelectorAll("form.filters").forEach(function (form) {
+    var wait = null;
+    form.addEventListener("change", function (e) { if (e.target.type !== "search" && e.target.type !== "text") { form.requestSubmit(); } });
+    form.querySelectorAll("input[type=search], input[type=text]").forEach(function (input) {
+      input.addEventListener("input", function () {
+        clearTimeout(wait);
+        wait = setTimeout(function () {
+          try { sessionStorage.setItem("ddc-refocus", location.pathname + "|" + input.name); } catch (e) { /* private mode */ }
+          form.requestSubmit();
+        }, 450);
+      });
+    });
+  });
+  try {
+    var refocus = (sessionStorage.getItem("ddc-refocus") || "").split("|");
+    sessionStorage.removeItem("ddc-refocus");
+    var box = refocus[0] === location.pathname && document.querySelector('form.filters [name="' + refocus[1] + '"]');
+    if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+  } catch (e) { /* private mode */ }
 
   var dev = document.getElementById("dev-card"), timer = null;
   if (dev) {

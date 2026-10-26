@@ -135,11 +135,22 @@ class Tag(models.Model):
 
     name = models.CharField(_("name"), max_length=40, unique=True)
     color = models.CharField(_("colour"), max_length=7, default="#0F766E", validators=[hex_color])
+    # set for the automatic tags (apps/people/auto_tags.py), which the CRM adds and removes by itself
+    key = models.CharField(max_length=30, null=True, blank=True, unique=True, editable=False)
 
     class Meta:
         ordering = ["name"]
 
     def __str__(self):
+        return str(self.label)
+
+    @property
+    def label(self):
+        """The name to show: automatic tags in the CRM's language."""
+        if self.key:
+            from apps.people.auto_tags import AUTO
+
+            return AUTO.get(self.key, self.name)
         return self.name
 
     @classmethod

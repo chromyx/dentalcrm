@@ -304,7 +304,15 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .pill.status-planned { background: #f1f5f9; color: #475569; }
 .pill.status-paid { background: var(--ok-soft); color: #166534; }
 .pill.status-cancelled { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; }
-.tag.auto { background: #e5ecf5; color: #2f4f7f; text-decoration: none; }
+/* Automatic tags (set by the CRM): one colour per kind so they are told apart at a glance */
+.tag.auto { background: #e5ecf5; color: #2f4f7f; text-decoration: none; font-weight: 600; }
+.tag.k-in_clinic { background: #dcfce7; color: #14532d; }
+.tag.k-visit_booked, .tag.k-video_booked { background: #e0ecff; color: #1e3a8a; }
+.tag.k-flight_booked, .tag.k-hotel_booked { background: #e0f2fe; color: #075985; }
+.tag.k-quote_sent { background: #fef3c7; color: #854d0e; }
+.tag.k-quote_accepted, .tag.k-treatment_done { background: #dcfce7; color: #166534; }
+.tag.k-quote_expired { background: #f1f1f2; color: #52525b; }
+.tag.k-payment_due { background: var(--danger-soft); color: var(--danger); }
 .qb-table td { vertical-align: top; }
 /* Visit treatments: one clearly separated card per treatment, added with "+ Add treatment" */
 .qb-row.visit-row { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px 12px; margin: 0 0 10px; background: var(--bg); }

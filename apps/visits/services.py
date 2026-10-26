@@ -154,11 +154,6 @@ def mark_done(visit):
     return visit
 
 
-def auto_tags(person):
-    """Tags shown automatically on the profile: every visit still to come, e.g. "Visit 1 projected 08.11"."""
-    return [v.tag for v in Visit.objects.filter(person=person, status__in=OPEN)]
-
-
 def for_today(days=14):
     """Visits coming up in the next days, and past ones not yet marked done (they need an update)."""
     today = timezone.localdate()

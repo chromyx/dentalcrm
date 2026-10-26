@@ -5,7 +5,7 @@
 {% block content %}
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
 <h1>{% translate "History of changes" %}</h1>
-<p class="muted">{% translate "Every change is recorded automatically and can't be edited or deleted. With the shared login, the history shows the shared account, not which person made the change." %}</p>
+<p class="muted">{% translate "Every change is recorded automatically, with who made it, and can't be edited or deleted." %}</p>
 
 <form method="get" class="card filters">
   <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'Search record' %}" aria-label="{% translate 'Search record' %}">
@@ -19,7 +19,6 @@
   </select>
   <label>{% translate "From" %} <input type="date" name="from" value="{{ filters.from }}"></label>
   <label>{% translate "To" %} <input type="date" name="to" value="{{ filters.to }}"></label>
-  <button class="btn primary" type="submit">{% translate "Filter" %}</button>
 </form>
 
 {% for log in page %}

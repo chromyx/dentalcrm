@@ -5,7 +5,6 @@
 {% block content %}
 <form method="get" class="card filters">
   <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone, email, campaign or preventiv' %}" aria-label="{% translate 'Search' %}" autofocus>
-  <button class="btn primary" type="submit">{% translate "Search" %}</button>
 </form>
 {% if q|length >= 2 %}
   {% if quotations %}

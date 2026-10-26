@@ -6,7 +6,6 @@ Travel (flights, hotels) attaches to a visit in step D3.
 
 from django.core.validators import MinValueValidator
 from django.db import models
-from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
@@ -49,12 +48,6 @@ class Visit(ArchivableModel, SampleDataMixin):
     @property
     def label(self):
         return _("Visit %(n)s") % {"n": self.number}
-
-    @property
-    def tag(self):
-        """The automatic tag on the profile, e.g. "Visit 1 projected 08.11"."""
-        text = _("Visit %(n)s %(status)s") % {"n": self.number, "status": self.get_status_display().lower()}
-        return f"{text} {date_format(self.date, 'd.m')}" if self.date else text
 
     @property
     def subtotal(self):

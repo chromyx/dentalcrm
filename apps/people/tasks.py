@@ -12,3 +12,11 @@ def refresh_journeys():
         before = profile.journey_stage
         count += refresh_journey(profile.person) != before
     return count
+
+
+@shared_task(name="people.refresh_auto_tags")
+def refresh_auto_tags():
+    """Hourly: automatic tags that change with time alone (a visit that is over, a flight that has landed)."""
+    from .auto_tags import refresh_all
+
+    return refresh_all()

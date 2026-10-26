@@ -72,6 +72,9 @@ def lead_list(request):
         qs = qs.filter(stage=Lead.Stage.LOST)
     if source.isdigit():
         qs = qs.filter(source_id=int(source))
+    tag = request.GET.get("tag", "")
+    if tag.isdigit():
+        qs = qs.filter(person__tags__id=int(tag))
     campaign = request.GET.get("campaign", "")
     campaigns, form_names = services.campaign_choices(qs)
     if campaign:
@@ -82,7 +85,7 @@ def lead_list(request):
         lead.campaign_label = lead.campaign_name or (form_names.get(lead.form_id) and _("Form: %(name)s") % {"name": form_names[lead.form_id]}) or ""
     return render(request, "people/lead_list.html", {
         "page": page, "query_string": query_string, "sources": LeadSource.objects.all(), "campaigns": campaigns,
-        "filters": {"q": q, "status": status, "source": source, "sort": sort, "campaign": campaign},
+        "tags": Tag.objects.all(), "filters": {"q": q, "status": status, "source": source, "sort": sort, "campaign": campaign, "tag": tag},
     })
 
 
@@ -138,7 +141,7 @@ def person_detail(request, pk):
         "open_lead": next((lead for lead in leads if not lead.converted_at and not lead.is_archived), None),
         "notes_count": notes.count(),
         "note_form": NoteForm(),
-        "all_tags": Tag.objects.exclude(pk__in=person.tags.all()),
+        "all_tags": Tag.objects.filter(key=None).exclude(pk__in=person.tags.all()),
     }
     # Notes panel: the box to write a note, and the pinned notes. Every note is in the timeline (Pin / Edit there).
     context["pinned_notes"] = notes.filter(pinned=True)
@@ -158,7 +161,6 @@ def person_detail(request, pk):
         context["archived_quotations"] = Quotation.all_objects.filter(person=person, archived_at__isnull=False)
     from apps.visits import services as visit_services
 
-    context["visit_tags"] = visit_services.auto_tags(person)
     context["summary_next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
     last_quote = person.quotations.prefetch_related("versions").first()
     context["summary_quote"] = max(last_quote.versions.all(), key=lambda v: v.version_no) if last_quote else None
@@ -244,9 +246,11 @@ def lead_convert(request, pk):
 def person_tags(request, pk):
     person = get_object_or_404(Person, pk=pk)
     if name := request.POST.get("add", "").strip():
-        person.tags.add(Tag.get_or_create_by_name(name))
+        tag = Tag.get_or_create_by_name(name)
+        if not tag.key:  # automatic tags are set by the CRM only
+            person.tags.add(tag)
     if (remove := request.POST.get("remove", "")).isdigit():
-        person.tags.remove(int(remove))
+        person.tags.remove(*Tag.objects.filter(pk=int(remove), key=None))
     return redirect("people:detail", pk=person.pk)
 
 

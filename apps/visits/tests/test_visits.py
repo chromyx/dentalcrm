@@ -9,6 +9,7 @@ from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.people import auto_tags
 from apps.catalogue.models import Service
 from apps.people.models import Person
 from apps.people.services import timeline
@@ -139,9 +140,9 @@ class TestScreens:
         crown, guard = visit.items.all()
         assert (crown.quantity, crown.teeth, crown.unit_price) == (3, [16, 15, 14], svc(METAL).price)
         assert (guard.name, guard.amount) == (svc(IMPLANT).tr("name", "it"), D("80.00"))
-        assert services.auto_tags(person) == ["Visit 1 booked 08.11"]
+        assert "visit_booked" in auto_tags.current_keys(person)
         page = logged_in.get(reverse("people:detail", args=[person.pk]))
-        assert "Visit 1 booked 08.11" in page.content.decode()
+        assert "Visit booked" in page.content.decode()  # the automatic tag, set when the visit was saved
 
     def test_booked_needs_a_date_and_nothing_is_saved(self, logged_in, person):
         response = self.post_visit(logged_in, person, **{"v-date": ""})
@@ -153,7 +154,7 @@ class TestScreens:
         logged_in.post(reverse("visits:done", args=[visit.pk]))
         visit.refresh_from_db()
         assert visit.status == Visit.Status.DONE and visit.done_at is not None
-        assert services.auto_tags(person) == []
+        assert set(person.tags.values_list("key", flat=True)) == {"treatment_done"}
         assert "visit_done" in [i["kind"] for i in timeline(person)]
 
     def test_edit_changes_and_removes_rows(self, logged_in, person):
@@ -188,7 +189,7 @@ class TestScreens:
     def test_archived_visit_leaves_the_tag_and_tab(self, logged_in, person):
         visit = Visit.objects.create(person=person, number=1, date=date(2026, 11, 8))
         logged_in.post(reverse("visits:archive", args=[visit.pk]))
-        assert services.auto_tags(person) == [] and Visit.all_objects.filter(pk=visit.pk).exists()
+        assert not person.tags.exists() and Visit.all_objects.filter(pk=visit.pk).exists()
 
 
 class TestPdf:

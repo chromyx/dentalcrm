@@ -27,12 +27,12 @@
         {% if person.email %}<span>{{ person.email }}</span>{% endif %}
       </div>
       <div class="tags">
-        {% for t in visit_tags %}<a class="tag auto" href="?tab=visits" title="{% translate 'Automatic, from the visits' %}">{{ t }}</a>{% endfor %}
-        {% for t in person.tags.all %}
+        {% for t in person.tags.all %}{% if t.key %}<span class="tag auto k-{{ t.key }}" title="{% translate 'Set by the CRM by itself' %}">{{ t.label }}</span>{% endif %}{% endfor %}
+        {% for t in person.tags.all %}{% if not t.key %}
           <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-form">{% csrf_token %}
             <span class="tag">{{ t.name }} <button type="submit" name="remove" value="{{ t.pk }}" aria-label="{% translate 'Remove tag' %} {{ t.name }}">×</button></span>
           </form>
-        {% endfor %}
+        {% endif %}{% endfor %}
         <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-add">{% csrf_token %}
           <input name="add" list="tag-options" placeholder="+ {% translate 'tag' %}" aria-label="{% translate 'Add tag' %}" required maxlength="40">
           <datalist id="tag-options">{% for t in all_tags %}<option value="{{ t.name }}">{% endfor %}</datalist>

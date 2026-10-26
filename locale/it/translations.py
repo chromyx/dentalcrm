@@ -114,8 +114,6 @@ IT = {
         "I record vengono archiviati, non eliminati. Usa archive().",
     "sample data": "dati di esempio",
     "History of changes": "Cronologia delle modifiche",
-    "Every change is recorded automatically and can't be edited or deleted. With the shared login, the history shows the shared account, not which person made the change.":
-        "Ogni modifica viene registrata automaticamente e non può essere modificata o eliminata. Con l'accesso condiviso, la cronologia mostra l'account condiviso, non la persona che ha fatto la modifica.",
     "Search record": "Cerca record",
     "Action": "Azione",
     "All actions": "Tutte le azioni",
@@ -123,7 +121,6 @@ IT = {
     "All record types": "Tutti i tipi",
     "From": "Dal",
     "To": "Al",
-    "Filter": "Filtra",
     "Nothing recorded for these filters.": "Nessuna registrazione per questi filtri.",
     "Newer": "Più recenti",
     "Page %(n)s of %(total)s": "Pagina %(n)s di %(total)s",
@@ -728,7 +725,6 @@ IT = {
     'notes on the visit PDF': 'note sul PDF della visita',
     'from preventiv': 'dal preventivo',
     'visits': 'visite',
-    'Visit %(n)s %(status)s': 'Visita %(n)s %(status)s',
     'Add the EUR → ALL exchange rate in Settings, or type the price.': 'Aggiungi il cambio EUR → ALL nelle Impostazioni, oppure scrivi il prezzo.',
     'Mark the preventiv as accepted with the chosen option first.': "Prima segna il preventivo come accettato, con l'opzione scelta.",
     'Only a sent or accepted preventiv can fill in visits.': 'Solo un preventivo inviato o accettato può compilare le visite.',
@@ -740,7 +736,6 @@ IT = {
     'Visits planned: %(list)s.': 'Visite pianificate: %(list)s.',
     'Visit done': 'Visita fatta',
     'Visit added': 'Visita aggiunta',
-    'Automatic, from the visits': 'Automatico, dalle visite',
     'Next visit': 'Prossima visita',
     'update': 'aggiornare',
     'date passed: mark it done or move it': 'data passata: segnala come fatta o spostala',
@@ -1212,6 +1207,18 @@ IT = {
     "Mark this preventiv as sent?": "Segnare questo preventivo come inviato?",
     "It is saved, the final PDF is made and this version is locked. To change it later, Edit makes a new version and keeps this one as it was.":
         "Viene salvato, si crea il PDF definitivo e questa versione viene bloccata. Per cambiarlo in seguito, Modifica crea una nuova versione e lascia questa com'era.",
+    "In the clinic now": "In clinica ora",
+    "Visit booked": "Visita prenotata",
+    "Flight booked": "Volo prenotato",
+    "Hotel booked": "Hotel prenotato",
+    "Video call booked": "Videochiamata prenotata",
+    "Preventiv expired": "Preventivo scaduto",
+    "Payment due": "Pagamento dovuto",
+    "Treatment finished": "Trattamento concluso",
+    "Every change is recorded automatically, with who made it, and can't be edited or deleted.": "Ogni modifica viene registrata automaticamente, con chi l'ha fatta, e non può essere modificata o eliminata.",
+    "Set automatically": "Impostati automaticamente",
+    "Your tags": "I tuoi tag",
+    "Set by the CRM by itself": "Impostato dal CRM da solo",
 }
 
 PLURALS = {
