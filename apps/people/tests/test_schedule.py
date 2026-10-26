@@ -119,3 +119,18 @@ def test_remove_as_patient_puts_them_back_in_the_leads(logged_in, person):
     make_patient(direct)
     logged_in.post(reverse("people:remove_as_patient", args=[direct.pk]))
     assert not Person.objects.get(pk=direct.pk).is_patient and direct.leads.count() == 1
+
+
+def test_archive_from_the_top_of_the_patient_page_and_bring_back(logged_in, person):
+    from apps.people.services import make_patient
+
+    make_patient(person)
+    page = logged_in.get(reverse("people:detail", args=[person.pk])).content.decode()
+    assert reverse("people:archive", args=[person.pk]) in page.split('class="file-top"')[1].split("</div>")[0]
+    response = logged_in.post(reverse("people:archive", args=[person.pk]))
+    assert response.url == reverse("people:patient_list")
+    assert "Giulia Bianchi archived" in logged_in.get(response.url).content.decode()  # the message, once
+    assert "Giulia Bianchi" not in logged_in.get(reverse("people:patient_list")).content.decode()
+    assert "Giulia Bianchi" in logged_in.get(reverse("people:archived")).content.decode()
+    logged_in.post(reverse("people:archive", args=[person.pk]), {"restore": "1"})
+    assert "Giulia Bianchi" in logged_in.get(reverse("people:patient_list")).content.decode()

@@ -4,7 +4,21 @@
 {% block mobile_title %}{{ person.display_name }}{% endblock %}
 {% block spot %}person:{{ person.pk }}{% endblock %}
 {% block content %}
-<p><a href="{% if person.is_patient %}{% url 'people:patient_list' %}{% else %}{% url 'people:lead_list' %}{% endif %}">← {% if person.is_patient %}{% translate "Patients" %}{% else %}{% translate "Leads" %}{% endif %}</a></p>
+<div class="file-top">
+  <a href="{% if person.is_patient %}{% url 'people:patient_list' %}{% else %}{% url 'people:lead_list' %}{% endif %}">← {% if person.is_patient %}{% translate "Patients" %}{% else %}{% translate "Leads" %}{% endif %}</a>
+  {% if not person.is_archived %}
+  <span class="file-actions">
+    {% if person.is_patient %}
+    <form method="post" action="{% url 'people:remove_as_patient' person.pk %}" data-confirm="{% translate "Remove as patient? They go back to the leads. Notes, preventivi, visits and payments stay." %}" data-ok="{% translate 'Remove as patient' %}">
+      {% csrf_token %}<button class="btn small" type="submit">{% translate "Remove as patient" %}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{% url 'people:archive' person.pk %}" data-confirm="{% translate "Archive this person? They leave every list. Nothing is deleted: Patients → Archived brings them back." %}" data-ok="{% translate 'Archive' %}">
+      {% csrf_token %}<button class="btn small danger" type="submit">{% translate "Archive" %}</button>
+    </form>
+  </span>
+  {% endif %}
+</div>
 
 {% if person.is_archived %}
 <div class="card warn">
@@ -203,18 +217,6 @@
     {% endif %}
     </section>
 
-    {% if not person.is_archived and tab == "details" %}
-    <div class="file-end-actions">
-    {% if person.is_patient %}
-    <form method="post" action="{% url 'people:remove_as_patient' person.pk %}" data-confirm="{% translate "Remove as patient? They go back to the leads. Notes, preventivi, visits and payments stay." %}" data-ok="{% translate 'Remove as patient' %}">
-      {% csrf_token %}<button class="btn" type="submit">{% translate "Remove as patient" %}</button>
-    </form>
-    {% endif %}
-    <form method="post" action="{% url 'people:archive' person.pk %}" data-confirm="{% translate "Archive this person? Nothing is deleted and it can be restored." %}">
-      {% csrf_token %}<button class="btn" type="submit">{% translate "Archive" %}</button>
-    </form>
-    </div>
-    {% endif %}
   </div>
 </div>
 <script>

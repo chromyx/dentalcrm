@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Archived" %}{% endblock %}
+{% block mobile_title %}{% translate "Archived" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:patient_list' %}">← {% translate "Patients" %}</a></p>
+<div class="page-head"><h1>{% translate "Archived" %} <span class="count">{{ people|length }}</span></h1></div>
+<form method="get" class="card filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone or email' %}" aria-label="{% translate 'Search' %}">
+</form>
+<section class="card">
+  <p class="muted small">{% translate "Archived patients and leads. Nothing was deleted: Restore puts them back in their list." %}</p>
+  {% for person in people %}
+    <div class="work-row">
+      {% include "people/_avatar.html" %}
+      <a class="work-main" href="{% url 'people:detail' person.pk %}">
+        <strong>{{ person.display_name }}</strong>
+        <small>{% if person.patient %}{% translate "Patient" %}{% else %}{% translate "Lead" %}{% endif %} · {% blocktranslate with day=person.archived_at|date:"d.m.Y" %}archived {{ day }}{% endblocktranslate %}</small>
+      </a>
+      <span class="work-actions">
+        <form method="post" action="{% url 'people:archive' person.pk %}">{% csrf_token %}<input type="hidden" name="restore" value="1">
+          <button class="btn small" type="submit">{% translate "Restore" %}</button></form>
+      </span>
+    </div>
+  {% empty %}<p class="muted">{% translate "Nobody is archived." %}</p>{% endfor %}
+</section>
+{% endblock %}

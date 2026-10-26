@@ -5,7 +5,8 @@
 {% block content %}
 <div class="page-head">
   <h1>{% translate "Patients" %}</h1>
-  <a class="btn primary" href="{% url 'people:patient_create' %}">+ {% translate "New patient" %}</a>
+  <span class="actions"><a class="btn" href="{% url 'people:archived' %}">{% translate "Archived" %}</a>
+  <a class="btn primary" href="{% url 'people:patient_create' %}">+ {% translate "New patient" %}</a></span>
 </div>
 
 <form method="get" class="card filters">

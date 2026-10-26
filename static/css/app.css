@@ -934,4 +934,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 /* Coming up: visits and follow-ups side by side on a wide screen */
 .coming-up { display: grid; gap: 14px; }
 @media (min-width: 1000px) { .coming-up { grid-template-columns: 1fr 1fr; align-items: start; } }
-.file-end-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Patient page: back link on the left, Remove as patient / Archive on the right */
+.file-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.file-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.danger { color: var(--danger); border-color: var(--danger-soft); }

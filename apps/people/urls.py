@@ -7,6 +7,7 @@ app_name = "people"
 urlpatterns = [
     path("patients/", views.patient_list, name="patient_list"),
     path("patients/new/", views.patient_create, name="patient_create"),
+    path("patients/archived/", views.archived_people, name="archived"),
     path("leads/", views.lead_list, name="lead_list"),
     path("leads/board/", views_work.lead_board, name="lead_board"),
     path("coming-up/", views_work.coming_up, name="coming_up"),

@@ -87,6 +87,15 @@ def patient_list(request):
     })
 
 
+def archived_people(request):
+    """Everyone archived (patients and leads), newest first, to open or bring back."""
+    people = Person.all_objects.filter(archived_at__isnull=False).select_related("patient").order_by("-archived_at")
+    q = request.GET.get("q", "").strip()
+    if q:
+        people = _search(people, q)
+    return render(request, "people/archived.html", {"people": people[:200], "q": q, "nav_active": "patients"})
+
+
 def lead_list(request):
     qs = Lead.objects.select_related("person", "source").prefetch_related("person__tags")
     q = request.GET.get("q", "").strip()
@@ -319,11 +328,14 @@ def person_archive(request, pk):
                     record.restore()
             messages.success(request, _("Restored."))
         else:
+            was_patient = person.is_patient
             for record in [getattr(person, "patient", None), *Lead.objects.filter(person=person)]:
                 if record is not None:
                     record.archive()
             person.archive()
-            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+            messages.success(request, _("%(name)s archived. Nothing was deleted: Patients → Archived brings them back.")
+                             % {"name": person.display_name})
+            return redirect("people:patient_list" if was_patient else "people:lead_list")
     return redirect("people:detail", pk=person.pk)
 
 

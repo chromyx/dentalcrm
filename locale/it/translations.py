@@ -202,7 +202,6 @@ IT = {
     "Edit %(name)s": "Modifica %(name)s",
     "%(name)s is now a patient.": "%(name)s ora è un paziente.",
     "Restored.": "Ripristinato.",
-    "Archived. Nothing was deleted; it can be restored.": "Archiviato. Nulla è stato eliminato; si può ripristinare.",
     "Previous": "Precedente",
     "Next": "Successiva",
     "Possible duplicate": "Possibile duplicato",
@@ -252,8 +251,6 @@ IT = {
     "Notes": "Note",
     "Visits": "Visite",
     "Added directly as a patient.": "Aggiunto direttamente come paziente.",
-    "Archive this person? Nothing is deleted and it can be restored.":
-        "Archiviare questa persona? Nulla viene eliminato e si può ripristinare.",
     "Archive": "Archivia",
     "Back": "Indietro",
     "More details (optional)": "Altri dettagli (facoltativi)",
@@ -1348,6 +1345,11 @@ IT = {
     "Replace": "Sostituisci",
     "The promotional price of %(total)s is paid in two halves: %(first)s (50%%) at the first visit and %(second)s (50%%) at the second visit.": "Il prezzo promozionale di %(total)s si paga in due metà: %(first)s (50%%) alla prima visita e %(second)s (50%%) alla seconda visita.",
     "Half at each visit. The PDF says so in Summary and conditions, with these amounts.": "Metà a ogni visita. Il PDF lo scrive in Riepilogo e condizioni, con questi importi.",
+    "%(name)s archived. Nothing was deleted: Patients → Archived brings them back.": "%(name)s archiviato. Non è stato cancellato nulla: Pazienti → Archiviati lo riporta indietro.",
+    "Archived patients and leads. Nothing was deleted: Restore puts them back in their list.": "Pazienti e contatti archiviati. Non è stato cancellato nulla: Ripristina li rimette nella loro lista.",
+    "archived %(day)s": "archiviato il %(day)s",
+    "Nobody is archived.": "Nessuno è archiviato.",
+    "Archive this person? They leave every list. Nothing is deleted: Patients → Archived brings them back.": "Archiviare questa persona? Esce da tutte le liste. Non si cancella nulla: Pazienti → Archiviati la riporta indietro.",
 }
 
 PLURALS = {
