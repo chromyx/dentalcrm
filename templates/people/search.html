@@ -9,7 +9,7 @@
 </form>
 {% if q|length >= 2 %}
   {% if quotations %}
-    <h2>{% translate "Preventivs" %} <span class="count">{{ quotations|length }}</span></h2>
+    <h2>{% translate "Preventivi" %} <span class="count">{{ quotations|length }}</span></h2>
     <div class="list">{% for quotation in quotations %}
       <a class="row" href="{% url 'quotations:list' %}?q={{ quotation.reference|urlencode }}"><span class="row-main"><strong>{{ quotation.reference }}</strong><small class="muted">{{ quotation.person.display_name }}</small></span></a>
     {% endfor %}</div>

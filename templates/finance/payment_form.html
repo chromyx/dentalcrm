@@ -17,7 +17,7 @@
 {% if payment.pk %}
 <div class="actions" style="margin-top:12px">
   <a class="btn" href="{% url 'finance:payment_receipt' payment.pk %}" target="_blank" rel="noopener">{% translate "Receipt PDF" %}</a>
-  <form method="post" action="{% url 'finance:payment_archive' payment.pk %}"{% if not payment.is_archived %} onsubmit="return confirm('{% filter escapejs %}{% translate "Archive this payment? Nothing is deleted and it can be restored." %}{% endfilter %}')"{% endif %}>{% csrf_token %}
+  <form method="post" action="{% url 'finance:payment_archive' payment.pk %}"{% if not payment.is_archived %} data-confirm="{% translate "Archive this payment? Nothing is deleted and it can be restored." %}"{% endif %}>{% csrf_token %}
     {% if payment.is_archived %}<input type="hidden" name="restore" value="1"><button class="btn" type="submit">{% translate "Restore" %}</button>
     {% else %}<button class="btn" type="submit">{% translate "Archive" %}</button>{% endif %}
   </form>

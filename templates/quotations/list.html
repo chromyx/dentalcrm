@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load i18n money %}
-{% block title %}{% translate "Preventivs" %}{% endblock %}
-{% block mobile_title %}{% translate "Preventivs" %}{% endblock %}
+{% block title %}{% translate "Preventivi" %}{% endblock %}
+{% block mobile_title %}{% translate "Preventivi" %}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>{% translate "Preventivs" %}</h1></div>
+<div class="page-head"><h1>{% translate "Preventivi" %}</h1></div>
 <p class="muted small">{% translate "To start a preventiv, open the patient or lead and tap “+ Preventiv”." %}</p>
 <form method="get" class="card filters">
   <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Reference or name' %}" aria-label="{% translate 'Search' %}">
@@ -26,7 +26,7 @@
     </span>
   </a>
 {% empty %}
-  <div class="card muted">{% translate "No preventivs yet." %}</div>
+  <div class="card muted">{% translate "No preventivi yet." %}</div>
 {% endfor %}
 </div>
 {% include "partials/pager.html" %}

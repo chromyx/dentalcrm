@@ -61,7 +61,7 @@ def service_edit(request, pk):
 def service_archive(request, pk):
     service = get_object_or_404(Service, pk=pk)
     service.archive()
-    messages.success(request, _("%(name)s removed from the price list. Old preventivs keep their copy.") % {"name": service})
+    messages.success(request, _("%(name)s removed from the price list. Old preventivi keep their copy.") % {"name": service})
     return redirect("catalogue:services")
 
 

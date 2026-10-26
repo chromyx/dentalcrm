@@ -24,7 +24,7 @@ NAV = [
     NavItem("dashboard", _("Today"), "core:home"),
     NavItem("leads", _("Leads"), "people:lead_list"),
     NavItem("patients", _("Patients"), "people:patient_list"),
-    NavItem("quotations", _("Preventivs"), "quotations:list"),
+    NavItem("quotations", _("Preventivi"), "quotations:list"),
     NavItem("finance", _("Finances"), "finance:overview"),
     NavItem("calendar", _("Calendar"), "visits:calendar"),
     NavItem("campaigns", _("Campaigns"), "marketing:campaigns"),

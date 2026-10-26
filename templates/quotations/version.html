@@ -12,7 +12,7 @@
       <form method="post" action="{% url 'quotations:archive' quotation.pk %}">{% csrf_token %}<input type="hidden" name="restore" value="1"><button class="btn primary" type="submit">{% translate "Restore" %}</button></form>
     {% elif editable %}
       <button class="btn primary" type="submit" form="builder" name="action" value="save_preview">{% translate "PDF preview" %}</button>
-      <form method="post" onsubmit="return confirm('{% filter escapejs %}{% if version.version_no == 1 %}{% translate "Delete this preventiv? It goes to the archive and can be restored." %}{% else %}{% translate "Delete this draft version? The sent versions stay." %}{% endif %}{% endfilter %}')">
+      <form method="post" data-danger data-ok="{% translate 'Delete' %}" {% if version.version_no == 1 %}data-confirm="{% translate 'Delete this preventiv?' %}" data-confirm-text="{% translate "It stays in the bin on the patient's Preventivi tab for 6 hours and can be restored there. After that it is gone for good." %}"{% else %}data-confirm="{% translate 'Delete this draft version?' %}" data-confirm-text="{% translate 'The versions already sent stay exactly as they are.' %}"{% endif %}>
         {% csrf_token %}<input type="hidden" name="action" value="discard"><button class="btn" type="submit">{% translate "Delete" %}</button></form>
     {% else %}
       <a class="btn primary" href="{% url 'quotations:pdf' version.pk %}">PDF</a>
@@ -21,7 +21,7 @@
       {% if is_latest %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="revise"><button class="btn" type="submit" title="{% translate 'Makes a new version to change; the sent one stays exactly as it was.' %}">{% translate "Edit" %}</button></form>
       {% else %}<a class="btn" href="{% url 'quotations:version' versions.0.pk %}">{% translate "Go to the newest version" %}</a>{% endif %}
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="duplicate"><button class="btn" type="submit">{% translate "Copy" %}</button></form>
-      <form method="post" action="{% url 'quotations:archive' quotation.pk %}" onsubmit="return confirm('{% filter escapejs %}{% translate "Delete this preventiv with all its versions? It goes to the archive and can be restored." %}{% endfilter %}')">{% csrf_token %}<button class="btn" type="submit">{% translate "Delete" %}</button></form>
+      <form method="post" action="{% url 'quotations:archive' quotation.pk %}" data-danger data-ok="{% translate 'Delete' %}" data-confirm="{% translate 'Delete this preventiv and all its versions?' %}" data-confirm-text="{% translate "It stays in the bin on the patient's Preventivi tab for 6 hours and can be restored there. After that it is gone for good." %}">{% csrf_token %}<button class="btn" type="submit">{% translate "Delete" %}</button></form>
     {% endif %}
     {% if versions|length > 1 %}
       <span class="muted small">{% translate "Versions" %}:
@@ -135,7 +135,7 @@
   <div class="save-bar">
     <span class="save-total">{% translate "Total" %} <strong>{% for r in result.options %}{% if r.label %}{{ r.label }}: {% endif %}{% money r.total version.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}</strong></span>
     <button class="btn primary" type="submit" name="action" value="save">{% translate "Save" %}</button>
-    <button class="btn" type="submit" name="action" value="save_send" onclick="return confirm('{% filter escapejs %}{% translate "Save, create the final PDF and lock this version?" %}{% endfilter %}')">{% translate "Save and mark as sent" %}</button>
+    <button class="btn" type="submit" name="action" value="save_send" data-confirm="{% translate 'Mark this preventiv as sent?' %}" data-confirm-text="{% translate 'It is saved, the final PDF is made and this version is locked. To change it later, Edit makes a new version and keeps this one as it was.' %}" data-ok="{% translate 'Mark as sent' %}">{% translate "Save and mark as sent" %}</button>
   </div>
 </form>
 

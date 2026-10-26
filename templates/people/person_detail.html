@@ -70,7 +70,7 @@
   <form method="post" action="{% url 'people:lead_stage' current_lead.pk %}" class="stage-form">
     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
     <label class="muted" for="stage-select">{% translate "Lead stage" %}</label>
-    <select id="stage-select" name="stage" onchange="if(this.value==='lost'){var r=prompt('{% filter escapejs %}{% translate "Why was the lead lost?" %}{% endfilter %}');if(!r){this.value='{{ current_lead.stage }}';return;}this.form.lost_reason.value=r;}this.form.submit()">
+    <select id="stage-select" name="stage" onchange="var s=this;if(s.value!=='lost'){s.form.submit();return;}ddcAsk({title:'{% filter escapejs %}{% translate "Why was the lead lost?" %}{% endfilter %}',reason:true,ok:'{% filter escapejs %}{% translate "Mark as lost" %}{% endfilter %}'}).then(function(r){if(r===false){s.value='{{ current_lead.stage }}';return;}s.form.lost_reason.value=r;s.form.submit();})">
       {% for value, label in stages %}<option value="{{ value }}" {% if value == current_lead.stage %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
     <input type="hidden" name="lost_reason" value="">
@@ -130,9 +130,9 @@
           <div class="muted small">{{ q.current_version.title }} · {% if q.current_version.sent_at %}{% translate "sent" %} {{ q.current_version.sent_at|date:"d.m.Y" }}{% else %}{% translate "draft" %}, {{ q.current_version.created_at|date:"d.m.Y" }}{% endif %}
             {% if q.older_versions %} · {% translate "earlier versions" %}: {% for v in q.older_versions %}<a href="{% url 'quotations:version' v.pk %}">v{{ v.version_no }}</a> {% endfor %}{% endif %}</div>
         </div>
-      {% empty %}<p class="muted">{% translate "No preventivs yet." %}</p>{% endfor %}
+      {% empty %}<p class="muted">{% translate "No preventivi yet." %}</p>{% endfor %}
       {% if archived_quotations %}
-        <details class="more"><summary>{% blocktranslate count n=archived_quotations|length %}{{ n }} deleted preventiv{% plural %}{{ n }} deleted preventivs{% endblocktranslate %}</summary>
+        <details class="more"><summary>{% blocktranslate count n=archived_quotations|length %}{{ n }} deleted preventiv{% plural %}{{ n }} deleted preventivi{% endblocktranslate %}</summary>
           {% for q in archived_quotations %}<div class="split-row"><span>{{ q.reference }} · {{ q.created_at|date:"d.m.Y" }}</span>
             <form method="post" action="{% url 'quotations:archive' q.pk %}">{% csrf_token %}<input type="hidden" name="restore" value="1"><button class="btn small" type="submit">{% translate "Restore" %}</button></form></div>{% endfor %}
         </details>
@@ -187,7 +187,7 @@
     </section>
 
     {% if not person.is_archived and tab == "details" %}
-    <form method="post" action="{% url 'people:archive' person.pk %}" onsubmit="return confirm('{% filter escapejs %}{% translate "Archive this person? Nothing is deleted and it can be restored." %}{% endfilter %}')">
+    <form method="post" action="{% url 'people:archive' person.pk %}" data-confirm="{% translate "Archive this person? Nothing is deleted and it can be restored." %}">
       {% csrf_token %}<button class="btn" type="submit">{% translate "Archive" %}</button>
     </form>
     {% endif %}

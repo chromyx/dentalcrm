@@ -1,4 +1,4 @@
-"""Preventivs (quotations), spec §10. Design: docs/PREVENTIV.md.
+"""Preventivi (quotations), spec §10. Design: docs/PREVENTIV.md.
 
 A Quotation is the stable thing with a reference (DDC1026-MF). Each change after it has been sent is a
 new QuotationVersion; old versions keep their lines, prices, texts and status forever.
@@ -21,7 +21,7 @@ class Quotation(ArchivableModel, SampleDataMixin):
     class Meta:
         ordering = ["-created_at", "-id"]
         verbose_name = _("preventiv")
-        verbose_name_plural = _("preventivs")
+        verbose_name_plural = _("preventivi")
 
     def __str__(self):
         return self.reference

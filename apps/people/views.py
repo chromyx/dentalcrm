@@ -110,7 +110,7 @@ TABS = [
     # Six tabs, nothing repeated (decided with the clinic 2026-10-25). Notes live in the notes panel; appointments
     # will live inside visits; payments, costs and financing share Money; lead/campaign and history are in Details.
     ("overview", gettext_lazy("Overview"), ""),
-    ("preventivs", gettext_lazy("Preventivs"), ""),
+    ("preventivs", gettext_lazy("Preventivi"), ""),
     ("visits", gettext_lazy("Visits"), ""),
     ("money", gettext_lazy("Money"), ""),
     ("documents", gettext_lazy("Documents"), ""),

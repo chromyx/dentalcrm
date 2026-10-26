@@ -24,7 +24,7 @@
   <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "advertising, travel and clinic costs" %}</small></div>
   <div class="kpi {% if net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% money net "EUR" %}</strong><small class="muted">{% translate "received minus costs" %}</small></div>
   <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span><strong>{% money outstanding "EUR" %}</strong><small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
-  <div class="kpi"><span>{% translate "Preventivs accepted" %}</span><strong>{% money accepted_value "EUR" %}</strong><small class="muted">{% blocktranslate count n=accepted_count %}{{ n }} preventiv{% plural %}{{ n }} preventivs{% endblocktranslate %}</small></div>
+  <div class="kpi"><span>{% translate "Preventivi accepted" %}</span><strong>{% money accepted_value "EUR" %}</strong><small class="muted">{% blocktranslate count n=accepted_count %}{{ n }} preventiv{% plural %}{{ n }} preventivi{% endblocktranslate %}</small></div>
 </div>
 {% if missing_rate %}<p class="warn card small">{% blocktranslate count n=missing_rate %}{{ n }} cost in lek has no exchange rate yet and is not counted. Add the rate in Settings.{% plural %}{{ n }} costs in lek have no exchange rate yet and are not counted. Add the rate in Settings.{% endblocktranslate %}</p>{% endif %}
 

@@ -59,4 +59,4 @@ def test_tomorrow_and_waiting_preventivs_on_today(logged_in, person):
     quotes.mark_sent(version)
     html = logged_in.get(reverse("core:home")).content.decode()
     assert "Tomorrow" in html and "second opinion" in html
-    assert version.display_ref in html.split("Preventivs waiting for an answer")[1]
+    assert version.display_ref in html.split("Preventivi waiting for an answer")[1]

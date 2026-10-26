@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Dream Dental">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
-<body>
+<body data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
 <div class="shell">
   {# Side menu: always shown on a computer; on a phone it opens from "More" in the bottom bar. #}
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
@@ -49,7 +49,6 @@
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </main>
-    {% include "partials/developer_credit.html" %}
   </div>
 </div>
 
@@ -70,6 +69,8 @@
   <a class="btn" href="{% url 'people:search' %}">{% translate "Find a person to log a contact" %}</a>
 </div>
 
+{% include "partials/developer_credit.html" %}
+<script src="{% static 'js/app.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
 <script>
   (function () {
     var scrim = null;

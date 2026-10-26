@@ -8,7 +8,7 @@ from pathlib import Path
 IT = {
     "Leads": "Contatti",
     "Patients": "Pazienti",
-    "Preventivs": "Preventivi",
+    "Preventivi": "Preventivi",
     "Travel": "Viaggi",
     "Settings": "Impostazioni",
     "Temporarily locked": "Accesso bloccato temporaneamente",
@@ -81,12 +81,12 @@ IT = {
     "New exchange rate saved. Earlier amounts keep the rate they used.":
         "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato.",
     "Clinic details": "Dati della clinica",
-    "Used on preventivs, PDFs and across the CRM.": "Usati nei preventivi, nei PDF e in tutto il CRM.",
+    "Used on preventivi, PDFs and across the CRM.": "Usati nei preventivi, nei PDF e in tutto il CRM.",
     "Save details": "Salva i dati",
     "Logo": "Logo",
     "Clinic logo": "Logo della clinica",
     "Remove logo": "Rimuovi logo",
-    "No logo yet. Preventivs show the clinic name instead.":
+    "No logo yet. Preventivi show the clinic name instead.":
         "Nessun logo. I preventivi mostrano invece il nome della clinica.",
     "PNG, JPEG or WEBP, up to 2 MB.": "PNG, JPEG o WEBP, fino a 2 MB.",
     "Upload logo": "Carica logo",
@@ -163,7 +163,7 @@ IT = {
     "date of birth": "data di nascita",
     "nationality": "nazionalità",
     "preferred language": "lingua preferita",
-    "Language of this person's preventivs and documents.": "Lingua dei preventivi e dei documenti di questa persona.",
+    "Language of this person's preventivi and documents.": "Lingua dei preventivi e dei documenti di questa persona.",
     "tags": "etichette",
     "profile photo": "foto profilo",
     "person": "persona",
@@ -357,7 +357,7 @@ IT = {
     "Added %(name)s.": "Aggiunto %(name)s.",
     "Saved %(name)s.": "Salvato %(name)s.",
     "Category added.": "Categoria aggiunta.",
-    "%(name)s removed from the price list. Old preventivs keep their copy.":
+    "%(name)s removed from the price list. Old preventivi keep their copy.":
         "%(name)s rimosso dal listino. I preventivi precedenti mantengono la loro copia.",
     "Package saved.": "Pacchetto salvato.",
     "Package removed.": "Pacchetto rimosso.",
@@ -387,10 +387,10 @@ IT = {
     "inactive": "non attivo",
     "List price total": "Totale a listino",
     "No packages yet.": "Ancora nessun pacchetto.",
-    "Remove this service from the price list? Old preventivs keep their copy.":
+    "Remove this service from the price list? Old preventivi keep their copy.":
         "Rimuovere questo servizio dal listino? I preventivi precedenti mantengono la loro copia.",
     "Remove from price list": "Rimuovi dal listino",
-    "These are starting prices. You can change any price on a preventiv for that patient; the price list stays as it is, and saved preventivs never change.":
+    "These are starting prices. You can change any price on a preventiv for that patient; the price list stays as it is, and saved preventivi never change.":
         "Questi sono prezzi di partenza. Puoi cambiare qualsiasi prezzo nel preventivo di quel paziente; il listino resta com'è e i preventivi salvati non cambiano mai.",
     "Add a service": "Aggiungi un servizio",
     "Add": "Aggiungi",
@@ -527,7 +527,7 @@ IT = {
     'reason (optional)': 'motivo (facoltativo)',
     'reference': 'riferimento',
     'preventiv': 'preventivo',
-    'preventivs': 'preventivi',
+    'preventivi': 'preventivi',
     'Draft': 'Bozza',
     'Sent': 'Inviato',
     'Accepted': 'Accettato',
@@ -589,7 +589,7 @@ IT = {
     'New preventiv': 'Nuovo preventivo',
     'draft': 'bozza',
     'earlier versions': 'versioni precedenti',
-    'No preventivs yet.': 'Ancora nessun preventivo.',
+    'No preventivi yet.': 'Ancora nessun preventivo.',
     'Name, phone, email, campaign or preventiv': 'Nome, telefono, email, campagna o preventivo',
     'To start a preventiv, open the patient or lead and tap “+ Preventiv”.': 'Per iniziare un preventivo, apri il paziente o il contatto e tocca “+ Preventivo”.',
     'Reference or name': 'Riferimento o nome',
@@ -701,7 +701,6 @@ IT = {
     'Each visit gets a description; the PDF adds “amount for the planned treatments” under it automatically. Tick a text to remove it.': 'Ogni visita ha una descrizione; il PDF aggiunge automaticamente sotto “importo per le prestazioni previste”. Spunta un testo per toglierlo.',
     'New text (optional)': 'Nuovo testo (facoltativo)',
     'never printed': 'mai stampata',
-    'Save, create the final PDF and lock this version?': 'Salvare, creare il PDF definitivo e bloccare questa versione?',
     'Save and mark as sent': 'Salva e segna come inviato',
     'Updated when you save.': 'Aggiornati quando salvi.',
     # A11 error pages
@@ -876,7 +875,7 @@ IT = {
     'Plan a follow-up or call': 'Pianifica un richiamo o una chiamata',
     'Cancel it': 'Annulla',
     "Today's schedule": 'Programma di oggi',
-    'Preventivs waiting for an answer': 'Preventivi in attesa di risposta',
+    'Preventivi waiting for an answer': 'Preventivi in attesa di risposta',
     'No preventiv is waiting for an answer.': 'Nessun preventivo in attesa di risposta.',
     'New treatment in the price list': 'Nuovo trattamento nel listino',
     # Phase 2: payments and Finances
@@ -916,7 +915,7 @@ IT = {
     'Net': 'Netto',
     'received minus costs': 'incassato meno costi',
     'Still to be paid': 'Ancora da incassare',
-    'Preventivs accepted': 'Preventivi accettati',
+    'Preventivi accepted': 'Preventivi accettati',
     'Last 12 months': 'Ultimi 12 mesi',
     'Received and costs per month, last 12 months': 'Incassato e costi per mese, ultimi 12 mesi',
     'Show as a table': 'Mostra come tabella',
@@ -1038,16 +1037,13 @@ IT = {
     'New, not contacted yet': 'Nuovi, non ancora contattati',
     # Preventiv actions at the top
     'Preventiv %(ref)s restored.': 'Preventivo %(ref)s ripristinato.',
-    "Preventiv %(ref)s deleted. It can be restored from the patient's Preventivs tab.": 'Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente.',
+    "Preventiv %(ref)s deleted. It can be restored from the patient's Preventivi tab.": 'Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente.',
     'Deleted.': 'Eliminato.',
     'PDF preview': 'Anteprima PDF',
-    'Delete this preventiv? It goes to the archive and can be restored.': "Eliminare questo preventivo? Va nell'archivio e si può ripristinare.",
-    'Delete this draft version? The sent versions stay.': 'Eliminare questa bozza? Le versioni inviate restano.',
     'Delete': 'Elimina',
     'Makes a new version to change; the sent one stays exactly as it was.': "Crea una nuova versione da modificare; quella inviata resta esattamente com'era.",
     'Go to the newest version': 'Vai alla versione più recente',
     'Copy': 'Copia',
-    'Delete this preventiv with all its versions? It goes to the archive and can be restored.': "Eliminare questo preventivo con tutte le versioni? Va nell'archivio e si può ripristinare.",
     'This preventiv is deleted (archived). Restore it to use it again.': 'Questo preventivo è eliminato (archiviato). Ripristinalo per usarlo di nuovo.',
     # B1 journey, D1 calendar
     '0 = off. Otherwise a follow-up is planned automatically when a preventiv is marked as sent.': '0 = disattivato. Altrimenti un richiamo viene pianificato automaticamente quando un preventivo è segnato come inviato.',
@@ -1139,7 +1135,7 @@ IT = {
     'The day at a glance': 'La giornata in breve',
     'Follow-ups due': 'Richiami da fare',
     'New leads': 'Nuovi contatti',
-    'Preventivs waiting': 'Preventivi in attesa',
+    'Preventivi waiting': 'Preventivi in attesa',
     'Visits, 14 days': 'Visite, 14 giorni',
     'Title, language and validity': 'Titolo, lingua e validità',
     'Discount and payment': 'Sconto e pagamento',
@@ -1197,6 +1193,23 @@ IT = {
     'Staff': 'Personale',
     'Only an administrator can change these settings.': 'Solo un amministratore può cambiare queste impostazioni.',
     'Who can log in, and their role': 'Chi può accedere, e il suo ruolo',
+    # 2026-10-26: pop-ups, developer card
+    "Yes": "Sì",
+    "Cancel": "Annulla",
+    "Close": "Chiudi",
+    "Developer": "Sviluppatore",
+    "Built and supported by": "Realizzato e supportato da",
+    "Mark as sent": "Segna come inviato",
+    "Mark as lost": "Segna come perso",
+    "Delete this preventiv?": "Eliminare questo preventivo?",
+    "Delete this draft version?": "Eliminare questa bozza?",
+    "The versions already sent stay exactly as they are.": "Le versioni già inviate restano esattamente come sono.",
+    "Delete this preventiv and all its versions?": "Eliminare questo preventivo con tutte le sue versioni?",
+    "It stays in the bin on the patient's Preventivi tab for 6 hours and can be restored there. After that it is gone for good.":
+        "Resta nel cestino della scheda Preventivi del paziente per 6 ore e lì si può ripristinare. Dopo viene eliminato definitivamente.",
+    "Mark this preventiv as sent?": "Segnare questo preventivo come inviato?",
+    "It is saved, the final PDF is made and this version is locked. To change it later, Edit makes a new version and keeps this one as it was.":
+        "Viene salvato, si crea il PDF definitivo e questa versione viene bloccata. Per cambiarlo in seguito, Modifica crea una nuova versione e lascia questa com'era.",
 }
 
 PLURALS = {

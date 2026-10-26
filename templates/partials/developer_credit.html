@@ -1,5 +1,16 @@
-{% load i18n %}<footer class="dev-credit">
-  <span>{% translate "CRM built and supported by" %} <strong>{{ developer.name }}</strong></span>
-  <a href="tel:{{ developer.phone }}">{{ developer.phone_display }}</a>
-  <a href="mailto:{{ developer.email }}">{{ developer.email }}</a>
-</footer>
+{% load i18n %}{# Developer card, bottom right of every page: a small badge that flips open to show who built and supports the CRM. #}
+<aside class="dev-card" id="dev-card" aria-label="{% translate 'Developer' %}">
+  <button type="button" class="dev-front" aria-expanded="false" aria-controls="dev-back" title="{% translate 'Built and supported by' %} {{ developer.name }}">
+    <span class="dev-mono">{{ developer.initials }}</span>
+  </button>
+  <div class="dev-back" id="dev-back">
+    <button type="button" class="dev-close" aria-label="{% translate 'Close' %}">×</button>
+    <span class="dev-mono">{{ developer.initials }}</span>
+    <div class="dev-info">
+      <small>{% translate "CRM built and supported by" %}</small>
+      <strong>{{ developer.name }}</strong>
+      <a href="tel:{{ developer.phone }}">{{ developer.phone_display }}</a>
+      <a href="mailto:{{ developer.email }}">{{ developer.email }}</a>
+    </div>
+  </div>
+</aside>

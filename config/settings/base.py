@@ -167,6 +167,7 @@ DEVELOPER = {
     "phone_display": env("DEVELOPER_PHONE_DISPLAY", default="+355 68 303 3333"),
     "email": env("DEVELOPER_EMAIL", default="bergishkembi7@gmail.com"),
 }
+DEVELOPER["initials"] = "".join(word[0] for word in DEVELOPER["name"].split()[:2]).upper()
 
 # Meta (docs/META.md). The Graph API version is updated here when Meta retires it (about every two years).
 META_GRAPH_VERSION = env("META_GRAPH_VERSION", default="v24.0")

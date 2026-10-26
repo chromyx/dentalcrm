@@ -46,7 +46,7 @@ class Person(ArchivableModel, SampleDataMixin):
     nationality = models.CharField(_("nationality"), max_length=60, blank=True)
     preferred_language = models.CharField(
         _("preferred language"), max_length=2, choices=Language.choices, default=Language.ITALIAN,
-        help_text=_("Language of this person's preventivs and documents."),
+        help_text=_("Language of this person's preventivi and documents."),
     )
     address = models.TextField(_("address"), blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name="people", verbose_name=_("tags"))

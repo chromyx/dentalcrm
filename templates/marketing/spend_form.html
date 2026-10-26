@@ -12,7 +12,7 @@
   <button class="btn primary wide" type="submit">{% translate "Save" %}</button>
 </form>
 {% if spend.pk %}
-<form method="post" action="{% url 'marketing:spend_delete' spend.pk %}" style="margin-top:12px" onsubmit="return confirm('{% filter escapejs %}{% translate "Remove this spend?" %}{% endfilter %}')">{% csrf_token %}
+<form method="post" action="{% url 'marketing:spend_delete' spend.pk %}" style="margin-top:12px" data-confirm="{% translate "Remove this spend?" %}" data-danger>{% csrf_token %}
   <button class="btn" type="submit">{% translate "Remove" %}</button>
 </form>
 {% endif %}

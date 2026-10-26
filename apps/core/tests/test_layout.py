@@ -21,7 +21,7 @@ def test_every_menu_item_opens(logged_in):
 def test_menu_is_compact(logged_in):
     """Decided 2026-10-25: travel lives in Money, appointments in visits/Calendar, exports and integrations in Settings."""
     html = logged_in.get(reverse("core:home")).content.decode()
-    for label in ["Today", "Leads", "Patients", "Preventivs", "Finances", "Calendar", "Campaigns", "Settings"]:
+    for label in ["Today", "Leads", "Patients", "Preventivi", "Finances", "Calendar", "Campaigns", "Settings"]:
         assert label in html
 
 

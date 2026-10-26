@@ -14,7 +14,7 @@
     {% if conn.last_error %}<p class="warn card small"><strong>{% translate "Last problem" %} ({{ conn.last_error_at|date:"d.m.Y H:i" }}):</strong> {{ conn.last_error }}</p>{% endif %}
     <div class="actions">
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sync"><button class="btn primary" type="submit">{% translate "Sync now" %}</button></form>
-      <form method="post" onsubmit="return confirm('{% filter escapejs %}{% translate "Disconnect Google Calendar? The events already there stay." %}{% endfilter %}')">{% csrf_token %}<input type="hidden" name="action" value="disconnect"><button class="btn" type="submit">{% translate "Disconnect" %}</button></form>
+      <form method="post" data-confirm="{% translate "Disconnect Google Calendar? The events already there stay." %}" data-danger>{% csrf_token %}<input type="hidden" name="action" value="disconnect"><button class="btn" type="submit">{% translate "Disconnect" %}</button></form>
     </div>
     <p class="muted small">{% translate "Visits, appointments, calls and video calls, and flights are sent to Google every 5 minutes. Changes are made in the CRM; Google only shows them." %}</p>
   {% else %}

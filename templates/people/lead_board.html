@@ -52,14 +52,17 @@
   function move(card, stage, done) {
     var body = new URLSearchParams({stage: stage});
     if (stage === "lost") {
-      var reason = prompt(lostPrompt);
-      if (!reason) { done(false); return; }
-      body.set("lost_reason", reason);
+      ddcAsk({title: lostPrompt, reason: true, ok: "{% filter escapejs %}{% translate 'Mark as lost' %}{% endfilter %}"}).then(function (reason) {
+        if (reason === false) { done(false); return; }
+        body.set("lost_reason", reason); send();
+      });
+      return;
     }
-    fetch(card.dataset.url, {method: "POST", headers: {"X-CSRFToken": csrf, "x-requested-with": "fetch"}, body: body})
+    send();
+    function send() { fetch(card.dataset.url, {method: "POST", headers: {"X-CSRFToken": csrf, "x-requested-with": "fetch"}, body: body})
       .then(function (r) { return r.json(); })
-      .then(function (data) { if (!data.ok) { alert(data.error); } done(data.ok); })
-      .catch(function () { alert("{% filter escapejs %}{% translate 'Could not save. Check the connection and try again.' %}{% endfilter %}"); done(false); });
+      .then(function (data) { if (!data.ok) { ddcToast(data.error, "error"); } done(data.ok); })
+      .catch(function () { ddcToast("{% filter escapejs %}{% translate 'Could not save. Check the connection and try again.' %}{% endfilter %}", "error"); done(false); }); }
   }
   function place(card, stage) {
     var col = board.querySelector('.board-col[data-stage="' + stage + '"] .board-cards');

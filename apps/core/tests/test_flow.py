@@ -109,7 +109,7 @@ def test_the_whole_flow(client, django_user_model):
     assert client.post(url, {**data, "action": "save_send"}).status_code == 302
     version.refresh_from_db()
     assert version.status == "sent" and version.pdf and client.get(reverse("quotations:pdf", args=[version.pk])).status_code == 200
-    assert "Preventivs waiting for an answer" in client.get(reverse("core:home")).content.decode()
+    assert "Preventivi waiting for an answer" in client.get(reverse("core:home")).content.decode()
 
     # 7. Accepted, then the visits are planned from it.
     assert ok(client.post(url, {"action": "accept", "accepted_on": timezone.localdate().isoformat(), "note": "by WhatsApp"}))

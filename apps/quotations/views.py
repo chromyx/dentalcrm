@@ -58,7 +58,7 @@ def archive(request, pk):
         messages.success(request, _("Preventiv %(ref)s restored.") % {"ref": quotation.reference})
         return redirect(_builder_url(quotation.versions.order_by("-version_no").first()))
     quotation.archive()
-    messages.success(request, _("Preventiv %(ref)s deleted. It can be restored from the patient's Preventivs tab.") % {"ref": quotation.reference})
+    messages.success(request, _("Preventiv %(ref)s deleted. It can be restored from the patient's Preventivi tab.") % {"ref": quotation.reference})
     return redirect(f"{reverse('people:detail', args=[quotation.person_id])}?tab=preventivs")
 
 

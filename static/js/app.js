@@ -1,0 +1,77 @@
+/* App-wide behaviour, loaded on every page.
+   - ddcAsk(): the clinic's own question pop-up, used instead of the browser's confirm() and prompt().
+     A form or a submit button with data-confirm="question" asks before sending. Optional data attributes:
+     data-confirm-text (smaller explanation), data-ok (button label), data-danger (red button),
+     data-reason="field name" (asks for a short reason and puts it in that field of the form).
+   - ddcToast(): a short message in the corner, used instead of alert(). Saved/changed messages fade by themselves.
+   - The developer card in the bottom right corner flips open on a click and closes by itself. */
+(function () {
+  var L = document.body.dataset;
+
+  window.ddcAsk = function (o) {
+    return new Promise(function (resolve) {
+      var d = document.createElement("dialog");
+      d.className = "ask" + (o.danger ? " danger" : "");
+      d.innerHTML = '<form method="dialog"><h2></h2><p class="ask-text"></p><textarea rows="3" hidden></textarea>' +
+        '<div class="ask-actions"><button class="btn" value="no" type="button"></button><button class="btn primary" value="yes"></button></div></form>';
+      var form = d.querySelector("form"), area = d.querySelector("textarea"), btns = d.querySelectorAll("button");
+      d.querySelector("h2").textContent = o.title || "";
+      var text = d.querySelector(".ask-text");
+      if (o.text) { text.textContent = o.text; } else { text.remove(); }
+      if (o.reason) { area.hidden = false; area.required = true; area.placeholder = o.placeholder || ""; }
+      btns[0].textContent = o.cancel || L.cancel || "Cancel";
+      btns[1].textContent = o.ok || L.ok || "OK";
+      var answer = false;
+      btns[0].addEventListener("click", function () { d.close(); });
+      form.addEventListener("submit", function () { answer = o.reason ? area.value.trim() : true; });
+      d.addEventListener("close", function () { d.remove(); resolve(answer || false); });
+      d.addEventListener("click", function (e) { if (e.target === d) { d.close(); } });  // click outside = cancel
+      document.body.appendChild(d);
+      d.showModal();
+      (o.reason ? area : btns[1]).focus();
+    });
+  };
+
+  document.addEventListener("submit", function (e) {
+    var form = e.target, button = e.submitter;
+    var el = button && button.dataset.confirm ? button : (form.dataset.confirm ? form : null);
+    if (!el || form.dataset.asked) { return; }
+    e.preventDefault();
+    ddcAsk({title: el.dataset.confirm, text: el.dataset.confirmText, ok: el.dataset.ok,
+            danger: "danger" in el.dataset, reason: !!el.dataset.reason}).then(function (answer) {
+      if (answer === false) { return; }
+      if (el.dataset.reason) { form.elements[el.dataset.reason].value = answer; }
+      form.dataset.asked = "1";
+      form.requestSubmit(button || undefined);
+      delete form.dataset.asked;
+    });
+  }, true);
+
+  window.ddcToast = function (message, kind) {
+    var box = document.querySelector(".messages");
+    if (!box) { box = document.createElement("ul"); box.className = "messages"; document.body.appendChild(box); }
+    var li = document.createElement("li"); li.className = kind || "success"; li.textContent = message;
+    box.appendChild(li); fade(li);
+  };
+  function fade(li) {
+    if (li.classList.contains("error") || li.classList.contains("warning")) { return; }  // problems stay until closed
+    setTimeout(function () { li.classList.add("gone"); setTimeout(function () { li.remove(); }, 400); }, 4500);
+  }
+  document.querySelectorAll(".messages li").forEach(function (li) {
+    fade(li);
+    li.addEventListener("click", function () { li.remove(); });
+  });
+
+  var dev = document.getElementById("dev-card"), timer = null;
+  if (dev) {
+    var flip = function (open) {
+      dev.classList.toggle("open", open);
+      dev.querySelector(".dev-front").setAttribute("aria-expanded", open ? "true" : "false");
+      clearTimeout(timer);
+      if (open) { timer = setTimeout(function () { flip(false); }, 8000); }
+    };
+    dev.querySelector(".dev-front").addEventListener("click", function () { flip(true); });
+    dev.querySelector(".dev-close").addEventListener("click", function () { flip(false); });
+    document.addEventListener("click", function (e) { if (!dev.contains(e.target)) { flip(false); } });
+  }
+})();
