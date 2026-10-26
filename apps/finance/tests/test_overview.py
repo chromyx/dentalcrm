@@ -56,7 +56,7 @@ def test_clinic_figures(clinic):
     data = clinic_overview("custom", date(2026, 1, 1), date(2026, 1, 31))
     assert data["received"] == D("450.00") and data["costs"] == D("420.00") and data["net"] == D("30.00")
     assert data["outstanding"] == D("500.00") and [o["person"].first_name for o in data["owing"]] == ["Anna"]
-    assert dict(data["by_method"])["Card"] == D("100.00")
+    assert {label: amount for label, amount, _pct in data["by_method"]}["Card"] == D("100.00")
     assert data["chart"][-1]["received"] == D("450.00")
 
 

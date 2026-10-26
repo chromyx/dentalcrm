@@ -38,6 +38,11 @@ def overview(request):
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
     data = services.clinic_overview(period, start=start, end=end)
+    data["breakdowns"] = [  # three cards of the same shape: where money came from, how it came, where it went
+        (_("Where patients came from"), data["by_source"], _("No payments in this period."), "in"),
+        (_("How patients paid"), data["by_method"], _("No payments in this period."), "in"),
+        (_("Where the money went"), data["cost_groups"], _("No costs in this period."), "out"),
+    ]
     return render(request, "finance/overview.html", {**data, "period": period, "periods": services.PERIODS,
                                                      "query": request.GET.urlencode(), "nav_active": "finance"})
 

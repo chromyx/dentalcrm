@@ -11,7 +11,7 @@
 {% elif conn.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ conn.last_error }}{% if user.is_staff %} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a>{% endif %}</p>{% endif %}
 
 <div class="fin-filters">
-  <nav class="tabs" aria-label="{% translate 'Period' %}">
+  <nav class="segmented" aria-label="{% translate 'Period' %}">
     {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
   <form method="get" class="inline-add fin-dates">

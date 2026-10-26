@@ -155,16 +155,6 @@ def clinic_overview(period="month", start=None, end=None):
 
     from apps.quotations.models import QuotationVersion
 
-    accepted = _in(QuotationVersion.objects.filter(status=QuotationVersion.Status.ACCEPTED, quotation__archived_at__isnull=True), None, None)
-    if start:
-        accepted = accepted.filter(accepted_on__gte=start, accepted_on__lte=end)
-    accepted_value = ZERO
-    for v in accepted:
-        options = (v.totals or {}).get("options", [])
-        chosen = next((o for o in options if o.get("option_id") == v.accepted_option_id), options[0] if options else None)
-        if chosen:
-            accepted_value += _eur(Decimal(chosen["total"]), v.currency, v.rate_used) or ZERO
-
     # Every patient with money in the period, plus everyone who still owes (whatever the period).
     from apps.people.models import Person
 
@@ -213,14 +203,19 @@ def clinic_overview(period="month", start=None, end=None):
     return {
         "start": start, "end": end,
         "received": received, "costs": costs, "net": received - costs, "outstanding": outstanding,
-        "accepted_value": accepted_value, "accepted_count": accepted.count(),
-        "by_method": sorted(by_method.items(), key=lambda kv: -kv[1]),
-        "by_source": sorted(by_source.items(), key=lambda kv: -kv[1]),
-        "cost_groups": sorted(cost_groups.items(), key=lambda kv: -kv[1]),
+        "margin": round(float((received - costs) * 100 / received)) if received > 0 else None,
+        "by_method": _shares(by_method), "by_source": _shares(by_source), "cost_groups": _shares(cost_groups),
         "rows": rows, "owing": owing, "chart": chart, "advertising": advertising,
         "payments": list(payments.order_by("-date", "-id")[:50]),
         "missing_rate": expenses.filter(amount_eur__isnull=True).count(),
     }
+
+
+def _shares(amounts):
+    """[(label, amount, % of the total)], biggest first, for the breakdown bars."""
+    total = sum(amounts.values(), ZERO)
+    return [(label, amount, round(float(amount * 100 / total)) if total > 0 else 0)
+            for label, amount in sorted(amounts.items(), key=lambda kv: -kv[1])]
 
 
 def _first_sources(person_ids):
