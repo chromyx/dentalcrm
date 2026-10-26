@@ -46,7 +46,7 @@ On the **Today** page and in **Settings → Backups** (administrators only), you
 
 ## Where backups are stored
 - **On this PC (development):** in the Docker volume `backups`, separate from the database volume.
-- **On the live server (Railway):** Backblaze B2 (EU Central), a different company from the app, with its own access keys. A failure of the hosting company then doesn't take the backups with it.
+- **On the live server (Hetzner + Coolify):** Backblaze B2 (EU Central), a different company from the server, with its own access keys. A failure of the hosting company then doesn't take the backups with it.
 
 ## Commands
 ```
@@ -58,7 +58,7 @@ docker compose exec web python manage.py test_restore
 
 ## Disaster recovery: step by step
 For when the database or server is lost. Take your time; nothing here is rushed.
-1. **Get a working CRM installation** with an **empty** database and the same `BACKUP_ENCRYPTION_KEY`: this PC with Docker, or a new Railway project following DEPLOY.md steps 3–6 (run the commands below inside `railway ssh --service web`, without `docker compose exec web`).
+1. **Get a working CRM installation** with an **empty** database and the same `BACKUP_ENCRYPTION_KEY`: this PC with Docker, or a new server following DEPLOY.md Phases 1–5 (run the commands below in Coolify's Terminal of the web container, without `docker compose exec web`).
 2. **Find the backup folder** to restore, in the backup storage (B2 → `ddc-backups` → `daily/…` or `monthly/…`), e.g. `daily/20261025-023000-41`. The newest is usually right. The database with the list of backups isn't needed: the folder is enough.
 3. **Restore into a separate, empty database.** The command refuses to overwrite the live database.
    ```

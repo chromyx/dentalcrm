@@ -99,3 +99,12 @@ def test_sentry_scrubs_patient_data():
     os.environ["SENTRY_DSN"] = ""
     source = (settings.BASE_DIR / "config" / "settings" / "base.py").read_text(encoding="utf-8")
     assert "send_default_pii=False" in source and 'frame.pop("vars"' in source and 'event.pop("user"' in source
+
+
+def test_coolify_compose_file_is_complete():
+    """docker-compose.prod.yml (DEPLOY.md Phase 4): web + worker, every required secret asked for, health check."""
+    text = (settings.BASE_DIR / "docker-compose.prod.yml").read_text(encoding="utf-8")
+    for needed in ("DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}", "DATABASE_URL: ${DATABASE_URL:?}", "REDIS_URL: ${REDIS_URL:?}",
+                   "BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?}", "PRIVATE_STORAGE_BUCKET", "migrate --noinput",
+                   "/health/", "celery -A config worker --beat", "config.settings.prod"):
+        assert needed in text, needed
