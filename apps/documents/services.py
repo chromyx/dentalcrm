@@ -74,6 +74,21 @@ def store(person, upload, folder, visit=None, notes="", date=None):
     return doc, True
 
 
+def store_link(person, url, folder, title="", visit=None, notes="", date=None):
+    """A scan or X-ray that lives online (a scanner's or lab's viewer): saved as a link. Returns (document, created)."""
+    url = url.strip()
+    if folder not in Document.Folder.values:
+        raise ValidationError(_("Choose a folder."))
+    sha = hashlib.sha256(url.encode()).hexdigest()
+    existing = Document.objects.filter(person=person, sha256=sha).first()
+    if existing:
+        return existing, False
+    doc = Document.objects.create(person=person, folder=folder, link=url, content_type="text/uri-list", sha256=sha,
+                                  original_filename=(title.strip() or url)[:255], visit=visit, notes=notes[:250],
+                                  taken_on=date, is_sample=person.is_sample)
+    return doc, True
+
+
 def generated(person):
     """Documents the CRM made or holds elsewhere, shown in their folders so everything is in one place."""
     from apps.finance.models import Expense

@@ -61,15 +61,8 @@
       <label class="inline-select">{{ form.package.label|capfirst }} {{ form.package }}</label>
     </div>
 
-    <details class="more" {% if options %}open{% endif %}>
-      <summary>{% translate "Alternative options (A / B / C)" %}</summary>
-      <p class="muted small">{% translate "Name an option to offer alternatives, then set the Option column of its treatments. Treatments without an option belong to every option. Clear a name to remove that option." %}</p>
-      <div class="qb-head">
-        <label class="qb-span2">{{ form.option_a.label }}{{ form.option_a }}</label>
-        <label class="qb-span2">{{ form.option_b.label }}{{ form.option_b }}</label>
-        <label class="qb-span2">{{ form.option_c.label }}{{ form.option_c }}</label>
-      </div>
-    </details>
+    {% if options %}<p class="muted small">{% translate "This preventiv has options from before (A / B / C); they stay as they are." %}</p>
+    {{ form.option_a.as_hidden }}{{ form.option_b.as_hidden }}{{ form.option_c.as_hidden }}{% endif %}
   </section>
 
   {# ===== Extra costs: typed freely, added to the total, never discounted ===== #}

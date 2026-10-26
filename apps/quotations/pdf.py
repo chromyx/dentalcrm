@@ -29,6 +29,29 @@ def _logo_data_uri(clinic):
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
+CLOSING = ("materials", "warranty")  # every preventiv ends with quality, then warranty (clinic's rule, 2026-10-26)
+
+
+def closing_texts(version):
+    """The preventiv's texts, with "Materials and quality" and "Warranty" always at the end: taken from the
+    preventiv when it has them, otherwise from the library in the preventiv's language."""
+    from apps.catalogue.models import TextBlock
+
+    texts = list(version.texts.select_related("source"))
+    kind = {t.pk: (t.source.kind if t.source else "") for t in texts}
+    body = [t for t in texts if kind[t.pk] not in CLOSING]
+    closing = []
+    for k in CLOSING:
+        own = [t for t in texts if kind[t.pk] == k]
+        if own:
+            closing += own
+        else:
+            block = TextBlock.objects.filter(active=True, kind=k).order_by("order", "pk").first()
+            if block:
+                closing.append({"title": block.tr("title", version.language), "body": block.tr("body", version.language)})
+    return body, closing
+
+
 def filename(version):
     """DDC1026-MF-v2.pdf, plus the patient name made filename-safe."""
     name = unicodedata.normalize("NFKD", version.quotation.person.display_name).encode("ascii", "ignore").decode()
@@ -47,10 +70,11 @@ def render_html(version, draft=False):
             pct = f"{(r['savings'] * 100 / r['standard']):.1f}"
             r["savings_pct"] = pct.replace(".", ",") if language == "it" else pct
     date = timezone.localtime(version.sent_at).date() if version.sent_at else timezone.localdate()
+    body, closing = closing_texts(version)
     with translation.override(language):
         return render_to_string("quotations/pdf.html", {
             "version": version, "person": version.quotation.person, "clinic": clinic, "result": result,
-            "texts": list(version.texts.all()), "logo": _logo_data_uri(clinic), "draft": draft,
+            "texts": body, "closing": closing, "logo": _logo_data_uri(clinic), "draft": draft,
             "date": date, "valid_until": version.valid_until or date + timezone.timedelta(days=version.valid_days),
             "currency": version.currency, "pdf_lang": language, "cents": clinic.pdf_show_cents,
             "multi": result["options"][0]["option"] is not None,  # any option, even just one, uses the option layout

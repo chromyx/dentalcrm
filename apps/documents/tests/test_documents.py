@@ -164,3 +164,21 @@ def test_photos_are_stored_lighter_but_xrays_exactly(person):
     scan.seek(0)
     xray, _ = services.store(person, scan, "xray")
     assert xray.content_type == "image/png" and xray.file.open("rb").read() == scan_bytes  # X-rays kept exactly
+
+
+def test_a_scan_sent_as_a_link_is_saved_in_xrays(client, django_user_model, person):
+    from django.urls import reverse
+
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True))
+    url = reverse("documents:add_link", args=[person.pk])
+    client.post(url, {"url": "https://scans.example.com/view/abc123", "title": "CBCT 26.10", "folder": "xray"})
+    doc = person.documents.get()
+    assert (doc.folder, doc.link, doc.original_filename, doc.is_link) == ("xray", "https://scans.example.com/view/abc123", "CBCT 26.10", True)
+    client.post(url, {"url": "https://scans.example.com/view/abc123", "folder": "xray"})
+    assert person.documents.count() == 1  # the same link twice is kept once
+    client.post(url, {"url": "javascript:alert(1)", "folder": "xray"})
+    assert person.documents.count() == 1  # only real web addresses
+    page = client.get(reverse("documents:detail", args=[doc.pk])).content.decode()
+    assert 'href="https://scans.example.com/view/abc123"' in page and 'rel="noopener noreferrer"' in page
+    tab = client.get(reverse("people:detail", args=[person.pk]), {"tab": "documents", "folder": "xray"}).content.decode()
+    assert "scans.example.com" in tab

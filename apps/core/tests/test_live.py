@@ -47,3 +47,12 @@ def test_a_save_never_overwrites_what_someone_saved_meanwhile(two):
     assert (person.first_name, person.last_name) == ("Rosanna", "M")  # Marco's change kept, nothing overwritten
     again = r.context["seen_version"]
     assert anna.post(url, {**data, "first_name": "Rosanna", "last_name": "Marzano", "seen_version": again}).status_code == 302
+
+
+def test_an_expired_login_form_starts_again_instead_of_an_error(client):
+    from django.test import Client
+
+    strict = Client(enforce_csrf_checks=True)
+    r = strict.post(reverse("accounts:login"), {"username": "x", "password": "y"})
+    assert r.status_code == 302 and r.url == reverse("accounts:login")
+    assert "no-store" in client.get(reverse("accounts:login"))["Cache-Control"] or "max-age=0" in client.get(reverse("accounts:login"))["Cache-Control"]

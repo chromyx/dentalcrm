@@ -27,7 +27,9 @@ class Document(ArchivableModel, SampleDataMixin):
 
     person = models.ForeignKey("people.Person", on_delete=models.PROTECT, related_name="documents")
     folder = models.CharField(_("folder"), max_length=15, choices=Folder.choices, db_index=True)
-    file = models.FileField(_("file"), storage=private_storage, upload_to="documents/")
+    file = models.FileField(_("file"), storage=private_storage, upload_to="documents/", blank=True)
+    # A scan or X-ray kept elsewhere (the scanner's or lab's viewer), saved as a link instead of a file
+    link = models.URLField(_("link"), max_length=1000, blank=True)
     thumbnail = models.ImageField(storage=private_storage, upload_to="documents/previews/", blank=True)
     original_filename = models.CharField(_("original file name"), max_length=255, blank=True)
     content_type = models.CharField(max_length=60)
@@ -46,7 +48,17 @@ class Document(ArchivableModel, SampleDataMixin):
         verbose_name_plural = _("documents")
 
     def __str__(self):
-        return self.original_filename or self.file.name
+        return self.original_filename or self.file.name or self.link
+
+    @property
+    def is_link(self):
+        return bool(self.link)
+
+    @property
+    def link_host(self):
+        from urllib.parse import urlsplit
+
+        return urlsplit(self.link).netloc if self.link else ""
 
     @property
     def is_image(self):

@@ -26,6 +26,7 @@ def version():
 
 def test_extras_are_added_after_the_discount_and_not_split_over_visits(version):
     version.discount_type, version.discount_value = "percent", D("10")
+    version.payment_plan = "by_visit"  # this test is about paying per visit
     version.save()
     QuotationExtra.objects.create(version=version, name="Travel costs", amount=D("250"))
     r = calc.compute(version)["options"][0]

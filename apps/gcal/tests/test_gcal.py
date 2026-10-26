@@ -128,3 +128,25 @@ def test_settings_page_and_callback_state_check(client, django_user_model, fake)
     state = client.session["gcal_state"]
     client.get(reverse("gcal:callback"), {"state": state, "code": "c"})
     assert GoogleConnection.get().is_connected
+
+
+def test_calendar_feed_link(client, django_user_model):
+    from datetime import date
+
+    from django.urls import reverse
+
+    from apps.gcal.feed import new_token
+    from apps.people.models import Person
+    from apps.visits.models import Visit
+
+    person = Person.objects.create(first_name="Rosa", last_name="Marzano")
+    Visit.objects.create(person=person, number=1, status="booked", date=date.today())
+    assert client.get(reverse("gcal:feed", args=["guess"])).status_code == 404  # no link made yet
+    token = new_token()
+    body = client.get(reverse("gcal:feed", args=[token])).content.decode()
+    assert body.startswith("BEGIN:VCALENDAR") and "SUMMARY:🦷 R.M. · Visit 1 (booked)" in body
+    assert "Marzano" not in body  # initials only
+    assert client.get(reverse("gcal:feed", args=[token[:-1] + "x"])).status_code == 404
+    old = token
+    new_token()
+    assert client.get(reverse("gcal:feed", args=[old])).status_code == 404  # renewing switches the old link off

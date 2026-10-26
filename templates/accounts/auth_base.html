@@ -23,6 +23,7 @@ other. On a phone the logo sits on top and the form comes up over it as a sheet.
   <main class="auth-main">
     <div class="auth-top">{% include "partials/language_switch.html" %}</div>
     <div class="auth-box">
+      {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </div>
   </main>

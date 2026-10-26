@@ -25,6 +25,17 @@
   <p class="muted small" id="upload-status" aria-live="polite">{% translate "Photos (also iPhone HEIC) and PDFs, up to 30 MB each. The original is kept unchanged." %}</p>
 </form>
 
+<details class="more link-box"{% if folder == "xray" %} open{% endif %}>
+  <summary>🔗 {% translate "Add a link instead (scan or X-ray sent as a link)" %}</summary>
+  <form method="post" action="{% url 'documents:add_link' person.pk %}" class="link-form">
+    {% csrf_token %}
+    <label>{% translate "Link" %}<input type="url" name="url" required placeholder="https://…" inputmode="url"></label>
+    <label>{% translate "Name (optional)" %}<input name="title" maxlength="200" placeholder="{% translate 'e.g. CBCT scan 26.10' %}"></label>
+    <label>{% translate "Folder" %}<select name="folder">{% for f in folders %}<option value="{{ f.key }}"{% if f.key == "xray" %} selected{% endif %}>{{ f.label }}</option>{% endfor %}</select></label>
+    <button class="btn primary" type="submit">{% translate "Save link" %}</button>
+  </form>
+</details>
+
 {% if has_photos %}<p><a class="btn" href="{% url 'documents:compare' person.pk %}">⇆ {% translate "Before / after" %}</a></p>{% endif %}
 
 <div class="folder-grid">
@@ -41,7 +52,7 @@
     <div class="thumbs">
       {% for d in docs %}
         <a class="thumb" href="{% url 'documents:detail' d.pk %}" title="{{ d.original_filename }}">
-          {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% else %}<span class="pdf-icon">PDF</span>{% endif %}
+          {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% elif d.is_link %}<span class="pdf-icon link-icon">🔗<small>{{ d.link_host }}</small></span>{% else %}<span class="pdf-icon">PDF</span>{% endif %}
           <span class="thumb-cap">{% if d.taken_on %}{{ d.taken_on|date:"d.m.Y" }}{% else %}{{ d.uploaded_at|date:"d.m.Y" }}{% endif %}{% if d.notes %} · {{ d.notes|truncatechars:30 }}{% endif %}</span>
         </a>
       {% endfor %}
@@ -56,7 +67,7 @@
   <div class="thumbs">
     {% for d in recent_docs %}
       <a class="thumb" href="{% url 'documents:detail' d.pk %}" title="{{ d.original_filename }}">
-        {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% else %}<span class="pdf-icon">PDF</span>{% endif %}
+        {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% elif d.is_link %}<span class="pdf-icon link-icon">🔗<small>{{ d.link_host }}</small></span>{% else %}<span class="pdf-icon">PDF</span>{% endif %}
         <span class="thumb-cap">{{ d.get_folder_display }}</span>
       </a>
     {% endfor %}

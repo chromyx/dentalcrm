@@ -108,6 +108,7 @@ def create_quotation(person):
     version = QuotationVersion.objects.create(
         quotation=quotation, language=language, currency=clinic.default_currency, title=title,
         valid_days=clinic.quote_validity_days, show_standard_prices=True,  # the promotional layout: standard → promo
+        payment_plan=QuotationVersion.PaymentPlan.SPLIT,  # half at the first visit, half at the second (clinic's rule)
     )
     for order, block in enumerate(TextBlock.objects.filter(active=True, default_on=True)):
         QuotationText.objects.create(version=version, source=block, title=block.tr("title", language),

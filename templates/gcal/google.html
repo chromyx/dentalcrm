@@ -4,7 +4,29 @@
 {% block mobile_title %}Google Calendar{% endblock %}
 {% block content %}
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
-<h1>Google Calendar</h1>
+<h1>{% translate "Calendar" %}</h1>
+
+<section class="card" id="feed">
+  <h2>{% translate "Calendar link (recommended)" %}</h2>
+  <p>{% translate "Add the clinic's visits, appointments, calls, video calls and flights to any calendar app: iPhone, Google, Outlook or Samsung. Nothing to set up at Google. It refreshes by itself (every 15 minutes to a few hours, depending on the app)." %}</p>
+  {% if feed_url %}
+    <div class="feed-url"><input readonly value="{{ feed_url }}" id="feed-url" onclick="this.select()" aria-label="{% translate 'Calendar link' %}">
+      <button class="btn primary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('feed-url').value).then(function(){ddcToast('{% filter escapejs %}{% translate "Copied." %}{% endfilter %}')})">{% translate "Copy" %}</button></div>
+    <details class="more"><summary>{% translate "How to add it" %}</summary>
+      <ul class="small">
+        <li><strong>iPhone:</strong> {% translate "Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar → paste the link." %}</li>
+        <li><strong>Google Calendar ({% translate "computer" %}):</strong> {% translate "Other calendars → + → From URL → paste the link." %}</li>
+        <li><strong>Outlook:</strong> {% translate "Add calendar → Subscribe from web → paste the link." %}</li>
+      </ul>
+    </details>
+    <p class="muted small">{% translate "Anyone with this link sees the calendar (patients' initials only). Share it only with the team. If it was shared by mistake, make a new one: the old link stops working." %}</p>
+    <form method="post" data-confirm="{% translate 'Make a new link?' %}" data-confirm-text="{% translate 'The old link stops working at once; every calendar that uses it has to be added again.' %}">{% csrf_token %}<input type="hidden" name="action" value="feed"><button class="btn small" type="submit">{% translate "Make a new link" %}</button></form>
+  {% else %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="feed"><button class="btn primary" type="submit">{% translate "Make the calendar link" %}</button></form>
+  {% endif %}
+</section>
+
+<h2 class="h3">Google Calendar ({% translate "optional, direct connection" %})</h2>
 
 <section class="card">
   <h2>{% translate "Status" %}</h2>

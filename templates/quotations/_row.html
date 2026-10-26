@@ -11,7 +11,7 @@
   <label class="r-num r-std">{% translate "Standard price" %}{{ row.standard_price }}</label>
   <label class="r-num r-promo">{% translate "Promo price" %}{{ row.unit_price }}</label>
   <label class="r-num">{% translate "Visit" %}{{ row.visit_no }}</label>
-  <label class="r-num">{% translate "Option" %}{{ row.option }}</label>
+  {% if row.option.value %}<label class="r-num">{% translate "Option" %}{{ row.option }}</label>{% else %}{{ row.option.as_hidden }}{% endif %}
   <label class="qb-check r-chk">{{ row.is_included }} {% translate "Included" %}</label>
   {% if row.id.value %}<label class="qb-check r-chk">{{ row.DELETE }} {% translate "Remove" %}</label>{% endif %}
   <div class="r-sum r-full" aria-live="polite"></div>

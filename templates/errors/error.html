@@ -15,7 +15,7 @@
 <body>
 <main>
   <h1>{% if code == 404 %}{% translate "Page not found" %}{% elif code == 403 %}{% translate "Not allowed" %}{% elif code == 400 %}{% translate "Something in the request was wrong" %}{% else %}{% translate "Something went wrong" %}{% endif %}</h1>
-  <p>{% if code == 500 %}{% translate "The problem was recorded. If you were saving something, check whether it was saved, then try again." %}{% elif code == 404 %}{% translate "The page doesn't exist, or the record was archived." %}{% else %}{% translate "Go back and try again." %}{% endif %}</p>
+  <p>{% if code == 500 %}{% translate "The problem was recorded. If you were saving something, check whether it was saved, then try again." %}{% elif code == 404 %}{% translate "The page doesn't exist, or the record was archived." %}{% elif expired %}{% translate "This page was open for a long time, so for safety nothing was saved. Go back, reload the page, and do it again." %}{% else %}{% translate "Go back and try again." %}{% endif %}</p>
   <a href="/">{% translate "Back to Today" %}</a>
 </main>
 </body>

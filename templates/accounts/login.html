@@ -8,7 +8,7 @@
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="error" role="alert">{% translate "Wrong username or password." %}</div>{% endif %}
   <label for="id_username">{% translate "Username" %}</label>
-  <input id="id_username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus value="{{ form.username.value|default:'' }}">
+  <input id="id_username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ form.username.value|default:'' }}">
   <label for="id_password">{% translate "Password" %}</label>
   <span class="pw">
     <input id="id_password" name="password" type="password" autocomplete="current-password" required>
@@ -20,6 +20,7 @@
 </form>
 <script>
   (function () {
+    if (window.matchMedia("(pointer: fine)").matches) { document.getElementById("id_username").focus(); }  // computers only
     var pw = document.getElementById("id_password"), toggle = document.querySelector(".pw-toggle"), caps = document.getElementById("caps");
     toggle.addEventListener("click", function () {
       var show = pw.type === "password";

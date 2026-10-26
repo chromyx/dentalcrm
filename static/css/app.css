@@ -34,8 +34,9 @@
 }
 :root { color-scheme: light; }  /* the CRM has one light design: phones in dark mode must not recolour its controls */
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }  /* hidden always wins, whatever a component's own display is */
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+body { margin: 0; font-family: var(--font); font-size: 1rem; line-height: 1.5; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
 a { color: var(--brand); }
 h1 { font-size: 1.55rem; font-weight: 650; margin: 0 0 12px; letter-spacing: -.015em; }
 h2 { font-size: 1.02rem; font-weight: 650; margin: 0 0 12px; color: var(--ink); }
@@ -847,4 +848,28 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .day { min-height: calc(100vh - 220px); }  /* a full-height week on a computer, like a real calendar */
   .day-head { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .cal-visit, .cal-item { font-size: .85rem; }
+}
+/* A saved row marked for removal (static/js/app.js): greyed out until the page is saved */
+.is-removed { opacity: .45; }
+.is-removed input, .is-removed select, .is-removed textarea { text-decoration: line-through; }
+.is-removed .row-remove-saved { opacity: 1; }
+.row-remove-saved { justify-self: start; }
+.lead-age { font-weight: 650; color: var(--ink-2); }
+/* Documents: a scan saved as a link */
+.link-box { margin: 10px 0 14px; }
+.link-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 8px; }
+.link-form label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
+.link-form input, .link-form select { font: inherit; padding: 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); }
+.link-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 1.6rem; }
+.link-icon small { font-size: .65rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 899px) { .link-form { grid-template-columns: minmax(0, 1fr); } }
+.feed-url { display: flex; gap: 8px; margin: 8px 0; }
+.feed-url input { flex: 1; min-width: 0; font: inherit; font-size: .85rem; padding: 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); }
+/* Computers: larger, easier text. Everything sized in rem grows with it; phones keep 16 px. */
+@media (min-width: 1200px) { html { font-size: 17px; } }
+@media (min-width: 1600px) { html { font-size: 18px; } }
+@media (min-width: 900px) {
+  .table { font-size: .95rem; }
+  .row-main small, .row-meta, .muted.small, .small { font-size: .88rem; }
+  .table th { font-size: .78rem; }
 }

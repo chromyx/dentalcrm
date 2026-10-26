@@ -67,6 +67,23 @@ class DocumentForm(forms.ModelForm):
         self.fields["visit"].required = False
 
 
+@require_POST
+def add_link(request, person_pk):
+    """Save a link to a scan or X-ray kept online (scanners and labs often send a link instead of a file)."""
+    person = get_object_or_404(Person, pk=person_pk)
+    folder = request.POST.get("folder") or Document.Folder.XRAY
+    field = forms.URLField(max_length=1000, assume_scheme="https")
+    try:
+        url = field.clean(request.POST.get("url", ""))
+        doc, created = services.store_link(person, url, folder, title=request.POST.get("title", ""),
+                                           notes=request.POST.get("notes", ""))
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect(_folder_url(person.pk, folder))
+    messages.success(request, _("Link saved.") if created else _("This link was already saved."))
+    return redirect(_folder_url(person.pk, doc.folder))
+
+
 def detail(request, pk):
     doc = get_object_or_404(Document.all_objects.select_related("person", "visit"), pk=pk)
     form = DocumentForm(request.POST or None, instance=doc)

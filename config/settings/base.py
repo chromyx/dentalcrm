@@ -91,6 +91,7 @@ AUTH_USER_MODEL = "accounts.User"
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:home"
+CSRF_FAILURE_VIEW = "apps.core.views.csrf_failure"  # an expired form never shows Django's technical page
 LOGOUT_REDIRECT_URL = "accounts:login"
 
 AUTHENTICATION_BACKENDS = [

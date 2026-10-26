@@ -147,3 +147,15 @@ def test_safe_filename():
     version = services.create_quotation(Person.objects.create(first_name="José", last_name="O'Brien / Ä"))
     name = pdf.filename(version)
     assert name.endswith("-Jose_O_Brien_A.pdf") and "/" not in name
+
+
+def test_every_pdf_names_the_patient_ends_with_quality_and_warranty_and_splits_50_50():
+    from apps.catalogue.models import TextBlock
+
+    version = michele()
+    version.texts.filter(source__kind__in=["materials", "warranty"]).delete()  # even when removed from this preventiv
+    html = pdf.render_html(version)
+    assert "Michele Fortuno" in html
+    quality, warranty = (TextBlock.objects.get(kind=k).title_it for k in ("materials", "warranty"))
+    assert html.index(quality) < html.index(warranty) and html.rindex(warranty) > html.index("Prima visita")
+    assert "Prima visita (50%)" in html and "Seconda visita (50%)" in html

@@ -7,17 +7,21 @@
 {% if doc.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
 
 <section class="card doc-view">
-  {% if doc.thumbnail %}
+  {% if doc.is_link %}
+    <p><a class="btn primary" href="{{ doc.link }}" target="_blank" rel="noopener noreferrer">🔗 {% translate "Open the scan" %} ↗</a></p>
+    <p class="muted small">{% blocktranslate with host=doc.link_host %}Opens on {{ host }} in a new tab.{% endblocktranslate %}</p>
+  {% elif doc.thumbnail %}
     <a href="{% url 'documents:original' doc.pk %}" target="_blank" rel="noopener"><img src="{% url 'documents:preview' doc.pk %}" alt="{{ doc.original_filename }}" class="doc-image"></a>
     <p class="muted small">{% translate "Preview. Tap it to open the original, or download it below: the original is kept exactly as uploaded." %}</p>
   {% else %}
     <p><a class="btn primary" href="{% url 'documents:original' doc.pk %}" target="_blank" rel="noopener">{% translate "Open PDF" %}</a></p>
   {% endif %}
-  <div class="actions" style="margin-top:10px">
+  {% if not doc.is_link %}<div class="actions" style="margin-top:10px">
     <a class="btn" href="{% url 'documents:original' doc.pk %}?download=1">{% translate "Download original" %}</a>
-  </div>
+  </div>{% endif %}
   <dl class="facts" style="margin-top:10px">
-    <dt>{% translate "File" %}</dt><dd>{{ doc.original_filename|default:"—" }} · {{ doc.size|filesizeformat }}</dd>
+    {% if doc.is_link %}<dt>{% translate "Link" %}</dt><dd>{{ doc.link }}</dd>
+    {% else %}<dt>{% translate "File" %}</dt><dd>{{ doc.original_filename|default:"—" }} · {{ doc.size|filesizeformat }}</dd>{% endif %}
     <dt>{% translate "Uploaded" %}</dt><dd>{{ doc.uploaded_at|date:"d.m.Y H:i" }}</dd>
   </dl>
 </section>

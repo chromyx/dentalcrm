@@ -25,6 +25,8 @@ class GoogleConnection(models.Model):
     calendar_id = models.CharField(max_length=300, blank=True)
     calendar_name = models.CharField(max_length=200, blank=True)
     names = models.CharField(_("patient names in events"), max_length=10, choices=Names.choices, default=Names.INITIALS)
+    # Calendar feed (any calendar app subscribes to a secret link; apps/gcal/feed.py). Empty = no feed yet.
+    feed_token = models.CharField(max_length=64, blank=True)
     active = models.BooleanField(_("sync is on"), default=True)
     last_sync = models.DateTimeField(null=True, blank=True)
     last_error = models.TextField(blank=True)

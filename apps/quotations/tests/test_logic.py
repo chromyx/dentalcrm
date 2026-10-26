@@ -76,6 +76,10 @@ class TestTotalsFromClinicExamples:
         """4 implants €300 + 11 metal-ceramic €90 = €2,190; visit 1 €1,200, visit 2 €990."""
         services.add_service_line(version, svc(IMPLANT), 4, visit_no=1)
         services.add_service_line(version, svc(METAL), 11, visit_no=2)
+        assert version.payment_plan == "split"  # new preventivi: half at the first visit, half at the second
+        r = calc.compute(version)["options"][0]
+        assert [p["amount"] for p in r["plan"]] == [D("1095.00"), D("1095.00")]
+        version.payment_plan = "by_visit"  # the clinic's original example paid per visit
         r = calc.compute(version)["options"][0]
         assert r["total"] == D("2190.00")
         assert [(v["visit"], v["amount"]) for v in r["visits"]] == [(1, D("1200.00")), (2, D("990.00"))]

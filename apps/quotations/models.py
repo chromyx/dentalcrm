@@ -85,7 +85,7 @@ class QuotationVersion(models.Model):
         help_text=_("Optional. Shows the saving compared with a quote given before."),
     )
     show_standard_prices = models.BooleanField(_("show standard prices and savings"), default=True)
-    payment_plan = models.CharField(_("payment plan"), max_length=10, choices=PaymentPlan.choices, default=PaymentPlan.BY_VISIT)
+    payment_plan = models.CharField(_("payment plan"), max_length=10, choices=PaymentPlan.choices, default=PaymentPlan.SPLIT)
     installments = models.JSONField(default=list, blank=True, help_text="Custom plan: [{label, amount}]")
     notes = models.TextField(_("notes on the preventiv"), blank=True)
     internal_note = models.TextField(_("internal note"), blank=True, help_text=_("Never printed."))

@@ -122,6 +122,7 @@ class TextBlock(Bilingual, ArchivableModel):
         PAYMENT = "payment", _("Payment")
         CLINICAL = "clinical", _("Clinical phases")
         MATERIALS = "materials", _("Materials and quality")
+        WARRANTY = "warranty", _("Warranty")
         DIAGNOSTICS = "diagnostics", _("Diagnostics")
         NOTE = "note", _("Clinical note")
         OTHER = "other", _("Other")

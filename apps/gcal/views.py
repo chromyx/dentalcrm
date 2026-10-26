@@ -2,6 +2,7 @@ import secrets as pysecrets
 
 from django import forms
 from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -53,12 +54,38 @@ def google_page(request):
             else:
                 messages.success(request, _("Google Calendar is up to date (%(n)s changes).") % {"n": changes or 0})
             return redirect("gcal:page")
+        if action == "feed":  # make (or renew) the calendar feed link; the old link stops working at once
+            from .feed import new_token
+
+            new_token()
+            messages.success(request, _("New calendar link made. Add it to the calendar apps again; the old link no longer works."))
+            return redirect(f"{reverse('gcal:page')}#feed")
         if action == "disconnect":
             services.disconnect()
             messages.success(request, _("Disconnected. The events already in Google stay there."))
             return redirect("gcal:page")
-    return render(request, "gcal/google.html", {"conn": conn, "form": form, "redirect_uri": _redirect_uri(request),
+    feed_url = request.build_absolute_uri(reverse("gcal:feed", args=[conn.feed_token])) if conn.feed_token else ""
+    return render(request, "gcal/google.html", {"conn": conn, "form": form, "redirect_uri": _redirect_uri(request), "feed_url": feed_url,
                                                 "nav_active": "settings"})
+
+
+@login_not_required
+def feed(request, token):
+    """The calendar feed. Public by design (calendar apps can't log in): the long secret link is the key."""
+    import hmac
+
+    from django.http import Http404, HttpResponse
+
+    from apps.core.models import ClinicSettings
+
+    from .feed import ics
+
+    stored = GoogleConnection.get().feed_token
+    if not stored or not hmac.compare_digest(stored, token):
+        raise Http404
+    response = HttpResponse(ics(ClinicSettings.get().name), content_type="text/calendar; charset=utf-8")
+    response["Cache-Control"] = "private, max-age=300"
+    return response
 
 
 @staff_member_required

@@ -6,7 +6,8 @@
 <h1>{% translate "Settings" %}</h1>
 
 <nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
-  <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments, packages, texts" %}</small></a>
+  <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments and packages" %}</small></a>
+  <a href="{% url 'catalogue:texts' %}"><span class="ico">📝</span><strong>{% translate "Preventiv texts" %}</strong><small>{% translate "English and Italian, used on every PDF" %}</small></a>
   <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
   <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
@@ -14,7 +15,7 @@
   <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
   {% if user.is_staff %}
   <a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>
-  <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>Google Calendar</strong><small>{% translate "Visits and calls on your phone" %}</small></a>
+  <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>{% translate "Calendar" %}</strong><small>{% translate "Visits and calls on your phone" %}</small></a>
   <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
   <a href="{% url 'accounts:users' %}"><span class="ico">👥</span><strong>{% translate "Users" %}</strong><small>{% translate "Who can log in, and their role" %}</small></a>
   <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% translate "Every night, tested weekly" %}</small></a>

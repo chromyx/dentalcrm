@@ -50,6 +50,7 @@
   .section h2 { margin: 0; background: var(--section); color: var(--head); font-size: 9.5pt; padding: 8px 10px; text-transform: uppercase; }
   .section .body { padding: 8px 10px; white-space: pre-line; }
   .section .amount { padding: 0 10px 8px; }
+  .patient .who { font-size: 13pt; font-weight: bold; color: #2b2124; }
 </style>
 </head>
 <body>
@@ -62,7 +63,7 @@
   {% if version.subtitle %}<div class="subtitle">{{ version.subtitle }}</div>{% endif %}
 </div>
 
-<div class="patient">{% translate "PATIENT" %}: {{ person.full_name|default:person.display_name }}
+<div class="patient">{% translate "PATIENT" %}: <span class="who">{{ person.full_name|default:person.display_name }}</span>
   <small>{% translate "Ref." %} {{ version.display_ref }} · {{ date|date:"d.m.Y" }} · {% translate "valid until" %} {{ valid_until|date:"d.m.Y" }}</small></div>
 
 {% if version.summary %}<div class="section"><div class="body">{{ version.summary }}</div></div>{% endif %}
@@ -145,5 +146,11 @@
 {% endif %}
 
 {% if version.notes %}<div class="section"><h2>{% translate "Summary and conditions" %}</h2><div class="body">{{ version.notes }}</div></div>{% endif %}
+{% for text in closing %}
+  <div class="section">
+    <h2>{{ text.title }}</h2>
+    {% if text.body %}<div class="body">{{ text.body }}</div>{% endif %}
+  </div>
+{% endfor %}
 </body>
 </html>

@@ -134,6 +134,38 @@
     setInterval(ping, 20000);
   }
 
+  // "Remove" on saved rows (treatments, texts, extra costs) is a button, not a tick box: the row greys out and
+  // can be brought back until the page is saved.
+  document.querySelectorAll('input[type=checkbox][name$="-DELETE"]').forEach(function (box) {
+    var label = box.closest("label"), row = box.closest(".qb-row, .text-block, .extra-row, .visit-row") || label;
+    if (!label) { return; }
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn small row-remove-saved";
+    function paint() {
+      row.classList.toggle("is-removed", box.checked);
+      btn.textContent = box.checked ? (L.undo || "Undo") : "✕ " + (L.remove || "Remove");
+    }
+    btn.addEventListener("click", function () { box.checked = !box.checked; paint(); });
+    label.hidden = true;
+    label.parentNode.insertBefore(btn, label);
+    paint();
+  });
+
+  // Faster pages: when a finger or the mouse rests on a link to another page of the CRM, start loading it, so it
+  // opens almost at once on the click. Only plain page links: never downloads, PDFs, logout or other sites.
+  var prefetched = {};
+  function prefetch(e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin) { return; }
+    var url = a.pathname + a.search;
+    if (prefetched[url] || url === location.pathname + location.search || /\/(logout|pdf|file|export|receipt|feed)|download=|\.(pdf|zip|ics)$/.test(url)) { return; }
+    prefetched[url] = true;
+    var link = document.createElement("link"); link.rel = "prefetch"; link.href = url; link.as = "document";
+    document.head.appendChild(link);
+  }
+  document.addEventListener("mouseover", prefetch, {passive: true});
+  document.addEventListener("touchstart", prefetch, {passive: true});
+
   var dev = document.getElementById("dev-card"), timer = null;
   if (dev) {
     var flip = function (open) {

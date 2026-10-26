@@ -36,7 +36,7 @@ class TestStartingData:
         included = TextBlock.objects.get(kind="included")
         assert included.suggest_above == Decimal("3000")
         assert "Hotel per 3 notti" in included.body_it
-        assert TextBlock.objects.filter(default_on=True).count() == 2
+        assert set(TextBlock.objects.filter(default_on=True).values_list("kind", flat=True)) == {"materials", "note", "warranty"}
 
 
 class TestPriceList:

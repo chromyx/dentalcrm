@@ -6,6 +6,7 @@ app_name = "documents"
 
 urlpatterns = [
     path("upload/<int:person_pk>/", views.upload, name="upload"),
+    path("link/<int:person_pk>/", views.add_link, name="add_link"),
     path("compare/<int:person_pk>/", views.comparison, name="compare"),
     path("compare/<int:person_pk>/image.jpg", views.comparison_image, name="compare_image"),
     path("<int:pk>/", views.detail, name="detail"),

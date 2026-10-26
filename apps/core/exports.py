@@ -127,10 +127,16 @@ def patient_zip(person):
             except Exception as exc:  # one unreadable file never stops the rest
                 failed.append(f"{path}: {exc.__class__.__name__}")
 
+        links = []
         for d in Document.all_objects.filter(person=person):
+            if d.is_link:
+                links.append(f"{d.get_folder_display()}: {d.original_filename} {d.link}")
+                continue
             stem = _slug(d.original_filename.rsplit(".", 1)[0]) if d.original_filename else f"file_{d.pk}"
             ext = d.file.name.rsplit(".", 1)[-1]
             add(f"documents/{d.folder}/{d.pk}_{stem}.{ext}", lambda d=d: d.file.open("rb").read())
+        if links:
+            add("documents/links.txt", lambda: "\n".join(links).encode())
         for v in QuotationVersion.objects.filter(quotation__person=person).exclude(pdf=""):
             add(f"preventivs/{_slug(v.display_ref)}.pdf", lambda v=v: v.pdf.open("rb").read())
         for v in Visit.all_objects.filter(person=person, status="done"):

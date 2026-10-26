@@ -68,6 +68,23 @@ def test_pdf(request):
 
 # Friendly error pages that never show technical details (spec §21).
 @login_not_required
+def csrf_failure(request, reason=""):
+    """A form whose security code had expired (a page open too long, a second tab, a copy the browser kept).
+    Nothing was done. The login page: already logged in → Today; otherwise a fresh login page. Other forms: explain."""
+    from django.contrib import messages
+    from django.shortcuts import redirect
+    from django.urls import reverse
+    from django.utils.translation import gettext as _
+
+    if request.path == reverse("accounts:login"):
+        if request.user.is_authenticated:
+            return redirect("core:home")
+        messages.info(request, _("The login page had been open too long. Please log in again."))
+        return redirect("accounts:login")
+    return render(request, "errors/error.html", {"code": 403, "expired": True}, status=403)
+
+
+@login_not_required
 def error_400(request, exception=None):
     return render(request, "errors/error.html", {"code": 400}, status=400)
 
