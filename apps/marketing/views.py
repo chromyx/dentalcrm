@@ -127,8 +127,11 @@ def campaigns(request):
     manual = AdSpend.objects.filter(source=AdSpend.Source.MANUAL)
     if first:
         manual = manual.filter(date__gte=first, date__lte=last)
+    ever = services.campaign_groups()  # everything ever spent on ads, per group, past expense included
+    ever_total = sum((g["spend"] + g["past"] for g in ever), 0)
     return render(request, "marketing/campaigns.html", {
         **data, "start": first, "end": last, "period": period, "periods": PERIODS, "conn": MetaConnection.get(),
+        "ever": ever, "ever_total": ever_total,
         "manual": manual[:50], "spend_form": SpendForm(), "nav_active": "campaigns",
     })
 

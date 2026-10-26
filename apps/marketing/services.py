@@ -449,7 +449,8 @@ def lead_costs(start=None, end=None):
 
 def fixed_spend(start=None, end=None):
     """{group: {"before": €, "per_lead": €, "leads": n}} for groups with a fixed cost per lead, in the period:
-    the amount spent before counting started (when the period includes it) + the fixed price × leads since."""
+    the fixed price × every lead of the group, and, apart, the amount spent before the CRM (a past expense, dated the
+    day before `counted_from`, counted in totals but never in cost per lead)."""
     from datetime import timedelta as _td
 
     out = {}
@@ -469,11 +470,16 @@ def fixed_spend(start=None, end=None):
         leads = leads.filter(received_at__date__gte=start, received_at__date__lte=end)
     for lead in leads:
         group = lead_group(lead, form_names, all_groups)
-        if group and group.pk in out and (not group.counted_from or timezone.localtime(lead.received_at).date() >= group.counted_from):
+        if group and group.pk in out:
             out[group.pk]["leads"] += 1
     for row in out.values():
         row["per_lead"] = row["group"].cost_per_lead * row["leads"]
     return out
+
+
+def past_ad_spend(start=None, end=None):
+    """Advertising spent before the CRM counted it (e.g. Dream Dental IT's €1,277), in the period."""
+    return sum((r["before"] for r in fixed_spend(start, end).values()), ZERO)
 
 
 def ad_spend_total(start=None, end=None):
@@ -518,7 +524,6 @@ def campaigns(start=None, end=None):
             r = row(f"form:{lead.form_id}", _("Form: %(name)s") % {"name": form_names.get(lead.form_id, lead.form_id)})
             r["by_form"] = True
         r["leads"] += 1
-        r.setdefault("lead_dates", []).append(timezone.localtime(lead.received_at).date())
         r["person_ids"].add(lead.person_id)
         if lead.converted_at:
             r["patients"] += 1
@@ -530,13 +535,13 @@ def campaigns(start=None, end=None):
         r["group_order"] = group.order if group else 9999
         if group and group.pk in fixed:  # spend comes from the fixed price, never from Meta or hand-typed rows
             g = group
-            counted = [d for d in r.get("lead_dates", []) if not g.counted_from or d >= g.counted_from]
-            r["spend"] = g.cost_per_lead * len(counted)
+            r["spend"] = g.cost_per_lead * r["leads"]
             r["fixed_cpl"] = g.cost_per_lead
     for f in fixed.values():
         if f["before"]:
             g = f["group"]
-            rows[f"before:{g.pk}"] = {"name": _("Spent before %(date)s") % {"date": g.counted_from.strftime("%d.%m.%Y")},
+            rows[f"before:{g.pk}"] = {"name": _("Before the CRM (until %(date)s)") % {"date": (g.counted_from - timedelta(days=1)).strftime("%d.%m.%Y")},
+                                      "past": True,
                                       "spend": f["before"], "impressions": 0, "clicks": 0, "platform_leads": 0, "leads": 0,
                                       "patients": 0, "person_ids": set(), "manual": True, "group": g.name, "group_order": g.order,
                                       "received": ZERO, "cost_per_lead": None, "cost_per_patient": None, "return": None}
@@ -551,9 +556,12 @@ def campaigns(start=None, end=None):
             r["cost_per_lead"] = (r["spend"] / r["leads"]).quantize(Decimal("0.01")) if r["leads"] and r["spend"] else None
             r["cost_per_patient"] = (r["spend"] / r["patients"]).quantize(Decimal("0.01")) if r["patients"] and r["spend"] else None
         r["return"] = (r["received"] / r["spend"]).quantize(Decimal("0.1")) if r["spend"] else None
-    ordered = sorted(rows.values(), key=lambda r: (-r["spend"], -r["leads"]))
-    totals = {k: sum((r[k] for r in ordered), ZERO if k in ("spend", "received") else 0)
+    ordered = sorted(rows.values(), key=lambda r: (bool(r.get("past")), -r["spend"], -r["leads"]))
+    current = [r for r in ordered if not r.get("past")]
+    totals = {k: sum((r[k] for r in current), ZERO if k in ("spend", "received") else 0)
               for k in ("spend", "leads", "patients", "received", "impressions", "clicks", "platform_leads")}
+    totals["past"] = sum((r["spend"] for r in ordered if r.get("past")), ZERO)  # e.g. Dream Dental IT before the CRM
+    totals["with_past"] = totals["spend"] + totals["past"]
     totals["cost_per_lead"] = (totals["spend"] / totals["leads"]).quantize(Decimal("0.01")) if totals["leads"] and totals["spend"] else None
     totals["cost_per_patient"] = (totals["spend"] / totals["patients"]).quantize(Decimal("0.01")) if totals["patients"] and totals["spend"] else None
     return {"rows": ordered, "totals": totals}
@@ -565,9 +573,12 @@ def campaign_groups(start=None, end=None):
     out = {}
     for r in data["rows"]:
         g = out.setdefault(r["group"], {"name": r["group"], "order": r["group_order"], "spend": ZERO, "leads": 0,
-                                        "patients": 0, "received": ZERO, "campaigns": []})
-        for k in ("spend", "leads", "patients", "received"):
-            g[k] += r[k]
+                                        "patients": 0, "received": ZERO, "past": ZERO, "campaigns": []})
+        if r.get("past"):  # before the CRM: its own line, never in cost per lead
+            g["past"] += r["spend"]
+        else:
+            for k in ("spend", "leads", "patients", "received"):
+                g[k] += r[k]
         g["campaigns"].append(r)
     for g in out.values():
         fixed_cpl = next((c.get("fixed_cpl") for c in g["campaigns"] if c.get("fixed_cpl") is not None), None)

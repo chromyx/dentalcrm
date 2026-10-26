@@ -42,6 +42,12 @@ def overview(request):
 
     first, last = data["start"], data["end"]
     data["campaign_groups"] = marketing.campaign_groups(first, last)
+    spend = sum((g["spend"] for g in data["campaign_groups"]), 0)
+    past = sum((g["past"] for g in data["campaign_groups"]), 0)
+    data["ads"] = {"spend": spend, "past": past, "all": spend + past,
+                   "leads": sum(g["leads"] for g in data["campaign_groups"]),
+                   "patients": sum(g["patients"] for g in data["campaign_groups"]),
+                   "received": sum((g["received"] for g in data["campaign_groups"]), 0)}
     data["origins"] = marketing.origins([r["person"].pk for r in data["rows"]])
     for r in data["rows"]:
         r["origin"] = data["origins"].get(r["person"].pk)

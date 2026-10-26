@@ -817,10 +817,24 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 /* Someone else has the same record open (apps/core/live.py) */
 .live-banner { margin: 0 0 14px; padding: 10px 14px 10px 38px; border-radius: 10px; background: #eef4ff; border: 1px solid #c7d7f5; color: #1e3a8a; font-weight: 600; font-size: .9rem; position: relative; }
 .live-banner::before { content: ""; position: absolute; left: 15px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, .18); }
-/* Finances: campaigns grouped by brand */
-.camp-groups .group-row td { background: var(--brand-soft); border-top: 2px solid var(--brand-tint); }
-.camp-groups .sub-row td:first-child { padding-left: 22px; color: var(--ink-2); }
-.camp-groups .sub-row td { font-size: .86rem; }
+/* Finances: campaigns grouped by brand. A group is a header line; its campaigns sit under it; totals at the foot. */
+.camp-table { border-collapse: separate; border-spacing: 0; }
+.camp-table th, .camp-table td { padding: 9px 10px; border-top: 0; }
+.camp-table thead th { border-bottom: 2px solid var(--line); }
+.camp-table td, .camp-table th { white-space: nowrap; }
+.camp-table td:first-child, .camp-table th:first-child { white-space: normal; text-align: left; }
+.camp-head th, .camp-head td { padding-top: 16px; font-weight: 700; color: var(--ink); border-top: 1px solid var(--line); background: transparent; }
+.camp-group:first-of-type .camp-head th, .camp-group:first-of-type .camp-head td { border-top: 0; }
+.camp-head th { font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.camp-head small { color: var(--muted); font-weight: 500; }
+.camp-line td { color: var(--ink-2); font-size: .9rem; padding-top: 6px; padding-bottom: 6px; }
+.camp-line td:first-child { padding-left: 22px; position: relative; }
+.camp-line td:first-child::before { content: ""; position: absolute; left: 10px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--brand-tint); }
+.camp-past td { color: var(--muted); font-style: italic; font-size: .88rem; padding-top: 6px; }
+.camp-past td:first-child { padding-left: 22px; }
+.camp-past .pill { font-style: normal; margin-left: 6px; }
+.camp-total th, .camp-total td { border-top: 2px solid var(--line); font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink); font-size: .95rem; }
+.camp-total.all th, .camp-total.all td { border-top: 1px solid var(--line); background: var(--brand-soft); }
 /* Preventiv rows: "Write your own" name, and the live line under each row */
 .qb-row .r-own { grid-column: span 2; }
 .qb-row .r-own[hidden] { display: none; }
@@ -873,9 +887,9 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .row-main small, .row-meta, .muted.small, .small { font-size: .88rem; }
   .table th { font-size: .78rem; }
 }
-.group-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; margin-bottom: 10px; }
-.group-row label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
-@media (max-width: 899px) { .group-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .group-row label:first-child { grid-column: 1 / -1; } }
+.cgroup-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; margin-bottom: 10px; }
+.cgroup-fields label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); }
+@media (max-width: 899px) { .cgroup-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cgroup-fields label:first-child { grid-column: 1 / -1; } }
 /* Visit linked to a preventiv */
 .page-head .actions { align-items: center; }
 .page-head .actions .pill { white-space: nowrap; align-self: center; }
@@ -894,3 +908,12 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .appt-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .appt-add label:first-of-type { grid-column: 1 / -1; }
 }
+/* Campaigns: everything ever spent on ads */
+.ads-ever { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px 24px; align-items: center; }
+.ads-ever-total { display: flex; flex-direction: column; gap: 2px; }
+.ads-ever-total span, .ads-ever-parts span { font-size: .78rem; font-weight: 650; color: var(--muted); }
+.ads-ever-total strong { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.ads-ever-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.ads-ever-parts div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
+.ads-ever-parts strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 899px) { .ads-ever { grid-template-columns: minmax(0, 1fr); } }

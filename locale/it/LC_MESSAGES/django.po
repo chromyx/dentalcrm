@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 22:07+0100\n"
+"POT-Creation-Date: 2026-10-26 22:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -634,8 +634,8 @@ msgid "Today"
 msgstr "Oggi"
 
 #: apps/core/navigation.py:25 apps/marketing/models.py:115
-#: templates/base.html:63 templates/finance/overview.html:82
-#: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:38
+#: templates/base.html:63 templates/finance/overview.html:83
+#: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:45
 #: templates/people/lead_form.html:6 templates/people/lead_list.html:3
 #: templates/people/lead_list.html:4 templates/people/lead_list.html:7
 #: templates/people/person_detail.html:7
@@ -643,7 +643,7 @@ msgid "Leads"
 msgstr "Contatti"
 
 #: apps/core/navigation.py:26 templates/base.html:66
-#: templates/finance/overview.html:83 templates/marketing/campaigns.html:39
+#: templates/finance/overview.html:84 templates/marketing/campaigns.html:46
 #: templates/people/patient_list.html:3 templates/people/patient_list.html:4
 #: templates/people/patient_list.html:7 templates/people/person_detail.html:7
 msgid "Patients"
@@ -878,8 +878,8 @@ msgstr "Questo link era già salvato."
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/documents/views.py:103 apps/finance/views.py:87
-#: apps/finance/views.py:154 apps/people/views.py:308 apps/visits/views.py:91
+#: apps/documents/views.py:103 apps/finance/views.py:93
+#: apps/finance/views.py:160 apps/people/views.py:308 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -1020,7 +1020,7 @@ msgstr "Annullata"
 msgid "Clinic"
 msgstr "Clinica"
 
-#: apps/finance/models.py:135 templates/finance/overview.html:111
+#: apps/finance/models.py:135 templates/finance/overview.html:146
 #: templates/finance/receipt_pdf.html:30 templates/people/lead_board.html:27
 #: templates/people/lead_list.html:42 templates/people/patient_list.html:27
 #: templates/people/person_detail.html:23 templates/people/search.html:22
@@ -1116,55 +1116,59 @@ msgstr "Sempre"
 msgid "No lead source"
 msgstr "Senza provenienza"
 
-#: apps/finance/services.py:160
+#: apps/finance/services.py:163
 msgid "Advertising (Meta and others)"
 msgstr "Pubblicità (Meta e altri)"
 
-#: apps/finance/services.py:254 templates/finance/_tab.html:34
+#: apps/finance/services.py:165
+msgid "Advertising before the CRM"
+msgstr "Pubblicità prima del CRM"
+
+#: apps/finance/services.py:259 templates/finance/_tab.html:34
 msgid "Cost"
 msgstr "Costo"
 
-#: apps/finance/services.py:263
+#: apps/finance/services.py:268
 msgid "Advertising"
 msgstr "Pubblicità"
 
-#: apps/finance/views.py:49
+#: apps/finance/views.py:55
 msgid "Where patients came from"
 msgstr "Da dove arrivano i pazienti"
 
-#: apps/finance/views.py:49 apps/finance/views.py:50
+#: apps/finance/views.py:55 apps/finance/views.py:56
 msgid "No payments in this period."
 msgstr "Nessun pagamento in questo periodo."
 
-#: apps/finance/views.py:50
+#: apps/finance/views.py:56
 msgid "How patients paid"
 msgstr "Come hanno pagato i pazienti"
 
-#: apps/finance/views.py:51
+#: apps/finance/views.py:57
 msgid "Where the money went"
 msgstr "Dove sono andati i soldi"
 
-#: apps/finance/views.py:51
+#: apps/finance/views.py:57
 msgid "No costs in this period."
 msgstr "Nessun costo in questo periodo."
 
-#: apps/finance/views.py:61
+#: apps/finance/views.py:67
 msgid "Payment saved."
 msgstr "Pagamento salvato."
 
-#: apps/finance/views.py:90
+#: apps/finance/views.py:96
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:105
+#: apps/finance/views.py:111
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:130
+#: apps/finance/views.py:136
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:157
+#: apps/finance/views.py:163
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
@@ -1339,21 +1343,21 @@ msgstr "Telefono come scritto (da controllare): %(phone)s"
 msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
-#: apps/marketing/services.py:416 apps/marketing/services.py:518
+#: apps/marketing/services.py:416 apps/marketing/services.py:524
 #: apps/people/services.py:264 apps/people/views.py:117
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
 
 #: apps/marketing/services.py:417 apps/marketing/services.py:431
-#: apps/marketing/services.py:529
+#: apps/marketing/services.py:534
 msgid "Other campaigns"
 msgstr "Altre campagne"
 
-#: apps/marketing/services.py:539
+#: apps/marketing/services.py:543
 #, python-format
-msgid "Spent before %(date)s"
-msgstr "Speso prima del %(date)s"
+msgid "Before the CRM (until %(date)s)"
+msgstr "Prima del CRM (fino al %(date)s)"
 
 #: apps/marketing/views.py:20
 msgid "Meta access key (system user token)"
@@ -1398,11 +1402,11 @@ msgstr "Scollegato. Contatti e spese importati restano nel CRM."
 msgid "Use the same name as the leads' campaign, e.g. “Google – implants”."
 msgstr "Usa lo stesso nome della campagna dei contatti, es. “Google – impianti”."
 
-#: apps/marketing/views.py:142
+#: apps/marketing/views.py:145
 msgid "Spend saved."
 msgstr "Spesa salvata."
 
-#: apps/marketing/views.py:152
+#: apps/marketing/views.py:155
 msgid "Spend removed."
 msgstr "Spesa tolta."
 
@@ -1763,7 +1767,7 @@ msgstr "confermato che verrà"
 msgid "patient"
 msgstr "paziente"
 
-#: apps/people/models.py:193
+#: apps/people/models.py:193 templates/finance/overview.html:123
 msgid "patients"
 msgstr "pazienti"
 
@@ -1952,7 +1956,7 @@ msgid "Next visit"
 msgstr "Prossima visita"
 
 #: apps/people/views.py:86 templates/finance/_tab.html:7
-#: templates/finance/overview.html:112 templates/finance/payment_form.html:9
+#: templates/finance/overview.html:147 templates/finance/payment_form.html:9
 #: templates/people/person_detail.html:83
 msgid "Still to pay"
 msgstr "Da pagare"
@@ -3691,7 +3695,7 @@ msgstr "Torna indietro e riprova."
 msgid "Back to Today"
 msgstr "Torna a Oggi"
 
-#: templates/finance/_tab.html:3 templates/finance/overview.html:111
+#: templates/finance/_tab.html:3 templates/finance/overview.html:146
 #: templates/quotations/_pdf_lines.html:5 templates/visits/_row.html:11
 #: templates/visits/pdf.html:58
 msgid "Price"
@@ -3807,7 +3811,7 @@ msgstr "a"
 
 #: templates/finance/overview.html:25 templates/finance/overview.html:35
 #: templates/finance/overview.html:40 templates/finance/overview.html:53
-#: templates/finance/overview.html:83 templates/marketing/campaigns.html:40
+#: templates/finance/overview.html:85 templates/marketing/campaigns.html:47
 msgid "Received"
 msgstr "Incassato"
 
@@ -3819,7 +3823,7 @@ msgstr "pagamenti meno rimborsi"
 msgid "advertising, travel and clinic costs"
 msgstr "pubblicità, viaggi e costi della clinica"
 
-#: templates/finance/overview.html:27 templates/finance/overview.html:112
+#: templates/finance/overview.html:27 templates/finance/overview.html:147
 msgid "Net"
 msgstr "Netto"
 
@@ -3882,80 +3886,97 @@ msgstr "Nessuno deve nulla."
 msgid "All campaign figures"
 msgstr "Tutti i dati delle campagne"
 
-#: templates/finance/overview.html:82 templates/marketing/campaigns.html:38
+#: templates/finance/overview.html:83 templates/marketing/campaigns.html:45
 #: templates/people/lead_list.html:26 templates/people/person_detail.html:187
 msgid "Campaign"
 msgstr "Campagna"
 
-#: templates/finance/overview.html:82 templates/marketing/campaigns.html:38
+#: templates/finance/overview.html:83 templates/marketing/campaigns.html:45
 #: templates/marketing/spend_form.html:4
 msgid "Spend"
 msgstr "Spesa"
 
-#: templates/finance/overview.html:83 templates/marketing/campaigns.html:27
-#: templates/marketing/campaigns.html:39
+#: templates/finance/overview.html:84 templates/marketing/campaigns.html:27
+#: templates/marketing/campaigns.html:46
 msgid "Cost per lead"
 msgstr "Costo per contatto"
 
-#: templates/finance/overview.html:83
-msgid "Leads → patients"
-msgstr "Contatti → pazienti"
-
-#: templates/finance/overview.html:83 templates/marketing/campaigns.html:29
-#: templates/marketing/campaigns.html:39
+#: templates/finance/overview.html:85 templates/marketing/campaigns.html:29
+#: templates/marketing/campaigns.html:46
 msgid "Cost per patient"
 msgstr "Costo per paziente"
 
-#: templates/finance/overview.html:83
-msgid "Return per €1"
-msgstr "Rientro per 1 €"
+#: templates/finance/overview.html:111 templates/marketing/campaigns.html:51
+msgid "past expense"
+msgstr "spesa passata"
 
-#: templates/finance/overview.html:99
+#: templates/finance/overview.html:113
+msgid "Counted in the costs, not in cost per lead or per patient."
+msgstr "Conteggiata nei costi, non nel costo per contatto o per paziente."
+
+#: templates/finance/overview.html:120 templates/people/lead_list.html:27
+msgid "All campaigns"
+msgstr "Tutte le campagne"
+
+#: templates/finance/overview.html:128
+msgid "All advertising, past expense included"
+msgstr "Tutta la pubblicità, spesa passata inclusa"
+
+#: templates/finance/overview.html:130
+msgid "in this period"
+msgstr "in questo periodo"
+
+#: templates/finance/overview.html:130 templates/marketing/campaigns.html:25
+#: templates/marketing/campaigns.html:36
+msgid "before the CRM"
+msgstr "prima del CRM"
+
+#: templates/finance/overview.html:134
 msgid ""
-"Leads from forms with no campaign name share what their group spent on "
-"campaigns without their own leads, so every euro of ad spend is counted "
-"once, on one lead. Groups are set in Settings → Meta."
-msgstr "I contatti dai moduli senza nome di campagna si dividono quanto il loro gruppo ha speso in campagne senza contatti propri: ogni euro di spesa è contato una sola volta, su un solo contatto. I gruppi si impostano in Impostazioni → Meta."
+"Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign "
+"name share what their group spent, so every euro is counted once. Groups are "
+"set in Settings → Meta."
+msgstr "Dream Dental IT costa 4 € fissi per contatto. I contatti dai moduli senza nome di campagna si dividono la spesa del loro gruppo: ogni euro è contato una sola volta. I gruppi si impostano in Impostazioni → Meta."
 
-#: templates/finance/overview.html:100
+#: templates/finance/overview.html:135
 msgid "No campaigns in this period."
 msgstr "Nessuna campagna in questo periodo."
 
-#: templates/finance/overview.html:104
+#: templates/finance/overview.html:139
 msgid "Per patient"
 msgstr "Per paziente"
 
-#: templates/finance/overview.html:105
+#: templates/finance/overview.html:140
 msgid "Find a patient"
 msgstr "Trova un paziente"
 
-#: templates/finance/overview.html:111 templates/people/person_detail.html:134
+#: templates/finance/overview.html:146 templates/people/person_detail.html:134
 msgid "Came from"
 msgstr "Provenienza"
 
-#: templates/finance/overview.html:111
+#: templates/finance/overview.html:146
 msgid "Paid in period"
 msgstr "Pagato nel periodo"
 
-#: templates/finance/overview.html:112
+#: templates/finance/overview.html:147
 msgid "Costs in period"
 msgstr "Costi nel periodo"
 
-#: templates/finance/overview.html:123 templates/people/patient_list.html:45
+#: templates/finance/overview.html:158 templates/people/patient_list.html:45
 msgid "in advance"
 msgstr "in anticipo"
 
-#: templates/finance/overview.html:129
+#: templates/finance/overview.html:164
 msgid ""
 "Tap a column title to sort. All amounts in euros; lek amounts use the "
 "exchange rate of their day."
 msgstr "Tocca il titolo di una colonna per ordinare. Tutti gli importi in euro; gli importi in lek usano il cambio del loro giorno."
 
-#: templates/finance/overview.html:130
+#: templates/finance/overview.html:165
 msgid "No payments or costs in this period."
 msgstr "Nessun pagamento o costo in questo periodo."
 
-#: templates/finance/overview.html:133
+#: templates/finance/overview.html:168
 #, python-format
 msgid "%(n)s payment in this period"
 msgid_plural "%(n)s payments in this period"
@@ -4167,7 +4188,7 @@ msgid ""
 "call reasons are left out too."
 msgstr "Gli eventi non contengono mai numeri di telefono, note o prezzi. Con le sole iniziali vengono esclusi anche i motivi delle chiamate."
 
-#: templates/marketing/campaigns.html:8 templates/marketing/campaigns.html:63
+#: templates/marketing/campaigns.html:8 templates/marketing/campaigns.html:70
 #: templates/marketing/spend_form.html:3 templates/marketing/spend_form.html:7
 msgid "Spend entered by hand"
 msgstr "Spesa inserita a mano"
@@ -4207,36 +4228,44 @@ msgid "all their payments"
 msgstr "tutti i loro pagamenti"
 
 #: templates/marketing/campaigns.html:34
+msgid "All ads ever"
+msgstr "Tutta la pubblicità di sempre"
+
+#: templates/marketing/campaigns.html:34
+msgid "every campaign, from the start, past expense included"
+msgstr "ogni campagna, dall'inizio, spesa passata inclusa"
+
+#: templates/marketing/campaigns.html:41
 msgid "Per campaign"
 msgstr "Per campagna"
 
-#: templates/marketing/campaigns.html:40
+#: templates/marketing/campaigns.html:47
 msgid "Return"
 msgstr "Ritorno"
 
-#: templates/marketing/campaigns.html:44
+#: templates/marketing/campaigns.html:51
 msgid "by hand"
 msgstr "a mano"
 
-#: templates/marketing/campaigns.html:44
+#: templates/marketing/campaigns.html:51
 msgid "views"
 msgstr "visualizzazioni"
 
-#: templates/marketing/campaigns.html:44
+#: templates/marketing/campaigns.html:51
 msgid "clicks"
 msgstr "clic"
 
-#: templates/marketing/campaigns.html:44
+#: templates/marketing/campaigns.html:51
 msgid "Meta counted"
 msgstr "contati da Meta"
 
-#: templates/marketing/campaigns.html:57
+#: templates/marketing/campaigns.html:64
 msgid ""
 "Leads: people who reached the CRM from the campaign in this period. Return: "
 "money received from them ÷ spend (2× = twice what was spent)."
 msgstr "Contatti: persone arrivate nel CRM dalla campagna in questo periodo. Ritorno: soldi incassati da loro ÷ spesa (2× = il doppio di quanto speso)."
 
-#: templates/marketing/campaigns.html:58
+#: templates/marketing/campaigns.html:65
 msgid "No campaigns or spend in this period."
 msgstr "Nessuna campagna o spesa in questo periodo."
 
@@ -4654,10 +4683,6 @@ msgstr "Provenienza"
 #: templates/people/lead_list.html:22
 msgid "All sources"
 msgstr "Tutte le provenienze"
-
-#: templates/people/lead_list.html:27
-msgid "All campaigns"
-msgstr "Tutte le campagne"
 
 #: templates/people/lead_list.html:30 templates/people/patient_list.html:14
 msgid "Sort"
@@ -5610,6 +5635,20 @@ msgstr "Aggiungi appuntamento"
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
 
+#, python-format
+#~ msgid "€%(spend)s in this period + €%(past)s before the CRM"
+#~ msgstr "%(spend)s € in questo periodo + %(past)s € prima del CRM"
+
+#, python-format
+#~ msgid "Spent before %(date)s"
+#~ msgstr "Speso prima del %(date)s"
+
+#~ msgid "Leads → patients"
+#~ msgstr "Contatti → pazienti"
+
+#~ msgid "Return per €1"
+#~ msgstr "Rientro per 1 €"
+
 #~ msgid "This preventiv has no treatments."
 #~ msgstr "Questo preventivo non ha trattamenti."
 
@@ -5667,9 +5706,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Received by lead source"
 #~ msgstr "Incassato per provenienza"
-
-#~ msgid "Payments in this period"
-#~ msgstr "Pagamenti in questo periodo"
 
 #, python-format
 #~ msgid "Visit %(n)s %(status)s"

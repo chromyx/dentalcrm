@@ -157,7 +157,12 @@ def clinic_overview(period="month", start=None, end=None):
     for p in payments:
         label = first_source.get(p.person_id) or str(_("No lead source"))
         by_source[label] = by_source.get(label, ZERO) + p.signed_eur
-    cost_groups = {str(_("Advertising (Meta and others)")): advertising} if advertising else {}
+    from apps.marketing.services import past_ad_spend
+
+    past = past_ad_spend(start, end)
+    cost_groups = {str(_("Advertising (Meta and others)")): advertising - past} if advertising - past else {}
+    if past:
+        cost_groups[str(_("Advertising before the CRM"))] = past
     for e in expenses:
         label = e.get_group_display()
         cost_groups[label] = cost_groups.get(label, ZERO) + (e.amount_eur or ZERO)

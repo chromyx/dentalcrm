@@ -78,25 +78,60 @@
 <section class="card">
   <div class="card-head"><h2>{% translate "Campaigns" %}</h2><a class="small" href="{% url 'marketing:campaigns' %}?{{ query }}">{% translate "All campaign figures" %}</a></div>
   {% if campaign_groups %}
-  <div class="table-wrap"><table class="table camp-groups">
-    <thead><tr><th>{% translate "Campaign" %}</th><th class="num">{% translate "Spend" %}</th><th class="num">{% translate "Leads" %}</th>
-      <th class="num">{% translate "Cost per lead" %}</th><th class="num">{% translate "Patients" %}</th><th class="num">{% translate "Leads → patients" %}</th><th class="num">{% translate "Cost per patient" %}</th><th class="num">{% translate "Received" %}</th><th class="num">{% translate "Return per €1" %}</th></tr></thead>
+  <div class="table-wrap"><table class="table camp-table">
+    <thead><tr>
+      <th>{% translate "Campaign" %}</th><th class="num">{% translate "Spend" %}</th><th class="num">{% translate "Leads" %}</th>
+      <th class="num">{% translate "Cost per lead" %}</th><th class="num">{% translate "Patients" %}</th>
+      <th class="num">{% translate "Cost per patient" %}</th><th class="num">{% translate "Received" %}</th>
+    </tr></thead>
     {% for g in campaign_groups %}
-    <tbody>
-      <tr class="group-row"><td><strong>{{ g.name }}</strong></td><td class="num">{% money g.spend "EUR" %}</td><td class="num">{{ g.leads }}</td>
-        <td class="num">{% if g.cost_per_lead %}{% money g.cost_per_lead "EUR" %}{% else %}—{% endif %}</td><td class="num">{{ g.patients }}</td><td class="num">{% if g.conversion is not None %}{{ g.conversion }}%{% else %}—{% endif %}</td>
-        <td class="num">{% if g.cost_per_patient %}{% money g.cost_per_patient "EUR" %}{% else %}—{% endif %}</td><td class="num">{% money g.received "EUR" %}</td>
-        <td class="num">{% if g.return %}€{{ g.return }}{% else %}—{% endif %}</td></tr>
-      {% for c in g.campaigns %}
-      <tr class="sub-row"><td>{{ c.name }}</td><td class="num">{% money c.spend "EUR" %}</td><td class="num">{{ c.leads }}</td>
-        <td class="num">{% if c.cost_per_lead %}{% money c.cost_per_lead "EUR" %}{% else %}—{% endif %}</td><td class="num">{{ c.patients }}</td><td class="num">{% if c.conversion is not None %}{{ c.conversion }}%{% else %}—{% endif %}</td>
-        <td class="num">{% if c.cost_per_patient %}{% money c.cost_per_patient "EUR" %}{% else %}—{% endif %}</td><td class="num">{% money c.received "EUR" %}</td>
-        <td class="num">{% if c.return %}€{{ c.return }}{% else %}—{% endif %}</td></tr>
-      {% endfor %}
+    <tbody class="camp-group">
+      <tr class="camp-head">
+        <th scope="rowgroup">{{ g.name }}</th>
+        <td class="num">{% money g.spend "EUR" %}</td>
+        <td class="num">{{ g.leads }}</td>
+        <td class="num">{% if g.cost_per_lead %}{% money g.cost_per_lead "EUR" %}{% else %}—{% endif %}</td>
+        <td class="num">{{ g.patients }}{% if g.conversion %} <small>{{ g.conversion }}%</small>{% endif %}</td>
+        <td class="num">{% if g.cost_per_patient %}{% money g.cost_per_patient "EUR" %}{% else %}—{% endif %}</td>
+        <td class="num">{% money g.received "EUR" %}</td>
+      </tr>
+      {% for c in g.campaigns %}{% if not c.past %}
+      <tr class="camp-line">
+        <td>{{ c.name }}</td>
+        <td class="num">{% money c.spend "EUR" %}</td>
+        <td class="num">{{ c.leads }}</td>
+        <td class="num">{% if c.cost_per_lead %}{% money c.cost_per_lead "EUR" %}{% else %}—{% endif %}</td>
+        <td class="num">{{ c.patients }}</td>
+        <td class="num">{% if c.cost_per_patient %}{% money c.cost_per_patient "EUR" %}{% else %}—{% endif %}</td>
+        <td class="num">{% money c.received "EUR" %}</td>
+      </tr>
+      {% endif %}{% endfor %}
+      {% for c in g.campaigns %}{% if c.past %}
+      <tr class="camp-past">
+        <td>{{ c.name }} <span class="pill">{% translate "past expense" %}</span></td>
+        <td class="num">{% money c.spend "EUR" %}</td>
+        <td colspan="5" class="muted small">{% translate "Counted in the costs, not in cost per lead or per patient." %}</td>
+      </tr>
+      {% endif %}{% endfor %}
     </tbody>
     {% endfor %}
+    <tfoot>
+      <tr class="camp-total">
+        <th>{% translate "All campaigns" %}</th>
+        <td class="num">{% money ads.spend "EUR" %}</td>
+        <td class="num">{{ ads.leads }}</td>
+        <td colspan="2" class="num">{{ ads.patients }} {% translate "patients" %}</td>
+        <td></td>
+        <td class="num">{% money ads.received "EUR" %}</td>
+      </tr>
+      {% if ads.past %}<tr class="camp-total all">
+        <th>{% translate "All advertising, past expense included" %}</th>
+        <td class="num">{% money ads.all "EUR" %}</td>
+        <td colspan="5" class="muted small">{% money ads.spend "EUR" %} {% translate "in this period" %} + {% money ads.past "EUR" %} {% translate "before the CRM" %}</td>
+      </tr>{% endif %}
+    </tfoot>
   </table></div>
-  <p class="muted small">{% translate "Leads from forms with no campaign name share what their group spent on campaigns without their own leads, so every euro of ad spend is counted once, on one lead. Groups are set in Settings → Meta." %}</p>
+  <p class="muted small">{% translate "Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign name share what their group spent, so every euro is counted once. Groups are set in Settings → Meta." %}</p>
   {% else %}<p class="muted">{% translate "No campaigns in this period." %}</p>{% endif %}
 </section>
 

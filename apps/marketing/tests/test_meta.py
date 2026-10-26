@@ -322,7 +322,24 @@ def test_fixed_cost_per_lead_group_dream_dental_it():
     after = [Lead.objects.create(person=Person.objects.create(first_name=f"New{i}"), form_id="F-IT2",
                                  received_at=timezone.make_aware(datetime(2026, 10, 28, 9))) for i in range(3)]
     assert services.lead_cost(before) == D("4.00") and services.lead_cost(after[0]) == D("4.00")
-    assert services.ad_spend_total() == D("1277.00") + 3 * D("4.00")  # starting amount + €4 per lead since 27.10
+    assert services.ad_spend_total() == D("1277.00") + 4 * D("4.00")  # past expense + €4 × every IT lead
+    assert services.past_ad_spend() == D("1277.00")
+    assert services.past_ad_spend(date(2026, 10, 1), date(2026, 10, 31)) == D("1277.00")  # dated 26.10
     assert services.ad_spend_total(date(2026, 11, 1), date(2026, 11, 30)) == 0
     group = next(g for g in services.campaign_groups() if g["name"] == "Dream Dental IT")
-    assert group["spend"] == D("1289.00") and group["cost_per_lead"] == D("4.00") and group["leads"] == 4
+    assert (group["spend"], group["past"], group["cost_per_lead"], group["leads"]) == (D("16.00"), D("1277.00"), D("4.00"), 4)
+    assert group["cost_per_patient"] is None  # no patients yet: the past expense never inflates per-lead figures
+
+
+def test_campaigns_page_shows_all_ads_ever_to_the_cent(client, django_user_model):
+    from datetime import date
+    from decimal import Decimal as D
+
+    from django.urls import reverse
+
+    from apps.marketing.models import AdSpend
+
+    client.force_login(django_user_model.objects.create_user("boss", password="x" * 12, is_staff=True))
+    AdSpend.objects.create(campaign_name="Dream Dental Deni", date=date(2026, 10, 5), spend=D("269.71"), spend_eur=D("269.71"))
+    page = client.get(reverse("marketing:campaigns"), {"period": "all"}).content.decode()
+    assert "€269.71" in page and "All ads ever" in page
