@@ -39,7 +39,7 @@ def test_active_menu_item_is_marked(logged_in):
     import re
 
     html = logged_in.get(reverse("visits:calendar")).content.decode()
-    assert re.search(r'aria-current="page">\s*<span>Calendar</span>', html)
+    assert re.search(r'aria-current="page">\s*<svg[^>]*>(?:(?!</a>).)*?</svg>\s*<span class="nav-label">Calendar</span>', html, re.S)
 
 
 def test_switch_to_italian_and_back(logged_in):

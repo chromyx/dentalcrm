@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 
 from .models import ClinicSettings
 from .navigation import NAV, active_slug
@@ -7,7 +8,20 @@ from .navigation import NAV, active_slug
 def navigation(request):
     if not getattr(request, "user", None) or not request.user.is_authenticated:
         return {}
-    return {"nav_items": NAV, "nav_active": active_slug(request)}
+    return {"nav_items": NAV, "nav_active": active_slug(request), "nav_counts": SimpleLazyObject(_counts)}
+
+
+def _counts():
+    """Small counters in the side menu: follow-ups due today or overdue, and new leads nobody has contacted yet.
+    Called lazily by the template, so pages without the menu pay nothing."""
+    from django.utils import timezone
+
+    from apps.people.models import FollowUp, Lead
+
+    return {
+        "dashboard": FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__lte=timezone.localdate()).count(),
+        "leads": Lead.objects.filter(stage=Lead.Stage.NEW, converted_at__isnull=True, person__last_contacted_at__isnull=True).count(),
+    }
 
 
 def clinic(request):

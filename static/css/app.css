@@ -56,8 +56,12 @@ h2 { font-size: 1.02rem; font-weight: 650; margin: 0 0 12px; color: var(--ink); 
 .sidebar .btn.primary { background: transparent; border-color: rgba(255,255,255,.35); color: var(--side-ink); font-weight: 600; }
 .sidebar .btn.primary:hover { background: rgba(255,255,255,.08); }
 .nav { list-style: none; margin: 0; padding: 4px 8px; flex: 1; }
-.nav a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--side-ink); text-decoration: none; font-weight: 500; font-size: .93rem; }
+.nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--side-ink); text-decoration: none; font-weight: 500; font-size: .93rem; }
 .nav a:hover { background: rgba(255,255,255,.07); }
+.nav-ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.nav a.active .nav-ico { opacity: 1; color: var(--brand-logo); }
+.nav-label { flex: 1; }
+.nav-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--brand-logo); color: #2b2023; font-size: .72rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 .nav a.active { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 3px 0 0 var(--brand-logo); font-weight: 600; }
 .soon { font-size: .68rem; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; font-weight: 400; }
 .account { border-top: 1px solid rgba(255,255,255,.12); padding: 12px 16px; font-size: .8rem; color: var(--side-muted); }
@@ -157,9 +161,16 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .chips input:focus-visible + label { outline: 2px solid var(--brand); }
 
 /* Lists */
-.list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-.row { display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
-.row:hover { border-color: var(--brand); }
+/* Lists (leads, patients, search): one sheet with thin dividers, so a wide screen shows many rows at once */
+.list { display: flex; flex-direction: column; margin-bottom: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.list > .card { margin: 0; border: 0; box-shadow: none; }
+.row { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.row:first-child { border-top: 0; }
+.row:hover { background: #faf7f8; }
+.row:hover strong { color: var(--brand-dark); }
+.row.has-meta .row-main { flex: 0 0 300px; }
+.row-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: .85rem; color: var(--muted); }
+.row-meta .tags-inline { margin: 0; }
 .row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .row-main small { overflow-wrap: anywhere; }
 .row-main .pill { align-self: flex-start; }
@@ -178,7 +189,7 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .work-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .work-row.overdue .work-main strong { color: var(--danger); }
 .work-main { flex: 1; min-width: 0; display: flex; flex-direction: column; color: var(--ink); text-decoration: none; }
-.work-main small { color: var(--muted); overflow-wrap: anywhere; }
+.work-main small { color: var(--muted); overflow-wrap: break-word; }
 .work-actions { display: flex; gap: 6px; flex: none; }
 
 /* ---------- Lead board ---------- */
@@ -382,7 +393,21 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .fin-search { width: 100%; max-width: 320px; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 8px; }
 .sortable th { cursor: pointer; user-select: none; white-space: nowrap; }
 .sortable th[data-dir=asc]::after { content: " ▲"; font-size: .7em; } .sortable th[data-dir=desc]::after { content: " ▼"; font-size: .7em; }
-.schedule { margin-bottom: 16px; border-left: 4px solid var(--brand); }
+/* Today as a desk: the queue to work through on the left, the day's agenda on the right */
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 16px; align-items: start; }
+.desk-main > .card, .desk-rail > .card { margin-bottom: 16px; }
+.desk-rail { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
+/* The agenda reads like a timetable: times in a column, a mauve line down the day */
+.agenda .work-row { border-top: 0; padding: 6px 0 6px 14px; position: relative; flex-wrap: wrap; }
+.agenda .work-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--brand-tint); }
+.agenda .work-row::after { content: ""; position: absolute; left: -3px; top: 18px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+.agenda .fu-time { min-width: 44px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--brand-dark); }
+.agenda .work-actions { width: 100%; padding-left: 58px; }
+.desk-rail .lead-row { font-size: .9rem; }
+@media (max-width: 1199px) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .desk-rail { position: static; max-height: none; order: -1; }
+}
 .fu-time { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2em; color: var(--brand-dark); }
 .new-svc { margin-left: 4px; }
 /* Patient folders (B4) */
@@ -652,4 +677,7 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
   .messages { top: 60px; }
   .settings-tiles a { padding: 10px; }
   .row-side small { display: none; }
+  .row.has-meta { flex-wrap: wrap; }
+  .row.has-meta .row-main { flex: 1 1 0; }
+  .row-meta { order: 3; flex-basis: 100%; padding-left: 52px; }
 }

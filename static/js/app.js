@@ -5,6 +5,7 @@
      data-reason="field name" (asks for a short reason and puts it in that field of the form; data-reason-optional
      lets it stay empty, data-placeholder hints what to write).
    - ddcToast(): a short message in the corner, used instead of alert(). Saved/changed messages fade by themselves.
+   - Ctrl+K or / opens the search from any page.
    - Filter bars (form.filters) apply as soon as something changes; there is no Search button.
    - The developer card in the bottom right corner flips open on a click and closes by itself. */
 (function () {
@@ -91,6 +92,15 @@
     var box = refocus[0] === location.pathname && document.querySelector('form.filters [name="' + refocus[1] + '"]');
     if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
   } catch (e) { /* private mode */ }
+
+  // Ctrl+K (or /) anywhere: open the search, unless typing in a field.
+  document.addEventListener("keydown", function (e) {
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) {
+      if (!L.search || location.pathname === L.search) { return; }
+      e.preventDefault(); location.href = L.search;
+    }
+  });
 
   var dev = document.getElementById("dev-card"), timer = null;
   if (dev) {

@@ -1,4 +1,4 @@
-{% load i18n static %}<!doctype html>
+{% load i18n static core_tags %}<!doctype html>
 {% get_current_language as LANG %}
 <html lang="{{ LANG }}">
 <head>
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Dream Dental">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
-<body data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
+<body data-search="{% url 'people:search' %}" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
 <div class="shell">
   {# Side menu: always shown on a computer; on a phone it opens from "More" in the bottom bar. #}
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
@@ -22,7 +22,8 @@
       {% for item in nav_items %}
         <li>
           <a href="{{ item.url }}" class="{% if item.slug == nav_active %}active{% endif %}"{% if item.slug == nav_active %} aria-current="page"{% endif %}>
-            <span>{{ item.label }}</span>
+            {% include "partials/nav_icon.html" with slug=item.slug %}<span class="nav-label">{{ item.label }}</span>
+            {% with n=nav_counts|get_item:item.slug %}{% if n %}<span class="nav-count" title="{% if item.slug == 'leads' %}{% translate 'New leads not contacted yet' %}{% else %}{% translate 'Follow-ups due' %}{% endif %}">{{ n }}</span>{% endif %}{% endwith %}
             {% if item.planned_step %}<span class="soon" title="{% translate 'Planned in roadmap step' %} {{ item.planned_step }}">{{ item.planned_step }}</span>{% endif %}
           </a>
         </li>

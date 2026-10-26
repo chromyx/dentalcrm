@@ -36,14 +36,14 @@
 
 <div class="list">
 {% for lead in page %}
-  <a class="row" href="{% url 'people:detail' lead.person_id %}">
+  <a class="row has-meta" href="{% url 'people:detail' lead.person_id %}">
     {% include "people/_avatar.html" with person=lead.person %}
     <span class="row-main">
-      <strong>{{ lead.person.display_name }}</strong>
-      {% if lead.person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
-      {% if lead.converted_at %}<span class="pill">{% translate "Patient" %}</span>{% endif %}
-      <small class="muted">{{ lead.received_at|date:"d.m.Y" }}{% if lead.source %} · {{ lead.source }}{% endif %}{% if lead.campaign_label %} · {{ lead.campaign_label }}{% endif %}</small>
+      <strong>{{ lead.person.display_name }}{% if lead.person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}{% if lead.converted_at %} <span class="pill">{% translate "Patient" %}</span>{% endif %}</strong>
       <small class="muted">{{ lead.person.phone|phone }}</small>
+    </span>
+    <span class="row-meta">
+      <span>{% if lead.source %}{{ lead.source }}{% endif %}{% if lead.campaign_label %} · {{ lead.campaign_label }}{% endif %}</span>
       {% include "people/_tags_inline.html" with person=lead.person %}
     </span>
     <span class="row-side">

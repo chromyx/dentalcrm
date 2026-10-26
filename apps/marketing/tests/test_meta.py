@@ -261,3 +261,11 @@ def test_lead_cost_counts_in_the_patients_costs(connected, graph):
     data = clinic_overview("all")
     row = next(r for r in data["rows"] if r["person"] == person)
     assert row["costs"] == D("40.00") and data["costs"] == D("80.00")  # the clinic counts the spend once
+
+
+def test_names_in_decorative_letters_become_plain(connected, graph):
+    graph.leads = [{"id": "78", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1", "field_data": [
+        {"name": "full_name", "values": ["𝑮𝒊𝒐𝒓𝒈𝒊𝒂  𝑹𝒐𝒔𝒔𝒊"]}, {"name": "phone_number", "values": ["+39 333 111 9999"]}]}]
+    services.sync_leads()
+    person = Lead.objects.get(external_id="meta:78").person
+    assert (person.first_name, person.last_name) == ("Giorgia", "Rossi")

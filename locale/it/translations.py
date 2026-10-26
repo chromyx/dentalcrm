@@ -1223,6 +1223,14 @@ IT = {
     "Type a rate by hand": "Inserisci un cambio a mano",
     "It applies until the bank publishes its next rate.": "Vale finché la banca non pubblica il cambio successivo.",
     "New leads are fetched every 2 minutes, ad spend every morning.": "I nuovi contatti arrivano ogni 2 minuti, la spesa pubblicitaria ogni mattina.",
+    "New leads not contacted yet": "Nuovi contatti non ancora contattati",
+    "The day": "La giornata",
+    "Patient accepted %(name)s?": "Il paziente ha accettato %(name)s?",
+    "Marked as accepted today. You can then plan the visits from it.": "Segnato come accettato oggi. Poi puoi pianificare le visite da qui.",
+    "Patient accepted this preventiv?": "Il paziente ha accettato questo preventivo?",
+    "Patient declined this preventiv?": "Il paziente ha rifiutato questo preventivo?",
+    "Why? (optional, e.g. too expensive)": "Perché? (facoltativo, es. troppo caro)",
+    "Answer with another date or a note": "Rispondi con un'altra data o una nota",
 }
 
 PLURALS = {

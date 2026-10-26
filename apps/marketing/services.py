@@ -1,5 +1,6 @@
 """Connecting to Meta, importing leads, syncing ad spend, and the lead-cost and campaign figures."""
 
+import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -171,6 +172,7 @@ def import_lead(data):
     else:
         name_key = _find(answers, FULL_NAME_WORDS, NOT_A_NAME + EMAIL_WORDS + PHONE_WORDS)
         full, used = (answers[name_key], {name_key}) if name_key else ("", set())
+    full = " ".join(unicodedata.normalize("NFKC", full).split())  # "𝑮𝒊𝒐𝒓𝒈𝒊𝒂" (fancy letters) -> "Giorgia", searchable
     phone_key = _find(answers, PHONE_WORDS, ("url",))
     email_key = _find(answers, EMAIL_WORDS, ("url",))
     raw_phone = answers[phone_key] if phone_key else ""

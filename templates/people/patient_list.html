@@ -20,11 +20,14 @@
 
 <div class="list">
 {% for person in page %}
-  <a class="row" href="{% url 'people:detail' person.pk %}">
+  <a class="row has-meta" href="{% url 'people:detail' person.pk %}">
     {% include "people/_avatar.html" %}
     <span class="row-main">
-      <strong>{{ person.display_name }}</strong>{% if person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
-      <small class="muted">{{ person.phone|phone }}{% if person.email %} · {{ person.email }}{% endif %}</small>
+      <strong>{{ person.display_name }}{% if person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}</strong>
+      <small class="muted">{{ person.phone|phone }}</small>
+    </span>
+    <span class="row-meta">
+      <span>{{ person.email|default:"" }}</span>
       {% include "people/_tags_inline.html" %}
     </span>
   </a>
