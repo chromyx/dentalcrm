@@ -22,11 +22,17 @@
       if (o.reason) { area.hidden = false; area.required = true; area.placeholder = o.placeholder || ""; }
       btns[0].textContent = o.cancel || L.cancel || "Cancel";
       btns[1].textContent = o.ok || L.ok || "OK";
-      var answer = false;
-      btns[0].addEventListener("click", function () { d.close(); });
-      form.addEventListener("submit", function () { answer = o.reason ? area.value.trim() : true; });
-      d.addEventListener("close", function () { d.remove(); resolve(answer || false); });
-      d.addEventListener("click", function (e) { if (e.target === d) { d.close(); } });  // click outside = cancel
+      var answer = false, finished = false;
+      function finish() {
+        if (finished) { return; }
+        finished = true;
+        if (d.open) { d.close(); }
+        d.remove(); resolve(answer || false);
+      }
+      btns[0].addEventListener("click", finish);
+      form.addEventListener("submit", function (e) { e.preventDefault(); answer = o.reason ? area.value.trim() : true; finish(); });
+      d.addEventListener("close", finish);  // Escape key
+      d.addEventListener("click", function (e) { if (e.target === d) { finish(); } });  // click outside = cancel
       document.body.appendChild(d);
       d.showModal();
       (o.reason ? area : btns[1]).focus();
