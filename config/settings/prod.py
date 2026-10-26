@@ -8,6 +8,9 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 # The container's own health check calls /health/ over plain HTTP inside the server; everything else goes to HTTPS.
 SECURE_REDIRECT_EXEMPT = [r"^health/$"]
+# ...and it asks for "localhost". That name only exists inside the container (port 8000 is never published),
+# so allowing it lets the health check through without opening anything to the outside.
+ALLOWED_HOSTS = [*ALLOWED_HOSTS, "localhost"]  # noqa: F405
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
