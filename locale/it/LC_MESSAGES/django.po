@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 23:40+0100\n"
+"POT-Creation-Date: 2026-10-26 23:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -628,8 +628,9 @@ msgid "note"
 msgstr "nota"
 
 #: apps/core/navigation.py:24 apps/people/models.py:309 templates/base.html:44
-#: templates/base.html:62 templates/people/today.html:3
-#: templates/people/today.html:4 templates/people/today.html:7
+#: templates/base.html:62 templates/people/coming_up.html:6
+#: templates/people/today.html:3 templates/people/today.html:4
+#: templates/people/today.html:7
 msgid "Today"
 msgstr "Oggi"
 
@@ -880,7 +881,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:103 apps/finance/views.py:114
-#: apps/finance/views.py:181 apps/people/views.py:308 apps/visits/views.py:91
+#: apps/finance/views.py:181 apps/people/views.py:320 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -1346,7 +1347,7 @@ msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
 #: apps/marketing/services.py:416 apps/marketing/services.py:524
-#: apps/people/services.py:264 apps/people/views.py:117
+#: apps/people/services.py:282 apps/people/views.py:117
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
@@ -1583,7 +1584,7 @@ msgstr "Mantieni: %(stage)s"
 msgid "Pick the follow-up date."
 msgstr "Scegli la data del richiamo."
 
-#: apps/people/forms.py:193 apps/people/services.py:143
+#: apps/people/forms.py:193 apps/people/services.py:161
 msgid "Say why the lead was lost."
 msgstr "Indica perché il contatto è stato perso."
 
@@ -1915,15 +1916,19 @@ msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazio
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
-#: apps/people/services.py:141
+#: apps/people/services.py:106
+msgid "This person is not a patient."
+msgstr "Questa persona non è un paziente."
+
+#: apps/people/services.py:159
 msgid "Unknown stage."
 msgstr "Fase sconosciuta."
 
-#: apps/people/services.py:178 templates/people/log_contact.html:8
+#: apps/people/services.py:196 templates/people/log_contact.html:8
 msgid "Follow up"
 msgstr "Richiamare"
 
-#: apps/people/services.py:266
+#: apps/people/services.py:284
 msgid "No campaign"
 msgstr "Nessuna campagna"
 
@@ -1979,8 +1984,8 @@ msgstr "Contatto salvato."
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:149 templates/people/today.html:65
-#: templates/quotations/version.html:221
+#: apps/people/views.py:149 templates/people/coming_up.html:10
+#: templates/people/today.html:65 templates/quotations/version.html:221
 msgid "Visits"
 msgstr "Visite"
 
@@ -2010,19 +2015,24 @@ msgstr "Modifica %(name)s"
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:314
+#: apps/people/views.py:307
+#, python-format
+msgid "%(name)s is a lead again."
+msgstr "%(name)s è di nuovo un contatto."
+
+#: apps/people/views.py:326
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."
 
-#: apps/people/views.py:337 apps/people/views.py:348
+#: apps/people/views.py:349 apps/people/views.py:360
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:339
+#: apps/people/views.py:351
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:365
+#: apps/people/views.py:377
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -3659,7 +3669,7 @@ msgstr "Ripristina"
 
 #: templates/documents/detail.html:37 templates/finance/expense_form.html:33
 #: templates/finance/payment_form.html:22 templates/people/_note.html:7
-#: templates/people/person_detail.html:208 templates/visits/visit_form.html:120
+#: templates/people/person_detail.html:214 templates/visits/visit_form.html:120
 msgid "Archive"
 msgstr "Archivia"
 
@@ -4535,6 +4545,32 @@ msgstr "Diventato paziente"
 msgid "Nothing yet. Log the first contact."
 msgstr "Ancora nulla. Registra il primo contatto."
 
+#: templates/people/coming_up.html:3 templates/people/coming_up.html:4
+#: templates/people/coming_up.html:7
+msgid "Coming up"
+msgstr "In arrivo"
+
+#: templates/people/coming_up.html:11
+msgid "Every visit not done yet, earliest first."
+msgstr "Ogni visita non ancora fatta, dalla più vicina."
+
+#: templates/people/coming_up.html:12
+msgid "No visits coming up."
+msgstr "Nessuna visita in arrivo."
+
+#: templates/people/coming_up.html:15 templates/people/person_detail.html:90
+#: templates/people/today.html:30
+msgid "Follow-ups"
+msgstr "Richiami"
+
+#: templates/people/coming_up.html:16
+msgid "Every follow-up planned from tomorrow on, earliest first."
+msgstr "Ogni richiamo pianificato da domani in poi, dal più vicino."
+
+#: templates/people/coming_up.html:17
+msgid "No follow-ups planned."
+msgstr "Nessun richiamo pianificato."
+
 #: templates/people/contact_edit.html:3 templates/people/contact_edit.html:4
 #: templates/people/contact_edit.html:7
 msgid "Correct contact"
@@ -4812,10 +4848,6 @@ msgstr "Preventivo"
 msgid "Lead stage"
 msgstr "Fase del contatto"
 
-#: templates/people/person_detail.html:90 templates/people/today.html:30
-msgid "Follow-ups"
-msgstr "Richiami"
-
 #: templates/people/person_detail.html:100
 msgid "none planned"
 msgstr "nessuno pianificato"
@@ -4953,7 +4985,18 @@ msgstr "Cronologia completa delle modifiche"
 msgid "Download everything about this patient (ZIP)"
 msgstr "Scarica tutto su questo paziente (ZIP)"
 
-#: templates/people/person_detail.html:207
+#: templates/people/person_detail.html:209
+msgid ""
+"Remove as patient? They go back to the leads. Notes, preventivi, visits and "
+"payments stay."
+msgstr "Togliere dai pazienti? Torna tra i contatti. Note, preventivi, visite e pagamenti restano."
+
+#: templates/people/person_detail.html:209
+#: templates/people/person_detail.html:210
+msgid "Remove as patient"
+msgstr "Togli dai pazienti"
+
+#: templates/people/person_detail.html:213
 msgid "Archive this person? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa persona? Nulla viene eliminato e si può ripristinare."
 
@@ -5071,25 +5114,32 @@ msgstr "La giornata"
 msgid "No appointments, calls or video calls today."
 msgstr "Nessun appuntamento, chiamata o videochiamata oggi."
 
-#: templates/people/today.html:67
-msgid "update"
-msgstr "aggiornare"
-
-#: templates/people/today.html:67
-msgid "date passed: mark it done or move it"
-msgstr "data passata: segnala come fatta o spostala"
-
-#: templates/people/today.html:72
+#: templates/people/today.html:66
 msgid "No visits in the next 14 days."
 msgstr "Nessuna visita nei prossimi 14 giorni."
 
-#: templates/people/today.html:75
+#: templates/people/today.html:67 templates/people/today.html:72
+#, python-format
+msgid "See all %(n)s"
+msgid_plural "See all %(n)s"
+msgstr[0] "Elenco completo (%(n)s)"
+msgstr[1] "Elenco completo (%(n)s)"
+
+#: templates/people/today.html:67
+msgid "All coming visits"
+msgstr "Tutte le visite in arrivo"
+
+#: templates/people/today.html:70
 msgid "Next 7 days"
 msgstr "Prossimi 7 giorni"
 
-#: templates/people/today.html:76
+#: templates/people/today.html:71
 msgid "No follow-ups planned this week."
 msgstr "Nessun richiamo pianificato questa settimana."
+
+#: templates/people/today.html:72
+msgid "All planned follow-ups"
+msgstr "Tutti i richiami pianificati"
 
 #: templates/quotations/_answer_buttons.html:7
 #, python-format
@@ -5520,6 +5570,14 @@ msgstr "Segna come fatta"
 msgid "No visits yet."
 msgstr "Ancora nessuna visita."
 
+#: templates/visits/_visit_row.html:1
+msgid "update"
+msgstr "aggiornare"
+
+#: templates/visits/_visit_row.html:1
+msgid "date passed: mark it done or move it"
+msgstr "data passata: segnala come fatta o spostala"
+
 #: templates/visits/appointment_form.html:3
 #: templates/visits/appointment_form.html:4
 #: templates/visits/appointment_form.html:7
@@ -5901,9 +5959,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgstr ""
 #~ "Pagamenti ricevuti, saldi e finanziamenti si aggiungono qui nel prossimo "
 #~ "passo (C1)."
-
-#~ msgid "Follow-up planned."
-#~ msgstr "Richiamo pianificato."
 
 #~ msgid "name on the preventiv"
 #~ msgstr "nome sul preventivo"

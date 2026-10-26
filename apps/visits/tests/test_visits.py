@@ -208,7 +208,7 @@ class TestScreens:
         Visit.objects.create(person=person, number=2, status=Visit.Status.BOOKED, date=today + timedelta(days=3))
         Visit.objects.create(person=person, number=3, status=Visit.Status.PROJECTED, date=today + timedelta(days=60))
         found = services.for_today()
-        assert [v.number for v in found["to_update"]] == [1] and [v.number for v in found["upcoming"]] == [2]
+        assert [v.number for v in found["to_update"]] == [1] and [v.number for v in found["all"]] == [1, 2]
         assert "date passed" in logged_in.get(reverse("core:home")).content.decode()
 
     def test_archived_visit_leaves_the_tag_and_tab(self, logged_in, person):

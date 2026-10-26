@@ -140,10 +140,13 @@ def for_today(days=14):
     """Visits coming up in the next days, and past ones not yet marked done (they need an update)."""
     today = timezone.localdate()
     open_visits = Visit.objects.filter(status__in=OPEN).select_related("person")
-    return {
-        "upcoming": list(open_visits.filter(date__gte=today, date__lte=today + timedelta(days=days)).order_by("date")),
-        "to_update": list(open_visits.filter(date__lt=today).order_by("date")),
-    }
+    upcoming = open_visits.filter(date__gte=today)
+    if days:
+        upcoming = upcoming.filter(date__lte=today + timedelta(days=days))
+    to_update = list(open_visits.filter(date__lt=today).order_by("date"))
+    for v in to_update:
+        v.to_update = True
+    return {"all": to_update + list(upcoming.order_by("date")), "to_update": to_update}
 
 
 def appointment_saved(appointment):

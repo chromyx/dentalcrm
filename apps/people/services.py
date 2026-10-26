@@ -97,6 +97,24 @@ def make_patient(person):
     )
 
 
+@transaction.atomic
+def remove_as_patient(person):
+    """Made a patient by mistake: back to the leads. Only the patient badge and journey go; notes, preventivi,
+    visits and payments all stay on the same person. The lead they came from is open again (or a new one is made)."""
+    profile = PatientProfile.all_objects.filter(person=person).first()
+    if profile is None:
+        raise ValidationError(_("This person is not a patient."))
+    lead = profile.converted_from_lead or Lead.all_objects.filter(person=person).order_by("-received_at").first()
+    profile.hard_delete()
+    if lead:
+        lead.converted_at = None
+        lead.archived_at = None
+        lead.save()
+    else:
+        lead = Lead.objects.create(person=person, stage=Lead.Stage.CONTACTED if person.last_contacted_at else Lead.Stage.NEW)
+    return lead
+
+
 def person_activity(person, limit=10):
     """Everything recorded about this person and their linked records, newest first.
 

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Coming up" %}{% endblock %}
+{% block mobile_title %}{% translate "Coming up" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:home' %}">← {% translate "Today" %}</a></p>
+<div class="page-head"><h1>{% translate "Coming up" %}</h1></div>
+<div class="coming-up">
+  <section class="card" id="visits">
+    <h2>{% translate "Visits" %} <span class="count{% if visits.to_update %} danger{% endif %}">{{ visits.all|length }}</span></h2>
+    <p class="muted small">{% translate "Every visit not done yet, earliest first." %}</p>
+    {% for v in visits.all %}{% include "visits/_visit_row.html" %}{% empty %}<p class="muted">{% translate "No visits coming up." %}</p>{% endfor %}
+  </section>
+  <section class="card" id="follow-ups">
+    <h2>{% translate "Follow-ups" %} <span class="count">{{ follow_ups|length }}</span></h2>
+    <p class="muted small">{% translate "Every follow-up planned from tomorrow on, earliest first." %}</p>
+    {% for f in follow_ups %}{% include "people/_fu_row.html" %}{% empty %}<p class="muted">{% translate "No follow-ups planned." %}</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

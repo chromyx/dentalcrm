@@ -27,8 +27,7 @@ def today(request):
     due_today = list(open_follow_ups.filter(due_on=today_date, time__isnull=True))  # timed ones are in the schedule
     from apps.quotations.models import QuotationVersion
 
-    waiting = list(QuotationVersion.objects.filter(status=QuotationVersion.Status.SENT, quotation__archived_at__isnull=True)
-                   .select_related("quotation__person").prefetch_related("options").order_by("sent_at"))
+    waiting = list(waiting_quotes().select_related("quotation__person").prefetch_related("options").order_by("sent_at"))
     for v in waiting:
         v.days_waiting = (today_date - timezone.localtime(v.sent_at).date()).days if v.sent_at else 0
     context = {
@@ -38,8 +37,8 @@ def today(request):
         "due_today": due_today,
         "due_count": len(overdue) + len(due_today),
         "waiting_quotes": waiting,
-        "upcoming": open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=7))
-                                   .exclude(due_on=today_date + timedelta(days=1), time__isnull=False),
+        "upcoming": list(open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=7))
+                                        .exclude(due_on=today_date + timedelta(days=1), time__isnull=False).order_by("due_on", "time")),
         "new_leads": working.filter(stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True).order_by("-received_at")[:10],  # newest first
         "new_leads_count": working.filter(stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True).count(),
         "going_cold": working.filter(person__last_contacted_at__lt=now - timedelta(days=stale_days))
@@ -61,6 +60,31 @@ def today(request):
 
         context["backup_status"] = backup_status()
     return render(request, "people/today.html", context)
+
+
+def coming_up(request):
+    """Today's Visits and Next 7 days, in full: every open visit and every planned follow-up, earliest first."""
+    from apps.visits.services import for_today
+
+    follow_ups = (FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__gt=timezone.localdate())
+                  .select_related("person").order_by("due_on", "time"))
+    return render(request, "people/coming_up.html", {"visits": for_today(days=None), "follow_ups": follow_ups,
+                                                     "nav_active": "today"})
+
+
+def waiting_quotes():
+    """Sent preventivi still waiting for the patient's answer. Not waiting any more once the patient has accepted a
+    preventiv (any version) or is already booking or travelling: an accepted patient is booking flights."""
+    from apps.quotations.models import QuotationVersion
+
+    from .models import PatientProfile
+
+    J = PatientProfile.Journey
+    return (QuotationVersion.objects.filter(status=QuotationVersion.Status.SENT, quotation__archived_at__isnull=True)
+            .exclude(quotation__person__quotations__versions__status=QuotationVersion.Status.ACCEPTED)
+            .exclude(quotation__person__patient__journey_stage__in=[J.TRAVEL_BOOKED, J.ARRIVED, J.IN_TREATMENT,
+                                                                    J.SECOND_VISIT, J.COMPLETED])
+            .distinct())
 
 
 def _schedule(day):

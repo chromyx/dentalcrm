@@ -930,3 +930,8 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .camp-table th.th-pat { padding-right: calc(10px + 3.4em); }  /* the heading sits above the number, not the % */
 /* Only on the local copy (DEBUG): never mistaken for the live clinic */
 .local-strip { margin: -8px 0 14px; padding: 6px 12px; border-radius: 8px; background: repeating-linear-gradient(-45deg, #fff7e0, #fff7e0 10px, #fdf0cc 10px, #fdf0cc 20px); border: 1px dashed #e0b84d; color: #7a5a00; font-size: .82rem; font-weight: 600; }
+
+/* Coming up: visits and follow-ups side by side on a wide screen */
+.coming-up { display: grid; gap: 14px; }
+@media (min-width: 1000px) { .coming-up { grid-template-columns: 1fr 1fr; align-items: start; } }
+.file-end-actions { display: flex; flex-wrap: wrap; gap: 8px; }

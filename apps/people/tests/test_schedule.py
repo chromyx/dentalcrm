@@ -60,3 +60,62 @@ def test_tomorrow_and_waiting_preventivs_on_today(logged_in, person):
     html = logged_in.get(reverse("core:home")).content.decode()
     assert "Tomorrow" in html and "second opinion" in html
     assert version.display_ref in html.split("Preventivi waiting for an answer")[1]
+
+
+def test_a_patient_who_accepted_or_booked_travel_is_not_waiting(logged_in, person):
+    from apps.people.services import make_patient
+    from apps.people.views_work import waiting_quotes
+
+    make_patient(person)
+    first = quotes.create_quotation(person)
+    quotes.add_service_line(first, Service.objects.get(name_en="Zirconia crown"), 1)
+    quotes.mark_sent(first)
+    assert list(waiting_quotes()) == [first]
+    other = quotes.create_quotation(person)
+    quotes.add_service_line(other, Service.objects.get(name_en="Zirconia crown"), 2)
+    quotes.mark_sent(other)
+    quotes.accept(other)
+    assert list(waiting_quotes()) == []  # accepted one: booking flights, not waiting
+    person.patient.journey_stage = "travel_booked"
+    person.patient.save()
+    assert list(waiting_quotes()) == []
+
+
+def test_today_counts_visits_and_shows_five_with_see_all(logged_in, person):
+    from apps.visits.models import Visit
+
+    today = timezone.localdate()
+    for i in range(7):
+        Visit.objects.create(person=person, number=i + 1, status="booked", date=today + timedelta(days=7 - i))
+    for i in range(6):
+        FollowUp.objects.create(person=person, due_on=today + timedelta(days=2 + i % 5), reason=f"check {i}")
+    html = logged_in.get(reverse("core:home")).content.decode()
+    visits = html.split('id="visits"')[1].split("</section>")[0]
+    assert '<span class="count">7</span>' in visits and visits.count("lead-row") == 5 and "See all 7" in visits
+    assert "See all 6" in html
+    page = logged_in.get(reverse("people:coming_up")).content.decode()
+    days = [d.strftime("%d.%m") for d in sorted(today + timedelta(days=n) for n in range(1, 8))]
+    found = page.split('id="visits"')[1].split("</section>")[0]
+    assert [found.index(d) for d in days] == sorted(found.index(d) for d in days)  # earliest first
+    assert page.count("check ") == 6
+
+
+def test_remove_as_patient_puts_them_back_in_the_leads(logged_in, person):
+    from apps.people.models import Lead
+    from apps.people.services import convert_lead
+
+    lead = Lead.objects.create(person=person)
+    convert_lead(lead, "Giulia", "Bianchi")
+    person.refresh_from_db()
+    assert person.is_patient
+    assert "Remove as patient" in logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "details"}).content.decode()
+    logged_in.post(reverse("people:remove_as_patient", args=[person.pk]))
+    person = Person.objects.get(pk=person.pk)
+    lead.refresh_from_db()
+    assert not person.is_patient and lead.converted_at is None
+    direct = Person.objects.create(first_name="Mario", last_name="Rossi")
+    from apps.people.services import make_patient
+
+    make_patient(direct)
+    logged_in.post(reverse("people:remove_as_patient", args=[direct.pk]))
+    assert not Person.objects.get(pk=direct.pk).is_patient and direct.leads.count() == 1

@@ -297,6 +297,18 @@ def person_tags(request, pk):
 
 
 @require_POST
+def remove_as_patient(request, pk):
+    person = get_object_or_404(Person, pk=pk)
+    try:
+        services.remove_as_patient(person)
+    except Exception as exc:  # ValidationError: not a patient
+        messages.error(request, " ".join(getattr(exc, "messages", [str(exc)])))
+    else:
+        messages.success(request, _("%(name)s is a lead again.") % {"name": person.display_name})
+    return redirect("people:detail", pk=person.pk)
+
+
+@require_POST
 def person_archive(request, pk):
     person = get_object_or_404(Person.all_objects, pk=pk)
     with transaction.atomic():

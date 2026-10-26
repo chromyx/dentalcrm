@@ -1321,9 +1321,21 @@ IT = {
     "Method": "Metodo",
     "No payments in this period.": "Nessun pagamento in questo periodo.",
     "No payment matches.": "Nessun pagamento corrisponde.",
+    "This person is not a patient.": "Questa persona non è un paziente.",
+    "%(name)s is a lead again.": "%(name)s è di nuovo un contatto.",
+    "Coming up": "In arrivo",
+    "Every visit not done yet, earliest first.": "Ogni visita non ancora fatta, dalla più vicina.",
+    "No visits coming up.": "Nessuna visita in arrivo.",
+    "Every follow-up planned from tomorrow on, earliest first.": "Ogni richiamo pianificato da domani in poi, dal più vicino.",
+    "No follow-ups planned.": "Nessun richiamo pianificato.",
+    "Remove as patient? They go back to the leads. Notes, preventivi, visits and payments stay.": "Togliere dai pazienti? Torna tra i contatti. Note, preventivi, visite e pagamenti restano.",
+    "Remove as patient": "Togli dai pazienti",
+    "All coming visits": "Tutte le visite in arrivo",
+    "All planned follow-ups": "Tutti i richiami pianificati",
 }
 
 PLURALS = {
+    'See all %(n)s': ('Elenco completo (%(n)s)', 'Elenco completo (%(n)s)'),
     '%(n)s day ago': ('%(n)s giorno fa', '%(n)s giorni fa'),
     '%(n)s day late': ('%(n)s giorno di ritardo', '%(n)s giorni di ritardo'),
     '%(n)s deleted preventiv': ('%(n)s preventivo eliminato', '%(n)s preventivi eliminati'),

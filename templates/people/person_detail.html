@@ -204,9 +204,16 @@
     </section>
 
     {% if not person.is_archived and tab == "details" %}
+    <div class="file-end-actions">
+    {% if person.is_patient %}
+    <form method="post" action="{% url 'people:remove_as_patient' person.pk %}" data-confirm="{% translate "Remove as patient? They go back to the leads. Notes, preventivi, visits and payments stay." %}" data-ok="{% translate 'Remove as patient' %}">
+      {% csrf_token %}<button class="btn" type="submit">{% translate "Remove as patient" %}</button>
+    </form>
+    {% endif %}
     <form method="post" action="{% url 'people:archive' person.pk %}" data-confirm="{% translate "Archive this person? Nothing is deleted and it can be restored." %}">
       {% csrf_token %}<button class="btn" type="submit">{% translate "Archive" %}</button>
     </form>
+    </div>
     {% endif %}
   </div>
 </div>
