@@ -7,3 +7,11 @@ def expire_preventivs():
     from .services import expire_overdue
 
     return expire_overdue()
+
+
+@shared_task(name="quotations.purge_deleted")
+def purge_deleted():
+    """Every 15 minutes: deleted preventivi older than 6 hours are removed for good."""
+    from .services import purge_deleted
+
+    return purge_deleted()

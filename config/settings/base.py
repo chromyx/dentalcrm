@@ -151,6 +151,7 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
     # Automatic jobs (spec: everything automated). Each one is safe to run twice.
     "expire-preventivs": {"task": "quotations.expire", "schedule": 60 * 60},  # hourly; cheap and idempotent
+    "purge-deleted-preventivs": {"task": "quotations.purge_deleted", "schedule": 15 * 60},  # deleted ones kept 6 hours
     "backup-daily": {"task": "backups.daily", "schedule": crontab(hour=2, minute=30)},
     "backup-monthly": {"task": "backups.monthly", "schedule": crontab(day_of_month=1, hour=3, minute=30)},
     "restore-test-weekly": {"task": "backups.restore_test", "schedule": crontab(day_of_week="sunday", hour=4, minute=30)},

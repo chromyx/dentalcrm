@@ -51,14 +51,14 @@ def _price_data(version, services_qs):
 
 @require_POST
 def archive(request, pk):
-    """Delete = archive: the preventiv and all its versions leave every list but can be restored (nothing is lost)."""
+    """Delete: the preventiv and all its versions leave every list; it can be restored for 6 hours, then it is removed."""
     quotation = get_object_or_404(Quotation.all_objects, pk=pk)
     if request.POST.get("restore"):
         quotation.restore()
         messages.success(request, _("Preventiv %(ref)s restored.") % {"ref": quotation.reference})
         return redirect(_builder_url(quotation.versions.order_by("-version_no").first()))
     quotation.archive()
-    messages.success(request, _("Preventiv %(ref)s deleted. It can be restored from the patient's Preventivi tab.") % {"ref": quotation.reference})
+    messages.success(request, _("Preventiv %(ref)s deleted. It can be restored from the patient's Preventivi tab for 6 hours.") % {"ref": quotation.reference})
     return redirect(f"{reverse('people:detail', args=[quotation.person_id])}?tab=preventivs")
 
 

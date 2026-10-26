@@ -188,10 +188,19 @@ def change_language(version, language):
             line.name = line.service.tr("name", language)
             line.description = line.service.tr("description", language)[:300]
             line.save()
+    from .templatetags.money import visit_label
+
     for text in version.texts.select_related("source"):
         if text.source and text.title == text.source.tr("title", old) and text.body == text.source.tr("body", old):
             text.title, text.body = text.source.tr("title", language), text.source.tr("body", language)
             text.save()
+        elif not text.source and text.visit_no:  # a visit section without a library text: only its heading
+            with override(old):
+                old_label = str(visit_label(text.visit_no))
+            if text.title == old_label:
+                with override(language):
+                    text.title = str(visit_label(text.visit_no))
+                text.save()
     with override(old):
         old_default = _("Treatment quotation")
     if version.title == old_default:
@@ -377,6 +386,21 @@ def expire_overdue():
     return count
 
 
+def purge_deleted(now=None):
+    """Remove preventivi deleted more than Quotation.KEPT_HOURS ago, with their versions and stored PDFs.
+    Runs every 15 minutes. Visits that pointed to one simply lose the link."""
+    cutoff = (now or timezone.now()) - timedelta(hours=Quotation.KEPT_HOURS)
+    count = 0
+    for quotation in Quotation.all_objects.filter(archived_at__lt=cutoff):
+        files = [v.pdf for v in quotation.versions.all() if v.pdf]
+        with transaction.atomic():
+            quotation.hard_delete()
+        for f in files:
+            f.delete(save=False)
+        count += 1
+    return count
+
+
 @transaction.atomic
 def discard_draft(version):
     """A draft that was never sent can be thrown away; a first-version draft archives the whole preventiv."""
@@ -413,11 +437,11 @@ def save_builder(version, header, option_names, lines, texts, package=None, extr
     """
     ensure_draft(version)
     language, currency = header.pop("language"), header.pop("currency")
+    # the page's form may already have put the new values on the object: start from what is saved
+    version.language, version.currency = type(version).objects.values_list("language", "currency").get(pk=version.pk)
     for field, value in header.items():
         setattr(version, field, value)
     version.save()
-    change_language(version, language)
-    change_currency(version, currency)
 
     # Options A/B/C: a name creates or renames; an empty name removes it (its treatments go to "all options").
     existing = list(version.options.all())
@@ -502,6 +526,10 @@ def save_builder(version, header, option_names, lines, texts, package=None, extr
         text.save()
 
     ensure_visit_texts(version)
+    # Language and currency last: the page sends its rows back in the old language and currency, so everything is
+    # saved as it was on the page first and then switched (library names and texts translated, prices converted).
+    change_currency(version, currency)
+    change_language(version, language)
     return version
 
 

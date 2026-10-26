@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 12:05+0100\n"
+"POT-Creation-Date: 2026-10-26 12:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -129,7 +129,7 @@ msgstr "tipo"
 
 #: apps/backups/models.py:20 apps/finance/models.py:81
 #: apps/finance/models.py:149 apps/people/models.py:278
-#: apps/quotations/models.py:61 apps/visits/models.py:26
+#: apps/quotations/models.py:70 apps/visits/models.py:26
 #: apps/visits/models.py:106
 msgid "status"
 msgstr "stato"
@@ -211,12 +211,12 @@ msgid "unit"
 msgstr "unità"
 
 #: apps/catalogue/models.py:53 apps/quotations/forms.py:110
-#: apps/quotations/models.py:138 apps/visits/forms.py:44
+#: apps/quotations/models.py:147 apps/visits/forms.py:44
 #: apps/visits/models.py:77
 msgid "price"
 msgstr "prezzo"
 
-#: apps/catalogue/models.py:55 apps/quotations/models.py:139
+#: apps/catalogue/models.py:55 apps/quotations/models.py:148
 msgid "standard price"
 msgstr "prezzo standard"
 
@@ -227,12 +227,12 @@ msgstr "Facoltativo. Mostrato barrato accanto al prezzo quando il preventivo mos
 
 #: apps/catalogue/models.py:58 apps/finance/models.py:84
 #: apps/finance/models.py:145 apps/marketing/models.py:84
-#: apps/quotations/forms.py:59 apps/quotations/models.py:63
+#: apps/quotations/forms.py:59 apps/quotations/models.py:72
 #: apps/visits/models.py:30
 msgid "currency"
 msgstr "valuta"
 
-#: apps/catalogue/models.py:60 apps/quotations/models.py:140
+#: apps/catalogue/models.py:60 apps/quotations/models.py:149
 #: apps/visits/models.py:78
 msgid "included (free)"
 msgstr "incluso (gratuito)"
@@ -275,7 +275,7 @@ msgid "name"
 msgstr "nome"
 
 #: apps/catalogue/models.py:83 apps/finance/models.py:142
-#: apps/quotations/models.py:134
+#: apps/quotations/models.py:143
 msgid "description"
 msgstr "descrizione"
 
@@ -287,15 +287,15 @@ msgstr "pacchetto"
 msgid "packages"
 msgstr "pacchetti"
 
-#: apps/catalogue/models.py:102 apps/quotations/models.py:137
+#: apps/catalogue/models.py:102 apps/quotations/models.py:146
 #: apps/visits/models.py:76
 msgid "quantity"
 msgstr "quantità"
 
 #: apps/catalogue/models.py:103 apps/documents/models.py:39
 #: apps/finance/models.py:88 apps/finance/models.py:151
-#: apps/quotations/forms.py:111 apps/quotations/models.py:136
-#: apps/quotations/models.py:178 apps/visits/models.py:43
+#: apps/quotations/forms.py:111 apps/quotations/models.py:145
+#: apps/quotations/models.py:187 apps/visits/models.py:43
 #: templates/catalogue/package_list.html:17
 msgid "visit"
 msgstr "visita"
@@ -309,8 +309,8 @@ msgid "Included services"
 msgstr "Servizi inclusi"
 
 #: apps/catalogue/models.py:122 apps/finance/models.py:65
-#: templates/finance/_tab.html:13 templates/quotations/pdf.html:138
-#: templates/visits/_tab.html:20
+#: templates/finance/_tab.html:13 templates/people/person_detail.html:54
+#: templates/quotations/pdf.html:138 templates/visits/_tab.html:20
 msgid "Payment"
 msgstr "Pagamento"
 
@@ -849,7 +849,7 @@ msgstr "Il file deve essere più piccolo di %(mb)s MB."
 msgid "Add the EUR → ALL exchange rate in Settings first."
 msgstr "Aggiungi prima il tasso di cambio EUR → ALL nelle Impostazioni."
 
-#: apps/finance/models.py:41 apps/quotations/models.py:65
+#: apps/finance/models.py:41 apps/quotations/models.py:74
 msgid "lek per euro used"
 msgstr "lek per euro usati"
 
@@ -900,7 +900,7 @@ msgid ""
 msgstr "“Da pagare alla prossima visita” non viene contato come pagato finché non lo segni come pagato."
 
 #: apps/finance/models.py:83 apps/finance/models.py:144
-#: apps/quotations/forms.py:145 apps/quotations/models.py:162
+#: apps/quotations/forms.py:145 apps/quotations/models.py:171
 msgid "amount"
 msgstr "importo"
 
@@ -1558,7 +1558,7 @@ msgstr "fase"
 msgid "reason lost"
 msgstr "motivo della perdita"
 
-#: apps/people/models.py:139 templates/people/person_detail.html:168
+#: apps/people/models.py:139 templates/people/person_detail.html:179
 msgid "became patient"
 msgstr "diventato paziente"
 
@@ -1627,8 +1627,9 @@ msgid "Phone call"
 msgstr "Telefonata"
 
 #: apps/people/models.py:220 templates/accounts/users.html:14
-#: templates/people/person_detail.html:51
-#: templates/people/person_detail.html:157
+#: templates/people/person_detail.html:47
+#: templates/people/person_detail.html:48
+#: templates/people/person_detail.html:168
 msgid "Email"
 msgstr "Email"
 
@@ -1637,7 +1638,7 @@ msgid "Facebook / Instagram message"
 msgstr "Messaggio Facebook / Instagram"
 
 #: apps/people/models.py:223 apps/people/models.py:271
-#: templates/people/person_detail.html:89
+#: templates/people/person_detail.html:99
 msgid "Video call"
 msgstr "Videochiamata"
 
@@ -1694,7 +1695,7 @@ msgid "To do"
 msgstr "Da fare"
 
 #: apps/people/models.py:265 templates/people/_fu_row.html:9
-#: templates/people/_schedule_row.html:6 templates/people/person_detail.html:84
+#: templates/people/_schedule_row.html:6 templates/people/person_detail.html:93
 #: templates/visits/visit_form.html:73
 msgid "Done"
 msgstr "Fatto"
@@ -1706,7 +1707,7 @@ msgstr "Annullato"
 #: apps/people/models.py:269 templates/people/_timeline.html:18
 #: templates/people/follow_up_form.html:3
 #: templates/people/follow_up_form.html:4 templates/people/lead_board.html:33
-#: templates/people/person_detail.html:88
+#: templates/people/person_detail.html:98
 msgid "Follow-up"
 msgstr "Richiamo"
 
@@ -1793,7 +1794,7 @@ msgstr "Soldi"
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:117 templates/people/person_detail.html:184
+#: apps/people/views.py:117 templates/people/person_detail.html:195
 msgid "Details"
 msgstr "Dati"
 
@@ -1862,13 +1863,13 @@ msgstr "Percorso cambiato in %(stage)s."
 msgid "Stage changed to %(stage)s."
 msgstr "Fase cambiata in %(stage)s."
 
-#: apps/quotations/forms.py:20 apps/quotations/models.py:135
+#: apps/quotations/forms.py:20 apps/quotations/models.py:144
 #: apps/visits/models.py:75 templates/quotations/_pdf_lines.html:11
 #: templates/quotations/version.html:161
 msgid "teeth"
 msgstr "denti"
 
-#: apps/quotations/forms.py:29 apps/quotations/models.py:90
+#: apps/quotations/forms.py:29 apps/quotations/models.py:99
 msgid "accepted on"
 msgstr "accettato il"
 
@@ -1888,7 +1889,7 @@ msgstr "es. Confermato al telefono"
 msgid "reason (optional)"
 msgstr "motivo (facoltativo)"
 
-#: apps/quotations/forms.py:58 apps/quotations/models.py:62
+#: apps/quotations/forms.py:58 apps/quotations/models.py:71
 msgid "language"
 msgstr "lingua"
 
@@ -1924,7 +1925,7 @@ msgstr "riepilogo e condizioni"
 msgid "A percentage can't be more than 100."
 msgstr "Una percentuale non può superare 100."
 
-#: apps/quotations/forms.py:105 apps/quotations/models.py:133
+#: apps/quotations/forms.py:105 apps/quotations/models.py:142
 #: apps/visits/forms.py:40 apps/visits/models.py:74
 msgid "treatment"
 msgstr "trattamento"
@@ -1937,7 +1938,7 @@ msgstr "q.tà"
 msgid "standard"
 msgstr "standard"
 
-#: apps/quotations/forms.py:112 apps/quotations/models.py:131
+#: apps/quotations/forms.py:112 apps/quotations/models.py:140
 msgid "option"
 msgstr "opzione"
 
@@ -1960,16 +1961,16 @@ msgstr "Scegli un trattamento dal listino."
 msgid "Enter the price."
 msgstr "Inserisci il prezzo."
 
-#: apps/quotations/forms.py:135 apps/quotations/models.py:68
-#: apps/quotations/models.py:181
+#: apps/quotations/forms.py:135 apps/quotations/models.py:77
+#: apps/quotations/models.py:190
 msgid "title"
 msgstr "titolo"
 
-#: apps/quotations/forms.py:136 apps/quotations/models.py:182
+#: apps/quotations/forms.py:136 apps/quotations/models.py:191
 msgid "text"
 msgstr "testo"
 
-#: apps/quotations/forms.py:143 apps/quotations/models.py:161
+#: apps/quotations/forms.py:143 apps/quotations/models.py:170
 msgid "extra cost"
 msgstr "costo aggiuntivo"
 
@@ -1985,153 +1986,153 @@ msgstr "Scrivi per cosa è il costo."
 msgid "Enter the amount."
 msgstr "Inserisci l'importo."
 
-#: apps/quotations/models.py:18
+#: apps/quotations/models.py:22
 msgid "reference"
 msgstr "riferimento"
 
-#: apps/quotations/models.py:23
+#: apps/quotations/models.py:27
 msgid "preventiv"
 msgstr "preventivo"
 
-#: apps/quotations/models.py:24
+#: apps/quotations/models.py:28
 msgid "preventivi"
 msgstr "preventivi"
 
-#: apps/quotations/models.py:36
+#: apps/quotations/models.py:45
 msgid "Draft"
 msgstr "Bozza"
 
-#: apps/quotations/models.py:37 templates/quotations/version.html:149
+#: apps/quotations/models.py:46 templates/quotations/version.html:149
 msgid "Sent"
 msgstr "Inviato"
 
-#: apps/quotations/models.py:38
+#: apps/quotations/models.py:47
 msgid "Accepted"
 msgstr "Accettato"
 
-#: apps/quotations/models.py:39
+#: apps/quotations/models.py:48
 msgid "Declined"
 msgstr "Rifiutato"
 
-#: apps/quotations/models.py:40
+#: apps/quotations/models.py:49
 msgid "Expired"
 msgstr "Scaduto"
 
-#: apps/quotations/models.py:41
+#: apps/quotations/models.py:50
 msgid "Replaced by a newer version"
 msgstr "Sostituito da una versione più recente"
 
-#: apps/quotations/models.py:44
+#: apps/quotations/models.py:53
 msgid "No discount"
 msgstr "Nessuno sconto"
 
-#: apps/quotations/models.py:45
+#: apps/quotations/models.py:54
 msgid "Percentage"
 msgstr "Percentuale"
 
-#: apps/quotations/models.py:46
+#: apps/quotations/models.py:55
 msgid "Fixed amount"
 msgstr "Importo fisso"
 
-#: apps/quotations/models.py:49
+#: apps/quotations/models.py:58
 msgid "Not shown"
 msgstr "Non mostrato"
 
-#: apps/quotations/models.py:50
+#: apps/quotations/models.py:59
 msgid "Per visit"
 msgstr "Per visita"
 
-#: apps/quotations/models.py:51
+#: apps/quotations/models.py:60
 msgid "50 / 50"
 msgstr "50 / 50"
 
-#: apps/quotations/models.py:52
+#: apps/quotations/models.py:61
 msgid "Custom amounts"
 msgstr "Importi personalizzati"
 
-#: apps/quotations/models.py:66
+#: apps/quotations/models.py:75
 msgid "Frozen when list prices were converted to lek."
 msgstr "Fissato quando i prezzi di listino sono stati convertiti in lek."
 
-#: apps/quotations/models.py:69
+#: apps/quotations/models.py:78
 msgid "subtitle"
 msgstr "sottotitolo"
 
-#: apps/quotations/models.py:70
+#: apps/quotations/models.py:79
 msgid "summary box"
 msgstr "riquadro di riepilogo"
 
-#: apps/quotations/models.py:71
+#: apps/quotations/models.py:80
 msgid "valid for (days)"
 msgstr "valido per (giorni)"
 
-#: apps/quotations/models.py:72 apps/visits/models.py:31
+#: apps/quotations/models.py:81 apps/visits/models.py:31
 msgid "discount"
 msgstr "sconto"
 
-#: apps/quotations/models.py:73
+#: apps/quotations/models.py:82
 msgid "discount value"
 msgstr "valore dello sconto"
 
-#: apps/quotations/models.py:75
+#: apps/quotations/models.py:84
 msgid "earlier quote amount"
 msgstr "importo del preventivo precedente"
 
-#: apps/quotations/models.py:76
+#: apps/quotations/models.py:85
 msgid "Optional. Shows the saving compared with a quote given before."
 msgstr "Facoltativo. Mostra il risparmio rispetto a un preventivo dato prima."
 
-#: apps/quotations/models.py:78
+#: apps/quotations/models.py:87
 msgid "show standard prices and savings"
 msgstr "mostra prezzi standard e risparmio"
 
-#: apps/quotations/models.py:79
+#: apps/quotations/models.py:88
 msgid "payment plan"
 msgstr "piano di pagamento"
 
-#: apps/quotations/models.py:81
+#: apps/quotations/models.py:90
 msgid "notes on the preventiv"
 msgstr "note sul preventivo"
 
-#: apps/quotations/models.py:82 apps/visits/models.py:34
+#: apps/quotations/models.py:91 apps/visits/models.py:34
 msgid "internal note"
 msgstr "nota interna"
 
-#: apps/quotations/models.py:82 apps/visits/models.py:34
+#: apps/quotations/models.py:91 apps/visits/models.py:34
 msgid "Never printed."
 msgstr "Mai stampata."
 
-#: apps/quotations/models.py:86 templates/people/person_detail.html:130
+#: apps/quotations/models.py:95 templates/people/person_detail.html:141
 #: templates/quotations/list.html:24
 msgid "sent"
 msgstr "inviato"
 
-#: apps/quotations/models.py:87 templates/quotations/list.html:25
+#: apps/quotations/models.py:96 templates/quotations/list.html:25
 #: templates/quotations/pdf.html:66
 msgid "valid until"
 msgstr "valido fino al"
 
-#: apps/quotations/models.py:92
+#: apps/quotations/models.py:101
 msgid "note on the decision"
 msgstr "nota sulla decisione"
 
-#: apps/quotations/models.py:93
+#: apps/quotations/models.py:102
 msgid "PDF"
 msgstr "PDF"
 
-#: apps/quotations/models.py:94
+#: apps/quotations/models.py:103
 msgid "Created once when the version is sent; never changed afterwards."
 msgstr "Creato una sola volta all'invio della versione; mai modificato in seguito."
 
-#: apps/quotations/models.py:116
+#: apps/quotations/models.py:125
 msgid "option name"
 msgstr "nome dell'opzione"
 
-#: apps/quotations/models.py:131
+#: apps/quotations/models.py:140
 msgid "Empty = part of every option."
 msgstr "Vuoto = fa parte di ogni opzione."
 
-#: apps/quotations/models.py:179
+#: apps/quotations/models.py:188
 msgid ""
 "A visit section: the PDF adds the amount of the treatments planned for that "
 "visit."
@@ -2162,45 +2163,45 @@ msgid ""
 "version."
 msgstr "Questa versione è già stata inviata e non può cambiare. Usa “Rivedi” per creare una nuova versione."
 
-#: apps/quotations/services.py:107 apps/quotations/services.py:196
-#: apps/quotations/services.py:199 templates/quotations/pdf.html:61
+#: apps/quotations/services.py:107 apps/quotations/services.py:205
+#: apps/quotations/services.py:208 templates/quotations/pdf.html:61
 msgid "Treatment quotation"
 msgstr "Preventivo"
 
-#: apps/quotations/services.py:259
+#: apps/quotations/services.py:268
 msgid "Add at least one treatment."
 msgstr "Aggiungi almeno un trattamento."
 
-#: apps/quotations/services.py:261
+#: apps/quotations/services.py:270
 msgid "Every option needs at least one treatment."
 msgstr "Ogni opzione deve avere almeno un trattamento."
 
-#: apps/quotations/services.py:263
+#: apps/quotations/services.py:272
 msgid "The payment plan amounts must add up to the total."
 msgstr "Gli importi del piano di pagamento devono corrispondere al totale."
 
-#: apps/quotations/services.py:294
+#: apps/quotations/services.py:303
 #, python-format
 msgid "Preventiv %(ref)s sent: any questions?"
 msgstr "Preventivo %(ref)s inviato: ci sono domande?"
 
-#: apps/quotations/services.py:309
+#: apps/quotations/services.py:318
 msgid "Only the newest version can be revised."
 msgstr "Si può rivedere solo la versione più recente."
 
-#: apps/quotations/services.py:311
+#: apps/quotations/services.py:320
 msgid "This version is still a draft; edit it directly."
 msgstr "Questa versione è ancora una bozza; modificala direttamente."
 
-#: apps/quotations/services.py:350
+#: apps/quotations/services.py:359
 msgid "Only a sent preventiv can be accepted."
 msgstr "Si può accettare solo un preventivo inviato."
 
-#: apps/quotations/services.py:352 apps/quotations/views.py:187
+#: apps/quotations/services.py:361 apps/quotations/views.py:187
 msgid "Choose which option the patient accepted."
 msgstr "Scegli quale opzione ha accettato il paziente."
 
-#: apps/quotations/services.py:363
+#: apps/quotations/services.py:372
 msgid "Only a sent preventiv can be declined."
 msgstr "Si può rifiutare solo un preventivo inviato."
 
@@ -2240,8 +2241,8 @@ msgstr "Preventivo %(ref)s ripristinato."
 #, python-format
 msgid ""
 "Preventiv %(ref)s deleted. It can be restored from the patient's Preventivi "
-"tab."
-msgstr "Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente."
+"tab for 6 hours."
+msgstr "Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente per 6 ore."
 
 #: apps/quotations/views.py:120 apps/visits/views.py:47
 msgid "Please check the highlighted fields. Nothing was saved."
@@ -2848,7 +2849,7 @@ msgid "Qty"
 msgstr "Q.tà"
 
 #: templates/catalogue/package_form.html:19 templates/documents/_tab.html:19
-#: templates/finance/receipt_pdf.html:34 templates/people/person_detail.html:53
+#: templates/finance/receipt_pdf.html:34 templates/people/person_detail.html:52
 #: templates/quotations/_row.html:12
 msgid "Visit"
 msgstr "Visita"
@@ -3348,14 +3349,14 @@ msgstr "Archiviare questo file? Non viene cancellato nulla e si può ripristinar
 #: templates/documents/detail.html:32 templates/finance/expense_form.html:32
 #: templates/finance/payment_form.html:21
 #: templates/people/person_detail.html:11
-#: templates/people/person_detail.html:137 templates/quotations/version.html:12
+#: templates/people/person_detail.html:148 templates/quotations/version.html:12
 #: templates/visits/visit_form.html:95
 msgid "Restore"
 msgstr "Ripristina"
 
 #: templates/documents/detail.html:33 templates/finance/expense_form.html:33
 #: templates/finance/payment_form.html:22 templates/people/_note.html:7
-#: templates/people/person_detail.html:191 templates/visits/visit_form.html:96
+#: templates/people/person_detail.html:202 templates/visits/visit_form.html:96
 msgid "Archive"
 msgstr "Archivia"
 
@@ -3415,7 +3416,7 @@ msgstr "ancora nessun preventivo accettato o visita"
 msgid "Paid"
 msgstr "Pagato"
 
-#: templates/finance/_tab.html:6 templates/people/person_detail.html:30
+#: templates/finance/_tab.html:6 templates/people/person_detail.html:82
 msgid "Paid in advance"
 msgstr "Pagato in anticipo"
 
@@ -3424,7 +3425,7 @@ msgid "more than the price so far"
 msgstr "più del prezzo finora"
 
 #: templates/finance/_tab.html:7 templates/finance/overview.html:86
-#: templates/finance/payment_form.html:9 templates/people/person_detail.html:30
+#: templates/finance/payment_form.html:9 templates/people/person_detail.html:82
 msgid "Still to pay"
 msgstr "Da pagare"
 
@@ -3831,7 +3832,7 @@ msgid "Per campaign"
 msgstr "Per campagna"
 
 #: templates/marketing/campaigns.html:38 templates/people/lead_list.html:25
-#: templates/people/person_detail.html:170
+#: templates/people/person_detail.html:181
 msgid "Campaign"
 msgstr "Campagna"
 
@@ -4022,7 +4023,7 @@ msgstr "arrivato %(when)s fa"
 
 #: templates/people/_lead_row.html:9 templates/people/log_contact.html:3
 #: templates/people/log_contact.html:4 templates/people/log_contact.html:7
-#: templates/people/person_detail.html:48
+#: templates/people/person_detail.html:100
 msgid "Log contact"
 msgstr "Registra contatto"
 
@@ -4100,7 +4101,7 @@ msgid "Remove this contact"
 msgstr "Rimuovi questo contatto"
 
 #: templates/people/follow_up_form.html:7
-#: templates/people/person_detail.html:85
+#: templates/people/person_detail.html:94
 msgid "Move"
 msgstr "Sposta"
 
@@ -4161,11 +4162,11 @@ msgid ""
 "Completed leads show for 30 days."
 msgstr "I contatti persi non compaiono nella bacheca; li trovi in Elenco → Persi. I contatti completati restano visibili per 30 giorni."
 
-#: templates/people/lead_board.html:51 templates/people/person_detail.html:73
+#: templates/people/lead_board.html:51 templates/people/person_detail.html:72
 msgid "Why was the lead lost?"
 msgstr "Perché il contatto è stato perso?"
 
-#: templates/people/lead_board.html:55 templates/people/person_detail.html:73
+#: templates/people/lead_board.html:55 templates/people/person_detail.html:72
 msgid "Mark as lost"
 msgstr "Segna come perso"
 
@@ -4174,7 +4175,7 @@ msgid "Could not save. Check the connection and try again."
 msgstr "Impossibile salvare. Controlla la connessione e riprova."
 
 #: templates/people/lead_convert.html:3 templates/people/lead_convert.html:4
-#: templates/people/lead_convert.html:7 templates/people/person_detail.html:54
+#: templates/people/lead_convert.html:7 templates/people/person_detail.html:77
 msgid "Make patient"
 msgstr "Rendi paziente"
 
@@ -4279,7 +4280,7 @@ msgstr "Modifica nota"
 msgid "Written %(when)s. The earlier text stays in the history."
 msgstr "Scritta il %(when)s. Il testo precedente resta nella cronologia."
 
-#: templates/people/note_form.html:12 templates/people/person_detail.html:100
+#: templates/people/note_form.html:12 templates/people/person_detail.html:112
 msgid "Save note"
 msgstr "Salva nota"
 
@@ -4303,183 +4304,192 @@ msgstr "Ancora nessun paziente. Aggiungine uno o converti un contatto."
 msgid "Lead"
 msgstr "Contatto"
 
-#: templates/people/person_detail.html:24
+#: templates/people/person_detail.html:25
 #, python-format
 msgid "%(age)s years"
 msgstr "%(age)s anni"
 
-#: templates/people/person_detail.html:28
-msgid "Next visit"
-msgstr "Prossima visita"
-
-#: templates/people/person_detail.html:32
-#: templates/people/person_detail.html:52 templates/quotations/version.html:9
-msgid "Preventiv"
-msgstr "Preventivo"
-
-#: templates/people/person_detail.html:36
+#: templates/people/person_detail.html:30
 msgid "Automatic, from the visits"
 msgstr "Automatico, dalle visite"
 
-#: templates/people/person_detail.html:39
+#: templates/people/person_detail.html:33
 msgid "Remove tag"
 msgstr "Rimuovi etichetta"
 
-#: templates/people/person_detail.html:43
+#: templates/people/person_detail.html:37
 msgid "tag"
 msgstr "etichetta"
 
-#: templates/people/person_detail.html:43
+#: templates/people/person_detail.html:37
 msgid "Add tag"
 msgstr "Aggiungi etichetta"
 
-#: templates/people/person_detail.html:49
-msgid "Call"
-msgstr "Chiama"
+#: templates/people/person_detail.html:42
+msgid "Quick actions"
+msgstr "Azioni rapide"
 
-#: templates/people/person_detail.html:64
+#: templates/people/person_detail.html:45
+msgid "No phone number yet"
+msgstr "Ancora nessun numero di telefono"
+
+#: templates/people/person_detail.html:48
+msgid "No email yet"
+msgstr "Ancora nessuna email"
+
+#: templates/people/person_detail.html:50
+#: templates/people/person_detail.html:84 templates/quotations/version.html:9
+msgid "Preventiv"
+msgstr "Preventivo"
+
+#: templates/people/person_detail.html:63
 msgid "Journey"
 msgstr "Percorso"
 
-#: templates/people/person_detail.html:72
+#: templates/people/person_detail.html:71
 msgid "Lead stage"
 msgstr "Fase del contatto"
 
-#: templates/people/person_detail.html:80 templates/people/today.html:33
+#: templates/people/person_detail.html:80
+msgid "Next visit"
+msgstr "Prossima visita"
+
+#: templates/people/person_detail.html:89 templates/people/today.html:33
 msgid "Follow-ups"
 msgstr "Richiami"
 
-#: templates/people/person_detail.html:87
+#: templates/people/person_detail.html:96
 msgid "none planned"
 msgstr "nessuno pianificato"
 
-#: templates/people/person_detail.html:96 templates/visits/pdf.html:84
+#: templates/people/person_detail.html:108 templates/visits/pdf.html:84
 msgid "Notes"
 msgstr "Note"
 
-#: templates/people/person_detail.html:99
+#: templates/people/person_detail.html:111
 msgid "Type a note…"
 msgstr "Scrivi una nota…"
 
-#: templates/people/person_detail.html:99
+#: templates/people/person_detail.html:111
 msgid "New note"
 msgstr "Nuova nota"
 
-#: templates/people/person_detail.html:103
+#: templates/people/person_detail.html:115
 #, python-format
 msgid "%(n)s note in the timeline"
 msgid_plural "%(n)s notes in the timeline"
 msgstr[0] "%(n)s nota nella cronologia"
 msgstr[1] "%(n)s note nella cronologia"
 
-#: templates/people/person_detail.html:103
+#: templates/people/person_detail.html:115
 msgid "Pin important ones from the timeline to keep them here."
 msgstr "Fissa quelle importanti dalla cronologia per tenerle qui."
 
-#: templates/people/person_detail.html:108
+#: templates/people/person_detail.html:120
 msgid "Patient file sections"
 msgstr "Sezioni della scheda paziente"
 
-#: templates/people/person_detail.html:118
+#: templates/people/person_detail.html:130
 msgid "Came from"
 msgstr "Provenienza"
 
-#: templates/people/person_detail.html:120
+#: templates/people/person_detail.html:132
 msgid "Timeline"
 msgstr "Cronologia"
 
-#: templates/people/person_detail.html:124
-msgid "New preventiv"
-msgstr "Nuovo preventivo"
-
-#: templates/people/person_detail.html:130
+#: templates/people/person_detail.html:141
 msgid "draft"
 msgstr "bozza"
 
-#: templates/people/person_detail.html:131
+#: templates/people/person_detail.html:142
 msgid "earlier versions"
 msgstr "versioni precedenti"
 
-#: templates/people/person_detail.html:133 templates/quotations/list.html:29
+#: templates/people/person_detail.html:144 templates/quotations/list.html:29
 msgid "No preventivi yet."
 msgstr "Ancora nessun preventivo."
 
-#: templates/people/person_detail.html:135
+#: templates/people/person_detail.html:146
 #, python-format
 msgid "%(n)s deleted preventiv"
 msgid_plural "%(n)s deleted preventivi"
 msgstr[0] "%(n)s preventivo eliminato"
 msgstr[1] "%(n)s preventivi eliminati"
 
-#: templates/people/person_detail.html:152
+#: templates/people/person_detail.html:147
+#, python-format
+msgid "Removed for good at %(time)s"
+msgstr "Eliminato definitivamente alle %(time)s"
+
+#: templates/people/person_detail.html:163
 msgid "First name"
 msgstr "Nome"
 
-#: templates/people/person_detail.html:153
+#: templates/people/person_detail.html:164
 msgid "Last name"
 msgstr "Cognome"
 
-#: templates/people/person_detail.html:154
+#: templates/people/person_detail.html:165
 msgid "Facebook / Instagram"
 msgstr "Facebook / Instagram"
 
-#: templates/people/person_detail.html:155
+#: templates/people/person_detail.html:166
 msgid "Phone"
 msgstr "Telefono"
 
-#: templates/people/person_detail.html:156
+#: templates/people/person_detail.html:167
 msgid "Second phone"
 msgstr "Secondo telefono"
 
-#: templates/people/person_detail.html:158
+#: templates/people/person_detail.html:169
 msgid "Date of birth"
 msgstr "Data di nascita"
 
-#: templates/people/person_detail.html:159
+#: templates/people/person_detail.html:170
 msgid "Nationality"
 msgstr "Nazionalità"
 
-#: templates/people/person_detail.html:160
+#: templates/people/person_detail.html:171
 msgid "Document language"
 msgstr "Lingua dei documenti"
 
-#: templates/people/person_detail.html:161
+#: templates/people/person_detail.html:172
 msgid "Address"
 msgstr "Indirizzo"
 
-#: templates/people/person_detail.html:163
+#: templates/people/person_detail.html:174
 msgid "Edit details"
 msgstr "Modifica dati"
 
-#: templates/people/person_detail.html:164
+#: templates/people/person_detail.html:175
 msgid "Lead and campaign"
 msgstr "Contatto e campagna"
 
-#: templates/people/person_detail.html:171
+#: templates/people/person_detail.html:182
 msgid "Ad set"
 msgstr "Gruppo di inserzioni"
 
-#: templates/people/person_detail.html:172
+#: templates/people/person_detail.html:183
 msgid "Ad"
 msgstr "Inserzione"
 
-#: templates/people/person_detail.html:173
+#: templates/people/person_detail.html:184
 msgid "Reason lost"
 msgstr "Motivo della perdita"
 
-#: templates/people/person_detail.html:177
+#: templates/people/person_detail.html:188
 msgid "Added directly as a patient."
 msgstr "Aggiunto direttamente come paziente."
 
-#: templates/people/person_detail.html:179
+#: templates/people/person_detail.html:190
 msgid "Full history of changes"
 msgstr "Cronologia completa delle modifiche"
 
-#: templates/people/person_detail.html:180
+#: templates/people/person_detail.html:191
 msgid "Download everything about this patient (ZIP)"
 msgstr "Scarica tutto su questo paziente (ZIP)"
 
-#: templates/people/person_detail.html:190
+#: templates/people/person_detail.html:201
 msgid "Archive this person? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa persona? Nulla viene eliminato e si può ripristinare."
 
@@ -5096,6 +5106,12 @@ msgstr "Aggiungi appuntamento"
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
 
+#~ msgid "Call"
+#~ msgstr "Chiama"
+
+#~ msgid "New preventiv"
+#~ msgstr "Nuovo preventivo"
+
 #~ msgid "Preventivs"
 #~ msgstr "Preventivi"
 
@@ -5229,9 +5245,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Unknown"
 #~ msgstr "Sconosciuta"
-
-#~ msgid "No expenses yet."
-#~ msgstr "Ancora nessuna spesa."
 
 #~ msgid "Total costs"
 #~ msgstr "Totale costi"

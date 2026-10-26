@@ -144,7 +144,7 @@
       {% empty %}<p class="muted">{% translate "No preventivi yet." %}</p>{% endfor %}
       {% if archived_quotations %}
         <details class="more"><summary>{% blocktranslate count n=archived_quotations|length %}{{ n }} deleted preventiv{% plural %}{{ n }} deleted preventivi{% endblocktranslate %}</summary>
-          {% for q in archived_quotations %}<div class="split-row"><span>{{ q.reference }} · {{ q.created_at|date:"d.m.Y" }}</span>
+          {% for q in archived_quotations %}<div class="split-row"><span>{{ q.reference }} · {{ q.created_at|date:"d.m.Y" }} <small class="muted">· {% blocktranslate with time=q.removed_at|date:"d.m H:i" %}Removed for good at {{ time }}{% endblocktranslate %}</small></span>
             <form method="post" action="{% url 'quotations:archive' q.pk %}">{% csrf_token %}<input type="hidden" name="restore" value="1"><button class="btn small" type="submit">{% translate "Restore" %}</button></form></div>{% endfor %}
         </details>
       {% endif %}

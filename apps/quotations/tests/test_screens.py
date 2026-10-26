@@ -271,3 +271,44 @@ def test_deleting_a_draft_version_goes_back_to_the_sent_one(logged_in, version):
     response = logged_in.post(reverse("quotations:version", args=[draft.pk]), {"action": "discard"})
     assert response.url.endswith(reverse("quotations:version", args=[version.pk]))
     assert version.quotation.versions.count() == 1
+
+
+def test_switching_language_on_the_page_translates_everything(logged_in, version):
+    """The page sends its rows back in the old language; after saving, everything from the library is in the new one."""
+    save(logged_in, version, lines=[row("Zirconia crown", quantity=2, visit_no=1)])
+    line = version.lines.get()
+    page_rows = [{"id": line.pk, "service": line.service_id, "name": line.name, "quantity": 2, "unit_price": line.unit_price, "visit_no": 1}]
+    save(logged_in, version, lines=page_rows, language="it")
+    version.refresh_from_db()
+    line.refresh_from_db()
+    assert version.language == "it" and version.title == "Preventivo"
+    assert line.name == line.service.name_it
+    for text in version.texts.select_related("source"):
+        assert text.title == (text.source.title_it if text.source else "Prima visita"), text.title
+    save(logged_in, version, lines=[{**page_rows[0], "name": line.name}], language="en")  # and back
+    line.refresh_from_db()
+    version.refresh_from_db()
+    assert line.name == line.service.name_en and version.title == "Treatment quotation"
+
+
+def test_deleted_preventiv_is_kept_6_hours_then_removed(logged_in, version):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.quotations import services
+    from apps.visits.models import Visit
+
+    quotation = version.quotation
+    visit = Visit.objects.create(person=quotation.person, number=1, quotation_version=version)
+    logged_in.post(reverse("quotations:archive", args=[quotation.pk]))
+    quotation = Quotation.all_objects.get(pk=quotation.pk)
+    assert quotation.is_archived
+    tab = logged_in.get(reverse("people:detail", args=[quotation.person_id]), {"tab": "preventivs"}).content.decode()
+    assert "Removed for good at" in tab
+    assert services.purge_deleted(now=timezone.now() + timedelta(hours=5)) == 0  # still restorable
+    assert services.purge_deleted(now=timezone.now() + timedelta(hours=6, minutes=1)) == 1
+    assert not Quotation.all_objects.filter(pk=quotation.pk).exists()
+    assert not QuotationVersion.objects.filter(pk=version.pk).exists()
+    visit.refresh_from_db()
+    assert visit.quotation_version is None  # the visit stays, only the link goes

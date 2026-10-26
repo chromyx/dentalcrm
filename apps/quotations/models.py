@@ -4,6 +4,8 @@ A Quotation is the stable thing with a reference (DDC1026-MF). Each change after
 new QuotationVersion; old versions keep their lines, prices, texts and status forever.
 """
 
+from datetime import timedelta
+
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -14,6 +16,8 @@ from apps.core.storage import private_storage
 
 
 class Quotation(ArchivableModel, SampleDataMixin):
+    KEPT_HOURS = 6  # a deleted preventiv can be restored for this long, then it is removed for good (tasks.purge_deleted)
+
     person = models.ForeignKey("people.Person", on_delete=models.PROTECT, related_name="quotations")
     reference = models.CharField(_("reference"), max_length=30, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -29,6 +33,11 @@ class Quotation(ArchivableModel, SampleDataMixin):
     @property
     def current(self):
         return self.versions.order_by("-version_no").first()
+
+    @property
+    def removed_at(self):
+        """When a deleted preventiv goes for good."""
+        return self.archived_at + timedelta(hours=self.KEPT_HOURS) if self.archived_at else None
 
 
 class QuotationVersion(models.Model):
@@ -55,7 +64,7 @@ class QuotationVersion(models.Model):
         ITALIAN = "it", "Italiano"
         ENGLISH = "en", "English"
 
-    # CASCADE only matters for purging sample data: real preventivs are archived, never deleted.
+    # CASCADE: a deleted preventiv is removed with all its versions after 6 hours (and sample data when purged).
     quotation = models.ForeignKey(Quotation, on_delete=models.CASCADE, related_name="versions")
     version_no = models.PositiveSmallIntegerField(default=1)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
