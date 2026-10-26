@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Backups" %}{% endblock %}
+{% block mobile_title %}{% translate "Backups" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Backups" %}</h1>
+
+{% include "backups/_problems.html" %}
+
+<section class="card">
+  <p>{% translate "Every night the whole database is copied, and every new photo or document is added once; everything is encrypted and checked. Daily backups are kept 30 days, monthly backups 12 months. Every Sunday a real restore is tested in a separate database." %}</p>
+  <dl class="facts">
+    <dt>{% translate "Last good backup" %}</dt><dd>{% if status.last_ok %}{{ status.last_ok.finished_at|date:"d.m.Y H:i" }} · {{ status.last_ok.get_kind_display }} · {% blocktranslate count n=status.last_ok.media_files %}{{ n }} file{% plural %}{{ n }} files{% endblocktranslate %}{% else %}—{% endif %}</dd>
+    <dt>{% translate "Files kept in backup" %}</dt><dd>{% blocktranslate count n=status.stored_files %}{{ n }} file{% plural %}{{ n }} files{% endblocktranslate %} · {{ status.stored_bytes|filesizeformat }} {% translate "(each stored once)" %}</dd>
+    <dt>{% translate "Last restore test" %}</dt><dd>{% if status.last_test %}{{ status.last_test.started_at|date:"d.m.Y H:i" }} · <strong class="{% if status.last_test.status == 'ok' %}ok-text{% else %}danger-text{% endif %}">{{ status.last_test.get_status_display }}</strong>{% if status.last_test.status == 'ok' %} · {% blocktranslate with t=status.last_test.tables_checked f=status.last_test.files_checked %}{{ t }} tables and {{ f }} files matched{% endblocktranslate %}{% endif %}{% else %}—{% endif %}</dd>
+  </dl>
+  <div class="actions" style="margin-top:12px">
+    <form method="post" action="{% url 'backups:now' %}">{% csrf_token %}<button class="btn primary" type="submit">{% translate "Back up now" %}</button></form>
+    <form method="post" action="{% url 'backups:restore_test' %}">{% csrf_token %}<button class="btn" type="submit">{% translate "Test a restore now" %}</button></form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>{% translate "Backup history" %}</h2>
+  <table class="table">
+    {% for run in runs %}
+      <tr>
+        <td>{{ run.started_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ run.get_kind_display }}</td>
+        <td><strong class="{% if run.status == 'ok' %}ok-text{% elif run.status == 'failed' %}danger-text{% else %}muted{% endif %}">{{ run.get_status_display }}</strong>
+          {% if run.error %}<br><small class="muted">{{ run.error|truncatechars:200 }}</small>{% endif %}</td>
+        <td class="num">{% if run.status == 'ok' %}{{ run.media_files }} {% translate "files" %}{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td class="muted">{% translate "No backups yet." %}</td></tr>{% endfor %}
+  </table>
+</section>
+
+{% if tests %}
+<section class="card">
+  <h2>{% translate "Restore tests" %}</h2>
+  <table class="table">
+    {% for t in tests %}
+      <tr><td>{{ t.started_at|date:"d.m.Y H:i" }}</td>
+        <td><strong class="{% if t.status == 'ok' %}ok-text{% elif t.status == 'failed' %}danger-text{% endif %}">{{ t.get_status_display }}</strong>
+          {% if t.error %}<br><small class="muted">{{ t.error|truncatechars:200 }}</small>{% endif %}</td>
+        <td>{% if t.status == 'ok' %}{% blocktranslate with t=t.tables_checked f=t.files_checked %}{{ t }} tables and {{ f }} files matched{% endblocktranslate %}{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<p class="muted small">{% translate "How to restore after a disaster, and where the encryption key must be kept: docs/BACKUPS.md." %}</p>
+{% endblock %}

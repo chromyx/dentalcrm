@@ -6,6 +6,6 @@ __pycache__
 private_media
 private_media_test
 staticfiles
-backups
+/backups
 docs
-dentalcrm
+/dentalcrm

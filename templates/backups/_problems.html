@@ -1,0 +1,15 @@
+{% load i18n %}{% if status.problems %}
+<div class="card warn backup-alert">
+  <strong>{% translate "Backups need attention" %}</strong>
+  <ul>
+    {% for p in status.problems %}
+      <li>{% if p == "no_backup" %}{% translate "There is no successful backup yet." %}
+        {% elif p == "backup_old" %}{% blocktranslate with when=status.last_ok.finished_at|timesince %}The last successful backup was {{ when }} ago.{% endblocktranslate %}
+        {% elif p == "backup_failed" %}{% translate "The last backup failed." %}
+        {% elif p == "restore_test_old" %}{% translate "No restore test in the last week." %}
+        {% elif p == "restore_test_failed" %}{% translate "The last restore test failed." %}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'backups:page' %}">{% translate "Open Backups" %} →</a>
+</div>
+{% endif %}

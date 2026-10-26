@@ -5,7 +5,8 @@ __pycache__/
 staticfiles/
 private_media/
 private_media_test/
-backups/
+# local backup files only (not apps/backups or templates/backups, which are code)
+/backups/
 *.sqlite3
 .venv/
 .idea/
