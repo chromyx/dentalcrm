@@ -1,7 +1,10 @@
+import uuid
+
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from PIL import Image
 
+from .images import EXTENSIONS
 from .models import ClinicSettings, ExchangeRate
 
 LOGO_MAX_BYTES = 2 * 1024 * 1024
@@ -68,6 +71,7 @@ class LogoForm(forms.ModelForm):
         if fmt not in LOGO_FORMATS:
             raise forms.ValidationError(_("Use a PNG, JPEG or WEBP image."))
         logo.seek(0)
+        logo.name = f"{uuid.uuid4().hex}.{EXTENSIONS[fmt]}"  # named by its content, never by the uploaded name
         return logo
 
 

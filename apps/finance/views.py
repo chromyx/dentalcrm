@@ -1,4 +1,3 @@
-import mimetypes
 from datetime import date
 
 from django.contrib import messages
@@ -8,7 +7,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.http import next_url
+from apps.core.http import next_url, served_type
 from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
@@ -157,7 +156,8 @@ def receipt(request, pk):
     expense = get_object_or_404(Expense.all_objects, pk=pk)
     if not expense.receipt:
         raise Http404
-    content_type = mimetypes.guess_type(expense.receipt.name)[0] or "application/octet-stream"
-    response = FileResponse(expense.receipt.open("rb"), content_type=content_type)
+    content_type = served_type(expense.receipt.name)
+    response = FileResponse(expense.receipt.open("rb"), content_type=content_type,
+                            as_attachment=content_type == "application/octet-stream")
     response["Cache-Control"] = "private, no-store"
     return response

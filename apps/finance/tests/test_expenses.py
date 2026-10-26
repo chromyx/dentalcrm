@@ -66,3 +66,26 @@ def test_archive_keeps_the_record(logged_in, person):
     expense = Expense.objects.create(person=person, category="other", amount=D("5"))
     logged_in.post(reverse("finance:expense_archive", args=[expense.pk]))
     assert not Expense.objects.exists() and Expense.all_objects.filter(pk=expense.pk).exists()
+
+
+def test_receipt_named_html_cannot_run_as_a_page(logged_in, person):
+    """A real image with HTML hidden after it, uploaded as "x.html": stored as .png and never sent as a web page."""
+    buf = io.BytesIO()
+    Image.new("RGB", (8, 8), "white").save(buf, "PNG")
+    polyglot = buf.getvalue() + b"<script>alert(document.domain)</script>"
+    logged_in.post(reverse("finance:expense_create", args=[person.pk]), {
+        "category": "hotel", "amount": "10", "currency": "EUR", "date": "2026-11-08", "status": "paid", "paid_by": "clinic",
+        "receipt": SimpleUploadedFile("x.html", polyglot, content_type="text/html"),
+    })
+    expense = Expense.objects.get()
+    assert expense.receipt.name.endswith(".png")
+    assert logged_in.get(reverse("finance:expense_receipt", args=[expense.pk]))["Content-Type"] == "image/png"
+
+
+def test_old_receipt_with_unsafe_name_is_only_downloaded(logged_in, person):
+    from django.core.files.base import ContentFile
+
+    expense = Expense.objects.create(person=person, category="other", amount=D("1"), currency="EUR")
+    expense.receipt.save("old.html", ContentFile(b"<script>alert(1)</script>"))
+    response = logged_in.get(reverse("finance:expense_receipt", args=[expense.pk]))
+    assert response["Content-Type"] == "application/octet-stream" and response["Content-Disposition"].startswith("attachment")

@@ -32,6 +32,18 @@ def validate_image(upload, max_mb, formats=PHOTO_FORMATS):
         raise ValidationError(_("This image type isn't supported. Use a photo (JPEG, PNG, WEBP or iPhone HEIC)."))
 
 
+EXTENSIONS = {"PNG": "png", "JPEG": "jpg", "MPO": "jpg", "WEBP": "webp", "HEIF": "heic"}
+
+
+def extension(upload):
+    """The file extension for an image that passed validate_image, taken from its content, never from its name."""
+    upload.seek(0)
+    with Image.open(upload) as img:
+        fmt = img.format
+    upload.seek(0)
+    return EXTENSIONS[fmt]
+
+
 def profile_photo(upload, max_side=800):
     """Turn any accepted photo into a small upright JPEG for a profile picture.
 

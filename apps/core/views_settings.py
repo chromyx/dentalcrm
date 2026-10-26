@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET
 from apps.backups import service as backup_service
 
 from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm
+from .http import served_type
 from .models import ClinicSettings, ExchangeRate
 
 SECTIONS = {
@@ -100,7 +101,9 @@ def clinic_logo(request):
     clinic = ClinicSettings.get()
     if not clinic.logo:
         raise Http404
-    response = FileResponse(clinic.logo.open("rb"))
+    content_type = served_type(clinic.logo.name)
+    response = FileResponse(clinic.logo.open("rb"), content_type=content_type,
+                            as_attachment=content_type == "application/octet-stream")
     response["Cache-Control"] = "private, max-age=300"
     return response
 

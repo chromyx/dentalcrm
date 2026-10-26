@@ -78,10 +78,10 @@ def test_logo_upload_is_private_and_replaceable(logged_in, client):
     upload = SimpleUploadedFile("logo.png", png(), content_type="image/png")
     assert logged_in.post(URL, {"section": "logo", "logo": upload}).status_code == 302
     first = ClinicSettings.get().logo.name
-    assert first.startswith("branding/")
+    assert first.startswith("branding/") and first.endswith(".png")
 
     response = logged_in.get(reverse("core:clinic_logo"))
-    assert response.status_code == 200
+    assert response.status_code == 200 and response["Content-Type"] == "image/png"
     assert b"".join(response.streaming_content).startswith(b"\x89PNG")
 
     logged_in.post(URL, {"section": "logo", "logo": SimpleUploadedFile("new.png", png((10, 10)), content_type="image/png")})

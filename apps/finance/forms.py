@@ -4,6 +4,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.images import extension as image_extension
 from apps.core.images import validate_image
 from apps.quotations.forms import MONEY
 
@@ -53,7 +54,7 @@ class ExpenseForm(forms.ModelForm):
         upload.seek(0)
         if not is_pdf:
             validate_image(upload, RECEIPT_MAX_MB)
-        upload.name = f"{uuid.uuid4().hex}.{'pdf' if is_pdf else upload.name.rsplit('.', 1)[-1].lower()[:5]}"
+        upload.name = f"{uuid.uuid4().hex}.{'pdf' if is_pdf else image_extension(upload)}"  # from the content, not the name
         return upload
 
     def save(self, commit=True):
