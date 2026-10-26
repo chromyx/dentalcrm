@@ -33,16 +33,21 @@ def _services_for(visit):
 def _page(request, person, visit):
     """One page for the whole visit: date, status and treatments, saved with one button."""
     services_qs = _services_for(visit)
-    form = VisitForm(request.POST or None, instance=visit, prefix="v")
-    items = ItemFormSet(request.POST or None, prefix="items", initial=item_initial(visit), form_kwargs={"services_qs": services_qs})
+    legacy = bool(visit.pk) and visit.items.exists()  # made before 2026-10-26: keeps its treatment rows
+    form = VisitForm(request.POST or None, instance=visit, prefix="v", person=person, legacy=legacy)
+    items = ItemFormSet(request.POST or None if legacy else None, prefix="items", initial=item_initial(visit),
+                        form_kwargs={"services_qs": services_qs})
     seen = live.fingerprint(Visit.all_objects.filter(pk=visit.pk).values_list("updated_at", flat=True).first()) if visit.pk else ""
     if request.method == "POST" and seen and live.changed_since(request, seen):
         messages.error(request, live.conflict_message(visit))
     elif request.method == "POST":
-        if form.is_valid() and items.is_valid():
+        if form.is_valid() and (not legacy or items.is_valid()):
             try:
                 with transaction.atomic():
-                    services.save_visit(form.save(commit=False), row_data(items))
+                    saved = form.save(commit=False)
+                    if not legacy and saved.quotation_version_id:  # the price comes from the preventiv
+                        saved.currency, saved.discount = saved.quotation_version.currency, 0
+                    services.save_visit(saved, row_data(items) if legacy else [])
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -52,6 +57,7 @@ def _page(request, person, visit):
             messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
     return render(request, "visits/visit_form.html", {
         "person": person, "visit": visit, "form": form, "items": items, "appointment_form": AppointmentForm(), "seen_version": seen,
+        "legacy": legacy, "has_preventivi": form.fields["quotation_version"].queryset.exists(),
         "price_data": services.price_data(person, form["currency"].value() or visit.currency, services_qs),
         "nav_active": "patients" if person.is_patient else "leads",
     })

@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from apps.people import auto_tags
 from apps.catalogue.models import Service
-from apps.people.models import Person
+from apps.people.models import PatientProfile, Person
 from apps.people.services import timeline
 from apps.quotations import services as quotes
 from apps.quotations import totals as calc
@@ -52,16 +52,30 @@ def michele(person, discount_percent=None):
     return version
 
 
+def legacy_visits(version):
+    """Visits as they were made before 2026-10-26: their own copy of the preventiv's treatment rows."""
+    made = []
+    for number in (1, 2):
+        lines = list(version.lines.filter(visit_no=number))
+        visit = Visit.objects.create(person=version.quotation.person, number=number, currency=version.currency,
+                                     quotation_version=version)
+        for order, line in enumerate(lines):
+            VisitItem.objects.create(visit=visit, service=line.service, name=line.name, teeth=line.teeth,
+                                     quantity=line.quantity, unit_price=line.unit_price, order=order)
+        made.append(visit)
+    return made
+
+
 class TestFromPreventiv:
-    def test_one_visit_per_preventiv_visit_with_the_same_treatments_and_amounts(self, person):
+    """Since 2026-10-26: a visit is linked to a preventiv and is worth half of its promotional price."""
+
+    def test_visit_1_and_2_each_get_half_of_the_promotional_price(self, person):
         version = michele(person)
         v1, v2 = services.plan_from_quotation(version)
         assert (v1.number, v2.number) == (1, 2)
         assert v1.status == v2.status == Visit.Status.PROJECTED and v1.date is None
-        assert [(i.name, i.quantity, i.unit_price) for i in v1.items.all()] == [(svc(IMPLANT).tr("name", "it"), 4, D("300.00"))]
-        assert v2.items.get().teeth == quotes.parse_teeth("15-25 36")
-        assert (v1.total, v2.total) == (D("1200.00"), D("990.00"))
-        assert v1.quotation_version == version
+        assert not v1.items.exists() and v1.quotation_version == v2.quotation_version == version
+        assert (v1.share, v2.share, v1.amount) == (D("1095.00"), D("1095.00"), D("1095.00"))
 
     def test_only_once(self, person):
         version = michele(person)
@@ -69,12 +83,11 @@ class TestFromPreventiv:
         with pytest.raises(ValidationError):
             services.plan_from_quotation(version)
 
-    def test_discount_is_carried_so_visit_totals_match_the_preventiv(self, person):
+    def test_halves_add_up_exactly_to_the_price_with_a_discount(self, person):
         version = michele(person, discount_percent="7")
-        visits = services.plan_from_quotation(version)
-        printed = calc.compute(version)["options"][0]
-        assert [v.total for v in visits] == [x["amount"] for x in printed["visits"]]
-        assert sum(v.total for v in visits) == printed["total"]
+        v1, v2 = services.plan_from_quotation(version)
+        printed = calc.compute(version)["options"][0]["total"]
+        assert v1.share + v2.share == printed and abs(v1.share - v2.share) <= D("0.01")
 
     def test_draft_cannot_fill_visits(self, person):
         version = quotes.create_quotation(person)
@@ -93,15 +106,23 @@ class TestFromPreventiv:
         with pytest.raises(ValidationError):
             services.plan_from_quotation(version)  # which option? not decided yet
         quotes.accept(version, option=b)
-        (visit,) = services.plan_from_quotation(version)
-        names = [i.service_id for i in visit.items.all()]
-        assert names == [svc(IMPLANT).pk, svc(ZIRCONIA).pk]
-        assert visit.total == calc.compute(version)["options"][1]["total"]
+        v1, v2 = services.plan_from_quotation(version)
+        assert v1.share + v2.share == calc.compute(version)["options"][1]["total"]
 
-    def test_numbers_continue_after_existing_visits(self, person):
+    def test_an_existing_visit_1_is_kept_and_only_visit_2_is_made(self, person):
         Visit.objects.create(person=person, number=1, status=Visit.Status.DONE, date=date(2026, 5, 1))
-        v1, v2 = services.plan_from_quotation(michele(person))
-        assert (v1.number, v2.number) == (2, 3)
+        (v2,) = services.plan_from_quotation(michele(person))
+        assert v2.number == 2 and v2.share == D("1095.00")
+
+    def test_money_counts_the_price_once_and_the_done_half_as_due(self, person):
+        from apps.finance.services import money
+
+        PatientProfile.objects.create(person=person)
+        v1, _v2 = services.plan_from_quotation(michele(person))
+        m = money(person)
+        assert m["price"]["total"] == D("2190.00") and m["due_now"] == 0
+        services.mark_done(v1)
+        assert money(person)["due_now"] == D("1095.00")
 
 
 class TestPatientPrices:
@@ -133,16 +154,20 @@ class TestScreens:
         data.update(extra)
         return client.post(reverse("visits:create", args=[person.pk]), data)
 
-    def test_new_visit_fills_patient_price_and_teeth_and_shows_the_tag(self, logged_in, person):
-        response = self.post_visit(logged_in, person)
+    def test_new_visit_is_linked_to_a_preventiv_and_shows_the_tag(self, logged_in, person):
+        version = michele(person)
+        response = self.post_visit(logged_in, person, **{"v-quotation_version": version.pk})
         assert response.status_code == 302 and response.url.endswith("?tab=visits")
         visit = Visit.objects.get(person=person)
-        crown, guard = visit.items.all()
-        assert (crown.quantity, crown.teeth, crown.unit_price) == (3, [16, 15, 14], svc(METAL).price)
-        assert (guard.name, guard.amount) == (svc(IMPLANT).tr("name", "it"), D("80.00"))
+        assert visit.quotation_version == version and not visit.items.exists() and visit.share == D("1095.00")
         assert "visit_booked" in auto_tags.current_keys(person)
-        page = logged_in.get(reverse("people:detail", args=[person.pk]))
-        assert "Visit booked" in page.content.decode()  # the automatic tag, set when the visit was saved
+        page = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "visits"}).content.decode()
+        assert "Visit booked" in page and reverse("quotations:pdf", args=[version.pk]) in page  # PDF = the preventiv
+
+    def test_a_visit_needs_its_preventiv(self, logged_in, person):
+        michele(person)
+        response = self.post_visit(logged_in, person)
+        assert response.status_code == 200 and not Visit.objects.exists()
 
     def test_booked_needs_a_date_and_nothing_is_saved(self, logged_in, person):
         response = self.post_visit(logged_in, person, **{"v-date": ""})
@@ -194,14 +219,17 @@ class TestScreens:
 
 class TestPdf:
     def test_italian_done_visit(self, person):
-        (v1, _v2) = services.plan_from_quotation(michele(person))
+        (v1, _v2) = legacy_visits(michele(person))  # visit PDFs are for visits with their own treatment rows
         services.mark_done(v1)
         html = pdf.render_html(v1)
         assert "Trattamenti eseguiti" in html and "€ 1.200" in html and "Prima visita" in html
         assert pdf.render_pdf(v1)[:4] == b"%PDF"
 
     def test_english_planned_visit_with_discount(self, person):
-        _v1, v2 = services.plan_from_quotation(michele(person, discount_percent="10"))
+        version = michele(person)
+        _v1, v2 = legacy_visits(version)
+        v2.discount = D("99")
+        v2.save()
         html = pdf.render_html(v2, "en")
         assert "Planned treatments" in html and "Discount" in html and "€891" in html
 

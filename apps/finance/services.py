@@ -50,12 +50,21 @@ def _eur(amount, currency, rate=None):
 def price(person):
     """What the patient pays, in euros: their visits (done + planned) or, without visits, the accepted preventiv.
     Returns {"total", "done", "source"}; total is None when nothing is agreed yet."""
-    visits = [v for v in person.visits.prefetch_related("items") if v.items.all()]
+    all_visits = list(person.visits.prefetch_related("items").select_related("quotation_version"))
+    visits = [v for v in all_visits if v.items.all() or v.share is not None]
     if visits:
         total = done = ZERO
+        counted = set()
         for v in visits:
-            value = _eur(v.total, v.currency) or ZERO
-            total += value
+            if v.items.all():  # a visit made before 2026-10-26: its own rows
+                value = _eur(v.total, v.currency) or ZERO
+                total += value
+            else:  # linked to a preventiv: its full price once, half per visit
+                version = v.quotation_version
+                if version.pk not in counted:
+                    counted.add(version.pk)
+                    total += _eur(v.preventiv_total, version.currency, version.rate_used) or ZERO
+                value = _eur(v.share, version.currency, version.rate_used) or ZERO
             done += value if v.status == v.Status.DONE else ZERO
         return {"total": total, "done": done, "source": "visits"}
     from apps.quotations.models import QuotationVersion

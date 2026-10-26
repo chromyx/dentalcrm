@@ -107,41 +107,23 @@ def _chosen(version):
 
 @transaction.atomic
 def plan_from_quotation(version):
-    """Create projected visits from a sent or accepted preventiv: one per visit on it, same treatments, same prices.
-    Discounts are carried over, so every visit total matches the amount printed on the preventiv."""
+    """Create Visit 1 and Visit 2 (projected) for a sent or accepted preventiv: each is worth half of its
+    promotional price. Visits that already exist for this preventiv are kept."""
     if version.status not in (QuotationVersion.Status.SENT, QuotationVersion.Status.ACCEPTED):
         raise ValidationError(_("Only a sent or accepted preventiv can fill in visits."))
     if version.visits.exists():
         raise ValidationError(_("The visits for this preventiv were already planned."))
-    chosen = _chosen(version)
-    if not chosen["lines"]:
-        raise ValidationError(_("This preventiv has no treatments."))
-    groups, amounts = {}, {v["visit"]: v["amount"] for v in chosen["visits"]}
-    for line in chosen["lines"]:
-        groups.setdefault(line.visit_no, []).append(line)
-    keys = sorted((k for k in groups if k is not None))
-    if not keys:  # no visits on the preventiv: everything is one visit
-        keys, amounts = [None], {None: chosen["treatments_total"]}
-    elif None in groups:  # lines without a visit go with the first visit
-        groups[keys[0]] = groups.pop(None) + groups[keys[0]]
-        amounts[keys[0]] = amounts.get(keys[0], calc.ZERO) + amounts.pop(None, calc.ZERO)
-
+    _chosen(version)  # an offer with options must say which one the patient took
     person = version.quotation.person
-    first = next_number(person)
+    taken = set(Visit.objects.filter(person=person).values_list("number", flat=True))
     created = []
-    for i, key in enumerate(keys):
-        lines = groups[key]
-        subtotal = sum((calc.line_amount(line, version.currency) for line in lines), calc.ZERO)
-        visit = Visit.objects.create(
-            person=person, number=first + i, status=Visit.Status.PROJECTED, currency=version.currency,
-            quotation_version=version, is_sample=person.is_sample,
-            discount=max(subtotal - amounts.get(key, subtotal), calc.ZERO),
-        )
-        for order, line in enumerate(lines):
-            VisitItem.objects.create(visit=visit, service=line.service, name=line.name, teeth=line.teeth,
-                                     quantity=line.quantity, unit_price=line.unit_price, is_included=line.is_included,
-                                     order=order)
-        created.append(visit)
+    for number in (1, 2):
+        if number in taken:
+            continue
+        created.append(Visit.objects.create(person=person, number=number, status=Visit.Status.PROJECTED,
+                                            currency=version.currency, quotation_version=version, is_sample=person.is_sample))
+    if not created:
+        raise ValidationError(_("Visit 1 and visit 2 already exist: link them to this preventiv on each visit."))
     return created
 
 

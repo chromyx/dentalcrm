@@ -117,7 +117,10 @@ def test_the_whole_flow(client, django_user_model):
     assert version.status == "accepted"
     client.post(reverse("visits:plan", args=[version.pk]))
     v1, v2 = Visit.objects.order_by("number")
-    assert v1.total + v2.total == D("2400.00")  # 4 implants €300 + 8 zirconia €150 (extras are not split over visits)
+    from apps.quotations.totals import compute
+
+    price = compute(version)["options"][0]["total"]
+    assert v1.share + v2.share == price and v1.share == price / 2  # half at visit 1, half at visit 2 (as on the PDF)
 
     # 8. Visit 1 is booked and done; a payment for it with a receipt; the visit PDF is ready.
     client.post(reverse("finance:payment_create", args=[person.pk]), {
@@ -143,9 +146,9 @@ def test_the_whole_flow(client, django_user_model):
     week = client.get(reverse("visits:calendar"), {"week": day.isoformat()}).content.decode()
     assert "Crowns" in week and "BGY → TIA" in week
 
-    # 9. Money tab: price from the visits, paid, still to pay; due now for the done visit.
+    # 9. Money tab: the preventiv's full promotional price (treatments + travel, €2,600), paid, still to pay.
     money = client.get(reverse("people:detail", args=[person.pk]), {"tab": "money"}).content.decode()
-    assert "€2,400.00" in money and "€500.00" in money and "€1,900.00" in money and "To be paid at the next visit" in money
+    assert "€2,600.00" in money and "€500.00" in money and "€2,100.00" in money and "To be paid at the next visit" in money
 
     # 10. A flight cost, a photo in Before photos, and the before/after page.
     client.post(reverse("finance:expense_create", args=[person.pk]), {

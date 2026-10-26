@@ -207,7 +207,7 @@ def person_detail(request, pk):
         paid = visit_payments(person)
         for v in context["visits"]:
             v.paid_eur = paid.get(v.pk)
-            v.paid_pct = min(int((v.paid_eur or 0) * 100 / v.total), 100) if v.total else 0
+            v.paid_pct = min(int((v.paid_eur or 0) * 100 / v.amount), 100) if v.amount else 0
     if tab in ("money", "overview"):
         from apps.finance.services import summary
 

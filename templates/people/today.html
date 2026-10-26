@@ -12,8 +12,8 @@
 {% if meta.is_connected and meta.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ meta.last_error|truncatechars:200 }} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a></p>{% endif %}
 <nav class="glance" aria-label="{% translate 'The day at a glance' %}">
   <a href="#schedule" class="glance-tile"><strong>{{ schedule_today|length }}</strong><span>{% translate "Today's schedule" %}</span></a>
-  <a href="#followups" class="glance-tile{% if overdue %} alert{% endif %}"><strong>{{ due_count }}</strong><span>{% translate "Follow-ups due" %}</span></a>
   <a href="#newleads" class="glance-tile"><strong>{{ new_leads_count }}</strong><span>{% translate "New leads" %}</span></a>
+  <a href="#followups" class="glance-tile{% if overdue %} alert{% endif %}"><strong>{{ due_count }}</strong><span>{% translate "Follow-ups due" %}</span></a>
   <a href="#waiting" class="glance-tile"><strong>{{ waiting_quotes|length }}</strong><span>{% translate "Preventivi waiting" %}</span></a>
   <a href="#visits" class="glance-tile{% if visits.to_update %} alert{% endif %}"><strong>{{ visits.upcoming|length|add:visits.to_update|length }}</strong><span>{% translate "Visits, 14 days" %}</span></a>
 </nav>
@@ -21,6 +21,11 @@
 
 <div class="desk">
   <div class="desk-main">
+    <section class="card" id="newleads">
+      <h2>{% translate "New leads to contact" %} <span class="count">{{ new_leads_count }}</span></h2>
+      {% for lead in new_leads %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every new lead has been contacted." %}</p>{% endfor %}
+      {% if new_leads_count > new_leads|length %}<p><a href="{% url 'people:lead_list' %}?status=new&amp;sort=received">{% blocktranslate with n=new_leads_count %}See all {{ n }} →{% endblocktranslate %}</a></p>{% endif %}
+    </section>
     <section class="card" id="followups">
       <h2>{% translate "Follow-ups" %} <span class="count{% if overdue %} danger{% endif %}">{{ due_count }}</span></h2>
       {% for f in overdue %}{% include "people/_fu_row.html" %}{% endfor %}
@@ -39,11 +44,6 @@
           <span class="work-actions">{% include "quotations/_answer_buttons.html" with next=request.get_full_path %}{% if v.quotation.person.phone %}<a class="btn small" href="{{ v.quotation.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</span>
         </div>
       {% empty %}<p class="muted">{% translate "No preventiv is waiting for an answer." %}</p>{% endfor %}
-    </section>
-    <section class="card" id="newleads">
-      <h2>{% translate "New leads to contact" %} <span class="count">{{ new_leads_count }}</span></h2>
-      {% for lead in new_leads %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every new lead has been contacted." %}</p>{% endfor %}
-      {% if new_leads_count > new_leads|length %}<p><a href="{% url 'people:lead_list' %}?status=new&amp;sort=received">{% blocktranslate with n=new_leads_count %}See all {{ n }} →{% endblocktranslate %}</a></p>{% endif %}
     </section>
     <section class="card">
       <h2>{% translate "Going cold" %} <span class="count">{{ going_cold|length }}</span></h2>

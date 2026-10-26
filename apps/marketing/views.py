@@ -56,11 +56,28 @@ def meta_page(request):
             messages.success(request, _("Saved."))
             return redirect("marketing:meta")
         elif action == "groups":  # campaign groups: each row a name and its words; an empty name removes the row
-            names, words = request.POST.getlist("group_name"), request.POST.getlist("group_words")
+            from datetime import date as _date
+            from decimal import Decimal, InvalidOperation
+
+            def number(value):
+                try:
+                    return Decimal(value.replace(",", ".")).quantize(Decimal("0.01")) if value.strip() else None
+                except InvalidOperation:
+                    return None
+
+            def day(value):
+                try:
+                    return _date.fromisoformat(value) if value else None
+                except ValueError:
+                    return None
+
+            rows = zip(request.POST.getlist("group_name"), request.POST.getlist("group_words"), request.POST.getlist("group_cpl"),
+                       request.POST.getlist("group_before"), request.POST.getlist("group_from"))
             CampaignGroup.objects.all().delete()
-            for order, (name, word) in enumerate(zip(names, words), start=1):
+            for order, (name, word, cpl, before, start) in enumerate(rows, start=1):
                 if name.strip() and word.strip():
-                    CampaignGroup.objects.create(name=name.strip()[:80], words=word.strip()[:200], order=order)
+                    CampaignGroup.objects.create(name=name.strip()[:80], words=word.strip()[:200], order=order,
+                                                 cost_per_lead=number(cpl), spent_before=number(before), counted_from=day(start))
             messages.success(request, _("Campaign groups saved."))
             return redirect(f"{reverse('marketing:meta')}#groups")
         elif action == "sync":

@@ -73,6 +73,11 @@
 </div>
 
 {% include "partials/developer_credit.html" %}
+{# Faster pages (Chrome, Edge, Android): a page you rest on or touch is built in advance, never stored. #}
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*?download=*"}},
+  {"not": {"href_matches": "/*pdf*"}}, {"not": {"href_matches": "/*export*"}}, {"not": {"href_matches": "/*feed*"}},
+  {"not": {"href_matches": "/accounts/*"}}, {"not": {"href_matches": "/*/file/*"}}, {"not": {"selector_matches": "[download], [target]"}}]},
+  "eagerness": "moderate"}]}</script>
 <script src="{% static 'js/app.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
 <script>
   (function () {

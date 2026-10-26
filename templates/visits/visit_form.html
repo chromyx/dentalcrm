@@ -8,14 +8,15 @@
 
 <div class="page-head">
   <h1>{% if visit.pk %}{{ visit.label }}{% else %}{% translate "New visit" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
-  {% if visit.pk %}<span class="actions">
+  {% if visit.pk %}<span class="actions page-head-actions">
     <span class="pill status-{{ visit.status }}">{{ visit.get_status_display }}</span>
-    <a class="btn" href="{% url 'visits:pdf' visit.pk %}" target="_blank" rel="noopener">PDF</a>
+    {% if visit.quotation_version and not legacy %}<a class="btn" href="{% url 'quotations:pdf' visit.quotation_version.pk %}" target="_blank" rel="noopener">{% translate "Preventiv PDF" %}</a>
+    {% else %}<a class="btn" href="{% url 'visits:pdf' visit.pk %}" target="_blank" rel="noopener">PDF</a>{% endif %}
   </span>{% endif %}
 </div>
 
 {% if visit.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
-{% if visit.quotation_version %}<p class="muted small">{% translate "Filled in from preventiv" %} <a href="{% url 'quotations:version' visit.quotation_version.pk %}">{{ visit.quotation_version.display_ref }}</a>.</p>{% endif %}
+
 
 <form method="post" class="form">
   {% csrf_token %}{% if seen_version %}<input type="hidden" name="seen_version" value="{{ seen_version }}">{% endif %}
@@ -29,9 +30,10 @@
       <label>{{ form.date.label|capfirst }}{{ form.date }}{{ form.date.errors }}</label>
       <label>{{ form.end_date.label|capfirst }}{{ form.end_date }}{{ form.end_date.errors }}</label>
     </div>
-    <p class="muted small">{% translate "Projected: expected, no date fixed yet. Booked: the date is agreed. Done: the patient came and the treatments below were carried out." %}</p>
+    <p class="muted small">{% translate "Projected: expected, no date fixed yet. Booked: the date is agreed. Done: the patient came." %}</p>
   </section>
 
+  {% if legacy %}
   <section class="card" id="treatments">
     <h2>{% translate "Treatments" %}</h2>
     <p class="muted small">{% translate "Pick a treatment: the price this patient was offered on a preventiv fills in, otherwise the price-list price. Tap 🦷 to choose teeth." %}{% if user.is_staff %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
@@ -49,12 +51,33 @@
       <p class="muted small">{% translate "Updated when you save." %}</p>
     {% endif %}
   </section>
+  {% else %}
+  <section class="card" id="preventiv">
+    <h2>{% translate "Preventiv" %}</h2>
+    {% if has_preventivi %}
+      <label class="visit-prev">{{ form.quotation_version }}</label>
+      {% for e in form.quotation_version.errors %}<div class="error">{{ e }}</div>{% endfor %}
+      <p class="muted small">{{ form.quotation_version.help_text }}</p>
+      {% if visit.pk and visit.share is not None %}
+        <div class="visit-share">
+          <span>{% if visit.number == 1 %}{% translate "First visit · first half" %}{% else %}{% translate "Second visit · second half" %}{% endif %}</span>
+          <strong>{% money visit.share visit.amount_currency %}</strong>
+          <small>{% blocktranslate with ref=visit.quotation_version.display_ref %}of the promotional price of {{ ref }}{% endblocktranslate %}: {% money visit.preventiv_total visit.amount_currency %}</small>
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="card warn small">{% translate "This patient has no sent preventiv yet. A visit takes its price from a preventiv: make it and mark it as sent first." %}</p>
+      <a class="btn primary" href="{% url 'people:detail' person.pk %}?tab=preventivs#file-tabs">{% translate "Go to the patient's preventivi" %}</a>
+    {% endif %}
+  </section>
+  {% endif %}
 
   <section class="card">
     <div class="qb-head">
-      <label>{{ form.currency.label|capfirst }}{{ form.currency }}</label>
+      {% if legacy %}<label>{{ form.currency.label|capfirst }}{{ form.currency }}</label>
       <label>{{ form.discount.label|capfirst }}{{ form.discount }}{{ form.discount.errors }}</label>
-      <label class="qb-span4">{{ form.notes.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.notes }}</label>
+      {% else %}{{ form.currency.as_hidden }}{{ form.discount.as_hidden }}{% endif %}
+      {% if legacy %}<label class="qb-span4">{{ form.notes.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.notes }}</label>{% else %}{{ form.notes.as_hidden }}{% endif %}
       <label class="qb-span4">{{ form.internal_note.label|capfirst }} <span class="muted">({% translate "never printed" %})</span>{{ form.internal_note }}</label>
     </div>
   </section>
@@ -101,5 +124,5 @@
 
 {{ price_data|json_script:"price-data" }}
 <script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
-<script>ddcRows({totalId: "id_items-TOTAL_FORMS", rowLabel: "{% filter escapejs %}{% translate 'Treatment' %}{% endfilter %}", startWithOne: true});</script>
+{% if legacy %}<script>ddcRows({totalId: "id_items-TOTAL_FORMS", rowLabel: "{% filter escapejs %}{% translate 'Treatment' %}{% endfilter %}", startWithOne: true});</script>{% endif %}
 {% endblock %}

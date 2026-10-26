@@ -75,12 +75,19 @@
   <p class="muted small">{% translate "Splits Finances and Campaigns per brand. A lead or campaign joins the first group whose word is in its campaign, ad set, ad or form name (whole word, any capitals). Everything else is “Other campaigns”." %}</p>
   <form method="post" class="form">
     {% csrf_token %}<input type="hidden" name="action" value="groups">
+    <p class="muted small">{% translate "For ads whose spend Meta can't read: a fixed cost per lead, and what was spent before counting started (shown once, on the day before). Leave empty to use the spend read from Meta." %}</p>
     {% for g in groups %}
-    <div class="two-col"><label>{% translate "Group" %}<input name="group_name" value="{{ g.name }}" maxlength="80"></label>
-      <label>{% translate "Words" %}<input name="group_words" value="{{ g.words }}" maxlength="200" placeholder="Deni"></label></div>
+    <div class="group-row"><label>{% translate "Group" %}<input name="group_name" value="{{ g.name }}" maxlength="80"></label>
+      <label>{% translate "Words" %}<input name="group_words" value="{{ g.words }}" maxlength="200" placeholder="Deni"></label>
+      <label>{% translate "€ per lead" %}<input name="group_cpl" value="{{ g.cost_per_lead|default_if_none:''|stringformat:'s' }}" inputmode="decimal" placeholder="—"></label>
+      <label>{% translate "Spent before (€)" %}<input name="group_before" value="{{ g.spent_before|default_if_none:''|stringformat:'s' }}" inputmode="decimal" placeholder="—"></label>
+      <label>{% translate "Counted from" %}<input type="date" name="group_from" value="{{ g.counted_from|date:'Y-m-d' }}"></label></div>
     {% endfor %}
-    <div class="two-col"><label>{% translate "New group" %}<input name="group_name" maxlength="80" placeholder="Dream Dental …"></label>
-      <label>{% translate "Words" %}<input name="group_words" maxlength="200" placeholder="IT"></label></div>
+    <div class="group-row"><label>{% translate "New group" %}<input name="group_name" maxlength="80" placeholder="Dream Dental …"></label>
+      <label>{% translate "Words" %}<input name="group_words" maxlength="200" placeholder="IT"></label>
+      <label>{% translate "€ per lead" %}<input name="group_cpl" inputmode="decimal" placeholder="—"></label>
+      <label>{% translate "Spent before (€)" %}<input name="group_before" inputmode="decimal" placeholder="—"></label>
+      <label>{% translate "Counted from" %}<input type="date" name="group_from"></label></div>
     <button class="btn primary" type="submit">{% translate "Save groups" %}</button>
   </form>
 </section>

@@ -15,6 +15,14 @@ D = Decimal
 TOKEN = "fake-system-user-token"
 
 
+
+@pytest.fixture(autouse=True)
+def no_fixed_price_groups(request):
+    """The general tests read spend from Meta only; the clinic's fixed price for Dream Dental IT has its own test."""
+    if "fixed_cost" not in request.node.name:
+        from apps.marketing.models import CampaignGroup
+
+        CampaignGroup.objects.update(cost_per_lead=None, spent_before=None, counted_from=None)
 def lead_data(n, **extra):
     data = {
         "id": f"9{n:04d}", "created_time": timezone_now_text(), "platform": "ig", "form_id": "F1",
@@ -42,7 +50,7 @@ class FakeGraph:
         if path == "P1":
             return {"access_token": "page-token"}
         if path == "P1/leadgen_forms":
-            return {"data": [{"id": "F1", "name": "Implants form IT", "status": "ACTIVE"}]}
+            return {"data": [{"id": "F1", "name": "Implants form", "status": "ACTIVE"}]}
         if path == "F1/leads":
             return {"data": self.leads}
         if path.endswith("/insights"):
@@ -67,7 +75,7 @@ def connected(graph):
 def test_connect_stores_the_key_encrypted_and_finds_page_and_forms(connected):
     assert connected.page_id == "P1" and connected.ad_account_id == "act_1234567"
     assert connected.token == TOKEN and TOKEN not in connected.token_encrypted
-    assert list(MetaForm.objects.values_list("name", flat=True)) == ["Implants form IT"]
+    assert list(MetaForm.objects.values_list("name", flat=True)) == ["Implants form"]
 
 
 def test_wrong_key_is_refused(graph):
@@ -192,7 +200,7 @@ def test_leads_without_campaign_are_grouped_by_form(connected, graph):
                     "field_data": [{"name": "full_name", "values": ["A B"]}]}]
     services.sync_leads()
     names = [r["name"] for r in services.campaigns(date(2026, 10, 1), date(2026, 10, 31))["rows"]]
-    assert "Form: Implants form IT" in names
+    assert "Form: Implants form" in names
 
 
 def test_only_the_last_14_days_are_imported(connected, graph):
@@ -234,7 +242,7 @@ def test_leads_list_campaign_filter(client, django_user_model, connected, graph)
     services.sync_leads()
     client.force_login(django_user_model.objects.create_user("c", password="x" * 12))
     page = client.get(reverse("people:lead_list"), {"campaign": "f:F1"}).content.decode()
-    assert "Nina Form" in page and "Mario" not in page and "Form: Implants form IT (1)" in page
+    assert "Nina Form" in page and "Mario" not in page and "Form: Implants form (1)" in page
     page = client.get(reverse("people:lead_list"), {"campaign": "c:C1"}).content.decode()
     assert "Mario" in page and "Nina Form" not in page
 
@@ -279,7 +287,8 @@ def test_every_euro_of_spend_lands_on_exactly_one_lead():
 
     from apps.marketing.models import AdSpend, CampaignGroup, MetaForm
 
-    MetaForm.objects.create(form_id="F-IT", name="Dream Dental IT 09 2026")
+    CampaignGroup.objects.filter(name="Dream Dental IT").update(cost_per_lead=None, spent_before=None, counted_from=None)
+    MetaForm.objects.create(form_id="F-IT", name="Dream Dental IT 09 2026")  # spend read from Meta, shared out
     october = timezone.make_aware(datetime(2026, 10, 10, 12))
     deni = [Lead.objects.create(person=Person.objects.create(first_name=f"D{i}"), campaign_name="Dream Dental Deni",
                                 received_at=october) for i in range(3)]
@@ -295,3 +304,25 @@ def test_every_euro_of_spend_lands_on_exactly_one_lead():
     assert groups["Dream Dental Deni"]["cost_per_lead"] == D("33.33") and groups["Dream Dental IT"]["leads"] == 2
     assert services.lead_origin(it_form[0].person)["group"] == "Dream Dental IT"
     assert CampaignGroup.objects.count() == 2
+
+
+def test_fixed_cost_per_lead_group_dream_dental_it():
+    from datetime import date, datetime
+    from decimal import Decimal as D
+
+    from django.utils import timezone
+
+    from apps.marketing.models import CampaignGroup, MetaForm
+
+    it = CampaignGroup.objects.get(name="Dream Dental IT")
+    assert (it.cost_per_lead, it.spent_before, it.counted_from) == (D("4.00"), D("1277.00"), date(2026, 10, 27))
+    MetaForm.objects.create(form_id="F-IT2", name="Dream Dental IT 09 2026")
+    before = Lead.objects.create(person=Person.objects.create(first_name="Old"), form_id="F-IT2",
+                                 received_at=timezone.make_aware(datetime(2026, 10, 20, 9)))
+    after = [Lead.objects.create(person=Person.objects.create(first_name=f"New{i}"), form_id="F-IT2",
+                                 received_at=timezone.make_aware(datetime(2026, 10, 28, 9))) for i in range(3)]
+    assert services.lead_cost(before) == D("4.00") and services.lead_cost(after[0]) == D("4.00")
+    assert services.ad_spend_total() == D("1277.00") + 3 * D("4.00")  # starting amount + €4 per lead since 27.10
+    assert services.ad_spend_total(date(2026, 11, 1), date(2026, 11, 30)) == 0
+    group = next(g for g in services.campaign_groups() if g["name"] == "Dream Dental IT")
+    assert group["spend"] == D("1289.00") and group["cost_per_lead"] == D("4.00") and group["leads"] == 4

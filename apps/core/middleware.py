@@ -10,7 +10,7 @@ CSP = "; ".join([
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",              # the CRM can never be shown inside another site
+    "frame-ancestors {frames}",            # the CRM can never be shown inside another site
 ])
 PERMISSIONS = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
 
@@ -21,7 +21,9 @@ class SecurityHeadersMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        response.setdefault("Content-Security-Policy", CSP)
+        from django.conf import settings
+
+        response.setdefault("Content-Security-Policy", CSP.format(frames=getattr(settings, "CSP_FRAME_ANCESTORS", "'none'")))
         response.setdefault("Permissions-Policy", PERMISSIONS)
         response.setdefault("X-Content-Type-Options", "nosniff")
         response.setdefault("Referrer-Policy", "same-origin")

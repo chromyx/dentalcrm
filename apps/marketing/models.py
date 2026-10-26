@@ -138,6 +138,11 @@ class CampaignGroup(models.Model):
     name = models.CharField(_("name"), max_length=80)
     words = models.CharField(_("words"), max_length=200, help_text=_("Comma-separated, e.g. Deni or IT"))
     order = models.PositiveSmallIntegerField(default=0)
+    # For ads whose spend Meta can't give the CRM: every lead of the group costs this much, and what was spent
+    # before `counted_from` is one starting amount (e.g. Dream Dental IT: €4 a lead, €1,277 spent until 26.10.2026).
+    cost_per_lead = models.DecimalField(_("fixed cost per lead (€)"), max_digits=8, decimal_places=2, null=True, blank=True)
+    spent_before = models.DecimalField(_("spent before (€)"), max_digits=10, decimal_places=2, null=True, blank=True)
+    counted_from = models.DateField(_("counted from"), null=True, blank=True)
 
     class Meta:
         ordering = ["order", "name"]

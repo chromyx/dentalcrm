@@ -1,11 +1,14 @@
 """Visits (step A9b): the patient's trips to the clinic, planned or done, with the treatments and this patient's prices.
 
-"Visit 1" and "Visit 2" match the visits on the preventiv. A visit can be filled in from an accepted preventiv.
+"Visit 1" and "Visit 2" match the visits on the preventiv. Since 2026-10-26 a visit is linked to a preventiv and is
+worth half of its promotional price (Visit 1 the first half, Visit 2 the second); visits made before keep their
+treatment rows and prices.
 Travel (flights, hotels) attaches to a visit in step D3.
 """
 
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
@@ -48,6 +51,40 @@ class Visit(ArchivableModel, SampleDataMixin):
     @property
     def label(self):
         return _("Visit %(n)s") % {"n": self.number}
+
+    @cached_property
+    def preventiv_total(self):
+        """The linked preventiv's promotional price (the option the patient chose), or None."""
+        version = self.quotation_version
+        if version is None:
+            return None
+        options = calc.compute(version)["options"]
+        chosen = next((r for r in options if r["option"] and r["option"].pk == version.accepted_option_id), options[0] if options else None)
+        return chosen["total"] if chosen else None
+
+    @property
+    def share(self):
+        """This visit's half of the preventiv: Visit 1 the first half, Visit 2 the rest (to the cent). None otherwise."""
+        total = self.preventiv_total
+        if total is None or self.number not in (1, 2):
+            return None
+        first = calc.rnd(total / 2, self.quotation_version.currency)
+        return first if self.number == 1 else total - first
+
+    @property
+    def has_items(self):
+        return bool(self.pk) and bool(self.items.all())
+
+    @property
+    def amount(self):
+        """What this visit is worth: its own treatment rows (visits made before 2026-10-26), else its preventiv share."""
+        if self.has_items:
+            return self.total
+        return self.share if self.share is not None else calc.ZERO
+
+    @property
+    def amount_currency(self):
+        return self.quotation_version.currency if (self.quotation_version_id and not self.has_items) else self.currency
 
     @property
     def subtotal(self):

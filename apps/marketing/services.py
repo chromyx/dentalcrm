@@ -362,21 +362,24 @@ def month_costs(first, last):
         key = _campaign_key(s.campaign_id, s.campaign_name)
         spend[key] = spend.get(key, ZERO) + (s.spend_eur or ZERO)
         spend_group.setdefault(key, group_for(s.campaign_name, groups=groups))
-    by_campaign, by_group = {}, {}
+    by_campaign, by_group, costs = {}, {}, {}
+    fixed = {g.pk: g.cost_per_lead for g in groups if g.cost_per_lead is not None}
     leads = Lead.all_objects.filter(received_at__date__gte=first, received_at__date__lte=last).order_by("received_at", "pk")
     for lead in leads:
+        group = lead_group(lead, form_names, groups)
+        if group and group.pk in fixed:  # a fixed price per lead (ads whose spend Meta can't give)
+            costs[lead.pk] = fixed[group.pk]
+            continue
         key = _campaign_key(lead.campaign_id, lead.campaign_name)
         if key and spend.get(key):
             by_campaign.setdefault(key, []).append(lead.pk)
         else:
-            group = lead_group(lead, form_names, groups)
             by_group.setdefault(group.pk if group else None, []).append(lead.pk)
-    costs = {}
     for key, ids in by_campaign.items():
         costs.update(_share(spend[key], ids))
     left = {}
     for key, amount in spend.items():
-        if key not in by_campaign and amount:
+        if key not in by_campaign and amount and not (spend_group[key] and spend_group[key].pk in fixed):
             group = spend_group[key]
             left[group.pk if group else None] = left.get(group.pk if group else None, ZERO) + amount
     for group_pk, amount in left.items():
@@ -444,11 +447,45 @@ def lead_costs(start=None, end=None):
     return out
 
 
+def fixed_spend(start=None, end=None):
+    """{group: {"before": €, "per_lead": €, "leads": n}} for groups with a fixed cost per lead, in the period:
+    the amount spent before counting started (when the period includes it) + the fixed price × leads since."""
+    from datetime import timedelta as _td
+
+    out = {}
+    groups = [g for g in CampaignGroup.objects.all() if g.cost_per_lead is not None]
+    if not groups:
+        return out
+    form_names = dict(MetaForm.objects.values_list("form_id", "name"))
+    all_groups = list(CampaignGroup.objects.all())
+    for g in groups:
+        out[g.pk] = {"group": g, "before": ZERO, "leads": 0, "per_lead": ZERO}
+        if g.spent_before and g.counted_from:
+            day = g.counted_from - _td(days=1)
+            if not start or start <= day <= end:
+                out[g.pk]["before"] = g.spent_before
+    leads = Lead.all_objects.all()
+    if start:
+        leads = leads.filter(received_at__date__gte=start, received_at__date__lte=end)
+    for lead in leads:
+        group = lead_group(lead, form_names, all_groups)
+        if group and group.pk in out and (not group.counted_from or timezone.localtime(lead.received_at).date() >= group.counted_from):
+            out[group.pk]["leads"] += 1
+    for row in out.values():
+        row["per_lead"] = row["group"].cost_per_lead * row["leads"]
+    return out
+
+
 def ad_spend_total(start=None, end=None):
+    """All advertising in the period: spend read from Meta or typed by hand, plus fixed-price groups."""
     qs = AdSpend.objects.all()
     if start:
         qs = qs.filter(date__gte=start, date__lte=end)
-    return sum((s.spend_eur or ZERO for s in qs), ZERO)
+    fixed = [g.pk for g in CampaignGroup.objects.exclude(cost_per_lead=None)]
+    groups = list(CampaignGroup.objects.all())
+    read = sum((s.spend_eur or ZERO for s in qs
+                if not ((g := group_for(s.campaign_name, groups=groups)) and g.pk in fixed)), ZERO)
+    return read + sum((r["before"] + r["per_lead"] for r in fixed_spend(start, end).values()), ZERO)
 
 
 def campaigns(start=None, end=None):
@@ -481,19 +518,39 @@ def campaigns(start=None, end=None):
             r = row(f"form:{lead.form_id}", _("Form: %(name)s") % {"name": form_names.get(lead.form_id, lead.form_id)})
             r["by_form"] = True
         r["leads"] += 1
+        r.setdefault("lead_dates", []).append(timezone.localtime(lead.received_at).date())
         r["person_ids"].add(lead.person_id)
         if lead.converted_at:
             r["patients"] += 1
-    for r in rows.values():
-        r["received"] = sum((p.signed_eur for p in Payment.objects.filter(person_id__in=r["person_ids"])), ZERO)
-        r["cost_per_lead"] = (r["spend"] / r["leads"]).quantize(Decimal("0.01")) if r["leads"] and r["spend"] else None
-        r["cost_per_patient"] = (r["spend"] / r["patients"]).quantize(Decimal("0.01")) if r["patients"] and r["spend"] else None
-        r["return"] = (r["received"] / r["spend"]).quantize(Decimal("0.1")) if r["spend"] else None
     groups = list(CampaignGroup.objects.all())
-    for r in rows.values():
+    fixed = fixed_spend(start, end)
+    for key, r in list(rows.items()):
         group = group_for(r["name"], groups=groups)
         r["group"] = group.name if group else str(_("Other campaigns"))
         r["group_order"] = group.order if group else 9999
+        if group and group.pk in fixed:  # spend comes from the fixed price, never from Meta or hand-typed rows
+            g = group
+            counted = [d for d in r.get("lead_dates", []) if not g.counted_from or d >= g.counted_from]
+            r["spend"] = g.cost_per_lead * len(counted)
+            r["fixed_cpl"] = g.cost_per_lead
+    for f in fixed.values():
+        if f["before"]:
+            g = f["group"]
+            rows[f"before:{g.pk}"] = {"name": _("Spent before %(date)s") % {"date": g.counted_from.strftime("%d.%m.%Y")},
+                                      "spend": f["before"], "impressions": 0, "clicks": 0, "platform_leads": 0, "leads": 0,
+                                      "patients": 0, "person_ids": set(), "manual": True, "group": g.name, "group_order": g.order,
+                                      "received": ZERO, "cost_per_lead": None, "cost_per_patient": None, "return": None}
+    for r in rows.values():
+        if "received" in r:  # the "spent before" row is already complete
+            continue
+        r["received"] = sum((p.signed_eur for p in Payment.objects.filter(person_id__in=r["person_ids"])), ZERO)
+        if r.get("fixed_cpl") is not None:  # a fixed price per lead: every lead costs that, whatever the date
+            r["cost_per_lead"] = r["fixed_cpl"] if r["leads"] else None
+            r["cost_per_patient"] = (r["fixed_cpl"] * r["leads"] / r["patients"]).quantize(Decimal("0.01")) if r["patients"] else None
+        else:
+            r["cost_per_lead"] = (r["spend"] / r["leads"]).quantize(Decimal("0.01")) if r["leads"] and r["spend"] else None
+            r["cost_per_patient"] = (r["spend"] / r["patients"]).quantize(Decimal("0.01")) if r["patients"] and r["spend"] else None
+        r["return"] = (r["received"] / r["spend"]).quantize(Decimal("0.1")) if r["spend"] else None
     ordered = sorted(rows.values(), key=lambda r: (-r["spend"], -r["leads"]))
     totals = {k: sum((r[k] for r in ordered), ZERO if k in ("spend", "received") else 0)
               for k in ("spend", "leads", "patients", "received", "impressions", "clicks", "platform_leads")}
@@ -513,8 +570,13 @@ def campaign_groups(start=None, end=None):
             g[k] += r[k]
         g["campaigns"].append(r)
     for g in out.values():
-        g["cost_per_lead"] = (g["spend"] / g["leads"]).quantize(Decimal("0.01")) if g["leads"] and g["spend"] else None
-        g["cost_per_patient"] = (g["spend"] / g["patients"]).quantize(Decimal("0.01")) if g["patients"] and g["spend"] else None
+        fixed_cpl = next((c.get("fixed_cpl") for c in g["campaigns"] if c.get("fixed_cpl") is not None), None)
+        if fixed_cpl is not None:  # e.g. Dream Dental IT: €4 a lead
+            g["cost_per_lead"] = fixed_cpl if g["leads"] else None
+            g["cost_per_patient"] = (fixed_cpl * g["leads"] / g["patients"]).quantize(Decimal("0.01")) if g["patients"] else None
+        else:
+            g["cost_per_lead"] = (g["spend"] / g["leads"]).quantize(Decimal("0.01")) if g["leads"] and g["spend"] else None
+            g["cost_per_patient"] = (g["spend"] / g["patients"]).quantize(Decimal("0.01")) if g["patients"] and g["spend"] else None
         g["conversion"] = round(g["patients"] * 100 / g["leads"], 1) if g["leads"] else None
         g["return"] = (g["received"] / g["spend"]).quantize(Decimal("0.1")) if g["spend"] else None
         for c in g["campaigns"]:

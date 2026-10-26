@@ -130,8 +130,8 @@
         })
         .catch(function () { /* offline for a moment: try again next time */ });
     };
-    ping();
-    setInterval(ping, 20000);
+    var start = function () { ping(); setInterval(ping, 20000); };
+    if (document.prerendering) { document.addEventListener("prerenderingchange", start, {once: true}); } else { start(); }
   }
 
   // "Remove" on saved rows (treatments, texts, extra costs) is a button, not a tick box: the row greys out and
@@ -150,21 +150,6 @@
     label.parentNode.insertBefore(btn, label);
     paint();
   });
-
-  // Faster pages: when a finger or the mouse rests on a link to another page of the CRM, start loading it, so it
-  // opens almost at once on the click. Only plain page links: never downloads, PDFs, logout or other sites.
-  var prefetched = {};
-  function prefetch(e) {
-    var a = e.target.closest && e.target.closest("a[href]");
-    if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin) { return; }
-    var url = a.pathname + a.search;
-    if (prefetched[url] || url === location.pathname + location.search || /\/(logout|pdf|file|export|receipt|feed)|download=|\.(pdf|zip|ics)$/.test(url)) { return; }
-    prefetched[url] = true;
-    var link = document.createElement("link"); link.rel = "prefetch"; link.href = url; link.as = "document";
-    document.head.appendChild(link);
-  }
-  document.addEventListener("mouseover", prefetch, {passive: true});
-  document.addEventListener("touchstart", prefetch, {passive: true});
 
   var dev = document.getElementById("dev-card"), timer = null;
   if (dev) {
