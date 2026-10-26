@@ -22,3 +22,22 @@ def served_type(name):
 
     guessed = mimetypes.guess_type(name or "")[0]
     return guessed if guessed in SAFE_TYPES else "application/octet-stream"
+
+
+def open_stored(field):
+    """Open an uploaded file for sending, or "not found" when it is missing from the storage (never a crash page)."""
+    from django.http import Http404
+
+    if not field:
+        raise Http404
+    try:
+        if not field.storage.exists(field.name):
+            raise Http404
+        return field.open("rb")
+    except Http404:
+        raise
+    except Exception as exc:  # storage unreachable or refusing: report it, show "not found"
+        import logging
+
+        logging.getLogger(__name__).warning("Stored file %s could not be opened: %s", field.name, exc)
+        raise Http404 from exc

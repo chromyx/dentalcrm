@@ -174,12 +174,27 @@ def _store_file(name, tmp):
 
 # ---------- backup ----------
 
+def check_storage_address(storage=None):
+    """A clear message instead of a network error when the backup bucket's address is a website, not its S3 address."""
+    from urllib.parse import urlsplit
+
+    endpoint = getattr(storage or backup_storage(), "endpoint_url", None) or ""
+    host = urlsplit(endpoint).netloc.lower()
+    if host in ("backblazeb2.com", "www.backblazeb2.com", "secure.backblaze.com"):
+        raise BackupError(
+            "BACKUP_STORAGE_ENDPOINT_URL is Backblaze's website, not the bucket's address. In Backblaze open "
+            "Buckets, find the bucket's 'Endpoint' (like s3.eu-central-003.backblazeb2.com) and set "
+            "BACKUP_STORAGE_ENDPOINT_URL=https://<that endpoint> and BACKUP_STORAGE_REGION=<the part after s3.>, "
+            "e.g. eu-central-003. Then redeploy.")
+
+
 def run_backup(kind=BackupRun.Kind.DAILY):
     """Full database dump + new or changed private files only; all encrypted and checked, then stored."""
     run = BackupRun.objects.create(kind=kind)
     stamp = timezone.localtime(run.started_at).strftime("%Y%m%d-%H%M%S")
     folder = f"{kind}/{stamp}-{run.pk}"
     try:
+        check_storage_address()
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             out = tmp / "out"

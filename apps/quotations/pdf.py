@@ -1,6 +1,7 @@
 """Preventiv PDF (spec §10). The look follows the clinic's own preventivs; colours come from Settings."""
 
 import base64
+import logging
 import re
 import unicodedata
 
@@ -18,8 +19,12 @@ def _logo_data_uri(clinic):
     """The logo is private, so it is embedded in the PDF instead of being fetched by URL."""
     if not clinic.logo:
         return ""
-    with clinic.logo.open("rb") as f:
-        data = f.read()
+    try:
+        with clinic.logo.open("rb") as f:
+            data = f.read()
+    except Exception as exc:  # a missing or unreadable logo never stops a PDF: it is made without the logo
+        logging.getLogger(__name__).warning("Logo %s could not be read: %s", clinic.logo.name, exc)
+        return ""
     mime = "image/png" if data[:8] == b"\x89PNG\r\n\x1a\n" else "image/webp" if data[8:12] == b"WEBP" else "image/jpeg"
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
@@ -59,7 +64,7 @@ def render_pdf(version, draft=False):
 
 def store_pdf(version):
     """Create the final PDF once, at sending time. It is never regenerated afterwards."""
-    if version.pdf:
-        return version.pdf
+    if version.pdf and version.pdf.storage.exists(version.pdf.name):
+        return version.pdf  # a lost file is made again from the locked content, which never changes
     version.pdf.save(filename(version), ContentFile(render_pdf(version)), save=True)
     return version.pdf

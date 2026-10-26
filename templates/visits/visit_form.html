@@ -2,6 +2,7 @@
 {% load i18n money static %}
 {% block title %}{{ visit.label }} · {{ person.display_name }}{% endblock %}
 {% block mobile_title %}{{ visit.label }}{% endblock %}
+{% block spot %}{% if visit.pk %}visit:{{ visit.pk }}{% else %}person:{{ person.pk }}{% endif %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'people:detail' person.pk %}?tab=visits">← {{ person.display_name }}</a></p>
 
@@ -17,7 +18,7 @@
 {% if visit.quotation_version %}<p class="muted small">{% translate "Filled in from preventiv" %} <a href="{% url 'quotations:version' visit.quotation_version.pk %}">{{ visit.quotation_version.display_ref }}</a>.</p>{% endif %}
 
 <form method="post" class="form">
-  {% csrf_token %}
+  {% csrf_token %}{% if seen_version %}<input type="hidden" name="seen_version" value="{{ seen_version }}">{% endif %}
   {{ items.management_form }}
   {% for e in form.non_field_errors %}<div class="error">{{ e }}</div>{% endfor %}
 
@@ -26,7 +27,7 @@
       <label>{{ form.number.label|capfirst }}{{ form.number }}{{ form.number.errors }}</label>
       <label>{{ form.status.label|capfirst }}{{ form.status }}</label>
       <label>{{ form.date.label|capfirst }}{{ form.date }}{{ form.date.errors }}</label>
-      <label>{{ form.end_date.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.end_date }}{{ form.end_date.errors }}</label>
+      <label>{{ form.end_date.label|capfirst }}{{ form.end_date }}{{ form.end_date.errors }}</label>
     </div>
     <p class="muted small">{% translate "Projected: expected, no date fixed yet. Booked: the date is agreed. Done: the patient came and the treatments below were carried out." %}</p>
   </section>

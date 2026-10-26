@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 
+from apps.core.http import open_stored
 from apps.core.models import ClinicSettings
 
 from . import compare, services
@@ -90,7 +91,7 @@ def archive(request, pk):
 
 
 def _serve(field, content_type, filename=None, download=False):
-    response = FileResponse(field.open("rb"), content_type=content_type)
+    response = FileResponse(open_stored(field), content_type=content_type)
     if filename:
         response["Content-Disposition"] = f'{"attachment" if download else "inline"}; filename="{filename}"'
     response["Cache-Control"] = "private, no-store"

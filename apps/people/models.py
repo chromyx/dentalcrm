@@ -9,6 +9,7 @@ from datetime import date
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from apps.core.models import ArchivableModel, SampleDataMixin, Tag
 from apps.core.storage import private_storage
@@ -295,3 +296,19 @@ class FollowUp(ArchivableModel, SampleDataMixin):
     @property
     def is_overdue(self):
         return self.status == self.Status.OPEN and self.due_on < timezone.localdate()
+
+    @property
+    def is_today(self):
+        return self.due_on == timezone.localdate()
+
+    @property
+    def when(self):
+        """"Today", "Tomorrow", "In 3 days", "3 days late": how far the date is, at a glance."""
+        days = (self.due_on - timezone.localdate()).days
+        if days == 0:
+            return _("Today")
+        if days == 1:
+            return _("Tomorrow")
+        if days > 1:
+            return _("In %(n)s days") % {"n": days}
+        return ngettext("%(n)s day late", "%(n)s days late", -days) % {"n": -days}

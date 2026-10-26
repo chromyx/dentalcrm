@@ -6,6 +6,7 @@
      lets it stay empty, data-placeholder hints what to write).
    - ddcToast(): a short message in the corner, used instead of alert(). Saved/changed messages fade by themselves.
    - Ctrl+K or / opens the search from any page.
+   - Presence and the 30-minute logout (apps/core/live.py).
    - Filter bars (form.filters) apply as soon as something changes; there is no Search button.
    - The developer card in the bottom right corner flips open on a click and closes by itself. */
 (function () {
@@ -101,6 +102,37 @@
       e.preventDefault(); location.href = L.search;
     }
   });
+
+  // Working together, and the 30-minute logout. While someone uses the page (clicks, typing, scrolling), it tells the
+  // server every 20 seconds: that keeps the session alive and shows who else has the same patient, visit or
+  // preventiv open. After 30 minutes with no use the page reloads, which shows the login screen (the session ended).
+  if (L.alive) {
+    var lastUse = Date.now(), idle = (Number(L.idle) || 1800) * 1000, banner = document.getElementById("live-banner");
+    var csrf = (document.cookie.match(/(?:^|; )(?:ddc_csrf|csrftoken)=([^;]+)/) || [])[1] || (document.querySelector("[name=csrfmiddlewaretoken]") || {}).value;
+    ["click", "keydown", "input", "scroll", "touchstart"].forEach(function (name) {
+      document.addEventListener(name, function () { lastUse = Date.now(); }, {passive: true, capture: true});
+    });
+    var ping = function () {
+      var quiet = Date.now() - lastUse;
+      // pings only follow real use (last 2 minutes), so the server's 30 minutes run out first; then show the login
+      if (quiet > idle + 150000) { location.reload(); return; }
+      if (document.hidden || quiet > 120000) { return; }
+      var body = new URLSearchParams({spot: L.spot || ""});
+      fetch(L.alive, {method: "POST", body: body, credentials: "same-origin", headers: {"X-CSRFToken": csrf || ""}})
+        .then(function (r) {
+          if (r.redirected) { location.reload(); return null; }  // the session has ended: show the login screen
+          return r.ok ? r.json() : null;
+        })
+        .then(function (data) {
+          if (!data || !banner) { return; }
+          banner.hidden = !data.others.length;
+          banner.textContent = data.others.length ? (L.together || "Also open by: ") + data.others.join(", ") : "";
+        })
+        .catch(function () { /* offline for a moment: try again next time */ });
+    };
+    ping();
+    setInterval(ping, 20000);
+  }
 
   var dev = document.getElementById("dev-card"), timer = null;
   if (dev) {

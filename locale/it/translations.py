@@ -1234,9 +1234,14 @@ IT = {
     "Hide": "Nascondi",
     "Caps Lock is on.": "Il blocco maiuscole è attivo.",
     "Use the new password the next time you log in.": "Usa la nuova password al prossimo accesso.",
+    "In %(n)s days": "Tra %(n)s giorni",
+    "%(who)s saved this at %(time)s, after you opened it. Nothing of yours was saved yet: your changes are still here. Check what changed, then save again.": "%(who)s ha salvato questa pagina alle %(time)s, dopo che l'hai aperta. Le tue modifiche non sono ancora salvate ma sono ancora qui. Controlla cosa è cambiato, poi salva di nuovo.",
+    "Someone else saved this after you opened it. Nothing of yours was saved yet: your changes are still here. Check what changed, then save again.": "Qualcun altro ha salvato questa pagina dopo che l'hai aperta. Le tue modifiche non sono ancora salvate ma sono ancora qui. Controlla cosa è cambiato, poi salva di nuovo.",
+    "Also open right now by:": "Aperta in questo momento anche da:",
 }
 
 PLURALS = {
+    '%(n)s day late': ('%(n)s giorno di ritardo', '%(n)s giorni di ritardo'),
     '%(n)s payment in this period': ('%(n)s pagamento in questo periodo', '%(n)s pagamenti in questo periodo'),
     '%(n)s deleted preventiv': ('%(n)s preventivo eliminato', '%(n)s preventivi eliminati'),
     '%(n)s note in the timeline': ('%(n)s nota nella cronologia', '%(n)s note nella cronologia'),

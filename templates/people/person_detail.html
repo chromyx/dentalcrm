@@ -2,6 +2,7 @@
 {% load i18n people_tags money %}
 {% block title %}{{ person.display_name }}{% endblock %}
 {% block mobile_title %}{{ person.display_name }}{% endblock %}
+{% block spot %}person:{{ person.pk }}{% endblock %}
 {% block content %}
 <p><a href="{% if person.is_patient %}{% url 'people:patient_list' %}{% else %}{% url 'people:lead_list' %}{% endif %}">← {% if person.is_patient %}{% translate "Patients" %}{% else %}{% translate "Leads" %}{% endif %}</a></p>
 
@@ -21,7 +22,7 @@
       <div class="hero-sub">
         {% if person.is_patient %}<span class="pill">{% translate "Patient" %}</span>{% else %}<span class="pill stage-new">{% translate "Lead" %}</span>{% endif %}
         {% if person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
-        {% if person.social_handle and person.full_name %}<span>{{ person.social_handle }}</span>{% endif %}
+        {% if person.social_handle and person.full_name and person.social_handle|lower != person.full_name|lower %}<span>{{ person.social_handle }}</span>{% endif %}
         {% if person.age is not None %}<span>{% blocktranslate with age=person.age %}{{ age }} years{% endblocktranslate %}</span>{% endif %}
         {% if person.phone %}<span>{{ person.phone|phone }}</span>{% endif %}
         {% if person.email %}<span>{{ person.email }}</span>{% endif %}
@@ -80,7 +81,7 @@
     <div class="fact"><span>{% translate "Next visit" %}</span>
       {% if summary_next_visit %}<a href="{% url 'visits:edit' summary_next_visit.pk %}">{{ summary_next_visit.label }}{% if summary_next_visit.date %} · {{ summary_next_visit.date|date:"d.m" }}{% endif %}</a>{% else %}<em>—</em>{% endif %}</div>
     <div class="fact"><span>{% if summary_money.credit %}{% translate "Paid in advance" %}{% else %}{% translate "Still to pay" %}{% endif %}</span>
-      <a href="?tab=money" class="{% if summary_money.balance and summary_money.balance > 0 %}owed{% endif %}">{% if summary_money.credit %}{% money summary_money.credit "EUR" %}{% elif summary_money.balance is not None %}{% money summary_money.balance "EUR" %}{% else %}—{% endif %}</a></div>
+      <a href="?tab=money#file-tabs" class="{% if summary_money.balance and summary_money.balance > 0 %}owed{% endif %}">{% if summary_money.credit %}{% money summary_money.credit "EUR" %}{% elif summary_money.balance is not None %}{% money summary_money.balance "EUR" %}{% else %}—{% endif %}</a></div>
     <div class="fact"><span>{% translate "Preventiv" %}</span>
       {% if summary_quote %}<a href="{% url 'quotations:version' summary_quote.pk %}">{{ summary_quote.display_ref }}</a> <span class="pill status-{{ summary_quote.status }}">{{ summary_quote.get_status_display }}</span>{% else %}<em>—</em>{% endif %}</div>
   </div>
@@ -88,10 +89,13 @@
   <div class="hero-follow">
     <span class="hero-label">{% translate "Follow-ups" %}</span>
     {% for f in open_follow_ups %}
-      <span class="fu{% if f.is_overdue %} overdue{% endif %}">
-        <strong>{{ f.due_on|date:"d.m" }}{% if f.time %} {{ f.time|time:"H:i" }}{% endif %}</strong>{% if f.kind != "follow_up" %} {% if f.kind == "video" %}🎥{% else %}📞{% endif %} {{ f.get_kind_display }}{% endif %} {{ f.reason }}
-        <a href="{% url 'people:log_contact' person.pk %}?follow_up={{ f.pk }}{% if f.kind != 'follow_up' %}&amp;channel={{ f.kind }}{% endif %}">{% translate "Done" %}</a>
-        <a href="{% url 'people:follow_up_edit' f.pk %}">{% translate "Move" %}</a>
+      <span class="fu-card{% if f.is_overdue %} overdue{% elif f.is_today %} today{% endif %}">
+        <span class="fu-date"><strong>{{ f.due_on|date:"D d.m" }}{% if f.time %} · {{ f.time|time:"H:i" }}{% endif %}</strong><small>{{ f.when }}</small></span>
+        <span class="fu-what">{% if f.kind == "video" %}🎥 {% elif f.kind != "follow_up" %}📞 {% endif %}{{ f.reason|default:f.get_kind_display }}</span>
+        <span class="fu-acts">
+          <a class="btn small primary" href="{% url 'people:log_contact' person.pk %}?follow_up={{ f.pk }}{% if f.kind != 'follow_up' %}&amp;channel={{ f.kind }}{% endif %}">{% translate "Done" %}</a>
+          <a class="btn small" href="{% url 'people:follow_up_edit' f.pk %}">{% translate "Move" %}</a>
+        </span>
       </span>
     {% empty %}<span class="muted">{% translate "none planned" %}</span>{% endfor %}
     <span class="hero-follow-actions">
@@ -117,16 +121,16 @@
 
   <div class="file-main">
     {# ---------- Tabs ---------- #}
-    <nav class="tabs" aria-label="{% translate 'Patient file sections' %}">
+    <nav class="tabs" id="file-tabs" aria-label="{% translate 'Patient file sections' %}">
       {% for key, label, step in tabs %}
-        <a href="?tab={{ key }}" class="{% if key == tab %}active{% endif %}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+        <a href="?tab={{ key }}#file-tabs" class="{% if key == tab %}active{% endif %}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
 
     <section class="card tab-body">
     {% if tab == "overview" %}
       <dl class="facts">
-        {% for g in expense_summary %}<dt>{{ g.label }}</dt><dd><a href="?tab=money">{% for cur, amount in g.totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</a></dd>{% endfor %}
+        {% for g in expense_summary %}<dt>{{ g.label }}</dt><dd><a href="?tab=money#file-tabs">{% for cur, amount in g.totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</a></dd>{% endfor %}
         {% with lead=leads.0 %}{% if lead %}<dt>{% translate "Came from" %}</dt><dd>{{ lead.source|default:"—" }}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %} · {{ lead.received_at|date:"d.m.Y" }}</dd>{% endif %}{% endwith %}
       </dl>
       <h3 class="h3" id="timeline">{% translate "Timeline" %}</h3>
@@ -188,12 +192,12 @@
       {% empty %}
         <p class="muted">{% translate "Added directly as a patient." %}</p>
       {% endfor %}
-      <p style="margin-top:12px"><a href="?tab=history">{% translate "Full history of changes" %} →</a></p>
+      <p style="margin-top:12px"><a href="?tab=history#file-tabs">{% translate "Full history of changes" %} →</a></p>
       {% if user.is_staff %}<p><a class="btn" href="{% url 'core:patient_export' person.pk %}">{% translate "Download everything about this patient (ZIP)" %}</a></p>{% endif %}
 
 
     {% elif tab == "history" %}
-      <p><a href="?tab=details">← {% translate "Details" %}</a></p>
+      <p><a href="?tab=details#file-tabs">← {% translate "Details" %}</a></p>
       {% include "people/_activity.html" %}
     {% endif %}
     </section>

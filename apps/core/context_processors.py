@@ -25,7 +25,8 @@ def _counts():
 
 
 def clinic(request):
-    return {"clinic": ClinicSettings.get(), "asset_version": _asset_version(), "developer": settings.DEVELOPER}
+    return {"clinic": ClinicSettings.get(), "asset_version": _asset_version(), "developer": settings.DEVELOPER,
+            "idle_seconds": settings.SESSION_COOKIE_AGE}
 
 
 def _asset_version():

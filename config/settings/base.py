@@ -182,8 +182,13 @@ RESTORE_TEST_DATABASE_NAME = env("RESTORE_TEST_DATABASE_NAME", default="dentalcr
 # Database used to create/drop the throw-away restore-test database (some hosts name it differently).
 RESTORE_TEST_ADMIN_DATABASE = env("RESTORE_TEST_ADMIN_DATABASE", default="postgres")
 
-# Sessions: logged out after 8 hours without activity (a working day), or when the browser closes.
-SESSION_COOKIE_AGE = env.int("SESSION_IDLE_SECONDS", default=60 * 60 * 8)
+# Sessions: logged out after 30 minutes without use (the clinic's choice, 2026-10-26), or when the browser closes.
+# A page that is open and being used keeps the session alive (static/js/app.js pings core:alive).
+SESSION_COOKIE_AGE = env.int("SESSION_IDLE_SECONDS", default=30 * 60)
+
+# Shared by every server process (who is on which page: apps/core/live.py). Same Redis as the background jobs.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": env("REDIS_URL"),
+                      "KEY_PREFIX": "ddc"}}
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True

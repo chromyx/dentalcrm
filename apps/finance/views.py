@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.http import next_url, served_type
+from apps.core.http import next_url, open_stored, served_type
 from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
@@ -157,7 +157,7 @@ def receipt(request, pk):
     if not expense.receipt:
         raise Http404
     content_type = served_type(expense.receipt.name)
-    response = FileResponse(expense.receipt.open("rb"), content_type=content_type,
+    response = FileResponse(open_stored(expense.receipt), content_type=content_type,
                             as_attachment=content_type == "application/octet-stream")
     response["Cache-Control"] = "private, no-store"
     return response

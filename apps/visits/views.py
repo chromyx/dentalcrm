@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalogue.models import Service
+from apps.core import live
 from apps.core.http import next_url
 from apps.core.models import ClinicSettings
 from apps.people.models import Person
@@ -34,7 +35,10 @@ def _page(request, person, visit):
     services_qs = _services_for(visit)
     form = VisitForm(request.POST or None, instance=visit, prefix="v")
     items = ItemFormSet(request.POST or None, prefix="items", initial=item_initial(visit), form_kwargs={"services_qs": services_qs})
-    if request.method == "POST":
+    seen = live.fingerprint(Visit.all_objects.filter(pk=visit.pk).values_list("updated_at", flat=True).first()) if visit.pk else ""
+    if request.method == "POST" and seen and live.changed_since(request, seen):
+        messages.error(request, live.conflict_message(visit))
+    elif request.method == "POST":
         if form.is_valid() and items.is_valid():
             try:
                 with transaction.atomic():
@@ -47,7 +51,7 @@ def _page(request, person, visit):
         else:
             messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
     return render(request, "visits/visit_form.html", {
-        "person": person, "visit": visit, "form": form, "items": items, "appointment_form": AppointmentForm(),
+        "person": person, "visit": visit, "form": form, "items": items, "appointment_form": AppointmentForm(), "seen_version": seen,
         "price_data": services.price_data(person, form["currency"].value() or visit.currency, services_qs),
         "nav_active": "patients" if person.is_patient else "leads",
     })

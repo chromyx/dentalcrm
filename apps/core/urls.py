@@ -11,6 +11,7 @@ urlpatterns = [
     path("app-icon/<int:size>.png", views_settings.app_icon, name="app_icon"),
     path("section/<slug:slug>/", views.section, name="section"),
     path("health/", views.health, name="health"),
+    path("alive/", views.alive, name="alive"),
     path("settings/data/", views.data_page, name="data"),
     path("people/<int:pk>/export/", views.patient_export, name="patient_export"),
     path("manifest.webmanifest", views.manifest, name="manifest"),

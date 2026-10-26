@@ -16,8 +16,9 @@
 other. On a phone the logo sits on top and the form comes up over it as a sheet.{% endcomment %}
 <div class="auth-shell">
   <aside class="auth-brand" id="auth-brand">
-    {% if clinic.logo %}<img id="auth-logo" src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}">
-    {% else %}<div class="auth-word"><span>DREAM</span><small>Dental clinic &amp; Aesthetic</small></div>{% endif %}
+    {% if clinic.logo %}<img id="auth-logo" src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}"
+      onerror="this.remove();document.getElementById('auth-word').hidden=false">{% endif %}
+    <div class="auth-word" id="auth-word"{% if clinic.logo %} hidden{% endif %}><span>DREAM</span><small>Dental clinic &amp; Aesthetic</small></div>
   </aside>
   <main class="auth-main">
     <div class="auth-top">{% include "partials/language_switch.html" %}</div>

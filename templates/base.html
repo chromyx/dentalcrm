@@ -13,11 +13,11 @@
   <meta name="apple-mobile-web-app-title" content="Dream Dental">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
-<body data-search="{% url 'people:search' %}" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
+<body data-alive="{% url 'core:alive' %}" data-spot="{% block spot %}{% endblock %}" data-together="{% translate 'Also open right now by:' %} " data-idle="{{ idle_seconds }}" data-search="{% url 'people:search' %}" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
 <div class="shell">
   {# Side menu: always shown on a computer; on a phone it opens from "More" in the bottom bar. #}
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
-    <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}">{% else %}{{ clinic.name }}{% endif %}</div>
+    <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}" onerror="this.replaceWith(document.createTextNode(this.alt))">{% else %}{{ clinic.name }}{% endif %}</div>
     <ul class="nav">
       {% for item in nav_items %}{% if item.slug != "settings" or user.is_staff %}
         <li>
@@ -41,12 +41,14 @@
 
   <div class="main">
     <header class="topbar">
+      <a class="topbar-home" href="{% url 'core:home' %}" aria-label="{% translate 'Today' %}"><img src="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}" alt=""></a>
       <span class="title">{% block mobile_title %}{{ clinic.name }}{% endblock %}</span>
       <a class="icon-btn" href="{% url 'people:search' %}" aria-label="{% translate 'Search' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </a>
     </header>
     <main class="content">
+      <div class="live-banner" id="live-banner" role="status" hidden></div>
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </main>

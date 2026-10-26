@@ -2,11 +2,13 @@
 {% load i18n %}
 {% block title %}{{ title }}{% endblock %}
 {% block mobile_title %}{{ title }}{% endblock %}
+{% block spot %}{% if person %}person:{{ person.pk }}{% endif %}{% endblock %}
 {% block content %}
 <p><a href="{% if person %}{% url 'people:detail' person.pk %}{% else %}{% url 'people:patient_list' %}{% endif %}">← {% translate "Back" %}</a></p>
 <h1>{{ title }}</h1>
 {% include "people/_duplicates.html" %}
 <form method="post" enctype="multipart/form-data" class="form card">
+  {% if seen_version %}<input type="hidden" name="seen_version" value="{{ seen_version }}">{% endif %}
   {% csrf_token %}
   {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
   {% for field in form %}

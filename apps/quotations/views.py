@@ -9,7 +9,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalogue.models import Service, TextBlock
-from apps.core.http import next_url
+from apps.core import live
+from apps.core.http import next_url, open_stored
 from apps.people.models import Person
 
 from . import pdf, services
@@ -86,7 +87,7 @@ def _context(version, forms=None):
         "versions": version.quotation.versions.order_by("-version_no"),
         "is_latest": version.quotation.versions.order_by("-version_no").first().pk == version.pk,
         "texts": version.texts.all(), "options": version.options.all(),
-        "nav_active": "quotations",
+        "nav_active": "quotations", "seen_version": _seen(version),
     }
     if editable:
         services_qs = _services_for(version)
@@ -117,6 +118,10 @@ def _save(request, version):
     # A page opened before extra costs existed has no extras section: leave the extras as they are.
     has_extras = "extras-TOTAL_FORMS" in request.POST
     extras = ExtraFormSet(request.POST if has_extras else None, prefix="extras", initial=extra_initial(version))
+    if live.changed_since(request, _seen(version)):  # someone saved this preventiv after the page was opened
+        messages.error(request, live.conflict_message(version))
+        builder.is_valid(), lines.is_valid(), texts.is_valid()  # so the page shows what was typed
+        return (builder, lines, texts, extras)
     if not (builder.is_valid() and lines.is_valid() and texts.is_valid() and (extras.is_valid() or not has_extras)):
         messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
         return (builder, lines, texts, extras)
@@ -134,6 +139,10 @@ def _save(request, version):
     services.save_builder(version, builder.header(), builder.option_names(), rows, text_rows,
                           package=builder.cleaned_data.get("package"), extras=extra_rows)
     return None
+
+
+def _seen(version):
+    return live.fingerprint(QuotationVersion.objects.filter(pk=version.pk).values_list("updated_at", flat=True).first())
 
 
 def _handle(request, version):
@@ -230,7 +239,7 @@ def version_pdf(request, pk):
     disposition = "attachment" if request.GET.get("download") else "inline"
     if version.is_locked:
         stored = pdf.store_pdf(version)  # versions sent before PDFs existed get theirs once, from their locked content
-        response = FileResponse(stored.open("rb"), content_type="application/pdf")
+        response = FileResponse(open_stored(stored), content_type="application/pdf")
         response["Content-Disposition"] = f'{disposition}; filename="{pdf.filename(version)}"'
     else:
         response = HttpResponse(pdf.render_pdf(version, draft=True), content_type="application/pdf")

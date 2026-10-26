@@ -9,6 +9,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.core import live
+from apps.core.http import open_stored
 from apps.core.models import ClinicSettings, Tag
 
 from . import services
@@ -246,11 +248,17 @@ def person_detail(request, pk):
 def person_edit(request, pk):
     person = get_object_or_404(Person, pk=pk)
     form = PersonForm(request.POST or None, request.FILES or None, instance=person, require_names=person.is_patient)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, _("Changes saved."))
-        return redirect("people:detail", pk=person.pk)
-    return render(request, "people/person_form.html", {"form": form, "title": _("Edit %(name)s") % {"name": person.display_name}, "person": person})
+    fields = [f for f in form.fields if hasattr(person, f)]
+    seen = live.form_fingerprint(Person.objects.get(pk=person.pk), fields)  # what is saved right now
+    if request.method == "POST":
+        if live.changed_since(request, seen):
+            messages.error(request, live.conflict_message(person))
+        elif form.is_valid():
+            form.save()
+            messages.success(request, _("Changes saved."))
+            return redirect("people:detail", pk=person.pk)
+    return render(request, "people/person_form.html", {"form": form, "title": _("Edit %(name)s") % {"name": person.display_name},
+                                                       "person": person, "seen_version": seen})
 
 
 def lead_convert(request, pk):
@@ -308,7 +316,7 @@ def person_photo(request, pk):
     person = get_object_or_404(Person.all_objects, pk=pk)
     if not person.photo:
         raise Http404
-    response = FileResponse(person.photo.open("rb"), content_type="image/jpeg")
+    response = FileResponse(open_stored(person.photo), content_type="image/jpeg")
     response["Cache-Control"] = "private, max-age=300"
     return response
 

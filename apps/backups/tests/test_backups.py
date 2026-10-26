@@ -287,3 +287,13 @@ class TestBuckets:
         client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
         response = client.get(reverse("people:photo", args=[person.pk]))
         assert b"".join(response.streaming_content) == b"\xff\xd8\xff photo"
+
+
+def test_backblaze_website_address_gets_a_clear_message():
+    class Fake:
+        endpoint_url = "https://backblazeb2.com"
+
+    with pytest.raises(service.BackupError, match="s3.eu-central-003.backblazeb2.com"):
+        service.check_storage_address(Fake())
+    Fake.endpoint_url = "https://s3.eu-central-003.backblazeb2.com"
+    service.check_storage_address(Fake())  # the right address passes

@@ -2,6 +2,7 @@
 {% load i18n money static %}
 {% block title %}{{ version.display_ref }}{% endblock %}
 {% block mobile_title %}{{ version.display_ref }}{% endblock %}
+{% block spot %}preventiv:{{ quotation.pk }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'people:detail' person.pk %}?tab=preventivs">← {{ person.display_name }}</a></p>
 
@@ -41,6 +42,7 @@
 
 {% if editable %}
 <form method="post" id="builder" class="form">
+  {% if seen_version %}<input type="hidden" name="seen_version" value="{{ seen_version }}">{% endif %}
   {% csrf_token %}
   {{ lines.management_form }}{{ text_forms.management_form }}{{ extra_forms.management_form }}
   {% for e in form.non_field_errors %}<div class="error">{{ e }}</div>{% endfor %}

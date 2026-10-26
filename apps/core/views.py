@@ -19,6 +19,16 @@ def home(request):
     return today(request)
 
 
+def alive(request):
+    """The open page says "still here" (keeps the session alive while someone works) and learns who else is on it."""
+    from .live import here
+
+    if request.method != "POST":
+        raise Http404
+    spot = request.POST.get("spot", "")[:80]
+    return JsonResponse({"others": here(request, spot) if spot else []})
+
+
 def section(request, slug):
     item = PLANNED.get(slug)
     if item is None:
