@@ -13,6 +13,8 @@ from apps.catalogue.models import Service
 from apps.core.models import ClinicSettings
 from apps.people.models import FollowUp, Person
 from apps.quotations import pdf, services
+from apps.quotations import totals as calc
+from apps.quotations.templatetags.money import format_money
 
 pytestmark = pytest.mark.django_db
 
@@ -157,5 +159,37 @@ def test_every_pdf_names_the_patient_ends_with_quality_and_warranty_and_splits_5
     html = pdf.render_html(version)
     assert "Michele Fortuno" in html
     quality, warranty = (TextBlock.objects.get(kind=k).title_it for k in ("materials", "warranty"))
-    assert html.index(quality) < html.index(warranty) and html.rindex(warranty) > html.index("Prima visita")
-    assert "Prima visita (50%)" in html and "Seconda visita (50%)" in html
+    assert html.index(quality) < html.index(warranty) and html.rindex(warranty) > html.index("alla prima visita")
+    assert "alla prima visita" in html and "alla seconda visita" in html and "(50%)" in html
+
+
+def test_payment_note_says_half_at_each_visit_with_the_amounts():
+    version = michele()
+    r = calc.compute(version)["options"][0]
+    cents = ClinicSettings.get().pdf_show_cents
+    half = format_money(r["plan"][0]["amount"], "EUR", "it", cents=cents)
+    html = pdf.render_html(version)
+    note = html.split('class="body pay-note"')[1].split("</div>")[0]
+    assert note.count(half) == 2 and format_money(r["total"], "EUR", "it", cents=cents) in note
+
+
+def test_every_preventiv_pdf_ends_with_the_warranty_pdf(tmp_path, settings):
+    import io
+
+    from django.core.files.base import ContentFile
+    from pypdf import PdfReader, PdfWriter
+
+    from apps.core.models import ClinicSettings
+
+    blank = PdfWriter()
+    for _ in range(2):
+        blank.add_blank_page(595, 842)
+    buf = io.BytesIO()
+    blank.write(buf)
+    clinic = ClinicSettings.get()
+    clinic.warranty_pdf.save("warranty-test.pdf", ContentFile(buf.getvalue()), save=True)
+    version = michele()
+    without = len(PdfReader(io.BytesIO(pdf.HTML(string=pdf.render_html(version)).write_pdf())).pages)
+    assert len(PdfReader(io.BytesIO(pdf.render_pdf(version))).pages) == without + 2
+    clinic.warranty_pdf.storage.delete(clinic.warranty_pdf.name)  # lost file: the preventiv is still made
+    assert len(PdfReader(io.BytesIO(pdf.render_pdf(version))).pages) == without

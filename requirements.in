@@ -8,6 +8,7 @@ gunicorn
 whitenoise
 django-axes
 weasyprint
+pypdf
 phonenumbers
 pillow
 pillow-heif

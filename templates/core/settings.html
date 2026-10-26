@@ -10,6 +10,7 @@
   <a href="{% url 'catalogue:texts' %}"><span class="ico">📝</span><strong>{% translate "Preventiv texts" %}</strong><small>{% translate "English and Italian, used on every PDF" %}</small></a>
   <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
   <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>
+  <a href="#warranty"><span class="ico">🛡</span><strong>{% translate "Warranty PDF" %}</strong><small>{% translate "At the end of every preventiv" %}</small></a>
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
   <a href="#preventiv"><span class="ico">📄</span><strong>{% translate "Preventiv defaults" %}</strong><small>{% translate "Validity, colours, currency" %}</small></a>
   <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
@@ -48,6 +49,24 @@
     {% include "partials/form_fields.html" with form=forms.logo %}
     <p class="muted" style="font-size:.85rem">{% translate "PNG, JPEG or WEBP, up to 2 MB." %}</p>
     <button class="btn primary" type="submit">{% translate "Upload logo" %}</button>
+  </form>
+</section>
+
+<section class="card" id="warranty">
+  <h2>{% translate "Warranty PDF" %}</h2>
+  <p class="muted">{% translate "Added as the last pages of every preventiv PDF, after everything else." %}</p>
+  {% if clinic.warranty_pdf %}
+    <p><a class="btn" href="{% url 'core:warranty_pdf' %}" target="_blank" rel="noopener">{% translate "Open the warranty PDF" %}</a></p>
+    <form method="post" style="margin-bottom:12px" data-confirm="{% translate 'Remove the warranty PDF? New preventiv PDFs end without it.' %}">{% csrf_token %}<input type="hidden" name="section" value="warranty_remove">
+      <button class="btn" type="submit">{% translate "Remove" %}</button></form>
+  {% else %}
+    <p class="muted">{% translate "No warranty PDF yet: preventiv PDFs end with the warranty text only." %}</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="form">
+    {% csrf_token %}<input type="hidden" name="section" value="warranty">
+    {% include "partials/form_fields.html" with form=forms.warranty %}
+    <p class="muted" style="font-size:.85rem">{% translate "PDF, up to 10 MB." %}</p>
+    <button class="btn primary" type="submit">{% if clinic.warranty_pdf %}{% translate "Replace" %}{% else %}{% translate "Upload" %}{% endif %}</button>
   </form>
 </section>
 

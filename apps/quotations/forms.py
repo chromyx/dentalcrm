@@ -67,7 +67,7 @@ class BuilderForm(forms.ModelForm):
     class Meta:
         model = QuotationVersion
         fields = ["title", "subtitle", "language", "currency", "valid_days", "summary", "show_standard_prices",
-                  "discount_type", "discount_value", "previous_quote_amount", "payment_plan", "notes", "internal_note"]
+                  "discount_type", "discount_value", "previous_quote_amount", "notes", "internal_note"]
         widgets = {"summary": forms.Textarea(attrs={"rows": 2}), "notes": forms.Textarea(attrs={"rows": 3}),
                    "internal_note": forms.Textarea(attrs={"rows": 2}),
                    "discount_value": forms.NumberInput(attrs=MONEY), "previous_quote_amount": forms.NumberInput(attrs=MONEY)}
@@ -75,8 +75,6 @@ class BuilderForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["payment_plan"].choices = [c for c in QuotationVersion.PaymentPlan.choices if c[0] != "custom"] + (
-            [("custom", QuotationVersion.PaymentPlan.CUSTOM.label)] if self.instance.payment_plan == "custom" else [])
         names = list(self.instance.options.values_list("label", flat=True)) if self.instance.pk else []
         for i, key in enumerate(["option_a", "option_b", "option_c"]):
             if i < len(names):

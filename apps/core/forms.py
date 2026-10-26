@@ -49,6 +49,36 @@ class PreventivDefaultsForm(forms.ModelForm):
         return prefix
 
 
+WARRANTY_MAX_BYTES = 10 * 1024 * 1024
+
+
+class WarrantyForm(forms.ModelForm):
+    class Meta:
+        model = ClinicSettings
+        fields = ["warranty_pdf"]
+        widgets = {"warranty_pdf": forms.FileInput(attrs={"accept": "application/pdf"})}
+        help_texts = {"warranty_pdf": ""}  # the card above already says what it is for
+
+    def clean_warranty_pdf(self):
+        from pypdf import PdfReader
+
+        pdf = self.cleaned_data.get("warranty_pdf")
+        if not pdf:
+            raise forms.ValidationError(_("Choose a PDF file."))
+        if pdf.size > WARRANTY_MAX_BYTES:
+            raise forms.ValidationError(_("The PDF must be smaller than 10 MB."))
+        try:
+            pdf.seek(0)
+            reader = PdfReader(pdf)
+            if reader.is_encrypted or not reader.pages:
+                raise ValueError("encrypted or empty")
+        except Exception as exc:
+            raise forms.ValidationError(_("This file is not a readable PDF (or it is password protected).")) from exc
+        pdf.seek(0)
+        pdf.name = f"warranty-{uuid.uuid4().hex[:12]}.pdf"  # never the uploaded name
+        return pdf
+
+
 class LogoForm(forms.ModelForm):
     class Meta:
         model = ClinicSettings

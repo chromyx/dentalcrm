@@ -24,16 +24,15 @@ def version():
     return version
 
 
-def test_extras_are_added_after_the_discount_and_not_split_over_visits(version):
+def test_extras_are_added_after_the_discount_and_never_discounted(version):
     version.discount_type, version.discount_value = "percent", D("10")
-    version.payment_plan = "by_visit"  # this test is about paying per visit
     version.save()
     QuotationExtra.objects.create(version=version, name="Travel costs", amount=D("250"))
     r = calc.compute(version)["options"][0]
     assert r["treatments_total"] == D("1971.00")          # 2,190 − 10%
     assert r["extras_total"] == D("250.00") and r["total"] == D("2221.00")
-    assert sum(v["amount"] for v in r["visits"]) == r["treatments_total"]
-    assert sum(p["amount"] for p in r["plan"]) == r["total"] and r["plan"][-1]["extras"]
+    assert [v["amount"] for v in r["visits"]] == [D("1110.50"), D("1110.50")]  # half of everything at each visit
+    assert sum(p["amount"] for p in r["plan"]) == r["total"]
 
 
 def test_savings_ignore_extras(version):

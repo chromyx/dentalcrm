@@ -5,7 +5,8 @@ Rules:
 - One currency per preventiv; nothing is ever added across currencies.
 - Included lines cost nothing. A discount never makes a total negative.
 - With options (A/B), every option = lines shared by all options + that option's own lines.
-- Per-visit amounts and the payment plan always add up exactly to the total (rounding goes on the last part).
+- Visit 1 pays half of the total, visit 2 the rest, whatever treatments each visit has (clinic's rule,
+  2026-10-26); a custom plan of instalments is the only exception. Parts add up exactly to the total.
 - Extra costs (travel, hotel...) are added after the discount: they are never discounted, never counted as
   savings and not split over the visits. Total = treatments after discount + extra costs.
 """
@@ -37,24 +38,6 @@ def _discount(version, subtotal):
     return ZERO
 
 
-def _spread(parts, total, currency):
-    """Scale amounts so they add up exactly to `total`; the rounding difference goes on the last part."""
-    raw_sum = sum(amount for _key, amount in parts)
-    if not parts:
-        return []
-    if raw_sum == 0:
-        return [(key, ZERO) for key, _amount in parts[:-1]] + [(parts[-1][0], total)]
-    out, running = [], ZERO
-    for i, (key, amount) in enumerate(parts):
-        if i == len(parts) - 1:
-            value = total - running
-        else:
-            value = rnd(amount * total / raw_sum, currency)
-            running += value
-        out.append((key, value))
-    return out
-
-
 def compute_option(version, lines, option=None, extras=()):
     cur = version.currency
     subtotal = sum((line_amount(line, cur) for line in lines), ZERO)
@@ -68,20 +51,11 @@ def compute_option(version, lines, option=None, extras=()):
     prev = version.previous_quote_amount
     previous_saving = rnd(prev, cur) - treatments_total if prev is not None and prev > treatments_total else None
 
-    by_visit = {}
-    for line in lines:
-        by_visit.setdefault(line.visit_no, ZERO)
-        by_visit[line.visit_no] += line_amount(line, cur)
-    visit_keys = sorted(by_visit, key=lambda v: (v is None, v or 0))
-    visits = _spread([(v, by_visit[v]) for v in visit_keys], treatments_total, cur) if any(v is not None for v in visit_keys) else []
+    first = rnd(total / 2, cur)
+    visits = [(1, first), (2, total - first)]
 
-    plan, plan_ok = [], True
-    if version.payment_plan == "by_visit" and visits:
-        plan = [{"visit": v, "amount": a} for v, a in visits] + ([{"extras": True, "amount": extras_total}] if extras_total else [])
-    elif version.payment_plan == "split":
-        first = rnd(total / 2, cur)
-        plan = [{"share": "first", "amount": first}, {"share": "second", "amount": total - first}]
-    elif version.payment_plan == "custom":
+    plan, plan_ok = [{"share": "first", "amount": first}, {"share": "second", "amount": total - first}], True
+    if version.payment_plan == "custom":
         plan = [{"label": row.get("label", ""), "amount": rnd(Decimal(str(row.get("amount") or 0)), cur)}
                 for row in (version.installments or [])]
         plan_ok = sum((row["amount"] for row in plan), ZERO) == total

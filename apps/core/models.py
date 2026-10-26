@@ -79,6 +79,8 @@ class ClinicSettings(models.Model):
     logo = models.ImageField(_("logo"), storage=private_storage, upload_to="branding/", blank=True)
     app_icon = models.ImageField(_("app icon"), storage=private_storage, upload_to="branding/", blank=True,
                                  help_text=_("The picture in the browser tab and on the phone's home screen."))
+    warranty_pdf = models.FileField(_("warranty PDF"), storage=private_storage, upload_to="documents/", blank=True,
+                                    help_text=_("Added as the last pages of every preventiv PDF."))
 
     default_phone_region = models.CharField(
         _("default phone country"), max_length=2, default="IT",

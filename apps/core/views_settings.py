@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET
 from apps.backups.views import staff_member_required
 from apps.backups import service as backup_service
 
-from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm
+from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm, WarrantyForm
 from .http import open_stored, served_type
 from .models import ClinicSettings, ExchangeRate
 
@@ -23,8 +23,9 @@ SECTIONS = {
     "preventiv": (PreventivDefaultsForm, gettext_lazy("Preventiv defaults saved.")),
     "logo": (LogoForm, gettext_lazy("Logo uploaded.")),
     "icon": (AppIconForm, gettext_lazy("App icon saved. Phones show it the next time the CRM is added to the home screen.")),
+    "warranty": (WarrantyForm, gettext_lazy("Warranty PDF saved. New preventiv PDFs end with it.")),
 }
-FILE_FIELDS = {"logo": "logo", "icon": "app_icon"}
+FILE_FIELDS = {"logo": "logo", "icon": "app_icon", "warranty": "warranty_pdf"}
 
 
 @staff_member_required
@@ -35,6 +36,7 @@ def settings_page(request):
         "preventiv": PreventivDefaultsForm(instance=clinic),
         "logo": LogoForm(instance=clinic),
         "icon": AppIconForm(instance=clinic),
+        "warranty": WarrantyForm(instance=clinic),
         "rate": ExchangeRateForm(),
     }
 
@@ -67,6 +69,13 @@ def settings_page(request):
             clinic.app_icon.storage.delete(name)
             messages.success(request, _("App icon removed. The standard icon is used again."))
             return redirect("core:settings")
+        elif section == "warranty_remove" and clinic.warranty_pdf:
+            name = clinic.warranty_pdf.name
+            clinic.warranty_pdf = ""
+            clinic.save()
+            clinic.warranty_pdf.storage.delete(name)
+            messages.success(request, _("Warranty PDF removed. Preventiv PDFs end without it."))
+            return redirect(f"{reverse('core:settings')}#warranty")
         elif section == "rate_update":
             from .exchange import RateError, update
 
@@ -106,6 +115,16 @@ def clinic_logo(request):
                             as_attachment=content_type == "application/octet-stream")
     response["Cache-Control"] = "private, max-age=300"
     return response
+
+
+@staff_member_required
+@require_GET
+def warranty_pdf(request):
+    """The warranty PDF that ends every preventiv, to check it from Settings."""
+    clinic = ClinicSettings.get()
+    if not clinic.warranty_pdf:
+        raise Http404
+    return FileResponse(open_stored(clinic.warranty_pdf), content_type="application/pdf")
 
 
 ICON_SIZES = {32, 180, 192, 512}

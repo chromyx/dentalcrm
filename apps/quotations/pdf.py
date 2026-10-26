@@ -83,7 +83,30 @@ def render_html(version, draft=False):
 
 
 def render_pdf(version, draft=False):
-    return HTML(string=render_html(version, draft=draft)).write_pdf()
+    return with_warranty(HTML(string=render_html(version, draft=draft)).write_pdf())
+
+
+def with_warranty(pdf_bytes):
+    """The clinic's warranty PDF (Settings) added as the last pages. A missing or unreadable warranty never stops
+    a preventiv: it is then made without it, and the problem is logged."""
+    import io
+
+    from pypdf import PdfReader, PdfWriter
+
+    clinic = ClinicSettings.get()
+    if not clinic.warranty_pdf:
+        return pdf_bytes
+    try:
+        with clinic.warranty_pdf.open("rb") as f:
+            warranty = PdfReader(io.BytesIO(f.read()))
+        writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf_bytes)))
+        writer.append(warranty)
+        out = io.BytesIO()
+        writer.write(out)
+        return out.getvalue()
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Warranty PDF %s could not be added: %s", clinic.warranty_pdf.name, exc)
+        return pdf_bytes
 
 
 def store_pdf(version):

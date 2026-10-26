@@ -79,11 +79,11 @@ class TestTotalsFromClinicExamples:
         assert version.payment_plan == "split"  # new preventivi: half at the first visit, half at the second
         r = calc.compute(version)["options"][0]
         assert [p["amount"] for p in r["plan"]] == [D("1095.00"), D("1095.00")]
-        version.payment_plan = "by_visit"  # the clinic's original example paid per visit
+        version.payment_plan = "by_visit"  # an old per-visit plan: now half and half too (clinic's rule, 2026-10-26)
         r = calc.compute(version)["options"][0]
         assert r["total"] == D("2190.00")
-        assert [(v["visit"], v["amount"]) for v in r["visits"]] == [(1, D("1200.00")), (2, D("990.00"))]
-        assert [p["amount"] for p in r["plan"]] == [D("1200.00"), D("990.00")]
+        assert [(v["visit"], v["amount"]) for v in r["visits"]] == [(1, D("1095.00")), (2, D("1095.00"))]
+        assert [p["amount"] for p in r["plan"]] == [D("1095.00"), D("1095.00")]
 
     def test_marta_morales_50_50(self, version):
         """3 implants + 14 zirconia = €3,000 paid 50/50."""
@@ -111,8 +111,8 @@ class TestTotalsFromClinicExamples:
         ra, rb = calc.compute(version)["options"]
         assert ra["total"] == D("2880.00") and rb["total"] == D("3600.00")
         assert ra["previous_saving"] == D("2165.00") and rb["previous_saving"] == D("1445.00")
-        assert [v["amount"] for v in ra["visits"] if v["visit"]] == [D("1500.00"), D("1380.00")]
-        assert [v["amount"] for v in rb["visits"] if v["visit"]] == [D("1500.00"), D("2100.00")]
+        assert [v["amount"] for v in ra["visits"] if v["visit"]] == [D("1440.00"), D("1440.00")]
+        assert [v["amount"] for v in rb["visits"] if v["visit"]] == [D("1800.00"), D("1800.00")]
         bar.refresh_from_db()
         assert bar.price_changed
 

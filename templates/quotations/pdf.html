@@ -49,6 +49,7 @@
   .section { margin-top: 12px; border: 1px solid var(--line); break-inside: avoid; }
   .section h2 { margin: 0; background: var(--section); color: var(--head); font-size: 9.5pt; padding: 8px 10px; text-transform: uppercase; }
   .section .body { padding: 8px 10px; white-space: pre-line; }
+  .section .pay-note { white-space: normal; padding-bottom: 0; } .pay-note p { margin: 0 0 4px; }
   .section .amount { padding: 0 10px 8px; }
   .patient .who { font-size: 13pt; font-weight: bold; color: #2b2124; }
 </style>
@@ -134,9 +135,9 @@
   </div>
 {% endfor %}
 
-{% if version.payment_plan == "split" or version.payment_plan == "custom" %}
+{% if version.payment_plan == "custom" %}
   <div class="section">
-    <h2>{% if version.payment_plan == "split" %}{% translate "Payment 50/50" %}{% else %}{% translate "Payment" %}{% endif %}</h2>
+    <h2>{% translate "Payment" %}</h2>
     <div class="body" style="white-space: normal">
       {% for r in result.options %}{% if r.label %}<strong>{{ r.label }}</strong><br>{% endif %}
         {% for p in r.plan %}{% if p.extras %}{% translate "Extra costs" %}{% elif p.share == "first" %}{% translate "First visit" %} (50%){% elif p.share == "second" %}{% translate "Second visit" %} (50%){% else %}{{ p.label }}{% endif %}: <strong>{% pm p.amount %}</strong><br>{% endfor %}
@@ -145,7 +146,10 @@
   </div>
 {% endif %}
 
-{% if version.notes %}<div class="section"><h2>{% translate "Summary and conditions" %}</h2><div class="body">{{ version.notes }}</div></div>{% endif %}
+<div class="section"><h2>{% translate "Summary and conditions" %}</h2>
+  {% if version.payment_plan != "custom" %}<div class="body pay-note">{% for r in result.options %}{% pm r.plan.0.amount as first %}{% pm r.plan.1.amount as second %}{% pm r.total as total %}<p>{% if r.label %}<strong>{{ r.label }}</strong> · {% endif %}{% blocktranslate %}The promotional price of {{ total }} is paid in two halves: {{ first }} (50%) at the first visit and {{ second }} (50%) at the second visit.{% endblocktranslate %}</p>{% endfor %}</div>{% endif %}
+  {% if version.notes %}<div class="body">{{ version.notes }}</div>{% endif %}
+</div>
 {% for text in closing %}
   <div class="section">
     <h2>{{ text.title }}</h2>

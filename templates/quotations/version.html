@@ -98,7 +98,6 @@
       <label>{{ form.discount_type.label|capfirst }}{{ form.discount_type }}</label>
       <label>{{ form.discount_value.label|capfirst }}{{ form.discount_value }}{{ form.discount_value.errors }}</label>
       <label>{{ form.previous_quote_amount.label|capfirst }}{{ form.previous_quote_amount }}</label>
-      <label>{{ form.payment_plan.label|capfirst }}{{ form.payment_plan }}</label>
     </div>
   </section>
 
@@ -195,6 +194,7 @@
           {% if r.previous_saving %}<dt>{% translate "Saving vs earlier quote" %}</dt><dd class="num ok-text">{% money r.previous_saving version.currency %}</dd>{% endif %}
           {% for v in r.visits %}{% if v.visit %}<dt>{% blocktranslate with n=v.visit %}Visit {{ n }}{% endblocktranslate %}</dt><dd class="num">{% money v.amount version.currency %}</dd>{% endif %}{% endfor %}
         </dl>
+        {% if version.payment_plan != "custom" %}<p class="muted small">{% translate "Half at each visit. The PDF says so in Summary and conditions, with these amounts." %}</p>{% endif %}
       </div>
     {% endfor %}
   </section>

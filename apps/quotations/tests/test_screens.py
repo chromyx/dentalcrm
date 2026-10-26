@@ -106,7 +106,7 @@ def test_marzano_rebuilt_exactly(logged_in, version):
     version.refresh_from_db()
     r = calc.compute(version)["options"][0]
     assert (r["standard"], r["total"], r["savings"]) == (Decimal("3480.00"), Decimal("1590.00"), Decimal("1890.00"))
-    assert [(v["visit"], v["amount"]) for v in r["visits"]] == [(1, Decimal("1050.00")), (2, Decimal("540.00"))]
+    assert [(v["visit"], v["amount"]) for v in r["visits"]] == [(1, Decimal("795.00")), (2, Decimal("795.00"))]
     assert set(version.texts.exclude(visit_no=None).values_list("visit_no", flat=True)) == {1, 2}  # visit sections added
 
     from apps.quotations import pdf
@@ -114,7 +114,7 @@ def test_marzano_rebuilt_exactly(logged_in, version):
     version.save()
     html = pdf.render_html(version)
     assert "€ 3.480" in html and "€ 1.590" in html and "€ 1.890" in html and "54,3%" in html
-    assert "€ 1.050" in html and "€ 540" in html  # amount under each visit section
+    assert html.count("€ 795") >= 2  # half under each visit section
 
 
 def test_edit_rows_change_price_remove_and_teeth(logged_in, version):
