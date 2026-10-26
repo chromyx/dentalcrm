@@ -128,3 +128,23 @@ class SyncRun(models.Model):
 
 
 ZERO = Decimal("0")
+
+
+class CampaignGroup(models.Model):
+    """A brand or line of ads, e.g. "Dream Dental Deni" and "Dream Dental IT". A lead or a campaign belongs to the first
+    group whose word appears (as a whole word, any capitals) in its campaign, ad set, ad or form name. The rest is
+    "Other campaigns". Edited in Settings → Meta."""
+
+    name = models.CharField(_("name"), max_length=80)
+    words = models.CharField(_("words"), max_length=200, help_text=_("Comma-separated, e.g. Deni or IT"))
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def word_list(self):
+        return [w.strip() for w in self.words.split(",") if w.strip()]

@@ -4,15 +4,17 @@
     <strong class="row-no"></strong>
     {% if not row.id.value %}<button type="button" class="btn small row-remove" aria-label="{% translate 'Remove this treatment' %}">✕</button>{% endif %}
   </div>
-  {{ row.name }}{% if row.id.value and not row.service.value %}<div class="r-svc custom-name"><span class="muted small">{% translate "Treatment" %}</span><strong>{{ row.name.value }}</strong></div>{% else %}<label class="r-svc">{% translate "Treatment" %}{{ row.service }}</label>{% endif %}
+  <label class="r-svc">{% translate "Treatment" %}{{ row.service }}</label>
+  <label class="r-own"{% if row.service.value or not row.name.value %} hidden{% endif %}>{% translate "Your treatment" %}{{ row.name }}</label>
   <label class="r-teeth">{% translate "Teeth" %}<span class="teeth-wrap">{{ row.teeth }}<button type="button" class="btn small teeth-toggle" aria-label="{% translate 'Pick teeth' %}">🦷</button></span></label>
   <label class="r-num">{% translate "Qty" %}{{ row.quantity }}</label>
-  <label class="r-num">{% translate "Standard" %}{{ row.standard_price }}</label>
-  <label class="r-num">{% translate "Price" %}{{ row.unit_price }}</label>
+  <label class="r-num r-std">{% translate "Standard price" %}{{ row.standard_price }}</label>
+  <label class="r-num r-promo">{% translate "Promo price" %}{{ row.unit_price }}</label>
   <label class="r-num">{% translate "Visit" %}{{ row.visit_no }}</label>
   <label class="r-num">{% translate "Option" %}{{ row.option }}</label>
   <label class="qb-check r-chk">{{ row.is_included }} {% translate "Included" %}</label>
   {% if row.id.value %}<label class="qb-check r-chk">{{ row.DELETE }} {% translate "Remove" %}</label>{% endif %}
+  <div class="r-sum r-full" aria-live="polite"></div>
   <div class="teeth-grid" hidden></div>
   {% for e in row.non_field_errors %}<div class="error r-full">{{ e }}</div>{% endfor %}
   {% for field in row %}{% for e in field.errors %}<div class="error r-full">{{ field.label|capfirst }}: {{ e }}</div>{% endfor %}{% endfor %}

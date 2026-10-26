@@ -107,7 +107,7 @@ def create_quotation(person):
         title = _("Treatment quotation")
     version = QuotationVersion.objects.create(
         quotation=quotation, language=language, currency=clinic.default_currency, title=title,
-        valid_days=clinic.quote_validity_days,
+        valid_days=clinic.quote_validity_days, show_standard_prices=True,  # the promotional layout: standard → promo
     )
     for order, block in enumerate(TextBlock.objects.filter(active=True, default_on=True)):
         QuotationText.objects.create(version=version, source=block, title=block.tr("title", language),
@@ -477,6 +477,8 @@ def save_builder(version, header, option_names, lines, texts, package=None, extr
                 line = add_service_line(version, service, quantity, option=option, visit_no=row.get("visit_no"), teeth=teeth)
             else:
                 line = QuotationLine(version=version, name=row["name"], order=_next_order(version))
+        if service is None and line.service_id:  # changed to "Write your own": the typed name, not the price list
+            line.service = None
         if service is not None and line.service_id != service.pk:  # treatment changed on an existing row
             line.service = service
             line.name = service.tr("name", version.language)

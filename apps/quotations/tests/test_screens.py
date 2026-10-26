@@ -131,9 +131,9 @@ def test_edit_rows_change_price_remove_and_teeth(logged_in, version):
     assert svc("Zirconia crown").price == Decimal("150")  # price list untouched
 
 
-def test_treatments_come_only_from_the_price_list_and_nothing_is_saved_on_error(logged_in, version):
-    """Decided 2026-10-25: new treatments are added in the price list, not typed on the preventiv."""
-    response = save(logged_in, version, title="Changed title", lines=[row("Zirconia crown"), {"name": "Whitening", "unit_price": "200"}])
+def test_nothing_is_saved_when_one_row_is_wrong(logged_in, version):
+    """A treatment written by hand needs its price (changed 2026-10-26: "Write your own" is allowed)."""
+    response = save(logged_in, version, title="Changed title", lines=[row("Zirconia crown"), {"service": "own", "name": "Whitening"}])
     assert response.status_code == 200 and "Nothing was saved" in response.content.decode()
     version.refresh_from_db()
     assert not version.lines.exists() and version.title != "Changed title"
@@ -328,3 +328,21 @@ def test_one_click_answer_from_today(logged_in, version):
     assert version.status == "accepted"
     r = logged_in.post(reverse("quotations:version", args=[version.pk]), {"action": "decline", "note": "", "next": "https://evil.example/"})
     assert r.url.startswith("/")  # never sent to another site
+
+
+def test_write_your_own_treatment_with_standard_and_promo_price(logged_in, version):
+    save(logged_in, version, lines=[row("Zirconia crown", quantity=3),
+                                    {"service": "own", "name": "Gum treatment", "quantity": 2, "standard_price": "100", "unit_price": "60"}])
+    own = version.lines.get(service=None)
+    assert (own.name, own.quantity, own.unit_price, own.standard_price) == ("Gum treatment", 2, Decimal("60.00"), Decimal("100.00"))
+    version.refresh_from_db()
+    r = calc.compute(version)["options"][0]
+    assert version.show_standard_prices  # new preventivi use the promotional layout
+    assert r["savings"] == r["standard"] - r["total"] and r["savings_pct"] == (r["savings"] * 100 / r["standard"]).quantize(Decimal("0.1"))
+    page = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
+    assert "promo-block" in page and "Write your own" in page
+
+
+def test_own_treatment_needs_a_name(logged_in, version):
+    r = save(logged_in, version, lines=[{"service": "own", "name": "", "quantity": 1, "unit_price": "50"}])
+    assert r.status_code == 200 and "Write your own" in r.content.decode() and not version.lines.exists()

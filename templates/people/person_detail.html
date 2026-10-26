@@ -131,7 +131,8 @@
     {% if tab == "overview" %}
       <dl class="facts">
         {% for g in expense_summary %}<dt>{{ g.label }}</dt><dd><a href="?tab=money#file-tabs">{% for cur, amount in g.totals.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</a></dd>{% endfor %}
-        {% with lead=leads.0 %}{% if lead %}<dt>{% translate "Came from" %}</dt><dd>{{ lead.source|default:"—" }}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %} · {{ lead.received_at|date:"d.m.Y" }}</dd>{% endif %}{% endwith %}
+        {% if lead_origin %}<dt>{% translate "Came from" %}</dt><dd><strong>{{ lead_origin.group }}</strong>{% if lead_origin.campaign %} · {{ lead_origin.campaign }}{% endif %}{% if lead_origin.source %} · {{ lead_origin.source }}{% endif %} · {{ lead_origin.month|date:"d.m.Y" }}
+          {% if lead_origin.cost is not None %}<br><span class="muted small">{% blocktranslate with cost=lead_origin.cost|floatformat:2 %}This lead cost €{{ cost }} in ad spend (counted in “Getting the patient”).{% endblocktranslate %}</span>{% endif %}</dd>{% endif %}
       </dl>
       <h3 class="h3" id="timeline">{% translate "Timeline" %}</h3>
       {% include "people/_timeline.html" %}

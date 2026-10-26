@@ -50,9 +50,9 @@
   {# ===== Treatments ===== #}
   <section class="card" id="treatments">
     <h2><span class="step">1</span> {% translate "Treatments" %}</h2>
-    <p class="muted small">{% translate "Pick a treatment: name and prices fill in from the price list. Change the price only for this patient. Tap 🦷 to choose teeth." %}{% if user.is_staff %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
+    <p class="muted small">{% translate "Pick a treatment from the price list (its prices fill in) or “Write your own” at the end of the list. Standard price → promo price: the discount is worked out by itself. Tap 🦷 to choose teeth." %}{% if user.is_staff %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
     {% for e in lines.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
-    <div id="rows">
+    <div id="rows" data-own="✏️ {% translate 'Write your own…' %}" data-std-word="{% translate 'standard' %}">
       {% for row in lines %}{% include "quotations/_row.html" %}{% endfor %}
     </div>
     <template id="row-template">{% with row=lines.empty_form %}{% include "quotations/_row.html" %}{% endwith %}</template>
@@ -187,14 +187,18 @@
     {% for r in result.options %}
       <div class="total-block">
         {% if r.label %}<h3 class="h3">{{ r.label }}</h3>{% endif %}
+        {% if r.savings %}<div class="promo-block">
+          <span>{% translate "Reference value" %}</span><s>{% money r.standard version.currency %}</s>
+          <span>{% translate "Promotional price" %}</span><strong>{% money r.total version.currency %}</strong>
+          <em>{% translate "Saving" %} {% money r.savings version.currency %} · {{ r.savings_pct }}%</em>
+        </div>{% endif %}
         <dl class="facts">
-          {% if r.standard %}<dt>{% translate "Standard value" %}</dt><dd class="num strike">{% money r.standard version.currency %}</dd>{% endif %}
+          {% if r.standard and not r.savings %}<dt>{% translate "Standard value" %}</dt><dd class="num">{% money r.standard version.currency %}</dd>{% endif %}
           {% if r.discount %}<dt>{% translate "Subtotal" %}</dt><dd class="num">{% money r.subtotal version.currency %}</dd>
           <dt>{% translate "Discount" %}</dt><dd class="num">− {% money r.discount version.currency %}</dd>{% endif %}
           {% if r.extras_total %}<dt>{% translate "Treatments" %}</dt><dd class="num">{% money r.treatments_total version.currency %}</dd>
           {% for e in r.extras %}<dt>{{ e.name }}</dt><dd class="num">{% money e.amount version.currency %}</dd>{% endfor %}{% endif %}
           <dt class="grand">{% translate "Total" %}</dt><dd class="num grand">{% money r.total version.currency %}</dd>
-          {% if r.savings %}<dt>{% translate "Saving" %}</dt><dd class="num ok-text">{% money r.savings version.currency %}</dd>{% endif %}
           {% if r.previous_saving %}<dt>{% translate "Saving vs earlier quote" %}</dt><dd class="num ok-text">{% money r.previous_saving version.currency %}</dd>{% endif %}
           {% for v in r.visits %}{% if v.visit %}<dt>{% blocktranslate with n=v.visit %}Visit {{ n }}{% endblocktranslate %}</dt><dd class="num">{% money v.amount version.currency %}</dd>{% endif %}{% endfor %}
         </dl>

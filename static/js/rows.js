@@ -29,19 +29,44 @@
     toggle.addEventListener("click", function () { grid.hidden = !grid.hidden; paint(); });
   }
 
+  function money(n) { return "€" + n.toLocaleString(undefined, {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}); }
+
   window.ddcRows = function (opts) {
     var prices = JSON.parse(document.getElementById("price-data").textContent);
     var rows = document.getElementById("rows"), total = document.getElementById(opts.totalId);
+    var ownLabel = rows.dataset.own;
+    function summary(row) {  // "3 × €300 = €900 · −50% (standard €1.800)" under each row, as typed
+      var out = row.querySelector(".r-sum"); if (!out) { return; }
+      var qty = Number((row.querySelector(".qty-input") || {}).value) || 0, price = Number((row.querySelector(".price-input") || {}).value);
+      var std = Number((row.querySelector(".std-input") || {}).value), included = (row.querySelector("input[name$=-is_included]") || {}).checked;
+      if (!qty || (!price && !included)) { out.textContent = ""; return; }
+      var line = included ? 0 : qty * price, text = qty + " × " + money(included ? 0 : price) + " = " + money(line);
+      if (std > (included ? 0 : price)) {
+        text += "  ·  −" + Math.round((1 - (included ? 0 : price) / std) * 1000) / 10 + "%  (" + (row.dataset.stdWord || "") + " " + money(qty * std) + ")";
+      }
+      out.textContent = text;
+    }
     function setup(row) {
-      var service = row.querySelector("select[name$=-service]");
+      var service = row.querySelector("select[name$=-service]"), own = row.querySelector(".r-own"), name = row.querySelector("input[name$=-name]");
+      if (service && ownLabel && !service.querySelector('option[value="own"]')) {
+        var o = document.createElement("option"); o.value = "own"; o.textContent = ownLabel; service.appendChild(o);
+        if (!service.value && name && name.value) { service.value = "own"; }  // a row written by hand
+      }
+      row.dataset.stdWord = rows.dataset.stdWord || "";
       service.addEventListener("change", function () {
+        if (own) { own.hidden = service.value !== "own"; }
+        if (service.value === "own") { if (name) { name.value = ""; name.focus(); } return; }
         var p = prices[service.value]; if (!p) { return; }
         var name = row.querySelector("input[name$=-name]"); if (name) { name.value = p.name; }
         if (p.price !== null) { row.querySelector(".price-input").value = p.price; }
         var std = row.querySelector(".std-input"); if (std) { std.value = p.standard ? p.standard : ""; }
         row.querySelector("input[name$=-is_included]").checked = p.included;
         var qty = row.querySelector(".qty-input"); if (!qty.value) { qty.value = 1; }
+        summary(row);
       });
+      row.addEventListener("input", function () { summary(row); });
+      row.addEventListener("change", function () { summary(row); });
+      summary(row);
       teeth(row);
       var remove = row.querySelector(".row-remove");  // a row not saved yet simply disappears
       if (remove) { remove.addEventListener("click", function () { row.remove(); number(); }); }

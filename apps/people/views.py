@@ -223,6 +223,10 @@ def person_detail(request, pk):
 
         context["payment_methods"] = Payment.Method.choices
         context["lead_cost"] = person_lead_cost(person)
+    if tab in ("overview", "money"):
+        from apps.marketing.services import lead_origin
+
+        context["lead_origin"] = lead_origin(person)
 
     if tab == "documents":
         from apps.documents import services as documents

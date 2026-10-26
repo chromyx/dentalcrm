@@ -38,6 +38,13 @@ def overview(request):
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
     data = services.clinic_overview(period, start=start, end=end)
+    from apps.marketing import services as marketing
+
+    first, last = data["start"], data["end"]
+    data["campaign_groups"] = marketing.campaign_groups(first, last)
+    data["origins"] = marketing.origins([r["person"].pk for r in data["rows"]])
+    for r in data["rows"]:
+        r["origin"] = data["origins"].get(r["person"].pk)
     data["breakdowns"] = [  # three cards of the same shape: where money came from, how it came, where it went
         (_("Where patients came from"), data["by_source"], _("No payments in this period."), "in"),
         (_("How patients paid"), data["by_method"], _("No payments in this period."), "in"),

@@ -816,3 +816,27 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 /* Someone else has the same record open (apps/core/live.py) */
 .live-banner { margin: 0 0 14px; padding: 10px 14px 10px 38px; border-radius: 10px; background: #eef4ff; border: 1px solid #c7d7f5; color: #1e3a8a; font-weight: 600; font-size: .9rem; position: relative; }
 .live-banner::before { content: ""; position: absolute; left: 15px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, .18); }
+/* Finances: campaigns grouped by brand */
+.camp-groups .group-row td { background: var(--brand-soft); border-top: 2px solid var(--brand-tint); }
+.camp-groups .sub-row td:first-child { padding-left: 22px; color: var(--ink-2); }
+.camp-groups .sub-row td { font-size: .86rem; }
+/* Preventiv rows: "Write your own" name, and the live line under each row */
+.qb-row .r-own { grid-column: span 2; }
+.qb-row .r-own[hidden] { display: none; }
+.r-sum { font-size: .85rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+.r-sum:empty { display: none; }
+.qb-row .r-promo input { border-color: var(--brand); font-weight: 650; }
+/* Totals: the promotional block, as on the PDF */
+.promo-block { display: grid; gap: 2px; padding: 14px 16px; margin: 4px 0 12px; border-radius: 12px; background: #967e80; color: #fff; text-align: center; }
+.promo-block span { font-size: .72rem; font-weight: 700; letter-spacing: .06em; opacity: .9; }
+.promo-block s { font-size: 1.05rem; opacity: .85; margin-bottom: 6px; }
+.promo-block strong { font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.promo-block em { font-style: normal; font-weight: 700; font-size: .85rem; margin-top: 6px; color: #fff3f5; }
+@media (max-width: 899px) {
+  .qb-row .r-own { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  .qb-row .r-svc { grid-column: span 3; }
+  .qb-row .r-own { grid-column: span 3; }
+  .qb-row .r-teeth { grid-column: span 2; }
+}

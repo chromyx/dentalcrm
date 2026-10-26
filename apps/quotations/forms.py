@@ -97,17 +97,27 @@ class BuilderForm(forms.ModelForm):
         return {"A": self.cleaned_data["option_a"], "B": self.cleaned_data["option_b"], "C": self.cleaned_data["option_c"]}
 
 
+class TreatmentField(forms.ModelChoiceField):
+    """The price list, plus "Write your own" (value "own", added to the list by static/js/rows.js)."""
+
+    OWN = "own"
+
+    def to_python(self, value):
+        return None if value == self.OWN else super().to_python(value)
+
+
 class LineRowForm(forms.Form):
-    """One treatment row, picked from the price list (prices fill in). The name always comes from the price list,
-    in the preventiv's language; rows typed by hand before 2026-10-25 keep their name."""
+    """One treatment row: picked from the price list (name and prices fill in, the name in the preventiv's language),
+    or written by hand ("Write your own": a name and a price typed for this patient only)."""
 
     id = forms.IntegerField(required=False, widget=forms.HiddenInput)
-    service = forms.ModelChoiceField(label=_("treatment"), queryset=Service.objects.none(), required=False)
-    name = forms.CharField(max_length=200, required=False, widget=forms.HiddenInput)
+    service = TreatmentField(label=_("treatment"), queryset=Service.objects.none(), required=False)
+    name = forms.CharField(label=_("your treatment"), max_length=200, required=False,
+                           widget=forms.TextInput(attrs={"class": "own-name", "placeholder": _("e.g. Gum treatment")}))
     teeth = TeethField()
     quantity = forms.IntegerField(label=_("qty"), min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "qty-input", "min": 1}))
-    standard_price = forms.DecimalField(label=_("standard"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs={**MONEY, "class": "std-input"}))
-    unit_price = forms.DecimalField(label=_("price"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs={**MONEY, "class": "price-input"}))
+    standard_price = forms.DecimalField(label=_("standard price"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs={**MONEY, "class": "std-input"}))
+    unit_price = forms.DecimalField(label=_("promo price"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs={**MONEY, "class": "price-input"}))
     visit_no = forms.IntegerField(label=_("visit"), min_value=1, max_value=9, required=False)
     option = forms.ChoiceField(label=_("option"), required=False, choices=[("", "—"), ("A", "A"), ("B", "B"), ("C", "C")])
     is_included = forms.BooleanField(label=_("included"), required=False)
@@ -120,10 +130,8 @@ class LineRowForm(forms.Form):
         cleaned = super().clean()
         if not self.has_changed() or cleaned.get("DELETE"):
             return cleaned
-        if not cleaned.get("service") and not cleaned.get("id"):
-            raise ValidationError(_("Pick a treatment from the price list. New treatments are added in the price list."))
         if not cleaned.get("service") and not (cleaned.get("name") or "").strip():
-            raise ValidationError(_("Pick a treatment from the price list."))
+            raise ValidationError(_("Pick a treatment from the list, or choose “Write your own” and type its name."))
         if not cleaned.get("service") and cleaned.get("unit_price") is None and not cleaned.get("is_included"):
             self.add_error("unit_price", _("Enter the price."))
         return cleaned

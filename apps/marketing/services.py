@@ -1,5 +1,6 @@
 """Connecting to Meta, importing leads, syncing ad spend, and the lead-cost and campaign figures."""
 
+import re
 import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -14,7 +15,7 @@ from apps.people import services as people
 from apps.people.models import Lead, LeadSource, Note, Person
 
 from . import meta
-from .models import AdSpend, MetaConnection, MetaForm, SyncRun
+from .models import AdSpend, CampaignGroup, MetaConnection, MetaForm, SyncRun
 
 ZERO = Decimal("0")
 LEAD_FIELDS = "id,created_time,field_data,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,form_id,platform"
@@ -315,39 +316,132 @@ def _month(d):
     return first, (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
 
 
-def _campaign_q(lead):
-    return Q(campaign_id=lead.campaign_id) if lead.campaign_id else Q(campaign_name=lead.campaign_name)
+# ---------- Campaign groups and the cost of each lead ----------
+
+def group_for(*texts, groups=None):
+    """The first campaign group whose word is in one of the texts (whole word, any capitals), or None ("Other")."""
+    groups = list(CampaignGroup.objects.all()) if groups is None else groups
+    blob = " ".join(t for t in texts if t)
+    for group in groups:
+        if any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", blob, re.IGNORECASE) for w in group.word_list):
+            return group
+    return None
+
+
+def lead_group(lead, form_names=None, groups=None):
+    form_names = dict(MetaForm.objects.values_list("form_id", "name")) if form_names is None else form_names
+    return group_for(lead.campaign_name, lead.adset_name, lead.ad_name, form_names.get(lead.form_id, ""), groups=groups)
+
+
+def _campaign_key(campaign_id, campaign_name):
+    return campaign_id or (f"name:{campaign_name}" if campaign_name else "")
+
+
+def _share(total, items):
+    """Split `total` euros over `items` to the cent; the rounding difference goes on the last one."""
+    if not items:
+        return {}
+    each = (total / len(items)).quantize(Decimal("0.01"))
+    out = {item: each for item in items[:-1]}
+    out[items[-1]] = total - each * (len(items) - 1)
+    return out
+
+
+def month_costs(first, last):
+    """{lead id: euros} for the leads received between `first` and `last` (one month).
+
+    Every euro of that month's ad spend lands on exactly one lead:
+    1. a campaign's spend is shared by the leads Meta says came from that campaign;
+    2. what is left in a group (spend of its campaigns that have no such leads) is shared by the group's leads that
+       came without a campaign name (most leads from forms), so they get a cost too.
+    """
+    groups = list(CampaignGroup.objects.all())
+    form_names = dict(MetaForm.objects.values_list("form_id", "name"))
+    spend, spend_group = {}, {}
+    for s in AdSpend.objects.filter(date__gte=first, date__lte=last):
+        key = _campaign_key(s.campaign_id, s.campaign_name)
+        spend[key] = spend.get(key, ZERO) + (s.spend_eur or ZERO)
+        spend_group.setdefault(key, group_for(s.campaign_name, groups=groups))
+    by_campaign, by_group = {}, {}
+    leads = Lead.all_objects.filter(received_at__date__gte=first, received_at__date__lte=last).order_by("received_at", "pk")
+    for lead in leads:
+        key = _campaign_key(lead.campaign_id, lead.campaign_name)
+        if key and spend.get(key):
+            by_campaign.setdefault(key, []).append(lead.pk)
+        else:
+            group = lead_group(lead, form_names, groups)
+            by_group.setdefault(group.pk if group else None, []).append(lead.pk)
+    costs = {}
+    for key, ids in by_campaign.items():
+        costs.update(_share(spend[key], ids))
+    left = {}
+    for key, amount in spend.items():
+        if key not in by_campaign and amount:
+            group = spend_group[key]
+            left[group.pk if group else None] = left.get(group.pk if group else None, ZERO) + amount
+    for group_pk, amount in left.items():
+        costs.update(_share(amount, by_group.get(group_pk, [])))
+    return costs
+
+
+def _months(dates):
+    return sorted({_month(d) for d in dates})
 
 
 def lead_cost(lead):
-    """Euros this lead cost: its campaign's spend in the lead's month ÷ the campaign's leads that month.
-    None when there is no spend for the campaign (e.g. a lead that didn't come from an ad)."""
-    if not (lead.campaign_id or lead.campaign_name):
-        return None
+    """Euros this lead cost (see month_costs). None when no ad spend can be put on it (e.g. a walk-in)."""
     first, last = _month(timezone.localtime(lead.received_at).date())
-    spend = sum((s.spend_eur or ZERO for s in AdSpend.objects.filter(_campaign_q(lead), date__gte=first, date__lte=last)), ZERO)
-    if not spend:
-        return None
-    count = Lead.all_objects.filter(_campaign_q(lead), received_at__date__gte=first, received_at__date__lte=last).count()
-    return (spend / max(count, 1)).quantize(Decimal("0.01"))
+    return month_costs(first, last).get(lead.pk)
 
 
 def person_lead_cost(person):
-    costs = [c for c in (lead_cost(lead) for lead in Lead.all_objects.filter(person=person)) if c is not None]
-    return sum(costs, ZERO) if costs else None
+    leads = list(Lead.all_objects.filter(person=person))
+    costs = {}
+    for first, last in _months(timezone.localtime(lead.received_at).date() for lead in leads):
+        costs.update(month_costs(first, last))
+    found = [costs[lead.pk] for lead in leads if lead.pk in costs]
+    return sum(found, ZERO) if found else None
+
+
+def lead_origin(person):
+    """Where this person came from, for the patient file: group, campaign (or form), the lead's cost and month."""
+    lead = Lead.all_objects.filter(person=person).order_by("received_at").first()
+    if lead is None:
+        return None
+    form_names = dict(MetaForm.objects.values_list("form_id", "name"))
+    group = lead_group(lead, form_names)
+    campaign = lead.campaign_name or (_("Form: %(name)s") % {"name": form_names[lead.form_id]} if lead.form_id in form_names else "")
+    return {"group": group.name if group else _("Other campaigns"), "campaign": campaign, "source": lead.source,
+            "cost": lead_cost(lead), "month": lead.received_at}
+
+
+def origins(person_ids):
+    """{person id: (group name, campaign or form)} from each person's first lead, for lists of patients."""
+    groups = list(CampaignGroup.objects.all())
+    form_names = dict(MetaForm.objects.values_list("form_id", "name"))
+    out = {}
+    for lead in Lead.all_objects.filter(person_id__in=person_ids).order_by("received_at"):
+        if lead.person_id in out:
+            continue
+        group = lead_group(lead, form_names, groups)
+        campaign = lead.campaign_name or form_names.get(lead.form_id, "") or (str(lead.source) if lead.source_id else "")
+        out[lead.person_id] = (group.name if group else str(_("Other campaigns")), campaign)
+    return out
 
 
 def lead_costs(start=None, end=None):
     """{person id: euros} for the leads received in the period that have a cost from the ad spend."""
-    leads = Lead.all_objects.exclude(campaign_id="", campaign_name="")
+    leads = Lead.all_objects.all()
     if start:
         leads = leads.filter(received_at__date__gte=start, received_at__date__lte=end)
-    costs = {}
-    for lead in leads:
-        cost = lead_cost(lead)
-        if cost:
-            costs[lead.person_id] = costs.get(lead.person_id, ZERO) + cost
-    return costs
+    pairs = list(leads.values_list("pk", "person_id", "received_at"))
+    costs, out = {}, {}
+    for first, last in _months(timezone.localtime(at).date() for _pk, _person, at in pairs):
+        costs.update(month_costs(first, last))
+    for pk, person_id, _at in pairs:
+        if pk in costs:
+            out[person_id] = out.get(person_id, ZERO) + costs[pk]
+    return out
 
 
 def ad_spend_total(start=None, end=None):
@@ -395,12 +489,37 @@ def campaigns(start=None, end=None):
         r["cost_per_lead"] = (r["spend"] / r["leads"]).quantize(Decimal("0.01")) if r["leads"] and r["spend"] else None
         r["cost_per_patient"] = (r["spend"] / r["patients"]).quantize(Decimal("0.01")) if r["patients"] and r["spend"] else None
         r["return"] = (r["received"] / r["spend"]).quantize(Decimal("0.1")) if r["spend"] else None
+    groups = list(CampaignGroup.objects.all())
+    for r in rows.values():
+        group = group_for(r["name"], groups=groups)
+        r["group"] = group.name if group else str(_("Other campaigns"))
+        r["group_order"] = group.order if group else 9999
     ordered = sorted(rows.values(), key=lambda r: (-r["spend"], -r["leads"]))
     totals = {k: sum((r[k] for r in ordered), ZERO if k in ("spend", "received") else 0)
               for k in ("spend", "leads", "patients", "received", "impressions", "clicks", "platform_leads")}
     totals["cost_per_lead"] = (totals["spend"] / totals["leads"]).quantize(Decimal("0.01")) if totals["leads"] and totals["spend"] else None
     totals["cost_per_patient"] = (totals["spend"] / totals["patients"]).quantize(Decimal("0.01")) if totals["patients"] and totals["spend"] else None
     return {"rows": ordered, "totals": totals}
+
+
+def campaign_groups(start=None, end=None):
+    """Campaigns added up per group (Dream Dental Deni, Dream Dental IT, other), each with its campaigns under it."""
+    data = campaigns(start, end)
+    out = {}
+    for r in data["rows"]:
+        g = out.setdefault(r["group"], {"name": r["group"], "order": r["group_order"], "spend": ZERO, "leads": 0,
+                                        "patients": 0, "received": ZERO, "campaigns": []})
+        for k in ("spend", "leads", "patients", "received"):
+            g[k] += r[k]
+        g["campaigns"].append(r)
+    for g in out.values():
+        g["cost_per_lead"] = (g["spend"] / g["leads"]).quantize(Decimal("0.01")) if g["leads"] and g["spend"] else None
+        g["cost_per_patient"] = (g["spend"] / g["patients"]).quantize(Decimal("0.01")) if g["patients"] and g["spend"] else None
+        g["conversion"] = round(g["patients"] * 100 / g["leads"], 1) if g["leads"] else None
+        g["return"] = (g["received"] / g["spend"]).quantize(Decimal("0.1")) if g["spend"] else None
+        for c in g["campaigns"]:
+            c["conversion"] = round(c["patients"] * 100 / c["leads"], 1) if c["leads"] else None
+    return sorted(out.values(), key=lambda g: (g["order"], g["name"]))
 
 
 def month_start(d=None):

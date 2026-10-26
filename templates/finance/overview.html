@@ -76,6 +76,31 @@
 </div>
 
 <section class="card">
+  <div class="card-head"><h2>{% translate "Campaigns" %}</h2><a class="small" href="{% url 'marketing:campaigns' %}?{{ query }}">{% translate "All campaign figures" %}</a></div>
+  {% if campaign_groups %}
+  <div class="table-wrap"><table class="table camp-groups">
+    <thead><tr><th>{% translate "Campaign" %}</th><th class="num">{% translate "Spend" %}</th><th class="num">{% translate "Leads" %}</th>
+      <th class="num">{% translate "Cost per lead" %}</th><th class="num">{% translate "Patients" %}</th><th class="num">{% translate "Leads → patients" %}</th><th class="num">{% translate "Cost per patient" %}</th><th class="num">{% translate "Received" %}</th><th class="num">{% translate "Return per €1" %}</th></tr></thead>
+    {% for g in campaign_groups %}
+    <tbody>
+      <tr class="group-row"><td><strong>{{ g.name }}</strong></td><td class="num">{% money g.spend "EUR" %}</td><td class="num">{{ g.leads }}</td>
+        <td class="num">{% if g.cost_per_lead %}{% money g.cost_per_lead "EUR" %}{% else %}—{% endif %}</td><td class="num">{{ g.patients }}</td><td class="num">{% if g.conversion is not None %}{{ g.conversion }}%{% else %}—{% endif %}</td>
+        <td class="num">{% if g.cost_per_patient %}{% money g.cost_per_patient "EUR" %}{% else %}—{% endif %}</td><td class="num">{% money g.received "EUR" %}</td>
+        <td class="num">{% if g.return %}€{{ g.return }}{% else %}—{% endif %}</td></tr>
+      {% for c in g.campaigns %}
+      <tr class="sub-row"><td>{{ c.name }}</td><td class="num">{% money c.spend "EUR" %}</td><td class="num">{{ c.leads }}</td>
+        <td class="num">{% if c.cost_per_lead %}{% money c.cost_per_lead "EUR" %}{% else %}—{% endif %}</td><td class="num">{{ c.patients }}</td><td class="num">{% if c.conversion is not None %}{{ c.conversion }}%{% else %}—{% endif %}</td>
+        <td class="num">{% if c.cost_per_patient %}{% money c.cost_per_patient "EUR" %}{% else %}—{% endif %}</td><td class="num">{% money c.received "EUR" %}</td>
+        <td class="num">{% if c.return %}€{{ c.return }}{% else %}—{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table></div>
+  <p class="muted small">{% translate "Leads from forms with no campaign name share what their group spent on campaigns without their own leads, so every euro of ad spend is counted once, on one lead. Groups are set in Settings → Meta." %}</p>
+  {% else %}<p class="muted">{% translate "No campaigns in this period." %}</p>{% endif %}
+</section>
+
+<section class="card">
   <div class="card-head"><h2>{% translate "Per patient" %} <span class="count">{{ rows|length }}</span></h2>
     {% if rows %}<input type="search" id="fin-search" class="fin-search" placeholder="{% translate 'Find a patient' %}" aria-label="{% translate 'Find a patient' %}">{% endif %}
   </div>
@@ -83,13 +108,14 @@
   <div class="table-wrap">
   <table class="table sortable" id="fin-table">
     <thead><tr>
-      <th>{% translate "Patient" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Paid in period" %}</th>
+      <th>{% translate "Patient" %}</th><th>{% translate "Came from" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Paid in period" %}</th>
       <th class="num">{% translate "Costs in period" %}</th><th class="num">{% translate "Net" %}</th><th class="num">{% translate "Still to pay" %}</th>
     </tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
         <td><a href="{% url 'people:detail' r.person.pk %}?tab=money">{{ r.person.display_name }}</a></td>
+        <td class="small">{% if r.origin %}<strong>{{ r.origin.0 }}</strong>{% if r.origin.1 %}<br><span class="muted">{{ r.origin.1 }}</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
         <td class="num" data-v="{{ r.price|default:0|stringformat:'f' }}">{% if r.price is not None %}{% money r.price "EUR" %}{% else %}—{% endif %}</td>
         <td class="num" data-v="{{ r.paid|stringformat:'f' }}">{% money r.paid "EUR" %}</td>
         <td class="num" data-v="{{ r.costs|stringformat:'f' }}">{% money r.costs "EUR" %}</td>

@@ -70,4 +70,18 @@
   </table>
 </section>
 {% endif %}
+<section class="card" id="groups">
+  <h2>{% translate "Campaign groups" %}</h2>
+  <p class="muted small">{% translate "Splits Finances and Campaigns per brand. A lead or campaign joins the first group whose word is in its campaign, ad set, ad or form name (whole word, any capitals). Everything else is “Other campaigns”." %}</p>
+  <form method="post" class="form">
+    {% csrf_token %}<input type="hidden" name="action" value="groups">
+    {% for g in groups %}
+    <div class="two-col"><label>{% translate "Group" %}<input name="group_name" value="{{ g.name }}" maxlength="80"></label>
+      <label>{% translate "Words" %}<input name="group_words" value="{{ g.words }}" maxlength="200" placeholder="Deni"></label></div>
+    {% endfor %}
+    <div class="two-col"><label>{% translate "New group" %}<input name="group_name" maxlength="80" placeholder="Dream Dental …"></label>
+      <label>{% translate "Words" %}<input name="group_words" maxlength="200" placeholder="IT"></label></div>
+    <button class="btn primary" type="submit">{% translate "Save groups" %}</button>
+  </form>
+</section>
 {% endblock %}

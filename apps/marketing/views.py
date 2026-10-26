@@ -3,6 +3,7 @@ from datetime import date
 from django import forms
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
@@ -12,7 +13,7 @@ from apps.finance.services import PERIODS, period_range
 from apps.quotations.forms import MONEY
 
 from . import meta, services
-from .models import AdSpend, MetaConnection, MetaForm, SyncRun
+from .models import AdSpend, CampaignGroup, MetaConnection, MetaForm, SyncRun
 
 
 class ConnectForm(forms.Form):
@@ -54,6 +55,14 @@ def meta_page(request):
             conn.save()
             messages.success(request, _("Saved."))
             return redirect("marketing:meta")
+        elif action == "groups":  # campaign groups: each row a name and its words; an empty name removes the row
+            names, words = request.POST.getlist("group_name"), request.POST.getlist("group_words")
+            CampaignGroup.objects.all().delete()
+            for order, (name, word) in enumerate(zip(names, words), start=1):
+                if name.strip() and word.strip():
+                    CampaignGroup.objects.create(name=name.strip()[:80], words=word.strip()[:200], order=order)
+            messages.success(request, _("Campaign groups saved."))
+            return redirect(f"{reverse('marketing:meta')}#groups")
         elif action == "sync":
             runs = [services.refresh_forms(), services.sync_leads(), services.sync_spend(days=30)]
             failed = [r for r in runs if r and not r.ok]
@@ -69,7 +78,7 @@ def meta_page(request):
     return render(request, "marketing/meta.html", {
         "conn": conn, "form": form, "forms": MetaForm.objects.all(), "runs": SyncRun.objects.all()[:15],
         "problems": services.problems(),
-        "pages": request.session.get("meta_pages", []), "nav_active": "settings",
+        "pages": request.session.get("meta_pages", []), "nav_active": "settings", "groups": CampaignGroup.objects.all(),
     })
 
 

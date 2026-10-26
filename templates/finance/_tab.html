@@ -50,4 +50,4 @@
     <div class="m-amount">{% money e.amount e.currency %}</div>
   </div>
 {% empty %}<p class="muted">{% translate "No costs yet." %}</p>{% endfor %}
-{% if lead_cost is not None %}<div class="money-row"><div class="m-main"><strong>{% translate "Lead cost" %}</strong><small>{% translate "calculated from the campaign's ad spend; counted in “Getting the patient” above" %}</small></div><div class="m-amount">{% money lead_cost "EUR" %}</div></div>{% endif %}
+{% if lead_cost is not None %}<div class="money-row"><div class="m-main"><strong>{% translate "Lead cost" %}</strong><small>{% if lead_origin %}{{ lead_origin.group }}{% if lead_origin.campaign %} · {{ lead_origin.campaign }}{% endif %} · {{ lead_origin.month|date:"F Y" }}. {% endif %}{% translate "The campaign's ad spend that month shared by its leads; counted in “Getting the patient” above." %}</small></div><div class="m-amount">{% money lead_cost "EUR" %}</div></div>{% endif %}

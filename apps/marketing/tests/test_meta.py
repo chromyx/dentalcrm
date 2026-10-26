@@ -269,3 +269,29 @@ def test_names_in_decorative_letters_become_plain(connected, graph):
     services.sync_leads()
     person = Lead.objects.get(external_id="meta:78").person
     assert (person.first_name, person.last_name) == ("Giorgia", "Rossi")
+
+
+def test_every_euro_of_spend_lands_on_exactly_one_lead():
+    from datetime import date, datetime
+    from decimal import Decimal as D
+
+    from django.utils import timezone
+
+    from apps.marketing.models import AdSpend, CampaignGroup, MetaForm
+
+    MetaForm.objects.create(form_id="F-IT", name="Dream Dental IT 09 2026")
+    october = timezone.make_aware(datetime(2026, 10, 10, 12))
+    deni = [Lead.objects.create(person=Person.objects.create(first_name=f"D{i}"), campaign_name="Dream Dental Deni",
+                                received_at=october) for i in range(3)]
+    it_form = [Lead.objects.create(person=Person.objects.create(first_name=f"I{i}"), form_id="F-IT", received_at=october)
+               for i in range(2)]
+    AdSpend.objects.create(campaign_name="Dream Dental Deni", date=date(2026, 10, 5), spend=D("100.00"), spend_eur=D("100.00"))
+    AdSpend.objects.create(campaign_name="IT - implants October", date=date(2026, 10, 5), spend=D("50.01"), spend_eur=D("50.01"))
+    costs = services.month_costs(date(2026, 10, 1), date(2026, 10, 31))
+    assert [costs[lead.pk] for lead in deni] == [D("33.33"), D("33.33"), D("33.34")]
+    assert sorted(costs[lead.pk] for lead in it_form) == [D("25.00"), D("25.01")]  # IT spend shared by IT form leads
+    assert sum(costs.values()) == D("150.01")
+    groups = {g["name"]: g for g in services.campaign_groups()}
+    assert groups["Dream Dental Deni"]["cost_per_lead"] == D("33.33") and groups["Dream Dental IT"]["leads"] == 2
+    assert services.lead_origin(it_form[0].person)["group"] == "Dream Dental IT"
+    assert CampaignGroup.objects.count() == 2

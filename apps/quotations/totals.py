@@ -98,6 +98,7 @@ def compute_option(version, lines, option=None, extras=()):
         "total": total,
         "standard": standard if version.show_standard_prices else None,
         "savings": savings,
+        "savings_pct": (savings * 100 / standard).quantize(Decimal("0.1")) if savings and standard else None,
         "previous_saving": previous_saving,
         "visits": [{"visit": v, "amount": a} for v, a in visits],
         "plan": plan,
