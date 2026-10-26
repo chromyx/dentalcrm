@@ -22,7 +22,7 @@
 </div>
 
 <div class="kpis fin-kpis">
-  <a class="kpi kpi-link" href="{% url 'finance:received' %}?{{ query }}"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong><small class="muted">{% translate "payments minus refunds" %} · {% translate "see each payment" %}</small></a>
+  <a class="kpi kpi-link" href="{% url 'finance:received' %}?{{ query }}"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong></a>
   <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "advertising, travel and clinic costs" %}</small></div>
   <div class="kpi {% if net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% money net "EUR" %}</strong><small class="muted">{% if margin is not None %}{% blocktranslate %}{{ margin }}% of what came in{% endblocktranslate %}{% else %}{% translate "received minus costs" %}{% endif %}</small></div>
   <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span><strong>{% money outstanding "EUR" %}</strong><small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
@@ -137,36 +137,6 @@
   {% else %}<p class="muted">{% translate "No campaigns in this period." %}</p>{% endif %}
 </section>
 
-<section class="card">
-  <div class="card-head"><h2>{% translate "Per patient" %} <span class="count">{{ rows|length }}</span></h2>
-    {% if rows %}<input type="search" id="fin-search" class="fin-search" placeholder="{% translate 'Find a patient' %}" aria-label="{% translate 'Find a patient' %}">{% endif %}
-  </div>
-  {% if rows %}
-  <div class="table-wrap">
-  <table class="table sortable" id="fin-table">
-    <thead><tr>
-      <th>{% translate "Patient" %}</th><th>{% translate "Came from" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Paid in period" %}</th>
-      <th class="num">{% translate "Costs in period" %}</th><th class="num">{% translate "Net" %}</th><th class="num">{% translate "Still to pay" %}</th>
-    </tr></thead>
-    <tbody>
-    {% for r in rows %}
-      <tr>
-        <td><a href="{% url 'people:detail' r.person.pk %}?tab=money">{{ r.person.display_name }}</a></td>
-        <td class="small">{% if r.origin %}<strong>{{ r.origin.0 }}</strong>{% if r.origin.1 %}<br><span class="muted">{{ r.origin.1 }}</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
-        <td class="num" data-v="{{ r.price|default:0|stringformat:'f' }}">{% if r.price is not None %}{% money r.price "EUR" %}{% else %}—{% endif %}</td>
-        <td class="num" data-v="{{ r.paid|stringformat:'f' }}">{% money r.paid "EUR" %}</td>
-        <td class="num" data-v="{{ r.costs|stringformat:'f' }}">{% money r.costs "EUR" %}</td>
-        <td class="num {% if r.net < 0 %}danger-text{% endif %}" data-v="{{ r.net|stringformat:'f' }}">{% money r.net "EUR" %}</td>
-        <td class="num" data-v="{{ r.balance|default:0|stringformat:'f' }}">{% if r.credit %}<span class="ok-text">{% translate "in advance" %} {% money r.credit "EUR" %}</span>{% elif r.balance is not None %}{% money r.balance "EUR" %}{% else %}—{% endif %}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  <p class="muted small">{% translate "Tap a column title to sort. All amounts in euros; lek amounts use the exchange rate of their day." %}</p>
-  {% else %}<p class="muted">{% translate "No payments or costs in this period." %}</p>{% endif %}
-</section>
-
 <script>
 (function () {
   // Chart: hover or tap a month to see its numbers.
@@ -176,25 +146,6 @@
       tip.style.left = Math.min(Math.max(r.left - c.left + r.width / 2 - 80, 0), c.width - 160) + "px"; }
     m.addEventListener("mouseenter", show); m.addEventListener("focus", show); m.addEventListener("click", show);
     m.addEventListener("mouseleave", function () { tip.hidden = true; }); m.addEventListener("blur", function () { tip.hidden = true; });
-  });
-  // Per-patient table: search and sort.
-  var table = document.getElementById("fin-table"), search = document.getElementById("fin-search");
-  if (!table) { return; }
-  search.addEventListener("input", function () {
-    var q = search.value.toLowerCase();
-    table.querySelectorAll("tbody tr").forEach(function (tr) { tr.hidden = q && tr.cells[0].textContent.toLowerCase().indexOf(q) < 0; });
-  });
-  table.querySelectorAll("th").forEach(function (th, i) {
-    th.addEventListener("click", function () {
-      var asc = th.dataset.dir !== "asc"; th.dataset.dir = asc ? "asc" : "desc";
-      var rows = Array.prototype.slice.call(table.tBodies[0].rows);
-      rows.sort(function (a, b) {
-        var x = a.cells[i].dataset.v, y = b.cells[i].dataset.v;
-        var d = x !== undefined ? Number(x) - Number(y) : a.cells[i].textContent.localeCompare(b.cells[i].textContent);
-        return asc ? d : -d;
-      });
-      rows.forEach(function (r) { table.tBodies[0].appendChild(r); });
-    });
   });
 })();
 </script>

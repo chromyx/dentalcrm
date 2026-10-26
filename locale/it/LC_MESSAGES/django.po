@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 23:34+0100\n"
+"POT-Creation-Date: 2026-10-26 23:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -879,8 +879,8 @@ msgstr "Questo link era già salvato."
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/documents/views.py:103 apps/finance/views.py:117
-#: apps/finance/views.py:184 apps/people/views.py:308 apps/visits/views.py:91
+#: apps/documents/views.py:103 apps/finance/views.py:114
+#: apps/finance/views.py:181 apps/people/views.py:308 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -1021,11 +1021,10 @@ msgstr "Annullata"
 msgid "Clinic"
 msgstr "Clinica"
 
-#: apps/finance/models.py:135 templates/finance/overview.html:148
-#: templates/finance/receipt_pdf.html:30 templates/finance/received.html:24
-#: templates/people/lead_board.html:27 templates/people/lead_list.html:42
-#: templates/people/patient_list.html:27 templates/people/person_detail.html:23
-#: templates/people/search.html:22
+#: apps/finance/models.py:135 templates/finance/receipt_pdf.html:30
+#: templates/finance/received.html:32 templates/people/lead_board.html:27
+#: templates/people/lead_list.html:42 templates/people/patient_list.html:27
+#: templates/people/person_detail.html:23 templates/people/search.html:22
 msgid "Patient"
 msgstr "Paziente"
 
@@ -1134,44 +1133,44 @@ msgstr "Costo"
 msgid "Advertising"
 msgstr "Pubblicità"
 
-#: apps/finance/views.py:61
+#: apps/finance/views.py:58
 msgid "Where patients came from"
 msgstr "Da dove arrivano i pazienti"
 
-#: apps/finance/views.py:61 apps/finance/views.py:62
-#: templates/finance/received.html:40
+#: apps/finance/views.py:58 apps/finance/views.py:59
+#: templates/finance/received.html:49
 msgid "No payments in this period."
 msgstr "Nessun pagamento in questo periodo."
 
-#: apps/finance/views.py:62
+#: apps/finance/views.py:59
 msgid "How patients paid"
 msgstr "Come hanno pagato i pazienti"
 
-#: apps/finance/views.py:63
+#: apps/finance/views.py:60
 msgid "Where the money went"
 msgstr "Dove sono andati i soldi"
 
-#: apps/finance/views.py:63
+#: apps/finance/views.py:60
 msgid "No costs in this period."
 msgstr "Nessun costo in questo periodo."
 
-#: apps/finance/views.py:91
+#: apps/finance/views.py:88
 msgid "Payment saved."
 msgstr "Pagamento salvato."
 
-#: apps/finance/views.py:120
+#: apps/finance/views.py:117
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:135
+#: apps/finance/views.py:132
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:160
+#: apps/finance/views.py:157
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:187
+#: apps/finance/views.py:184
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
@@ -1959,8 +1958,7 @@ msgid "Next visit"
 msgstr "Prossima visita"
 
 #: apps/people/views.py:86 templates/finance/_tab.html:7
-#: templates/finance/overview.html:149 templates/finance/payment_form.html:9
-#: templates/people/person_detail.html:83
+#: templates/finance/payment_form.html:9 templates/people/person_detail.html:83
 msgid "Still to pay"
 msgstr "Da pagare"
 
@@ -2704,7 +2702,7 @@ msgid "Password"
 msgstr "Password"
 
 #: templates/accounts/login.html:15 templates/finance/overview.html:19
-#: templates/marketing/campaigns.html:20
+#: templates/finance/received.html:19 templates/marketing/campaigns.html:20
 msgid "Show"
 msgstr "Mostra"
 
@@ -2853,7 +2851,7 @@ msgid "All record types"
 msgstr "Tutti i tipi"
 
 #: templates/audit/history.html:20 templates/finance/overview.html:16
-#: templates/marketing/campaigns.html:18
+#: templates/finance/received.html:16 templates/marketing/campaigns.html:18
 msgid "From"
 msgstr "Dal"
 
@@ -3498,7 +3496,7 @@ msgid "Date, visit and note (optional)"
 msgstr "Data, visita e nota (facoltativo)"
 
 #: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
-#: templates/finance/received.html:24
+#: templates/finance/received.html:32
 msgid "Date"
 msgstr "Data"
 
@@ -3705,9 +3703,8 @@ msgstr "Torna indietro e riprova."
 msgid "Back to Today"
 msgstr "Torna a Oggi"
 
-#: templates/finance/_tab.html:3 templates/finance/overview.html:148
-#: templates/quotations/_pdf_lines.html:5 templates/visits/_row.html:11
-#: templates/visits/pdf.html:58
+#: templates/finance/_tab.html:3 templates/quotations/_pdf_lines.html:5
+#: templates/visits/_row.html:11 templates/visits/pdf.html:58
 msgid "Price"
 msgstr "Prezzo"
 
@@ -3743,7 +3740,7 @@ msgstr "dovuto ora per le visite fatte"
 msgid "of which at the next visit"
 msgstr "di cui alla prossima visita"
 
-#: templates/finance/_tab.html:12 templates/finance/received.html:19
+#: templates/finance/_tab.html:12 templates/finance/received.html:25
 msgid "Payments"
 msgstr "Pagamenti"
 
@@ -3816,7 +3813,8 @@ msgstr "Esporta in Excel (CSV)"
 msgid "Period"
 msgstr "Periodo"
 
-#: templates/finance/overview.html:18 templates/marketing/campaigns.html:19
+#: templates/finance/overview.html:18 templates/finance/received.html:18
+#: templates/marketing/campaigns.html:19
 msgid "to"
 msgstr "a"
 
@@ -3828,19 +3826,11 @@ msgstr "a"
 msgid "Received"
 msgstr "Incassato"
 
-#: templates/finance/overview.html:25
-msgid "payments minus refunds"
-msgstr "pagamenti meno rimborsi"
-
-#: templates/finance/overview.html:25
-msgid "see each payment"
-msgstr "vedi ogni pagamento"
-
 #: templates/finance/overview.html:26
 msgid "advertising, travel and clinic costs"
 msgstr "pubblicità, viaggi e costi della clinica"
 
-#: templates/finance/overview.html:27 templates/finance/overview.html:149
+#: templates/finance/overview.html:27
 msgid "Net"
 msgstr "Netto"
 
@@ -3959,40 +3949,6 @@ msgstr "Dream Dental IT costa 4 € fissi per contatto. I contatti dai moduli se
 msgid "No campaigns in this period."
 msgstr "Nessuna campagna in questo periodo."
 
-#: templates/finance/overview.html:141
-msgid "Per patient"
-msgstr "Per paziente"
-
-#: templates/finance/overview.html:142
-msgid "Find a patient"
-msgstr "Trova un paziente"
-
-#: templates/finance/overview.html:148 templates/people/person_detail.html:134
-msgid "Came from"
-msgstr "Provenienza"
-
-#: templates/finance/overview.html:148
-msgid "Paid in period"
-msgstr "Pagato nel periodo"
-
-#: templates/finance/overview.html:149
-msgid "Costs in period"
-msgstr "Costi nel periodo"
-
-#: templates/finance/overview.html:160 templates/people/patient_list.html:45
-msgid "in advance"
-msgstr "in anticipo"
-
-#: templates/finance/overview.html:166
-msgid ""
-"Tap a column title to sort. All amounts in euros; lek amounts use the "
-"exchange rate of their day."
-msgstr "Tocca il titolo di una colonna per ordinare. Tutti gli importi in euro; gli importi in lek usano il cambio del loro giorno."
-
-#: templates/finance/overview.html:167
-msgid "No payments or costs in this period."
-msgstr "Nessun pagamento o costo in questo periodo."
-
 #: templates/finance/payment_form.html:3 templates/finance/payment_form.html:4
 #: templates/finance/payment_form.html:7
 msgid "New payment"
@@ -4022,7 +3978,7 @@ msgstr "N."
 msgid "Type"
 msgstr "Tipo"
 
-#: templates/finance/receipt_pdf.html:36 templates/finance/received.html:25
+#: templates/finance/receipt_pdf.html:36 templates/finance/received.html:32
 #: templates/quotations/_extra_row.html:4 templates/visits/pdf.html:59
 msgid "Amount"
 msgstr "Importo"
@@ -4037,23 +3993,31 @@ msgstr "Rilasciata dalla clinica a conferma dell'importo ricevuto. Non è una fa
 msgid "Printed on"
 msgstr "Stampata il"
 
-#: templates/finance/received.html:20
+#: templates/finance/received.html:26
+msgid "Find a patient"
+msgstr "Trova un paziente"
+
+#: templates/finance/received.html:28
 msgid ""
 "Every payment counted in “Received”. Open one to correct it, or archive it "
 "if it was entered by mistake."
 msgstr "Ogni pagamento contato in “Incassato”. Aprilo per correggerlo, o archivialo se è stato inserito per errore."
 
-#: templates/finance/received.html:24
+#: templates/finance/received.html:33
 msgid "Method"
 msgstr "Metodo"
 
-#: templates/finance/received.html:25
+#: templates/finance/received.html:33
 msgid "Entered in the CRM"
 msgstr "Inserito nel CRM"
 
-#: templates/finance/received.html:34
+#: templates/finance/received.html:42
 msgid "Open"
 msgstr "Apri"
+
+#: templates/finance/received.html:48
+msgid "No payment matches."
+msgstr "Nessun pagamento corrisponde."
 
 #: templates/gcal/google.html:10
 msgid "Calendar link (recommended)"
@@ -4784,6 +4748,10 @@ msgstr "Ordina per questa colonna; clicca di nuovo per invertire"
 msgid "no date yet"
 msgstr "ancora senza data"
 
+#: templates/people/patient_list.html:45
+msgid "in advance"
+msgstr "in anticipo"
+
 #: templates/people/patient_list.html:45 templates/visits/_tab.html:12
 #: templates/visits/_tab.html:13
 msgid "paid"
@@ -4878,6 +4846,10 @@ msgstr "Fissa quelle importanti dalla cronologia per tenerle qui."
 #: templates/people/person_detail.html:124
 msgid "Patient file sections"
 msgstr "Sezioni della scheda paziente"
+
+#: templates/people/person_detail.html:134
+msgid "Came from"
+msgstr "Provenienza"
 
 #: templates/people/person_detail.html:135
 #, python-format
@@ -5662,6 +5634,31 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "payments minus refunds"
+#~ msgstr "pagamenti meno rimborsi"
+
+#~ msgid "see each payment"
+#~ msgstr "vedi ogni pagamento"
+
+#~ msgid "Per patient"
+#~ msgstr "Per paziente"
+
+#~ msgid "Paid in period"
+#~ msgstr "Pagato nel periodo"
+
+#~ msgid "Costs in period"
+#~ msgstr "Costi nel periodo"
+
+#~ msgid ""
+#~ "Tap a column title to sort. All amounts in euros; lek amounts use the "
+#~ "exchange rate of their day."
+#~ msgstr ""
+#~ "Tocca il titolo di una colonna per ordinare. Tutti gli importi in euro; "
+#~ "gli importi in lek usano il cambio del loro giorno."
+
+#~ msgid "No payments or costs in this period."
+#~ msgstr "Nessun pagamento o costo in questo periodo."
 
 #, python-format
 #~ msgid "%(n)s payment in this period"

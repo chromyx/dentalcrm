@@ -12,20 +12,28 @@
   <nav class="segmented" aria-label="{% translate 'Period' %}">
     {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
+  <form method="get" class="fin-dates">
+    <input type="date" name="from" value="{% if period == 'custom' %}{{ start|date:'Y-m-d' }}{% endif %}" required aria-label="{% translate 'From' %}">
+    <span>–</span>
+    <input type="date" name="to" value="{% if period == 'custom' %}{{ end|date:'Y-m-d' }}{% endif %}" required aria-label="{% translate 'to' %}">
+    <button class="btn small{% if period == 'custom' %} primary{% endif %}" type="submit">{% translate "Show" %}</button>
+  </form>
   {% if start %}<span class="muted small">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}
 </div>
 
 <section class="card">
-  <h2>{% translate "Payments" %} <span class="count">{{ payments|length }}</span></h2>
+  <div class="card-head"><h2>{% translate "Payments" %} <span class="count">{{ payments|length }}</span></h2>
+    {% if payments %}<input type="search" id="pay-search" class="fin-search" placeholder="{% translate 'Find a patient' %}" aria-label="{% translate 'Find a patient' %}">{% endif %}
+  </div>
   <p class="muted small">{% translate "Every payment counted in “Received”. Open one to correct it, or archive it if it was entered by mistake." %}</p>
   {% if payments %}
   <div class="table-wrap">
-  <table class="table">
+  <table class="table" id="pay-table">
     <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Patient" %}</th><th class="num">{% translate "Amount" %}</th>
       <th>{% translate "Method" %}</th><th>{% translate "Entered in the CRM" %}</th><th></th></tr></thead>
     <tbody>
     {% for p in payments %}
-      <tr>
+      <tr data-q="{{ p.person.display_name|lower }} {{ p.get_method_display|lower }} {{ p.date|date:'d.m.Y' }}">
         <td>{{ p.date|date:"d.m.Y" }}</td>
         <td><a href="{% url 'people:detail' p.person.pk %}?tab=money">{{ p.person.display_name }}</a>{% if p.kind == "refund" %} <span class="pill">{{ p.get_kind_display }}</span>{% endif %}</td>
         <td class="num{% if p.kind == 'refund' %} danger-text{% endif %}"><strong>{% if p.kind == "refund" %}−{% endif %}{% money p.amount p.currency %}</strong></td>
@@ -37,6 +45,21 @@
     </tbody>
   </table>
   </div>
+  <p class="muted" id="pay-none" hidden>{% translate "No payment matches." %}</p>
   {% else %}<p class="muted">{% translate "No payments in this period." %}</p>{% endif %}
 </section>
+<script>
+(function () {
+  // Find a payment by patient, method or date.
+  var search = document.getElementById("pay-search"), none = document.getElementById("pay-none");
+  if (!search) { return; }
+  search.addEventListener("input", function () {
+    var q = search.value.trim().toLowerCase(), shown = 0;
+    document.querySelectorAll("#pay-table tbody tr").forEach(function (tr) {
+      tr.hidden = q && tr.dataset.q.indexOf(q) < 0; if (!tr.hidden) { shown++; }
+    });
+    none.hidden = shown > 0;
+  });
+})();
+</script>
 {% endblock %}

@@ -63,7 +63,7 @@ def test_clinic_figures(clinic):
 def test_page_and_export(client, django_user_model, clinic):
     client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
     html = client.get(reverse("finance:overview"), {"from": "2026-01-01", "to": "2026-01-31"}).content.decode()
-    assert "Anna Rossi" in html and "Bruno Verdi" in html and "Patients who still owe" in html
+    assert "Patients who still owe" in html and "Per patient" not in html
     csv = client.get(reverse("finance:overview"), {"from": "2026-01-01", "to": "2026-01-31", "export": "csv"})
     text = csv.content.decode("utf-8-sig")
     assert csv["Content-Type"].startswith("text/csv") and "Anna Rossi" in text and "-120.00" in text and "-50.00" in text

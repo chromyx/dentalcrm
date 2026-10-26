@@ -844,7 +844,6 @@ IT = {
     'Period': 'Periodo',
     'Costs': 'Costi',
     'No costs in this period.': 'Nessun costo in questo periodo.',
-    'Per patient': 'Per paziente',
     # Phase 1: price-list rows, video calls, Today
     'A call needs a time.': 'Una chiamata ha bisogno di un orario.',
     'Video call': 'Videochiamata',
@@ -893,7 +892,6 @@ IT = {
     'to': 'a',
     'Show': 'Mostra',
     'Received': 'Incassato',
-    'payments minus refunds': 'pagamenti meno rimborsi',
     'Net': 'Netto',
     'received minus costs': 'incassato meno costi',
     'Still to be paid': 'Ancora da incassare',
@@ -904,10 +902,6 @@ IT = {
     'Patients who still owe': 'Pazienti che devono ancora pagare',
     'Nobody owes anything.': 'Nessuno deve nulla.',
     'Find a patient': 'Trova un paziente',
-    'Paid in period': 'Pagato nel periodo',
-    'Costs in period': 'Costi nel periodo',
-    'Tap a column title to sort. All amounts in euros; lek amounts use the exchange rate of their day.': 'Tocca il titolo di una colonna per ordinare. Tutti gli importi in euro; gli importi in lek usano il cambio del loro giorno.',
-    'No payments or costs in this period.': 'Nessun pagamento o costo in questo periodo.',
     'New payment': 'Nuovo pagamento',
     'Save payment': 'Salva pagamento',
     'Receipt PDF': 'PDF della ricevuta',
@@ -1321,12 +1315,12 @@ IT = {
     "every campaign, from the start, past expense included": "ogni campagna, dall'inizio, spesa passata inclusa",
     "in this period": "in questo periodo",
     "Local test copy on this computer: sample data and test payments, not the live clinic's numbers.": "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica.",
-    "see each payment": "vedi ogni pagamento",
     "Every payment counted in “Received”. Open one to correct it, or archive it if it was entered by mistake.": "Ogni pagamento contato in “Incassato”. Aprilo per correggerlo, o archivialo se è stato inserito per errore.",
     "Open": "Apri",
     "Entered in the CRM": "Inserito nel CRM",
     "Method": "Metodo",
     "No payments in this period.": "Nessun pagamento in questo periodo.",
+    "No payment matches.": "Nessun pagamento corrisponde.",
 }
 
 PLURALS = {

@@ -166,9 +166,9 @@ def test_the_whole_flow(client, django_user_model):
                  "visits:calendar", "gcal:page", "core:data"):
         assert client.get(reverse(name)).status_code == 200, name
 
-    # 12. Finances: received €500, costs €130; the patient is in the list and still owes; the export includes both.
-    finances = client.get(reverse("finance:overview")).content.decode()
-    assert "Giulia Bianchi" in finances and "€275.00" in finances  # net: €500 − €130 − €95
+    # 12. Finances: received €500, costs €130; Received lists the patient's payment; the export includes both.
+    received = client.get(reverse("finance:received")).content.decode()
+    assert "Giulia Bianchi" in received and "€500.00" in received
     export = client.get(reverse("finance:overview"), {"export": "csv"}).content.decode("utf-8-sig")
     assert "500.00" in export and "-130.00" in export and "1200.00" not in export  # not paid yet: not in the export
     assert client.get(reverse("core:patient_export", args=[person.pk]))["Content-Type"] == "application/zip"
