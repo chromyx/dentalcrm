@@ -45,6 +45,10 @@
       <small class="muted">{{ lead.received_at|date:"d.m.Y" }}{% if lead.source %} · {{ lead.source }}{% endif %}{% if lead.campaign_label %} · {{ lead.campaign_label }}{% endif %}</small>
       <small class="muted">{{ lead.person.phone|phone }}</small>
     </span>
+    <span class="row-side">
+      <span class="pill stage-{{ lead.stage }}">{{ lead.get_stage_display }}</span>
+      <small class="muted">{% if lead.person.last_contacted_at %}{% blocktranslate with when=lead.person.last_contacted_at|timesince %}contact {{ when }} ago{% endblocktranslate %}{% else %}{% blocktranslate with when=lead.received_at|timesince %}arrived {{ when }} ago{% endblocktranslate %}{% endif %}</small>
+    </span>
   </a>
 {% empty %}
   <div class="card muted">{% translate "No leads here." %}</div>

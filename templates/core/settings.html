@@ -5,15 +5,21 @@
 {% block content %}
 <h1>{% translate "Settings" %}</h1>
 
-<section class="card">
-  <h2>{% translate "Price list and preventiv texts" %}</h2>
-  <p class="muted">{% translate "Services and prices, packages, and the text sections used on preventivs." %}</p>
-  <div class="actions">
-    <a class="btn primary" href="{% url 'catalogue:services' %}">{% translate "Price list" %}</a>
-    <a class="btn" href="{% url 'catalogue:packages' %}">{% translate "Packages" %}</a>
-    <a class="btn" href="{% url 'catalogue:texts' %}">{% translate "Text blocks" %}</a>
-  </div>
-</section>
+<nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
+  <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments, packages, texts" %}</small></a>
+  <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
+  <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>
+  <a href="#preventiv"><span class="ico">📄</span><strong>{% translate "Preventiv defaults" %}</strong><small>{% translate "Validity, colours, currency" %}</small></a>
+  <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
+  {% if user.is_staff %}
+  <a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>
+  <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>Google Calendar</strong><small>{% translate "Visits and calls on your phone" %}</small></a>
+  <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
+  <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% translate "Every night, tested weekly" %}</small></a>
+  {% endif %}
+  <a href="{% url 'audit:history' %}"><span class="ico">🕘</span><strong>{% translate "History of changes" %}</strong><small>{% translate "Who changed what, when" %}</small></a>
+</nav>
+
 
 <section class="card" id="details">
   <h2>{% translate "Clinic details" %}</h2>
@@ -77,24 +83,6 @@
 
 {% if user.is_staff %}
 <section class="card">
-  <h2>Meta <span class="muted h-sub">Facebook · Instagram</span></h2>
-  <p class="muted">{% translate "Leads from your Meta forms and ad spend, fetched automatically." %}</p>
-  <a class="btn" href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a>
-</section>
-
-<section class="card">
-  <h2>{% translate "Data and exports" %}</h2>
-  <p class="muted">{% translate "How much the CRM holds, and every table as Excel-ready files." %}</p>
-  <a class="btn" href="{% url 'core:data' %}">{% translate "Open Data and exports" %}</a>
-</section>
-
-<section class="card">
-  <h2>Google Calendar</h2>
-  <p class="muted">{% translate "Visits, appointments, calls and flights shown in the clinic's Google Calendar." %}</p>
-  <a class="btn" href="{% url 'gcal:page' %}">{% translate "Open Google Calendar settings" %}</a>
-</section>
-
-<section class="card">
   <h2>{% translate "Backups" %}</h2>
   {% include "backups/_problems.html" with status=backup_status %}
   <p class="muted">{% if backup_status.last_ok %}{% blocktranslate with when=backup_status.last_ok.finished_at|date:"d.m.Y H:i" %}Last good backup: {{ when }}.{% endblocktranslate %}{% else %}{% translate "No backup yet." %}{% endif %}</p>
@@ -102,17 +90,5 @@
 </section>
 {% endif %}
 
-<section class="card">
-  <h2>{% translate "History of changes" %}</h2>
-  <p class="muted">{% translate "Every change in the CRM is recorded automatically." %}</p>
-  <div class="actions">
-    <a class="btn" href="{% url 'audit:history' %}">{% translate "Open history" %}</a>
-    {% if user.is_staff %}<a class="btn" href="{% url 'core:system_check' %}">{% translate "System check" %}</a>{% endif %}
-  </div>
-</section>
 
-<section class="card">
-  <h2>{% translate "Coming to Settings later" %}</h2>
-  <p class="muted">{% translate "Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp connections (D4, E1–E4), export options (F1)." %}</p>
-</section>
 {% endblock %}

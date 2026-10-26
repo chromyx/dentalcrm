@@ -101,7 +101,6 @@ IT = {
         "Un nuovo tasso vale da ora in poi. Gli importi già registrati mantengono il tasso con cui sono stati convertiti.",
     "Add new rate": "Aggiungi nuovo tasso",
     "History": "Storico",
-    "Coming to Settings later": "In arrivo nelle Impostazioni",
     # A5 history, archiving
     "Created": "Creato",
     "Changed": "Modificato",
@@ -129,8 +128,6 @@ IT = {
     "Newer": "Più recenti",
     "Page %(n)s of %(total)s": "Pagina %(n)s di %(total)s",
     "Older": "Meno recenti",
-    "Every change in the CRM is recorded automatically.": "Ogni modifica nel CRM viene registrata automaticamente.",
-    "Open history": "Apri cronologia",
     # A6 patients and leads
     "Use a two-letter country code such as IT or AL.": "Usa un codice paese di due lettere, come IT o AL.",
     "The image must be smaller than %(mb)s MB.": "L'immagine deve essere più piccola di %(mb)s MB.",
@@ -413,11 +410,6 @@ IT = {
         "Sezioni da selezionare nel preventivo (servizi inclusi, materiali, nota clinica…). Scrivile una volta in inglese e italiano; adattale al singolo preventivo se serve.",
     "suggested above €%(amount)s": "suggerito sopra €%(amount)s",
     "No text blocks yet.": "Ancora nessun blocco di testo.",
-    "Price list and preventiv texts": "Listino e testi dei preventivi",
-    "Services and prices, packages, and the text sections used on preventivs.":
-        "Servizi e prezzi, pacchetti e le sezioni di testo usate nei preventivi.",
-    "Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp connections (D4, E1–E4), export options (F1).":
-        "Campi personalizzati (B3), regole di richiamo (D2), collegamenti Google Calendar, Meta e WhatsApp (D4, E1–E4), opzioni di esportazione (F1).",
     # A7b/A7c contact tracking, Today, board
     'lead turns red after (days without contact)': 'il contatto diventa rosso dopo (giorni senza contatto)',
     'On the lead board and the Today page.': 'Nella bacheca dei contatti e nella pagina Oggi.',
@@ -706,8 +698,6 @@ IT = {
     'Add treatment': 'Aggiungi trattamento',
     'Alternative options (A / B / C)': 'Opzioni alternative (A / B / C)',
     'Name an option to offer alternatives, then set the Option column of its treatments. Treatments without an option belong to every option. Clear a name to remove that option.': "Dai un nome a un'opzione per offrire alternative, poi imposta la colonna Opzione dei suoi trattamenti. I trattamenti senza opzione valgono per tutte le opzioni. Cancella un nome per togliere quell'opzione.",
-    'Prices on the preventiv': 'Prezzi sul preventivo',
-    'Visit descriptions and texts': 'Descrizioni delle visite e testi',
     'Each visit gets a description; the PDF adds “amount for the planned treatments” under it automatically. Tick a text to remove it.': 'Ogni visita ha una descrizione; il PDF aggiunge automaticamente sotto “importo per le prestazioni previste”. Spunta un testo per toglierlo.',
     'New text (optional)': 'Nuovo testo (facoltativo)',
     'never printed': 'mai stampata',
@@ -992,7 +982,6 @@ IT = {
     "Use the same name as the leads' campaign, e.g. “Google – implants”.": 'Usa lo stesso nome della campagna dei contatti, es. “Google – impianti”.',
     'Spend saved.': 'Spesa salvata.',
     'Spend removed.': 'Spesa tolta.',
-    'Leads from your Meta forms and ad spend, fetched automatically.': 'Contatti dai moduli Meta e spesa pubblicitaria, scaricati automaticamente.',
     'Open Meta settings': 'Apri le impostazioni Meta',
     'Lead cost': 'Costo del contatto',
     'advertising, travel and clinic costs': 'pubblicità, viaggi e costi della clinica',
@@ -1122,7 +1111,6 @@ IT = {
     'The Google login could not be confirmed. Please press Connect again.': "L'accesso Google non è stato confermato. Premi di nuovo Collega.",
     'Google login was cancelled.': 'Accesso Google annullato.',
     'Connected to Google Calendar (%(n)s events added).': 'Collegato a Google Calendar (%(n)s eventi aggiunti).',
-    "Visits, appointments, calls and flights shown in the clinic's Google Calendar.": 'Visite, appuntamenti, chiamate e voli mostrati nel Google Calendar della clinica.',
     'Open Google Calendar settings': 'Apri le impostazioni di Google Calendar',
     'Last sync': 'Ultima sincronizzazione',
     'Last problem': 'Ultimo problema',
@@ -1147,8 +1135,6 @@ IT = {
     'Records': 'Record',
     'of which archived': 'di cui archiviati',
     'Archived records are kept, never deleted, and can be restored.': 'I record archiviati vengono conservati, mai cancellati, e si possono ripristinare.',
-    'How much the CRM holds, and every table as Excel-ready files.': 'Quanto contiene il CRM, e ogni tabella come file pronti per Excel.',
-    'Open Data and exports': 'Apri Dati ed esportazioni',
     'Download everything about this patient (ZIP)': 'Scarica tutto su questo paziente (ZIP)',
     'The day at a glance': 'La giornata in breve',
     'Follow-ups due': 'Richiami da fare',
@@ -1160,6 +1146,17 @@ IT = {
     'Texts on the PDF': 'Testi sul PDF',
     'Conditions and internal note': 'Condizioni e nota interna',
     'nothing paid yet': 'ancora nulla pagato',
+    'Treatments, packages, texts': 'Trattamenti, pacchetti, testi',
+    'Name, address, contacts': 'Nome, indirizzo, contatti',
+    'On the menu and every PDF': 'Nel menu e su ogni PDF',
+    'Validity, colours, currency': 'Validità, colori, valuta',
+    'Exchange rate': 'Cambio',
+    'Leads and ad spend': 'Contatti e spesa pubblicitaria',
+    'Visits and calls on your phone': 'Visite e chiamate sul telefono',
+    'Everything as Excel files': 'Tutto come file Excel',
+    'Every night, tested weekly': 'Ogni notte, verificati ogni settimana',
+    'Who changed what, when': 'Chi ha cambiato cosa, e quando',
+    'contact %(when)s ago': 'contatto %(when)s fa',
 }
 
 PLURALS = {

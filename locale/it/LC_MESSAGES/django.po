@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 10:56+0100\n"
+"POT-Creation-Date: 2026-10-26 11:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -597,7 +597,8 @@ msgstr "Campagne"
 #: templates/backups/backups.html:6 templates/catalogue/_subnav.html:1
 #: templates/core/data.html:6 templates/core/settings.html:3
 #: templates/core/settings.html:4 templates/core/settings.html:6
-#: templates/gcal/google.html:6 templates/marketing/meta.html:6
+#: templates/core/settings.html:8 templates/gcal/google.html:6
+#: templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Impostazioni"
 
@@ -2411,7 +2412,7 @@ msgid "Back to the CRM"
 msgstr "Torna al CRM"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:106
+#: templates/audit/history.html:7 templates/core/settings.html:20
 msgid "History of changes"
 msgstr "Cronologia delle modifiche"
 
@@ -2501,12 +2502,13 @@ msgstr "Nessun test di ripristino nell'ultima settimana."
 msgid "The last restore test failed."
 msgstr "L'ultimo test di ripristino non è riuscito."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:101
+#: templates/backups/_problems.html:13 templates/core/settings.html:89
 msgid "Open Backups"
 msgstr "Apri Backup"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:98
+#: templates/backups/backups.html:7 templates/core/settings.html:18
+#: templates/core/settings.html:86
 msgid "Backups"
 msgstr "Backup"
 
@@ -2648,19 +2650,18 @@ msgstr "Sezioni del listino"
 
 #: templates/catalogue/_subnav.html:3 templates/catalogue/service_list.html:3
 #: templates/catalogue/service_list.html:4
-#: templates/catalogue/service_list.html:7 templates/core/settings.html:12
+#: templates/catalogue/service_list.html:7 templates/core/settings.html:9
 msgid "Price list"
 msgstr "Listino prezzi"
 
 #: templates/catalogue/_subnav.html:4 templates/catalogue/package_list.html:3
 #: templates/catalogue/package_list.html:4
-#: templates/catalogue/package_list.html:8 templates/core/settings.html:13
+#: templates/catalogue/package_list.html:8
 msgid "Packages"
 msgstr "Pacchetti"
 
 #: templates/catalogue/_subnav.html:5 templates/catalogue/text_list.html:3
 #: templates/catalogue/text_list.html:4 templates/catalogue/text_list.html:8
-#: templates/core/settings.html:14
 msgid "Text blocks"
 msgstr "Blocchi di testo"
 
@@ -2826,7 +2827,7 @@ msgid "No text blocks yet."
 msgstr "Ancora nessun blocco di testo."
 
 #: templates/core/data.html:3 templates/core/data.html:4
-#: templates/core/data.html:8 templates/core/settings.html:86
+#: templates/core/data.html:8 templates/core/settings.html:17
 msgid "Data and exports"
 msgstr "Dati ed esportazioni"
 
@@ -2878,146 +2879,132 @@ msgid "Nothing here works yet, so no data can be entered or lost on this page."
 msgstr "Qui non funziona ancora nulla, quindi nessun dato può essere inserito o perso in questa pagina."
 
 #: templates/core/settings.html:9
-msgid "Price list and preventiv texts"
-msgstr "Listino e testi dei preventivi"
+msgid "Treatments, packages, texts"
+msgstr "Trattamenti, pacchetti, testi"
 
-#: templates/core/settings.html:10
-msgid ""
-"Services and prices, packages, and the text sections used on preventivs."
-msgstr "Servizi e prezzi, pacchetti e le sezioni di testo usate nei preventivi."
-
-#: templates/core/settings.html:19
+#: templates/core/settings.html:10 templates/core/settings.html:25
 msgid "Clinic details"
 msgstr "Dati della clinica"
 
-#: templates/core/settings.html:20
-msgid "Used on preventivs, PDFs and across the CRM."
-msgstr "Usati nei preventivi, nei PDF e in tutto il CRM."
+#: templates/core/settings.html:10
+msgid "Name, address, contacts"
+msgstr "Nome, indirizzo, contatti"
 
-#: templates/core/settings.html:24
-msgid "Save details"
-msgstr "Salva i dati"
-
-#: templates/core/settings.html:29
+#: templates/core/settings.html:11 templates/core/settings.html:35
 msgid "Logo"
 msgstr "Logo"
 
-#: templates/core/settings.html:31
-msgid "Clinic logo"
-msgstr "Logo della clinica"
+#: templates/core/settings.html:11
+msgid "On the menu and every PDF"
+msgstr "Nel menu e su ogni PDF"
 
-#: templates/core/settings.html:33
-msgid "Remove logo"
-msgstr "Rimuovi logo"
-
-#: templates/core/settings.html:35
-msgid "No logo yet. Preventivs show the clinic name instead."
-msgstr "Nessun logo. I preventivi mostrano invece il nome della clinica."
-
-#: templates/core/settings.html:40
-msgid "PNG, JPEG or WEBP, up to 2 MB."
-msgstr "PNG, JPEG o WEBP, fino a 2 MB."
-
-#: templates/core/settings.html:41
-msgid "Upload logo"
-msgstr "Carica logo"
-
-#: templates/core/settings.html:46
+#: templates/core/settings.html:12 templates/core/settings.html:52
 msgid "Preventiv defaults"
 msgstr "Impostazioni dei preventivi"
 
-#: templates/core/settings.html:50
+#: templates/core/settings.html:12
+msgid "Validity, colours, currency"
+msgstr "Validità, colori, valuta"
+
+#: templates/core/settings.html:13
+msgid "Exchange rate"
+msgstr "Cambio"
+
+#: templates/core/settings.html:15
+msgid "Leads and ad spend"
+msgstr "Contatti e spesa pubblicitaria"
+
+#: templates/core/settings.html:16
+msgid "Visits and calls on your phone"
+msgstr "Visite e chiamate sul telefono"
+
+#: templates/core/settings.html:17
+msgid "Everything as Excel files"
+msgstr "Tutto come file Excel"
+
+#: templates/core/settings.html:18
+msgid "Every night, tested weekly"
+msgstr "Ogni notte, verificati ogni settimana"
+
+#: templates/core/settings.html:20
+msgid "Who changed what, when"
+msgstr "Chi ha cambiato cosa, e quando"
+
+#: templates/core/settings.html:26
+msgid "Used on preventivs, PDFs and across the CRM."
+msgstr "Usati nei preventivi, nei PDF e in tutto il CRM."
+
+#: templates/core/settings.html:30
+msgid "Save details"
+msgstr "Salva i dati"
+
+#: templates/core/settings.html:37
+msgid "Clinic logo"
+msgstr "Logo della clinica"
+
+#: templates/core/settings.html:39
+msgid "Remove logo"
+msgstr "Rimuovi logo"
+
+#: templates/core/settings.html:41
+msgid "No logo yet. Preventivs show the clinic name instead."
+msgstr "Nessun logo. I preventivi mostrano invece il nome della clinica."
+
+#: templates/core/settings.html:46
+msgid "PNG, JPEG or WEBP, up to 2 MB."
+msgstr "PNG, JPEG o WEBP, fino a 2 MB."
+
+#: templates/core/settings.html:47
+msgid "Upload logo"
+msgstr "Carica logo"
+
+#: templates/core/settings.html:56
 msgid "Save defaults"
 msgstr "Salva impostazioni"
 
-#: templates/core/settings.html:55
+#: templates/core/settings.html:61
 msgid "Exchange rate EUR → ALL"
 msgstr "Tasso di cambio EUR → ALL"
 
-#: templates/core/settings.html:57
+#: templates/core/settings.html:63
 msgid "Current rate"
 msgstr "Tasso attuale"
 
-#: templates/core/settings.html:58
+#: templates/core/settings.html:64
 msgid "since"
 msgstr "dal"
 
-#: templates/core/settings.html:60
+#: templates/core/settings.html:66
 msgid "No rate yet. Add one before recording amounts in lek."
 msgstr "Nessun tasso. Aggiungine uno prima di registrare importi in lek."
 
-#: templates/core/settings.html:62
+#: templates/core/settings.html:68
 msgid ""
 "A new rate applies from now on. Amounts already recorded keep the rate they "
 "were converted with."
 msgstr "Un nuovo tasso vale da ora in poi. Gli importi già registrati mantengono il tasso con cui sono stati convertiti."
 
-#: templates/core/settings.html:66
+#: templates/core/settings.html:72
 msgid "Add new rate"
 msgstr "Aggiungi nuovo tasso"
 
-#: templates/core/settings.html:69
+#: templates/core/settings.html:75
 msgid "History"
 msgstr "Storico"
 
-#: templates/core/settings.html:81
-msgid "Leads from your Meta forms and ad spend, fetched automatically."
-msgstr "Contatti dai moduli Meta e spesa pubblicitaria, scaricati automaticamente."
-
-#: templates/core/settings.html:82 templates/marketing/campaigns.html:11
-#: templates/people/today.html:13
-msgid "Open Meta settings"
-msgstr "Apri le impostazioni Meta"
-
-#: templates/core/settings.html:87
-msgid "How much the CRM holds, and every table as Excel-ready files."
-msgstr "Quanto contiene il CRM, e ogni tabella come file pronti per Excel."
-
 #: templates/core/settings.html:88
-msgid "Open Data and exports"
-msgstr "Apri Dati ed esportazioni"
-
-#: templates/core/settings.html:93
-msgid ""
-"Visits, appointments, calls and flights shown in the clinic's Google "
-"Calendar."
-msgstr "Visite, appuntamenti, chiamate e voli mostrati nel Google Calendar della clinica."
-
-#: templates/core/settings.html:94 templates/people/today.html:12
-msgid "Open Google Calendar settings"
-msgstr "Apri le impostazioni di Google Calendar"
-
-#: templates/core/settings.html:100
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Ultimo backup riuscito: %(when)s."
 
-#: templates/core/settings.html:100
+#: templates/core/settings.html:88
 msgid "No backup yet."
 msgstr "Ancora nessun backup."
 
-#: templates/core/settings.html:107
-msgid "Every change in the CRM is recorded automatically."
-msgstr "Ogni modifica nel CRM viene registrata automaticamente."
-
-#: templates/core/settings.html:109
-msgid "Open history"
-msgstr "Apri cronologia"
-
-#: templates/core/settings.html:110 templates/core/system_check.html:3
-#: templates/core/system_check.html:4 templates/core/system_check.html:6
+#: templates/core/system_check.html:3 templates/core/system_check.html:4
+#: templates/core/system_check.html:6
 msgid "System check"
 msgstr "Controllo del sistema"
-
-#: templates/core/settings.html:115
-msgid "Coming to Settings later"
-msgstr "In arrivo nelle Impostazioni"
-
-#: templates/core/settings.html:116
-msgid ""
-"Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and WhatsApp "
-"connections (D4, E1–E4), export options (F1)."
-msgstr "Campi personalizzati (B3), regole di richiamo (D2), collegamenti Google Calendar, Meta e WhatsApp (D4, E1–E4), opzioni di esportazione (F1)."
 
 #: templates/core/system_check.html:9
 msgid "Everything is running."
@@ -3633,6 +3620,10 @@ msgstr "Collega Meta"
 msgid "Meta sync problem:"
 msgstr "Problema di sincronizzazione Meta:"
 
+#: templates/marketing/campaigns.html:11 templates/people/today.html:13
+msgid "Open Meta settings"
+msgstr "Apri le impostazioni Meta"
+
 #: templates/marketing/campaigns.html:26
 msgid "in the CRM"
 msgstr "nel CRM"
@@ -3830,7 +3821,7 @@ msgstr "ESEMPIO"
 msgid "last contact %(when)s ago"
 msgstr "ultimo contatto %(when)s fa"
 
-#: templates/people/_lead_row.html:5
+#: templates/people/_lead_row.html:5 templates/people/lead_list.html:50
 #, python-format
 msgid "arrived %(when)s ago"
 msgstr "arrivato %(when)s fa"
@@ -4058,6 +4049,11 @@ msgid "Name A–Z"
 msgstr "Nome A–Z"
 
 #: templates/people/lead_list.html:50
+#, python-format
+msgid "contact %(when)s ago"
+msgstr "contatto %(when)s fa"
+
+#: templates/people/lead_list.html:54
 msgid "No leads here."
 msgstr "Nessun contatto qui."
 
@@ -4319,6 +4315,10 @@ msgstr "Scrivi almeno 2 caratteri."
 #: templates/people/today.html:12
 msgid "Google Calendar sync problem:"
 msgstr "Problema di sincronizzazione Google Calendar:"
+
+#: templates/people/today.html:12
+msgid "Open Google Calendar settings"
+msgstr "Apri le impostazioni di Google Calendar"
 
 #: templates/people/today.html:14
 msgid "The day at a glance"
@@ -4877,6 +4877,47 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:94
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Price list and preventiv texts"
+#~ msgstr "Listino e testi dei preventivi"
+
+#~ msgid ""
+#~ "Services and prices, packages, and the text sections used on preventivs."
+#~ msgstr ""
+#~ "Servizi e prezzi, pacchetti e le sezioni di testo usate nei preventivi."
+
+#~ msgid "Leads from your Meta forms and ad spend, fetched automatically."
+#~ msgstr ""
+#~ "Contatti dai moduli Meta e spesa pubblicitaria, scaricati automaticamente."
+
+#~ msgid "How much the CRM holds, and every table as Excel-ready files."
+#~ msgstr "Quanto contiene il CRM, e ogni tabella come file pronti per Excel."
+
+#~ msgid "Open Data and exports"
+#~ msgstr "Apri Dati ed esportazioni"
+
+#~ msgid ""
+#~ "Visits, appointments, calls and flights shown in the clinic's Google "
+#~ "Calendar."
+#~ msgstr ""
+#~ "Visite, appuntamenti, chiamate e voli mostrati nel Google Calendar della "
+#~ "clinica."
+
+#~ msgid "Every change in the CRM is recorded automatically."
+#~ msgstr "Ogni modifica nel CRM viene registrata automaticamente."
+
+#~ msgid "Open history"
+#~ msgstr "Apri cronologia"
+
+#~ msgid "Coming to Settings later"
+#~ msgstr "In arrivo nelle Impostazioni"
+
+#~ msgid ""
+#~ "Custom fields (B3), follow-up rules (D2), Google Calendar, Meta and "
+#~ "WhatsApp connections (D4, E1–E4), export options (F1)."
+#~ msgstr ""
+#~ "Campi personalizzati (B3), regole di richiamo (D2), collegamenti Google "
+#~ "Calendar, Meta e WhatsApp (D4, E1–E4), opzioni di esportazione (F1)."
 
 #~ msgid "Prices on the preventiv"
 #~ msgstr "Prezzi sul preventivo"
