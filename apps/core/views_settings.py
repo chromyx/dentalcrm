@@ -6,6 +6,7 @@ from PIL import Image
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET
@@ -66,6 +67,16 @@ def settings_page(request):
             clinic.app_icon.storage.delete(name)
             messages.success(request, _("App icon removed. The standard icon is used again."))
             return redirect("core:settings")
+        elif section == "rate_update":
+            from .exchange import RateError, update
+
+            try:
+                row = update()
+            except (RateError, OSError) as exc:
+                messages.error(request, _("Could not read the Bank of Albania rate: %(error)s") % {"error": exc})
+            else:
+                messages.success(request, _("Rate updated: %(rate)s.") % {"rate": row} if row else _("Already up to date."))
+            return redirect(f"{reverse('core:settings')}#rate")
         elif section == "rate":
             form = ExchangeRateForm(request.POST)
             if form.is_valid():

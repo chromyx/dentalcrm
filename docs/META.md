@@ -1,10 +1,11 @@
 # Connecting Meta (Facebook and Instagram): leads and ad spend
 
 **What it gives you:**
-- **Leads arrive by themselves.** Every 15 minutes, new leads from your lead forms (Facebook and Instagram) appear in the CRM:
+- **Leads arrive by themselves.** Every 2 minutes, new leads from your lead forms (Facebook and Instagram) appear in the CRM:
   - name, phone and email
   - the campaign, ad set and ad they came from
   - their form answers, as a note
+  - Why not instantly? Meta's instant notifications (webhooks) need the page permission `pages_manage_metadata`, which can change page settings. The CRM stays **read-only**, so it checks every 2 minutes instead (about 6 small read requests a minute, far below Meta's limits).
 - **Duplicates are recognised.** A phone number or email already in the CRM joins that person instead of creating a duplicate.
 - **Ad spend is fetched every morning**, per campaign and day. Each lead then gets its **cost** automatically: campaign spend that month ÷ leads from that campaign that month.
 - **Campaigns page:** spend, leads, patients, cost per lead, cost per patient, and money received per campaign.

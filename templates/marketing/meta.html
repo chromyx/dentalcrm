@@ -19,7 +19,7 @@
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sync"><button class="btn primary" type="submit">{% translate "Sync now" %}</button></form>
       <form method="post" data-confirm="{% translate "Disconnect Meta? Imported leads and spend stay." %}" data-danger>{% csrf_token %}<input type="hidden" name="action" value="disconnect"><button class="btn" type="submit">{% translate "Disconnect" %}</button></form>
     </div>
-    <p class="muted small">{% translate "New leads are fetched every 15 minutes, ad spend every morning." %}</p>
+    <p class="muted small">{% translate "New leads are fetched every 2 minutes, ad spend every morning." %}</p>
   {% else %}
     <p class="muted">{% translate "Not connected yet. Follow docs/META.md to create the access key in Meta Business Settings, then paste it below." %}</p>
   {% endif %}

@@ -3,10 +3,17 @@ from celery import shared_task
 
 @shared_task(name="marketing.sync_leads")
 def sync_leads():
-    """Every 15 minutes: new leads from Meta. Does nothing until Meta is connected."""
+    """Every 2 minutes: new leads from Meta, so they are in the CRM about as soon as the phone rings.
+    Does nothing until Meta is connected. Quiet runs (nothing new, no error) are only kept for a day."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from .models import SyncRun
     from .services import sync_leads as run
 
     result = run()
+    SyncRun.objects.filter(kind=SyncRun.Kind.LEADS, ok=True, count=0, finished_at__lt=timezone.now() - timedelta(days=1)).delete()
     return result.count if result else 0
 
 

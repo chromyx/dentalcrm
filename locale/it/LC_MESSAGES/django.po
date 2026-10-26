@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 12:20+0100\n"
+"POT-Creation-Date: 2026-10-26 12:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -662,37 +662,51 @@ msgstr "Campagne"
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: apps/core/views_settings.py:19
+#: apps/core/views_settings.py:20
 msgid "Clinic details saved."
 msgstr "Dati della clinica salvati."
 
-#: apps/core/views_settings.py:20
+#: apps/core/views_settings.py:21
 msgid "Preventiv defaults saved."
 msgstr "Impostazioni dei preventivi salvate."
 
-#: apps/core/views_settings.py:21
+#: apps/core/views_settings.py:22
 msgid "Logo uploaded."
 msgstr "Logo caricato."
 
-#: apps/core/views_settings.py:22
+#: apps/core/views_settings.py:23
 msgid ""
 "App icon saved. Phones show it the next time the CRM is added to the home "
 "screen."
 msgstr "Icona salvata. I telefoni la mostrano la prossima volta che il CRM viene aggiunto alla schermata home."
 
-#: apps/core/views_settings.py:38
+#: apps/core/views_settings.py:39
 msgid "Only an administrator can change settings."
 msgstr "Solo un amministratore può cambiare le impostazioni."
 
-#: apps/core/views_settings.py:60
+#: apps/core/views_settings.py:61
 msgid "Logo removed."
 msgstr "Logo rimosso."
 
-#: apps/core/views_settings.py:67
+#: apps/core/views_settings.py:68
 msgid "App icon removed. The standard icon is used again."
 msgstr "Icona tolta. Si usa di nuovo l'icona standard."
 
-#: apps/core/views_settings.py:73
+#: apps/core/views_settings.py:76
+#, python-format
+msgid "Could not read the Bank of Albania rate: %(error)s"
+msgstr "Impossibile leggere il cambio della Banca d'Albania: %(error)s"
+
+#: apps/core/views_settings.py:78
+#, python-format
+msgid "Rate updated: %(rate)s."
+msgstr "Cambio aggiornato: %(rate)s."
+
+#: apps/core/views_settings.py:78
+msgid "Already up to date."
+msgstr "Già aggiornato."
+
+#: apps/core/views_settings.py:84
 msgid "New exchange rate saved. Earlier amounts keep the rate they used."
 msgstr "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato."
 
@@ -2707,13 +2721,13 @@ msgstr "Nessun test di ripristino nell'ultima settimana."
 msgid "The last restore test failed."
 msgstr "L'ultimo test di ripristino non è riuscito."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:105
+#: templates/backups/_problems.html:13 templates/core/settings.html:109
 msgid "Open Backups"
 msgstr "Apri Backup"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
 #: templates/backups/backups.html:7 templates/core/settings.html:21
-#: templates/core/settings.html:102
+#: templates/core/settings.html:106
 msgid "Backups"
 msgstr "Backup"
 
@@ -3203,24 +3217,37 @@ msgstr "Nessun tasso. Aggiungine uno prima di registrare importi in lek."
 
 #: templates/core/settings.html:84
 msgid ""
-"A new rate applies from now on. Amounts already recorded keep the rate they "
-"were converted with."
-msgstr "Un nuovo tasso vale da ora in poi. Gli importi già registrati mantengono il tasso con cui sono stati convertiti."
+"Updated by itself every working day from the official rate of the Bank of "
+"Albania. A new rate applies from now on; amounts already recorded keep the "
+"rate they were converted with."
+msgstr "Si aggiorna da solo ogni giorno lavorativo con il cambio ufficiale della Banca d'Albania. Un nuovo cambio vale da adesso; gli importi già registrati mantengono il cambio con cui sono stati convertiti."
 
-#: templates/core/settings.html:88
+#: templates/core/settings.html:85
+msgid "Update from the Bank of Albania now"
+msgstr "Aggiorna ora dalla Banca d'Albania"
+
+#: templates/core/settings.html:86
+msgid "Type a rate by hand"
+msgstr "Inserisci un cambio a mano"
+
+#: templates/core/settings.html:90
 msgid "Add new rate"
 msgstr "Aggiungi nuovo tasso"
 
-#: templates/core/settings.html:91
+#: templates/core/settings.html:92
+msgid "It applies until the bank publishes its next rate."
+msgstr "Vale finché la banca non pubblica il cambio successivo."
+
+#: templates/core/settings.html:95
 msgid "History"
 msgstr "Storico"
 
-#: templates/core/settings.html:104
+#: templates/core/settings.html:108
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Ultimo backup riuscito: %(when)s."
 
-#: templates/core/settings.html:104
+#: templates/core/settings.html:108
 msgid "No backup yet."
 msgstr "Ancora nessun backup."
 
@@ -3912,8 +3939,8 @@ msgid "Disconnect Meta? Imported leads and spend stay."
 msgstr "Scollegare Meta? Contatti e spese importati restano."
 
 #: templates/marketing/meta.html:22
-msgid "New leads are fetched every 15 minutes, ad spend every morning."
-msgstr "I nuovi contatti vengono scaricati ogni 15 minuti, la spesa ogni mattina."
+msgid "New leads are fetched every 2 minutes, ad spend every morning."
+msgstr "I nuovi contatti arrivano ogni 2 minuti, la spesa pubblicitaria ogni mattina."
 
 #: templates/marketing/meta.html:24
 msgid ""

@@ -128,7 +128,7 @@ def sync_leads():
 
     def run(conn):
         page_token, count = _page_token(conn), 0
-        for form in MetaForm.objects.filter(import_enabled=True):
+        for form in MetaForm.objects.filter(import_enabled=True).exclude(status__in=["ARCHIVED", "DELETED"]):  # those get no new leads
             window_start = timezone.now() - timedelta(days=conn.import_days)
             since = max(form.last_lead_at - timedelta(minutes=1), window_start) if form.last_lead_at else window_start
             params = {"fields": LEAD_FIELDS, "limit": 100,

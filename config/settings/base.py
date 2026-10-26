@@ -157,8 +157,9 @@ CELERY_BEAT_SCHEDULE = {
     "restore-test-weekly": {"task": "backups.restore_test", "schedule": crontab(day_of_week="sunday", hour=4, minute=30)},
     "journeys": {"task": "people.refresh_journeys", "schedule": crontab(hour=0, minute=20)},
     "auto-tags": {"task": "people.refresh_auto_tags", "schedule": crontab(minute=5)},  # hourly
-    "meta-leads": {"task": "marketing.sync_leads", "schedule": 15 * 60},
+    "meta-leads": {"task": "marketing.sync_leads", "schedule": 2 * 60},  # read-only checks, about 6 requests a minute
     "google-calendar": {"task": "gcal.sync", "schedule": 5 * 60},  # does nothing until Google is connected
+    "exchange-rate": {"task": "core.exchange_rate", "schedule": crontab(hour="13,18", minute=10, day_of_week="mon-fri")},
     "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
 }
 

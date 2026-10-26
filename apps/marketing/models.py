@@ -1,6 +1,6 @@
 """Leads and advertising from Meta (Facebook / Instagram), steps E2–E3. Setup guide: docs/META.md.
 
-Leads are fetched from the chosen lead forms every 15 minutes; ad spend per campaign and day once a day.
+Leads are fetched from the chosen lead forms every 2 minutes; ad spend per campaign and day once a day.
 A lead's cost is calculated from the spend (campaign spend in its month ÷ leads from that campaign that month),
 so nothing is copied into expenses.
 """

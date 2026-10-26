@@ -81,12 +81,16 @@
   {% else %}
     <p class="muted">{% translate "No rate yet. Add one before recording amounts in lek." %}</p>
   {% endif %}
-  <p class="muted" style="font-size:.85rem">{% translate "A new rate applies from now on. Amounts already recorded keep the rate they were converted with." %}</p>
+  <p class="muted small">{% translate "Updated by itself every working day from the official rate of the Bank of Albania. A new rate applies from now on; amounts already recorded keep the rate they were converted with." %}</p>
+  {% if user.is_staff %}<form method="post" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="section" value="rate_update"><button class="btn small" type="submit">{% translate "Update from the Bank of Albania now" %}</button></form>{% endif %}
+  <details class="more"><summary>{% translate "Type a rate by hand" %}</summary>
   <form method="post" class="form">
     {% csrf_token %}<input type="hidden" name="section" value="rate">
     {% include "partials/form_fields.html" with form=forms.rate %}
     <button class="btn primary" type="submit">{% translate "Add new rate" %}</button>
   </form>
+  <p class="muted small">{% translate "It applies until the bank publishes its next rate." %}</p>
+  </details>
   {% if rate_history %}
     <h3 style="font-size:1rem;margin-top:16px">{% translate "History" %}</h3>
     <table class="table">

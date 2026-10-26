@@ -97,8 +97,6 @@ IT = {
     "since": "dal",
     "No rate yet. Add one before recording amounts in lek.":
         "Nessun tasso. Aggiungine uno prima di registrare importi in lek.",
-    "A new rate applies from now on. Amounts already recorded keep the rate they were converted with.":
-        "Un nuovo tasso vale da ora in poi. Gli importi già registrati mantengono il tasso con cui sono stati convertiti.",
     "Add new rate": "Aggiungi nuovo tasso",
     "History": "Storico",
     # A5 history, archiving
@@ -998,7 +996,6 @@ IT = {
     'Sync now': 'Sincronizza ora',
     'Disconnect Meta? Imported leads and spend stay.': 'Scollegare Meta? Contatti e spese importati restano.',
     'Disconnect': 'Scollega',
-    'New leads are fetched every 15 minutes, ad spend every morning.': 'I nuovi contatti vengono scaricati ogni 15 minuti, la spesa ogni mattina.',
     'Not connected yet. Follow docs/META.md to create the access key in Meta Business Settings, then paste it below.': 'Non ancora collegato. Segui docs/META.md per creare la chiave nelle Impostazioni aziendali Meta, poi incollala qui sotto.',
     'Change the access key': 'Cambia la chiave di accesso',
     'Connect': 'Collega',
@@ -1218,6 +1215,14 @@ IT = {
     "How patients paid": "Come hanno pagato i pazienti",
     "Where the money went": "Dove sono andati i soldi",
     "%(margin)s%% of what came in": "%(margin)s%% di quanto è entrato",
+    "Could not read the Bank of Albania rate: %(error)s": "Impossibile leggere il cambio della Banca d'Albania: %(error)s",
+    "Rate updated: %(rate)s.": "Cambio aggiornato: %(rate)s.",
+    "Already up to date.": "Già aggiornato.",
+    "Updated by itself every working day from the official rate of the Bank of Albania. A new rate applies from now on; amounts already recorded keep the rate they were converted with.": "Si aggiorna da solo ogni giorno lavorativo con il cambio ufficiale della Banca d'Albania. Un nuovo cambio vale da adesso; gli importi già registrati mantengono il cambio con cui sono stati convertiti.",
+    "Update from the Bank of Albania now": "Aggiorna ora dalla Banca d'Albania",
+    "Type a rate by hand": "Inserisci un cambio a mano",
+    "It applies until the bank publishes its next rate.": "Vale finché la banca non pubblica il cambio successivo.",
+    "New leads are fetched every 2 minutes, ad spend every morning.": "I nuovi contatti arrivano ogni 2 minuti, la spesa pubblicitaria ogni mattina.",
 }
 
 PLURALS = {
