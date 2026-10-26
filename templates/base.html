@@ -18,10 +18,6 @@
   {# Side menu: always shown on a computer; on a phone it opens from "More" in the bottom bar. #}
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
     <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}">{% else %}{{ clinic.name }}{% endif %}</div>
-    <form class="side-search" method="get" action="{% url 'people:search' %}" role="search">
-      <input type="search" name="q" placeholder="{% translate 'Search' %}…" aria-label="{% translate 'Search' %}">
-    </form>
-    <a class="btn primary side-add" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a>
     <ul class="nav">
       {% for item in nav_items %}
         <li>

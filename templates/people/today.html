@@ -5,7 +5,6 @@
 {% block content %}
 <div class="page-head">
   <h1>{% translate "Today" %} <span class="muted h-sub">{% now "l d.m.Y" %}</span></h1>
-  <span class="actions"><a class="btn" href="{% url 'people:lead_board' %}">{% translate "Lead board" %}</a><a class="btn primary" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a></span>
 </div>
 
 {% if backup_status %}{% include "backups/_problems.html" with status=backup_status %}{% endif %}
