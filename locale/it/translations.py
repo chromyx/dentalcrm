@@ -1231,6 +1231,10 @@ IT = {
     "Patient declined this preventiv?": "Il paziente ha rifiutato questo preventivo?",
     "Why? (optional, e.g. too expensive)": "Perché? (facoltativo, es. troppo caro)",
     "Answer with another date or a note": "Rispondi con un'altra data o una nota",
+    "Next visit first": "Prima la prossima visita",
+    "Owes the most first": "Prima chi deve di più",
+    "Tags": "Tag",
+    "Sort by this column; click again to reverse": "Ordina per questa colonna; clicca di nuovo per invertire",
 }
 
 PLURALS = {

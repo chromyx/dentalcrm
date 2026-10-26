@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n people_tags %}
+{% load i18n people_tags money core_tags %}
 {% block title %}{% translate "Patients" %}{% endblock %}
 {% block mobile_title %}{% translate "Patients" %}{% endblock %}
 {% block content %}
@@ -15,10 +15,23 @@
     <option value="name" {% if filters.sort == "name" %}selected{% endif %}>{% translate "Name A–Z" %}</option>
     <option value="-created" {% if filters.sort == "-created" %}selected{% endif %}>{% translate "Newest first" %}</option>
     <option value="created" {% if filters.sort == "created" %}selected{% endif %}>{% translate "Oldest first" %}</option>
+    <option value="journey" {% if filters.sort == "journey" %}selected{% endif %}>{% translate "Journey" %}</option>
+    <option value="visit" {% if filters.sort == "visit" %}selected{% endif %}>{% translate "Next visit first" %}</option>
+    <option value="-balance" {% if filters.sort == "-balance" %}selected{% endif %}>{% translate "Owes the most first" %}</option>
   </select>
 </form>
 
-<div class="list">
+<div class="list patient-sheet">
+  {% if page.object_list %}
+  <div class="sheet-head" role="presentation">
+    <a href="?{% sort_link filters 'name' %}" class="{% if filters.sort == 'name' %}on{% endif %}">{% translate "Patient" %}{% if filters.sort == "name" %} ↓{% endif %}</a>
+    <span>{% translate "Tags" %}</span>
+    {% for key, label in columns %}
+      <a href="?{% sort_link filters key %}" class="{% if key == 'balance' %}num {% endif %}{% if filters.sort == key or filters.sort == '-'|add:key %}on{% endif %}"
+         title="{% translate 'Sort by this column; click again to reverse' %}">{{ label }}{% if filters.sort == key %} ↑{% elif filters.sort == '-'|add:key %} ↓{% endif %}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
 {% for person in page %}
   <a class="row has-meta" href="{% url 'people:detail' person.pk %}">
     {% include "people/_avatar.html" %}
@@ -26,10 +39,10 @@
       <strong>{{ person.display_name }}{% if person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}</strong>
       <small class="muted">{{ person.phone|phone }}</small>
     </span>
-    <span class="row-meta">
-      <span>{{ person.email|default:"" }}</span>
-      {% include "people/_tags_inline.html" %}
-    </span>
+    <span class="row-meta">{% include "people/_tags_inline.html" %}</span>
+    <span class="col-journey"><span class="pill j-{{ person.patient.journey_stage }}">{{ person.patient.get_journey_stage_display }}</span></span>
+    <span class="col-visit">{% with v=person.next_open_visit %}{% if v %}<strong>{% if v.date %}{{ v.date|date:"D d.m" }}{% else %}{% translate "no date yet" %}{% endif %}</strong><small class="muted">{{ v.label }} · {{ v.get_status_display|lower }}</small>{% else %}<span class="muted dash">—</span>{% endif %}{% endwith %}</span>
+    <span class="col-money num">{% if person.balance is None %}<span class="muted dash">—</span>{% elif person.balance > 0 %}<strong class="danger-text">{% money person.balance "EUR" %}</strong>{% elif person.balance < 0 %}<span class="ok-text">{% translate "in advance" %}</span>{% else %}<span class="ok-text">{% translate "paid" %}</span>{% endif %}</span>
   </a>
 {% empty %}
   <div class="card muted">{% if filters.q or filters.tag %}{% translate "No patients match." %}{% else %}{% translate "No patients yet. Add one, or convert a lead." %}{% endif %}</div>

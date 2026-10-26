@@ -12,3 +12,13 @@ def get_item(mapping, key):
         return mapping[key]
     except (KeyError, TypeError):
         return None
+
+
+@register.simple_tag
+def sort_link(filters, key):
+    """Query string for a sortable column heading: same filters, this column, reversed when it is already on."""
+    from urllib.parse import urlencode
+
+    current = filters.get("sort", "")
+    sort = f"-{key}" if current == key else key
+    return urlencode({k: v for k, v in {**filters, "sort": sort}.items() if v})

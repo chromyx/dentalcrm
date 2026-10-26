@@ -283,3 +283,31 @@ class TestPatientFile:
         Note.objects.create(person=person, text="hello")
         html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "history"}).content.decode()
         assert "Created" in html and "note: hello" in html
+
+
+def test_patient_list_columns_and_sorting(logged_in):
+    from datetime import date
+    from decimal import Decimal
+
+    from apps.finance.models import Payment
+    from apps.people import services
+    from apps.visits.models import Visit, VisitItem
+
+    def patient(first, journey):
+        person = Person.objects.create(first_name=first, last_name="Test")
+        services.make_patient(person)
+        person.patient.journey_stage = journey
+        person.patient.save()
+        return person
+
+    owes = patient("Owes", "arrived")
+    visit = Visit.objects.create(person=owes, number=1, status="booked", date=date(2030, 1, 15))
+    VisitItem.objects.create(visit=visit, name="Implant", unit_price=Decimal("900"))
+    Payment.objects.create(person=owes, amount=Decimal("100"), date=date(2026, 10, 1))
+    patient("Clear", "completed")
+    html = logged_in.get(reverse("people:patient_list"), {"sort": "-balance"}).content.decode()
+    assert html.index("Owes Test") < html.index("Clear Test")
+    assert "€800.00" in html and "15.01" in html and "j-arrived" in html
+    html = logged_in.get(reverse("people:patient_list"), {"sort": "journey"}).content.decode()
+    assert html.index("Owes Test") < html.index("Clear Test")  # Arrived comes before Completed in the journey
+    assert "sort=-journey" in html  # clicking the active heading again reverses it

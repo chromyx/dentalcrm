@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, F, IntegerField, Min, Q, Value, When
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,7 +16,11 @@ from .forms import ConvertLeadForm, LeadForm, NoteForm, PersonForm
 from .models import FollowUp, Lead, LeadSource, Note, PatientProfile, Person
 
 PAGE_SIZE = 25
-PATIENT_SORTS = {"name": ("last_name", "first_name"), "-created": ("-created_at",), "created": ("created_at",)}
+PATIENT_SORTS = {"name": ("last_name", "first_name"), "-created": ("-created_at",), "created": ("created_at",),
+                 "journey": ("journey_order", "last_name"), "-journey": ("-journey_order", "last_name"),
+                 "visit": (F("next_visit").asc(nulls_last=True), "last_name"),
+                 "-visit": (F("next_visit").desc(nulls_last=True), "last_name")}
+MONEY_SORTS = ("balance", "-balance")  # worked out per patient, so sorted after reading
 LEAD_SORTS = {"-received": ("-received_at",), "received": ("received_at",), "name": ("person__last_name", "person__first_name")}
 
 
@@ -40,18 +44,44 @@ def _page(request, qs):
 
 
 def patient_list(request):
-    qs = Person.objects.filter(patient__isnull=False, patient__archived_at__isnull=True).prefetch_related("tags")
+    """Patients with where they stand: journey, next visit, still to pay. Every column heading sorts."""
+    from apps.finance.services import money
+    from apps.visits.models import Visit
+    from apps.visits.services import OPEN
+
+    journeys = [value for value, _label in PatientProfile.Journey.choices]
+    qs = (Person.objects.filter(patient__isnull=False, patient__archived_at__isnull=True)
+          .select_related("patient").prefetch_related("tags")
+          .annotate(next_visit=Min("visits__date", filter=Q(visits__status__in=OPEN, visits__archived_at__isnull=True)),
+                    journey_order=Case(*[When(patient__journey_stage=v, then=Value(i)) for i, v in enumerate(journeys)],
+                                       default=Value(len(journeys)), output_field=IntegerField())))
     q = request.GET.get("q", "").strip()
     tag = request.GET.get("tag", "")
     sort = request.GET.get("sort", "name")
+    if sort not in PATIENT_SORTS and sort not in MONEY_SORTS:
+        sort = "name"
     qs = _search(qs, q)
     if tag.isdigit():
         qs = qs.filter(tags__id=int(tag))
     qs = qs.order_by(*PATIENT_SORTS.get(sort, PATIENT_SORTS["name"])).distinct()
+    if sort in MONEY_SORTS:  # every patient is needed to sort by what they owe
+        people = list(qs)
+        for person in people:
+            person.balance = money(person)["balance"]
+        people.sort(key=lambda p: (p.balance is None, -(p.balance or 0) if sort == "-balance" else (p.balance or 0)))
+        qs = people
     page, query_string = _page(request, qs)
+    visits = {}
+    for v in Visit.objects.filter(person__in=list(page), status__in=OPEN).order_by("date", "number"):
+        visits.setdefault(v.person_id, v)  # the first open visit: dated ones first, then projected without a date
+    for person in page:
+        person.next_open_visit = visits.get(person.pk)
+        if not hasattr(person, "balance"):
+            person.balance = money(person)["balance"]
     return render(request, "people/patient_list.html", {
         "page": page, "query_string": query_string, "tags": Tag.objects.all(),
         "filters": {"q": q, "tag": tag, "sort": sort},
+        "columns": [("journey", _("Journey")), ("visit", _("Next visit")), ("balance", _("Still to pay"))],
     })
 
 

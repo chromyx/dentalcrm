@@ -161,6 +161,33 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .chips input:focus-visible + label { outline: 2px solid var(--brand); }
 
 /* Lists */
+/* Patients: a sheet with columns; the headings sort */
+.patient-sheet .sheet-head, .patient-sheet .row { display: grid; grid-template-columns: 40px minmax(200px, 1.3fr) minmax(0, 1.2fr) 190px 170px 130px; gap: 12px; align-items: center; }
+.patient-sheet .sheet-head { padding: 9px 16px; background: #faf9f9; border-bottom: 1px solid var(--line); font-size: .78rem; font-weight: 600; color: var(--muted); }
+.patient-sheet .sheet-head > :first-child { grid-column: 1 / 3; }
+.patient-sheet .sheet-head a { color: var(--muted); text-decoration: none; }
+.patient-sheet .sheet-head a:hover, .patient-sheet .sheet-head a.on { color: var(--ink); }
+.patient-sheet .sheet-head .num, .patient-sheet .col-money { text-align: right; }
+.patient-sheet .row.has-meta .row-main { flex: none; }
+.col-visit { display: flex; flex-direction: column; font-size: .88rem; line-height: 1.3; min-width: 0; }
+.col-visit small { font-size: .76rem; }
+.col-money { font-variant-numeric: tabular-nums; font-size: .92rem; }
+.pill.j-converted, .pill.j-interested { background: var(--brand-soft); color: var(--brand-dark); border-color: var(--brand-tint); }
+.pill.j-visit_planned, .pill.j-travel_booked { background: #e0ecff; color: #1e3a8a; border-color: #c7d7f5; }
+.pill.j-arrived, .pill.j-in_treatment, .pill.j-second_visit { background: #fef3c7; color: #854d0e; border-color: #f4dc9c; }
+.pill.j-completed { background: #dcfce7; color: #166534; border-color: #b9dfc5; }
+.pill.j-returning { background: #e9e5f5; color: #46377a; border-color: #d1c8ec; }
+.pill.j-inactive { background: #f1f1f2; color: #52525b; border-color: #dcdcdf; }
+@media (max-width: 1099px) {
+  .patient-sheet .sheet-head { display: none; }
+  .patient-sheet .row { grid-template-columns: 40px minmax(0, 1fr) auto; row-gap: 4px; }
+  .patient-sheet .row-meta { grid-column: 2 / -1; order: 0; padding: 0; }
+  .patient-sheet .col-journey { grid-column: 2; }
+  .patient-sheet .col-visit { grid-column: 2; flex-direction: row; gap: 6px; flex-wrap: wrap; }
+  .patient-sheet .col-money { grid-column: 3; grid-row: 1; }
+  .patient-sheet .dash { display: none; }
+}
+
 /* Lists (leads, patients, search): one sheet with thin dividers, so a wide screen shows many rows at once */
 .list { display: flex; flex-direction: column; margin-bottom: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .list > .card { margin: 0; border: 0; box-shadow: none; }
