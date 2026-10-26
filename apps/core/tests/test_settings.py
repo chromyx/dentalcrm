@@ -144,3 +144,23 @@ class TestExchangeRate:
 
     def test_current_is_none_before_any_rate(self):
         assert ExchangeRate.current() is None
+
+
+
+def test_app_icon_is_cut_square_served_publicly_and_can_be_removed(logged_in, client):
+    from PIL import Image as PILImage
+
+    from apps.core.models import ClinicSettings
+
+    standard = client.get(reverse("core:app_icon", args=[192]))
+    assert standard.status_code == 200 and standard["Content-Type"] == "image/png"
+    logged_in.post(URL, {"section": "icon", "app_icon": SimpleUploadedFile("wide.png", png((900, 300)), content_type="image/png")})
+    clinic = ClinicSettings.get()
+    assert clinic.app_icon
+    import io
+
+    with PILImage.open(io.BytesIO(logged_in.get(reverse("core:app_icon", args=[180])).content)) as img:
+        assert img.size == (180, 180)
+    assert logged_in.get(reverse("core:app_icon", args=[77])).status_code == 404
+    logged_in.post(URL, {"section": "icon_remove"})
+    assert not ClinicSettings.get().app_icon

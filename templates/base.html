@@ -5,10 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
-  <meta name="theme-color" content="#4e3b3f">
+  <meta name="theme-color" content="#2b2427">
   <link rel="manifest" href="{% url 'core:manifest' %}">
-  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
-  <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+  <link rel="icon" href="{% url 'core:app_icon' 32 %}?v={{ clinic.updated_at|date:'U' }}">
+  <link rel="apple-touch-icon" href="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Dream Dental">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
@@ -53,6 +53,7 @@
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </main>
+    {% include "partials/developer_credit.html" %}
   </div>
 </div>
 

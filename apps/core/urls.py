@@ -8,6 +8,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("settings/", views_settings.settings_page, name="settings"),
     path("settings/logo/", views_settings.clinic_logo, name="clinic_logo"),
+    path("app-icon/<int:size>.png", views_settings.app_icon, name="app_icon"),
     path("section/<slug:slug>/", views.section, name="section"),
     path("health/", views.health, name="health"),
     path("settings/data/", views.data_page, name="data"),

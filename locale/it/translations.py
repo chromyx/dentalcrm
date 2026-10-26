@@ -1157,6 +1157,17 @@ IT = {
     'Every night, tested weekly': 'Ogni notte, verificati ogni settimana',
     'Who changed what, when': 'Chi ha cambiato cosa, e quando',
     'contact %(when)s ago': 'contatto %(when)s fa',
+    'CRM built and supported by': 'CRM realizzato e assistito da',
+    'The image must be smaller than 2 MB.': "L'immagine deve essere più piccola di 2 MB.",
+    'app icon': "icona dell'app",
+    "The picture in the browser tab and on the phone's home screen.": "L'immagine nella scheda del browser e nella schermata home del telefono.",
+    'App icon saved. Phones show it the next time the CRM is added to the home screen.': 'Icona salvata. I telefoni la mostrano la prossima volta che il CRM viene aggiunto alla schermata home.',
+    'App icon removed. The standard icon is used again.': "Icona tolta. Si usa di nuovo l'icona standard.",
+    'App icon': "Icona dell'app",
+    'Browser tab and home screen': 'Scheda del browser e schermata home',
+    "The picture in the browser tab and on the phone's home screen when the CRM is installed. Any picture works: it is cut to a square from the centre. The stacked version of the logo looks best.": "L'immagine nella scheda del browser e nella schermata home del telefono quando il CRM è installato. Va bene qualsiasi immagine: viene tagliata quadrata dal centro. La versione verticale del logo è la migliore.",
+    'Use the standard icon': "Usa l'icona standard",
+    'Save app icon': 'Salva icona',
 }
 
 PLURALS = {

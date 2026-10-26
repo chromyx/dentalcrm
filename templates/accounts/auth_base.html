@@ -5,6 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
+  <link rel="icon" href="{% url 'core:app_icon' 32 %}?v={{ clinic.updated_at|date:'U' }}">
+  <link rel="apple-touch-icon" href="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}">
   <style>
     /* Same brand as the app (static/css/app.css): the clinic's mauve. Inline so the login page needs nothing else. */
     body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f8f5f5; color: #2b2023; margin: 0; padding: 16px; }
@@ -26,6 +28,8 @@
     .lang { display: flex; gap: 6px; margin-top: 20px; justify-content: center; }
     .lang button { width: auto; margin: 0; padding: 4px 12px; font-size: .85rem; font-weight: 500; background: #fff; color: #2b2023; border: 1px solid #e0d4d6; border-radius: 6px; }
     .lang button[aria-pressed="true"] { background: #8b6a70; color: #fff; border-color: #8b6a70; }
+    .dev-credit { max-width: 400px; margin: 0 auto; text-align: center; font-size: .85rem; color: #4d3f43; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+    .dev-credit a { color: #5b3f45; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -36,5 +40,6 @@
   {% include "partials/language_switch.html" %}
   </div>
 </main>
+{% include "partials/developer_credit.html" %}
 </body>
 </html>

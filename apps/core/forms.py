@@ -71,6 +71,42 @@ class LogoForm(forms.ModelForm):
         return logo
 
 
+class AppIconForm(forms.ModelForm):
+    """Any square-ish picture becomes the app icon: cut to a square from the centre and stored as a 512 px PNG."""
+
+    class Meta:
+        model = ClinicSettings
+        fields = ["app_icon"]
+        widgets = {"app_icon": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"})}
+
+    def clean_app_icon(self):
+        upload = self.cleaned_data.get("app_icon")
+        if not upload:
+            raise forms.ValidationError(_("Choose an image file."))
+        if upload.size > LOGO_MAX_BYTES:
+            raise forms.ValidationError(_("The image must be smaller than 2 MB."))
+        try:
+            upload.seek(0)
+            with Image.open(upload) as img:
+                fmt = img.format
+                img.load()
+                side = min(img.size)
+                left, top = (img.width - side) // 2, (img.height - side) // 2
+                square = img.convert("RGBA").crop((left, top, left + side, top + side)).resize((512, 512), Image.LANCZOS)
+        except Exception as exc:
+            raise forms.ValidationError(_("This file is not a readable image.")) from exc
+        if fmt not in LOGO_FORMATS:
+            raise forms.ValidationError(_("Use a PNG, JPEG or WEBP image."))
+        import io
+        import uuid
+
+        from django.core.files.base import ContentFile
+
+        buf = io.BytesIO()
+        square.save(buf, "PNG", optimize=True)
+        return ContentFile(buf.getvalue(), name=f"icon-{uuid.uuid4().hex[:8]}.png")
+
+
 class ExchangeRateForm(forms.ModelForm):
     class Meta:
         model = ExchangeRate

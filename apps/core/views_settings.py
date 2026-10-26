@@ -1,4 +1,8 @@
+import io
+
 from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required
+from PIL import Image
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
@@ -8,14 +12,16 @@ from django.views.decorators.http import require_GET
 
 from apps.backups import service as backup_service
 
-from .forms import ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm
+from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm
 from .models import ClinicSettings, ExchangeRate
 
 SECTIONS = {
     "details": (ClinicDetailsForm, gettext_lazy("Clinic details saved.")),
     "preventiv": (PreventivDefaultsForm, gettext_lazy("Preventiv defaults saved.")),
     "logo": (LogoForm, gettext_lazy("Logo uploaded.")),
+    "icon": (AppIconForm, gettext_lazy("App icon saved. Phones show it the next time the CRM is added to the home screen.")),
 }
+FILE_FIELDS = {"logo": "logo", "icon": "app_icon"}
 
 
 def settings_page(request):
@@ -24,6 +30,7 @@ def settings_page(request):
         "details": ClinicDetailsForm(instance=clinic),
         "preventiv": PreventivDefaultsForm(instance=clinic),
         "logo": LogoForm(instance=clinic),
+        "icon": AppIconForm(instance=clinic),
         "rate": ExchangeRateForm(),
     }
 
@@ -31,13 +38,14 @@ def settings_page(request):
         section = request.POST.get("section")
         if section in SECTIONS:
             form_class, done = SECTIONS[section]
-            old_logo = clinic.logo.name if section == "logo" else None  # read before validation replaces it
+            field = FILE_FIELDS.get(section)
+            old_file = getattr(clinic, field).name if field else None  # read before validation replaces it
             form = form_class(request.POST, request.FILES, instance=clinic)
             if form.is_valid():
                 with transaction.atomic():
                     form.save()
-                if old_logo and old_logo != clinic.logo.name:
-                    clinic.logo.storage.delete(old_logo)
+                if old_file and old_file != getattr(clinic, field).name:
+                    getattr(clinic, field).storage.delete(old_file)
                 messages.success(request, done)
                 return redirect("core:settings")
             forms[section] = form
@@ -47,6 +55,13 @@ def settings_page(request):
             clinic.save()
             clinic.logo.storage.delete(name)
             messages.success(request, _("Logo removed."))
+            return redirect("core:settings")
+        elif section == "icon_remove" and clinic.app_icon:
+            name = clinic.app_icon.name
+            clinic.app_icon = ""
+            clinic.save()
+            clinic.app_icon.storage.delete(name)
+            messages.success(request, _("App icon removed. The standard icon is used again."))
             return redirect("core:settings")
         elif section == "rate":
             form = ExchangeRateForm(request.POST)
@@ -73,4 +88,32 @@ def clinic_logo(request):
         raise Http404
     response = FileResponse(clinic.logo.open("rb"))
     response["Cache-Control"] = "private, max-age=300"
+    return response
+
+
+ICON_SIZES = {32, 180, 192, 512}
+
+
+@login_not_required
+@require_GET
+def app_icon(request, size):
+    """The app icon for browser tabs and phone home screens. Public on purpose: browsers fetch it before login,
+    and an icon shows nothing private. Falls back to the standard icon when none is uploaded."""
+    from django.contrib.staticfiles import finders
+    from django.http import HttpResponse
+
+    if size not in ICON_SIZES:
+        raise Http404
+    clinic = ClinicSettings.get()
+    if clinic.app_icon:
+        with clinic.app_icon.open("rb") as f, Image.open(f) as img:
+            img = img.convert("RGBA").resize((size, size), Image.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, "PNG", optimize=True)
+        data = buf.getvalue()
+    else:
+        with open(finders.find("icons/icon-512.png" if size > 192 else "icons/icon-192.png"), "rb") as f:
+            data = f.read()
+    response = HttpResponse(data, content_type="image/png")
+    response["Cache-Control"] = "public, max-age=3600"
     return response

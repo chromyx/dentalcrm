@@ -77,6 +77,8 @@ class ClinicSettings(models.Model):
     email = models.EmailField(_("email"), blank=True)
     website = models.URLField(_("website"), blank=True)
     logo = models.ImageField(_("logo"), storage=private_storage, upload_to="branding/", blank=True)
+    app_icon = models.ImageField(_("app icon"), storage=private_storage, upload_to="branding/", blank=True,
+                                 help_text=_("The picture in the browser tab and on the phone's home screen."))
 
     default_phone_region = models.CharField(
         _("default phone country"), max_length=2, default="IT",

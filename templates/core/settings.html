@@ -9,6 +9,7 @@
   <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments, packages, texts" %}</small></a>
   <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
   <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>
+  <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
   <a href="#preventiv"><span class="ico">📄</span><strong>{% translate "Preventiv defaults" %}</strong><small>{% translate "Validity, colours, currency" %}</small></a>
   <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
   {% if user.is_staff %}
@@ -45,6 +46,19 @@
     {% include "partials/form_fields.html" with form=forms.logo %}
     <p class="muted" style="font-size:.85rem">{% translate "PNG, JPEG or WEBP, up to 2 MB." %}</p>
     <button class="btn primary" type="submit">{% translate "Upload logo" %}</button>
+  </form>
+</section>
+
+<section class="card" id="icon">
+  <h2>{% translate "App icon" %}</h2>
+  <p class="muted">{% translate "The picture in the browser tab and on the phone's home screen when the CRM is installed. Any picture works: it is cut to a square from the centre. The stacked version of the logo looks best." %}</p>
+  <p><img src="{% url 'core:app_icon' 192 %}?v={{ clinic.updated_at|date:'U' }}" alt="{% translate 'App icon' %}" width="72" height="72" style="border-radius:16px;border:1px solid var(--line)"></p>
+  {% if clinic.app_icon %}<form method="post" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="section" value="icon_remove">
+    <button class="btn" type="submit">{% translate "Use the standard icon" %}</button></form>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="form">
+    {% csrf_token %}<input type="hidden" name="section" value="icon">
+    {% include "partials/form_fields.html" with form=forms.icon %}
+    <button class="btn primary" type="submit">{% translate "Save app icon" %}</button>
   </form>
 </section>
 

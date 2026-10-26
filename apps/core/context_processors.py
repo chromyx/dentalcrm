@@ -11,7 +11,7 @@ def navigation(request):
 
 
 def clinic(request):
-    return {"clinic": ClinicSettings.get(), "asset_version": _asset_version()}
+    return {"clinic": ClinicSettings.get(), "asset_version": _asset_version(), "developer": settings.DEVELOPER}
 
 
 def _asset_version():

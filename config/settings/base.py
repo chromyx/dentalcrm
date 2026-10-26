@@ -160,6 +160,14 @@ CELERY_BEAT_SCHEDULE = {
     "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
 }
 
+# Who built and supports this CRM: shown at the bottom of every page (and reused when installing it for another clinic).
+DEVELOPER = {
+    "name": env("DEVELOPER_NAME", default="Bergi Shkembi"),
+    "phone": env("DEVELOPER_PHONE", default="+355683033333"),
+    "phone_display": env("DEVELOPER_PHONE_DISPLAY", default="+355 68 303 3333"),
+    "email": env("DEVELOPER_EMAIL", default="bergishkembi7@gmail.com"),
+}
+
 # Meta (docs/META.md). The Graph API version is updated here when Meta retires it (about every two years).
 META_GRAPH_VERSION = env("META_GRAPH_VERSION", default="v24.0")
 
