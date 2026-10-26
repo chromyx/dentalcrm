@@ -44,21 +44,9 @@
   {{ lines.management_form }}{{ text_forms.management_form }}{{ extra_forms.management_form }}
   {% for e in form.non_field_errors %}<div class="error">{{ e }}</div>{% endfor %}
 
-  {# ===== Title and language ===== #}
-  <section class="card">
-    <div class="qb-head">
-      <label class="qb-span2">{{ form.title.label|capfirst }}{{ form.title }}{{ form.title.errors }}</label>
-      <label class="qb-span2">{{ form.subtitle.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.subtitle }}</label>
-      <label>{{ form.language.label|capfirst }}{{ form.language }}</label>
-      <label>{{ form.currency.label|capfirst }}{{ form.currency }}</label>
-      <label>{{ form.valid_days.label|capfirst }}{{ form.valid_days }}</label>
-      <label class="qb-span4">{{ form.summary.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.summary }}</label>
-    </div>
-  </section>
-
   {# ===== Treatments ===== #}
   <section class="card" id="treatments">
-    <h2>{% translate "Treatments" %}</h2>
+    <h2><span class="step">1</span> {% translate "Treatments" %}</h2>
     <p class="muted small">{% translate "Pick a treatment: name and prices fill in from the price list. Change the price only for this patient. Tap 🦷 to choose teeth." %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a></p>
     {% for e in lines.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
     <div id="rows">
@@ -83,7 +71,7 @@
 
   {# ===== Extra costs: typed freely, added to the total, never discounted ===== #}
   <section class="card" id="extras">
-    <h2>{% translate "Extra costs" %} <span class="muted small">({% translate "optional" %})</span></h2>
+    <h2><span class="step">2</span> {% translate "Extra costs" %} <span class="muted small">({% translate "optional" %})</span></h2>
     <p class="muted small">{% translate "Travel, hotel, transfer or anything else: type what it is and the amount. Added to the total; the discount doesn't apply to it." %}</p>
     {% for e in extra_forms.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
     <div id="extra-rows">
@@ -93,9 +81,22 @@
     <button class="btn add-row-btn" type="button" id="add-extra">+ {% translate "Add extra cost" %}</button>
   </section>
 
+  {# ===== Title and language ===== #}
+  <section class="card">
+    <h2><span class="step">3</span> {% translate "Title, language and validity" %}</h2>
+    <div class="qb-head">
+      <label class="qb-span2">{{ form.title.label|capfirst }}{{ form.title }}{{ form.title.errors }}</label>
+      <label class="qb-span2">{{ form.subtitle.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.subtitle }}</label>
+      <label>{{ form.language.label|capfirst }}{{ form.language }}</label>
+      <label>{{ form.currency.label|capfirst }}{{ form.currency }}</label>
+      <label>{{ form.valid_days.label|capfirst }}{{ form.valid_days }}</label>
+      <label class="qb-span4">{{ form.summary.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.summary }}</label>
+    </div>
+  </section>
+
   {# ===== Prices on the PDF ===== #}
   <section class="card">
-    <h2>{% translate "Prices on the preventiv" %}</h2>
+    <h2><span class="step">4</span> {% translate "Discount and payment" %}</h2>
     <div class="qb-head">
       <label class="qb-check qb-span4">{{ form.show_standard_prices }} {{ form.show_standard_prices.label|capfirst }}</label>
       <label>{{ form.discount_type.label|capfirst }}{{ form.discount_type }}</label>
@@ -106,8 +107,8 @@
   </section>
 
   {# ===== Visit sections and texts ===== #}
-  <section class="card" id="texts">
-    <h2>{% translate "Visit descriptions and texts" %}</h2>
+  <details class="card fold" id="texts"{% if suggestions %} open{% endif %}>
+    <summary><h2><span class="step">5</span> {% translate "Texts on the PDF" %} <span class="count">{{ text_forms.initial_form_count }}</span></h2></summary>
     <p class="muted small">{% translate "Each visit gets a description; the PDF adds “amount for the planned treatments” under it automatically. Tick a text to remove it." %}</p>
     {% for t in text_forms %}
       <div class="text-block{% if t.visit_no.value %} visit-text{% endif %}">
@@ -122,15 +123,17 @@
       <p class="warn card small">{% blocktranslate with amount=block.suggest_above|floatformat:0 title=block %}The total is above €{{ amount }}. Add “{{ title }}”? (Only a suggestion.){% endblocktranslate %}
         <button class="btn small" type="submit" name="add_block" value="{{ block.pk }}">+ {% translate "Add it" %}</button></p>
     {% endfor %}
-  </section>
+  </details>
 
   {# ===== Summary and conditions ===== #}
-  <section class="card">
+  <details class="card fold"{% if version.notes or version.internal_note %} open{% endif %}>
+    <summary><h2><span class="step">6</span> {% translate "Conditions and internal note" %}</h2></summary>
     <label>{{ form.notes.label|capfirst }} <span class="muted">({% translate "optional" %})</span>{{ form.notes }}</label>
     <label style="margin-top:10px">{{ form.internal_note.label|capfirst }} <span class="muted">({% translate "never printed" %})</span>{{ form.internal_note }}</label>
-  </section>
+  </details>
 
   <div class="save-bar">
+    <span class="save-total">{% translate "Total" %} <strong>{% for r in result.options %}{% if r.label %}{{ r.label }}: {% endif %}{% money r.total version.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}</strong></span>
     <button class="btn primary" type="submit" name="action" value="save">{% translate "Save" %}</button>
     <button class="btn" type="submit" name="action" value="save_send" onclick="return confirm('{% filter escapejs %}{% translate "Save, create the final PDF and lock this version?" %}{% endfilter %}')">{% translate "Save and mark as sent" %}</button>
   </div>

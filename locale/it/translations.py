@@ -1155,6 +1155,11 @@ IT = {
     'New leads': 'Nuovi contatti',
     'Preventivs waiting': 'Preventivi in attesa',
     'Visits, 14 days': 'Visite, 14 giorni',
+    'Title, language and validity': 'Titolo, lingua e validità',
+    'Discount and payment': 'Sconto e pagamento',
+    'Texts on the PDF': 'Testi sul PDF',
+    'Conditions and internal note': 'Condizioni e nota interna',
+    'nothing paid yet': 'ancora nulla pagato',
 }
 
 PLURALS = {

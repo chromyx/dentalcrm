@@ -388,6 +388,46 @@ h2 { font-size: 1.02rem; font-weight: 650; margin: 0 0 12px; color: var(--ink); 
 .summary-line a { color: var(--ink); text-decoration: none; }
 .summary-line a:hover { color: var(--brand); text-decoration: underline; }
 .summary-line a.owed { color: var(--danger); }
+/* Step numbers and folding sections (preventiv page) */
+.step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-size: .75rem; font-weight: 700; margin-right: 4px; vertical-align: 2px; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary h2 { margin: 0; }
+details.fold > summary::after { content: "▾"; color: var(--muted); font-size: 1rem; transition: transform .15s; }
+details.fold[open] > summary { margin-bottom: 12px; }
+details.fold[open] > summary::after { transform: rotate(180deg); }
+.save-total { margin-right: auto; align-self: center; font-size: .9rem; color: var(--muted); }
+.save-total strong { color: var(--ink); font-size: 1.05rem; margin-left: 4px; font-variant-numeric: tabular-nums; }
+/* Money rows: description left, amount in its own right-hand column (like a bank statement) */
+.money-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; padding: 11px 0; border-top: 1px solid var(--line); }
+.money-row .m-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.money-row .m-main a { color: var(--ink); text-decoration: none; }
+.money-row .m-main a:hover strong { color: var(--brand); }
+.money-row small { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.money-row small a { color: var(--brand); }
+.money-row .travel-line { color: var(--ink-2); }
+.money-row .m-amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 1rem; }
+.money-row .m-amount.pos { color: #1d6b3a; }
+.money-row .m-amount.neg { color: var(--danger); }
+.money-row.cancelled { opacity: .55; }
+.money-row.cancelled .m-amount { text-decoration: line-through; }
+.money-row.expected { background: #fbf8f2; margin: 0 -10px; padding: 11px 10px; border-radius: var(--radius-sm); border-top: 0; }
+.money-row .mark-paid { margin: 6px 0 0; }
+/* Visit cards on the patient file */
+.visit-card { border: 1px solid var(--line); border-left: 4px solid #a8a0a2; border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 10px; background: var(--card); }
+.visit-card.status-booked { border-left-color: #3d6aa8; }
+.visit-card.status-done { border-left-color: #2f8a52; }
+.vc-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 6px; }
+.vc-title { font-weight: 700; font-size: 1.02rem; color: var(--ink); text-decoration: none; }
+.vc-date { font-size: .88rem; color: var(--ink-2); margin-top: 2px; }
+.vc-money { text-align: right; min-width: 120px; }
+.vc-money strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.vc-money small { display: block; font-size: .76rem; color: var(--muted); }
+.paidbar { height: 6px; background: #ece9ea; border-radius: 999px; overflow: hidden; margin: 5px 0 3px auto; width: 120px; }
+.paidbar span { display: block; height: 100%; background: #2f8a52; border-radius: 999px; }
+/* "← back" links at the top of pages: quiet, so the page title leads */
+main.content > p:first-of-type > a:first-child { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; }
+main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
 .check-row { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; }
 .ba-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ba-side { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }

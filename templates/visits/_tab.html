@@ -4,11 +4,14 @@
 </div>
 <p class="muted small">{% translate "Tip: on an accepted preventiv, “Plan the visits from this preventiv” fills in every visit with its treatments and prices." %}</p>
 {% for v in visits %}
-  <div class="lead-row visit-card">
-    <strong><a href="{% url 'visits:edit' v.pk %}">{{ v.label }}</a></strong>
-    <span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span>
-    {% if v.date %}{{ v.date|date:"d.m.Y" }}{% if v.end_date and v.end_date != v.date %} – {{ v.end_date|date:"d.m.Y" }}{% endif %}{% else %}<span class="muted">{% translate "no date yet" %}</span>{% endif %}
-    · <strong>{% money v.total v.currency %}</strong>{% if v.paid_eur %} · <span class="ok-text">{% translate "paid" %} {% money v.paid_eur "EUR" %}</span>{% endif %}
+  <div class="visit-card status-{{ v.status }}">
+    <div class="vc-head">
+      <div><a href="{% url 'visits:edit' v.pk %}" class="vc-title">{{ v.label }}</a> <span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span>
+        <div class="vc-date">{% if v.date %}{{ v.date|date:"D d.m.Y" }}{% if v.end_date and v.end_date != v.date %} – {{ v.end_date|date:"D d.m.Y" }}{% endif %}{% else %}<span class="muted">{% translate "no date yet" %}</span>{% endif %}</div></div>
+      <div class="vc-money"><strong>{% money v.total v.currency %}</strong>
+        {% if v.total %}<div class="paidbar" title="{% translate 'paid' %} {% money v.paid_eur|default:0 'EUR' %}"><span style="width: {{ v.paid_pct }}%"></span></div>
+        <small>{% if v.paid_eur %}{% translate "paid" %} {% money v.paid_eur "EUR" %}{% else %}{% translate "nothing paid yet" %}{% endif %}</small>{% endif %}</div>
+    </div>
     <div class="muted small">{% for i in v.items.all %}{% if i.quantity > 1 %}{{ i.quantity }} × {% endif %}{{ i.name }}{% if i.teeth %} ({{ i.teeth|join:", " }}){% endif %}{% if not forloop.last %} · {% endif %}{% empty %}{% translate "No treatments entered." %}{% endfor %}</div>
     <div class="actions" style="margin-top:6px">
       {% if v.status != "done" %}<form method="post" action="{% url 'visits:done' v.pk %}">{% csrf_token %}<button class="btn small" type="submit">✓ {% translate "Mark done" %}</button></form>{% endif %}
