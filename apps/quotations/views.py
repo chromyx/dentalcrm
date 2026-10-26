@@ -224,6 +224,9 @@ def quotation_list(request):
         if current and (not status or current.status == status):
             rows.append((quotation, current))
     page = Paginator(rows, 25).get_page(request.GET.get("page"))
+    for _quotation, v in page:  # drafts have no stored totals yet: work them out for the list
+        v.list_totals = (v.totals or {}).get("options") if v.is_locked else [
+            {"label": r["label"], "total": r["total"]} for r in calc.compute(v)["options"]]
     params = request.GET.copy()
     params.pop("page", None)
     return render(request, "quotations/list.html", {

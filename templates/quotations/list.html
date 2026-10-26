@@ -14,16 +14,19 @@
 </form>
 <div class="list">
 {% for quotation, v in page %}
-  <a class="row" href="{% url 'quotations:version' v.pk %}">
+  <div class="row has-meta">
     {% include "people/_avatar.html" with person=quotation.person %}
     <span class="row-main">
-      <strong>{{ v.display_ref }} · {{ quotation.person.display_name }}</strong>
-      <small class="muted"><span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span>
-        {% for o in v.totals.options %}{% if o.label %}{{ o.label }}: {% endif %}{% money o.total v.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}
-        {% if v.sent_at %} · {% translate "sent" %} {{ v.sent_at|date:"d.m.Y" }}{% else %} · {% translate "started" %} {{ v.created_at|date:"d.m.Y" }}{% endif %}
-        {% if v.valid_until and v.status == "sent" %} · {% translate "valid until" %} {{ v.valid_until|date:"d.m.Y" }}{% endif %}</small>
+      <a class="row-cover" href="{% url 'quotations:version' v.pk %}"><strong>{{ quotation.person.display_name }}</strong></a>
+      <small class="muted">{{ v.display_ref }}</small>
     </span>
-  </a>
+    <span class="row-meta">
+      <span><span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span>
+        {% if v.sent_at %}{% translate "sent" %} {{ v.sent_at|date:"d.m.Y" }}{% else %}{% translate "started" %} {{ v.created_at|date:"d.m.Y" }}{% endif %}{% if v.valid_until and v.status == "sent" %} · {% translate "valid until" %} {{ v.valid_until|date:"d.m.Y" }}{% endif %}</span>
+    </span>
+    <span class="row-actions">{% include "quotations/_answer_buttons.html" with next=request.get_full_path %}</span>
+    <span class="row-amount">{% for o in v.list_totals %}<strong>{% if o.label %}<small>{{ o.label }}</small> {% endif %}{% money o.total v.currency %}</strong>{% endfor %}</span>
+  </div>
 {% empty %}
   <div class="card muted">{% translate "No preventivi yet." %}</div>
 {% endfor %}

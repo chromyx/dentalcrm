@@ -840,3 +840,11 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .qb-row .r-own { grid-column: span 3; }
   .qb-row .r-teeth { grid-column: span 2; }
 }
+.row-amount { display: flex; flex-direction: column; align-items: flex-end; min-width: 110px; font-variant-numeric: tabular-nums; position: relative; z-index: 1; pointer-events: none; }
+.row-amount small { font-weight: 500; color: var(--muted); }
+@media (max-width: 899px) { .row-amount { min-width: 0; } }
+@media (min-width: 900px) {
+  .day { min-height: calc(100vh - 220px); }  /* a full-height week on a computer, like a real calendar */
+  .day-head { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .cal-visit, .cal-item { font-size: .85rem; }
+}
