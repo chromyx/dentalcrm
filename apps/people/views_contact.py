@@ -7,6 +7,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from apps.core.http import next_url
+
 from . import services
 from .forms import ContactEditForm, FollowUpForm, LogContactForm
 from .models import ContactEvent, FollowUp, Lead, Person
@@ -32,7 +34,7 @@ def log_contact(request, pk):
             close_follow_up=follow_up, stage=data.get("stage") or None, lost_reason=data.get("lost_reason", ""),
         )
         messages.success(request, _("Contact saved."))
-        return redirect(request.POST.get("next") or _file(person))
+        return redirect(next_url(request, _file(person)))
     return render(request, "people/log_contact.html", {
         "form": form, "person": person, "lead": lead, "follow_up": follow_up,
         "next": request.GET.get("next", ""),
@@ -76,11 +78,11 @@ def follow_up_edit(request, pk):
             follow_up.status = FollowUp.Status.CANCELLED
             follow_up.save()
             messages.success(request, _("Follow-up cancelled."))
-            return redirect(request.POST.get("next") or _file(follow_up.person))
+            return redirect(next_url(request, _file(follow_up.person)))
         if form.is_valid():
             form.save()
             messages.success(request, _("Follow-up moved."))
-            return redirect(request.POST.get("next") or _file(follow_up.person))
+            return redirect(next_url(request, _file(follow_up.person)))
     return render(request, "people/follow_up_form.html", {"form": form, "person": follow_up.person, "follow_up": follow_up,
                                                          "next": request.GET.get("next", "")})
 
@@ -96,7 +98,7 @@ def journey_stage(request, pk):
         profile.journey_stage = stage
         profile.save()
         messages.success(request, _("Journey changed to %(stage)s.") % {"stage": profile.get_journey_stage_display()})
-    return redirect(request.POST.get("next") or _file(profile.person))
+    return redirect(next_url(request, _file(profile.person)))
 
 
 @require_POST
@@ -114,4 +116,4 @@ def lead_stage(request, pk):
         if request.headers.get("x-requested-with") == "fetch":
             return JsonResponse({"ok": True, "stage": lead.stage})
         messages.success(request, _("Stage changed to %(stage)s.") % {"stage": lead.get_stage_display()})
-    return redirect(request.POST.get("next") or _file(lead.person))
+    return redirect(next_url(request, _file(lead.person)))

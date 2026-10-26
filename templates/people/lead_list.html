@@ -36,10 +36,10 @@
 
 <div class="list">
 {% for lead in page %}
-  <a class="row has-meta" href="{% url 'people:detail' lead.person_id %}">
+  <div class="row has-meta">
     {% include "people/_avatar.html" with person=lead.person %}
     <span class="row-main">
-      <strong>{{ lead.person.display_name }}{% if lead.person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}{% if lead.converted_at %} <span class="pill">{% translate "Patient" %}</span>{% endif %}</strong>
+      <span><a class="row-cover" href="{% url 'people:detail' lead.person_id %}"><strong>{{ lead.person.display_name }}</strong></a>{% if lead.person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}{% if lead.converted_at %} <span class="pill">{% translate "Patient" %}</span>{% endif %}</span>
       <small class="muted">{{ lead.person.phone|phone }}</small>
     </span>
     <span class="row-meta">
@@ -50,7 +50,11 @@
       <span class="pill stage-{{ lead.stage }}">{{ lead.get_stage_display }}</span>
       <small class="muted">{% if lead.person.last_contacted_at %}{% blocktranslate with when=lead.person.last_contacted_at|timesince %}contact {{ when }} ago{% endblocktranslate %}{% else %}{% blocktranslate with when=lead.received_at|timesince %}arrived {{ when }} ago{% endblocktranslate %}{% endif %}</small>
     </span>
-  </a>
+    <span class="row-actions">
+      {% if lead.person.phone %}<a class="btn small" href="{{ lead.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+      <a class="btn small primary" href="{% url 'people:log_contact' lead.person_id %}?next={{ request.get_full_path|urlencode }}">{% translate "Log contact" %}</a>
+    </span>
+  </div>
 {% empty %}
   <div class="card muted">{% translate "No leads here." %}</div>
 {% endfor %}

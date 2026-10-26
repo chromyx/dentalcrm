@@ -192,6 +192,12 @@ class TestLists:
         assert "Done X" in logged_in.get(reverse("people:lead_list"), {"status": "converted"}).content.decode()
         assert open_lead.person.display_name == "open.one"
 
+    def test_lead_rows_have_whatsapp_and_log_contact(self, logged_in):
+        lead = Lead.objects.create(person=Person.objects.create(first_name="Wa", last_name="Phone", phone="+393331234567"))
+        html = logged_in.get(reverse("people:lead_list"), {"status": "open", "source": ""}).content.decode()
+        assert lead.person.whatsapp_url in html
+        assert reverse("people:log_contact", args=[lead.person_id]) + "?next=/leads/%3Fstatus%3Dopen" in html  # back to the same list
+
     def test_lists_paginate(self, logged_in):
         for i in range(30):
             services.make_patient(Person.objects.create(first_name=f"P{i:02}", last_name="X"))
@@ -311,3 +317,13 @@ def test_patient_list_columns_and_sorting(logged_in):
     html = logged_in.get(reverse("people:patient_list"), {"sort": "journey"}).content.decode()
     assert html.index("Owes Test") < html.index("Clear Test")  # Arrived comes before Completed in the journey
     assert "sort=-journey" in html  # clicking the active heading again reverses it
+
+
+def test_return_address_after_logging_a_contact_stays_inside_the_crm(logged_in):
+    from django.utils import timezone
+
+    person = Person.objects.create(first_name="Safe", last_name="Next")
+    url = reverse("people:log_contact", args=[person.pk])
+    r = logged_in.post(url, {"channel": "whatsapp", "outcome": "reached", "follow_up": "", "next": "https://evil.example/x",
+                           "at": timezone.localtime().strftime("%Y-%m-%dT%H:%M")})
+    assert r.status_code == 302 and not r.url.startswith("http")

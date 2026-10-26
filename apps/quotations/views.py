@@ -5,11 +5,11 @@ from django.db.models import Q
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalogue.models import Service, TextBlock
+from apps.core.http import next_url
 from apps.people.models import Person
 
 from . import pdf, services
@@ -172,10 +172,7 @@ def _handle(request, version):
 
 def _back(request, version):
     """After a quick answer from another page (Today, the patient file), go back there."""
-    target = request.POST.get("next", "")
-    if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
-        return redirect(target)
-    return redirect(_builder_url(version))
+    return redirect(next_url(request, _builder_url(version)))
 
 
 def _handle_locked(request, version, action):

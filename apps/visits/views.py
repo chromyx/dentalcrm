@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalogue.models import Service
+from apps.core.http import next_url
 from apps.core.models import ClinicSettings
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
@@ -117,7 +118,7 @@ def appointment_edit(request, visit_pk=None, pk=None):
         saved = form.save()
         services.appointment_saved(saved)
         messages.success(request, _("Appointment saved."))
-        return redirect(request.POST.get("next") or reverse("visits:edit", args=[visit.pk]) + "#appointments")
+        return redirect(next_url(request, reverse("visits:edit", args=[visit.pk]) + "#appointments"))
     return render(request, "visits/appointment_form.html", {"form": form, "visit": visit, "appointment": appointment,
                                                             "person": visit.person, "next": request.GET.get("next", "")})
 
@@ -130,7 +131,7 @@ def appointment_status(request, pk):
         appointment.status = request.POST["status"]
         appointment.save()
         services.appointment_saved(appointment)
-    return redirect(request.POST.get("next") or reverse("visits:edit", args=[appointment.visit_id]) + "#appointments")
+    return redirect(next_url(request, reverse("visits:edit", args=[appointment.visit_id]) + "#appointments"))
 
 
 def calendar(request):

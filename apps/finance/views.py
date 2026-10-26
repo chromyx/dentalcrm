@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.core.http import next_url
 from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
@@ -96,7 +97,7 @@ def payment_mark_paid(request, pk):
             payment.method = request.POST["method"]
         payment.save()
         messages.success(request, _("Marked as paid."))
-    return redirect(request.POST.get("next") or _expenses_tab(payment.person_id))
+    return redirect(next_url(request, _expenses_tab(payment.person_id)))
 
 
 @require_GET
