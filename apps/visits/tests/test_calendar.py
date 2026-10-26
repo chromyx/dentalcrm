@@ -127,7 +127,7 @@ def test_patient_summary_line_on_every_tab(logged_in, patient):
     VisitItem.objects.create(visit=visit, name="Implant", unit_price=Decimal("900"))
     for tab in ("overview", "documents", "details"):
         html = logged_in.get(reverse("people:detail", args=[patient.pk]), {"tab": tab}).content.decode()
-        line = html.split('class="summary-line"')[1].split("</dl>")[0]
+        line = html.split('class="hero-facts"')[1].split('class="hero-follow"')[0]
         assert "Visit 1 · 03.12" in line and "€900.00" in line, tab
 
 

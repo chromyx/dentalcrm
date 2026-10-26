@@ -12,72 +12,81 @@
 </div>
 {% endif %}
 
-{# ---------- Header: always visible ---------- #}
-<section class="card profile">
-  {% include "people/_avatar.html" with big=1 %}
-  <div class="profile-main">
-    <h1 style="margin:0">{{ person.display_name }}</h1>
-    {% if person.social_handle and person.full_name %}<div class="muted">{{ person.social_handle }}</div>{% endif %}
-    <div class="muted">
-      {% if person.is_patient %}<span class="pill">{% translate "Patient" %}</span>{% else %}<span class="pill">{% translate "Lead" %}</span>{% endif %}
-      {% if person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
-      {% if person.age is not None %}{% blocktranslate with age=person.age %}{{ age }} years{% endblocktranslate %}{% endif %}
-      {% if person.phone %}· {{ person.phone|phone }}{% endif %}
-    </div>
-    <dl class="summary-line">
-      <div><dt>{% translate "Next visit" %}</dt>
-        <dd>{% if summary_next_visit %}<a href="{% url 'visits:edit' summary_next_visit.pk %}">{{ summary_next_visit.label }}{% if summary_next_visit.date %} · {{ summary_next_visit.date|date:"d.m" }}{% endif %}</a>{% else %}—{% endif %}</dd></div>
-      {% if summary_money %}<div><dt>{% if summary_money.credit %}{% translate "Paid in advance" %}{% else %}{% translate "Still to pay" %}{% endif %}</dt>
-        <dd><a href="?tab=money" class="{% if summary_money.balance and summary_money.balance > 0 %}owed{% endif %}">{% if summary_money.credit %}{% money summary_money.credit "EUR" %}{% elif summary_money.balance is not None %}{% money summary_money.balance "EUR" %}{% else %}—{% endif %}</a></dd></div>{% endif %}
-      <div><dt>{% translate "Preventiv" %}</dt>
-        <dd>{% if summary_quote %}<a href="{% url 'quotations:version' summary_quote.pk %}">{{ summary_quote.display_ref }}</a> <span class="pill status-{{ summary_quote.status }}">{{ summary_quote.get_status_display }}</span>{% else %}—{% endif %}</dd></div>
-    </dl>
-    <div class="tags">
-      {% for t in visit_tags %}<a class="tag auto" href="?tab=visits" title="{% translate 'Automatic, from the visits' %}">{{ t }}</a>{% endfor %}
-      {% for t in person.tags.all %}
-        <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-form">{% csrf_token %}
-          <span class="tag">{{ t.name }} <button type="submit" name="remove" value="{{ t.pk }}" aria-label="{% translate 'Remove tag' %} {{ t.name }}">×</button></span>
+{# ---------- Header: who, quick buttons, where they stand. Always visible. ---------- #}
+<section class="card hero">
+  <div class="hero-top">
+    {% include "people/_avatar.html" with big=1 %}
+    <div class="hero-id">
+      <h1>{{ person.display_name }}</h1>
+      <div class="hero-sub">
+        {% if person.is_patient %}<span class="pill">{% translate "Patient" %}</span>{% else %}<span class="pill stage-new">{% translate "Lead" %}</span>{% endif %}
+        {% if person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
+        {% if person.social_handle and person.full_name %}<span>{{ person.social_handle }}</span>{% endif %}
+        {% if person.age is not None %}<span>{% blocktranslate with age=person.age %}{{ age }} years{% endblocktranslate %}</span>{% endif %}
+        {% if person.phone %}<span>{{ person.phone|phone }}</span>{% endif %}
+        {% if person.email %}<span>{{ person.email }}</span>{% endif %}
+      </div>
+      <div class="tags">
+        {% for t in visit_tags %}<a class="tag auto" href="?tab=visits" title="{% translate 'Automatic, from the visits' %}">{{ t }}</a>{% endfor %}
+        {% for t in person.tags.all %}
+          <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-form">{% csrf_token %}
+            <span class="tag">{{ t.name }} <button type="submit" name="remove" value="{{ t.pk }}" aria-label="{% translate 'Remove tag' %} {{ t.name }}">×</button></span>
+          </form>
+        {% endfor %}
+        <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-add">{% csrf_token %}
+          <input name="add" list="tag-options" placeholder="+ {% translate 'tag' %}" aria-label="{% translate 'Add tag' %}" required maxlength="40">
+          <datalist id="tag-options">{% for t in all_tags %}<option value="{{ t.name }}">{% endfor %}</datalist>
         </form>
-      {% endfor %}
-      <form method="post" action="{% url 'people:tags' person.pk %}" class="tag-add">{% csrf_token %}
-        <input name="add" list="tag-options" placeholder="+ {% translate 'tag' %}" aria-label="{% translate 'Add tag' %}" required maxlength="40">
-        <datalist id="tag-options">{% for t in all_tags %}<option value="{{ t.name }}">{% endfor %}</datalist>
-      </form>
+      </div>
     </div>
-    <div class="actions">
-      <a class="btn primary" href="{% url 'people:log_contact' person.pk %}">{% translate "Log contact" %}</a>
-      {% if person.phone %}<a class="btn" href="tel:{{ person.phone }}" data-log="{% url 'people:log_contact' person.pk %}?channel=call">{% translate "Call" %}</a>
-      <a class="btn" href="{{ person.whatsapp_url }}" target="_blank" rel="noopener" data-log="{% url 'people:log_contact' person.pk %}?channel=whatsapp">WhatsApp</a>{% endif %}
-      {% if person.email %}<a class="btn" href="mailto:{{ person.email }}" data-log="{% url 'people:log_contact' person.pk %}?channel=email">{% translate "Email" %}</a>{% endif %}
-      <form method="post" action="{% url 'quotations:create' person.pk %}" class="inline-form">{% csrf_token %}<button class="btn" type="submit">+ {% translate "Preventiv" %}</button></form>
-      <a class="btn" href="{% url 'visits:create' person.pk %}">+ {% translate "Visit" %}</a>
-      {% if open_lead and not person.is_patient %}<a class="btn primary" href="{% url 'people:lead_convert' open_lead.pk %}">{% translate "Make patient" %}</a>{% endif %}
+    <div class="quick" aria-label="{% translate 'Quick actions' %}">
+      {% if person.phone %}<a class="qa wa" href="{{ person.whatsapp_url }}" target="_blank" rel="noopener" data-log="{% url 'people:log_contact' person.pk %}?channel=whatsapp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5 5 16.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9.3 8.5c.5 2.6 2.3 4.6 5 5.4l1-1.1 1.7.8-.4 1.6c-3.6.4-7.7-3.4-7.6-7l1.6-.5.8 1.6z"/></svg><span>WhatsApp</span></a>
+      {% else %}<span class="qa off" title="{% translate 'No phone number yet' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5 5 16.3A8.5 8.5 0 1 1 20.5 11.6z"/></svg><span>WhatsApp</span></span>{% endif %}
+      {% if person.email %}<a class="qa" href="mailto:{{ person.email }}" data-log="{% url 'people:log_contact' person.pk %}?channel=email">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>{% translate "Email" %}</span></a>
+      {% else %}<span class="qa off" title="{% translate 'No email yet' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>{% translate "Email" %}</span></span>{% endif %}
+      <form method="post" action="{% url 'quotations:create' person.pk %}">{% csrf_token %}<button class="qa" type="submit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>{% translate "Preventiv" %}</span></button></form>
+      <a class="qa" href="{% url 'visits:create' person.pk %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg><span>{% translate "Visit" %}</span></a>
+      <a class="qa" href="{% url 'finance:payment_create' person.pk %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h3"/></svg><span>{% translate "Payment" %}</span></a>
     </div>
   </div>
-</section>
 
-{# ---------- Status strip: where this person stands right now ---------- #}
-<section class="card status-strip">
-  {% if person.is_patient %}
-  <form method="post" action="{% url 'people:journey_stage' person.pk %}" class="stage-form">
-    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <label class="muted" for="journey-select">{% translate "Journey" %}</label>
-    <select id="journey-select" name="journey" onchange="this.form.submit()">
-      {% for value, label in journeys %}<option value="{{ value }}" {% if value == person.patient.journey_stage %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-  </form>
-  {% elif current_lead %}
-  <form method="post" action="{% url 'people:lead_stage' current_lead.pk %}" class="stage-form">
-    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <label class="muted" for="stage-select">{% translate "Lead stage" %}</label>
-    <select id="stage-select" name="stage" onchange="var s=this;if(s.value!=='lost'){s.form.submit();return;}ddcAsk({title:'{% filter escapejs %}{% translate "Why was the lead lost?" %}{% endfilter %}',reason:true,ok:'{% filter escapejs %}{% translate "Mark as lost" %}{% endfilter %}'}).then(function(r){if(r===false){s.value='{{ current_lead.stage }}';return;}s.form.lost_reason.value=r;s.form.submit();})">
-      {% for value, label in stages %}<option value="{{ value }}" {% if value == current_lead.stage %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-    <input type="hidden" name="lost_reason" value="">
-  </form>
-  {% endif %}
-  <div class="strip-item follow-ups">
-    <span class="muted">{% translate "Follow-ups" %}</span>
+  <div class="hero-facts">
+    <div class="fact">
+      {% if person.is_patient %}
+      <form method="post" action="{% url 'people:journey_stage' person.pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label for="journey-select">{% translate "Journey" %}</label>
+        <select id="journey-select" name="journey" onchange="this.form.submit()">
+          {% for value, label in journeys %}<option value="{{ value }}" {% if value == person.patient.journey_stage %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </form>
+      {% elif current_lead %}
+      <form method="post" action="{% url 'people:lead_stage' current_lead.pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label for="stage-select">{% translate "Lead stage" %}</label>
+        <select id="stage-select" name="stage" onchange="var s=this;if(s.value!=='lost'){s.form.submit();return;}ddcAsk({title:'{% filter escapejs %}{% translate "Why was the lead lost?" %}{% endfilter %}',reason:true,ok:'{% filter escapejs %}{% translate "Mark as lost" %}{% endfilter %}'}).then(function(r){if(r===false){s.value='{{ current_lead.stage }}';return;}s.form.lost_reason.value=r;s.form.submit();})">
+          {% for value, label in stages %}<option value="{{ value }}" {% if value == current_lead.stage %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <input type="hidden" name="lost_reason" value="">
+      </form>
+      {% if open_lead and not person.is_patient %}<a class="btn small primary" href="{% url 'people:lead_convert' open_lead.pk %}">{% translate "Make patient" %}</a>{% endif %}
+      {% endif %}
+    </div>
+    <div class="fact"><span>{% translate "Next visit" %}</span>
+      {% if summary_next_visit %}<a href="{% url 'visits:edit' summary_next_visit.pk %}">{{ summary_next_visit.label }}{% if summary_next_visit.date %} · {{ summary_next_visit.date|date:"d.m" }}{% endif %}</a>{% else %}<em>—</em>{% endif %}</div>
+    <div class="fact"><span>{% if summary_money.credit %}{% translate "Paid in advance" %}{% else %}{% translate "Still to pay" %}{% endif %}</span>
+      <a href="?tab=money" class="{% if summary_money.balance and summary_money.balance > 0 %}owed{% endif %}">{% if summary_money.credit %}{% money summary_money.credit "EUR" %}{% elif summary_money.balance is not None %}{% money summary_money.balance "EUR" %}{% else %}—{% endif %}</a></div>
+    <div class="fact"><span>{% translate "Preventiv" %}</span>
+      {% if summary_quote %}<a href="{% url 'quotations:version' summary_quote.pk %}">{{ summary_quote.display_ref }}</a> <span class="pill status-{{ summary_quote.status }}">{{ summary_quote.get_status_display }}</span>{% else %}<em>—</em>{% endif %}</div>
+  </div>
+
+  <div class="hero-follow">
+    <span class="hero-label">{% translate "Follow-ups" %}</span>
     {% for f in open_follow_ups %}
       <span class="fu{% if f.is_overdue %} overdue{% endif %}">
         <strong>{{ f.due_on|date:"d.m" }}{% if f.time %} {{ f.time|time:"H:i" }}{% endif %}</strong>{% if f.kind != "follow_up" %} {% if f.kind == "video" %}🎥{% else %}📞{% endif %} {{ f.get_kind_display }}{% endif %} {{ f.reason }}
@@ -85,8 +94,11 @@
         <a href="{% url 'people:follow_up_edit' f.pk %}">{% translate "Move" %}</a>
       </span>
     {% empty %}<span class="muted">{% translate "none planned" %}</span>{% endfor %}
-    <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}">+ {% translate "Follow-up" %}</a>
-    <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}?kind=video">+ {% translate "Video call" %}</a>
+    <span class="hero-follow-actions">
+      <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}">+ {% translate "Follow-up" %}</a>
+      <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}?kind=video">+ {% translate "Video call" %}</a>
+      <a class="btn small" href="{% url 'people:log_contact' person.pk %}">{% translate "Log contact" %}</a>
+    </span>
   </div>
 </section>
 
@@ -121,7 +133,6 @@
       {% include "people/_timeline.html" %}
 
     {% elif tab == "preventivs" %}
-      <form method="post" action="{% url 'quotations:create' person.pk %}">{% csrf_token %}<button class="btn primary" type="submit">+ {% translate "New preventiv" %}</button></form>
       {% for q in quotations %}
         <div class="lead-row">
           <strong><a href="{% url 'quotations:version' q.current_version.pk %}">{{ q.current_version.display_ref }}</a></strong>
