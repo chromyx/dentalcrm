@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 23:28+0100\n"
+"POT-Creation-Date: 2026-10-26 23:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -657,6 +657,7 @@ msgstr "Preventivi"
 
 #: apps/core/navigation.py:28 templates/finance/overview.html:3
 #: templates/finance/overview.html:4 templates/finance/overview.html:7
+#: templates/finance/received.html:6
 msgid "Finances"
 msgstr "Finanze"
 
@@ -878,8 +879,8 @@ msgstr "Questo link era già salvato."
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/documents/views.py:103 apps/finance/views.py:101
-#: apps/finance/views.py:168 apps/people/views.py:308 apps/visits/views.py:91
+#: apps/documents/views.py:103 apps/finance/views.py:117
+#: apps/finance/views.py:184 apps/people/views.py:308 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -1021,9 +1022,10 @@ msgid "Clinic"
 msgstr "Clinica"
 
 #: apps/finance/models.py:135 templates/finance/overview.html:148
-#: templates/finance/receipt_pdf.html:30 templates/people/lead_board.html:27
-#: templates/people/lead_list.html:42 templates/people/patient_list.html:27
-#: templates/people/person_detail.html:23 templates/people/search.html:22
+#: templates/finance/receipt_pdf.html:30 templates/finance/received.html:24
+#: templates/people/lead_board.html:27 templates/people/lead_list.html:42
+#: templates/people/patient_list.html:27 templates/people/person_detail.html:23
+#: templates/people/search.html:22
 msgid "Patient"
 msgstr "Paziente"
 
@@ -1112,63 +1114,64 @@ msgstr "Quest'anno"
 msgid "All time"
 msgstr "Sempre"
 
-#: apps/finance/services.py:158
+#: apps/finance/services.py:163
 msgid "No lead source"
 msgstr "Senza provenienza"
 
-#: apps/finance/services.py:163
+#: apps/finance/services.py:168
 msgid "Advertising (Meta and others)"
 msgstr "Pubblicità (Meta e altri)"
 
-#: apps/finance/services.py:165
+#: apps/finance/services.py:170
 msgid "Advertising before the CRM"
 msgstr "Pubblicità prima del CRM"
 
-#: apps/finance/services.py:259 templates/finance/_tab.html:34
+#: apps/finance/services.py:263 templates/finance/_tab.html:34
 msgid "Cost"
 msgstr "Costo"
 
-#: apps/finance/services.py:268
+#: apps/finance/services.py:272
 msgid "Advertising"
 msgstr "Pubblicità"
 
-#: apps/finance/views.py:63
+#: apps/finance/views.py:61
 msgid "Where patients came from"
 msgstr "Da dove arrivano i pazienti"
 
-#: apps/finance/views.py:63 apps/finance/views.py:64
+#: apps/finance/views.py:61 apps/finance/views.py:62
+#: templates/finance/received.html:40
 msgid "No payments in this period."
 msgstr "Nessun pagamento in questo periodo."
 
-#: apps/finance/views.py:64
+#: apps/finance/views.py:62
 msgid "How patients paid"
 msgstr "Come hanno pagato i pazienti"
 
-#: apps/finance/views.py:65
+#: apps/finance/views.py:63
 msgid "Where the money went"
 msgstr "Dove sono andati i soldi"
 
-#: apps/finance/views.py:65
+#: apps/finance/views.py:63
 msgid "No costs in this period."
 msgstr "Nessun costo in questo periodo."
 
-#: apps/finance/views.py:75
+#: apps/finance/views.py:91
 msgid "Payment saved."
 msgstr "Pagamento salvato."
 
-#: apps/finance/views.py:104
+#: apps/finance/views.py:120
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:119
+#: apps/finance/views.py:135
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:144
+#: apps/finance/views.py:160
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:171
+#: apps/finance/views.py:187
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
@@ -1402,11 +1405,11 @@ msgstr "Scollegato. Contatti e spese importati restano nel CRM."
 msgid "Use the same name as the leads' campaign, e.g. “Google – implants”."
 msgstr "Usa lo stesso nome della campagna dei contatti, es. “Google – impianti”."
 
-#: apps/marketing/views.py:145
+#: apps/marketing/views.py:147
 msgid "Spend saved."
 msgstr "Spesa salvata."
 
-#: apps/marketing/views.py:155
+#: apps/marketing/views.py:157
 msgid "Spend removed."
 msgstr "Spesa tolta."
 
@@ -3495,6 +3498,7 @@ msgid "Date, visit and note (optional)"
 msgstr "Data, visita e nota (facoltativo)"
 
 #: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
+#: templates/finance/received.html:24
 msgid "Date"
 msgstr "Data"
 
@@ -3739,7 +3743,7 @@ msgstr "dovuto ora per le visite fatte"
 msgid "of which at the next visit"
 msgstr "di cui alla prossima visita"
 
-#: templates/finance/_tab.html:12
+#: templates/finance/_tab.html:12 templates/finance/received.html:19
 msgid "Payments"
 msgstr "Pagamenti"
 
@@ -3807,7 +3811,8 @@ msgstr "Archiviare questa spesa? Non viene cancellato nulla e si può ripristina
 msgid "Export to Excel (CSV)"
 msgstr "Esporta in Excel (CSV)"
 
-#: templates/finance/overview.html:12 templates/marketing/campaigns.html:14
+#: templates/finance/overview.html:12 templates/finance/received.html:12
+#: templates/marketing/campaigns.html:14
 msgid "Period"
 msgstr "Periodo"
 
@@ -3817,7 +3822,9 @@ msgstr "a"
 
 #: templates/finance/overview.html:25 templates/finance/overview.html:35
 #: templates/finance/overview.html:40 templates/finance/overview.html:53
-#: templates/finance/overview.html:86 templates/marketing/campaigns.html:47
+#: templates/finance/overview.html:86 templates/finance/received.html:3
+#: templates/finance/received.html:4 templates/finance/received.html:8
+#: templates/marketing/campaigns.html:47
 msgid "Received"
 msgstr "Incassato"
 
@@ -3986,28 +3993,6 @@ msgstr "Tocca il titolo di una colonna per ordinare. Tutti gli importi in euro; 
 msgid "No payments or costs in this period."
 msgstr "Nessun pagamento o costo in questo periodo."
 
-#: templates/finance/overview.html:170
-#, python-format
-msgid "%(n)s payment in this period"
-msgid_plural "%(n)s payments in this period"
-msgstr[0] "%(n)s pagamento in questo periodo"
-msgstr[1] "%(n)s pagamenti in questo periodo"
-
-#: templates/finance/overview.html:171
-msgid ""
-"Every payment counted in “Received”. Open one to correct it, or archive it "
-"if it was entered by mistake."
-msgstr "Ogni pagamento contato in “Incassato”. Aprilo per correggerlo, o archivialo se è stato inserito per errore."
-
-#: templates/finance/overview.html:175
-#, python-format
-msgid "entered %(at)s"
-msgstr "inserito il %(at)s"
-
-#: templates/finance/overview.html:175
-msgid "Open"
-msgstr "Apri"
-
 #: templates/finance/payment_form.html:3 templates/finance/payment_form.html:4
 #: templates/finance/payment_form.html:7
 msgid "New payment"
@@ -4037,8 +4022,8 @@ msgstr "N."
 msgid "Type"
 msgstr "Tipo"
 
-#: templates/finance/receipt_pdf.html:36 templates/quotations/_extra_row.html:4
-#: templates/visits/pdf.html:59
+#: templates/finance/receipt_pdf.html:36 templates/finance/received.html:25
+#: templates/quotations/_extra_row.html:4 templates/visits/pdf.html:59
 msgid "Amount"
 msgstr "Importo"
 
@@ -4051,6 +4036,24 @@ msgstr "Rilasciata dalla clinica a conferma dell'importo ricevuto. Non è una fa
 #: templates/finance/receipt_pdf.html:38
 msgid "Printed on"
 msgstr "Stampata il"
+
+#: templates/finance/received.html:20
+msgid ""
+"Every payment counted in “Received”. Open one to correct it, or archive it "
+"if it was entered by mistake."
+msgstr "Ogni pagamento contato in “Incassato”. Aprilo per correggerlo, o archivialo se è stato inserito per errore."
+
+#: templates/finance/received.html:24
+msgid "Method"
+msgstr "Metodo"
+
+#: templates/finance/received.html:25
+msgid "Entered in the CRM"
+msgstr "Inserito nel CRM"
+
+#: templates/finance/received.html:34
+msgid "Open"
+msgstr "Apri"
 
 #: templates/gcal/google.html:10
 msgid "Calendar link (recommended)"
@@ -4236,7 +4239,7 @@ msgstr "Problema di sincronizzazione Meta:"
 msgid "Open Meta settings"
 msgstr "Apri le impostazioni Meta"
 
-#: templates/marketing/campaigns.html:26
+#: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:36
 msgid "in the CRM"
 msgstr "nel CRM"
 
@@ -5659,6 +5662,16 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#, python-format
+#~ msgid "%(n)s payment in this period"
+#~ msgid_plural "%(n)s payments in this period"
+#~ msgstr[0] "%(n)s pagamento in questo periodo"
+#~ msgstr[1] "%(n)s pagamenti in questo periodo"
+
+#, python-format
+#~ msgid "entered %(at)s"
+#~ msgstr "inserito il %(at)s"
 
 #, python-format
 #~ msgid "€%(spend)s in this period + €%(past)s before the CRM"

@@ -23,14 +23,20 @@ def _date(text):
         return None
 
 
-def overview(request):
-    """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes."""
+def _period(request):
+    """(period, start, end) from ?period= or ?from=&to=."""
     period = request.GET.get("period", "month")
     start, end = _date(request.GET.get("from")), _date(request.GET.get("to"))
     if start and end:
         period = "custom"
     elif period not in dict(services.PERIODS):
         period = "month"
+    return period, start, end
+
+
+def overview(request):
+    """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes."""
+    period, start, end = _period(request)
     if request.GET.get("export") == "csv":
         first, last = services.period_range(period, start=start, end=end)
         response = HttpResponse(services.export_csv(first, last), content_type="text/csv; charset=utf-8")
@@ -51,14 +57,6 @@ def overview(request):
     data["origins"] = marketing.origins([r["person"].pk for r in data["rows"]])
     for r in data["rows"]:
         r["origin"] = data["origins"].get(r["person"].pk)
-    # Received → which payments: when each was entered in the CRM, so a stray or test payment is easy to find
-    from apps.audit.models import AuditLog
-    from django.contrib.contenttypes.models import ContentType
-
-    entered = dict(AuditLog.objects.filter(content_type=ContentType.objects.get_for_model(Payment), action=AuditLog.Action.CREATE,
-                                           object_id__in=[str(p.pk) for p in data["payments"]]).values_list("object_id", "at"))
-    for p in data["payments"]:
-        p.entered = entered.get(str(p.pk))
     data["breakdowns"] = [  # three cards of the same shape: where money came from, how it came, where it went
         (_("Where patients came from"), data["by_source"], _("No payments in this period."), "in"),
         (_("How patients paid"), data["by_method"], _("No payments in this period."), "in"),
@@ -66,6 +64,24 @@ def overview(request):
     ]
     return render(request, "finance/overview.html", {**data, "period": period, "periods": services.PERIODS,
                                                      "query": request.GET.urlencode(), "nav_active": "finance"})
+
+
+def received(request):
+    """Received → every payment behind the figure: who paid, how, and when it was entered in the CRM."""
+    from django.contrib.contenttypes.models import ContentType
+
+    from apps.audit.models import AuditLog
+
+    period, start, end = _period(request)
+    first, last = services.period_range(period, start=start, end=end)
+    payments = list(services.paid_in(first, last))
+    entered = dict(AuditLog.objects.filter(content_type=ContentType.objects.get_for_model(Payment), action=AuditLog.Action.CREATE,
+                                           object_id__in=[str(p.pk) for p in payments]).values_list("object_id", "at"))
+    for p in payments:
+        p.entered = entered.get(str(p.pk))
+    return render(request, "finance/received.html", {
+        "payments": payments, "total": sum((p.signed_eur for p in payments), services.ZERO), "start": first, "end": last,
+        "period": period, "periods": services.PERIODS, "query": request.GET.urlencode(), "nav_active": "finance"})
 
 
 def _payment_page(request, person, payment):

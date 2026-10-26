@@ -22,7 +22,7 @@
 </div>
 
 <div class="kpis fin-kpis">
-  <a class="kpi kpi-link" href="#payments" data-open="payments"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong><small class="muted">{% translate "payments minus refunds" %} · {% translate "see each payment" %}</small></a>
+  <a class="kpi kpi-link" href="{% url 'finance:received' %}?{{ query }}"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong><small class="muted">{% translate "payments minus refunds" %} · {% translate "see each payment" %}</small></a>
   <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "advertising, travel and clinic costs" %}</small></div>
   <div class="kpi {% if net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% money net "EUR" %}</strong><small class="muted">{% if margin is not None %}{% blocktranslate %}{{ margin }}% of what came in{% endblocktranslate %}{% else %}{% translate "received minus costs" %}{% endif %}</small></div>
   <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span><strong>{% money outstanding "EUR" %}</strong><small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
@@ -165,19 +165,6 @@
   </div>
   <p class="muted small">{% translate "Tap a column title to sort. All amounts in euros; lek amounts use the exchange rate of their day." %}</p>
   {% else %}<p class="muted">{% translate "No payments or costs in this period." %}</p>{% endif %}
-  {% if payments %}
-  <details class="more" id="payments">
-    <summary>{% blocktranslate count n=payments|length %}{{ n }} payment in this period{% plural %}{{ n }} payments in this period{% endblocktranslate %}</summary>
-    <p class="muted small">{% translate "Every payment counted in “Received”. Open one to correct it, or archive it if it was entered by mistake." %}</p>
-    {% for p in payments %}
-      <div class="split-row">
-        <span>{{ p.date|date:"d.m.Y" }} · <a href="{% url 'people:detail' p.person.pk %}?tab=money">{{ p.person.display_name }}</a> · {{ p.get_kind_display }} · {{ p.get_method_display }}
-          <small class="muted">{% if p.entered %}· {% blocktranslate with at=p.entered|date:"d.m.Y H:i" %}entered {{ at }}{% endblocktranslate %}{% endif %} · <a href="{% url 'finance:payment_edit' p.pk %}">{% translate "Open" %}</a></small></span>
-        <strong class="num{% if p.kind == 'refund' %} danger-text{% endif %}">{% if p.kind == "refund" %}−{% endif %}{% money p.amount p.currency %}</strong>
-      </div>
-    {% endfor %}
-  </details>
-  {% endif %}
 </section>
 
 <script>
@@ -190,9 +177,6 @@
     m.addEventListener("mouseenter", show); m.addEventListener("focus", show); m.addEventListener("click", show);
     m.addEventListener("mouseleave", function () { tip.hidden = true; }); m.addEventListener("blur", function () { tip.hidden = true; });
   });
-  // Received → open the list of payments.
-  function openPayments() { var d = document.getElementById("payments"); if (d && location.hash === "#payments") { d.open = true; } }
-  openPayments(); window.addEventListener("hashchange", openPayments);
   // Per-patient table: search and sort.
   var table = document.getElementById("fin-table"), search = document.getElementById("fin-search");
   if (!table) { return; }

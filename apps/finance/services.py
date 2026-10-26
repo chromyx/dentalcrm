@@ -124,6 +124,11 @@ def period_range(period, today=None, start=None, end=None):
     return first, (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
 
 
+def paid_in(start, end):
+    """Every payment counted in "Received" for the period, newest first."""
+    return _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit"), start, end).order_by("-date", "-id")
+
+
 def _in(qs, start, end):
     return qs.filter(date__gte=start, date__lte=end) if start else qs
 
@@ -220,7 +225,6 @@ def clinic_overview(period="month", start=None, end=None):
         "margin": round(float((received - costs) * 100 / received)) if received > 0 else None,
         "by_method": _shares(by_method), "by_source": _shares(by_source), "cost_groups": _shares(cost_groups),
         "rows": rows, "owing": owing, "chart": chart, "advertising": advertising,
-        "payments": list(payments.order_by("-date", "-id")[:50]),
         "missing_rate": expenses.filter(amount_eur__isnull=True).count(),
     }
 

@@ -901,7 +901,6 @@ IT = {
     'Received and costs per month, last 12 months': 'Incassato e costi per mese, ultimi 12 mesi',
     'Show as a table': 'Mostra come tabella',
     'Month': 'Mese',
-    'No payments in this period.': 'Nessun pagamento in questo periodo.',
     'Patients who still owe': 'Pazienti che devono ancora pagare',
     'Nobody owes anything.': 'Nessuno deve nulla.',
     'Find a patient': 'Trova un paziente',
@@ -1324,14 +1323,15 @@ IT = {
     "Local test copy on this computer: sample data and test payments, not the live clinic's numbers.": "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica.",
     "see each payment": "vedi ogni pagamento",
     "Every payment counted in “Received”. Open one to correct it, or archive it if it was entered by mistake.": "Ogni pagamento contato in “Incassato”. Aprilo per correggerlo, o archivialo se è stato inserito per errore.",
-    "entered %(at)s": "inserito il %(at)s",
     "Open": "Apri",
+    "Entered in the CRM": "Inserito nel CRM",
+    "Method": "Metodo",
+    "No payments in this period.": "Nessun pagamento in questo periodo.",
 }
 
 PLURALS = {
     '%(n)s day ago': ('%(n)s giorno fa', '%(n)s giorni fa'),
     '%(n)s day late': ('%(n)s giorno di ritardo', '%(n)s giorni di ritardo'),
-    '%(n)s payment in this period': ('%(n)s pagamento in questo periodo', '%(n)s pagamenti in questo periodo'),
     '%(n)s deleted preventiv': ('%(n)s preventivo eliminato', '%(n)s preventivi eliminati'),
     '%(n)s note in the timeline': ('%(n)s nota nella cronologia', '%(n)s note nella cronologia'),
     '%(n)s patient, today': ('%(n)s paziente, oggi', '%(n)s pazienti, oggi'),

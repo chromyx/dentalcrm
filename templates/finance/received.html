@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Received" %}{% endblock %}
+{% block mobile_title %}{% translate "Received" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:overview' %}?{{ query }}">← {% translate "Finances" %}</a></p>
+<div class="page-head">
+  <h1>{% translate "Received" %} <span class="num">{% money total "EUR" %}</span></h1>
+</div>
+
+<div class="fin-filters">
+  <nav class="segmented" aria-label="{% translate 'Period' %}">
+    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  {% if start %}<span class="muted small">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}
+</div>
+
+<section class="card">
+  <h2>{% translate "Payments" %} <span class="count">{{ payments|length }}</span></h2>
+  <p class="muted small">{% translate "Every payment counted in “Received”. Open one to correct it, or archive it if it was entered by mistake." %}</p>
+  {% if payments %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Patient" %}</th><th class="num">{% translate "Amount" %}</th>
+      <th>{% translate "Method" %}</th><th>{% translate "Entered in the CRM" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for p in payments %}
+      <tr>
+        <td>{{ p.date|date:"d.m.Y" }}</td>
+        <td><a href="{% url 'people:detail' p.person.pk %}?tab=money">{{ p.person.display_name }}</a>{% if p.kind == "refund" %} <span class="pill">{{ p.get_kind_display }}</span>{% endif %}</td>
+        <td class="num{% if p.kind == 'refund' %} danger-text{% endif %}"><strong>{% if p.kind == "refund" %}−{% endif %}{% money p.amount p.currency %}</strong></td>
+        <td>{{ p.get_method_display }}</td>
+        <td class="muted">{% if p.entered %}{{ p.entered|date:"d.m.Y H:i" }}{% else %}—{% endif %}</td>
+        <td class="num"><a class="btn small" href="{% url 'finance:payment_edit' p.pk %}">{% translate "Open" %}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted">{% translate "No payments in this period." %}</p>{% endif %}
+</section>
+{% endblock %}

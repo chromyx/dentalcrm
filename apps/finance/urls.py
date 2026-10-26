@@ -6,6 +6,7 @@ app_name = "finance"
 
 urlpatterns = [
     path("", views.overview, name="overview"),
+    path("received/", views.received, name="received"),
     path("payments/new/<int:person_pk>/", views.payment_create, name="payment_create"),
     path("payments/<int:pk>/", views.payment_edit, name="payment_edit"),
     path("payments/<int:pk>/archive/", views.payment_archive, name="payment_archive"),
