@@ -95,9 +95,10 @@ def settings_page(request):
     })
 
 
+@login_not_required
 @require_GET
 def clinic_logo(request):
-    """Serves the logo only to logged-in users (login is enforced by middleware)."""
+    """The clinic's logo. Public on purpose, like the app icon: the login page shows it, and a logo is not private."""
     clinic = ClinicSettings.get()
     if not clinic.logo:
         raise Http404

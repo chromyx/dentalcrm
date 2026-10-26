@@ -1,45 +1,30 @@
-{% load i18n %}<!doctype html>
+{% load i18n static %}<!doctype html>
 {% get_current_language as LANG %}
 <html lang="{{ LANG }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
+  <meta name="theme-color" content="#2b2427">
   <link rel="icon" href="{% url 'core:app_icon' 32 %}?v={{ clinic.updated_at|date:'U' }}">
   <link rel="apple-touch-icon" href="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}">
-  <style>
-    /* Same brand as the app (static/css/app.css): the clinic's mauve. Inline so the login page needs nothing else. */
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f8f5f5; color: #2b2023; margin: 0; padding: 16px; }
-    main { max-width: 400px; margin: 48px auto; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(78,59,63,.10); }
-    .band { background: #bfa2a4; color: #fff; text-align: center; padding: 28px 16px 22px; }
-    .band .word { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; letter-spacing: .35em; margin-left: .35em; }
-    .band .tag { font-size: .85rem; letter-spacing: .08em; margin-top: 4px; }
-    .body { padding: 24px; }
-    p.lead { margin: 0 0 20px; color: #776a6d; }
-    label { display: block; font-size: .9rem; font-weight: 600; margin: 12px 0 4px; color: #4d3f43; }
-    input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px 12px; border: 1px solid #e0d4d6; border-radius: 8px; }
-    input:focus { outline: 3px solid #f4ecee; border-color: #8b6a70; }
-    button { width: 100%; margin-top: 20px; padding: 12px; font-size: 16px; font-weight: 600; background: #8b6a70; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
-    button:hover { background: #6e5156; }
-    .error { background: #fde8e8; color: #991b1b; padding: 10px 12px; border-radius: 8px; font-size: .9rem; margin-bottom: 8px; }
-    .help { color: #776a6d; font-size: .8rem; }
-    .help ul { padding-left: 18px; margin: 4px 0; }
-    a { color: #8b6a70; }
-    .lang { display: flex; gap: 6px; margin-top: 20px; justify-content: center; }
-    .lang button { width: auto; margin: 0; padding: 4px 12px; font-size: .85rem; font-weight: 500; background: #fff; color: #2b2023; border: 1px solid #e0d4d6; border-radius: 6px; }
-    .lang button[aria-pressed="true"] { background: #8b6a70; color: #fff; border-color: #8b6a70; }
-    .dev-credit { max-width: 400px; margin: 0 auto; text-align: center; font-size: .85rem; color: #4d3f43; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
-    .dev-credit a { color: #5b3f45; font-weight: 600; }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
-<body>
-<main>
-  <div class="band" aria-label="{{ clinic.name }}"><div class="word">DREAM</div><div class="tag">Dental clinic &amp; Aesthetic</div></div>
-  <div class="body">
-  {% block content %}{% endblock %}
-  {% include "partials/language_switch.html" %}
-  </div>
-</main>
+<body class="auth" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
+{# The way in: the clinic's own logo on the left (as in the side menu), the form on the right. A band on top on phones. #}
+<div class="auth-shell">
+  <aside class="auth-brand">
+    {% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}">
+    {% else %}<div class="auth-word"><span>DREAM</span><small>Dental clinic &amp; Aesthetic</small></div>{% endif %}
+  </aside>
+  <main class="auth-main">
+    <div class="auth-box">
+      {% block content %}{% endblock %}
+      {% include "partials/language_switch.html" %}
+    </div>
+  </main>
+</div>
 {% include "partials/developer_credit.html" %}
+<script src="{% static 'js/app.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
 </body>
 </html>

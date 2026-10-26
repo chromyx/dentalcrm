@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 13:58+0100\n"
+"POT-Creation-Date: 2026-10-26 14:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -421,35 +421,35 @@ msgstr "Testo salvato."
 msgid "Text removed."
 msgstr "Testo rimosso."
 
-#: apps/core/forms.py:13 apps/core/models.py:78
+#: apps/core/forms.py:16 apps/core/models.py:78
 msgid "website"
 msgstr "sito web"
 
-#: apps/core/forms.py:39
+#: apps/core/forms.py:42
 msgid "Use a two-letter country code such as IT or AL."
 msgstr "Usa un codice paese di due lettere, come IT o AL."
 
-#: apps/core/forms.py:45
+#: apps/core/forms.py:48
 msgid "Use letters and numbers only."
 msgstr "Usa solo lettere e numeri."
 
-#: apps/core/forms.py:58 apps/core/forms.py:85
+#: apps/core/forms.py:61 apps/core/forms.py:89
 msgid "Choose an image file."
 msgstr "Scegli un file immagine."
 
-#: apps/core/forms.py:60
+#: apps/core/forms.py:63
 msgid "The logo must be smaller than 2 MB."
 msgstr "Il logo deve essere più piccolo di 2 MB."
 
-#: apps/core/forms.py:67 apps/core/forms.py:97 apps/core/images.py:28
+#: apps/core/forms.py:70 apps/core/forms.py:101 apps/core/images.py:28
 msgid "This file is not a readable image."
 msgstr "Questo file non è un'immagine leggibile."
 
-#: apps/core/forms.py:69 apps/core/forms.py:99
+#: apps/core/forms.py:72 apps/core/forms.py:103
 msgid "Use a PNG, JPEG or WEBP image."
 msgstr "Usa un'immagine PNG, JPEG o WEBP."
 
-#: apps/core/forms.py:87
+#: apps/core/forms.py:91
 msgid "The image must be smaller than 2 MB."
 msgstr "L'immagine deve essere più piccola di 2 MB."
 
@@ -662,51 +662,51 @@ msgstr "Campagne"
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: apps/core/views_settings.py:20
+#: apps/core/views_settings.py:21
 msgid "Clinic details saved."
 msgstr "Dati della clinica salvati."
 
-#: apps/core/views_settings.py:21
+#: apps/core/views_settings.py:22
 msgid "Preventiv defaults saved."
 msgstr "Impostazioni dei preventivi salvate."
 
-#: apps/core/views_settings.py:22
+#: apps/core/views_settings.py:23
 msgid "Logo uploaded."
 msgstr "Logo caricato."
 
-#: apps/core/views_settings.py:23
+#: apps/core/views_settings.py:24
 msgid ""
 "App icon saved. Phones show it the next time the CRM is added to the home "
 "screen."
 msgstr "Icona salvata. I telefoni la mostrano la prossima volta che il CRM viene aggiunto alla schermata home."
 
-#: apps/core/views_settings.py:39
+#: apps/core/views_settings.py:40
 msgid "Only an administrator can change settings."
 msgstr "Solo un amministratore può cambiare le impostazioni."
 
-#: apps/core/views_settings.py:61
+#: apps/core/views_settings.py:62
 msgid "Logo removed."
 msgstr "Logo rimosso."
 
-#: apps/core/views_settings.py:68
+#: apps/core/views_settings.py:69
 msgid "App icon removed. The standard icon is used again."
 msgstr "Icona tolta. Si usa di nuovo l'icona standard."
 
-#: apps/core/views_settings.py:76
+#: apps/core/views_settings.py:77
 #, python-format
 msgid "Could not read the Bank of Albania rate: %(error)s"
 msgstr "Impossibile leggere il cambio della Banca d'Albania: %(error)s"
 
-#: apps/core/views_settings.py:78
+#: apps/core/views_settings.py:79
 #, python-format
 msgid "Rate updated: %(rate)s."
 msgstr "Cambio aggiornato: %(rate)s."
 
-#: apps/core/views_settings.py:78
+#: apps/core/views_settings.py:79
 msgid "Already up to date."
 msgstr "Già aggiornato."
 
-#: apps/core/views_settings.py:84
+#: apps/core/views_settings.py:85
 msgid "New exchange rate saved. Earlier amounts keep the rate they used."
 msgstr "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato."
 
@@ -846,7 +846,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:85 apps/finance/views.py:80
-#: apps/finance/views.py:147 apps/people/views.py:296 apps/visits/views.py:80
+#: apps/finance/views.py:147 apps/people/views.py:296 apps/visits/views.py:81
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -854,7 +854,7 @@ msgstr "Ripristinato."
 msgid "File archived. Nothing was deleted; it can be restored."
 msgstr "File archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/forms.py:50
+#: apps/finance/forms.py:51
 #, python-format
 msgid "The file must be smaller than %(mb)s MB."
 msgstr "Il file deve essere più piccolo di %(mb)s MB."
@@ -1914,37 +1914,37 @@ msgstr "La nota era vuota, non è stato salvato nulla."
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
-#: apps/people/views_contact.py:34
+#: apps/people/views_contact.py:36
 msgid "Contact saved."
 msgstr "Contatto registrato."
 
-#: apps/people/views_contact.py:49
+#: apps/people/views_contact.py:51
 msgid "Contact removed. It stays in the history."
 msgstr "Contatto rimosso. Resta nella cronologia."
 
-#: apps/people/views_contact.py:54
+#: apps/people/views_contact.py:56
 msgid "Contact corrected."
 msgstr "Contatto corretto."
 
-#: apps/people/views_contact.py:66
+#: apps/people/views_contact.py:68
 #, python-format
 msgid "%(what)s planned."
 msgstr "Pianificato: %(what)s."
 
-#: apps/people/views_contact.py:78
+#: apps/people/views_contact.py:80
 msgid "Follow-up cancelled."
 msgstr "Richiamo annullato."
 
-#: apps/people/views_contact.py:82
+#: apps/people/views_contact.py:84
 msgid "Follow-up moved."
 msgstr "Richiamo spostato."
 
-#: apps/people/views_contact.py:98
+#: apps/people/views_contact.py:100
 #, python-format
 msgid "Journey changed to %(stage)s."
 msgstr "Percorso cambiato in %(stage)s."
 
-#: apps/people/views_contact.py:116
+#: apps/people/views_contact.py:118
 #, python-format
 msgid "Stage changed to %(stage)s."
 msgstr "Fase cambiata in %(stage)s."
@@ -2286,7 +2286,7 @@ msgstr "Questa versione è ancora una bozza; modificala direttamente."
 msgid "Only a sent preventiv can be accepted."
 msgstr "Si può accettare solo un preventivo inviato."
 
-#: apps/quotations/services.py:361 apps/quotations/views.py:196
+#: apps/quotations/services.py:361 apps/quotations/views.py:193
 msgid "Choose which option the patient accepted."
 msgstr "Scegli quale opzione ha accettato il paziente."
 
@@ -2333,7 +2333,7 @@ msgid ""
 "tab for 6 hours."
 msgstr "Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente per 6 ore."
 
-#: apps/quotations/views.py:121 apps/visits/views.py:47
+#: apps/quotations/views.py:121 apps/visits/views.py:48
 msgid "Please check the highlighted fields. Nothing was saved."
 msgstr "Controlla i campi evidenziati. Non è stato salvato nulla."
 
@@ -2345,21 +2345,21 @@ msgstr "Preventivo segnato come inviato e bloccato. È stato pianificato un rich
 msgid "Deleted."
 msgstr "Eliminato."
 
-#: apps/quotations/views.py:184
+#: apps/quotations/views.py:181
 #, python-format
 msgid "Version %(n)s created. The earlier version is kept unchanged."
 msgstr "Versione %(n)s creata. La versione precedente resta invariata."
 
-#: apps/quotations/views.py:188
+#: apps/quotations/views.py:185
 #, python-format
 msgid "Copied as a new preventiv %(ref)s."
 msgstr "Copiato come nuovo preventivo %(ref)s."
 
-#: apps/quotations/views.py:194
+#: apps/quotations/views.py:191
 msgid "Marked as accepted."
 msgstr "Segnato come accettato."
 
-#: apps/quotations/views.py:202
+#: apps/quotations/views.py:199
 msgid "Marked as declined."
 msgstr "Segnato come rifiutato."
 
@@ -2487,89 +2487,113 @@ msgstr "Le visite di questo preventivo sono già state pianificate."
 msgid "This preventiv has no treatments."
 msgstr "Questo preventivo non ha trattamenti."
 
-#: apps/visits/views.py:44
+#: apps/visits/views.py:45
 msgid "Visit saved."
 msgstr "Visita salvata."
 
-#: apps/visits/views.py:71
+#: apps/visits/views.py:72
 #, python-format
 msgid "%(visit)s marked as done."
 msgstr "%(visit)s segnata come fatta."
 
-#: apps/visits/views.py:83
+#: apps/visits/views.py:84
 msgid "Visit archived. Nothing was deleted; it can be restored."
 msgstr "Visita archiviata. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/visits/views.py:95
+#: apps/visits/views.py:96
 #, python-format
 msgid "Visits planned: %(list)s."
 msgstr "Visite pianificate: %(list)s."
 
-#: apps/visits/views.py:119
+#: apps/visits/views.py:120
 msgid "Appointment saved."
 msgstr "Appuntamento salvato."
 
-#: templates/accounts/locked_out.html:3
+#: templates/accounts/auth_base.html:13 templates/base.html:16
+msgid "Yes"
+msgstr "Sì"
+
+#: templates/accounts/auth_base.html:13 templates/base.html:16
+msgid "Cancel"
+msgstr "Annulla"
+
+#: templates/accounts/locked_out.html:3 templates/accounts/locked_out.html:5
 msgid "Temporarily locked"
 msgstr "Accesso bloccato temporaneamente"
 
-#: templates/accounts/locked_out.html:5
+#: templates/accounts/locked_out.html:6
 msgid "Too many wrong passwords from this device."
 msgstr "Troppe password errate da questo dispositivo."
 
-#: templates/accounts/locked_out.html:6
+#: templates/accounts/locked_out.html:7
 msgid ""
 "Login from here is paused for 30 minutes. Other devices and networks are not "
 "affected."
 msgstr "L'accesso da qui è sospeso per 30 minuti. Altri dispositivi e reti non sono interessati."
 
-#: templates/accounts/locked_out.html:7
+#: templates/accounts/locked_out.html:8
 msgid ""
 "If you forgot the password, an administrator can reset it with the command "
 "in docs/SETUP.md."
 msgstr "Se hai dimenticato la password, un amministratore può reimpostarla con il comando in docs/SETUP.md."
 
-#: templates/accounts/login.html:3 templates/accounts/login.html:14
+#: templates/accounts/login.html:3 templates/accounts/login.html:5
+#: templates/accounts/login.html:19
 msgid "Log in"
 msgstr "Accedi"
 
-#: templates/accounts/login.html:5
-msgid "Log in to the CRM"
-msgstr "Accedi al CRM"
+#: templates/accounts/login.html:6
+#, python-format
+msgid "The %(name)s team's CRM. No account yet? Ask your administrator."
+msgstr "Il CRM del team %(name)s. Non hai un account? Chiedi all'amministratore."
 
-#: templates/accounts/login.html:8
+#: templates/accounts/login.html:9
 msgid "Wrong username or password."
 msgstr "Nome utente o password errati."
 
-#: templates/accounts/login.html:9
+#: templates/accounts/login.html:10
 msgid "Username"
 msgstr "Nome utente"
 
-#: templates/accounts/login.html:11
+#: templates/accounts/login.html:12
 msgid "Password"
 msgstr "Password"
+
+#: templates/accounts/login.html:15 templates/finance/overview.html:19
+#: templates/marketing/campaigns.html:20
+msgid "Show"
+msgstr "Mostra"
+
+#: templates/accounts/login.html:15
+msgid "Hide"
+msgstr "Nascondi"
+
+#: templates/accounts/login.html:17
+msgid "Caps Lock is on."
+msgstr "Il blocco maiuscole è attivo."
 
 #: templates/accounts/password_change.html:3
 #: templates/accounts/password_change.html:5 templates/base.html:35
 msgid "Change password"
 msgstr "Cambia password"
 
-#: templates/accounts/password_change.html:14
+#: templates/accounts/password_change.html:6
+#: templates/accounts/password_change_done.html:7
+msgid "Back to the CRM"
+msgstr "Torna al CRM"
+
+#: templates/accounts/password_change.html:15
 msgid "Save new password"
 msgstr "Salva nuova password"
 
 #: templates/accounts/password_change_done.html:3
+#: templates/accounts/password_change_done.html:5
 msgid "Password changed"
 msgstr "Password cambiata"
 
-#: templates/accounts/password_change_done.html:5
-msgid ""
-"Password changed. Everyone using the shared login needs the new password."
-msgstr "Password cambiata. Chi usa l'accesso condiviso ha bisogno della nuova password."
-
 #: templates/accounts/password_change_done.html:6
-msgid "Back to the CRM"
-msgstr "Torna al CRM"
+msgid "Use the new password the next time you log in."
+msgstr "Usa la nuova password al prossimo accesso."
 
 #: templates/accounts/user_form.html:3 templates/accounts/user_form.html:7
 #: templates/accounts/users.html:9
@@ -2814,14 +2838,6 @@ msgid ""
 "How to restore after a disaster, and where the encryption key must be kept: "
 "docs/BACKUPS.md."
 msgstr "Come ripristinare dopo un guasto e dove conservare la chiave di cifratura: docs/BACKUPS.md."
-
-#: templates/base.html:16
-msgid "Yes"
-msgstr "Sì"
-
-#: templates/base.html:16
-msgid "Cancel"
-msgstr "Annulla"
 
 #: templates/base.html:19
 msgid "Main menu"
@@ -3605,10 +3621,6 @@ msgstr "Periodo"
 msgid "to"
 msgstr "a"
 
-#: templates/finance/overview.html:19 templates/marketing/campaigns.html:20
-msgid "Show"
-msgstr "Mostra"
-
 #: templates/finance/overview.html:25 templates/finance/overview.html:35
 #: templates/finance/overview.html:40 templates/finance/overview.html:53
 #: templates/marketing/campaigns.html:40
@@ -4090,9 +4102,9 @@ msgstr "ultimo contatto %(when)s fa"
 msgid "arrived %(when)s ago"
 msgstr "arrivato %(when)s fa"
 
-#: templates/people/_lead_row.html:9 templates/people/log_contact.html:3
-#: templates/people/log_contact.html:4 templates/people/log_contact.html:7
-#: templates/people/person_detail.html:100
+#: templates/people/_lead_row.html:9 templates/people/lead_list.html:55
+#: templates/people/log_contact.html:3 templates/people/log_contact.html:4
+#: templates/people/log_contact.html:7 templates/people/person_detail.html:100
 msgid "Log contact"
 msgstr "Registra contatto"
 
@@ -4334,7 +4346,7 @@ msgstr "Nome A–Z"
 msgid "contact %(when)s ago"
 msgstr "contatto %(when)s fa"
 
-#: templates/people/lead_list.html:55
+#: templates/people/lead_list.html:59
 msgid "No leads here."
 msgstr "Nessun contatto qui."
 
@@ -5213,6 +5225,15 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:94
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Log in to the CRM"
+#~ msgstr "Accedi al CRM"
+
+#~ msgid ""
+#~ "Password changed. Everyone using the shared login needs the new password."
+#~ msgstr ""
+#~ "Password cambiata. Chi usa l'accesso condiviso ha bisogno della nuova "
+#~ "password."
 
 #~ msgid "Preventivi accepted"
 #~ msgstr "Preventivi accettati"

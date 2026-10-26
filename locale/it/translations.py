@@ -18,15 +18,12 @@ IT = {
     "If you forgot the password, an administrator can reset it with the command in docs/SETUP.md.":
         "Se hai dimenticato la password, un amministratore può reimpostarla con il comando in docs/SETUP.md.",
     "Log in": "Accedi",
-    "Log in to the CRM": "Accedi al CRM",
     "Wrong username or password.": "Nome utente o password errati.",
     "Username": "Nome utente",
     "Password": "Password",
     "Change password": "Cambia password",
     "Save new password": "Salva nuova password",
     "Password changed": "Password cambiata",
-    "Password changed. Everyone using the shared login needs the new password.":
-        "Password cambiata. Chi usa l'accesso condiviso ha bisogno della nuova password.",
     "Back to the CRM": "Torna al CRM",
     "Main menu": "Menu principale",
     "Planned in roadmap step": "Previsto nella fase",
@@ -1235,6 +1232,10 @@ IT = {
     "Owes the most first": "Prima chi deve di più",
     "Tags": "Tag",
     "Sort by this column; click again to reverse": "Ordina per questa colonna; clicca di nuovo per invertire",
+    "The %(name)s team's CRM. No account yet? Ask your administrator.": "Il CRM del team %(name)s. Non hai un account? Chiedi all'amministratore.",
+    "Hide": "Nascondi",
+    "Caps Lock is on.": "Il blocco maiuscole è attivo.",
+    "Use the new password the next time you log in.": "Usa la nuova password al prossimo accesso.",
 }
 
 PLURALS = {

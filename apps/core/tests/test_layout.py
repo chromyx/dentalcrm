@@ -52,7 +52,7 @@ def test_switch_to_italian_and_back(logged_in):
 
 def test_login_page_can_switch_language_before_login(client):
     client.post(reverse("set_language"), {"language": "it", "next": reverse("accounts:login")})
-    assert "Accedi al CRM" in client.get(reverse("accounts:login")).content.decode()
+    assert "Chiedi all'amministratore" in client.get(reverse("accounts:login")).content.decode()
 
 
 def test_phone_viewport_and_installable_manifest(client, logged_in):

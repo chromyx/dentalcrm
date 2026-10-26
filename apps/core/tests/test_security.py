@@ -6,7 +6,8 @@ from django.urls import URLPattern, URLResolver, get_resolver, reverse
 
 pytestmark = pytest.mark.django_db
 
-PUBLIC = {"accounts:login", "core:health", "core:manifest", "set_language", "core:app_icon"}
+PUBLIC = {"accounts:login", "core:health", "core:manifest", "set_language", "core:app_icon",
+          "core:clinic_logo"}  # the logo is shown on the login page; it is branding, not private
 DUMMY = {"pk": 1, "person_pk": 1, "version_pk": 1, "visit_pk": 1, "size": 192, "slug": "patients"}
 
 

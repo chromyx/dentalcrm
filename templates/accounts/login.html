@@ -2,15 +2,33 @@
 {% load i18n %}
 {% block title %}{% translate "Log in" %}{% endblock %}
 {% block content %}
-<p class="lead">{% translate "Log in to the CRM" %}</p>
-<form method="post" novalidate>
+<h1>{% translate "Log in" %}</h1>
+<p class="lead">{% blocktranslate with name=clinic.name %}The {{ name }} team's CRM. No account yet? Ask your administrator.{% endblocktranslate %}</p>
+<form method="post" class="auth-form" novalidate>
   {% csrf_token %}
-  {% if form.non_field_errors %}<div class="error">{% translate "Wrong username or password." %}</div>{% endif %}
+  {% if form.non_field_errors %}<div class="error" role="alert">{% translate "Wrong username or password." %}</div>{% endif %}
   <label for="id_username">{% translate "Username" %}</label>
-  <input id="id_username" name="username" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+  <input id="id_username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus value="{{ form.username.value|default:'' }}">
   <label for="id_password">{% translate "Password" %}</label>
-  <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+  <span class="pw">
+    <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+    <button type="button" class="pw-toggle" aria-controls="id_password" aria-pressed="false" data-show="{% translate 'Show' %}" data-hide="{% translate 'Hide' %}">{% translate "Show" %}</button>
+  </span>
+  <p class="caps" id="caps" hidden>{% translate "Caps Lock is on." %}</p>
   <input type="hidden" name="next" value="{{ next }}">
-  <button type="submit">{% translate "Log in" %}</button>
+  <button class="btn primary wide" type="submit">{% translate "Log in" %}</button>
 </form>
+<script>
+  (function () {
+    var pw = document.getElementById("id_password"), toggle = document.querySelector(".pw-toggle"), caps = document.getElementById("caps");
+    toggle.addEventListener("click", function () {
+      var show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      toggle.textContent = show ? toggle.dataset.hide : toggle.dataset.show;
+      toggle.setAttribute("aria-pressed", show ? "true" : "false");
+      pw.focus();
+    });
+    pw.addEventListener("keyup", function (e) { caps.hidden = !(e.getModifierState && e.getModifierState("CapsLock")); });
+  })();
+</script>
 {% endblock %}

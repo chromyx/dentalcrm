@@ -90,7 +90,7 @@ def test_logo_upload_is_private_and_replaceable(logged_in, client):
     assert not clinic.logo.storage.exists(first)  # old file cleaned up
 
     logged_in.logout()
-    assert logged_in.get(reverse("core:clinic_logo")).status_code == 302  # not public
+    assert logged_in.get(reverse("core:clinic_logo")).status_code == 200  # public: the login page shows it
 
 
 @pytest.mark.parametrize("content,name", [(b"<svg onload=alert(1)>", "x.svg"), (b"not an image", "x.png"), (png(fmt="GIF"), "x.gif")])
