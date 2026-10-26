@@ -253,6 +253,42 @@ The internal addresses only work inside Coolify's private Docker network. Nothin
   - the CRM admin password
   - **the backup key**
 
+## Being a good admin and a good developer
+**Security habits:**
+- **Logins:**
+  - SSH **only with your key**: no passwords. In `/etc/ssh/sshd_config` set `PasswordAuthentication no`, then `systemctl restart ssh`.
+  - **2FA** on Hetzner, Coolify, GitHub, Cloudflare, Backblaze, Meta and Google.
+- **The firewall:** keep it as in Phase 1. Open only 22 (your IP), 80 and 443. If your home IP changes, update the SSH rule in the Hetzner console.
+- **The CRM's own logins:** one account per person (**Settings → Users**), never shared. Switch people off when they leave.
+- **Secrets:** the password manager only, never chat, email or git. If one may have leaked, generate a new one and change it in Coolify.
+
+**Every week (5 minutes):**
+- Settings → Backups: last backup and Sunday's restore test **OK**.
+- Coolify → the CRM → **Logs**: no repeating red errors.
+- Hetzner graphs: CPU, memory and disk well below the limit (disk under 70%).
+
+**Every month:**
+- Update Coolify when it offers, after reading its release note.
+- Reboot the server from the Hetzner console if Ubuntu asks (a minute of downtime: do it in the evening).
+- Test a real restore once a quarter with Claude, following [BACKUPS.md](BACKUPS.md), so you know it works when you need it.
+
+**How changes reach the clinic:**
+1. Claude works on `develop` and runs all tests (the whole-flow test included).
+2. Only then into `main`, and Coolify deploys.
+3. If anything looks wrong: Coolify → **Deployments** → redeploy the previous one, then tell Claude.
+4. Never edit code or the database directly on the server. Everything goes through git, so every change is recorded and can be undone.
+
+**When something breaks:**
+- **CRM unreachable:**
+  1. Is the server up (Hetzner console)?
+  2. Coolify → is the resource **healthy**?
+  3. Logs.
+  4. Redeploy.
+- **Meta or Google stopped:** the CRM shows it on Today. Reconnect in Settings.
+- **The server is lost:** Phases 1–5 on a new server, then restore from B2 ([BACKUPS.md](BACKUPS.md)).
+
+**Other clinics:** see [NEW_CLINIC.md](NEW_CLINIC.md) (one copy per clinic).
+
 ## Recommendations
 - **One server per clinic.** If the CRM is installed for another clinic, give it its own server and its own Coolify project. Their data never touch.
 - **Sentry (free, EU region):** worth switching on after launch. You hear about errors before the clinic does.
