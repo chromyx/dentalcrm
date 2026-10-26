@@ -79,9 +79,10 @@
   <div class="card-head"><h2>{% translate "Campaigns" %}</h2><a class="small" href="{% url 'marketing:campaigns' %}?{{ query }}">{% translate "All campaign figures" %}</a></div>
   {% if campaign_groups %}
   <div class="table-wrap"><table class="table camp-table">
+    <colgroup><col class="c-name"><col><col><col><col><col><col></colgroup>
     <thead><tr>
       <th>{% translate "Campaign" %}</th><th class="num">{% translate "Spend" %}</th><th class="num">{% translate "Leads" %}</th>
-      <th class="num">{% translate "Cost per lead" %}</th><th class="num">{% translate "Patients" %}</th>
+      <th class="num">{% translate "Cost per lead" %}</th><th class="num th-pat">{% translate "Patients" %}</th>
       <th class="num">{% translate "Cost per patient" %}</th><th class="num">{% translate "Received" %}</th>
     </tr></thead>
     {% for g in campaign_groups %}
@@ -91,7 +92,7 @@
         <td class="num">{% money g.spend "EUR" %}</td>
         <td class="num">{{ g.leads }}</td>
         <td class="num">{% if g.cost_per_lead %}{% money g.cost_per_lead "EUR" %}{% else %}—{% endif %}</td>
-        <td class="num">{{ g.patients }}{% if g.conversion %} <small>{{ g.conversion }}%</small>{% endif %}</td>
+        <td class="num">{{ g.patients }}<small class="conv">{% if g.conversion %}{{ g.conversion }}%{% endif %}</small></td>
         <td class="num">{% if g.cost_per_patient %}{% money g.cost_per_patient "EUR" %}{% else %}—{% endif %}</td>
         <td class="num">{% money g.received "EUR" %}</td>
       </tr>
@@ -101,7 +102,7 @@
         <td class="num">{% money c.spend "EUR" %}</td>
         <td class="num">{{ c.leads }}</td>
         <td class="num">{% if c.cost_per_lead %}{% money c.cost_per_lead "EUR" %}{% else %}—{% endif %}</td>
-        <td class="num">{{ c.patients }}</td>
+        <td class="num">{{ c.patients }}<small class="conv"></small></td>
         <td class="num">{% if c.cost_per_patient %}{% money c.cost_per_patient "EUR" %}{% else %}—{% endif %}</td>
         <td class="num">{% money c.received "EUR" %}</td>
       </tr>
@@ -120,7 +121,8 @@
         <th>{% translate "All campaigns" %}</th>
         <td class="num">{% money ads.spend "EUR" %}</td>
         <td class="num">{{ ads.leads }}</td>
-        <td colspan="2" class="num">{{ ads.patients }} {% translate "patients" %}</td>
+        <td></td>
+        <td class="num">{{ ads.patients }}<small class="conv"></small></td>
         <td></td>
         <td class="num">{% money ads.received "EUR" %}</td>
       </tr>

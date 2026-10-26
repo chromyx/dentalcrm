@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 22:17+0100\n"
+"POT-Creation-Date: 2026-10-26 23:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -628,13 +628,13 @@ msgid "note"
 msgstr "nota"
 
 #: apps/core/navigation.py:24 apps/people/models.py:309 templates/base.html:44
-#: templates/base.html:61 templates/people/today.html:3
+#: templates/base.html:62 templates/people/today.html:3
 #: templates/people/today.html:4 templates/people/today.html:7
 msgid "Today"
 msgstr "Oggi"
 
 #: apps/core/navigation.py:25 apps/marketing/models.py:115
-#: templates/base.html:63 templates/finance/overview.html:83
+#: templates/base.html:64 templates/finance/overview.html:84
 #: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:45
 #: templates/people/lead_form.html:6 templates/people/lead_list.html:3
 #: templates/people/lead_list.html:4 templates/people/lead_list.html:7
@@ -642,8 +642,8 @@ msgstr "Oggi"
 msgid "Leads"
 msgstr "Contatti"
 
-#: apps/core/navigation.py:26 templates/base.html:66
-#: templates/finance/overview.html:84 templates/marketing/campaigns.html:46
+#: apps/core/navigation.py:26 templates/base.html:67
+#: templates/finance/overview.html:85 templates/marketing/campaigns.html:46
 #: templates/people/patient_list.html:3 templates/people/patient_list.html:4
 #: templates/people/patient_list.html:7 templates/people/person_detail.html:7
 msgid "Patients"
@@ -1020,7 +1020,7 @@ msgstr "Annullata"
 msgid "Clinic"
 msgstr "Clinica"
 
-#: apps/finance/models.py:135 templates/finance/overview.html:146
+#: apps/finance/models.py:135 templates/finance/overview.html:148
 #: templates/finance/receipt_pdf.html:30 templates/people/lead_board.html:27
 #: templates/people/lead_list.html:42 templates/people/patient_list.html:27
 #: templates/people/person_detail.html:23 templates/people/search.html:22
@@ -1767,7 +1767,7 @@ msgstr "confermato che verrà"
 msgid "patient"
 msgstr "paziente"
 
-#: apps/people/models.py:193 templates/finance/overview.html:123
+#: apps/people/models.py:193
 msgid "patients"
 msgstr "pazienti"
 
@@ -1956,7 +1956,7 @@ msgid "Next visit"
 msgstr "Prossima visita"
 
 #: apps/people/views.py:86 templates/finance/_tab.html:7
-#: templates/finance/overview.html:147 templates/finance/payment_form.html:9
+#: templates/finance/overview.html:149 templates/finance/payment_form.html:9
 #: templates/people/person_detail.html:83
 msgid "Still to pay"
 msgstr "Da pagare"
@@ -1965,7 +1965,7 @@ msgstr "Da pagare"
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:132 templates/base.html:71
+#: apps/people/views.py:132 templates/base.html:72
 #: templates/people/patient_list.html:8
 msgid "New patient"
 msgstr "Nuovo paziente"
@@ -3026,19 +3026,25 @@ msgstr "Esci"
 msgid "Search"
 msgstr "Cerca"
 
-#: templates/base.html:59
+#: templates/base.html:51
+msgid ""
+"Local test copy on this computer: sample data and test payments, not the "
+"live clinic's numbers."
+msgstr "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica."
+
+#: templates/base.html:60
 msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
-#: templates/base.html:64 templates/catalogue/service_list.html:15
+#: templates/base.html:65 templates/catalogue/service_list.html:15
 msgid "Add"
 msgstr "Aggiungi"
 
-#: templates/base.html:68 templates/catalogue/service_list.html:34
+#: templates/base.html:69 templates/catalogue/service_list.html:34
 msgid "More"
 msgstr "Altro"
 
-#: templates/base.html:72
+#: templates/base.html:73
 msgid "Find a person to log a contact"
 msgstr "Trova una persona per registrare un contatto"
 
@@ -3695,7 +3701,7 @@ msgstr "Torna indietro e riprova."
 msgid "Back to Today"
 msgstr "Torna a Oggi"
 
-#: templates/finance/_tab.html:3 templates/finance/overview.html:146
+#: templates/finance/_tab.html:3 templates/finance/overview.html:148
 #: templates/quotations/_pdf_lines.html:5 templates/visits/_row.html:11
 #: templates/visits/pdf.html:58
 msgid "Price"
@@ -3811,7 +3817,7 @@ msgstr "a"
 
 #: templates/finance/overview.html:25 templates/finance/overview.html:35
 #: templates/finance/overview.html:40 templates/finance/overview.html:53
-#: templates/finance/overview.html:85 templates/marketing/campaigns.html:47
+#: templates/finance/overview.html:86 templates/marketing/campaigns.html:47
 msgid "Received"
 msgstr "Incassato"
 
@@ -3823,7 +3829,7 @@ msgstr "pagamenti meno rimborsi"
 msgid "advertising, travel and clinic costs"
 msgstr "pubblicità, viaggi e costi della clinica"
 
-#: templates/finance/overview.html:27 templates/finance/overview.html:147
+#: templates/finance/overview.html:27 templates/finance/overview.html:149
 msgid "Net"
 msgstr "Netto"
 
@@ -3886,97 +3892,97 @@ msgstr "Nessuno deve nulla."
 msgid "All campaign figures"
 msgstr "Tutti i dati delle campagne"
 
-#: templates/finance/overview.html:83 templates/marketing/campaigns.html:45
+#: templates/finance/overview.html:84 templates/marketing/campaigns.html:45
 #: templates/people/lead_list.html:26 templates/people/person_detail.html:187
 msgid "Campaign"
 msgstr "Campagna"
 
-#: templates/finance/overview.html:83 templates/marketing/campaigns.html:45
+#: templates/finance/overview.html:84 templates/marketing/campaigns.html:45
 #: templates/marketing/spend_form.html:4
 msgid "Spend"
 msgstr "Spesa"
 
-#: templates/finance/overview.html:84 templates/marketing/campaigns.html:27
+#: templates/finance/overview.html:85 templates/marketing/campaigns.html:27
 #: templates/marketing/campaigns.html:46
 msgid "Cost per lead"
 msgstr "Costo per contatto"
 
-#: templates/finance/overview.html:85 templates/marketing/campaigns.html:29
+#: templates/finance/overview.html:86 templates/marketing/campaigns.html:29
 #: templates/marketing/campaigns.html:46
 msgid "Cost per patient"
 msgstr "Costo per paziente"
 
-#: templates/finance/overview.html:111 templates/marketing/campaigns.html:51
+#: templates/finance/overview.html:112 templates/marketing/campaigns.html:51
 msgid "past expense"
 msgstr "spesa passata"
 
-#: templates/finance/overview.html:113
+#: templates/finance/overview.html:114
 msgid "Counted in the costs, not in cost per lead or per patient."
 msgstr "Conteggiata nei costi, non nel costo per contatto o per paziente."
 
-#: templates/finance/overview.html:120 templates/people/lead_list.html:27
+#: templates/finance/overview.html:121 templates/people/lead_list.html:27
 msgid "All campaigns"
 msgstr "Tutte le campagne"
 
-#: templates/finance/overview.html:128
+#: templates/finance/overview.html:130
 msgid "All advertising, past expense included"
 msgstr "Tutta la pubblicità, spesa passata inclusa"
 
-#: templates/finance/overview.html:130
+#: templates/finance/overview.html:132
 msgid "in this period"
 msgstr "in questo periodo"
 
-#: templates/finance/overview.html:130 templates/marketing/campaigns.html:25
+#: templates/finance/overview.html:132 templates/marketing/campaigns.html:25
 #: templates/marketing/campaigns.html:36
 msgid "before the CRM"
 msgstr "prima del CRM"
 
-#: templates/finance/overview.html:134
+#: templates/finance/overview.html:136
 msgid ""
 "Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign "
 "name share what their group spent, so every euro is counted once. Groups are "
 "set in Settings → Meta."
 msgstr "Dream Dental IT costa 4 € fissi per contatto. I contatti dai moduli senza nome di campagna si dividono la spesa del loro gruppo: ogni euro è contato una sola volta. I gruppi si impostano in Impostazioni → Meta."
 
-#: templates/finance/overview.html:135
+#: templates/finance/overview.html:137
 msgid "No campaigns in this period."
 msgstr "Nessuna campagna in questo periodo."
 
-#: templates/finance/overview.html:139
+#: templates/finance/overview.html:141
 msgid "Per patient"
 msgstr "Per paziente"
 
-#: templates/finance/overview.html:140
+#: templates/finance/overview.html:142
 msgid "Find a patient"
 msgstr "Trova un paziente"
 
-#: templates/finance/overview.html:146 templates/people/person_detail.html:134
+#: templates/finance/overview.html:148 templates/people/person_detail.html:134
 msgid "Came from"
 msgstr "Provenienza"
 
-#: templates/finance/overview.html:146
+#: templates/finance/overview.html:148
 msgid "Paid in period"
 msgstr "Pagato nel periodo"
 
-#: templates/finance/overview.html:147
+#: templates/finance/overview.html:149
 msgid "Costs in period"
 msgstr "Costi nel periodo"
 
-#: templates/finance/overview.html:158 templates/people/patient_list.html:45
+#: templates/finance/overview.html:160 templates/people/patient_list.html:45
 msgid "in advance"
 msgstr "in anticipo"
 
-#: templates/finance/overview.html:164
+#: templates/finance/overview.html:166
 msgid ""
 "Tap a column title to sort. All amounts in euros; lek amounts use the "
 "exchange rate of their day."
 msgstr "Tocca il titolo di una colonna per ordinare. Tutti gli importi in euro; gli importi in lek usano il cambio del loro giorno."
 
-#: templates/finance/overview.html:165
+#: templates/finance/overview.html:167
 msgid "No payments or costs in this period."
 msgstr "Nessun pagamento o costo in questo periodo."
 
-#: templates/finance/overview.html:168
+#: templates/finance/overview.html:170
 #, python-format
 msgid "%(n)s payment in this period"
 msgid_plural "%(n)s payments in this period"

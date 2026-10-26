@@ -1321,6 +1321,7 @@ IT = {
     "All ads ever": "Tutta la pubblicità di sempre",
     "every campaign, from the start, past expense included": "ogni campagna, dall'inizio, spesa passata inclusa",
     "in this period": "in questo periodo",
+    "Local test copy on this computer: sample data and test payments, not the live clinic's numbers.": "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica.",
 }
 
 PLURALS = {

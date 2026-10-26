@@ -128,6 +128,7 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .table td { padding: 10px 8px; border-top: 1px solid var(--line); }
 .table th { padding: 8px; text-align: left; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--line); }
 .table tbody tr:hover td { background: #fcfafa; }
+.table th.num, .table td.num { text-align: right; }  /* headings sit right above their numbers */
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -917,3 +918,14 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .ads-ever-parts div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
 .ads-ever-parts strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 899px) { .ads-ever { grid-template-columns: minmax(0, 1fr); } }
+/* Campaign table: same column widths in every group, so all figures line up */
+.camp-table { table-layout: fixed; width: 100%; min-width: 760px; }
+.camp-table col.c-name { width: 30%; }
+.camp-table tbody th, .camp-table tfoot th { border-bottom: 0; }
+.camp-table .conv { display: inline-block; width: 3.4em; text-align: right; color: var(--muted); font-weight: 500; font-size: .78rem; }
+.camp-table td.num, .camp-table th.num { font-variant-numeric: tabular-nums; }
+.camp-table td:first-child, .camp-table th:first-child { overflow: hidden; text-overflow: ellipsis; }
+.camp-past td:nth-child(3) { white-space: normal; }
+.camp-table th.th-pat { padding-right: calc(10px + 3.4em); }  /* the heading sits above the number, not the % */
+/* Only on the local copy (DEBUG): never mistaken for the live clinic */
+.local-strip { margin: -8px 0 14px; padding: 6px 12px; border-radius: 8px; background: repeating-linear-gradient(-45deg, #fff7e0, #fff7e0 10px, #fdf0cc 10px, #fdf0cc 20px); border: 1px dashed #e0b84d; color: #7a5a00; font-size: .82rem; font-weight: 600; }
