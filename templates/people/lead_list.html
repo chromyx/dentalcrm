@@ -44,6 +44,7 @@
       {% if lead.converted_at %}<span class="pill">{% translate "Patient" %}</span>{% endif %}
       <small class="muted">{{ lead.received_at|date:"d.m.Y" }}{% if lead.source %} · {{ lead.source }}{% endif %}{% if lead.campaign_label %} · {{ lead.campaign_label }}{% endif %}</small>
       <small class="muted">{{ lead.person.phone|phone }}</small>
+      {% include "people/_tags_inline.html" with person=lead.person %}
     </span>
     <span class="row-side">
       <span class="pill stage-{{ lead.stage }}">{{ lead.get_stage_display }}</span>

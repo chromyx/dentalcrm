@@ -28,7 +28,7 @@ def today(request):
     from apps.quotations.models import QuotationVersion
 
     waiting = list(QuotationVersion.objects.filter(status=QuotationVersion.Status.SENT, quotation__archived_at__isnull=True)
-                   .select_related("quotation__person").order_by("sent_at"))
+                   .select_related("quotation__person").prefetch_related("options").order_by("sent_at"))
     for v in waiting:
         v.days_waiting = (today_date - timezone.localtime(v.sent_at).date()).days if v.sent_at else 0
     context = {
@@ -76,7 +76,7 @@ def lead_board(request):
     open_fu = Prefetch("person__follow_ups", queryset=FollowUp.objects.filter(status=FollowUp.Status.OPEN), to_attr="open_fu")
     leads = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.RETURNING])
              .exclude(stage=Lead.Stage.COMPLETED, received_at__lt=timezone.now() - timedelta(days=COMPLETED_SHOWN_DAYS))
-             .select_related("person", "source").prefetch_related(open_fu).order_by("received_at"))
+             .select_related("person", "source").prefetch_related(open_fu, "person__tags").order_by("received_at"))
     q = request.GET.get("q", "").strip()
     if q:
         leads = leads.filter(Q(person__first_name__icontains=q) | Q(person__last_name__icontains=q)

@@ -26,6 +26,7 @@
           <a href="{% url 'people:detail' lead.person_id %}" class="lead-card-name">{{ lead.person.display_name }}</a>
           {% if lead.converted_at %}<span class="pill">{% translate "Patient" %}</span>{% endif %}{% if lead.person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
           <small class="muted">{% if lead.campaign_name %}{{ lead.campaign_name }}{% elif lead.source %}{{ lead.source }}{% endif %}</small>
+          {% include "people/_tags_inline.html" with person=lead.person %}
           <small class="{% if days is None or days >= stale_days %}danger-text{% else %}muted{% endif %}">
             {% if days is None %}{% translate "not contacted yet" %}{% elif days == 0 %}{% translate "contacted today" %}{% else %}{% blocktranslate count days=days %}{{ days }} day since contact{% plural %}{{ days }} days since contact{% endblocktranslate %}{% endif %}
           </small>

@@ -137,6 +137,7 @@
         <div class="lead-row">
           <strong><a href="{% url 'quotations:version' q.current_version.pk %}">{{ q.current_version.display_ref }}</a></strong>
           <span class="pill status-{{ q.current_version.status }}">{{ q.current_version.get_status_display }}</span>
+          {% include "quotations/_answer_buttons.html" with v=q.current_version next=request.get_full_path %}
           {% for o in q.current_version.totals.options %}{% if o.label %}{{ o.label }}: {% endif %}{% money o.total q.current_version.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}
           <div class="muted small">{{ q.current_version.title }} · {% if q.current_version.sent_at %}{% translate "sent" %} {{ q.current_version.sent_at|date:"d.m.Y" }}{% else %}{% translate "draft" %}, {{ q.current_version.created_at|date:"d.m.Y" }}{% endif %}
             {% if q.older_versions %} · {% translate "earlier versions" %}: {% for v in q.older_versions %}<a href="{% url 'quotations:version' v.pk %}">v{{ v.version_no }}</a> {% endfor %}{% endif %}</div>

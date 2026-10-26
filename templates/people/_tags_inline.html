@@ -1,0 +1,2 @@
+{# A person's tags in a list row or a board card: automatic ones in their colour, then the clinic's own. #}
+{% with tags=person.tags.all %}{% if tags %}<span class="tags tags-inline">{% for t in tags %}<span class="tag{% if t.key %} auto k-{{ t.key }}{% endif %}">{{ t.label }}</span>{% endfor %}</span>{% endif %}{% endwith %}

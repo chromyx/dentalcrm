@@ -1,0 +1,24 @@
+{% load i18n %}{# One click for the patient's answer to a sent preventiv: Accepted (per option, when there are several) or Declined. #}
+{% if v.status == "sent" or v.status == "expired" %}{% now "Y-m-d" as today %}
+<span class="answer">
+  {% with opts=v.options.all %}
+  {% if opts|length > 1 %}
+    {% for o in opts %}
+    <form method="post" action="{% url 'quotations:version' v.pk %}" data-confirm="{% blocktranslate with name=o.label %}Patient accepted {{ name }}?{% endblocktranslate %}" data-confirm-text="{% translate 'Marked as accepted today. You can then plan the visits from it.' %}" data-ok="{% translate 'Accepted' %}">
+      {% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="accepted_on" value="{{ today }}"><input type="hidden" name="option" value="{{ o.pk }}"><input type="hidden" name="next" value="{{ next }}">
+      <button class="btn small yes" type="submit">✓ {{ o.label }}</button>
+    </form>
+    {% endfor %}
+  {% else %}
+    <form method="post" action="{% url 'quotations:version' v.pk %}" data-confirm="{% translate 'Patient accepted this preventiv?' %}" data-confirm-text="{% translate 'Marked as accepted today. You can then plan the visits from it.' %}" data-ok="{% translate 'Accepted' %}">
+      {% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="accepted_on" value="{{ today }}">{% if opts %}<input type="hidden" name="option" value="{{ opts.0.pk }}">{% endif %}<input type="hidden" name="next" value="{{ next }}">
+      <button class="btn small yes" type="submit">✓ {% translate "Accepted" %}</button>
+    </form>
+  {% endif %}
+  {% endwith %}
+  <form method="post" action="{% url 'quotations:version' v.pk %}" data-confirm="{% translate 'Patient declined this preventiv?' %}" data-reason="note" data-reason-optional data-placeholder="{% translate 'Why? (optional, e.g. too expensive)' %}" data-ok="{% translate 'Declined' %}">
+    {% csrf_token %}<input type="hidden" name="action" value="decline"><input type="hidden" name="note" value=""><input type="hidden" name="next" value="{{ next }}">
+    <button class="btn small no" type="submit">✕ {% translate "Declined" %}</button>
+  </form>
+</span>
+{% endif %}

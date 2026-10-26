@@ -312,3 +312,19 @@ def test_deleted_preventiv_is_kept_6_hours_then_removed(logged_in, version):
     assert not QuotationVersion.objects.filter(pk=version.pk).exists()
     visit.refresh_from_db()
     assert visit.quotation_version is None  # the visit stays, only the link goes
+
+
+def test_one_click_answer_from_today(logged_in, version):
+    from apps.quotations import services
+
+    save(logged_in, version, lines=[row("Zirconia crown")])
+    services.mark_sent(version)
+    today = logged_in.get(reverse("core:home")).content.decode()
+    assert 'class="btn small yes"' in today and "Patient declined this preventiv?" in today
+    r = logged_in.post(reverse("quotations:version", args=[version.pk]),
+                       {"action": "accept", "accepted_on": "2026-10-26", "next": reverse("core:home")})
+    assert r.status_code == 302 and r.url == reverse("core:home")
+    version.refresh_from_db()
+    assert version.status == "accepted"
+    r = logged_in.post(reverse("quotations:version", args=[version.pk]), {"action": "decline", "note": "", "next": "https://evil.example/"})
+    assert r.url.startswith("/")  # never sent to another site

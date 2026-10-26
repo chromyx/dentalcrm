@@ -15,6 +15,7 @@
       <form method="post" data-danger data-ok="{% translate 'Delete' %}" {% if version.version_no == 1 %}data-confirm="{% translate 'Delete this preventiv?' %}" data-confirm-text="{% translate "It stays in the bin on the patient's Preventivi tab for 6 hours and can be restored there. After that it is gone for good." %}"{% else %}data-confirm="{% translate 'Delete this draft version?' %}" data-confirm-text="{% translate 'The versions already sent stay exactly as they are.' %}"{% endif %}>
         {% csrf_token %}<input type="hidden" name="action" value="discard"><button class="btn" type="submit">{% translate "Delete" %}</button></form>
     {% else %}
+      {% if is_latest %}{% include "quotations/_answer_buttons.html" with v=version next="" %}{% endif %}
       <a class="btn primary" href="{% url 'quotations:pdf' version.pk %}">PDF</a>
       <a class="btn" href="{% url 'quotations:pdf' version.pk %}?download=1">{% translate "Download" %}</a>
       <button class="btn" type="button" id="share-pdf" data-url="{% url 'quotations:pdf' version.pk %}" data-name="{{ pdf_name }}" data-title="{{ version.display_ref }}">{% translate "Share" %}</button>
@@ -204,6 +205,7 @@
   {% else %}
     <section class="card">
       {% if version.status == "sent" or version.status == "expired" %}
+        <details class="more"><summary>{% translate "Answer with another date or a note" %}</summary>
         <h3 class="h3">{% translate "Patient said yes" %}</h3>
         <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="accept">
           {% include "partials/form_fields.html" with form=accept_form %}
@@ -214,6 +216,7 @@
           {% include "partials/form_fields.html" with form=decline_form %}
           <button class="btn wide" type="submit">{% translate "Mark as declined" %}</button>
         </form>
+        </details>
       {% endif %}
       {% if version.status == "sent" or version.status == "accepted" %}
         <h3 class="h3">{% translate "Visits" %}</h3>

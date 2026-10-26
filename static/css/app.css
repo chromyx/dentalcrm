@@ -305,6 +305,15 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .pill.status-planned { background: #f1f5f9; color: #475569; }
 .pill.status-paid { background: var(--ok-soft); color: #166534; }
 .pill.status-cancelled { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; }
+.tags-inline { gap: 4px; margin-top: 3px; }
+.tags-inline .tag { font-size: .7rem; padding: 1px 8px; }
+/* Quick answer to a sent preventiv */
+.answer { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.answer form { margin: 0; }
+.btn.yes { border-color: #86c79b; color: #166534; background: #f0faf3; }
+.btn.yes:hover { background: #dcfce7; border-color: #15803d; color: #14532d; }
+.btn.no { color: var(--muted); }
+.btn.no:hover { border-color: var(--danger); color: var(--danger); }
 /* Automatic tags (set by the CRM): one colour per kind so they are told apart at a glance */
 .tag.auto { background: #e5ecf5; color: #2f4f7f; text-decoration: none; font-weight: 600; }
 .tag.k-in_clinic { background: #dcfce7; color: #14532d; }

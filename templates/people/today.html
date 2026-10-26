@@ -51,7 +51,7 @@
           <strong>{{ v.quotation.person.display_name }}</strong>
           <small>{{ v.display_ref }} · {% blocktranslate count days=v.days_waiting %}sent {{ days }} day ago{% plural %}sent {{ days }} days ago{% endblocktranslate %}</small>
         </a>
-        <span class="work-actions">{% if v.quotation.person.phone %}<a class="btn small" href="{{ v.quotation.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</span>
+        <span class="work-actions">{% include "quotations/_answer_buttons.html" with next=request.get_full_path %}{% if v.quotation.person.phone %}<a class="btn small" href="{{ v.quotation.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</span>
       </div>
     {% empty %}<p class="muted">{% translate "No preventiv is waiting for an answer." %}</p>{% endfor %}
   </section>

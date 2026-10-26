@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
@@ -169,6 +170,14 @@ def _handle(request, version):
     return redirect(_builder_url(version)), None
 
 
+def _back(request, version):
+    """After a quick answer from another page (Today, the patient file), go back there."""
+    target = request.POST.get("next", "")
+    if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        return redirect(target)
+    return redirect(_builder_url(version))
+
+
 def _handle_locked(request, version, action):
     if action == "revise":
         new = services.revise(version)
@@ -185,13 +194,13 @@ def _handle_locked(request, version, action):
             messages.success(request, _("Marked as accepted."))
         else:
             messages.error(request, _("Choose which option the patient accepted."))
-        return redirect(_builder_url(version))
+        return _back(request, version)
     if action == "decline":
         form = DeclineForm(request.POST)
         if form.is_valid():
             services.decline(version, form.cleaned_data["note"])
             messages.success(request, _("Marked as declined."))
-        return redirect(_builder_url(version))
+        return _back(request, version)
     return redirect(_builder_url(version))
 
 

@@ -2,7 +2,8 @@
    - ddcAsk(): the clinic's own question pop-up, used instead of the browser's confirm() and prompt().
      A form or a submit button with data-confirm="question" asks before sending. Optional data attributes:
      data-confirm-text (smaller explanation), data-ok (button label), data-danger (red button),
-     data-reason="field name" (asks for a short reason and puts it in that field of the form).
+     data-reason="field name" (asks for a short reason and puts it in that field of the form; data-reason-optional
+     lets it stay empty, data-placeholder hints what to write).
    - ddcToast(): a short message in the corner, used instead of alert(). Saved/changed messages fade by themselves.
    - Filter bars (form.filters) apply as soon as something changes; there is no Search button.
    - The developer card in the bottom right corner flips open on a click and closes by itself. */
@@ -19,7 +20,7 @@
       d.querySelector("h2").textContent = o.title || "";
       var text = d.querySelector(".ask-text");
       if (o.text) { text.textContent = o.text; } else { text.remove(); }
-      if (o.reason) { area.hidden = false; area.required = true; area.placeholder = o.placeholder || ""; }
+      if (o.reason) { area.hidden = false; area.required = !o.optional; area.placeholder = o.placeholder || ""; }
       btns[0].textContent = o.cancel || L.cancel || "Cancel";
       btns[1].textContent = o.ok || L.ok || "OK";
       var answer = false, finished = false;
@@ -27,7 +28,7 @@
         if (finished) { return; }
         finished = true;
         if (d.open) { d.close(); }
-        d.remove(); resolve(answer || false);
+        d.remove(); resolve(answer);  // false = cancelled; a reason may be an empty text when optional
       }
       btns[0].addEventListener("click", finish);
       form.addEventListener("submit", function (e) { e.preventDefault(); answer = o.reason ? area.value.trim() : true; finish(); });
@@ -45,7 +46,8 @@
     if (!el || form.dataset.asked) { return; }
     e.preventDefault();
     ddcAsk({title: el.dataset.confirm, text: el.dataset.confirmText, ok: el.dataset.ok,
-            danger: "danger" in el.dataset, reason: !!el.dataset.reason}).then(function (answer) {
+            danger: "danger" in el.dataset, reason: !!el.dataset.reason, optional: "reasonOptional" in el.dataset,
+            placeholder: el.dataset.placeholder}).then(function (answer) {
       if (answer === false) { return; }
       if (el.dataset.reason) { form.elements[el.dataset.reason].value = answer; }
       form.dataset.asked = "1";

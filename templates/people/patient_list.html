@@ -25,7 +25,7 @@
     <span class="row-main">
       <strong>{{ person.display_name }}</strong>{% if person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
       <small class="muted">{{ person.phone|phone }}{% if person.email %} · {{ person.email }}{% endif %}</small>
-      {% if person.tags.all %}<span class="tags">{% for t in person.tags.all %}<span class="tag{% if t.key %} auto k-{{ t.key }}{% endif %}">{{ t.label }}</span>{% endfor %}</span>{% endif %}
+      {% include "people/_tags_inline.html" %}
     </span>
   </a>
 {% empty %}
