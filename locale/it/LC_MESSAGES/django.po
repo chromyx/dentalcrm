@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 23:10+0100\n"
+"POT-Creation-Date: 2026-10-26 23:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -878,8 +878,8 @@ msgstr "Questo link era già salvato."
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/documents/views.py:103 apps/finance/views.py:93
-#: apps/finance/views.py:160 apps/people/views.py:308 apps/visits/views.py:91
+#: apps/documents/views.py:103 apps/finance/views.py:101
+#: apps/finance/views.py:168 apps/people/views.py:308 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -1132,43 +1132,43 @@ msgstr "Costo"
 msgid "Advertising"
 msgstr "Pubblicità"
 
-#: apps/finance/views.py:55
+#: apps/finance/views.py:63
 msgid "Where patients came from"
 msgstr "Da dove arrivano i pazienti"
 
-#: apps/finance/views.py:55 apps/finance/views.py:56
+#: apps/finance/views.py:63 apps/finance/views.py:64
 msgid "No payments in this period."
 msgstr "Nessun pagamento in questo periodo."
 
-#: apps/finance/views.py:56
+#: apps/finance/views.py:64
 msgid "How patients paid"
 msgstr "Come hanno pagato i pazienti"
 
-#: apps/finance/views.py:57
+#: apps/finance/views.py:65
 msgid "Where the money went"
 msgstr "Dove sono andati i soldi"
 
-#: apps/finance/views.py:57
+#: apps/finance/views.py:65
 msgid "No costs in this period."
 msgstr "Nessun costo in questo periodo."
 
-#: apps/finance/views.py:67
+#: apps/finance/views.py:75
 msgid "Payment saved."
 msgstr "Pagamento salvato."
 
-#: apps/finance/views.py:96
+#: apps/finance/views.py:104
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:111
+#: apps/finance/views.py:119
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:136
+#: apps/finance/views.py:144
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:163
+#: apps/finance/views.py:171
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
@@ -3825,6 +3825,10 @@ msgstr "Incassato"
 msgid "payments minus refunds"
 msgstr "pagamenti meno rimborsi"
 
+#: templates/finance/overview.html:25
+msgid "see each payment"
+msgstr "vedi ogni pagamento"
+
 #: templates/finance/overview.html:26
 msgid "advertising, travel and clinic costs"
 msgstr "pubblicità, viaggi e costi della clinica"
@@ -3988,6 +3992,21 @@ msgid "%(n)s payment in this period"
 msgid_plural "%(n)s payments in this period"
 msgstr[0] "%(n)s pagamento in questo periodo"
 msgstr[1] "%(n)s pagamenti in questo periodo"
+
+#: templates/finance/overview.html:171
+msgid ""
+"Every payment counted in “Received”. Open one to correct it, or archive it "
+"if it was entered by mistake."
+msgstr "Ogni pagamento contato in “Incassato”. Aprilo per correggerlo, o archivialo se è stato inserito per errore."
+
+#: templates/finance/overview.html:175
+#, python-format
+msgid "entered %(at)s"
+msgstr "inserito il %(at)s"
+
+#: templates/finance/overview.html:175
+msgid "Open"
+msgstr "Apri"
 
 #: templates/finance/payment_form.html:3 templates/finance/payment_form.html:4
 #: templates/finance/payment_form.html:7
@@ -5825,9 +5844,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Discard draft"
 #~ msgstr "Elimina bozza"
-
-#~ msgid "Open"
-#~ msgstr "Apri"
 
 #~ msgid "Revise (new version)"
 #~ msgstr "Rivedi (nuova versione)"

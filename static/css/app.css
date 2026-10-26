@@ -386,6 +386,7 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .kpi { box-shadow: var(--shadow); border-top: 3px solid var(--brand); }
 .kpi.warn { border-color: #fbbf24; background: #fffbeb; }
 .kpi.good > strong { color: #166534; } .kpi.bad > strong { color: #991b1b; }
+.kpi-link { color: inherit; text-decoration: none; } .kpi-link:hover, .kpi-link:focus-visible { border-color: var(--brand); } .kpi-link small { text-decoration: underline; text-underline-offset: 2px; }
 /* Finances page */
 .fin-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 14px; }
 /* Segmented control: a row of choices where one is on (Finances and Campaigns periods) */

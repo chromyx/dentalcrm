@@ -1322,6 +1322,10 @@ IT = {
     "every campaign, from the start, past expense included": "ogni campagna, dall'inizio, spesa passata inclusa",
     "in this period": "in questo periodo",
     "Local test copy on this computer: sample data and test payments, not the live clinic's numbers.": "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica.",
+    "see each payment": "vedi ogni pagamento",
+    "Every payment counted in “Received”. Open one to correct it, or archive it if it was entered by mistake.": "Ogni pagamento contato in “Incassato”. Aprilo per correggerlo, o archivialo se è stato inserito per errore.",
+    "entered %(at)s": "inserito il %(at)s",
+    "Open": "Apri",
 }
 
 PLURALS = {

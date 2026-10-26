@@ -8,7 +8,7 @@ def dream_dental_it(apps, schema_editor):
     """The clinic's figures (2026-10-26): Dream Dental IT leads cost €4 each, €1,277 spent until 26.10.2026."""
     CampaignGroup = apps.get_model("marketing", "CampaignGroup")
     CampaignGroup.objects.filter(name="Dream Dental IT", cost_per_lead__isnull=True).update(
-        cost_per_lead=Decimal("4.00"), spent_before=Decimal("1277.00"), counted_from=date(2026, 10, 27))
+        cost_per_lead=Decimal("4.00"), spent_before=Decimal("1277.00"), counted_from=date(2026, 10, 27))  # corrected to €553 in 0005
 
 
 class Migration(migrations.Migration):

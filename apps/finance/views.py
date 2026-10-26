@@ -51,6 +51,14 @@ def overview(request):
     data["origins"] = marketing.origins([r["person"].pk for r in data["rows"]])
     for r in data["rows"]:
         r["origin"] = data["origins"].get(r["person"].pk)
+    # Received → which payments: when each was entered in the CRM, so a stray or test payment is easy to find
+    from apps.audit.models import AuditLog
+    from django.contrib.contenttypes.models import ContentType
+
+    entered = dict(AuditLog.objects.filter(content_type=ContentType.objects.get_for_model(Payment), action=AuditLog.Action.CREATE,
+                                           object_id__in=[str(p.pk) for p in data["payments"]]).values_list("object_id", "at"))
+    for p in data["payments"]:
+        p.entered = entered.get(str(p.pk))
     data["breakdowns"] = [  # three cards of the same shape: where money came from, how it came, where it went
         (_("Where patients came from"), data["by_source"], _("No payments in this period."), "in"),
         (_("How patients paid"), data["by_method"], _("No payments in this period."), "in"),

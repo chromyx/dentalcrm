@@ -33,7 +33,7 @@
 <section class="card ads-ever">
   <div class="ads-ever-total"><span>{% translate "All ads ever" %}</span><strong>{% money ever_total "EUR" %}</strong><small class="muted">{% translate "every campaign, from the start, past expense included" %}</small></div>
   <div class="ads-ever-parts">{% for g in ever %}{% if g.spend or g.past %}
-    <div><span>{{ g.name }}</span><strong>{% money g.spend "EUR" %}</strong>{% if g.past %}<small class="muted">+ {% money g.past "EUR" %} {% translate "before the CRM" %}</small>{% endif %}</div>
+    <div><span>{{ g.name }}</span><strong>{% money g.ever "EUR" %}</strong>{% if g.past %}<small class="muted">{% money g.spend "EUR" %} {% translate "in the CRM" %} + {% money g.past "EUR" %} {% translate "before the CRM" %}</small>{% endif %}</div>
   {% endif %}{% endfor %}</div>
 </section>
 

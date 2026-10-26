@@ -315,19 +315,19 @@ def test_fixed_cost_per_lead_group_dream_dental_it():
     from apps.marketing.models import CampaignGroup, MetaForm
 
     it = CampaignGroup.objects.get(name="Dream Dental IT")
-    assert (it.cost_per_lead, it.spent_before, it.counted_from) == (D("4.00"), D("1277.00"), date(2026, 10, 27))
+    assert (it.cost_per_lead, it.spent_before, it.counted_from) == (D("4.00"), D("553.00"), date(2026, 10, 27))
     MetaForm.objects.create(form_id="F-IT2", name="Dream Dental IT 09 2026")
     before = Lead.objects.create(person=Person.objects.create(first_name="Old"), form_id="F-IT2",
                                  received_at=timezone.make_aware(datetime(2026, 10, 20, 9)))
     after = [Lead.objects.create(person=Person.objects.create(first_name=f"New{i}"), form_id="F-IT2",
                                  received_at=timezone.make_aware(datetime(2026, 10, 28, 9))) for i in range(3)]
     assert services.lead_cost(before) == D("4.00") and services.lead_cost(after[0]) == D("4.00")
-    assert services.ad_spend_total() == D("1277.00") + 4 * D("4.00")  # past expense + €4 × every IT lead
-    assert services.past_ad_spend() == D("1277.00")
-    assert services.past_ad_spend(date(2026, 10, 1), date(2026, 10, 31)) == D("1277.00")  # dated 26.10
+    assert services.ad_spend_total() == D("553.00") + 4 * D("4.00")  # past expense + €4 × every IT lead
+    assert services.past_ad_spend() == D("553.00")
+    assert services.past_ad_spend(date(2026, 10, 1), date(2026, 10, 31)) == D("553.00")  # dated 26.10
     assert services.ad_spend_total(date(2026, 11, 1), date(2026, 11, 30)) == 0
     group = next(g for g in services.campaign_groups() if g["name"] == "Dream Dental IT")
-    assert (group["spend"], group["past"], group["cost_per_lead"], group["leads"]) == (D("16.00"), D("1277.00"), D("4.00"), 4)
+    assert (group["spend"], group["past"], group["cost_per_lead"], group["leads"]) == (D("16.00"), D("553.00"), D("4.00"), 4)
     assert group["cost_per_patient"] is None  # no patients yet: the past expense never inflates per-lead figures
 
 
