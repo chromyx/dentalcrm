@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET
 
+from apps.backups.views import staff_member_required
 from apps.backups import service as backup_service
 
 from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm
@@ -26,6 +27,7 @@ SECTIONS = {
 FILE_FIELDS = {"logo": "logo", "icon": "app_icon"}
 
 
+@staff_member_required
 def settings_page(request):
     clinic = ClinicSettings.get()
     forms = {
@@ -36,9 +38,6 @@ def settings_page(request):
         "rate": ExchangeRateForm(),
     }
 
-    if request.method == "POST" and not request.user.is_staff:
-        messages.error(request, _("Only an administrator can change settings."))
-        return redirect("core:settings")
     if request.method == "POST":
         section = request.POST.get("section")
         if section in SECTIONS:

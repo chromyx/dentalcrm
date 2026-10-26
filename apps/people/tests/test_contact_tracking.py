@@ -153,6 +153,16 @@ class TestWorkScreens:
         interested_col = html.split('class="board-col" data-stage="interested"')[1].split('class="board-col"')[0]
         assert "marco.rossi_92" in interested_col and "lead-card stale" in html
 
+    def test_board_shows_newest_first_and_uncontacted_on_top(self, logged_in):
+        now = timezone.now()
+        for name, days in (("Oldest", 5), ("Newest", 0), ("Middle", 2)):
+            Lead.objects.create(person=Person.objects.create(first_name=name, last_name="L"), received_at=now - timedelta(days=days))
+        Lead.objects.create(person=Person.objects.create(first_name="Called", last_name="L", last_contacted_at=now),
+                            received_at=now + timedelta(minutes=1))
+        html = logged_in.get(reverse("people:lead_board")).content.decode()
+        order = [html.index(n + " L") for n in ("Newest", "Middle", "Oldest", "Called")]
+        assert order == sorted(order)
+
     def test_board_hides_lost(self, logged_in, lead):
         services.change_stage(lead, Lead.Stage.LOST, lost_reason="price")
         assert "marco.rossi_92" not in logged_in.get(reverse("people:lead_board")).content.decode()

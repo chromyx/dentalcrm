@@ -136,6 +136,31 @@ def test_iphone_heic_photo_gets_a_jpeg_preview(person):
     buf = io.BytesIO()
     pillow_heif.from_pillow(Image.new("RGB", (1600, 1200), "teal")).save(buf, quality=60)
     doc, _ = services.store(person, SimpleUploadedFile("IMG_4242.HEIC", buf.getvalue()), "before")
-    assert doc.content_type == "image/heic" and doc.file.name.endswith(".heic")
+    assert doc.content_type == "image/jpeg" and doc.file.name.endswith(".jpg")  # stored as JPEG every browser opens
     with Image.open(doc.thumbnail.open("rb")) as preview:
         assert preview.format == "JPEG"
+
+
+def _camera_jpeg(name):
+    """A noisy 12-megapixel camera JPEG, like a real photo (a plain colour would compress to nothing)."""
+    import os
+
+    buf = io.BytesIO()
+    Image.frombytes("RGB", (4032, 3024), os.urandom(4032 * 3024 * 3)).save(buf, "JPEG", quality=97)
+    return buf.getvalue()
+
+
+def test_photos_are_stored_lighter_but_xrays_exactly(person):
+    original = _camera_jpeg("IMG_9.jpg")
+    doc, _ = services.store(person, SimpleUploadedFile("IMG_9.jpg", original), "before")
+    assert doc.content_type == "image/jpeg" and doc.size < len(original) / 2
+    with Image.open(doc.file.open("rb")) as img:
+        assert max(img.size) == 2560 and "GPSInfo" not in img.getexif()
+    again, created = services.store(person, SimpleUploadedFile("copy.jpg", original), "after")
+    assert not created and again.pk == doc.pk  # the same photo sent twice is still recognised
+
+    scan = photo("OPG.png", color="gray", size=(4032, 3024), fmt="PNG")
+    scan_bytes = scan.read()
+    scan.seek(0)
+    xray, _ = services.store(person, scan, "xray")
+    assert xray.content_type == "image/png" and xray.file.open("rb").read() == scan_bytes  # X-rays kept exactly

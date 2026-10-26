@@ -35,7 +35,10 @@ def test_admin_adds_staff_who_can_log_in_and_cannot_open_users(client, admin):
     r = client.post(reverse("accounts:login"), {"username": "anna", "password": GOOD})
     assert r.status_code == 302  # the real login page lets her in
     assert client.get(reverse("accounts:users")).status_code == 404  # staff can't manage users
-    assert client.post(reverse("core:settings"), {"section": "details", "name": "X"}).status_code == 302
+    assert client.post(reverse("core:settings"), {"section": "details", "name": "X"}).status_code == 404
+    for name in ("core:settings", "catalogue:services", "catalogue:texts", "audit:history", "backups:page", "marketing:meta"):
+        assert client.get(reverse(name)).status_code == 404, name  # Settings is for administrators only
+    assert reverse("core:settings") not in client.get(reverse("core:home")).content.decode()  # not in the menu
     from apps.core.models import ClinicSettings
     assert ClinicSettings.get().name != "X"  # staff can't change settings
 

@@ -18,14 +18,24 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
+def _endpoint(url):
+    """Only the scheme and host. Cloudflare shows its S3 address with the bucket name on the end
+    (https://<account>.r2.cloudflarestorage.com/ddc-private); pasted as it is, every request would ask for the
+    bucket twice and fail with "NoSuchKey"."""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url.strip())
+    return f"{parts.scheme}://{parts.netloc}" if parts.scheme and parts.netloc else url
+
+
 def _bucket(prefix):
     """A private S3-compatible bucket (Cloudflare R2, Backblaze B2...). Files are never public: the app streams them
     after checking the login, and any signed link expires after 5 minutes."""
     return {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
-            "bucket_name": env(f"{prefix}_BUCKET"),  # noqa: F405
-            "endpoint_url": env(f"{prefix}_ENDPOINT_URL"),  # noqa: F405
+            "bucket_name": env(f"{prefix}_BUCKET").strip(),  # noqa: F405
+            "endpoint_url": _endpoint(env(f"{prefix}_ENDPOINT_URL")),  # noqa: F405
             "access_key": env(f"{prefix}_ACCESS_KEY_ID"),  # noqa: F405
             "secret_key": env(f"{prefix}_SECRET_ACCESS_KEY"),  # noqa: F405
             "region_name": env(f"{prefix}_REGION", default="auto"),  # noqa: F405

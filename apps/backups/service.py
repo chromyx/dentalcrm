@@ -33,7 +33,7 @@ from django.utils import timezone
 from . import crypto
 from .models import BackupRun, BackupRunFile, FileFingerprint, RestoreTest, StoredFile
 
-DAILY_KEEP_DAYS = 30
+DAILY_KEEP_DAYS = 14  # the clinic's choice (2026-10-26): two weeks of daily backups
 MONTHLY_KEEP = 12
 DB_FILE, INDEX_FILE, MANIFEST = "db.dump.enc", "files.json.enc", "manifest.json"
 FILES = (DB_FILE, INDEX_FILE, MANIFEST)

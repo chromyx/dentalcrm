@@ -58,6 +58,31 @@ def profile_photo(upload, max_side=800):
     return ContentFile(buf.getvalue(), name=f"{uuid.uuid4().hex}.jpg")
 
 
+def compact_photo(upload, max_side=2560, quality=85, keep_below=1_500_000):
+    """A clinical photo made lighter for storage: upright, at most `max_side` pixels on the long side, JPEG at a
+    quality where no difference is visible, location data (GPS) dropped. Returns a ContentFile, or None when the
+    upload is already a small JPEG that needs nothing. X-rays are never passed here: they are kept exactly."""
+    upload.seek(0)
+    with Image.open(upload) as img:
+        small_jpeg = img.format in ("JPEG", "MPO") and upload.size <= keep_below and max(img.size) <= max_side
+        if small_jpeg:
+            upload.seek(0)
+            return None
+        icc = img.info.get("icc_profile")
+        img = ImageOps.exif_transpose(img)
+        if img.mode in ("RGBA", "LA", "P"):
+            background = Image.new("RGB", img.size, "white")  # photos have no transparency worth keeping
+            img = img.convert("RGBA")
+            background.paste(img, mask=img.getchannel("A"))
+            img = background
+        img = img.convert("RGB")
+        img.thumbnail((max_side, max_side), Image.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=quality, optimize=True, progressive=True, **({"icc_profile": icc} if icc else {}))
+    upload.seek(0)
+    return ContentFile(buf.getvalue(), name=f"{uuid.uuid4().hex}.jpg")
+
+
 def thumbnail(upload, max_side=480):
     """A small upright JPEG preview for browsing folders quickly. The original file is never changed."""
     upload.seek(0)

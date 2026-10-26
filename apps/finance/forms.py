@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.images import extension as image_extension
-from apps.core.images import validate_image
+from apps.core.images import compact_photo, validate_image
 from apps.quotations.forms import MONEY
 
 from .models import Expense, Payment
@@ -54,6 +54,9 @@ class ExpenseForm(forms.ModelForm):
         upload.seek(0)
         if not is_pdf:
             validate_image(upload, RECEIPT_MAX_MB)
+            lighter = compact_photo(upload)  # a photographed receipt doesn't need 5 MB
+            if lighter is not None:
+                return lighter
         upload.name = f"{uuid.uuid4().hex}.{'pdf' if is_pdf else image_extension(upload)}"  # from the content, not the name
         return upload
 

@@ -703,7 +703,7 @@ IT = {
     'Go back and try again.': 'Torna indietro e riprova.',
     'Back to Today': 'Torna a Oggi',
     # A10b incremental backups
-    'Every night the whole database is copied, and every new photo or document is added once; everything is encrypted and checked. Daily backups are kept 30 days, monthly backups 12 months. Every Sunday a real restore is tested in a separate database.': "Ogni notte viene copiato l'intero database e ogni nuova foto o documento viene aggiunto una sola volta; tutto è cifrato e verificato. I backup giornalieri restano 30 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato.",
+    'Every night the whole database is copied, and every new photo or document is added once; everything is encrypted and checked. Daily backups are kept 14 days, monthly backups 12 months. Every Sunday a real restore is tested in a separate database.': "Ogni notte viene copiato l'intero database e ogni nuova foto o documento viene aggiunto una sola volta; tutto è cifrato e verificato. I backup giornalieri restano 14 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato.",
     'Files kept in backup': 'File conservati nel backup',
     '(each stored once)': '(ognuno conservato una sola volta)',
     'files': 'file',
@@ -1159,7 +1159,6 @@ IT = {
     'At least 12 characters.': 'Almeno 12 caratteri.',
     'New password set for %(name)s.': 'Nuova password impostata per %(name)s.',
     '%(name)s saved.': '%(name)s salvato.',
-    'Only an administrator can change settings.': 'Solo un amministratore può cambiare le impostazioni.',
     'Add a person': 'Aggiungi una persona',
     'Users': 'Utenti',
     "This is your own account: your role and login can't be switched off here, so the clinic always keeps an administrator.": 'Questo è il tuo account: ruolo e accesso non si possono disattivare qui, così la clinica ha sempre un amministratore.',
@@ -1174,7 +1173,6 @@ IT = {
     'switched off': 'disattivato',
     'Admin': 'Amministratore',
     'Staff': 'Personale',
-    'Only an administrator can change these settings.': 'Solo un amministratore può cambiare queste impostazioni.',
     'Who can log in, and their role': 'Chi può accedere, e il suo ruolo',
     # 2026-10-26: pop-ups, developer card
     "Quick actions": "Azioni rapide",

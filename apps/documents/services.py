@@ -6,7 +6,7 @@ import uuid
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
-from apps.core.images import PHOTO_FORMATS, taken_on, thumbnail, validate_image
+from apps.core.images import PHOTO_FORMATS, compact_photo, taken_on, thumbnail, validate_image
 
 from .models import Document
 
@@ -60,8 +60,16 @@ def store(person, upload, folder, visit=None, notes="", date=None):
                    taken_on=date or (taken_on(upload) if content_type != "application/pdf" else None))
     if content_type != "application/pdf":
         doc.thumbnail.save("x.jpg", thumbnail(upload, max_side=PREVIEW_SIDE), save=False)
-    upload.name = f"{uuid.uuid4().hex}.{ext}"  # no patient names in stored file names
-    doc.file.save(upload.name, upload, save=False)
+    # Photos are stored lighter (about a fifth of a phone photo, no visible difference); X-rays and scans stay
+    # exactly as uploaded, because detail matters there. The fingerprint above is the upload's, so sending the
+    # same photo again is still recognised.
+    lighter = compact_photo(upload) if content_type != "application/pdf" and folder != Document.Folder.XRAY else None
+    if lighter is not None:
+        doc.content_type, doc.size = "image/jpeg", lighter.size
+        doc.file.save(lighter.name, lighter, save=False)
+    else:
+        upload.name = f"{uuid.uuid4().hex}.{ext}"  # no patient names in stored file names
+        doc.file.save(upload.name, upload, save=False)
     doc.save()
     return doc, True
 

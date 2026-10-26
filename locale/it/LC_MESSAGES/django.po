@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 14:33+0100\n"
+"POT-Creation-Date: 2026-10-26 16:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -386,38 +386,38 @@ msgstr "blocco di testo"
 msgid "text blocks"
 msgstr "blocchi di testo"
 
-#: apps/catalogue/views.py:27
+#: apps/catalogue/views.py:30
 #, python-format
 msgid "Added %(name)s."
 msgstr "Aggiunto %(name)s."
 
-#: apps/catalogue/views.py:34 apps/catalogue/views.py:55
+#: apps/catalogue/views.py:37 apps/catalogue/views.py:59
 #, python-format
 msgid "Saved %(name)s."
 msgstr "Salvato %(name)s."
 
-#: apps/catalogue/views.py:41
+#: apps/catalogue/views.py:44
 msgid "Category added."
 msgstr "Categoria aggiunta."
 
-#: apps/catalogue/views.py:64
+#: apps/catalogue/views.py:69
 #, python-format
 msgid "%(name)s removed from the price list. Old preventivi keep their copy."
 msgstr "%(name)s rimosso dal listino. I preventivi precedenti mantengono la loro copia."
 
-#: apps/catalogue/views.py:87
+#: apps/catalogue/views.py:94
 msgid "Package saved."
 msgstr "Pacchetto salvato."
 
-#: apps/catalogue/views.py:95
+#: apps/catalogue/views.py:103
 msgid "Package removed."
 msgstr "Pacchetto rimosso."
 
-#: apps/catalogue/views.py:108
+#: apps/catalogue/views.py:118
 msgid "Text saved."
 msgstr "Testo salvato."
 
-#: apps/catalogue/views.py:116
+#: apps/catalogue/views.py:127
 msgid "Text removed."
 msgstr "Testo rimosso."
 
@@ -657,56 +657,52 @@ msgstr "Campagne"
 #: templates/audit/history.html:6 templates/backups/backups.html:6
 #: templates/catalogue/_subnav.html:1 templates/core/data.html:6
 #: templates/core/settings.html:3 templates/core/settings.html:4
-#: templates/core/settings.html:6 templates/core/settings.html:9
+#: templates/core/settings.html:6 templates/core/settings.html:8
 #: templates/gcal/google.html:6 templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: apps/core/views_settings.py:21
+#: apps/core/views_settings.py:22
 msgid "Clinic details saved."
 msgstr "Dati della clinica salvati."
 
-#: apps/core/views_settings.py:22
+#: apps/core/views_settings.py:23
 msgid "Preventiv defaults saved."
 msgstr "Impostazioni dei preventivi salvate."
 
-#: apps/core/views_settings.py:23
+#: apps/core/views_settings.py:24
 msgid "Logo uploaded."
 msgstr "Logo caricato."
 
-#: apps/core/views_settings.py:24
+#: apps/core/views_settings.py:25
 msgid ""
 "App icon saved. Phones show it the next time the CRM is added to the home "
 "screen."
 msgstr "Icona salvata. I telefoni la mostrano la prossima volta che il CRM viene aggiunto alla schermata home."
 
-#: apps/core/views_settings.py:40
-msgid "Only an administrator can change settings."
-msgstr "Solo un amministratore può cambiare le impostazioni."
-
-#: apps/core/views_settings.py:62
+#: apps/core/views_settings.py:61
 msgid "Logo removed."
 msgstr "Logo rimosso."
 
-#: apps/core/views_settings.py:69
+#: apps/core/views_settings.py:68
 msgid "App icon removed. The standard icon is used again."
 msgstr "Icona tolta. Si usa di nuovo l'icona standard."
 
-#: apps/core/views_settings.py:77
+#: apps/core/views_settings.py:76
 #, python-format
 msgid "Could not read the Bank of Albania rate: %(error)s"
 msgstr "Impossibile leggere il cambio della Banca d'Albania: %(error)s"
 
-#: apps/core/views_settings.py:79
+#: apps/core/views_settings.py:78
 #, python-format
 msgid "Rate updated: %(rate)s."
 msgstr "Cambio aggiornato: %(rate)s."
 
-#: apps/core/views_settings.py:79
+#: apps/core/views_settings.py:78
 msgid "Already up to date."
 msgstr "Già aggiornato."
 
-#: apps/core/views_settings.py:85
+#: apps/core/views_settings.py:84
 msgid "New exchange rate saved. Earlier amounts keep the rate they used."
 msgstr "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato."
 
@@ -809,19 +805,19 @@ msgstr "“%(name)s” non è una foto o un PDF che si può salvare."
 msgid "Choose a folder."
 msgstr "Scegli una cartella."
 
-#: apps/documents/services.py:79
+#: apps/documents/services.py:87
 msgid "Preventiv PDF"
 msgstr "PDF del preventivo"
 
-#: apps/documents/services.py:82
+#: apps/documents/services.py:90
 msgid "Visit PDF"
 msgstr "PDF della visita"
 
-#: apps/documents/services.py:87 templates/finance/receipt_pdf.html:26
+#: apps/documents/services.py:95 templates/finance/receipt_pdf.html:26
 msgid "Payment receipt"
 msgstr "Ricevuta di pagamento"
 
-#: apps/documents/services.py:90
+#: apps/documents/services.py:98
 msgid "Expense receipt"
 msgstr "Ricevuta di spesa"
 
@@ -2602,7 +2598,7 @@ msgstr "Aggiungi una persona"
 
 #: templates/accounts/user_form.html:4 templates/accounts/user_form.html:6
 #: templates/accounts/users.html:3 templates/accounts/users.html:4
-#: templates/accounts/users.html:8 templates/core/settings.html:20
+#: templates/accounts/users.html:8 templates/core/settings.html:19
 msgid "Users"
 msgstr "Utenti"
 
@@ -2678,7 +2674,7 @@ msgid "Edit"
 msgstr "Modifica"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:23
+#: templates/audit/history.html:7 templates/core/settings.html:22
 msgid "History of changes"
 msgstr "Cronologia delle modifiche"
 
@@ -2763,23 +2759,23 @@ msgstr "Nessun test di ripristino nell'ultima settimana."
 msgid "The last restore test failed."
 msgstr "L'ultimo test di ripristino non è riuscito."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:109
+#: templates/backups/_problems.html:13 templates/core/settings.html:108
 msgid "Open Backups"
 msgstr "Apri Backup"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:21
-#: templates/core/settings.html:106
+#: templates/backups/backups.html:7 templates/core/settings.html:20
+#: templates/core/settings.html:105
 msgid "Backups"
 msgstr "Backup"
 
 #: templates/backups/backups.html:12
 msgid ""
 "Every night the whole database is copied, and every new photo or document is "
-"added once; everything is encrypted and checked. Daily backups are kept 30 "
+"added once; everything is encrypted and checked. Daily backups are kept 14 "
 "days, monthly backups 12 months. Every Sunday a real restore is tested in a "
 "separate database."
-msgstr "Ogni notte viene copiato l'intero database e ogni nuova foto o documento viene aggiunto una sola volta; tutto è cifrato e verificato. I backup giornalieri restano 30 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato."
+msgstr "Ogni notte viene copiato l'intero database e ogni nuova foto o documento viene aggiunto una sola volta; tutto è cifrato e verificato. I backup giornalieri restano 14 giorni, quelli mensili 12 mesi. Ogni domenica viene provato un vero ripristino in un database separato."
 
 #: templates/backups/backups.html:14
 msgid "Last good backup"
@@ -2909,7 +2905,7 @@ msgstr "Sezioni del listino"
 
 #: templates/catalogue/_subnav.html:3 templates/catalogue/service_list.html:3
 #: templates/catalogue/service_list.html:4
-#: templates/catalogue/service_list.html:7 templates/core/settings.html:10
+#: templates/catalogue/service_list.html:7 templates/core/settings.html:9
 msgid "Price list"
 msgstr "Listino prezzi"
 
@@ -3074,7 +3070,7 @@ msgid "No text blocks yet."
 msgstr "Ancora nessun blocco di testo."
 
 #: templates/core/data.html:3 templates/core/data.html:4
-#: templates/core/data.html:8 templates/core/settings.html:19
+#: templates/core/data.html:8 templates/core/settings.html:18
 msgid "Data and exports"
 msgstr "Dati ed esportazioni"
 
@@ -3125,171 +3121,167 @@ msgstr "Questa sezione arriva nella fase %(step)s."
 msgid "Nothing here works yet, so no data can be entered or lost on this page."
 msgstr "Qui non funziona ancora nulla, quindi nessun dato può essere inserito o perso in questa pagina."
 
-#: templates/core/settings.html:7
-msgid "Only an administrator can change these settings."
-msgstr "Solo un amministratore può cambiare queste impostazioni."
-
-#: templates/core/settings.html:10
+#: templates/core/settings.html:9
 msgid "Treatments, packages, texts"
 msgstr "Trattamenti, pacchetti, testi"
 
-#: templates/core/settings.html:11 templates/core/settings.html:28
+#: templates/core/settings.html:10 templates/core/settings.html:27
 msgid "Clinic details"
 msgstr "Dati della clinica"
 
-#: templates/core/settings.html:11
+#: templates/core/settings.html:10
 msgid "Name, address, contacts"
 msgstr "Nome, indirizzo, contatti"
 
-#: templates/core/settings.html:12 templates/core/settings.html:38
+#: templates/core/settings.html:11 templates/core/settings.html:37
 msgid "Logo"
 msgstr "Logo"
 
-#: templates/core/settings.html:12
+#: templates/core/settings.html:11
 msgid "On the menu and every PDF"
 msgstr "Nel menu e su ogni PDF"
 
-#: templates/core/settings.html:13 templates/core/settings.html:55
-#: templates/core/settings.html:57
+#: templates/core/settings.html:12 templates/core/settings.html:54
+#: templates/core/settings.html:56
 msgid "App icon"
 msgstr "Icona dell'app"
 
-#: templates/core/settings.html:13
+#: templates/core/settings.html:12
 msgid "Browser tab and home screen"
 msgstr "Scheda del browser e schermata home"
 
-#: templates/core/settings.html:14 templates/core/settings.html:68
+#: templates/core/settings.html:13 templates/core/settings.html:67
 msgid "Preventiv defaults"
 msgstr "Impostazioni dei preventivi"
 
-#: templates/core/settings.html:14
+#: templates/core/settings.html:13
 msgid "Validity, colours, currency"
 msgstr "Validità, colori, valuta"
 
-#: templates/core/settings.html:15
+#: templates/core/settings.html:14
 msgid "Exchange rate"
 msgstr "Cambio"
 
-#: templates/core/settings.html:17
+#: templates/core/settings.html:16
 msgid "Leads and ad spend"
 msgstr "Contatti e spesa pubblicitaria"
 
-#: templates/core/settings.html:18
+#: templates/core/settings.html:17
 msgid "Visits and calls on your phone"
 msgstr "Visite e chiamate sul telefono"
 
-#: templates/core/settings.html:19
+#: templates/core/settings.html:18
 msgid "Everything as Excel files"
 msgstr "Tutto come file Excel"
 
-#: templates/core/settings.html:20
+#: templates/core/settings.html:19
 msgid "Who can log in, and their role"
 msgstr "Chi può accedere, e il suo ruolo"
 
-#: templates/core/settings.html:21
+#: templates/core/settings.html:20
 msgid "Every night, tested weekly"
 msgstr "Ogni notte, verificati ogni settimana"
 
-#: templates/core/settings.html:23
+#: templates/core/settings.html:22
 msgid "Who changed what, when"
 msgstr "Chi ha cambiato cosa, e quando"
 
-#: templates/core/settings.html:29
+#: templates/core/settings.html:28
 msgid "Used on preventivi, PDFs and across the CRM."
 msgstr "Usati nei preventivi, nei PDF e in tutto il CRM."
 
-#: templates/core/settings.html:33
+#: templates/core/settings.html:32
 msgid "Save details"
 msgstr "Salva i dati"
 
-#: templates/core/settings.html:40
+#: templates/core/settings.html:39
 msgid "Clinic logo"
 msgstr "Logo della clinica"
 
-#: templates/core/settings.html:42
+#: templates/core/settings.html:41
 msgid "Remove logo"
 msgstr "Rimuovi logo"
 
-#: templates/core/settings.html:44
+#: templates/core/settings.html:43
 msgid "No logo yet. Preventivi show the clinic name instead."
 msgstr "Nessun logo. I preventivi mostrano invece il nome della clinica."
 
-#: templates/core/settings.html:49
+#: templates/core/settings.html:48
 msgid "PNG, JPEG or WEBP, up to 2 MB."
 msgstr "PNG, JPEG o WEBP, fino a 2 MB."
 
-#: templates/core/settings.html:50
+#: templates/core/settings.html:49
 msgid "Upload logo"
 msgstr "Carica logo"
 
-#: templates/core/settings.html:56
+#: templates/core/settings.html:55
 msgid ""
 "The picture in the browser tab and on the phone's home screen when the CRM "
 "is installed. Any picture works: it is cut to a square from the centre. The "
 "stacked version of the logo looks best."
 msgstr "L'immagine nella scheda del browser e nella schermata home del telefono quando il CRM è installato. Va bene qualsiasi immagine: viene tagliata quadrata dal centro. La versione verticale del logo è la migliore."
 
-#: templates/core/settings.html:59
+#: templates/core/settings.html:58
 msgid "Use the standard icon"
 msgstr "Usa l'icona standard"
 
-#: templates/core/settings.html:63
+#: templates/core/settings.html:62
 msgid "Save app icon"
 msgstr "Salva icona"
 
-#: templates/core/settings.html:72
+#: templates/core/settings.html:71
 msgid "Save defaults"
 msgstr "Salva impostazioni"
 
-#: templates/core/settings.html:77
+#: templates/core/settings.html:76
 msgid "Exchange rate EUR → ALL"
 msgstr "Tasso di cambio EUR → ALL"
 
-#: templates/core/settings.html:79
+#: templates/core/settings.html:78
 msgid "Current rate"
 msgstr "Tasso attuale"
 
-#: templates/core/settings.html:80
+#: templates/core/settings.html:79
 msgid "since"
 msgstr "dal"
 
-#: templates/core/settings.html:82
+#: templates/core/settings.html:81
 msgid "No rate yet. Add one before recording amounts in lek."
 msgstr "Nessun tasso. Aggiungine uno prima di registrare importi in lek."
 
-#: templates/core/settings.html:84
+#: templates/core/settings.html:83
 msgid ""
 "Updated by itself every working day from the official rate of the Bank of "
 "Albania. A new rate applies from now on; amounts already recorded keep the "
 "rate they were converted with."
 msgstr "Si aggiorna da solo ogni giorno lavorativo con il cambio ufficiale della Banca d'Albania. Un nuovo cambio vale da adesso; gli importi già registrati mantengono il cambio con cui sono stati convertiti."
 
-#: templates/core/settings.html:85
+#: templates/core/settings.html:84
 msgid "Update from the Bank of Albania now"
 msgstr "Aggiorna ora dalla Banca d'Albania"
 
-#: templates/core/settings.html:86
+#: templates/core/settings.html:85
 msgid "Type a rate by hand"
 msgstr "Inserisci un cambio a mano"
 
-#: templates/core/settings.html:90
+#: templates/core/settings.html:89
 msgid "Add new rate"
 msgstr "Aggiungi nuovo tasso"
 
-#: templates/core/settings.html:92
+#: templates/core/settings.html:91
 msgid "It applies until the bank publishes its next rate."
 msgstr "Vale finché la banca non pubblica il cambio successivo."
 
-#: templates/core/settings.html:95
+#: templates/core/settings.html:94
 msgid "History"
 msgstr "Storico"
 
-#: templates/core/settings.html:108
+#: templates/core/settings.html:107
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Ultimo backup riuscito: %(when)s."
 
-#: templates/core/settings.html:108
+#: templates/core/settings.html:107
 msgid "No backup yet."
 msgstr "Ancora nessun backup."
 
@@ -5225,6 +5217,12 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:94
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Only an administrator can change settings."
+#~ msgstr "Solo un amministratore può cambiare le impostazioni."
+
+#~ msgid "Only an administrator can change these settings."
+#~ msgstr "Solo un amministratore può cambiare queste impostazioni."
 
 #~ msgid "Log in to the CRM"
 #~ msgstr "Accedi al CRM"

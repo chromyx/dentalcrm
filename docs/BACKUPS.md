@@ -3,10 +3,10 @@
 ## What is backed up, and when
 | What | When | Kept |
 |---|---|---|
-| **Daily backup**: the whole database and all private files (photos, X-rays, PDFs, logo) | Every night at 02:30 | 30 days |
+| **Daily backup**: the whole database and all private files (photos, X-rays, PDFs, logo) | Every night at 02:30 | 14 days |
 | **Monthly backup** | The 1st of each month at 03:30 | 12 months |
 | **Restore test**: the newest backup is restored into a separate test database and compared | Every Sunday at 04:30 | History kept |
-| Manual backup ("Back up now" in Settings → Backups, or the command below) | When you choose | 30 days |
+| Manual backup ("Back up now" in Settings → Backups, or the command below) | When you choose | 14 days |
 
 Times are clinic time (Europe/Tirane). The jobs run by themselves in the background worker.
 
@@ -19,7 +19,7 @@ Times are clinic time (Europe/Tirane). The jobs run by themselves in the backgro
 3. **File list:** each backup also stores an encrypted list of which file had which content that night, so **any kept night can be restored exactly**, even if the database is lost.
 4. **Encryption:** everything is encrypted with **your backup key** (AES + an integrity check). A damaged or tampered file is detected.
 5. **Verification:** the database dump is decrypted again straight away and checked. Every new file copy is checked by size. Only then is the backup marked **OK**.
-6. **Retention:** daily backups are kept 30 days and monthly backups 12 months. **File copies that no kept backup needs any more are deleted automatically.**
+6. **Retention:** daily backups are kept 14 days and monthly backups 12 months. **File copies that no kept backup needs any more are deleted automatically.**
 
 **Why this matters (COSTS.md):** at 50 patients a month, copying all photos every night would grow to about 1 TB of backups in a year. Now backups stay about the size of the photo collection itself.
 

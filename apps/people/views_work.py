@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from django.db.models import Prefetch, Q
+from django.db.models import Case, IntegerField, Prefetch, Q, Value, When
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -76,7 +76,11 @@ def lead_board(request):
     open_fu = Prefetch("person__follow_ups", queryset=FollowUp.objects.filter(status=FollowUp.Status.OPEN), to_attr="open_fu")
     leads = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.RETURNING])
              .exclude(stage=Lead.Stage.COMPLETED, received_at__lt=timezone.now() - timedelta(days=COMPLETED_SHOWN_DAYS))
-             .select_related("person", "source").prefetch_related(open_fu, "person__tags").order_by("received_at"))
+             .select_related("person", "source").prefetch_related(open_fu, "person__tags")
+             # in every column: not contacted yet first, then the newest lead at the top down to the oldest
+             .annotate(contacted=Case(When(person__last_contacted_at__isnull=True, then=Value(0)), default=Value(1),
+                                      output_field=IntegerField()))
+             .order_by("contacted", "-received_at"))
     q = request.GET.get("q", "").strip()
     if q:
         leads = leads.filter(Q(person__first_name__icontains=q) | Q(person__last_name__icontains=q)

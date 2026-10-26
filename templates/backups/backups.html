@@ -9,7 +9,7 @@
 {% include "backups/_problems.html" %}
 
 <section class="card">
-  <p>{% translate "Every night the whole database is copied, and every new photo or document is added once; everything is encrypted and checked. Daily backups are kept 30 days, monthly backups 12 months. Every Sunday a real restore is tested in a separate database." %}</p>
+  <p>{% translate "Every night the whole database is copied, and every new photo or document is added once; everything is encrypted and checked. Daily backups are kept 14 days, monthly backups 12 months. Every Sunday a real restore is tested in a separate database." %}</p>
   <dl class="facts">
     <dt>{% translate "Last good backup" %}</dt><dd>{% if status.last_ok %}{{ status.last_ok.finished_at|date:"d.m.Y H:i" }} · {{ status.last_ok.get_kind_display }} · {% blocktranslate count n=status.last_ok.media_files %}{{ n }} file{% plural %}{{ n }} files{% endblocktranslate %}{% else %}—{% endif %}</dd>
     <dt>{% translate "Files kept in backup" %}</dt><dd>{% blocktranslate count n=status.stored_files %}{{ n }} file{% plural %}{{ n }} files{% endblocktranslate %} · {{ status.stored_bytes|filesizeformat }} {% translate "(each stored once)" %}</dd>

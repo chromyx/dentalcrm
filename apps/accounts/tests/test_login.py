@@ -114,3 +114,9 @@ class TestEnsureAdmin:
         call_command("ensure_admin")
         user = django_user_model.objects.get(username="clinic")
         assert user.is_superuser and user.check_password(PASSWORD)
+
+    def test_every_deploy_can_run_it_after_the_password_is_removed(self, monkeypatch, django_user_model):
+        django_user_model.objects.create_user("clinic", password=PASSWORD, is_staff=True)
+        monkeypatch.delenv("DJANGO_ADMIN_USERNAME", raising=False)
+        monkeypatch.delenv("DJANGO_ADMIN_PASSWORD", raising=False)
+        call_command("ensure_admin")  # no error: an administrator exists

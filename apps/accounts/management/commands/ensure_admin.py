@@ -16,10 +16,15 @@ class Command(BaseCommand):
         username = os.environ.get("DJANGO_ADMIN_USERNAME", "").strip()
         password = os.environ.get("DJANGO_ADMIN_PASSWORD", "")
         email = os.environ.get("DJANGO_ADMIN_EMAIL", "")
-        if not username or not password:
-            raise CommandError("Set DJANGO_ADMIN_USERNAME and DJANGO_ADMIN_PASSWORD first.")
-
         User = get_user_model()
+        if not username or not password:
+            # Safe to run on every deploy: once an administrator exists (and the password was removed from the
+            # environment, as it should be), there is nothing to do.
+            if User.objects.filter(is_staff=True, is_active=True).exists():
+                self.stdout.write("An administrator already exists; nothing to do.")
+                return
+            raise CommandError("No administrator yet: set DJANGO_ADMIN_USERNAME and DJANGO_ADMIN_PASSWORD first.")
+
         if User.objects.filter(username=username).exists():
             self.stdout.write(f"Admin '{username}' already exists; nothing changed.")
             return

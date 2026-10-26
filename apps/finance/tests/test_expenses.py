@@ -69,7 +69,7 @@ def test_archive_keeps_the_record(logged_in, person):
 
 
 def test_receipt_named_html_cannot_run_as_a_page(logged_in, person):
-    """A real image with HTML hidden after it, uploaded as "x.html": stored as .png and never sent as a web page."""
+    """A real image with HTML hidden after it, uploaded as "x.html": stored as a photo, never sent as a web page."""
     buf = io.BytesIO()
     Image.new("RGB", (8, 8), "white").save(buf, "PNG")
     polyglot = buf.getvalue() + b"<script>alert(document.domain)</script>"
@@ -78,8 +78,8 @@ def test_receipt_named_html_cannot_run_as_a_page(logged_in, person):
         "receipt": SimpleUploadedFile("x.html", polyglot, content_type="text/html"),
     })
     expense = Expense.objects.get()
-    assert expense.receipt.name.endswith(".png")
-    assert logged_in.get(reverse("finance:expense_receipt", args=[expense.pk]))["Content-Type"] == "image/png"
+    assert expense.receipt.name.endswith(".jpg")  # re-saved as a plain photo: the hidden HTML is gone too
+    assert logged_in.get(reverse("finance:expense_receipt", args=[expense.pk]))["Content-Type"] == "image/jpeg"
 
 
 def test_old_receipt_with_unsafe_name_is_only_downloaded(logged_in, person):

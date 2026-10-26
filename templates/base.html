@@ -19,7 +19,7 @@
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
     <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}">{% else %}{{ clinic.name }}{% endif %}</div>
     <ul class="nav">
-      {% for item in nav_items %}
+      {% for item in nav_items %}{% if item.slug != "settings" or user.is_staff %}
         <li>
           <a href="{{ item.url }}" class="{% if item.slug == nav_active %}active{% endif %}"{% if item.slug == nav_active %} aria-current="page"{% endif %}>
             {% include "partials/nav_icon.html" with slug=item.slug %}<span class="nav-label">{{ item.label }}</span>
@@ -27,7 +27,7 @@
             {% if item.planned_step %}<span class="soon" title="{% translate 'Planned in roadmap step' %} {{ item.planned_step }}">{{ item.planned_step }}</span>{% endif %}
           </a>
         </li>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </ul>
     <div class="account">
       <div>{% translate "Logged in as" %} <strong>{{ request.user.username }}</strong></div>

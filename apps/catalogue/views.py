@@ -4,10 +4,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from apps.backups.views import staff_member_required
+
 from .forms import CategoryForm, PackageForm, PackageLineFormSet, ServiceForm, ServiceRowForm, TextBlockForm
 from .models import Package, Service, ServiceCategory, TextBlock
 
 
+@staff_member_required
 def service_list(request):
     """Price list: every service is one editable row; a blank row at the top adds a new one."""
     show = request.GET.get("show", "active")
@@ -47,6 +50,7 @@ def service_list(request):
     })
 
 
+@staff_member_required
 def service_edit(request, pk):
     service = get_object_or_404(Service, pk=pk)
     form = ServiceForm(request.POST or None, instance=service)
@@ -57,6 +61,7 @@ def service_edit(request, pk):
     return render(request, "catalogue/service_form.html", {"form": form, "service": service})
 
 
+@staff_member_required
 @require_POST
 def service_archive(request, pk):
     service = get_object_or_404(Service, pk=pk)
@@ -65,11 +70,13 @@ def service_archive(request, pk):
     return redirect("catalogue:services")
 
 
+@staff_member_required
 def package_list(request):
     packages = Package.objects.prefetch_related("lines__service")
     return render(request, "catalogue/package_list.html", {"packages": packages})
 
 
+@staff_member_required
 def package_edit(request, pk=None):
     package = get_object_or_404(Package, pk=pk) if pk else Package()
     form = PackageForm(request.POST or None, instance=package)
@@ -89,6 +96,7 @@ def package_edit(request, pk=None):
     return render(request, "catalogue/package_form.html", {"form": form, "formset": formset, "package": package})
 
 
+@staff_member_required
 @require_POST
 def package_archive(request, pk):
     get_object_or_404(Package, pk=pk).archive()
@@ -96,10 +104,12 @@ def package_archive(request, pk):
     return redirect("catalogue:packages")
 
 
+@staff_member_required
 def text_list(request):
     return render(request, "catalogue/text_list.html", {"blocks": TextBlock.objects.all()})
 
 
+@staff_member_required
 def text_edit(request, pk=None):
     block = get_object_or_404(TextBlock, pk=pk) if pk else TextBlock()
     form = TextBlockForm(request.POST or None, instance=block)
@@ -110,6 +120,7 @@ def text_edit(request, pk=None):
     return render(request, "catalogue/text_form.html", {"form": form, "block": block})
 
 
+@staff_member_required
 @require_POST
 def text_archive(request, pk):
     get_object_or_404(TextBlock, pk=pk).archive()

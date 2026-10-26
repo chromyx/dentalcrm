@@ -162,7 +162,7 @@ class TestRestore:
 
 
 class TestRetention:
-    def test_keeps_30_days_of_daily_and_12_monthly(self):
+    def test_keeps_14_days_of_daily_and_12_monthly(self):
         now = timezone.now()
 
         def fake(kind, days_ago):
@@ -171,7 +171,7 @@ class TestRetention:
             BackupRun.objects.filter(pk=run.pk).update(started_at=now - timedelta(days=days_ago))
             return run
 
-        young, old = fake("daily", 29), fake("daily", 31)
+        young, old = fake("daily", 13), fake("daily", 15)
         monthly = [fake("monthly", 30 * i) for i in range(14)]
         assert service.prune(now) == 3  # 1 old daily + 2 oldest monthly
         young.refresh_from_db()

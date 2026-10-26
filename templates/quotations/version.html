@@ -48,7 +48,7 @@
   {# ===== Treatments ===== #}
   <section class="card" id="treatments">
     <h2><span class="step">1</span> {% translate "Treatments" %}</h2>
-    <p class="muted small">{% translate "Pick a treatment: name and prices fill in from the price list. Change the price only for this patient. Tap 🦷 to choose teeth." %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a></p>
+    <p class="muted small">{% translate "Pick a treatment: name and prices fill in from the price list. Change the price only for this patient. Tap 🦷 to choose teeth." %}{% if user.is_staff %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
     {% for e in lines.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
     <div id="rows">
       {% for row in lines %}{% include "quotations/_row.html" %}{% endfor %}

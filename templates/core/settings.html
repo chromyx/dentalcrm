@@ -4,7 +4,6 @@
 {% block mobile_title %}{% translate "Settings" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Settings" %}</h1>
-{% if not user.is_staff %}<p class="card warn small">{% translate "Only an administrator can change these settings." %}</p>{% endif %}
 
 <nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
   <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments, packages, texts" %}</small></a>
