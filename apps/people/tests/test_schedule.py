@@ -134,3 +134,16 @@ def test_archive_from_the_top_of_the_patient_page_and_bring_back(logged_in, pers
     assert "Giulia Bianchi" in logged_in.get(reverse("people:archived")).content.decode()
     logged_in.post(reverse("people:archive", args=[person.pk]), {"restore": "1"})
     assert "Giulia Bianchi" in logged_in.get(reverse("people:patient_list")).content.decode()
+
+
+def test_leads_list_shows_new_not_contacted_first_and_has_contacted(logged_in):
+    from apps.people.models import Lead
+
+    fresh = Lead.objects.create(person=Person.objects.create(first_name="Fresh", last_name="Lead"))
+    called = Lead.objects.create(person=Person.objects.create(first_name="Called", last_name="Lead",
+                                                              last_contacted_at=timezone.now()), stage="contacted")
+    default = logged_in.get(reverse("people:lead_list")).content.decode()
+    assert "Fresh Lead" in default and "Called Lead" not in default
+    contacted = logged_in.get(reverse("people:lead_list"), {"status": "contacted"}).content.decode()
+    assert "Called Lead" in contacted and "Fresh Lead" not in contacted
+    assert fresh.pk and called.pk

@@ -22,7 +22,7 @@ class NavItem:
 
 NAV = [
     NavItem("dashboard", _("Today"), "core:home"),
-    NavItem("leads", _("Leads"), "people:lead_board"),  # the board first; its "List" button opens the list
+    NavItem("leads", _("Leads"), "people:lead_board"),  # computer: the board first; the phone's bottom bar opens the list
     NavItem("patients", _("Patients"), "people:patient_list"),
     NavItem("quotations", _("Preventivi"), "quotations:list"),
     NavItem("finance", _("Finances"), "finance:overview"),

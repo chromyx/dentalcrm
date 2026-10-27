@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-27 00:28+0100\n"
+"POT-Creation-Date: 2026-10-27 15:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -673,7 +673,7 @@ msgstr "Contatti"
 msgid "Patients"
 msgstr "Pazienti"
 
-#: apps/core/navigation.py:27 apps/people/views.py:157
+#: apps/core/navigation.py:27 apps/people/views.py:159
 #: templates/people/search.html:11 templates/quotations/list.html:3
 #: templates/quotations/list.html:4 templates/quotations/list.html:6
 msgid "Preventivi"
@@ -912,7 +912,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:103 apps/finance/views.py:114
-#: apps/finance/views.py:181 apps/people/views.py:329 apps/visits/views.py:91
+#: apps/finance/views.py:181 apps/people/views.py:331 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -1055,7 +1055,7 @@ msgstr "Clinica"
 
 #: apps/finance/models.py:135 templates/finance/receipt_pdf.html:30
 #: templates/finance/received.html:32 templates/people/archived.html:18
-#: templates/people/lead_board.html:27 templates/people/lead_list.html:42
+#: templates/people/lead_board.html:27 templates/people/lead_list.html:43
 #: templates/people/patient_list.html:28 templates/people/person_detail.html:37
 #: templates/people/search.html:22
 msgid "Patient"
@@ -1379,7 +1379,7 @@ msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
 #: apps/marketing/services.py:416 apps/marketing/services.py:524
-#: apps/people/services.py:282 apps/people/views.py:126
+#: apps/people/services.py:282 apps/people/views.py:128
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
@@ -1681,7 +1681,7 @@ msgstr "persone"
 msgid "New"
 msgstr "Nuovo"
 
-#: apps/people/models.py:112
+#: apps/people/models.py:112 templates/people/lead_list.html:16
 msgid "Contacted"
 msgstr "Contattato"
 
@@ -1714,7 +1714,7 @@ msgstr "Trattamento in corso"
 msgid "Completed"
 msgstr "Completato"
 
-#: apps/people/models.py:121 templates/people/lead_list.html:18
+#: apps/people/models.py:121 templates/people/lead_list.html:19
 msgid "Lost"
 msgstr "Perso"
 
@@ -1944,7 +1944,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:281
+#: apps/people/services.py:80 apps/people/views.py:283
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -1999,74 +1999,74 @@ msgstr "Prossima visita"
 msgid "Still to pay"
 msgstr "Da pagare"
 
-#: apps/people/views.py:139
+#: apps/people/views.py:141
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:141 templates/base.html:72
+#: apps/people/views.py:143 templates/base.html:72
 #: templates/people/patient_list.html:9
 msgid "New patient"
 msgstr "Nuovo paziente"
 
-#: apps/people/views.py:148
+#: apps/people/views.py:150
 msgid "Lead saved."
 msgstr "Contatto salvato."
 
-#: apps/people/views.py:156
+#: apps/people/views.py:158
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:158 templates/people/coming_up.html:10
+#: apps/people/views.py:160 templates/people/coming_up.html:10
 #: templates/people/today.html:65 templates/quotations/version.html:221
 msgid "Visits"
 msgstr "Visite"
 
-#: apps/people/views.py:159
+#: apps/people/views.py:161
 msgid "Money"
 msgstr "Soldi"
 
-#: apps/people/views.py:160 templates/documents/compare.html:6
+#: apps/people/views.py:162 templates/documents/compare.html:6
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:161 templates/people/person_detail.html:215
+#: apps/people/views.py:163 templates/people/person_detail.html:215
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:271
+#: apps/people/views.py:273
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:273
+#: apps/people/views.py:275
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:288
+#: apps/people/views.py:290
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:316
+#: apps/people/views.py:318
 #, python-format
 msgid "%(name)s is a lead again."
 msgstr "%(name)s è di nuovo un contatto."
 
-#: apps/people/views.py:336
+#: apps/people/views.py:338
 #, python-format
 msgid ""
 "%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
 msgstr "%(name)s archiviato. Non è stato cancellato nulla: Pazienti → Archiviati lo riporta indietro."
 
-#: apps/people/views.py:361 apps/people/views.py:372
+#: apps/people/views.py:363 apps/people/views.py:374
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:363
+#: apps/people/views.py:365
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:389
+#: apps/people/views.py:391
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -3972,7 +3972,7 @@ msgid "All campaign figures"
 msgstr "Tutti i dati delle campagne"
 
 #: templates/finance/overview.html:84 templates/marketing/campaigns.html:45
-#: templates/people/lead_list.html:26 templates/people/person_detail.html:201
+#: templates/people/lead_list.html:27 templates/people/person_detail.html:201
 msgid "Campaign"
 msgstr "Campagna"
 
@@ -3999,7 +3999,7 @@ msgstr "spesa passata"
 msgid "Counted in the costs, not in cost per lead or per patient."
 msgstr "Conteggiata nei costi, non nel costo per contatto o per paziente."
 
-#: templates/finance/overview.html:121 templates/people/lead_list.html:27
+#: templates/finance/overview.html:121 templates/people/lead_list.html:28
 msgid "All campaigns"
 msgstr "Tutte le campagne"
 
@@ -4285,7 +4285,7 @@ msgstr "Apri le impostazioni Meta"
 msgid "in the CRM"
 msgstr "nel CRM"
 
-#: templates/marketing/campaigns.html:28 templates/people/lead_list.html:17
+#: templates/marketing/campaigns.html:28 templates/people/lead_list.html:18
 msgid "Became patients"
 msgstr "Diventati pazienti"
 
@@ -4520,7 +4520,7 @@ msgid "overdue"
 msgstr "in ritardo"
 
 #: templates/people/_lead_row.html:4 templates/people/lead_board.html:27
-#: templates/people/lead_list.html:42 templates/people/patient_list.html:40
+#: templates/people/lead_list.html:43 templates/people/patient_list.html:40
 #: templates/people/person_detail.html:38
 msgid "SAMPLE"
 msgstr "ESEMPIO"
@@ -4530,12 +4530,12 @@ msgstr "ESEMPIO"
 msgid "last contact %(when)s ago"
 msgstr "ultimo contatto %(when)s fa"
 
-#: templates/people/_lead_row.html:5 templates/people/lead_list.html:51
+#: templates/people/_lead_row.html:5 templates/people/lead_list.html:52
 #, python-format
 msgid "arrived %(when)s ago"
 msgstr "arrivato %(when)s fa"
 
-#: templates/people/_lead_row.html:9 templates/people/lead_list.html:55
+#: templates/people/_lead_row.html:9 templates/people/lead_list.html:56
 #: templates/people/log_contact.html:3 templates/people/log_contact.html:4
 #: templates/people/log_contact.html:7 templates/people/person_detail.html:118
 msgid "Log contact"
@@ -4782,47 +4782,47 @@ msgid "Board"
 msgstr "Bacheca"
 
 #: templates/people/lead_list.html:15
-msgid "Open leads"
-msgstr "Contatti aperti"
-
-#: templates/people/lead_list.html:16
 msgid "New, not contacted yet"
 msgstr "Nuovi, non ancora contattati"
 
-#: templates/people/lead_list.html:19
+#: templates/people/lead_list.html:17
+msgid "Open leads"
+msgstr "Contatti aperti"
+
+#: templates/people/lead_list.html:20
 msgid "All"
 msgstr "Tutti"
 
-#: templates/people/lead_list.html:21
+#: templates/people/lead_list.html:22
 msgid "Source"
 msgstr "Provenienza"
 
-#: templates/people/lead_list.html:22
+#: templates/people/lead_list.html:23
 msgid "All sources"
 msgstr "Tutte le provenienze"
 
-#: templates/people/lead_list.html:30 templates/people/patient_list.html:15
+#: templates/people/lead_list.html:31 templates/people/patient_list.html:15
 msgid "Sort"
 msgstr "Ordina"
 
-#: templates/people/lead_list.html:31 templates/people/patient_list.html:17
+#: templates/people/lead_list.html:32 templates/people/patient_list.html:17
 msgid "Newest first"
 msgstr "Più recenti"
 
-#: templates/people/lead_list.html:32 templates/people/patient_list.html:18
+#: templates/people/lead_list.html:33 templates/people/patient_list.html:18
 msgid "Oldest first"
 msgstr "Meno recenti"
 
-#: templates/people/lead_list.html:33 templates/people/patient_list.html:16
+#: templates/people/lead_list.html:34 templates/people/patient_list.html:16
 msgid "Name A–Z"
 msgstr "Nome A–Z"
 
-#: templates/people/lead_list.html:51
+#: templates/people/lead_list.html:52
 #, python-format
 msgid "contact %(when)s ago"
 msgstr "contatto %(when)s fa"
 
-#: templates/people/lead_list.html:59
+#: templates/people/lead_list.html:60
 msgid "No leads here."
 msgstr "Nessun contatto qui."
 

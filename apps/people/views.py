@@ -99,14 +99,16 @@ def archived_people(request):
 def lead_list(request):
     qs = Lead.objects.select_related("person", "source").prefetch_related("person__tags")
     q = request.GET.get("q", "").strip()
-    status = request.GET.get("status", "open")
+    status = request.GET.get("status", "new")
     source = request.GET.get("source", "")
     sort = request.GET.get("sort", "-received")
     qs = _search(qs, q, prefix="person__")
     if status == "open":
         qs = qs.filter(converted_at__isnull=True).exclude(stage=Lead.Stage.LOST)
-    elif status == "new":
-        qs = qs.filter(converted_at__isnull=True, stage=Lead.Stage.NEW)
+    elif status == "new":  # the same leads as Today's "New leads to contact"
+        qs = qs.filter(converted_at__isnull=True, stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True)
+    elif status == "contacted":
+        qs = qs.filter(converted_at__isnull=True, person__last_contacted_at__isnull=False).exclude(stage=Lead.Stage.LOST)
     elif status == "converted":
         qs = qs.filter(converted_at__isnull=False)
     elif status == "lost":

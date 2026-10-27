@@ -74,9 +74,12 @@
   });
 
   // Filter bars apply by themselves: a choice at once, typed text after a short pause (the cursor stays in the box).
+  // On a touch screen typed text waits for the keyboard's Search key: reloading would close the keyboard mid-typing.
+  var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   document.querySelectorAll("form.filters").forEach(function (form) {
     var wait = null;
     form.addEventListener("change", function (e) { if (e.target.type !== "search" && e.target.type !== "text") { form.requestSubmit(); } });
+    if (touch) { return; }
     form.querySelectorAll("input[type=search], input[type=text]").forEach(function (input) {
       input.addEventListener("input", function () {
         clearTimeout(wait);

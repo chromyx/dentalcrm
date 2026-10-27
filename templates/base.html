@@ -60,7 +60,7 @@
 <nav class="bottom-bar" aria-label="{% translate 'Quick navigation' %}">
   <a href="{% url 'core:home' %}" class="{% if nav_active == 'dashboard' %}active{% endif %}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>{% translate "Today" %}</a>
-  <a href="{% url 'people:lead_board' %}" class="{% if nav_active == 'leads' %}active{% endif %}">
+  <a href="{% url 'people:lead_list' %}" class="{% if nav_active == 'leads' %}active{% endif %}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>{% translate "Leads" %}</a>
   <button type="button" class="bb-add" id="quick-add-btn" aria-controls="quick-add" aria-expanded="false" aria-label="{% translate 'Add' %}">+</button>
   <a href="{% url 'people:patient_list' %}" class="{% if nav_active == 'patients' %}active{% endif %}">

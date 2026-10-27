@@ -236,7 +236,7 @@ def quotation_list(request):
 
 
 @require_GET
-def version_pdf(request, pk):
+def version_pdf(request, pk, name=None):
     """Sent versions: the stored PDF, exactly as it was created. Drafts: a preview marked DRAFT, never stored."""
     version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person"), pk=pk)
     disposition = "attachment" if request.GET.get("download") else "inline"

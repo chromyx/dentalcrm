@@ -938,3 +938,15 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .file-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
 .file-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .btn.danger { color: var(--danger); border-color: var(--danger-soft); }
+
+/* Campaign table on a phone: headings wrap over two lines, the campaign name stays put while the numbers scroll */
+@media (max-width: 760px) {
+  .camp-table { min-width: 640px; }
+  .camp-table col.c-name { width: 132px; }
+  .camp-table thead th { white-space: normal; vertical-align: bottom; line-height: 1.2; }
+  .camp-table th.th-pat { padding-right: 10px; }
+  .camp-table .conv { display: block; width: auto; }
+  .camp-table tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--card); box-shadow: 1px 0 0 var(--line); }
+  .camp-table .camp-total.all > :first-child { background: var(--brand-soft); }
+  .camp-table td[colspan] { white-space: normal; }
+}

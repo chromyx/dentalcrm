@@ -8,7 +8,7 @@ pytestmark = pytest.mark.django_db
 
 PUBLIC = {"accounts:login", "core:health", "core:manifest", "set_language", "core:app_icon",
           "core:clinic_logo", "gcal:feed"}  # the logo is branding shown on the login page; the feed's secret link is its key
-DUMMY = {"pk": 1, "person_pk": 1, "version_pk": 1, "visit_pk": 1, "size": 192, "slug": "patients", "token": "x"}
+DUMMY = {"pk": 1, "person_pk": 1, "version_pk": 1, "visit_pk": 1, "size": 192, "slug": "patients", "token": "x", "name": "x.pdf"}
 
 
 def all_named_urls(resolver=None, namespace=""):

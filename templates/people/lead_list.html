@@ -12,8 +12,9 @@
 <form method="get" class="card filters">
   <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'Name, phone or email' %}" aria-label="{% translate 'Search' %}">
   <select name="status" aria-label="{% translate 'Status' %}">
-    <option value="open" {% if filters.status == "open" %}selected{% endif %}>{% translate "Open leads" %}</option>
     <option value="new" {% if filters.status == "new" %}selected{% endif %}>{% translate "New, not contacted yet" %}</option>
+    <option value="contacted" {% if filters.status == "contacted" %}selected{% endif %}>{% translate "Contacted" %}</option>
+    <option value="open" {% if filters.status == "open" %}selected{% endif %}>{% translate "Open leads" %}</option>
     <option value="converted" {% if filters.status == "converted" %}selected{% endif %}>{% translate "Became patients" %}</option>
     <option value="lost" {% if filters.status == "lost" %}selected{% endif %}>{% translate "Lost" %}</option>
     <option value="all" {% if filters.status == "all" %}selected{% endif %}>{% translate "All" %}</option>

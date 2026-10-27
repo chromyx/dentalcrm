@@ -17,9 +17,9 @@
         {% csrf_token %}<input type="hidden" name="action" value="discard"><button class="btn" type="submit">{% translate "Delete" %}</button></form>
     {% else %}
       {% if is_latest %}{% include "quotations/_answer_buttons.html" with v=version next="" %}{% endif %}
-      <a class="btn primary" href="{% url 'quotations:pdf' version.pk %}">PDF</a>
-      <a class="btn" href="{% url 'quotations:pdf' version.pk %}?download=1">{% translate "Download" %}</a>
-      <button class="btn" type="button" id="share-pdf" data-url="{% url 'quotations:pdf' version.pk %}" data-name="{{ pdf_name }}" data-title="{{ version.display_ref }}">{% translate "Share" %}</button>
+      <a class="btn primary" href="{% url 'quotations:pdf_file' version.pk pdf_name %}">PDF</a>
+      <a class="btn" href="{% url 'quotations:pdf_file' version.pk pdf_name %}?download=1">{% translate "Download" %}</a>
+      <button class="btn" type="button" id="share-pdf" data-url="{% url 'quotations:pdf_file' version.pk pdf_name %}" data-name="{{ pdf_name }}">{% translate "Share" %}</button>
       {% if is_latest %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="revise"><button class="btn" type="submit" title="{% translate 'Makes a new version to change; the sent one stays exactly as it was.' %}">{% translate "Edit" %}</button></form>
       {% else %}<a class="btn" href="{% url 'quotations:version' versions.0.pk %}">{% translate "Go to the newest version" %}</a>{% endif %}
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="duplicate"><button class="btn" type="submit">{% translate "Copy" %}</button></form>
@@ -258,7 +258,7 @@
     fetch(btn.dataset.url, {credentials: "same-origin"}).then(function (r) { return r.blob(); }).then(function (blob) {
       var file = new File([blob], btn.dataset.name, {type: "application/pdf"});
       if (navigator.canShare && navigator.canShare({files: [file]})) {
-        return navigator.share({files: [file], title: btn.dataset.title}).catch(function () {});
+        return navigator.share({files: [file]}).catch(function () {});  // the file only: any text becomes a second, blank file
       }
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = btn.dataset.name; document.body.appendChild(a); a.click(); a.remove();
