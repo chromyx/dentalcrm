@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-27 15:38+0100\n"
+"POT-Creation-Date: 2026-10-27 21:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -686,7 +686,7 @@ msgid "Finances"
 msgstr "Finanze"
 
 #: apps/core/navigation.py:29 templates/core/settings.html:19
-#: templates/gcal/google.html:7 templates/people/today.html:62
+#: templates/gcal/google.html:7 templates/people/today.html:67
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
 #: templates/visits/calendar.html:7
 msgid "Calendar"
@@ -1551,7 +1551,7 @@ msgid "No follow-up"
 msgstr "Nessun richiamo"
 
 #: apps/people/forms.py:163 apps/people/models.py:311
-#: templates/people/today.html:59
+#: templates/people/today.html:64
 msgid "Tomorrow"
 msgstr "Domani"
 
@@ -2017,7 +2017,7 @@ msgid "Overview"
 msgstr "Riepilogo"
 
 #: apps/people/views.py:160 templates/people/coming_up.html:10
-#: templates/people/today.html:65 templates/quotations/version.html:221
+#: templates/people/today.html:70 templates/quotations/version.html:221
 msgid "Visits"
 msgstr "Visite"
 
@@ -4657,8 +4657,8 @@ msgid "Follow-ups"
 msgstr "Richiami"
 
 #: templates/people/coming_up.html:16
-msgid "Every follow-up planned from tomorrow on, earliest first."
-msgstr "Ogni richiamo pianificato da domani in poi, dal più vicino."
+msgid "Every open follow-up: overdue first, then by date."
+msgstr "Ogni richiamo aperto: prima quelli in ritardo, poi per data."
 
 #: templates/people/coming_up.html:17
 msgid "No follow-ups planned."
@@ -5127,7 +5127,7 @@ msgstr "Apri le impostazioni di Google Calendar"
 msgid "The day at a glance"
 msgstr "La giornata in breve"
 
-#: templates/people/today.html:14 templates/people/today.html:56
+#: templates/people/today.html:14 templates/people/today.html:61
 msgid "Today's schedule"
 msgstr "Programma di oggi"
 
@@ -5160,26 +5160,34 @@ msgstr "Vedi tutti i %(n)s →"
 msgid "Nothing due today."
 msgstr "Niente in scadenza oggi."
 
-#: templates/people/today.html:36
+#: templates/people/today.html:35
+msgid "Next 3 days"
+msgstr "Prossimi 3 giorni"
+
+#: templates/people/today.html:38
+msgid "All follow-ups"
+msgstr "Tutti i richiami"
+
+#: templates/people/today.html:41
 msgid "Preventivi waiting for an answer"
 msgstr "Preventivi in attesa di risposta"
 
-#: templates/people/today.html:42
+#: templates/people/today.html:47
 #, python-format
 msgid "sent %(days)s day ago"
 msgid_plural "sent %(days)s days ago"
 msgstr[0] "inviato %(days)s giorno fa"
 msgstr[1] "inviato %(days)s giorni fa"
 
-#: templates/people/today.html:46
+#: templates/people/today.html:51
 msgid "No preventiv is waiting for an answer."
 msgstr "Nessun preventivo in attesa di risposta."
 
-#: templates/people/today.html:49
+#: templates/people/today.html:54
 msgid "Going cold"
 msgstr "Si stanno raffreddando"
 
-#: templates/people/today.html:50
+#: templates/people/today.html:55
 #, python-format
 msgid ""
 "Open leads with no contact for %(days)s day or more and no follow-up planned."
@@ -5189,42 +5197,42 @@ msgid_plural ""
 msgstr[0] "Contatti aperti senza contatto da %(days)s giorno o più e senza richiamo pianificato."
 msgstr[1] "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."
 
-#: templates/people/today.html:51
+#: templates/people/today.html:56
 msgid "No lead is going cold."
 msgstr "Nessun contatto si sta raffreddando."
 
-#: templates/people/today.html:54
+#: templates/people/today.html:59
 msgid "The day"
 msgstr "La giornata"
 
-#: templates/people/today.html:57
+#: templates/people/today.html:62
 msgid "No appointments, calls or video calls today."
 msgstr "Nessun appuntamento, chiamata o videochiamata oggi."
 
-#: templates/people/today.html:66
+#: templates/people/today.html:71
 msgid "No visits in the next 14 days."
 msgstr "Nessuna visita nei prossimi 14 giorni."
 
-#: templates/people/today.html:67 templates/people/today.html:72
+#: templates/people/today.html:72 templates/people/today.html:77
 #, python-format
 msgid "See all %(n)s"
 msgid_plural "See all %(n)s"
 msgstr[0] "Elenco completo (%(n)s)"
 msgstr[1] "Elenco completo (%(n)s)"
 
-#: templates/people/today.html:67
+#: templates/people/today.html:72
 msgid "All coming visits"
 msgstr "Tutte le visite in arrivo"
 
-#: templates/people/today.html:70
-msgid "Next 7 days"
-msgstr "Prossimi 7 giorni"
+#: templates/people/today.html:75
+msgid "Later this week"
+msgstr "Più avanti questa settimana"
 
-#: templates/people/today.html:71
-msgid "No follow-ups planned this week."
-msgstr "Nessun richiamo pianificato questa settimana."
+#: templates/people/today.html:76
+msgid "Nothing planned for days 4 to 7."
+msgstr "Niente pianificato dal 4° al 7° giorno."
 
-#: templates/people/today.html:72
+#: templates/people/today.html:77
 msgid "All planned follow-ups"
 msgstr "Tutti i richiami pianificati"
 
@@ -5788,6 +5796,12 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Every follow-up planned from tomorrow on, earliest first."
+#~ msgstr "Ogni richiamo pianificato da domani in poi, dal più vicino."
+
+#~ msgid "No follow-ups planned this week."
+#~ msgstr "Nessun richiamo pianificato questa settimana."
 
 #~ msgid "Archived. Nothing was deleted; it can be restored."
 #~ msgstr "Archiviato. Nulla è stato eliminato; si può ripristinare."

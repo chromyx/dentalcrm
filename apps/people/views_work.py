@@ -37,8 +37,11 @@ def today(request):
         "due_today": due_today,
         "due_count": len(overdue) + len(due_today),
         "waiting_quotes": waiting,
-        "upcoming": list(open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=7))
-                                        .exclude(due_on=today_date + timedelta(days=1), time__isnull=False).order_by("due_on", "time")),
+        # Follow-ups card: the next 3 days under today's; the side card the rest of the week (days 4 to 7)
+        "next_3_days": list(open_follow_ups.filter(due_on__gt=today_date, due_on__lte=today_date + timedelta(days=3))
+                                           .exclude(due_on=today_date + timedelta(days=1), time__isnull=False).order_by("due_on", "time")),
+        "upcoming": list(open_follow_ups.filter(due_on__gt=today_date + timedelta(days=3), due_on__lte=today_date + timedelta(days=7))
+                                        .order_by("due_on", "time")),
         "new_leads": working.filter(stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True).order_by("-received_at")[:10],  # newest first
         "new_leads_count": working.filter(stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True).count(),
         "going_cold": working.filter(person__last_contacted_at__lt=now - timedelta(days=stale_days))
@@ -66,8 +69,7 @@ def coming_up(request):
     """Today's Visits and Next 7 days, in full: every open visit and every planned follow-up, earliest first."""
     from apps.visits.services import for_today
 
-    follow_ups = (FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__gt=timezone.localdate())
-                  .select_related("person").order_by("due_on", "time"))
+    follow_ups = FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person").order_by("due_on", "time")
     return render(request, "people/coming_up.html", {"visits": for_today(days=None), "follow_ups": follow_ups,
                                                      "nav_active": "today"})
 

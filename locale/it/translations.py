@@ -497,8 +497,6 @@ IT = {
     'Every new lead has been contacted.': 'Tutti i nuovi contatti sono stati contattati.',
     'Going cold': 'Si stanno raffreddando',
     'No lead is going cold.': 'Nessun contatto si sta raffreddando.',
-    'Next 7 days': 'Prossimi 7 giorni',
-    'No follow-ups planned this week.': 'Nessun richiamo pianificato questa settimana.',
     # A8 preventiv builder
     'follow up a sent preventiv after (days)': "richiamare dopo l'invio del preventivo (giorni)",
     'teeth': 'denti',
@@ -1322,7 +1320,6 @@ IT = {
     "Coming up": "In arrivo",
     "Every visit not done yet, earliest first.": "Ogni visita non ancora fatta, dalla più vicina.",
     "No visits coming up.": "Nessuna visita in arrivo.",
-    "Every follow-up planned from tomorrow on, earliest first.": "Ogni richiamo pianificato da domani in poi, dal più vicino.",
     "No follow-ups planned.": "Nessun richiamo pianificato.",
     "Remove as patient? They go back to the leads. Notes, preventivi, visits and payments stay.": "Togliere dai pazienti? Torna tra i contatti. Note, preventivi, visite e pagamenti restano.",
     "Remove as patient": "Togli dai pazienti",
@@ -1350,6 +1347,11 @@ IT = {
     "archived %(day)s": "archiviato il %(day)s",
     "Nobody is archived.": "Nessuno è archiviato.",
     "Archive this person? They leave every list. Nothing is deleted: Patients → Archived brings them back.": "Archiviare questa persona? Esce da tutte le liste. Non si cancella nulla: Pazienti → Archiviati la riporta indietro.",
+    "Every open follow-up: overdue first, then by date.": "Ogni richiamo aperto: prima quelli in ritardo, poi per data.",
+    "Next 3 days": "Prossimi 3 giorni",
+    "All follow-ups": "Tutti i richiami",
+    "Later this week": "Più avanti questa settimana",
+    "Nothing planned for days 4 to 7.": "Niente pianificato dal 4° al 7° giorno.",
 }
 
 PLURALS = {

@@ -92,7 +92,9 @@ def test_today_counts_visits_and_shows_five_with_see_all(logged_in, person):
     html = logged_in.get(reverse("core:home")).content.decode()
     visits = html.split('id="visits"')[1].split("</section>")[0]
     assert '<span class="count">7</span>' in visits and visits.count("lead-row") == 5 and "See all 7" in visits
-    assert "See all 6" in html
+    card = html.split('id="followups"')[1].split("</section>")[0]  # days 2, 3, 2: under "Next 3 days"
+    assert "Next 3 days" in card and sum(card.count(f"check {i}<") for i in range(6)) == 3
+    assert reverse("people:coming_up") + "#follow-ups" in html.split('class="glance"')[1].split("</nav>")[0]
     page = logged_in.get(reverse("people:coming_up")).content.decode()
     days = [d.strftime("%d.%m") for d in sorted(today + timedelta(days=n) for n in range(1, 8))]
     found = page.split('id="visits"')[1].split("</section>")[0]
@@ -147,3 +149,12 @@ def test_leads_list_shows_new_not_contacted_first_and_has_contacted(logged_in):
     contacted = logged_in.get(reverse("people:lead_list"), {"status": "contacted"}).content.decode()
     assert "Called Lead" in contacted and "Fresh Lead" not in contacted
     assert fresh.pk and called.pk
+
+
+def test_all_follow_ups_page_includes_overdue_and_today(logged_in, person):
+    today = timezone.localdate()
+    FollowUp.objects.create(person=person, due_on=today - timedelta(days=2), reason="late one")
+    FollowUp.objects.create(person=person, due_on=today, reason="today one")
+    FollowUp.objects.create(person=person, due_on=today + timedelta(days=20), reason="far one")
+    page = logged_in.get(reverse("people:coming_up")).content.decode().split('id="follow-ups"')[1]
+    assert page.index("late one") < page.index("today one") < page.index("far one")

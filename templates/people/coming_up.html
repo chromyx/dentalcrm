@@ -13,7 +13,7 @@
   </section>
   <section class="card" id="follow-ups">
     <h2>{% translate "Follow-ups" %} <span class="count">{{ follow_ups|length }}</span></h2>
-    <p class="muted small">{% translate "Every follow-up planned from tomorrow on, earliest first." %}</p>
+    <p class="muted small">{% translate "Every open follow-up: overdue first, then by date." %}</p>
     {% for f in follow_ups %}{% include "people/_fu_row.html" %}{% empty %}<p class="muted">{% translate "No follow-ups planned." %}</p>{% endfor %}
   </section>
 </div>
