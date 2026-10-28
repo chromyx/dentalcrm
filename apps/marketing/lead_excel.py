@@ -1,5 +1,6 @@
 """Excel of every lead (the Owner's, Leads → Excel): one row per lead with what Meta sent, every form question in
-its own column, and where the lead stands. Never the campaign, ad set or ad name, and no prices (clinic, 2026-10-28)."""
+its own column, and where the lead stands. Never a campaign, ad set, ad, page or campaign-group name, and no prices
+(clinic, 2026-10-28: the numbers are called one by one, not traced back to an ad)."""
 
 import io
 
@@ -11,9 +12,7 @@ from openpyxl.utils import get_column_letter
 
 from apps.people.models import Lead
 
-from .models import CampaignGroup, MetaForm
-from .services import (EMAIL_WORDS, FIRST_NAME_WORDS, FULL_NAME_WORDS, LAST_NAME_WORDS, NOT_A_NAME, PHONE_WORDS, _find,
-                       group_for)
+from .services import EMAIL_WORDS, FIRST_NAME_WORDS, FULL_NAME_WORDS, LAST_NAME_WORDS, NOT_A_NAME, PHONE_WORDS, _find
 
 NOTE_TITLE = "Answers from the Meta form:"
 
@@ -51,9 +50,6 @@ def _own_column(key):
 def workbook():
     leads = list(Lead.all_objects.select_related("person", "source").prefetch_related("person__person_notes", "person__tags")
                  .order_by("received_at", "pk"))
-    pages = dict(MetaForm.objects.values_list("form_id", "page_name"))
-    form_names = dict(MetaForm.objects.values_list("form_id", "name"))
-    groups = list(CampaignGroup.objects.all())
     rows, questions = [], []
     for lead in leads:
         answers = _answers(lead)
@@ -61,22 +57,21 @@ def workbook():
             if key not in questions and not _own_column(key):
                 questions.append(key)
         typed = answers.get(_find({k.lower(): v for k, v in answers.items()}, FULL_NAME_WORDS, NOT_A_NAME) or "", "")
-        group = group_for(lead.campaign_name, lead.adset_name, lead.ad_name, form_names.get(lead.form_id, ""), groups=groups)
-        rows.append((lead, answers, typed or lead.person.social_handle, pages.get(lead.form_id) or (group.name if group else "")))
+        rows.append((lead, answers, typed or lead.person.social_handle))
 
     book = Workbook()
     sheet = book.active
     sheet.title = _("Leads")
     head = [_("Arrived"), _("First name"), _("Last name"), _("Name as typed"), _("Phone"), _("Email"),
-            *questions, _("Page"), _("Facebook or Instagram"), _("Source"), _("Stage"), _("Contact logged"), _("Last contact"),
+            *questions, _("Facebook or Instagram"), _("Source"), _("Stage"), _("Contact logged"), _("Last contact"),
             _("Became patient"), _("Old lead"), _("Tags")]
     sheet.append(head)
-    for lead, answers, typed, page in rows:
+    for lead, answers, typed in rows:
         person = lead.person
         platform = {"ig": "Instagram", "fb": "Facebook"}.get(lead.platform, "")
         sheet.append([
             timezone.localtime(lead.received_at).replace(tzinfo=None), person.first_name, person.last_name, typed,
-            person.phone, person.email, *[_readable(answers.get(q, "")) for q in questions], page, platform,
+            person.phone, person.email, *[_readable(answers.get(q, "")) for q in questions], platform,
             str(lead.source) if lead.source else "", lead.get_stage_display(), _("yes") if person.last_contacted_at else _("no"),
             timezone.localtime(person.last_contacted_at).replace(tzinfo=None) if person.last_contacted_at else None,
             _("yes") if lead.converted_at else _("no"), _("yes") if lead.is_old else _("no"),

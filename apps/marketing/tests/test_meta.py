@@ -393,4 +393,5 @@ def test_excel_of_every_lead_owner_only_with_every_question_and_no_campaign(clie
     assert row["Phone"] == "+393451234507" and row["Email"] == "m7@example.com" and row["Facebook or Instagram"] == "Instagram"
     every_cell = " ".join(str(v) for r in rows for v in r if v is not None)
     assert "Implants Italia" not in every_cell and "Bari 35-65" not in every_cell and "Video 1" not in every_cell
+    assert "Page" not in head and "Campaign" not in head and "Dream Dental" not in every_cell  # never a campaign or group
     assert "full_name" not in head and "phone_number" not in head  # already their own columns
