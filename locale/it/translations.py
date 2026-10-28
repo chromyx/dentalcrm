@@ -1399,6 +1399,16 @@ IT = {
     "Campaign group": "Gruppo di campagne",
     "Full copy of everything": "Copia completa di tutto",
     "Every table as a CSV file that opens in Excel, in one ZIP: a complete copy for safekeeping, not for daily work. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md.": "Ogni tabella come file CSV che si apre in Excel, in un unico ZIP: una copia completa da conservare, non per il lavoro quotidiano. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → «Scarica tutto su questo paziente». Il significato di ogni tabella è in docs/DATA.md.",
+    "Already exported": "Già esportato",
+    "Older leads": "Contatti più vecchi",
+    "Not Dream Dental (e.g. the French webinars): its leads are Older, only the Owner sees them.": "Non Dream Dental (es. i webinar francesi): i suoi contatti sono «più vecchi», li vede solo il Titolare.",
+    "Campaign without a name": "Campagna senza nome",
+    "tick one or more": "spunta uno o più",
+    "Order": "Ordine",
+    "Only people not exported yet": "Solo persone non ancora esportate",
+    "none ticked = all": "nessuna spunta = tutti",
+    "Not Dream Dental: its leads are Older, only you see them.": "Non Dream Dental: i suoi contatti sono «più vecchi», li vedi solo tu.",
+    "Exported": "Esportato",
 }
 
 PLURALS = {

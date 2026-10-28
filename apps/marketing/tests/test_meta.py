@@ -387,20 +387,20 @@ def test_excel_of_every_lead_owner_only_with_every_question_and_no_campaign(clie
     client.force_login(django_user_model.objects.create_user("own", password="x" * 12, is_staff=True, is_superuser=True))
     assert client.get(reverse("people:lead_excel")).url.endswith(reverse("core:data") + "#leads")
     page = client.get(reverse("core:data")).content.decode()
-    assert 'name="col" value="nationality" checked' in page and 'name="q" value="quale_trattamento" checked' in page
+    assert 'name="col" value="nationality" checked' in page and 'name="q" value="Quale trattamento" checked' in page
     from apps.marketing.lead_excel import COLUMNS
 
-    response = client.get(reverse("people:lead_excel"), {"download": "1", "which": "all", "q": ["quale_trattamento"],
+    response = client.get(reverse("people:lead_excel"), {"download": "1", "which": "all", "q": ["Quale trattamento"],
                                                          "col": [k for k, _l in COLUMNS]})
     sheet = load_workbook(io.BytesIO(b"".join(response.streaming_content))).active
     rows = [[c.value for c in row] for row in sheet.iter_rows()]
     head, row = rows[0], dict(zip(rows[0], rows[1]))
-    assert "quale_trattamento" in head and row["quale_trattamento"] == "impianti"
+    assert "Quale trattamento" in head and row["Quale trattamento"] == "impianti"
     assert row["Phone"] == "+393451234507" and row["Email"] == "m7@example.com" and row["Facebook or Instagram"] == "Instagram"
     every_cell = " ".join(str(v) for r in rows for v in r if v is not None)
     assert "Implants Italia" not in every_cell and "Bari 35-65" not in every_cell and "Video 1" not in every_cell
     assert "Page" not in head and "Campaign" not in head and "Dream Dental" not in every_cell  # never a campaign or group
-    assert "full_name" not in head and "phone_number" not in head  # already their own columns
+    assert "Full name" not in head and "Phone number" not in head  # already their own columns
 
 
 def test_meta_page_shows_per_form_what_meta_counts_and_what_is_in_the_crm(connected, client, django_user_model):
@@ -494,3 +494,66 @@ def test_export_filters_by_date_nationality_and_campaign_group():
     assert ids(lead_excel.filtered(group="other")) == ["meta:90021"]
     assert ids(lead_excel.filtered(nationality="Italy")) == ["meta:90021", "meta:90022"]
     assert lead_excel.filtered(nationality="France") == []
+
+
+def test_exported_people_are_marked_and_can_be_left_out(client, django_user_model):
+    import io
+
+    from openpyxl import load_workbook
+
+    from apps.marketing import lead_excel
+    from apps.people.models import Person
+
+    services.import_lead(lead_data(31))
+    services.import_lead(lead_data(32))
+    sheet = load_workbook(lead_excel.workbook()[0]).active
+    head = [c.value for c in sheet[1]]
+    assert [r[head.index("Already exported")].value for r in sheet.iter_rows(min_row=2)] == ["no", "no"]
+    assert Person.objects.filter(exported_at__isnull=False).count() == 2
+    sheet = load_workbook(lead_excel.workbook()[0]).active
+    assert all(r[head.index("Already exported")].value != "no" for r in sheet.iter_rows(min_row=2))  # the date of the first
+    services.import_lead(lead_data(33))
+    assert [lead.external_id for lead in lead_excel.filtered(not_exported=True)] == ["meta:90033"]
+
+    person = Person.objects.filter(exported_at__isnull=False).first()
+    client.force_login(django_user_model.objects.create_user("own5", password="x" * 12, is_staff=True, is_superuser=True))
+    assert f"{person.initials}%" in client.get(reverse("people:lead_list"), {"status": "all"}).content.decode()
+    client.force_login(django_user_model.objects.create_user("adm5", password="x" * 12, is_staff=True))
+    assert f"{person.initials}%" not in client.get(reverse("people:lead_list"), {"status": "all"}).content.decode()
+
+
+def test_export_takes_several_choices_at_once_and_an_order():
+    from apps.marketing import lead_excel
+
+    services.import_lead(lead_data(41, created_time="2026-09-10T09:00:00+0000"))
+    services.import_lead(lead_data(42, created_time="2026-10-10T09:00:00+0000"))
+    lost = Lead.objects.get(external_id="meta:90042")
+    lost.stage = Lead.Stage.LOST
+    lost.save()
+    ids = lambda leads: [lead.external_id for lead in leads]  # noqa: E731
+    assert ids(lead_excel.filtered(which=["new", "lost"], sort="newest")) == ["meta:90042", "meta:90041"]
+    assert ids(lead_excel.filtered(which=["lost"])) == ["meta:90042"]
+    assert ids(lead_excel.filtered(nationality=["Italy", "France"], sort="oldest")) == ["meta:90041", "meta:90042"]
+    assert lead_excel.question_name("di_quanti_denti_hai_bisogno?") == lead_excel.question_name("Di quanti denti hai bisogno?")
+
+
+def test_a_form_ticked_older_makes_its_leads_older_and_campaigns_have_names():
+    from apps.marketing.models import MetaForm
+    from apps.people.services import campaign_choices
+
+    MetaForm.objects.create(form_id="FW", name="Webinaire 29 Août-copy")
+    services.import_lead(lead_data(51, form_id="FW", campaign_name="", campaign_id="120250947785230531"))
+    services.import_lead(lead_data(52))
+    form = MetaForm.objects.get(form_id="FW")
+    form.is_older = True
+    form.save()
+    services.apply_older_forms()
+    lead = Lead.with_older.get(external_id="meta:90051")
+    assert lead.is_older and lead.person.owner_only and not Lead.objects.filter(form_id="FW").exists()
+    labels = [label for _v, label, _n in campaign_choices(Lead.with_older.all())[0]]
+    assert "Form: Webinaire 29 Août-copy" in labels and "Implants Italia" in labels
+    assert not any(label.isdigit() for label in labels)
+    form.is_older = False
+    form.save()
+    services.apply_older_forms()
+    assert not Lead.with_older.get(external_id="meta:90051").is_older  # unticked: back for everyone

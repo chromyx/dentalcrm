@@ -163,6 +163,8 @@ def sync_leads():
                 if lead and (form.last_lead_at is None or lead.received_at > form.last_lead_at):
                     form.last_lead_at = lead.received_at
             form.save()
+        if count:
+            apply_older_forms()
         return count
     return _record(SyncRun.Kind.LEADS, run)
 
@@ -196,8 +198,26 @@ def import_everything():
             form.save()
         conn.last_full_import = timezone.now()
         conn.save(update_fields=["last_full_import"])
+        apply_older_forms()
         return added
     return _record(SyncRun.Kind.LEADS, run)
+
+
+def apply_older_forms():
+    """Every lead of a form ticked "Older" is Older (the Owner's only), every lead of an unticked Meta form is not;
+    a person is the Owner's only when all their leads are Older and they are not a patient. Returns leads changed."""
+    older_forms = list(MetaForm.objects.filter(is_older=True).values_list("form_id", flat=True))
+    other_forms = list(MetaForm.objects.filter(is_older=False).values_list("form_id", flat=True))
+    to_older = Lead.with_older.filter(form_id__in=older_forms, is_older=False)
+    back = Lead.with_older.filter(form_id__in=other_forms, is_older=True, external_id__startswith="meta:")
+    people_ids = set(to_older.values_list("person_id", flat=True)) | set(back.values_list("person_id", flat=True))
+    changed = to_older.update(is_older=True) + back.update(is_older=False)
+    for person in Person.all_objects.filter(pk__in=people_ids):
+        only_older = not Lead.with_older.filter(person=person, is_older=False).exists()
+        owner_only = only_older and not hasattr(person, "patient")
+        if person.owner_only != owner_only:
+            Person.all_objects.filter(pk=person.pk).update(owner_only=owner_only)
+    return changed
 
 
 def old_cutoff(conn=None):
@@ -245,6 +265,11 @@ def import_csv(files):
         if not rows or "id" not in rows[0] or "created_time" not in rows[0]:
             out["skipped"] += len(rows)  # not a Meta lead file (e.g. Leads Center's own list)
             continue
+        for form_id, form_name, campaign in {(r.get("form_id"), r.get("form_name"), r.get("campaign_name"))
+                                             for r in rows if r.get("form_id")}:
+            MetaForm.objects.get_or_create(form_id=form_id, defaults={
+                "name": (form_name or form_id)[:200], "import_enabled": False, "status": "csv",
+                "is_older": group_for(campaign, form_name, groups=groups) is None})  # not Dream Dental: Older
         for row in rows:
             if "test lead" in " ".join(v or "" for v in row.values()) or (row.get("email") or row.get("e-mail")) == "test@meta.com":
                 out["tests"] += 1
@@ -284,6 +309,7 @@ def import_csv(files):
             elif lead.received_at < cutoff:
                 mark_old(lead)
                 out["old"] += 1
+    apply_older_forms()
     return out
 
 

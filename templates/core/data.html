@@ -11,17 +11,22 @@
   <section class="card">
     <h2>{% translate "Leads to Excel" %}</h2>
     <p class="muted small">{% translate "Pick the leads, then the columns. Never in the file: campaign, ad set and ad names, and prices." %}</p>
-    <h3 class="h3">{% translate "Which leads" %}</h3>
+    <h3 class="h3">{% translate "Which leads" %} <small class="muted">{% translate "tick one or more" %}</small></h3>
     <div class="pick-grid">
-      {% for key, label in which %}<label class="check-row"><input type="radio" name="which" value="{{ key }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
+      {% for key, label in which %}<label class="check-row"><input type="checkbox" name="which" value="{{ key }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
     </div>
     <div class="export-filters">
       <label>{% translate "Arrived from" %}<input type="date" name="from"></label>
       <label>{% translate "to" %}<input type="date" name="to"></label>
-      <label>{% translate "Source" %}<select name="source"><option value="">{% translate "All sources" %}</option>{% for s in sources %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></label>
-      <label>{% translate "Campaign group" %}<select name="group"><option value="">{% translate "All" %}</option>{% for g in groups %}<option value="{{ g.pk }}">{{ g.name }}</option>{% endfor %}<option value="other">{% translate "Other campaigns" %}</option></select></label>
-      <label>{% translate "Nationality" %}<select name="nationality"><option value="">{% translate "All" %}</option>{% for n in nationalities %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
+      <label>{% translate "Order" %}<select name="sort">{% for key, label in sorts %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+      <label class="check-row export-new"><input type="checkbox" name="not_exported" value="1"> {% translate "Only people not exported yet" %}</label>
     </div>
+    <h3 class="h3">{% translate "Source" %} <small class="muted">{% translate "none ticked = all" %}</small></h3>
+    <div class="pick-grid">{% for s in sources %}<label class="check-row"><input type="checkbox" name="source" value="{{ s.pk }}"> {{ s.name }}</label>{% endfor %}</div>
+    <h3 class="h3">{% translate "Campaign group" %} <small class="muted">{% translate "none ticked = all" %}</small></h3>
+    <div class="pick-grid">{% for g in groups %}<label class="check-row"><input type="checkbox" name="group" value="{{ g.pk }}"> {{ g.name }}</label>{% endfor %}<label class="check-row"><input type="checkbox" name="group" value="other"> {% translate "Other campaigns" %}</label></div>
+    <h3 class="h3">{% translate "Nationality" %} <small class="muted">{% translate "none ticked = all" %}</small></h3>
+    <div class="pick-grid">{% for n in nationalities %}<label class="check-row"><input type="checkbox" name="nationality" value="{{ n }}"> {{ n }}</label>{% endfor %}</div>
   </section>
   <section class="card">
     <h2>{% translate "Columns" %} <button type="button" class="btn small" data-all="col">{% translate "All" %}</button> <button type="button" class="btn small" data-none="col">{% translate "None" %}</button></h2>
@@ -53,6 +58,14 @@
 </section>
 <script>
 (function () {
+  var all = document.querySelector('.excel-pick input[name="which"][value="all"]');
+  document.querySelectorAll('.excel-pick input[name="which"]').forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box === all && box.checked) {
+        document.querySelectorAll('.excel-pick input[name="which"]').forEach(function (b) { if (b !== all) { b.checked = false; } });
+      } else if (box !== all && box.checked) { all.checked = false; }
+    });
+  });
   document.querySelectorAll("[data-all], [data-none]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var name = btn.dataset.all || btn.dataset.none;

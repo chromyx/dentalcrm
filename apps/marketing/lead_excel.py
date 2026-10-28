@@ -4,6 +4,7 @@ its own column, and where the lead stands. The Owner ticks the columns and picks
 
 import io
 
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -11,25 +12,32 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from apps.people.models import Lead
+from apps.people.models import Lead, Person
 
 from .services import EMAIL_WORDS, FIRST_NAME_WORDS, FULL_NAME_WORDS, LAST_NAME_WORDS, NOT_A_NAME, PHONE_WORDS, _find
 
 NOTE_TITLE = "Answers from the Meta form:"
 
 
+def question_name(key):
+    """One readable name per question, however Meta spelled it: "di_quanti_denti_hai_bisogno?" and "Di quanti denti
+    hai bisogno?" are both "Di quanti denti hai bisogno?"."""
+    text = " ".join(key.replace("_", " ").split())
+    return text[:1].upper() + text[1:]
+
+
 def _answers(lead):
-    """The lead's form answers: kept on the lead since 2026-10-28; earlier leads have them in their Meta note."""
-    if lead.form_answers:
-        return dict(lead.form_answers)
-    out = {}
-    for note in lead.person.person_notes.all():
-        if note.text.startswith((NOTE_TITLE, _(NOTE_TITLE))):
-            for line in note.text.splitlines()[1:]:
-                key, sep, value = line.partition(": ")
-                if sep and value.strip():
-                    out[key.strip()] = value.strip()
-    return out
+    """The lead's form answers by question name: kept on the lead since 2026-10-28; earlier leads have them in their
+    Meta note."""
+    raw = dict(lead.form_answers or {})
+    if not raw:
+        for note in lead.person.person_notes.all():
+            if note.text.startswith((NOTE_TITLE, _(NOTE_TITLE))):
+                for line in note.text.splitlines()[1:]:
+                    key, sep, value = line.partition(": ")
+                    if sep and value.strip():
+                        raw[key.strip()] = value.strip()
+    return {question_name(k): v for k, v in raw.items() if k.strip()}
 
 
 def _readable(answer):
@@ -53,49 +61,73 @@ COLUMNS = [("arrived", gettext_lazy("Arrived")), ("first_name", gettext_lazy("Fi
            ("typed", gettext_lazy("Name as typed")), ("phone", gettext_lazy("Phone")), ("email", gettext_lazy("Email")), ("nationality", gettext_lazy("Nationality")),
            ("platform", gettext_lazy("Facebook or Instagram")), ("source", gettext_lazy("Source")), ("stage", gettext_lazy("Stage")),
            ("contacted", gettext_lazy("Contact logged")), ("last_contact", gettext_lazy("Last contact")), ("patient", gettext_lazy("Became patient")),
-           ("old", gettext_lazy("Old lead")), ("older", gettext_lazy("Older lead")), ("tags", gettext_lazy("Tags"))]
+           ("old", gettext_lazy("Old lead")), ("older", gettext_lazy("Older lead")), ("tags", gettext_lazy("Tags")),
+           ("exported", gettext_lazy("Already exported"))]
 BEFORE_QUESTIONS = 6  # arrived … email
-DATES = {"arrived", "last_contact"}
-# Which leads: everything, or one group
+DATES = {"arrived", "last_contact", "exported"}
+SORTS = [("newest", gettext_lazy("Newest first")), ("oldest", gettext_lazy("Oldest first")), ("name", gettext_lazy("Name A–Z"))]
+ORDER = {"newest": ("-received_at", "-pk"), "oldest": ("received_at", "pk"),
+         "name": ("person__last_name", "person__first_name", "received_at")}
+# Which leads: everything, or one or more groups together
 WHICH = [("all", gettext_lazy("All leads")), ("new", gettext_lazy("New, not contacted yet")), ("contacted", gettext_lazy("Contacted")),
          ("old", gettext_lazy("Old leads (before the CRM)")), ("older", gettext_lazy("Older leads (from your Meta files)")),
          ("patients", gettext_lazy("Became patients")), ("lost", gettext_lazy("Lost"))]
 
 
-def filtered(which="all", start=None, end=None, source="", group="", nationality=""):
-    """The leads to export: one group (see WHICH), arrived between two days, from one source, one campaign group
-    ("other" = none) and one nationality. Empty filters keep everything."""
+def _many(value):
+    """A filter given as one value or several: always a set; empty = no filter."""
+    if value in (None, ""):
+        return set()
+    return {str(v) for v in value if str(v)} if isinstance(value, (list, tuple, set)) else {str(value)}
+
+
+def filtered(which="all", start=None, end=None, source=(), group=(), nationality=(), not_exported=False, sort="oldest"):
+    """The leads to export. Each filter takes several choices (any of them): groups of leads (see WHICH), sources,
+    campaign groups ("other" = none) and nationalities; plus arrival dates and "not exported yet". Empty = everything."""
     from .models import CampaignGroup, MetaForm
     from .services import group_for
 
-    qs = leads_for(which)
+    qs = leads_for(which).order_by(*ORDER.get(sort, ORDER["oldest"]))
     if start:
         qs = qs.filter(received_at__date__gte=start)
     if end:
         qs = qs.filter(received_at__date__lte=end)
-    if source.isdigit():
-        qs = qs.filter(source_id=int(source))
-    if nationality:
-        qs = qs.filter(person__nationality=nationality)
+    sources = {int(s) for s in _many(source) if s.isdigit()}
+    if sources:
+        qs = qs.filter(source_id__in=sources)
+    nationalities = _many(nationality)
+    if nationalities:
+        qs = qs.filter(person__nationality__in=nationalities)
+    if not_exported:
+        qs = qs.filter(person__exported_at__isnull=True)
     leads = list(qs)
+    group = _many(group)
     if group:
         groups = list(CampaignGroup.objects.all())
         forms = dict(MetaForm.objects.values_list("form_id", "name"))
         def name(lead):
             found = group_for(lead.campaign_name, lead.adset_name, lead.ad_name, forms.get(lead.form_id, ""), groups=groups)
             return str(found.pk) if found else "other"
-        leads = [lead for lead in leads if name(lead) == group]
+        leads = [lead for lead in leads if name(lead) in group]
     return leads
 
 
+GROUPS = {
+    "new": Q(converted_at__isnull=True, stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True, is_old=False, is_older=False),
+    "contacted": Q(converted_at__isnull=True, person__last_contacted_at__isnull=False, is_older=False) & ~Q(stage=Lead.Stage.LOST),
+    "old": Q(is_old=True), "older": Q(is_older=True), "patients": Q(converted_at__isnull=False), "lost": Q(stage=Lead.Stage.LOST),
+}
+
+
 def leads_for(which):
+    """One group of leads or several together (any of them); "all" or nothing = every lead."""
     qs = Lead.with_older.select_related("person", "source").prefetch_related("person__person_notes", "person__tags")
-    qs = {"new": qs.filter(converted_at__isnull=True, stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True,
-                           is_old=False, is_older=False),
-          "contacted": qs.filter(converted_at__isnull=True, person__last_contacted_at__isnull=False, is_older=False)
-                         .exclude(stage=Lead.Stage.LOST),
-          "old": qs.filter(is_old=True), "older": qs.filter(is_older=True),
-          "patients": qs.filter(converted_at__isnull=False), "lost": qs.filter(stage=Lead.Stage.LOST)}.get(which, qs)
+    chosen = _many(which)
+    if chosen and "all" not in chosen:
+        match = Q(pk__in=[])
+        for key in chosen & set(GROUPS):
+            match |= GROUPS[key]
+        qs = qs.filter(match)
     return qs.order_by("received_at", "pk")
 
 
@@ -122,6 +154,7 @@ def _value(key, lead, answers, typed):
         "last_contact": lambda: timezone.localtime(person.last_contacted_at).replace(tzinfo=None) if person.last_contacted_at else None,
         "patient": lambda: yes(lead.converted_at), "old": lambda: yes(lead.is_old), "older": lambda: yes(lead.is_older),
         "tags": lambda: ", ".join(str(t.label) for t in person.tags.all()),
+        "exported": lambda: timezone.localtime(person.exported_at).replace(tzinfo=None) if person.exported_at else _("no"),
     }[key]()
 
 
@@ -164,4 +197,6 @@ def workbook(which="all", columns=None, questions=None, **filters):
     out = io.BytesIO()
     book.save(out)
     out.seek(0)
+    # everyone in this file is now exported (the column above showed the export before this one)
+    Person.all_objects.filter(pk__in={lead.person_id for lead in leads}).update(exported_at=timezone.now())
     return out, len(leads)

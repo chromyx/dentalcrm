@@ -108,8 +108,7 @@ def lead_excel(request):
         raise Http404
     if not request.GET.get("download"):  # the choices live in Settings → Data and exports
         return redirect(f"{reverse('core:data')}#leads")
-    which = request.GET.get("which", "all")
-    which = which if which in dict(lead_excel.WHICH) else "all"
+    which = [w for w in request.GET.getlist("which") if w in dict(lead_excel.WHICH)] or ["all"]
 
     def day(name):
         try:
@@ -119,9 +118,10 @@ def lead_excel(request):
 
     data, _count = lead_excel.workbook(
         which, columns=set(request.GET.getlist("col")), questions=set(request.GET.getlist("q")),
-        start=day("from"), end=day("to"), source=request.GET.get("source", ""), group=request.GET.get("group", ""),
-        nationality=request.GET.get("nationality", ""))
-    response = FileResponse(data, as_attachment=True, filename=f"leads-{which}-{timezone.localdate():%Y-%m-%d}.xlsx",
+        start=day("from"), end=day("to"), source=request.GET.getlist("source"), group=request.GET.getlist("group"),
+        nationality=request.GET.getlist("nationality"), not_exported=bool(request.GET.get("not_exported")),
+        sort=request.GET.get("sort", "newest"))
+    response = FileResponse(data, as_attachment=True, filename=f"leads-{timezone.localdate():%Y-%m-%d}.xlsx",
                             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Cache-Control"] = "private, no-store"
     return response

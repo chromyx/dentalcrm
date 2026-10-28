@@ -67,6 +67,8 @@ class MetaForm(models.Model):
     meta_expired = models.PositiveIntegerField(null=True, blank=True)  # of those, older than 90 days: Meta no longer gives them
     status = models.CharField(max_length=20, blank=True)
     import_enabled = models.BooleanField(_("import leads"), default=True)
+    is_older = models.BooleanField(_("Older leads"), default=False,
+                                   help_text=_("Not Dream Dental (e.g. the French webinars): its leads are Older, only the Owner sees them."))
     last_lead_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

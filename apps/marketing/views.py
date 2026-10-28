@@ -46,11 +46,12 @@ def meta_page(request):
             services.refresh_forms()
             return redirect("marketing:meta")
         elif action == "forms":
-            enabled = set(request.POST.getlist("enabled"))
+            enabled, older = set(request.POST.getlist("enabled")), set(request.POST.getlist("older"))
             for f in MetaForm.objects.all():
-                if f.import_enabled != (f.form_id in enabled):
-                    f.import_enabled = f.form_id in enabled
+                if f.import_enabled != (f.form_id in enabled) or f.is_older != (f.form_id in older):
+                    f.import_enabled, f.is_older = f.form_id in enabled, f.form_id in older
                     f.save()
+            services.apply_older_forms()
             conn.active = bool(request.POST.get("active"))
             if request.POST.get("import_days", "").isdigit():
                 conn.import_days = min(max(int(request.POST["import_days"]), 1), 90)

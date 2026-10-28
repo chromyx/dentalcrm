@@ -65,17 +65,19 @@
     <p class="muted small">{% translate "Per form: the leads Meta counts, how many of those Meta no longer gives out (older than 90 days), and how many are in the CRM. Counts refresh with Sync now or Import every lead." %}</p>
     <div class="table-wrap"><table class="table">
       <thead><tr><th>{% translate "Form" %}</th><th>{% translate "Page" %}</th><th class="num">{% translate "Meta counts" %}</th>
-        <th class="num">{% translate "Too old for Meta to give" %}</th><th class="num">{% translate "In the CRM" %}</th></tr></thead>
+        <th class="num">{% translate "Too old for Meta to give" %}</th><th class="num">{% translate "In the CRM" %}</th>
+        <th title="{% translate 'Not Dream Dental: its leads are Older, only you see them.' %}">{% translate "Older" %}</th></tr></thead>
       <tbody>
       {% for f in forms %}
         <tr><td><label class="check-row"><input type="checkbox" name="enabled" value="{{ f.form_id }}"{% if f.import_enabled %} checked{% endif %}> {{ f.name }}</label>
             <span class="muted small">{{ f.status|lower }}{% if f.last_lead_at %} · {% translate "last lead" %} {{ f.last_lead_at|date:"d.m.Y H:i" }}{% endif %}</span></td>
           <td>{{ f.page_name|default:"—" }}</td>
           <td class="num">{{ f.meta_leads|default_if_none:"—" }}</td><td class="num">{{ f.meta_expired|default_if_none:"—" }}</td>
-          <td class="num">{{ f.in_crm }}</td></tr>
+          <td class="num">{{ f.in_crm }}</td>
+          <td><input type="checkbox" name="older" value="{{ f.form_id }}"{% if f.is_older %} checked{% endif %} aria-label="{% translate 'Older' %}: {{ f.name }}"></td></tr>
       {% endfor %}
       </tbody>
-      <tfoot><tr><th>{% translate "All forms" %}</th><td></td><th class="num">{{ counts.meta }}</th><th class="num">{{ counts.expired }}</th><th class="num">{{ counts.crm }}</th></tr></tfoot>
+      <tfoot><tr><th>{% translate "All forms" %}</th><td></td><th class="num">{{ counts.meta }}</th><th class="num">{{ counts.expired }}</th><th class="num">{{ counts.crm }}</th><td></td></tr></tfoot>
     </table></div>
     {% else %}<p class="muted">{% translate "No lead forms found on this page yet." %}</p>{% endif %}
     <label class="check-row" style="margin-top:10px"><input type="checkbox" name="active"{% if conn.active %} checked{% endif %}> <strong>{% translate "Import is on" %}</strong></label>

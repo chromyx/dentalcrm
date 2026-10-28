@@ -45,6 +45,8 @@ class Person(ArchivableModel, SampleDataMixin):
     email = models.EmailField(_("email"), blank=True, db_index=True)
     date_of_birth = models.DateField(_("date of birth"), null=True, blank=True)
     nationality = models.CharField(_("nationality"), max_length=60, blank=True)
+    exported_at = models.DateTimeField(null=True, blank=True,
+                                       help_text="Last time this person went out in a leads Excel (the Owner sees % on the avatar).")
     owner_only = models.BooleanField(default=False, db_index=True,
                                      help_text="Came only from an Older lead: Admin and Staff never see this person.")
     preferred_language = models.CharField(

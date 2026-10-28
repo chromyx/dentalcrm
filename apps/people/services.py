@@ -291,10 +291,14 @@ def campaign_choices(leads):
     from apps.marketing.models import MetaForm
 
     form_names = dict(MetaForm.objects.values_list("form_id", "name"))
+    rows = list(leads.values_list("campaign_id", "campaign_name", "form_id"))
+    named = {cid: name for cid, name, _form in rows if cid and name}  # Meta's CSV files have the number, not the name
     counts, labels = Counter(), {}
-    for campaign_id, name, form_id in leads.values_list("campaign_id", "campaign_name", "form_id"):
+    for campaign_id, name, form_id in rows:
         if campaign_id or name:
-            key, label = (f"c:{campaign_id}" if campaign_id else f"n:{name}"), name or campaign_id
+            key = f"c:{campaign_id}" if campaign_id else f"n:{name}"
+            label = name or named.get(campaign_id) or (
+                _("Form: %(name)s") % {"name": form_names[form_id]} if form_id in form_names else _("Campaign without a name"))
         elif form_id:
             key, label = f"f:{form_id}", _("Form: %(name)s") % {"name": form_names.get(form_id, form_id)}
         else:
