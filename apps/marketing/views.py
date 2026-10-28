@@ -90,6 +90,16 @@ def meta_page(request):
             else:
                 messages.success(request, _("Synced with Meta."))
             return redirect("marketing:meta")
+        elif action == "csv":
+            files = [f for f in request.FILES.getlist("files") if f.name.lower().endswith(".csv") and f.size < 10 * 1024 * 1024]
+            if not files:
+                messages.error(request, _("Choose one or more CSV files downloaded from Meta."))
+            else:
+                done = services.import_csv(files)
+                messages.success(request, _(
+                    "%(added)s leads added (%(old)s Old, %(older)s Older), %(already)s were already in the CRM, "
+                    "%(tests)s Meta test leads skipped.") % done)
+            return redirect(f"{reverse('marketing:meta')}#csv")
         elif action == "everything":
             from .tasks import import_everything
 

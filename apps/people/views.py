@@ -100,26 +100,40 @@ def lead_excel(request):
     """Every lead as an Excel file, for calling them one by one: the Owner's only (Admin and Staff never download)."""
     from django.utils import timezone
 
-    from apps.marketing.lead_excel import workbook
+    from apps.marketing import lead_excel
 
     if not request.user.is_superuser:
         raise Http404
-    data, _count = workbook()
-    response = FileResponse(data, as_attachment=True, filename=f"leads-{timezone.localdate():%Y-%m-%d}.xlsx",
-                            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    response["Cache-Control"] = "private, no-store"
-    return response
+    which = request.GET.get("which", "all")
+    which = which if which in dict(lead_excel.WHICH) else "all"
+    if request.GET.get("download"):
+        data, _count = lead_excel.workbook(which, columns=set(request.GET.getlist("col")),
+                                           questions=set(request.GET.getlist("q")))
+        response = FileResponse(data, as_attachment=True, filename=f"leads-{which}-{timezone.localdate():%Y-%m-%d}.xlsx",
+                                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        response["Cache-Control"] = "private, no-store"
+        return response
+    leads = lead_excel.leads_for(which)
+    return render(request, "people/lead_excel.html", {
+        "columns": lead_excel.COLUMNS, "which": lead_excel.WHICH, "chosen": which, "count": leads.count(),
+        "questions": lead_excel.questions_of(lead_excel.leads_for("all")), "nav_active": "leads"})
 
 
 def lead_list(request):
-    qs = Lead.objects.select_related("person", "source").prefetch_related("person__tags")
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "new")
+    owner = request.user.is_superuser
+    if status == "older" and not owner:
+        status = "new"
+    base = Lead.with_older if owner and status in ("older", "all") else Lead.objects  # Older: the Owner's only
+    qs = base.select_related("person", "source").prefetch_related("person__tags")
     source = request.GET.get("source", "")
     sort = request.GET.get("sort", "-received")
     qs = _search(qs, q, prefix="person__")
     if status == "old":  # leads from before the CRM, imported later: their own list
         qs = qs.filter(is_old=True)
+    elif status == "older":
+        qs = qs.filter(is_older=True)
     elif status != "all":
         qs = qs.filter(is_old=False)
     if status == "open":
@@ -188,11 +202,14 @@ OLD_TABS = {"notes": "overview", "lead": "details", "expenses": "money", "paymen
 
 def person_detail(request, pk):
     person = get_object_or_404(Person.all_objects.select_related("patient").prefetch_related("tags"), pk=pk)
+    if person.owner_only and not request.user.is_superuser:
+        raise Http404  # someone from an Older lead: the Owner's only
     tab = request.GET.get("tab", "overview")
     tab = OLD_TABS.get(tab, tab)
     if tab not in {key for key, _label, _step in TABS} | HIDDEN_TABS:
         tab = "overview"
-    leads = Lead.all_objects.filter(person=person).select_related("source")
+    leads = (Lead.all_objects if request.user.is_superuser else Lead.all_objects.filter(is_older=False)).filter(
+        person=person).select_related("source")
     notes = Note.objects.filter(person=person)
     context = {
         "person": person,
@@ -296,7 +313,7 @@ def person_edit(request, pk):
 
 
 def lead_convert(request, pk):
-    lead = get_object_or_404(Lead.objects.select_related("person"), pk=pk)
+    lead = get_object_or_404((Lead.with_older if request.user.is_superuser else Lead.objects).select_related("person"), pk=pk)
     person = lead.person
     if hasattr(person, "patient"):
         messages.info(request, _("This person is already a patient."))

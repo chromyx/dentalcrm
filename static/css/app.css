@@ -959,3 +959,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .row.has-meta .row-main { flex: 1 1 0; }
   .row.has-meta .row-meta { order: 3; flex-basis: 100%; padding-left: 52px; }
 }
+
+/* Excel of leads: choices in tidy columns */
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
+.excel-pick .card h2 .btn, .excel-pick .h3 .btn { margin-left: 6px; vertical-align: middle; }

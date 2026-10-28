@@ -383,9 +383,14 @@ def test_excel_of_every_lead_owner_only_with_every_question_and_no_campaign(clie
     admin = django_user_model.objects.create_user("adm", password="x" * 12, is_staff=True)
     client.force_login(admin)
     assert client.get(reverse("people:lead_excel")).status_code == 404
-    assert "Excel of every lead" not in client.get(reverse("people:lead_list")).content.decode()
+    assert reverse("people:lead_excel") not in client.get(reverse("people:lead_list")).content.decode()
     client.force_login(django_user_model.objects.create_user("own", password="x" * 12, is_staff=True, is_superuser=True))
-    response = client.get(reverse("people:lead_excel"))
+    page = client.get(reverse("people:lead_excel")).content.decode()
+    assert 'name="col" value="nationality" checked' in page and 'name="q" value="quale_trattamento" checked' in page
+    from apps.marketing.lead_excel import COLUMNS
+
+    response = client.get(reverse("people:lead_excel"), {"download": "1", "which": "all", "q": ["quale_trattamento"],
+                                                         "col": [k for k, _l in COLUMNS]})
     sheet = load_workbook(io.BytesIO(b"".join(response.streaming_content))).active
     rows = [[c.value for c in row] for row in sheet.iter_rows()]
     head, row = rows[0], dict(zip(rows[0], rows[1]))
@@ -403,3 +408,43 @@ def test_meta_page_shows_per_form_what_meta_counts_and_what_is_in_the_crm(connec
     html = client.get(reverse("marketing:meta")).content.decode()
     row = html.split("Implants form")[1].split("</tr>")[0]
     assert "669" in row and "244" in row and ">1</td>" in row and "Dream Dental Clinic" in row
+
+
+FRENCH_CSV = """id,created_time,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,form_id,form_name,is_organic,platform,nom_complet,e-mail,numéro_whatsapp,pays,lead_status
+1370124156178669,2026-09-26T10:44:21-07:00,1,,2,,3,,1670849128167677,Form CTA Off,false,fb,Marie Louise Furio,htelise@example.net,+33656724383,FR,complete
+28884602697810586,2026-09-19T13:24:59-07:00,,,,,,,1670849128167677,Form CTA Off,false,fb,<test lead: dummy data for nom_complet>,test@meta.com,<test lead: dummy data for numéro_whatsapp>,<test lead: dummy data for pays>,complete
+"""
+IT_CSV = """id,created_time,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,form_id,form_name,is_organic,platform,di_quanti_denti_hai_bisogno?,email,full_name,phone_number,lead_status
+1177773675235500,2026-09-20T17:40:30-07:00,1,,2,,3,,1526338646175183,Dream Dental IT 09 2026 (v1),false,fb,Entrambe le arcate,miky@example.com,Michelina Amenta,+393758239514,complete
+"""
+
+
+def test_meta_csv_files_older_for_the_owner_only_old_for_dental(client, django_user_model):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from django.utils import timezone
+
+    from apps.marketing.models import MetaConnection
+
+    conn = MetaConnection.get()
+    conn.old_before = timezone.now()
+    conn.save()
+    done = services.import_csv([SimpleUploadedFile("Form_CTA_Off.csv", FRENCH_CSV.encode()),
+                                SimpleUploadedFile("IT.csv", IT_CSV.encode())])
+    assert (done["added"], done["older"], done["old"], done["tests"]) == (2, 1, 1, 1)
+    older = Lead.with_older.get(external_id="meta:1370124156178669")
+    assert older.is_older and older.person.owner_only and older.person.nationality == "France"
+    assert older.form_answers["pays"] == "FR" and older.received_at.day == 26
+    it = Lead.objects.get(external_id="meta:1177773675235500")
+    assert it.is_old and not it.is_older and it.form_answers["di_quanti_denti_hai_bisogno?"] == "Entrambe le arcate"
+    assert services.import_csv([SimpleUploadedFile("IT.csv", IT_CSV.encode())])["already"] == 1  # never doubled
+    assert not Lead.objects.filter(is_older=True).exists()  # Today, board, Campaigns and Finances never see them
+
+    admin = django_user_model.objects.create_user("adm3", password="x" * 12, is_staff=True)
+    client.force_login(admin)
+    assert client.get(reverse("people:detail", args=[older.person_id])).status_code == 404
+    assert "Marie Louise" not in client.get(reverse("people:lead_list"), {"status": "all"}).content.decode()
+    assert "Marie Louise" not in client.get(reverse("people:lead_list"), {"status": "older"}).content.decode()
+    assert "Marie Louise" not in client.get(reverse("people:search"), {"q": "Marie"}).content.decode()
+    client.force_login(django_user_model.objects.create_user("own3", password="x" * 12, is_staff=True, is_superuser=True))
+    assert client.get(reverse("people:detail", args=[older.person_id])).status_code == 200
+    assert "Marie Louise" in client.get(reverse("people:lead_list"), {"status": "older"}).content.decode()

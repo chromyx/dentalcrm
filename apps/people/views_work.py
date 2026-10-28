@@ -21,6 +21,8 @@ def today(request):
     today_date = timezone.localdate()
     stale_days = ClinicSettings.get().lead_stale_days
     open_follow_ups = FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person")
+    if not request.user.is_superuser:
+        open_follow_ups = open_follow_ups.filter(person__owner_only=False)
     working = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.COMPLETED])
                .filter(converted_at__isnull=True, is_old=False).select_related("person", "source"))  # Old leads: their own list
     overdue = list(open_follow_ups.filter(due_on__lt=today_date))
@@ -69,6 +71,8 @@ def coming_up(request):
     from apps.visits.services import for_today
 
     follow_ups = FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person").order_by("due_on", "time")
+    if not request.user.is_superuser:
+        follow_ups = follow_ups.filter(person__owner_only=False)
     return render(request, "people/coming_up.html", {"visits": for_today(days=None), "follow_ups": follow_ups,
                                                      "nav_active": "today"})
 
@@ -129,6 +133,9 @@ def search(request):
         quotations = list(Quotation.objects.filter(reference__icontains=q).select_related("person")[:20])
         from .views import _search
 
-        people = list(_search(Person.objects.select_related("patient"), q)[:30])
+        found = Person.objects.select_related("patient")
+        if not request.user.is_superuser:
+            found = found.filter(owner_only=False)
+        people = list(_search(found, q)[:30])
         campaigns = list(Lead.objects.filter(campaign_name__icontains=q).select_related("person")[:30])
     return render(request, "people/search.html", {"q": q, "people": people, "campaign_leads": campaigns, "quotations": quotations})

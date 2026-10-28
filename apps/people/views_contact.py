@@ -104,7 +104,7 @@ def journey_stage(request, pk):
 @require_POST
 def lead_stage(request, pk):
     """Change a lead's stage from the patient file or by dragging on the lead board."""
-    lead = get_object_or_404(Lead, pk=pk)
+    lead = get_object_or_404(Lead.with_older if request.user.is_superuser else Lead.objects, pk=pk)
     try:
         services.change_stage(lead, request.POST.get("stage", ""), lost_reason=request.POST.get("lost_reason", ""))
     except Exception as exc:  # ValidationError: unknown stage or missing lost reason

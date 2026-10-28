@@ -171,15 +171,10 @@ def import_everything():
     Leads older than the oldest one in the CRM before the first full import are marked Old (kept out of the daily
     lists). Leads already in the CRM get what they were missing, the form answers included.
     Returns the run (count = leads added)."""
-    from apps.core.models import Tag
-
     def run(conn):
-        if conn.old_before is None:
-            first = Lead.all_objects.filter(external_id__startswith="meta:").order_by("received_at").first()
-            conn.old_before = first.received_at if first else timezone.now()
-            conn.save(update_fields=["old_before"])
+        old_cutoff(conn)
         refresh_forms()
-        old_tag, added = None, 0
+        added = 0
         tokens = {}
         for form in MetaForm.objects.all():
             page_id = form.page_id or conn.page_id
@@ -193,11 +188,7 @@ def import_everything():
                 if created:
                     added += 1
                     if lead.received_at < conn.old_before:
-                        with recorder.system():
-                            lead.is_old = True
-                            lead.save(update_fields=["is_old"])
-                            old_tag = old_tag or Tag.objects.get_or_create(name="Old")[0]
-                            lead.person.tags.add(old_tag)
+                        mark_old(lead)
                 if form.last_lead_at is None or lead.received_at > form.last_lead_at:
                     form.last_lead_at = lead.received_at
             form.save()
@@ -205,6 +196,109 @@ def import_everything():
         conn.save(update_fields=["last_full_import"])
         return added
     return _record(SyncRun.Kind.LEADS, run)
+
+
+def old_cutoff(conn=None):
+    """Leads received before this are Old: fixed at the first full import as the oldest lead the CRM had then."""
+    conn = conn or MetaConnection.get()
+    if conn.old_before is None:
+        first = Lead.with_older.filter(external_id__startswith="meta:").order_by("received_at").first()
+        conn.old_before = first.received_at if first else timezone.now()
+        conn.save(update_fields=["old_before"])
+    return conn.old_before
+
+
+def mark_old(lead):
+    from apps.core.models import Tag
+
+    with recorder.system():
+        lead.is_old = True
+        lead.save(update_fields=["is_old"])
+        if not lead.person.leads.filter(is_old=False).exists():  # the tag only when all their leads are Old
+            lead.person.tags.add(Tag.objects.get_or_create(name="Old")[0])
+
+
+# ---------- The Owner's CSV files from Meta (Leads Center / Ads Manager "Download") ----------
+
+META_COLUMNS = {"id", "created_time", "ad_id", "ad_name", "adset_id", "adset_name", "campaign_id", "campaign_name",
+                "form_id", "form_name", "is_organic", "platform", "lead_status"}
+
+
+def import_csv(files):
+    """Leads from Meta's CSV downloads, for leads Meta no longer gives out. Each file is one form.
+    Already in the CRM (same Meta lead): left as it is, only missing details are filled in. Meta's test leads are
+    skipped. A Dream Dental form (it matches a campaign group, e.g. IT or Deni) is a normal lead, Old when it is from
+    before the CRM, like the leads Meta still gives. Any other form (e.g. the French webinars) is Older: the Owner's
+    only, never in the daily lists, Campaigns or Finances. Returns {"added", "old", "older", "already", "tests", "skipped"}."""
+    import csv
+    import io
+
+    groups = list(CampaignGroup.objects.all())
+    cutoff = old_cutoff()
+    out = {"added": 0, "old": 0, "older": 0, "already": 0, "tests": 0, "skipped": 0}
+    for upload in files:
+        text = upload.read().decode("utf-8-sig", errors="replace")
+        rows = list(csv.DictReader(io.StringIO(text)))
+        if not rows or "id" not in rows[0] or "created_time" not in rows[0]:
+            out["skipped"] += len(rows)  # not a Meta lead file (e.g. Leads Center's own list)
+            continue
+        for row in rows:
+            if "test lead" in " ".join(v or "" for v in row.values()) or (row.get("email") or row.get("e-mail")) == "test@meta.com":
+                out["tests"] += 1
+                continue
+            answers = [{"name": k, "values": [v]} for k, v in row.items()
+                       if k and k not in META_COLUMNS and (v or "").strip()]
+            data = {k: row.get(k) or "" for k in META_COLUMNS - {"lead_status", "is_organic"}}
+            data["created_time"] = _csv_time(row.get("created_time"))
+            data["field_data"] = answers
+            if Lead.all_objects.filter(external_id=f"meta:{row['id']}").exists():
+                import_lead(data)  # fills only what is missing; the lead keeps its labels
+                out["already"] += 1
+                continue
+            dental = group_for(row.get("campaign_name"), row.get("adset_name"), row.get("ad_name"), row.get("form_name"),
+                               groups=groups) is not None
+            lead, created = import_lead(data)
+            if not created:
+                out["already"] += 1
+                continue
+            out["added"] += 1
+            if not dental:
+                with recorder.system():
+                    lead.is_older = True
+                    lead.save(update_fields=["is_older"])
+                    if lead.person.leads.count() == 0 and not hasattr(lead.person, "patient"):  # nobody else knows them
+                        lead.person.owner_only = True
+                        lead.person.save(update_fields=["owner_only"])
+                out["older"] += 1
+            elif lead.received_at < cutoff:
+                mark_old(lead)
+                out["old"] += 1
+    return out
+
+
+def _csv_time(text):
+    """"2026-10-01T17:40:30-07:00" (CSV) → "2026-10-01T17:40:30-0700" (the API's form)."""
+    text = (text or "").strip()
+    if len(text) > 6 and text[-3] == ":" and text[-6] in "+-":
+        text = text[:-3] + text[-2:]
+    return text
+
+
+def nationality_from_phone(phone):
+    """The country of the phone number's prefix (+33 → France), the best guess of a lead's nationality."""
+    import phonenumbers
+    from phonenumbers import geocoder
+
+    try:
+        region = phonenumbers.region_code_for_number(phonenumbers.parse(phone)) if phone else None
+    except phonenumbers.NumberParseException:
+        return ""
+    if not region or region == "ZZ":
+        return ""
+    try:  # +39 is shared with the Vatican, so the plain country lookup gives nothing for Italy: name the region instead
+        return geocoder._region_display_name(region, "en") or region
+    except Exception:
+        return region
 
 
 def _answers(field_data):
@@ -266,7 +360,7 @@ def _import_lead(data):
     if person is None:
         first, last, _username = people.name_from_handle(full)
         person = Person.objects.create(first_name=first[:80], last_name=last[:80], social_handle=full[:120], phone=phone,
-                                       email=email[:254])
+                                       email=email[:254], nationality=nationality_from_phone(phone)[:60])
     else:
         changed = False
         if phone and not person.phone:
@@ -310,6 +404,8 @@ def _fill_missing(person, full, raw_phone, email):
             person.phone, changed = phone, True
     if email and not person.email:
         person.email, changed = email[:254], True
+    if person.phone and not person.nationality:
+        person.nationality, changed = nationality_from_phone(person.phone)[:60], True
     if changed:
         person.save()
 

@@ -27,6 +27,16 @@
   {% endif %}
 </section>
 
+<section class="card" id="csv">
+  <h2>{% translate "Leads from Meta files (CSV)" %}</h2>
+  <p class="muted small">{% translate "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. Dream Dental forms become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances." %}</p>
+  <form method="post" enctype="multipart/form-data" class="form">
+    {% csrf_token %}<input type="hidden" name="action" value="csv">
+    <input type="file" name="files" accept=".csv,text/csv" multiple required>
+    <button class="btn primary" type="submit">{% translate "Import the files" %}</button>
+  </form>
+</section>
+
 <section class="card">
   <h2>{% if conn.is_connected %}{% translate "Change the access key" %}{% else %}{% translate "Connect" %}{% endif %}</h2>
   <form method="post" class="form" autocomplete="off">

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Excel of leads" %}{% endblock %}
+{% block mobile_title %}{% translate "Excel of leads" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:lead_list' %}">← {% translate "Leads" %}</a></p>
+<div class="page-head"><h1>{% translate "Excel of leads" %}</h1></div>
+<form method="get" class="excel-pick">
+  <input type="hidden" name="download" value="1">
+  <section class="card">
+    <h2>{% translate "Which leads" %}</h2>
+    <div class="pick-grid">
+      {% for key, label in which %}<label class="check-row"><input type="radio" name="which" value="{{ key }}"{% if key == chosen %} checked{% endif %}> {{ label }}</label>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <h2>{% translate "Columns" %} <button type="button" class="btn small" data-all="col">{% translate "All" %}</button> <button type="button" class="btn small" data-none="col">{% translate "None" %}</button></h2>
+    <div class="pick-grid">
+      {% for key, label in columns %}<label class="check-row"><input type="checkbox" name="col" value="{{ key }}" checked> {{ label }}</label>{% endfor %}
+    </div>
+    {% if questions %}
+    <h3 class="h3">{% translate "Form questions" %} <button type="button" class="btn small" data-all="q">{% translate "All" %}</button> <button type="button" class="btn small" data-none="q">{% translate "None" %}</button></h3>
+    <div class="pick-grid">
+      {% for q in questions %}<label class="check-row"><input type="checkbox" name="q" value="{{ q }}" checked> {{ q }}</label>{% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  <p class="muted small">{% translate "Never in the file: campaign, ad set and ad names, and prices." %}</p>
+  <button class="btn primary" type="submit">{% translate "Download Excel" %}</button>
+</form>
+<script>
+(function () {
+  document.querySelectorAll("[data-all], [data-none]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var name = btn.dataset.all || btn.dataset.none;
+      document.querySelectorAll('.excel-pick input[name="' + name + '"]').forEach(function (box) { box.checked = !!btn.dataset.all; });
+    });
+  });
+})();
+</script>
+{% endblock %}

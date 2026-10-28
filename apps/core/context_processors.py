@@ -19,7 +19,8 @@ def _counts():
     from apps.people.models import FollowUp, Lead
 
     return {
-        "dashboard": FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__lte=timezone.localdate()).count(),
+        "dashboard": FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__lte=timezone.localdate(),
+                                             person__owner_only=False).count(),
         "leads": Lead.objects.filter(stage=Lead.Stage.NEW, converted_at__isnull=True, person__last_contacted_at__isnull=True,
                                      is_old=False).count(),
     }

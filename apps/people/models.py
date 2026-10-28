@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
-from apps.core.models import ArchivableModel, SampleDataMixin, Tag
+from apps.core.models import ActiveManager, ArchivableModel, SampleDataMixin, Tag
 from apps.core.storage import private_storage
 
 
@@ -45,6 +45,8 @@ class Person(ArchivableModel, SampleDataMixin):
     email = models.EmailField(_("email"), blank=True, db_index=True)
     date_of_birth = models.DateField(_("date of birth"), null=True, blank=True)
     nationality = models.CharField(_("nationality"), max_length=60, blank=True)
+    owner_only = models.BooleanField(default=False, db_index=True,
+                                     help_text="Came only from an Older lead: Admin and Staff never see this person.")
     preferred_language = models.CharField(
         _("preferred language"), max_length=2, choices=Language.choices, default=Language.ITALIAN,
         help_text=_("Language of this person's preventivi and documents."),
@@ -104,8 +106,19 @@ class Person(ArchivableModel, SampleDataMixin):
         return profile is not None and not profile.is_archived
 
 
+class LeadManager(ActiveManager):
+    """Leads everyone works with: not archived, and not Older (those are the Owner's: `Lead.with_older`)."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(is_older=False)
+
+
 class Lead(ArchivableModel, SampleDataMixin):
     """A person's arrival through a channel or campaign. A returning person can have several leads."""
+
+    objects = LeadManager()
+    with_older = ActiveManager()
+    all_objects = models.Manager()
 
     class Stage(models.TextChoices):
         NEW = "new", _("New")
@@ -141,6 +154,8 @@ class Lead(ArchivableModel, SampleDataMixin):
     form_answers = models.JSONField(default=dict, blank=True, help_text="Every question of the Meta form and its answer.")
     is_old = models.BooleanField(_("old lead"), default=False, db_index=True,
                                  help_text=_("Arrived before the CRM started: kept apart from the daily lists."))
+    is_older = models.BooleanField(_("older lead"), default=False, db_index=True,
+                                   help_text=_("From the Owner's Meta files, not a Dream Dental form: only the Owner sees it."))
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
