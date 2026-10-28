@@ -1324,7 +1324,6 @@ IT = {
     "Remove as patient? They go back to the leads. Notes, preventivi, visits and payments stay.": "Togliere dai pazienti? Torna tra i contatti. Note, preventivi, visite e pagamenti restano.",
     "Remove as patient": "Togli dai pazienti",
     "All coming visits": "Tutte le visite in arrivo",
-    "All planned follow-ups": "Tutti i richiami pianificati",
     "Choose a PDF file.": "Scegli un file PDF.",
     "The PDF must be smaller than 10 MB.": "Il PDF deve essere più piccolo di 10 MB.",
     "This file is not a readable PDF (or it is password protected).": "Questo file non è un PDF leggibile (o è protetto da password).",
@@ -1350,8 +1349,7 @@ IT = {
     "Every open follow-up: overdue first, then by date.": "Ogni richiamo aperto: prima quelli in ritardo, poi per data.",
     "Next 3 days": "Prossimi 3 giorni",
     "All follow-ups": "Tutti i richiami",
-    "Later this week": "Più avanti questa settimana",
-    "Nothing planned for days 4 to 7.": "Niente pianificato dal 4° al 7° giorno.",
+    "today and the next 3 days": "oggi e i prossimi 3 giorni",
 }
 
 PLURALS = {

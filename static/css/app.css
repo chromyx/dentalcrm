@@ -715,6 +715,9 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
   .messages { top: 60px; }
   .settings-tiles a { padding: 10px; }
   .row-side small { display: none; }
+  .row-side small.row-when { display: block; order: 3; flex-basis: 100%; padding-left: 52px; text-align: left; }  /* phone: when it arrived, on its own line */
+  .row.has-meta .row-side { display: contents; }
+  .row.has-meta .row-side .pill { order: 1; margin-left: auto; }
   .row.has-meta { flex-wrap: wrap; }
   .row.has-meta .row-main { flex: 1 1 0; }
   .row-meta { order: 3; flex-basis: 100%; padding-left: 52px; }
@@ -949,4 +952,10 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .camp-table tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--card); box-shadow: 1px 0 0 var(--line); }
   .camp-table .camp-total.all > :first-child { background: var(--brand-soft); }
   .camp-table td[colspan] { white-space: normal; }
+}
+/* Leads list on a small laptop or tablet: the source and campaign line goes under the name instead of squeezing */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .row.has-meta { flex-wrap: wrap; }
+  .row.has-meta .row-main { flex: 1 1 0; }
+  .row.has-meta .row-meta { order: 3; flex-basis: 100%; padding-left: 52px; }
 }

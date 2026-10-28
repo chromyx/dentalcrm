@@ -158,3 +158,19 @@ def test_all_follow_ups_page_includes_overdue_and_today(logged_in, person):
     FollowUp.objects.create(person=person, due_on=today + timedelta(days=20), reason="far one")
     page = logged_in.get(reverse("people:coming_up")).content.decode().split('id="follow-ups"')[1]
     assert page.index("late one") < page.index("today one") < page.index("far one")
+
+
+def test_today_follow_ups_run_up_to_3_days_ahead_and_leads_show_arrival(logged_in, person):
+    from apps.people.models import Lead
+
+    today = timezone.localdate()
+    FollowUp.objects.create(person=person, due_on=today + timedelta(days=3), reason="day three")
+    FollowUp.objects.create(person=person, due_on=today + timedelta(days=4), reason="day four")
+    html = logged_in.get(reverse("core:home")).content.decode()
+    card = html.split('id="followups"')[1].split("</section>")[0]
+    assert "day three" in card and "day four" not in html and "Later this week" not in html
+    person.last_contacted_at = timezone.now()
+    person.save()
+    Lead.objects.create(person=person, received_at=timezone.now() - timedelta(hours=3))
+    leads = logged_in.get(reverse("people:lead_list"), {"status": "all"}).content.decode()
+    assert "arrived 3" in leads and "contact " in leads

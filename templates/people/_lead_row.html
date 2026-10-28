@@ -2,7 +2,7 @@
   {% include "people/_avatar.html" with person=lead.person %}
   <a class="work-main" href="{% url 'people:detail' lead.person_id %}">
     <strong>{{ lead.person.display_name }}</strong>{% if lead.person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
-    <small>{{ lead.get_stage_display }} · {% if lead.person.last_contacted_at %}{% blocktranslate with when=lead.person.last_contacted_at|timesince %}last contact {{ when }} ago{% endblocktranslate %}{% else %}{% blocktranslate with when=lead.received_at|timesince %}arrived {{ when }} ago{% endblocktranslate %}{% endif %}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %}</small>
+    <small>{{ lead.get_stage_display }} · {% blocktranslate with when=lead.received_at|timesince %}arrived {{ when }} ago{% endblocktranslate %}{% if lead.person.last_contacted_at %} · {% blocktranslate with when=lead.person.last_contacted_at|timesince %}last contact {{ when }} ago{% endblocktranslate %}{% endif %}{% if lead.campaign_name %} · {{ lead.campaign_name }}{% endif %}</small>
   </a>
   <span class="work-actions">
     {% if lead.person.phone %}<a class="btn small" href="{{ lead.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}

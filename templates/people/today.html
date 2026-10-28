@@ -27,7 +27,8 @@
       {% if new_leads_count > new_leads|length %}<p><a href="{% url 'people:lead_list' %}?status=new&amp;sort=received">{% blocktranslate with n=new_leads_count %}See all {{ n }} →{% endblocktranslate %}</a></p>{% endif %}
     </section>
     <section class="card" id="followups">
-      <h2>{% translate "Follow-ups" %} <span class="count{% if overdue %} danger{% endif %}">{{ due_count }}</span></h2>
+      <h2>{% translate "Follow-ups" %} <span class="count{% if overdue %} danger{% endif %}">{{ follow_ups_shown }}</span>
+        <small class="muted">{% translate "today and the next 3 days" %}</small></h2>
       {% for f in overdue %}{% include "people/_fu_row.html" %}{% endfor %}
       {% for f in due_today %}{% include "people/_fu_row.html" %}{% endfor %}
       {% if not overdue and not due_today %}<p class="muted">{% translate "Nothing due today." %}</p>{% endif %}
@@ -70,11 +71,6 @@
       <h2>{% translate "Visits" %} <span class="count{% if visits.to_update %} danger{% endif %}">{{ visits.all|length }}</span></h2>
       {% for v in visits.all|slice:":5" %}{% include "visits/_visit_row.html" %}{% empty %}<p class="muted">{% translate "No visits in the next 14 days." %}</p>{% endfor %}
       <p class="small"><a href="{% url 'people:coming_up' %}#visits">{% if visits.all|length > 5 %}{% blocktranslate count n=visits.all|length %}See all {{ n }}{% plural %}See all {{ n }}{% endblocktranslate %}{% else %}{% translate "All coming visits" %}{% endif %} →</a></p>
-    </section>
-    <section class="card">
-      <h2>{% translate "Later this week" %} <span class="count">{{ upcoming|length }}</span></h2>
-      {% for f in upcoming|slice:":5" %}{% include "people/_fu_row.html" %}{% empty %}<p class="muted">{% translate "Nothing planned for days 4 to 7." %}</p>{% endfor %}
-      <p class="small"><a href="{% url 'people:coming_up' %}#follow-ups">{% if upcoming|length > 5 %}{% blocktranslate count n=upcoming|length %}See all {{ n }}{% plural %}See all {{ n }}{% endblocktranslate %}{% else %}{% translate "All planned follow-ups" %}{% endif %} →</a></p>
     </section>
   </aside>
 </div>

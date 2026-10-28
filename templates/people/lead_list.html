@@ -49,7 +49,7 @@
     </span>
     <span class="row-side">
       <span class="pill stage-{{ lead.stage }}">{{ lead.get_stage_display }}</span>
-      <small class="muted">{% if lead.person.last_contacted_at %}{% blocktranslate with when=lead.person.last_contacted_at|timesince %}contact {{ when }} ago{% endblocktranslate %}{% else %}{% blocktranslate with when=lead.received_at|timesince %}arrived {{ when }} ago{% endblocktranslate %}{% endif %}</small>
+      <small class="muted row-when" title="{{ lead.received_at|date:'d.m.Y H:i' }}">{% blocktranslate with when=lead.received_at|timesince %}arrived {{ when }} ago{% endblocktranslate %}{% if lead.person.last_contacted_at %}<br>{% blocktranslate with when=lead.person.last_contacted_at|timesince %}contact {{ when }} ago{% endblocktranslate %}{% endif %}</small>
     </span>
     <span class="row-actions">
       {% if lead.person.phone %}<a class="btn small" href="{{ lead.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
