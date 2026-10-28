@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 21:43+0100\n"
+"POT-Creation-Date: 2026-10-28 22:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -117,12 +117,12 @@ msgid "Running"
 msgstr "In corso"
 
 #: apps/backups/models.py:15 apps/backups/models.py:47
-#: templates/marketing/meta.html:70
+#: templates/marketing/meta.html:84
 msgid "OK"
 msgstr "OK"
 
 #: apps/backups/models.py:16 apps/backups/models.py:48
-#: templates/marketing/meta.html:70
+#: templates/marketing/meta.html:84
 msgid "Failed"
 msgstr "Non riuscito"
 
@@ -233,7 +233,7 @@ msgid ""
 msgstr "Facoltativo. Mostrato barrato accanto al prezzo quando il preventivo mostra il risparmio."
 
 #: apps/catalogue/models.py:58 apps/finance/models.py:84
-#: apps/finance/models.py:145 apps/marketing/models.py:89
+#: apps/finance/models.py:145 apps/marketing/models.py:91
 #: apps/quotations/forms.py:59 apps/quotations/models.py:72
 #: apps/visits/models.py:32
 msgid "currency"
@@ -278,7 +278,7 @@ msgid "services"
 msgstr "servizi"
 
 #: apps/catalogue/models.py:82 apps/core/models.py:138
-#: apps/marketing/models.py:143 apps/people/models.py:21
+#: apps/marketing/models.py:145 apps/people/models.py:21
 msgid "name"
 msgstr "nome"
 
@@ -648,7 +648,7 @@ msgid "valid from"
 msgstr "valido dal"
 
 #: apps/core/models.py:173 apps/finance/models.py:89
-#: apps/marketing/models.py:94 apps/people/forms.py:37
+#: apps/marketing/models.py:96 apps/people/forms.py:37
 #: apps/people/models.py:159 apps/people/models.py:166
 #: apps/visits/models.py:137
 msgid "note"
@@ -661,8 +661,8 @@ msgstr "nota"
 msgid "Today"
 msgstr "Oggi"
 
-#: apps/core/navigation.py:25 apps/marketing/lead_excel.py:69
-#: apps/marketing/models.py:120 templates/base.html:64
+#: apps/core/navigation.py:25 apps/marketing/lead_excel.py:64
+#: apps/marketing/models.py:122 templates/base.html:64
 #: templates/finance/overview.html:84 templates/marketing/campaigns.html:26
 #: templates/marketing/campaigns.html:45 templates/people/lead_form.html:6
 #: templates/people/lead_list.html:3 templates/people/lead_list.html:4
@@ -712,7 +712,7 @@ msgstr "Campagne"
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: apps/core/views.py:82
+#: apps/core/views.py:88
 msgid "The login page had been open too long. Please log in again."
 msgstr "La pagina di accesso era aperta da troppo tempo. Accedi di nuovo."
 
@@ -911,7 +911,7 @@ msgstr "Link salvato."
 msgid "This link was already saved."
 msgstr "Questo link era già salvato."
 
-#: apps/documents/views.py:92 apps/gcal/views.py:47 apps/marketing/views.py:56
+#: apps/documents/views.py:92 apps/gcal/views.py:47 apps/marketing/views.py:58
 #: apps/quotations/views.py:171
 msgid "Saved."
 msgstr "Salvato."
@@ -990,7 +990,7 @@ msgid "amount"
 msgstr "importo"
 
 #: apps/finance/models.py:85 apps/finance/models.py:146
-#: apps/marketing/models.py:85 apps/people/forms.py:214
+#: apps/marketing/models.py:87 apps/people/forms.py:214
 #: apps/visits/models.py:29
 msgid "date"
 msgstr "data"
@@ -1299,76 +1299,72 @@ msgstr "Accesso Google annullato."
 msgid "Connected to Google Calendar (%(n)s events added)."
 msgstr "Collegato a Google Calendar (%(n)s eventi aggiunti)."
 
-#: apps/marketing/lead_excel.py:70 apps/people/models.py:118
+#: apps/marketing/lead_excel.py:65 apps/people/models.py:118
 #: apps/people/models.py:179
 msgid "Arrived"
 msgstr "Arrivato"
 
-#: apps/marketing/lead_excel.py:70 templates/people/person_detail.html:183
+#: apps/marketing/lead_excel.py:65 templates/people/person_detail.html:183
 msgid "First name"
 msgstr "Nome"
 
-#: apps/marketing/lead_excel.py:70 templates/people/person_detail.html:184
+#: apps/marketing/lead_excel.py:65 templates/people/person_detail.html:184
 msgid "Last name"
 msgstr "Cognome"
 
-#: apps/marketing/lead_excel.py:70
+#: apps/marketing/lead_excel.py:65
 msgid "Name as typed"
 msgstr "Nome come scritto"
 
-#: apps/marketing/lead_excel.py:70 templates/people/person_detail.html:186
+#: apps/marketing/lead_excel.py:65 templates/people/person_detail.html:186
 msgid "Phone"
 msgstr "Telefono"
 
-#: apps/marketing/lead_excel.py:70 apps/people/models.py:224
+#: apps/marketing/lead_excel.py:65 apps/people/models.py:224
 #: templates/accounts/users.html:14 templates/people/person_detail.html:62
 #: templates/people/person_detail.html:63
 #: templates/people/person_detail.html:188
 msgid "Email"
 msgstr "Email"
 
-#: apps/marketing/lead_excel.py:71
-msgid "Page"
-msgstr "Pagina"
-
-#: apps/marketing/lead_excel.py:71
+#: apps/marketing/lead_excel.py:66
 msgid "Facebook or Instagram"
 msgstr "Facebook o Instagram"
 
-#: apps/marketing/lead_excel.py:71 templates/people/lead_list.html:24
+#: apps/marketing/lead_excel.py:66 templates/people/lead_list.html:24
 msgid "Source"
 msgstr "Provenienza"
 
-#: apps/marketing/lead_excel.py:71 templates/people/_timeline.html:20
+#: apps/marketing/lead_excel.py:66 templates/people/_timeline.html:20
 #: templates/people/lead_board.html:35
 msgid "Stage"
 msgstr "Fase"
 
-#: apps/marketing/lead_excel.py:71
+#: apps/marketing/lead_excel.py:66
 msgid "Contact logged"
 msgstr "Contatto registrato"
 
-#: apps/marketing/lead_excel.py:71
+#: apps/marketing/lead_excel.py:66
 msgid "Last contact"
 msgstr "Ultimo contatto"
 
-#: apps/marketing/lead_excel.py:72
+#: apps/marketing/lead_excel.py:67
 msgid "Became patient"
 msgstr "Diventato paziente"
 
-#: apps/marketing/lead_excel.py:72
+#: apps/marketing/lead_excel.py:67
 msgid "Old lead"
 msgstr "Contatto vecchio"
 
-#: apps/marketing/lead_excel.py:72 templates/people/patient_list.html:29
+#: apps/marketing/lead_excel.py:67 templates/people/patient_list.html:29
 msgid "Tags"
 msgstr "Tag"
 
-#: apps/marketing/lead_excel.py:80 apps/marketing/lead_excel.py:82
+#: apps/marketing/lead_excel.py:75 apps/marketing/lead_excel.py:77
 msgid "yes"
 msgstr "sì"
 
-#: apps/marketing/lead_excel.py:80 apps/marketing/lead_excel.py:82
+#: apps/marketing/lead_excel.py:75 apps/marketing/lead_excel.py:77
 msgid "no"
 msgstr "no"
 
@@ -1396,48 +1392,48 @@ msgstr "I contatti più vecchi in Meta vengono esclusi."
 msgid "form"
 msgstr "modulo"
 
-#: apps/marketing/models.py:67
+#: apps/marketing/models.py:69
 msgid "import leads"
 msgstr "importa contatti"
 
-#: apps/marketing/models.py:82 apps/people/models.py:241
+#: apps/marketing/models.py:84 apps/people/models.py:241
 msgid "Entered by hand"
 msgstr "Inserito a mano"
 
-#: apps/marketing/models.py:87 apps/people/forms.py:110
+#: apps/marketing/models.py:89 apps/people/forms.py:110
 #: apps/people/models.py:127
 msgid "campaign"
 msgstr "campagna"
 
-#: apps/marketing/models.py:88
+#: apps/marketing/models.py:90
 msgid "spend"
 msgstr "spesa"
 
-#: apps/marketing/models.py:121 templates/marketing/campaigns.html:25
+#: apps/marketing/models.py:123 templates/marketing/campaigns.html:25
 msgid "Ad spend"
 msgstr "Spesa pubblicitaria"
 
-#: apps/marketing/models.py:122
+#: apps/marketing/models.py:124
 msgid "Forms"
 msgstr "Moduli"
 
-#: apps/marketing/models.py:144
+#: apps/marketing/models.py:146
 msgid "words"
 msgstr "parole"
 
-#: apps/marketing/models.py:144
+#: apps/marketing/models.py:146
 msgid "Comma-separated, e.g. Deni or IT"
 msgstr "Separate da virgole, es. Deni o IT"
 
-#: apps/marketing/models.py:148
+#: apps/marketing/models.py:150
 msgid "fixed cost per lead (€)"
 msgstr "costo fisso per contatto (€)"
 
-#: apps/marketing/models.py:149
+#: apps/marketing/models.py:151
 msgid "spent before (€)"
 msgstr "speso prima (€)"
 
-#: apps/marketing/models.py:150
+#: apps/marketing/models.py:152
 msgid "counted from"
 msgstr "conteggiato dal"
 
@@ -1447,85 +1443,85 @@ msgid ""
 "to the system user."
 msgstr "Questa chiave non dà accesso a nessuna pagina Facebook. Assegna la pagina della clinica all'utente di sistema."
 
-#: apps/marketing/services.py:288
+#: apps/marketing/services.py:290
 #, python-format
 msgid "Phone as typed (check it): %(phone)s"
 msgstr "Telefono come scritto (da controllare): %(phone)s"
 
-#: apps/marketing/services.py:290 apps/marketing/services.py:323
+#: apps/marketing/services.py:292 apps/marketing/services.py:325
 msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
-#: apps/marketing/services.py:489 apps/marketing/services.py:597
+#: apps/marketing/services.py:491 apps/marketing/services.py:599
 #: apps/people/services.py:299 apps/people/views.py:147
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
 
-#: apps/marketing/services.py:490 apps/marketing/services.py:504
-#: apps/marketing/services.py:607
+#: apps/marketing/services.py:492 apps/marketing/services.py:506
+#: apps/marketing/services.py:609
 msgid "Other campaigns"
 msgstr "Altre campagne"
 
-#: apps/marketing/services.py:616
+#: apps/marketing/services.py:618
 #, python-format
 msgid "Before the CRM (until %(date)s)"
 msgstr "Prima del CRM (fino al %(date)s)"
 
-#: apps/marketing/views.py:20
+#: apps/marketing/views.py:22
 msgid "Meta access key (system user token)"
 msgstr "Chiave di accesso Meta (token dell'utente di sistema)"
 
-#: apps/marketing/views.py:21
+#: apps/marketing/views.py:23
 msgid ""
 "Paste it from Meta Business Settings → System users. It is stored encrypted "
 "and never shown again."
 msgstr "Incollala da Impostazioni aziendali Meta → Utenti di sistema. Viene salvata cifrata e non viene più mostrata."
 
-#: apps/marketing/views.py:22
+#: apps/marketing/views.py:24
 msgid "Ad account ID"
 msgstr "ID account pubblicitario"
 
-#: apps/marketing/views.py:23
+#: apps/marketing/views.py:25
 msgid "For ad spend, e.g. act_1234567890 (Ads Manager → account menu)."
 msgstr "Per la spesa pubblicitaria, es. act_1234567890 (Gestione inserzioni → menu dell'account)."
 
-#: apps/marketing/views.py:36
+#: apps/marketing/views.py:38
 #, python-format
 msgid "Meta did not accept the key: %(error)s"
 msgstr "Meta non ha accettato la chiave: %(error)s"
 
-#: apps/marketing/views.py:40
+#: apps/marketing/views.py:42
 msgid "Connected to Meta."
 msgstr "Collegato a Meta."
 
-#: apps/marketing/views.py:81
+#: apps/marketing/views.py:83
 msgid "Campaign groups saved."
 msgstr "Gruppi di campagne salvati."
 
-#: apps/marketing/views.py:89
+#: apps/marketing/views.py:91
 msgid "Synced with Meta."
 msgstr "Sincronizzato con Meta."
 
-#: apps/marketing/views.py:95
+#: apps/marketing/views.py:97
 msgid ""
 "Importing every lead Meta still has, from every page and form. It runs in "
 "the background: refresh this page in a minute or two."
 msgstr "Importazione di tutti i contatti che Meta conserva ancora, da ogni pagina e modulo. Avviene in background: ricarica la pagina tra un paio di minuti."
 
-#: apps/marketing/views.py:100
+#: apps/marketing/views.py:102
 msgid "Disconnected. Imported leads and spend stay in the CRM."
 msgstr "Scollegato. Contatti e spese importati restano nel CRM."
 
-#: apps/marketing/views.py:114
+#: apps/marketing/views.py:122
 msgid "Use the same name as the leads' campaign, e.g. “Google – implants”."
 msgstr "Usa lo stesso nome della campagna dei contatti, es. “Google – impianti”."
 
-#: apps/marketing/views.py:154
+#: apps/marketing/views.py:162
 msgid "Spend saved."
 msgstr "Spesa salvata."
 
-#: apps/marketing/views.py:164
+#: apps/marketing/views.py:172
 msgid "Spend removed."
 msgstr "Spesa tolta."
 
@@ -2892,7 +2888,7 @@ msgstr "Questo è il tuo account: ruolo e accesso non si possono disattivare qui
 #: templates/catalogue/service_list.html:33
 #: templates/catalogue/text_form.html:11 templates/documents/detail.html:32
 #: templates/gcal/google.html:53 templates/gcal/google.html:73
-#: templates/marketing/meta.html:59 templates/marketing/spend_form.html:12
+#: templates/marketing/meta.html:73 templates/marketing/spend_form.html:12
 #: templates/people/contact_edit.html:13
 #: templates/people/follow_up_form.html:12 templates/people/person_form.html:27
 #: templates/quotations/version.html:132
@@ -4501,72 +4497,103 @@ msgid "Lead forms"
 msgstr "Moduli contatti"
 
 #: templates/marketing/meta.html:55
+msgid ""
+"Per form: the leads Meta counts, how many of those Meta no longer gives out "
+"(older than 90 days), and how many are in the CRM. Counts refresh with Sync "
+"now or Import every lead."
+msgstr "Per modulo: i contatti contati da Meta, quanti di questi Meta non fornisce più (più vecchi di 90 giorni) e quanti sono nel CRM. I numeri si aggiornano con Sincronizza ora o Importa tutti i contatti."
+
+#: templates/marketing/meta.html:57
+msgid "Form"
+msgstr "Modulo"
+
+#: templates/marketing/meta.html:57
+msgid "Page"
+msgstr "Pagina"
+
+#: templates/marketing/meta.html:57
+msgid "Meta counts"
+msgstr "Contati da Meta"
+
+#: templates/marketing/meta.html:58
+msgid "Too old for Meta to give"
+msgstr "Troppo vecchi, Meta non li fornisce"
+
+#: templates/marketing/meta.html:58
+msgid "In the CRM"
+msgstr "Nel CRM"
+
+#: templates/marketing/meta.html:62
 msgid "last lead"
 msgstr "ultimo contatto"
 
-#: templates/marketing/meta.html:56
+#: templates/marketing/meta.html:68
+msgid "All forms"
+msgstr "Tutti i moduli"
+
+#: templates/marketing/meta.html:70
 msgid "No lead forms found on this page yet."
 msgstr "Nessun modulo contatti trovato su questa pagina."
 
-#: templates/marketing/meta.html:57
+#: templates/marketing/meta.html:71
 msgid "Import is on"
 msgstr "Importazione attiva"
 
-#: templates/marketing/meta.html:58
+#: templates/marketing/meta.html:72
 msgid "Import leads from the last"
 msgstr "Importa i contatti degli ultimi"
 
-#: templates/marketing/meta.html:58
+#: templates/marketing/meta.html:72
 msgid "days (older leads in Meta are left out)"
 msgstr "giorni (i contatti più vecchi in Meta vengono esclusi)"
 
-#: templates/marketing/meta.html:66
+#: templates/marketing/meta.html:80
 msgid "Sync history"
 msgstr "Storico sincronizzazioni"
 
-#: templates/marketing/meta.html:76
+#: templates/marketing/meta.html:90
 msgid "Campaign groups"
 msgstr "Gruppi di campagne"
 
-#: templates/marketing/meta.html:77
+#: templates/marketing/meta.html:91
 msgid ""
 "Splits Finances and Campaigns per brand. A lead or campaign joins the first "
 "group whose word is in its campaign, ad set, ad or form name (whole word, "
 "any capitals). Everything else is “Other campaigns”."
 msgstr "Divide Finanze e Campagne per marchio. Un contatto o una campagna entra nel primo gruppo la cui parola compare nel nome della campagna, del gruppo di inserzioni, dell'inserzione o del modulo (parola intera, maiuscole o minuscole). Tutto il resto è “Altre campagne”."
 
-#: templates/marketing/meta.html:80
+#: templates/marketing/meta.html:94
 msgid ""
 "For ads whose spend Meta can't read: a fixed cost per lead, and what was "
 "spent before counting started (shown once, on the day before). Leave empty "
 "to use the spend read from Meta."
 msgstr "Per le inserzioni la cui spesa Meta non fornisce: un costo fisso per contatto e quanto è stato speso prima dell'inizio del conteggio (mostrato una volta, il giorno prima). Lascia vuoto per usare la spesa letta da Meta."
 
-#: templates/marketing/meta.html:82
+#: templates/marketing/meta.html:96
 msgid "Group"
 msgstr "Gruppo"
 
-#: templates/marketing/meta.html:83 templates/marketing/meta.html:89
+#: templates/marketing/meta.html:97 templates/marketing/meta.html:103
 msgid "Words"
 msgstr "Parole"
 
-#: templates/marketing/meta.html:84 templates/marketing/meta.html:90
+#: templates/marketing/meta.html:98 templates/marketing/meta.html:104
 msgid "€ per lead"
 msgstr "€ per contatto"
 
-#: templates/marketing/meta.html:85 templates/marketing/meta.html:91
+#: templates/marketing/meta.html:99 templates/marketing/meta.html:105
 msgid "Spent before (€)"
 msgstr "Speso prima (€)"
 
-#: templates/marketing/meta.html:86 templates/marketing/meta.html:92
+#: templates/marketing/meta.html:100 templates/marketing/meta.html:106
 msgid "Counted from"
 msgstr "Conteggiato dal"
 
-#: templates/marketing/meta.html:88
+#: templates/marketing/meta.html:102
 msgid "New group"
 msgstr "Nuovo gruppo"
 
-#: templates/marketing/meta.html:93
+#: templates/marketing/meta.html:107
 msgid "Save groups"
 msgstr "Salva gruppi"
 

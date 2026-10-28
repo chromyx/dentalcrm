@@ -63,6 +63,8 @@ class MetaForm(models.Model):
     name = models.CharField(_("form"), max_length=200)
     page_id = models.CharField(max_length=40, blank=True)  # the Facebook page it belongs to (Deni, IT...)
     page_name = models.CharField(max_length=200, blank=True)
+    meta_leads = models.PositiveIntegerField(null=True, blank=True)  # Meta's own count of this form's leads
+    meta_expired = models.PositiveIntegerField(null=True, blank=True)  # of those, older than 90 days: Meta no longer gives them
     status = models.CharField(max_length=20, blank=True)
     import_enabled = models.BooleanField(_("import leads"), default=True)
     last_lead_at = models.DateTimeField(null=True, blank=True)

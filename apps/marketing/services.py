@@ -123,10 +123,12 @@ def refresh_forms():
     def run(conn):
         count = 0
         for page_id, page_name in _pages(conn).items():
-            for f in meta.get_all(f"{page_id}/leadgen_forms", _page_token(conn, page_id), fields="id,name,status"):
+            for f in meta.get_all(f"{page_id}/leadgen_forms", _page_token(conn, page_id),
+                                  fields="id,name,status,leads_count,expired_leads_count"):
                 MetaForm.objects.update_or_create(form_id=f["id"], defaults={
                     "name": f.get("name", f["id"])[:200], "status": f.get("status", "")[:20],
-                    "page_id": page_id, "page_name": page_name[:200]})
+                    "page_id": page_id, "page_name": page_name[:200],
+                    "meta_leads": f.get("leads_count"), "meta_expired": f.get("expired_leads_count")})
                 count += 1
         return count
     return _record(SyncRun.Kind.FORMS, run)

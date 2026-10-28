@@ -50,7 +50,7 @@ class FakeGraph:
         if path == "P1":
             return {"access_token": "page-token"}
         if path == "P1/leadgen_forms":
-            return {"data": [{"id": "F1", "name": "Implants form", "status": "ACTIVE"}]}
+            return {"data": [{"id": "F1", "name": "Implants form", "status": "ACTIVE", "leads_count": 669, "expired_leads_count": 244}]}
         if path == "F1/leads":
             return {"data": self.leads}
         if path.endswith("/insights"):
@@ -395,3 +395,11 @@ def test_excel_of_every_lead_owner_only_with_every_question_and_no_campaign(clie
     assert "Implants Italia" not in every_cell and "Bari 35-65" not in every_cell and "Video 1" not in every_cell
     assert "Page" not in head and "Campaign" not in head and "Dream Dental" not in every_cell  # never a campaign or group
     assert "full_name" not in head and "phone_number" not in head  # already their own columns
+
+
+def test_meta_page_shows_per_form_what_meta_counts_and_what_is_in_the_crm(connected, client, django_user_model):
+    services.import_lead(lead_data(8))
+    client.force_login(django_user_model.objects.create_user("own2", password="x" * 12, is_staff=True, is_superuser=True))
+    html = client.get(reverse("marketing:meta")).content.decode()
+    row = html.split("Implants form")[1].split("</tr>")[0]
+    assert "669" in row and "244" in row and ">1</td>" in row and "Dream Dental Clinic" in row

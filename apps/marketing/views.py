@@ -2,6 +2,7 @@ from datetime import date
 
 from django import forms
 from django.contrib import messages
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -10,6 +11,7 @@ from django.views.decorators.http import require_POST
 
 from apps.backups.views import owner_required
 from apps.finance.services import PERIODS, period_range
+from apps.people.models import Lead
 from apps.quotations.forms import MONEY
 
 from . import meta, services
@@ -99,8 +101,14 @@ def meta_page(request):
             services.disconnect()
             messages.success(request, _("Disconnected. Imported leads and spend stay in the CRM."))
             return redirect("marketing:meta")
+    forms = list(MetaForm.objects.order_by("page_name", "name"))
+    in_crm = dict(Lead.all_objects.filter(external_id__startswith="meta:").values_list("form_id").annotate(n=Count("pk")))
+    for f in forms:
+        f.in_crm = in_crm.get(f.form_id, 0)
+    counts = {"meta": sum(f.meta_leads or 0 for f in forms), "expired": sum(f.meta_expired or 0 for f in forms),
+              "crm": sum(f.in_crm for f in forms)}
     return render(request, "marketing/meta.html", {
-        "conn": conn, "form": form, "forms": MetaForm.objects.all(), "runs": SyncRun.objects.all()[:15],
+        "conn": conn, "form": form, "forms": forms, "counts": counts, "runs": SyncRun.objects.all()[:15],
         "problems": services.problems(),
         "pages": request.session.get("meta_pages", []), "nav_active": "settings", "groups": CampaignGroup.objects.all(),
     })

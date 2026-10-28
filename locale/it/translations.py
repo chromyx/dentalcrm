@@ -1373,6 +1373,12 @@ IT = {
     "Old": "Vecchio",
     "No answer, nothing planned": "Nessuna risposta, niente pianificato",
     "Every lead has a next step.": "Ogni contatto ha un prossimo passo.",
+    "Per form: the leads Meta counts, how many of those Meta no longer gives out (older than 90 days), and how many are in the CRM. Counts refresh with Sync now or Import every lead.": "Per modulo: i contatti contati da Meta, quanti di questi Meta non fornisce più (più vecchi di 90 giorni) e quanti sono nel CRM. I numeri si aggiornano con Sincronizza ora o Importa tutti i contatti.",
+    "Form": "Modulo",
+    "Meta counts": "Contati da Meta",
+    "Too old for Meta to give": "Troppo vecchi, Meta non li fornisce",
+    "In the CRM": "Nel CRM",
+    "All forms": "Tutti i moduli",
 }
 
 PLURALS = {
