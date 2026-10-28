@@ -123,7 +123,17 @@ def data_page(request):
                                 filename=f"dentalcrm-export-{timezone.localdate():%Y-%m-%d}.zip")
         response["Cache-Control"] = "private, no-store"
         return response
-    return render(request, "core/data.html", {"rows": exports.counts(), "nav_active": "settings"})
+    from apps.marketing import lead_excel
+    from apps.marketing.models import CampaignGroup
+    from apps.people.models import LeadSource, Person
+
+    return render(request, "core/data.html", {
+        "rows": exports.counts(), "nav_active": "settings",
+        "which": lead_excel.WHICH, "columns": lead_excel.COLUMNS,
+        "questions": lead_excel.questions_of(lead_excel.leads_for("all")),
+        "sources": LeadSource.objects.all(), "groups": CampaignGroup.objects.all(),
+        "nationalities": Person.all_objects.exclude(nationality="").order_by("nationality")
+                                            .values_list("nationality", flat=True).distinct()})
 
 
 def patient_export(request, pk):

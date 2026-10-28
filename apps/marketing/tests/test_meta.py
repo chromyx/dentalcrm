@@ -385,7 +385,8 @@ def test_excel_of_every_lead_owner_only_with_every_question_and_no_campaign(clie
     assert client.get(reverse("people:lead_excel")).status_code == 404
     assert reverse("people:lead_excel") not in client.get(reverse("people:lead_list")).content.decode()
     client.force_login(django_user_model.objects.create_user("own", password="x" * 12, is_staff=True, is_superuser=True))
-    page = client.get(reverse("people:lead_excel")).content.decode()
+    assert client.get(reverse("people:lead_excel")).url.endswith(reverse("core:data") + "#leads")
+    page = client.get(reverse("core:data")).content.decode()
     assert 'name="col" value="nationality" checked' in page and 'name="q" value="quale_trattamento" checked' in page
     from apps.marketing.lead_excel import COLUMNS
 
@@ -475,3 +476,21 @@ def test_csv_lead_with_another_id_but_same_person_and_time_is_not_doubled():
     csv_row = IT_CSV.replace("2026-09-20T17:40:30-07:00", "2026-09-20T17:40:30-07:00")  # same second as the API lead
     done = services.import_csv([SimpleUploadedFile("IT.csv", csv_row.encode())])
     assert done["already"] == 1 and done["added"] == 0 and Lead.with_older.count() == 1
+
+
+def test_export_filters_by_date_nationality_and_campaign_group():
+    from datetime import date
+
+    from apps.marketing import lead_excel
+    from apps.marketing.models import CampaignGroup
+
+    services.import_lead(lead_data(21, created_time="2026-09-10T09:00:00+0000"))
+    services.import_lead(lead_data(22, created_time="2026-10-10T09:00:00+0000", campaign_name="Dream Dental IT"))
+    it = CampaignGroup.objects.get(name="Dream Dental IT")
+    ids = lambda leads: sorted(lead.external_id for lead in leads)  # noqa: E731
+    assert ids(lead_excel.filtered(start=date(2026, 10, 1))) == ["meta:90022"]
+    assert ids(lead_excel.filtered(end=date(2026, 9, 30))) == ["meta:90021"]
+    assert ids(lead_excel.filtered(group=str(it.pk))) == ["meta:90022"]
+    assert ids(lead_excel.filtered(group="other")) == ["meta:90021"]
+    assert ids(lead_excel.filtered(nationality="Italy")) == ["meta:90021", "meta:90022"]
+    assert lead_excel.filtered(nationality="France") == []

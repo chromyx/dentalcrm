@@ -4,17 +4,61 @@
 {% block mobile_title %}{% translate "Data and exports" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
-<div class="page-head">
-  <h1>{% translate "Data and exports" %}</h1>
-  <span class="actions"><a class="btn primary" href="?download=all">{% translate "Download everything (ZIP of CSV files)" %}</a></span>
-</div>
-<p class="muted small">{% translate "Every table as a CSV file that opens in Excel. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md." %}</p>
+<div class="page-head"><h1>{% translate "Data and exports" %}</h1></div>
+
+<form method="get" action="{% url 'people:lead_excel' %}" class="excel-pick" id="leads">
+  <input type="hidden" name="download" value="1">
+  <section class="card">
+    <h2>{% translate "Leads to Excel" %}</h2>
+    <p class="muted small">{% translate "Pick the leads, then the columns. Never in the file: campaign, ad set and ad names, and prices." %}</p>
+    <h3 class="h3">{% translate "Which leads" %}</h3>
+    <div class="pick-grid">
+      {% for key, label in which %}<label class="check-row"><input type="radio" name="which" value="{{ key }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
+    </div>
+    <div class="export-filters">
+      <label>{% translate "Arrived from" %}<input type="date" name="from"></label>
+      <label>{% translate "to" %}<input type="date" name="to"></label>
+      <label>{% translate "Source" %}<select name="source"><option value="">{% translate "All sources" %}</option>{% for s in sources %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></label>
+      <label>{% translate "Campaign group" %}<select name="group"><option value="">{% translate "All" %}</option>{% for g in groups %}<option value="{{ g.pk }}">{{ g.name }}</option>{% endfor %}<option value="other">{% translate "Other campaigns" %}</option></select></label>
+      <label>{% translate "Nationality" %}<select name="nationality"><option value="">{% translate "All" %}</option>{% for n in nationalities %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
+    </div>
+  </section>
+  <section class="card">
+    <h2>{% translate "Columns" %} <button type="button" class="btn small" data-all="col">{% translate "All" %}</button> <button type="button" class="btn small" data-none="col">{% translate "None" %}</button></h2>
+    <div class="pick-grid">
+      {% for key, label in columns %}<label class="check-row"><input type="checkbox" name="col" value="{{ key }}" checked> {{ label }}</label>{% endfor %}
+    </div>
+    {% if questions %}
+    <h3 class="h3">{% translate "Form questions" %} <button type="button" class="btn small" data-all="q">{% translate "All" %}</button> <button type="button" class="btn small" data-none="q">{% translate "None" %}</button></h3>
+    <div class="pick-grid">
+      {% for q in questions %}<label class="check-row"><input type="checkbox" name="q" value="{{ q }}" checked> {{ q }}</label>{% endfor %}
+    </div>
+    {% endif %}
+    <button class="btn primary" type="submit" style="margin-top:12px">{% translate "Download Excel" %}</button>
+  </section>
+</form>
+
 <section class="card">
-  <h2>{% translate "What the CRM holds" %}</h2>
-  <div class="table-wrap"><table class="table">
-    <thead><tr><th>{% translate "Records" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "of which archived" %}</th></tr></thead>
-    <tbody>{% for r in rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.count }}</td><td class="num muted">{% if r.archived %}{{ r.archived }}{% endif %}</td></tr>{% endfor %}</tbody>
-  </table></div>
-  <p class="muted small">{% translate "Archived records are kept, never deleted, and can be restored." %}</p>
+  <h2>{% translate "Full copy of everything" %}</h2>
+  <p class="muted small">{% translate "Every table as a CSV file that opens in Excel, in one ZIP: a complete copy for safekeeping, not for daily work. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md." %}</p>
+  <p><a class="btn" href="?download=all">{% translate "Download everything (ZIP of CSV files)" %}</a></p>
+  <details class="more">
+    <summary>{% translate "What the CRM holds" %}</summary>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>{% translate "Records" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "of which archived" %}</th></tr></thead>
+      <tbody>{% for r in rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.count }}</td><td class="num muted">{% if r.archived %}{{ r.archived }}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="muted small">{% translate "Archived records are kept, never deleted, and can be restored." %}</p>
+  </details>
 </section>
+<script>
+(function () {
+  document.querySelectorAll("[data-all], [data-none]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var name = btn.dataset.all || btn.dataset.none;
+      document.querySelectorAll('.excel-pick input[name="' + name + '"]').forEach(function (box) { box.checked = !!btn.dataset.all; });
+    });
+  });
+})();
+</script>
 {% endblock %}

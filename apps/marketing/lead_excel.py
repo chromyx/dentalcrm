@@ -62,6 +62,32 @@ WHICH = [("all", gettext_lazy("All leads")), ("new", gettext_lazy("New, not cont
          ("patients", gettext_lazy("Became patients")), ("lost", gettext_lazy("Lost"))]
 
 
+def filtered(which="all", start=None, end=None, source="", group="", nationality=""):
+    """The leads to export: one group (see WHICH), arrived between two days, from one source, one campaign group
+    ("other" = none) and one nationality. Empty filters keep everything."""
+    from .models import CampaignGroup, MetaForm
+    from .services import group_for
+
+    qs = leads_for(which)
+    if start:
+        qs = qs.filter(received_at__date__gte=start)
+    if end:
+        qs = qs.filter(received_at__date__lte=end)
+    if source.isdigit():
+        qs = qs.filter(source_id=int(source))
+    if nationality:
+        qs = qs.filter(person__nationality=nationality)
+    leads = list(qs)
+    if group:
+        groups = list(CampaignGroup.objects.all())
+        forms = dict(MetaForm.objects.values_list("form_id", "name"))
+        def name(lead):
+            found = group_for(lead.campaign_name, lead.adset_name, lead.ad_name, forms.get(lead.form_id, ""), groups=groups)
+            return str(found.pk) if found else "other"
+        leads = [lead for lead in leads if name(lead) == group]
+    return leads
+
+
 def leads_for(which):
     qs = Lead.with_older.select_related("person", "source").prefetch_related("person__person_notes", "person__tags")
     qs = {"new": qs.filter(converted_at__isnull=True, stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True,
@@ -99,9 +125,9 @@ def _value(key, lead, answers, typed):
     }[key]()
 
 
-def workbook(which="all", columns=None, questions=None):
-    """The Excel: the chosen leads, the ticked columns (None = all) and the ticked questions (None = all)."""
-    leads = list(leads_for(which))
+def workbook(which="all", columns=None, questions=None, **filters):
+    """The Excel: the chosen leads (filters as in `filtered`), the ticked columns (None = all) and questions (None = all)."""
+    leads = filtered(which, **filters)
     asked = questions_of(leads)
     asked = [q for q in asked if questions is None or q in questions]
     chosen = [(k, label) for k, label in COLUMNS if columns is None or k in columns]

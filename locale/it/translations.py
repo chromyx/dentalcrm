@@ -1087,7 +1087,6 @@ IT = {
     # Exports
     'Data and exports': 'Dati ed esportazioni',
     'Download everything (ZIP of CSV files)': 'Scarica tutto (ZIP di file CSV)',
-    'Every table as a CSV file that opens in Excel. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md.': 'Ogni tabella come file CSV che si apre in Excel. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → “Scarica tutto su questo paziente”. Il significato di ogni tabella è in docs/DATA.md.',
     'What the CRM holds': 'Cosa contiene il CRM',
     'Records': 'Record',
     'of which archived': 'di cui archiviati',
@@ -1388,14 +1387,18 @@ IT = {
     "Leads from Meta files (CSV)": "Contatti dai file Meta (CSV)",
     "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. Dream Dental forms become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances.": "Per i contatti che Meta non fornisce più: scarica in Meta i contatti di ogni modulo come CSV e aggiungi qui i file. I contatti già nel CRM non vengono duplicati e mantengono le loro etichette; i contatti di prova di Meta vengono saltati. I moduli Dream Dental diventano contatti normali (vecchi se di prima del CRM); ogni altro modulo diventa «più vecchio»: li vedi solo tu e non contano mai in Campagne o Finanze.",
     "Import the files": "Importa i file",
-    "Excel of leads": "Excel dei contatti",
     "Which leads": "Quali contatti",
     "Columns": "Colonne",
     "None": "Nessuna",
     "Form questions": "Domande del modulo",
-    "Never in the file: campaign, ad set and ad names, and prices.": "Mai nel file: nomi di campagna, gruppo di inserzioni e inserzione, e prezzi.",
     "Download Excel": "Scarica Excel",
     "Excel": "Excel",
+    "Leads to Excel": "Contatti in Excel",
+    "Pick the leads, then the columns. Never in the file: campaign, ad set and ad names, and prices.": "Scegli i contatti, poi le colonne. Mai nel file: nomi di campagna, gruppo di inserzioni e inserzione, e prezzi.",
+    "Arrived from": "Arrivati dal",
+    "Campaign group": "Gruppo di campagne",
+    "Full copy of everything": "Copia completa di tutto",
+    "Every table as a CSV file that opens in Excel, in one ZIP: a complete copy for safekeeping, not for daily work. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md.": "Ogni tabella come file CSV che si apre in Excel, in un unico ZIP: una copia completa da conservare, non per il lavoro quotidiano. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → «Scarica tutto su questo paziente». Il significato di ogni tabella è in docs/DATA.md.",
 }
 
 PLURALS = {

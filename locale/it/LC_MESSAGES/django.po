@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 22:55+0100\n"
+"POT-Creation-Date: 2026-10-28 23:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -661,13 +661,12 @@ msgstr "nota"
 msgid "Today"
 msgstr "Oggi"
 
-#: apps/core/navigation.py:25 apps/marketing/lead_excel.py:114
+#: apps/core/navigation.py:25 apps/marketing/lead_excel.py:140
 #: apps/marketing/models.py:122 templates/base.html:64
 #: templates/finance/overview.html:84 templates/marketing/campaigns.html:26
-#: templates/marketing/campaigns.html:45 templates/people/lead_excel.html:6
-#: templates/people/lead_form.html:6 templates/people/lead_list.html:3
-#: templates/people/lead_list.html:4 templates/people/lead_list.html:7
-#: templates/people/person_detail.html:8
+#: templates/marketing/campaigns.html:45 templates/people/lead_form.html:6
+#: templates/people/lead_list.html:3 templates/people/lead_list.html:4
+#: templates/people/lead_list.html:7 templates/people/person_detail.html:8
 msgid "Leads"
 msgstr "Contatti"
 
@@ -679,7 +678,7 @@ msgstr "Contatti"
 msgid "Patients"
 msgstr "Pazienti"
 
-#: apps/core/navigation.py:27 apps/people/views.py:192
+#: apps/core/navigation.py:27 apps/people/views.py:200
 #: templates/people/search.html:11 templates/quotations/list.html:3
 #: templates/quotations/list.html:4 templates/quotations/list.html:6
 msgid "Preventivi"
@@ -918,7 +917,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:103 apps/finance/views.py:114
-#: apps/finance/views.py:181 apps/people/views.py:367 apps/visits/views.py:91
+#: apps/finance/views.py:181 apps/people/views.py:375 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -1328,7 +1327,8 @@ msgstr "Telefono"
 msgid "Email"
 msgstr "Email"
 
-#: apps/marketing/lead_excel.py:53 templates/people/person_detail.html:190
+#: apps/marketing/lead_excel.py:53 templates/core/data.html:23
+#: templates/people/person_detail.html:190
 msgid "Nationality"
 msgstr "Nazionalità"
 
@@ -1336,7 +1336,8 @@ msgstr "Nazionalità"
 msgid "Facebook or Instagram"
 msgstr "Facebook o Instagram"
 
-#: apps/marketing/lead_excel.py:54 templates/people/lead_list.html:25
+#: apps/marketing/lead_excel.py:54 templates/core/data.html:21
+#: templates/people/lead_list.html:25
 msgid "Source"
 msgstr "Provenienza"
 
@@ -1400,11 +1401,11 @@ msgstr "Diventati pazienti"
 msgid "Lost"
 msgstr "Perso"
 
-#: apps/marketing/lead_excel.py:88
+#: apps/marketing/lead_excel.py:114
 msgid "yes"
 msgstr "sì"
 
-#: apps/marketing/lead_excel.py:88
+#: apps/marketing/lead_excel.py:114
 msgid "no"
 msgstr "no"
 
@@ -1483,27 +1484,27 @@ msgid ""
 "to the system user."
 msgstr "Questa chiave non dà accesso a nessuna pagina Facebook. Assegna la pagina della clinica all'utente di sistema."
 
-#: apps/marketing/services.py:384
+#: apps/marketing/services.py:413
 #, python-format
 msgid "Phone as typed (check it): %(phone)s"
 msgstr "Telefono come scritto (da controllare): %(phone)s"
 
-#: apps/marketing/services.py:386 apps/marketing/services.py:421
+#: apps/marketing/services.py:415 apps/marketing/services.py:450
 msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
-#: apps/marketing/services.py:587 apps/marketing/services.py:695
-#: apps/people/services.py:299 apps/people/views.py:161
+#: apps/marketing/services.py:616 apps/marketing/services.py:724
+#: apps/people/services.py:299 apps/people/views.py:169
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
 
-#: apps/marketing/services.py:588 apps/marketing/services.py:602
-#: apps/marketing/services.py:705
+#: apps/marketing/services.py:617 apps/marketing/services.py:631
+#: apps/marketing/services.py:734 templates/core/data.html:22
 msgid "Other campaigns"
 msgstr "Altre campagne"
 
-#: apps/marketing/services.py:714
+#: apps/marketing/services.py:743
 #, python-format
 msgid "Before the CRM (until %(date)s)"
 msgstr "Prima del CRM (fino al %(date)s)"
@@ -2073,7 +2074,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:319
+#: apps/people/services.py:80 apps/people/views.py:327
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -2122,88 +2123,88 @@ msgid_plural "%(n)s days ago"
 msgstr[0] "%(n)s giorno fa"
 msgstr[1] "%(n)s giorni fa"
 
-#: apps/people/views.py:86 templates/people/patient_list.html:19
+#: apps/people/views.py:88 templates/people/patient_list.html:19
 #: templates/people/person_detail.html:78
 msgid "Journey"
 msgstr "Percorso"
 
-#: apps/people/views.py:86 templates/people/person_detail.html:95
+#: apps/people/views.py:88 templates/people/person_detail.html:95
 msgid "Next visit"
 msgstr "Prossima visita"
 
-#: apps/people/views.py:86 templates/finance/_tab.html:7
+#: apps/people/views.py:88 templates/finance/_tab.html:7
 #: templates/finance/payment_form.html:9 templates/people/person_detail.html:97
 msgid "Still to pay"
 msgstr "Da pagare"
 
-#: apps/people/views.py:174
+#: apps/people/views.py:182
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:176 templates/base.html:72
+#: apps/people/views.py:184 templates/base.html:72
 #: templates/people/patient_list.html:9
 msgid "New patient"
 msgstr "Nuovo paziente"
 
-#: apps/people/views.py:183
+#: apps/people/views.py:191
 msgid "Lead saved."
 msgstr "Contatto salvato."
 
-#: apps/people/views.py:191
+#: apps/people/views.py:199
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:193 templates/people/coming_up.html:10
+#: apps/people/views.py:201 templates/people/coming_up.html:10
 #: templates/people/today.html:71 templates/quotations/version.html:221
 msgid "Visits"
 msgstr "Visite"
 
-#: apps/people/views.py:194
+#: apps/people/views.py:202
 msgid "Money"
 msgstr "Soldi"
 
-#: apps/people/views.py:195 templates/documents/compare.html:6
+#: apps/people/views.py:203 templates/documents/compare.html:6
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:196 templates/people/person_detail.html:215
+#: apps/people/views.py:204 templates/people/person_detail.html:215
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:309
+#: apps/people/views.py:317
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:311
+#: apps/people/views.py:319
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:326
+#: apps/people/views.py:334
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:354
+#: apps/people/views.py:362
 #, python-format
 msgid "%(name)s is a lead again."
 msgstr "%(name)s è di nuovo un contatto."
 
-#: apps/people/views.py:374
+#: apps/people/views.py:382
 #, python-format
 msgid ""
 "%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
 msgstr "%(name)s archiviato. Non è stato cancellato nulla: Pazienti → Archiviati lo riporta indietro."
 
-#: apps/people/views.py:399 apps/people/views.py:410
+#: apps/people/views.py:407 apps/people/views.py:418
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:401
+#: apps/people/views.py:409
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:427
+#: apps/people/views.py:435
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -3416,41 +3417,99 @@ msgid "No text blocks yet."
 msgstr "Ancora nessun blocco di testo."
 
 #: templates/core/data.html:3 templates/core/data.html:4
-#: templates/core/data.html:8 templates/core/settings.html:20
+#: templates/core/data.html:7 templates/core/settings.html:20
 msgid "Data and exports"
 msgstr "Dati ed esportazioni"
 
-#: templates/core/data.html:9
+#: templates/core/data.html:12
+msgid "Leads to Excel"
+msgstr "Contatti in Excel"
+
+#: templates/core/data.html:13
+msgid ""
+"Pick the leads, then the columns. Never in the file: campaign, ad set and ad "
+"names, and prices."
+msgstr "Scegli i contatti, poi le colonne. Mai nel file: nomi di campagna, gruppo di inserzioni e inserzione, e prezzi."
+
+#: templates/core/data.html:14
+msgid "Which leads"
+msgstr "Quali contatti"
+
+#: templates/core/data.html:19
+msgid "Arrived from"
+msgstr "Arrivati dal"
+
+#: templates/core/data.html:20 templates/finance/overview.html:18
+#: templates/finance/received.html:18 templates/marketing/campaigns.html:19
+msgid "to"
+msgstr "a"
+
+#: templates/core/data.html:21 templates/people/lead_list.html:26
+msgid "All sources"
+msgstr "Tutte le provenienze"
+
+#: templates/core/data.html:22
+msgid "Campaign group"
+msgstr "Gruppo di campagne"
+
+#: templates/core/data.html:22 templates/core/data.html:23
+#: templates/core/data.html:27 templates/core/data.html:32
+#: templates/people/lead_list.html:23
+msgid "All"
+msgstr "Tutti"
+
+#: templates/core/data.html:27
+msgid "Columns"
+msgstr "Colonne"
+
+#: templates/core/data.html:27 templates/core/data.html:32
+msgid "None"
+msgstr "Nessuna"
+
+#: templates/core/data.html:32
+msgid "Form questions"
+msgstr "Domande del modulo"
+
+#: templates/core/data.html:37
+msgid "Download Excel"
+msgstr "Scarica Excel"
+
+#: templates/core/data.html:42
+msgid "Full copy of everything"
+msgstr "Copia completa di tutto"
+
+#: templates/core/data.html:43
+msgid ""
+"Every table as a CSV file that opens in Excel, in one ZIP: a complete copy "
+"for safekeeping, not for daily work. Photos and documents are exported per "
+"patient: patient file → Details → “Download everything about this patient”. "
+"The meaning of each table is in docs/DATA.md."
+msgstr "Ogni tabella come file CSV che si apre in Excel, in un unico ZIP: una copia completa da conservare, non per il lavoro quotidiano. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → «Scarica tutto su questo paziente». Il significato di ogni tabella è in docs/DATA.md."
+
+#: templates/core/data.html:44
 msgid "Download everything (ZIP of CSV files)"
 msgstr "Scarica tutto (ZIP di file CSV)"
 
-#: templates/core/data.html:11
-msgid ""
-"Every table as a CSV file that opens in Excel. Photos and documents are "
-"exported per patient: patient file → Details → “Download everything about "
-"this patient”. The meaning of each table is in docs/DATA.md."
-msgstr "Ogni tabella come file CSV che si apre in Excel. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → “Scarica tutto su questo paziente”. Il significato di ogni tabella è in docs/DATA.md."
-
-#: templates/core/data.html:13
+#: templates/core/data.html:46
 msgid "What the CRM holds"
 msgstr "Cosa contiene il CRM"
 
-#: templates/core/data.html:15
+#: templates/core/data.html:48
 msgid "Records"
 msgstr "Record"
 
-#: templates/core/data.html:15 templates/quotations/_pdf_lines.html:6
+#: templates/core/data.html:48 templates/quotations/_pdf_lines.html:6
 #: templates/quotations/pdf.html:94 templates/quotations/pdf.html:113
 #: templates/quotations/version.html:131 templates/quotations/version.html:193
 #: templates/visits/pdf.html:81 templates/visits/visit_form.html:49
 msgid "Total"
 msgstr "Totale"
 
-#: templates/core/data.html:15
+#: templates/core/data.html:48
 msgid "of which archived"
 msgstr "di cui archiviati"
 
-#: templates/core/data.html:18
+#: templates/core/data.html:51
 msgid "Archived records are kept, never deleted, and can be restored."
 msgstr "I record archiviati vengono conservati, mai cancellati, e si possono ripristinare."
 
@@ -4031,11 +4090,6 @@ msgstr "Esporta in Excel (CSV)"
 #: templates/marketing/campaigns.html:14
 msgid "Period"
 msgstr "Periodo"
-
-#: templates/finance/overview.html:18 templates/finance/received.html:18
-#: templates/marketing/campaigns.html:19
-msgid "to"
-msgstr "a"
 
 #: templates/finance/overview.html:25 templates/finance/overview.html:35
 #: templates/finance/overview.html:40 templates/finance/overview.html:53
@@ -4972,40 +5026,6 @@ msgstr "Tutto ciò che è già salvato per questo contatto (note, etichette, cam
 msgid "Create patient file"
 msgstr "Crea scheda paziente"
 
-#: templates/people/lead_excel.html:3 templates/people/lead_excel.html:4
-#: templates/people/lead_excel.html:7
-msgid "Excel of leads"
-msgstr "Excel dei contatti"
-
-#: templates/people/lead_excel.html:11
-msgid "Which leads"
-msgstr "Quali contatti"
-
-#: templates/people/lead_excel.html:17
-msgid "Columns"
-msgstr "Colonne"
-
-#: templates/people/lead_excel.html:17 templates/people/lead_excel.html:22
-#: templates/people/lead_list.html:23
-msgid "All"
-msgstr "Tutti"
-
-#: templates/people/lead_excel.html:17 templates/people/lead_excel.html:22
-msgid "None"
-msgstr "Nessuna"
-
-#: templates/people/lead_excel.html:22
-msgid "Form questions"
-msgstr "Domande del modulo"
-
-#: templates/people/lead_excel.html:28
-msgid "Never in the file: campaign, ad set and ad names, and prices."
-msgstr "Mai nel file: nomi di campagna, gruppo di inserzioni e inserzione, e prezzi."
-
-#: templates/people/lead_excel.html:29
-msgid "Download Excel"
-msgstr "Scarica Excel"
-
 #: templates/people/lead_form.html:22
 msgid "Save lead"
 msgstr "Salva contatto"
@@ -5021,10 +5041,6 @@ msgstr "Bacheca"
 #: templates/people/lead_list.html:18
 msgid "Open leads"
 msgstr "Contatti aperti"
-
-#: templates/people/lead_list.html:26
-msgid "All sources"
-msgstr "Tutte le provenienze"
 
 #: templates/people/lead_list.html:34 templates/people/patient_list.html:15
 msgid "Sort"
@@ -5997,6 +6013,9 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Excel of leads"
+#~ msgstr "Excel dei contatti"
 
 #~ msgid "Admin: also settings, backups, users"
 #~ msgstr "Amministratore: anche impostazioni, backup, utenti"

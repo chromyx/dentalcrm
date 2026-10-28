@@ -140,7 +140,8 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .form .field.check { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; }
 .form label, legend { font-size: .9rem; font-weight: 600; color: var(--ink); }
 .form input:not([type=checkbox]):not([type=radio]):not([type=color]), .form select, .form textarea,
-.filters input, .filters select, .inline-add input, .note-add textarea, .stage-form select {
+.filters input, .filters select, .inline-add input, .note-add textarea, .stage-form select,
+.export-filters input, .export-filters select {
   width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--ink);
 }
 .form input:focus, .form select:focus, .form textarea:focus, .filters input:focus, .filters select:focus,
@@ -963,3 +964,5 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 /* Excel of leads: choices in tidy columns */
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
 .excel-pick .card h2 .btn, .excel-pick .h3 .btn { margin-left: 6px; vertical-align: middle; }
+.export-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+.export-filters label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }

@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -104,19 +106,25 @@ def lead_excel(request):
 
     if not request.user.is_superuser:
         raise Http404
+    if not request.GET.get("download"):  # the choices live in Settings → Data and exports
+        return redirect(f"{reverse('core:data')}#leads")
     which = request.GET.get("which", "all")
     which = which if which in dict(lead_excel.WHICH) else "all"
-    if request.GET.get("download"):
-        data, _count = lead_excel.workbook(which, columns=set(request.GET.getlist("col")),
-                                           questions=set(request.GET.getlist("q")))
-        response = FileResponse(data, as_attachment=True, filename=f"leads-{which}-{timezone.localdate():%Y-%m-%d}.xlsx",
-                                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        response["Cache-Control"] = "private, no-store"
-        return response
-    leads = lead_excel.leads_for(which)
-    return render(request, "people/lead_excel.html", {
-        "columns": lead_excel.COLUMNS, "which": lead_excel.WHICH, "chosen": which, "count": leads.count(),
-        "questions": lead_excel.questions_of(lead_excel.leads_for("all")), "nav_active": "leads"})
+
+    def day(name):
+        try:
+            return date.fromisoformat(request.GET.get(name, ""))
+        except ValueError:
+            return None
+
+    data, _count = lead_excel.workbook(
+        which, columns=set(request.GET.getlist("col")), questions=set(request.GET.getlist("q")),
+        start=day("from"), end=day("to"), source=request.GET.get("source", ""), group=request.GET.get("group", ""),
+        nationality=request.GET.get("nationality", ""))
+    response = FileResponse(data, as_attachment=True, filename=f"leads-{which}-{timezone.localdate():%Y-%m-%d}.xlsx",
+                            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 def lead_list(request):

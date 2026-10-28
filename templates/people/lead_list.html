@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <h1>{% translate "Leads" %}</h1>
-  <span class="actions">{% if user.is_superuser %}<a class="btn" href="{% url 'people:lead_excel' %}">{% translate "Excel" %}</a>{% endif %}
+  <span class="actions">{% if user.is_superuser %}<a class="btn" href="{% url 'core:data' %}#leads">{% translate "Excel" %}</a>{% endif %}
   <a class="btn" href="{% url 'people:lead_board' %}">{% translate "Board" %}</a>
   <a class="btn primary" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a></span>
 </div>
