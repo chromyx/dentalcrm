@@ -38,9 +38,13 @@
   </select>
 </form>
 
+{% if user.is_superuser and page.object_list %}
+<p class="pick-all"><label class="check-row"><input type="checkbox" id="pick-page"> {% translate "Select everyone on this page for an export" %}</label></p>
+{% endif %}
 <div class="list">
 {% for lead in page %}
   <div class="row has-meta">
+    {% if user.is_superuser %}<input type="checkbox" class="pick" value="{{ lead.person_id }}" aria-label="{% translate 'Select for an export' %}: {{ lead.person.display_name }}">{% endif %}
     {% include "people/_avatar.html" with person=lead.person %}
     <span class="row-main">
       <span><a class="row-cover" href="{% url 'people:detail' lead.person_id %}"><strong>{{ lead.person.display_name }}</strong></a>{% if lead.person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}{% if lead.converted_at %} <span class="pill">{% translate "Patient" %}</span>{% endif %}{% if lead.is_old %} <span class="pill">{% translate "Old" %}</span>{% endif %}{% if lead.is_older %} <span class="pill">{% translate "Older" %}</span>{% endif %}</span>
@@ -64,4 +68,41 @@
 {% endfor %}
 </div>
 {% include "partials/pager.html" %}
+{% if user.is_superuser %}
+<div class="pick-bar" id="pick-bar" hidden>
+  <span><strong id="pick-count">0</strong> {% translate "selected" %}</span>
+  <button type="button" class="btn small" id="pick-clear">{% translate "Clear" %}</button>
+  <a class="btn small primary" id="pick-export" href="{% url 'core:data' %}">{% translate "Export selected" %}</a>
+</div>
+<script>
+(function () {
+  // The choice is kept while moving between pages and filters (this browser tab only), until exported or cleared.
+  var KEY = "ddc-export-pick", bar = document.getElementById("pick-bar"), boxes = document.querySelectorAll(".pick");
+  function load() { try { return new Set(JSON.parse(sessionStorage.getItem(KEY) || "[]")); } catch (e) { return new Set(); } }
+  function save(set) { try { sessionStorage.setItem(KEY, JSON.stringify(Array.from(set))); } catch (e) { /* private mode */ } }
+  var picked = load();
+  function paint() {
+    boxes.forEach(function (b) { b.checked = picked.has(b.value); });
+    var page = document.getElementById("pick-page");
+    if (page) { page.checked = boxes.length > 0 && Array.prototype.every.call(boxes, function (b) { return b.checked; }); }
+    bar.hidden = picked.size === 0;
+    document.getElementById("pick-count").textContent = picked.size;
+    document.getElementById("pick-export").href = "{% url 'core:data' %}?people=" + Array.from(picked).join(",") + "#leads";
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener("change", function () { if (b.checked) { picked.add(b.value); } else { picked.delete(b.value); } save(picked); paint(); });
+  });
+  var page = document.getElementById("pick-page");
+  if (page) {
+    page.addEventListener("change", function () {
+      boxes.forEach(function (b) { if (page.checked) { picked.add(b.value); } else { picked.delete(b.value); } });
+      save(picked); paint();
+    });
+  }
+  document.getElementById("pick-clear").addEventListener("click", function () { picked.clear(); save(picked); paint(); });
+  document.getElementById("pick-export").addEventListener("click", function () { try { sessionStorage.removeItem(KEY); } catch (e) {} });
+  paint();
+})();
+</script>
+{% endif %}
 {% endblock %}

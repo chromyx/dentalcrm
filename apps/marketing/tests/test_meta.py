@@ -491,7 +491,7 @@ def test_export_filters_by_date_nationality_and_campaign_group():
     assert ids(lead_excel.filtered(start=date(2026, 10, 1))) == ["meta:90022"]
     assert ids(lead_excel.filtered(end=date(2026, 9, 30))) == ["meta:90021"]
     assert ids(lead_excel.filtered(group=str(it.pk))) == ["meta:90022"]
-    assert ids(lead_excel.filtered(group="other")) == ["meta:90021"]
+    assert ids(lead_excel.filtered(group="form:F1")) == ["meta:90021"]  # every other campaign by its own form
     assert ids(lead_excel.filtered(nationality="Italy")) == ["meta:90021", "meta:90022"]
     assert lead_excel.filtered(nationality="France") == []
 
@@ -557,3 +557,47 @@ def test_a_form_ticked_older_makes_its_leads_older_and_campaigns_have_names():
     form.save()
     services.apply_older_forms()
     assert not Lead.with_older.get(external_id="meta:90051").is_older  # unticked: back for everyone
+
+
+def test_export_only_the_people_picked_on_the_leads_list(client, django_user_model):
+    from apps.marketing import lead_excel
+
+    one, _c = services.import_lead(lead_data(61))
+    services.import_lead(lead_data(62))
+    assert [lead.external_id for lead in lead_excel.filtered(people=[str(one.person_id)])] == ["meta:90061"]
+    client.force_login(django_user_model.objects.create_user("own6", password="x" * 12, is_staff=True, is_superuser=True))
+    assert 'class="pick"' in client.get(reverse("people:lead_list"), {"status": "all"}).content.decode()
+    page = client.get(reverse("core:data"), {"people": f"{one.person_id}"}).content.decode()
+    assert f'name="people" value="{one.person_id}"' in page and "Only the 1 person you selected" in page
+    client.force_login(django_user_model.objects.create_user("adm6", password="x" * 12, is_staff=True))
+    assert 'class="pick"' not in client.get(reverse("people:lead_list"), {"status": "all"}).content.decode()
+
+
+def test_patients_and_accepted_preventivi_never_exported_and_preventiv_filter(client, django_user_model):
+    from apps.catalogue.models import Service
+    from apps.marketing import lead_excel
+    from apps.people.services import make_patient
+    from apps.quotations import services as quotes
+
+    def preventiv(person, answer):
+        version = quotes.create_quotation(person)
+        quotes.add_service_line(version, Service.objects.get(name_en="Zirconia crown"), 1)
+        quotes.mark_sent(version)
+        if answer == "accepted":
+            quotes.accept(version)
+        elif answer == "declined":
+            quotes.decline(version)
+
+    leads = {n: services.import_lead(lead_data(n))[0] for n in (71, 72, 73, 74, 75)}
+    make_patient(leads[71].person)
+    preventiv(leads[72].person, "accepted")
+    preventiv(leads[73].person, "declined")
+    preventiv(leads[74].person, "sent")
+    ids = lambda found: sorted(lead.external_id for lead in found)  # noqa: E731
+    assert ids(lead_excel.filtered()) == ["meta:90073", "meta:90074", "meta:90075"]  # never 71 (patient) or 72 (accepted)
+    assert ids(lead_excel.filtered(preventiv=["declined"])) == ["meta:90073"]
+    assert ids(lead_excel.filtered(preventiv=["sent", "none"])) == ["meta:90074", "meta:90075"]
+    client.force_login(django_user_model.objects.create_user("own7", password="x" * 12, is_staff=True, is_superuser=True))
+    counted = client.get(reverse("people:lead_excel"), {"count": "1", "preventiv": "declined"}).json()
+    assert counted == {"leads": 1, "people": 1}
+    assert leads[73].person.__class__.objects.get(pk=leads[73].person_id).exported_at is None  # counting marks nobody

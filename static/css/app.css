@@ -141,7 +141,7 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .form label, legend { font-size: .9rem; font-weight: 600; color: var(--ink); }
 .form input:not([type=checkbox]):not([type=radio]):not([type=color]), .form select, .form textarea,
 .filters input, .filters select, .inline-add input, .note-add textarea, .stage-form select,
-.export-filters input:not([type=checkbox]), .export-filters select {
+.export-when input, .export-when select {
   width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--ink);
 }
 .form input:focus, .form select:focus, .form textarea:focus, .filters input:focus, .filters select:focus,
@@ -964,8 +964,54 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 /* Excel of leads: choices in tidy columns */
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
 .excel-pick .card h2 .btn, .excel-pick .h3 .btn { margin-left: 6px; vertical-align: middle; }
-.export-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
-.export-filters label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
 .avatar { position: relative; }
 .avatar-exported { position: absolute; right: 0; bottom: 0; font-size: .7rem; background: var(--brand); color: #fff; border-radius: 50%; width: 16px; height: 16px; display: grid; place-items: center; }
-.export-filters .export-new { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); font-size: .95rem; grid-column: 1 / -1; }
+
+/* Leads list: pick people for an export (Owner) */
+.row .pick { width: 20px; height: 20px; flex: none; position: relative; z-index: 2; cursor: pointer; accent-color: var(--brand); }
+.pick-all { margin: 0 0 8px; }
+.pick-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 10px;
+  background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 999px; box-shadow: var(--shadow); }
+.pick-bar .btn:not(.primary) { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+@media (max-width: 899px) { .pick-bar { bottom: calc(var(--bottom-bar) + 12px + env(safe-area-inset-bottom)); } }
+
+/* Settings → Data and exports: who goes in the file and what is in it (left), the live count and download (right) */
+.export { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; margin-bottom: 16px; }
+.export-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.export-main > * { min-width: 0; }
+.export-main .card { margin: 0; }
+.export-main h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.export-allnone { display: inline-flex; gap: 6px; }
+.chip-set { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.chip-set legend { font-weight: 650; font-size: .92rem; color: var(--ink); padding: 0; margin-bottom: 8px; }
+.chip-set legend span { font-weight: 400; color: var(--muted); font-size: .8rem; margin-left: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 9px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--card); color: var(--ink-2); font-size: .88rem; line-height: 1.25; cursor: pointer; user-select: none; }
+.chip input { margin: 0; width: 15px; height: 15px; accent-color: var(--brand); }
+.chip .n { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.chip:hover { border-color: var(--brand); }
+.chip:has(input:checked) { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+.chip:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.chip-wide { margin-top: 4px; }
+.export-when { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 2px 0 12px; }
+.export-when label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+.export-summary { position: sticky; top: 16px; margin: 0; display: grid; gap: 10px; border-top: 3px solid var(--brand); }
+.export-count { margin: 0; display: flex; flex-direction: column; }
+.export-count strong { font-size: 2.6rem; line-height: 1; font-weight: 750; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+.export-count span { color: var(--ink-2); font-size: .92rem; margin-top: 4px; }
+.export-summary .btn { width: 100%; justify-content: center; }
+.export-rules { margin: 4px 0 0; padding: 10px 0 0 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; display: grid; gap: 4px; }
+.export-full summary { cursor: pointer; font-weight: 650; }
+@media (max-width: 899px) {
+  .export { grid-template-columns: minmax(0, 1fr); }
+  .export > * { min-width: 0; }
+  .export-when { grid-template-columns: 1fr 1fr; }
+  .export-when label:last-child { grid-column: 1 / -1; }
+  /* phone: the count and the download stay at the bottom, above the menu bar */
+  .export-summary { position: sticky; top: auto; bottom: calc(var(--bottom-bar) + 8px + env(safe-area-inset-bottom)); z-index: 5;
+    grid-template-columns: auto 1fr; align-items: center; padding: 10px 14px; box-shadow: var(--shadow); }
+  .export-count strong { font-size: 1.6rem; }
+  .export-count span { font-size: .8rem; }
+  .export-summary #export-cols, .export-rules { display: none; }
+}

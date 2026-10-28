@@ -6,72 +6,132 @@
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
 <div class="page-head"><h1>{% translate "Data and exports" %}</h1></div>
 
-<form method="get" action="{% url 'people:lead_excel' %}" class="excel-pick" id="leads">
+{# Leads to Excel: who goes in the file (left), what is in it (left), and the live count with the download (right). #}
+<form method="get" action="{% url 'people:lead_excel' %}" class="export" id="leads">
   <input type="hidden" name="download" value="1">
-  <section class="card">
-    <h2>{% translate "Leads to Excel" %}</h2>
-    <p class="muted small">{% translate "Pick the leads, then the columns. Never in the file: campaign, ad set and ad names, and prices." %}</p>
-    <h3 class="h3">{% translate "Which leads" %} <small class="muted">{% translate "tick one or more" %}</small></h3>
-    <div class="pick-grid">
-      {% for key, label in which %}<label class="check-row"><input type="checkbox" name="which" value="{{ key }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
-    </div>
-    <div class="export-filters">
-      <label>{% translate "Arrived from" %}<input type="date" name="from"></label>
-      <label>{% translate "to" %}<input type="date" name="to"></label>
-      <label>{% translate "Order" %}<select name="sort">{% for key, label in sorts %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
-      <label class="check-row export-new"><input type="checkbox" name="not_exported" value="1"> {% translate "Only people not exported yet" %}</label>
-    </div>
-    <h3 class="h3">{% translate "Source" %} <small class="muted">{% translate "none ticked = all" %}</small></h3>
-    <div class="pick-grid">{% for s in sources %}<label class="check-row"><input type="checkbox" name="source" value="{{ s.pk }}"> {{ s.name }}</label>{% endfor %}</div>
-    <h3 class="h3">{% translate "Campaign group" %} <small class="muted">{% translate "none ticked = all" %}</small></h3>
-    <div class="pick-grid">{% for g in groups %}<label class="check-row"><input type="checkbox" name="group" value="{{ g.pk }}"> {{ g.name }}</label>{% endfor %}<label class="check-row"><input type="checkbox" name="group" value="other"> {% translate "Other campaigns" %}</label></div>
-    <h3 class="h3">{% translate "Nationality" %} <small class="muted">{% translate "none ticked = all" %}</small></h3>
-    <div class="pick-grid">{% for n in nationalities %}<label class="check-row"><input type="checkbox" name="nationality" value="{{ n }}"> {{ n }}</label>{% endfor %}</div>
-  </section>
-  <section class="card">
-    <h2>{% translate "Columns" %} <button type="button" class="btn small" data-all="col">{% translate "All" %}</button> <button type="button" class="btn small" data-none="col">{% translate "None" %}</button></h2>
-    <div class="pick-grid">
-      {% for key, label in columns %}<label class="check-row"><input type="checkbox" name="col" value="{{ key }}" checked> {{ label }}</label>{% endfor %}
-    </div>
-    {% if questions %}
-    <h3 class="h3">{% translate "Form questions" %} <button type="button" class="btn small" data-all="q">{% translate "All" %}</button> <button type="button" class="btn small" data-none="q">{% translate "None" %}</button></h3>
-    <div class="pick-grid">
-      {% for q in questions %}<label class="check-row"><input type="checkbox" name="q" value="{{ q }}" checked> {{ q }}</label>{% endfor %}
-    </div>
-    {% endif %}
-    <button class="btn primary" type="submit" style="margin-top:12px">{% translate "Download Excel" %}</button>
-  </section>
+  <div class="export-main">
+    <section class="card">
+      <h2>{% translate "Who goes in the file" %}</h2>
+      {% if people %}<input type="hidden" name="people" value="{{ people }}">
+      <p class="card warn small">{% blocktranslate count n=people_count %}Only the {{ n }} person you selected on the Leads list.{% plural %}Only the {{ n }} people you selected on the Leads list.{% endblocktranslate %}
+        <a href="{% url 'core:data' %}#leads">{% translate "Export without that selection" %}</a></p>{% endif %}
+
+      <fieldset class="chip-set">
+        <legend>{% translate "Leads" %}</legend>
+        <div class="chips">{% for key, label in which %}<label class="chip"><input type="checkbox" name="which" value="{{ key }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}</div>
+      </fieldset>
+      <fieldset class="chip-set">
+        <legend>{% translate "Preventiv" %} <span>{% translate "none ticked = all" %}</span></legend>
+        <div class="chips">{% for key, label in preventiv %}<label class="chip"><input type="checkbox" name="preventiv" value="{{ key }}"> {{ label }}</label>{% endfor %}</div>
+      </fieldset>
+      <fieldset class="chip-set">
+        <legend>{% translate "Campaign" %} <span>{% translate "none ticked = all" %}</span></legend>
+        <div class="chips">{% for value, label, n in groups %}<label class="chip"><input type="checkbox" name="group" value="{{ value }}"> {{ label }} <span class="n">{{ n }}</span></label>{% endfor %}</div>
+      </fieldset>
+      <fieldset class="chip-set">
+        <legend>{% translate "Source" %} <span>{% translate "none ticked = all" %}</span></legend>
+        <div class="chips">{% for s in sources %}<label class="chip"><input type="checkbox" name="source" value="{{ s.pk }}"> {{ s.name }}</label>{% endfor %}</div>
+      </fieldset>
+      {% if nationalities %}
+      <fieldset class="chip-set">
+        <legend>{% translate "Nationality" %} <span>{% translate "from the phone number" %}</span></legend>
+        <div class="chips">{% for n in nationalities %}<label class="chip"><input type="checkbox" name="nationality" value="{{ n }}"> {{ n }}</label>{% endfor %}</div>
+      </fieldset>
+      {% endif %}
+      <div class="export-when">
+        <label>{% translate "Arrived from" %}<input type="date" name="from"></label>
+        <label>{% translate "to" %}<input type="date" name="to"></label>
+        <label>{% translate "Order" %}<select name="sort">{% for key, label in sorts %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+      </div>
+      <label class="chip chip-wide"><input type="checkbox" name="not_exported" value="1"> {% translate "Only people not exported yet" %}</label>
+    </section>
+
+    <section class="card">
+      <h2>{% translate "What goes in the file" %} <span class="export-allnone"><button type="button" class="btn small" data-all="col q">{% translate "All" %}</button><button type="button" class="btn small" data-none="col q">{% translate "None" %}</button></span></h2>
+      {% for heading, cols in column_groups %}
+      <fieldset class="chip-set">
+        <legend>{{ heading }}</legend>
+        <div class="chips">{% for key, label in cols %}<label class="chip"><input type="checkbox" name="col" value="{{ key }}" checked> {{ label }}</label>{% endfor %}</div>
+      </fieldset>
+      {% if forloop.first and questions %}
+      <fieldset class="chip-set">
+        <legend>{% translate "Their answers on the Meta form" %}</legend>
+        <div class="chips">{% for q in questions %}<label class="chip"><input type="checkbox" name="q" value="{{ q }}" checked> {{ q }}</label>{% endfor %}</div>
+      </fieldset>
+      {% endif %}
+      {% endfor %}
+    </section>
+  </div>
+
+  <aside class="export-summary card" aria-live="polite">
+    <p class="export-count"><strong id="export-count">…</strong> <span id="export-count-label">{% translate "people match" %}</span></p>
+    <p class="muted small" id="export-cols"></p>
+    <button class="btn primary" type="submit">{% translate "Download Excel" %}</button>
+    <ul class="export-rules">
+      <li>{% translate "Never in the file: patients and people who accepted a preventiv." %}</li>
+      <li>{% translate "Never in the file: campaign, ad set and ad names, and prices." %}</li>
+      <li>{% translate "Everyone downloaded gets a % on their picture." %}</li>
+    </ul>
+  </aside>
 </form>
 
-<section class="card">
-  <h2>{% translate "Full copy of everything" %}</h2>
+<details class="card export-full">
+  <summary>{% translate "Full copy of everything" %}</summary>
   <p class="muted small">{% translate "Every table as a CSV file that opens in Excel, in one ZIP: a complete copy for safekeeping, not for daily work. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md." %}</p>
   <p><a class="btn" href="?download=all">{% translate "Download everything (ZIP of CSV files)" %}</a></p>
-  <details class="more">
-    <summary>{% translate "What the CRM holds" %}</summary>
-    <div class="table-wrap"><table class="table">
-      <thead><tr><th>{% translate "Records" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "of which archived" %}</th></tr></thead>
-      <tbody>{% for r in rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.count }}</td><td class="num muted">{% if r.archived %}{{ r.archived }}{% endif %}</td></tr>{% endfor %}</tbody>
-    </table></div>
-    <p class="muted small">{% translate "Archived records are kept, never deleted, and can be restored." %}</p>
-  </details>
-</section>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Records" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "of which archived" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.count }}</td><td class="num muted">{% if r.archived %}{{ r.archived }}{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted small">{% translate "Archived records are kept, never deleted, and can be restored." %}</p>
+</details>
+
 <script>
 (function () {
-  var all = document.querySelector('.excel-pick input[name="which"][value="all"]');
-  document.querySelectorAll('.excel-pick input[name="which"]').forEach(function (box) {
+  var form = document.getElementById("leads"), all = form.querySelector('input[name="which"][value="all"]');
+  var count = document.getElementById("export-count"), label = document.getElementById("export-count-label");
+  var cols = document.getElementById("export-cols"), wait = null;
+  var ONE = "{% filter escapejs %}{% translate 'person matches' %}{% endfilter %}", MANY = "{% filter escapejs %}{% translate 'people match' %}{% endfilter %}";
+  var COLS = "{% filter escapejs %}{% translate 'columns in the file' %}{% endfilter %}";
+
+  // "All leads" and the groups exclude each other; with nothing ticked it is all leads again
+  form.querySelectorAll('input[name="which"]').forEach(function (box) {
     box.addEventListener("change", function () {
       if (box === all && box.checked) {
-        document.querySelectorAll('.excel-pick input[name="which"]').forEach(function (b) { if (b !== all) { b.checked = false; } });
-      } else if (box !== all && box.checked) { all.checked = false; }
+        form.querySelectorAll('input[name="which"]').forEach(function (b) { if (b !== all) { b.checked = false; } });
+      } else if (box !== all) {
+        all.checked = !form.querySelector('input[name="which"]:checked');
+      }
     });
   });
-  document.querySelectorAll("[data-all], [data-none]").forEach(function (btn) {
+  form.querySelectorAll("[data-all], [data-none]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var name = btn.dataset.all || btn.dataset.none;
-      document.querySelectorAll('.excel-pick input[name="' + name + '"]').forEach(function (box) { box.checked = !!btn.dataset.all; });
+      (btn.dataset.all || btn.dataset.none).split(" ").forEach(function (name) {
+        form.querySelectorAll('input[name="' + name + '"]').forEach(function (box) { box.checked = !!btn.dataset.all; });
+      });
+      refresh();
     });
   });
+
+  // The live count: who would be in the file right now (nothing is marked as exported by counting)
+  function refresh() {
+    var n = form.querySelectorAll('input[name="col"]:checked, input[name="q"]:checked').length;
+    cols.textContent = n + " " + COLS;
+    clearTimeout(wait);
+    wait = setTimeout(function () {
+      var params = new URLSearchParams(new FormData(form));
+      params.delete("download"); params.delete("col"); params.delete("q"); params.set("count", "1");
+      fetch(form.action + "?" + params.toString(), {credentials: "same-origin"})
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) { return; }
+          count.textContent = data.people;
+          label.textContent = data.people === 1 ? ONE : MANY;
+        });
+    }, 200);
+  }
+  form.addEventListener("change", refresh);
+  refresh();
 })();
 </script>
 {% endblock %}

@@ -106,7 +106,7 @@ def lead_excel(request):
 
     if not request.user.is_superuser:
         raise Http404
-    if not request.GET.get("download"):  # the choices live in Settings → Data and exports
+    if not (request.GET.get("download") or request.GET.get("count")):  # the choices live in Settings → Data and exports
         return redirect(f"{reverse('core:data')}#leads")
     which = [w for w in request.GET.getlist("which") if w in dict(lead_excel.WHICH)] or ["all"]
 
@@ -116,11 +116,17 @@ def lead_excel(request):
         except ValueError:
             return None
 
-    data, _count = lead_excel.workbook(
-        which, columns=set(request.GET.getlist("col")), questions=set(request.GET.getlist("q")),
-        start=day("from"), end=day("to"), source=request.GET.getlist("source"), group=request.GET.getlist("group"),
-        nationality=request.GET.getlist("nationality"), not_exported=bool(request.GET.get("not_exported")),
-        sort=request.GET.get("sort", "newest"))
+    filters = dict(start=day("from"), end=day("to"), source=request.GET.getlist("source"), group=request.GET.getlist("group"),
+                   nationality=request.GET.getlist("nationality"), not_exported=bool(request.GET.get("not_exported")),
+                   sort=request.GET.get("sort", "newest"), people=request.GET.get("people", "").split(","),
+                   preventiv=request.GET.getlist("preventiv"))
+    if request.GET.get("count"):  # the live count on the export page; nothing is marked as exported
+        from django.http import JsonResponse
+
+        leads = lead_excel.filtered(which, **filters)
+        return JsonResponse({"leads": len(leads), "people": len({lead.person_id for lead in leads})})
+    data, _count = lead_excel.workbook(which, columns=set(request.GET.getlist("col")),
+                                       questions=set(request.GET.getlist("q")), **filters)
     response = FileResponse(data, as_attachment=True, filename=f"leads-{timezone.localdate():%Y-%m-%d}.xlsx",
                             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Cache-Control"] = "private, no-store"

@@ -60,18 +60,31 @@ def _own_column(key):
 COLUMNS = [("arrived", gettext_lazy("Arrived")), ("first_name", gettext_lazy("First name")), ("last_name", gettext_lazy("Last name")),
            ("typed", gettext_lazy("Name as typed")), ("phone", gettext_lazy("Phone")), ("email", gettext_lazy("Email")), ("nationality", gettext_lazy("Nationality")),
            ("platform", gettext_lazy("Facebook or Instagram")), ("source", gettext_lazy("Source")), ("stage", gettext_lazy("Stage")),
-           ("contacted", gettext_lazy("Contact logged")), ("last_contact", gettext_lazy("Last contact")), ("patient", gettext_lazy("Became patient")),
+           ("preventiv", gettext_lazy("Preventiv")),
+           ("contacted", gettext_lazy("Contact logged")), ("last_contact", gettext_lazy("Last contact")),
            ("old", gettext_lazy("Old lead")), ("older", gettext_lazy("Older lead")), ("tags", gettext_lazy("Tags")),
            ("exported", gettext_lazy("Already exported"))]
 BEFORE_QUESTIONS = 6  # arrived … email
 DATES = {"arrived", "last_contact", "exported"}
+# How the columns are grouped on the export page
+COLUMN_GROUPS = [(gettext_lazy("Contact"), ["arrived", "first_name", "last_name", "typed", "phone", "email", "nationality"]),
+                 (gettext_lazy("Where they stand"), ["platform", "source", "stage", "preventiv", "contacted", "last_contact",
+                                                     "old", "older", "tags", "exported"])]
+PREVENTIV = [("none", gettext_lazy("No preventiv yet")), ("sent", gettext_lazy("Preventiv sent, no answer yet")),
+             ("declined", gettext_lazy("Preventiv declined"))]
 SORTS = [("newest", gettext_lazy("Newest first")), ("oldest", gettext_lazy("Oldest first")), ("name", gettext_lazy("Name A–Z"))]
 ORDER = {"newest": ("-received_at", "-pk"), "oldest": ("received_at", "pk"),
          "name": ("person__last_name", "person__first_name", "received_at")}
 # Which leads: everything, or one or more groups together
 WHICH = [("all", gettext_lazy("All leads")), ("new", gettext_lazy("New, not contacted yet")), ("contacted", gettext_lazy("Contacted")),
          ("old", gettext_lazy("Old leads (before the CRM)")), ("older", gettext_lazy("Older leads (from your Meta files)")),
-         ("patients", gettext_lazy("Became patients")), ("lost", gettext_lazy("Lost"))]
+         ("lost", gettext_lazy("Lost"))]
+
+
+def column_groups():
+    """[(heading, [(key, label)])] for the export page."""
+    labels = dict(COLUMNS)
+    return [(heading, [(k, labels[k]) for k in keys]) for heading, keys in COLUMN_GROUPS]
 
 
 def _many(value):
@@ -81,7 +94,8 @@ def _many(value):
     return {str(v) for v in value if str(v)} if isinstance(value, (list, tuple, set)) else {str(value)}
 
 
-def filtered(which="all", start=None, end=None, source=(), group=(), nationality=(), not_exported=False, sort="oldest"):
+def filtered(which="all", start=None, end=None, source=(), group=(), nationality=(), not_exported=False, sort="oldest",
+             people=(), preventiv=()):
     """The leads to export. Each filter takes several choices (any of them): groups of leads (see WHICH), sources,
     campaign groups ("other" = none) and nationalities; plus arrival dates and "not exported yet". Empty = everything."""
     from .models import CampaignGroup, MetaForm
@@ -100,28 +114,73 @@ def filtered(which="all", start=None, end=None, source=(), group=(), nationality
         qs = qs.filter(person__nationality__in=nationalities)
     if not_exported:
         qs = qs.filter(person__exported_at__isnull=True)
+    wanted = _many(preventiv) & set(PREVENTIV_Q)
+    if wanted:
+        match = Q(pk__in=[])
+        for key in wanted:
+            match |= PREVENTIV_Q[key]
+        qs = qs.filter(match).distinct()
+    chosen = {int(p) for p in _many(people) if p.isdigit()}
+    if chosen:  # picked one by one on the Leads list
+        qs = qs.filter(person_id__in=chosen)
     leads = list(qs)
     group = _many(group)
     if group:
-        groups = list(CampaignGroup.objects.all())
-        forms = dict(MetaForm.objects.values_list("form_id", "name"))
-        def name(lead):
-            found = group_for(lead.campaign_name, lead.adset_name, lead.ad_name, forms.get(lead.form_id, ""), groups=groups)
-            return str(found.pk) if found else "other"
-        leads = [lead for lead in leads if name(lead) in group]
+        key = _group_key()
+        leads = [lead for lead in leads if key(lead) in group]
     return leads
+
+
+def _group_key():
+    """Lead → its campaign-group choice: a group's id (Deni, IT), else "form:<id>" for its own form, else "other"."""
+    from .models import CampaignGroup, MetaForm
+    from .services import group_for
+
+    groups = list(CampaignGroup.objects.all())
+    forms = dict(MetaForm.objects.values_list("form_id", "name"))
+
+    def key(lead):
+        found = group_for(lead.campaign_name, lead.adset_name, lead.ad_name, forms.get(lead.form_id, ""), groups=groups)
+        return str(found.pk) if found else (f"form:{lead.form_id}" if lead.form_id else "other")
+    return key
+
+
+def group_choices():
+    """[(value, label, leads)] for the export's campaign filter: the groups first, then every other campaign by its
+    form, then leads with no form at all."""
+    from collections import Counter
+
+    from .models import CampaignGroup, MetaForm
+
+    key = _group_key()
+    counts = Counter(key(lead) for lead in Lead.with_older.only("campaign_name", "adset_name", "ad_name", "form_id"))
+    forms = dict(MetaForm.objects.values_list("form_id", "name"))
+    out = [(str(g.pk), g.name, counts.get(str(g.pk), 0)) for g in CampaignGroup.objects.all()]
+    others = [(k, _("Form: %(name)s") % {"name": forms.get(k[5:], k[5:])}, n) for k, n in counts.items() if k.startswith("form:")]
+    out += sorted(others, key=lambda row: -row[2])
+    if counts.get("other"):
+        out.append(("other", _("No campaign"), counts["other"]))
+    return out
 
 
 GROUPS = {
     "new": Q(converted_at__isnull=True, stage=Lead.Stage.NEW, person__last_contacted_at__isnull=True, is_old=False, is_older=False),
     "contacted": Q(converted_at__isnull=True, person__last_contacted_at__isnull=False, is_older=False) & ~Q(stage=Lead.Stage.LOST),
-    "old": Q(is_old=True), "older": Q(is_older=True), "patients": Q(converted_at__isnull=False), "lost": Q(stage=Lead.Stage.LOST),
+    "old": Q(is_old=True), "older": Q(is_older=True), "lost": Q(stage=Lead.Stage.LOST),
+}
+PREVENTIV_Q = {
+    "none": ~Q(person__quotations__versions__sent_at__isnull=False),
+    "sent": Q(person__quotations__versions__status__in=["sent", "expired"]),
+    "declined": Q(person__quotations__versions__status="declined"),
 }
 
 
 def leads_for(which):
-    """One group of leads or several together (any of them); "all" or nothing = every lead."""
-    qs = Lead.with_older.select_related("person", "source").prefetch_related("person__person_notes", "person__tags")
+    """One group of leads or several together (any of them); "all" or nothing = every lead. Never a patient or
+    someone who accepted a preventiv: they are customers, not people to call."""
+    qs = (Lead.with_older.select_related("person", "source").prefetch_related("person__person_notes", "person__tags")
+          .filter(converted_at__isnull=True, person__patient__isnull=True)
+          .exclude(person__quotations__versions__status="accepted"))
     chosen = _many(which)
     if chosen and "all" not in chosen:
         match = Q(pk__in=[])
@@ -152,15 +211,22 @@ def _value(key, lead, answers, typed):
         "source": lambda: str(lead.source) if lead.source else "", "stage": lambda: lead.get_stage_display(),
         "contacted": lambda: yes(person.last_contacted_at),
         "last_contact": lambda: timezone.localtime(person.last_contacted_at).replace(tzinfo=None) if person.last_contacted_at else None,
-        "patient": lambda: yes(lead.converted_at), "old": lambda: yes(lead.is_old), "older": lambda: yes(lead.is_older),
+        "old": lambda: yes(lead.is_old), "older": lambda: yes(lead.is_older),
         "tags": lambda: ", ".join(str(t.label) for t in person.tags.all()),
         "exported": lambda: timezone.localtime(person.exported_at).replace(tzinfo=None) if person.exported_at else _("no"),
+        "preventiv": lambda: getattr(lead, "preventiv_sent", None) or _("no"),
     }[key]()
 
 
 def workbook(which="all", columns=None, questions=None, **filters):
     """The Excel: the chosen leads (filters as in `filtered`), the ticked columns (None = all) and questions (None = all)."""
     leads = filtered(which, **filters)
+    from apps.quotations.models import QuotationVersion
+
+    sent = {}  # person → their latest sent preventiv: "Declined 12.10.2026"
+    for v in (QuotationVersion.objects.filter(quotation__person_id__in={lead.person_id for lead in leads}, sent_at__isnull=False)
+              .select_related("quotation").order_by("sent_at")):
+        sent[v.quotation.person_id] = f"{v.get_status_display()} {timezone.localtime(v.sent_at):%d.%m.%Y}"
     asked = questions_of(leads)
     asked = [q for q in asked if questions is None or q in questions]
     chosen = [(k, label) for k, label in COLUMNS if columns is None or k in columns]
@@ -176,6 +242,7 @@ def workbook(which="all", columns=None, questions=None, **filters):
         answers = _answers(lead)
         typed = answers.get(_find({k.lower(): v for k, v in answers.items()}, FULL_NAME_WORDS, NOT_A_NAME) or "", "") \
             or lead.person.social_handle
+        lead.preventiv_sent = sent.get(lead.person_id)
         sheet.append([_value(k, lead, answers, typed) for k, _l in first]
                      + [_readable(answers.get(q, "")) for q in asked]
                      + [_value(k, lead, answers, typed) for k, _l in rest])

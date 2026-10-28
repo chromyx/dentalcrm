@@ -124,14 +124,15 @@ def data_page(request):
         response["Cache-Control"] = "private, no-store"
         return response
     from apps.marketing import lead_excel
-    from apps.marketing.models import CampaignGroup
     from apps.people.models import LeadSource, Person
 
+    chosen = [p for p in request.GET.get("people", "").split(",") if p.isdigit()]
     return render(request, "core/data.html", {
-        "rows": exports.counts(), "nav_active": "settings",
-        "which": lead_excel.WHICH, "columns": lead_excel.COLUMNS, "sorts": lead_excel.SORTS,
+        "rows": exports.counts(), "nav_active": "settings", "people": ",".join(chosen), "people_count": len(chosen),
+        "which": lead_excel.WHICH, "column_groups": lead_excel.column_groups(), "sorts": lead_excel.SORTS,
+        "preventiv": lead_excel.PREVENTIV,
         "questions": lead_excel.questions_of(lead_excel.leads_for("all")),
-        "sources": LeadSource.objects.all(), "groups": CampaignGroup.objects.all(),
+        "sources": LeadSource.objects.all(), "groups": lead_excel.group_choices(),
         "nationalities": Person.all_objects.exclude(nationality="").order_by("nationality")
                                             .values_list("nationality", flat=True).distinct()})
 
