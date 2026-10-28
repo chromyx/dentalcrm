@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 23:48+0100\n"
+"POT-Creation-Date: 2026-10-29 00:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -661,7 +661,7 @@ msgstr "nota"
 msgid "Today"
 msgstr "Oggi"
 
-#: apps/core/navigation.py:25 apps/marketing/lead_excel.py:239
+#: apps/core/navigation.py:25 apps/marketing/lead_excel.py:245
 #: apps/marketing/models.py:124 templates/base.html:64
 #: templates/core/data.html:20 templates/finance/overview.html:84
 #: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:45
@@ -1328,7 +1328,7 @@ msgstr "Telefono"
 msgid "Email"
 msgstr "Email"
 
-#: apps/marketing/lead_excel.py:61 templates/core/data.html:37
+#: apps/marketing/lead_excel.py:61 templates/core/data.html:41
 #: templates/people/person_detail.html:190
 msgid "Nationality"
 msgstr "Nazionalità"
@@ -1337,7 +1337,7 @@ msgstr "Nazionalità"
 msgid "Facebook or Instagram"
 msgstr "Facebook o Instagram"
 
-#: apps/marketing/lead_excel.py:62 templates/core/data.html:32
+#: apps/marketing/lead_excel.py:62 templates/core/data.html:36
 #: templates/people/lead_list.html:25
 msgid "Source"
 msgstr "Provenienza"
@@ -1374,7 +1374,7 @@ msgstr "Contatto più vecchio"
 msgid "Tags"
 msgstr "Tag"
 
-#: apps/marketing/lead_excel.py:66
+#: apps/marketing/lead_excel.py:66 apps/marketing/lead_excel.py:73
 msgid "Already exported"
 msgstr "Già esportato"
 
@@ -1387,75 +1387,79 @@ msgid "Where they stand"
 msgstr "A che punto sono"
 
 #: apps/marketing/lead_excel.py:73
+msgid "Not exported yet"
+msgstr "Non ancora esportati"
+
+#: apps/marketing/lead_excel.py:74
 msgid "No preventiv yet"
 msgstr "Nessun preventivo ancora"
 
-#: apps/marketing/lead_excel.py:73
+#: apps/marketing/lead_excel.py:74
 msgid "Preventiv sent, no answer yet"
 msgstr "Preventivo inviato, ancora senza risposta"
 
-#: apps/marketing/lead_excel.py:74 templates/people/_timeline.html:25
+#: apps/marketing/lead_excel.py:75 templates/people/_timeline.html:25
 msgid "Preventiv declined"
 msgstr "Preventivo rifiutato"
 
-#: apps/marketing/lead_excel.py:75 templates/people/lead_list.html:35
+#: apps/marketing/lead_excel.py:76 templates/people/lead_list.html:35
 #: templates/people/patient_list.html:17
 msgid "Newest first"
 msgstr "Più recenti"
 
-#: apps/marketing/lead_excel.py:75 templates/people/lead_list.html:36
+#: apps/marketing/lead_excel.py:76 templates/people/lead_list.html:36
 #: templates/people/patient_list.html:18
 msgid "Oldest first"
 msgstr "Meno recenti"
 
-#: apps/marketing/lead_excel.py:75 templates/people/lead_list.html:37
+#: apps/marketing/lead_excel.py:76 templates/people/lead_list.html:37
 #: templates/people/patient_list.html:16
 msgid "Name A–Z"
 msgstr "Nome A–Z"
 
-#: apps/marketing/lead_excel.py:79
+#: apps/marketing/lead_excel.py:80
 msgid "All leads"
 msgstr "Tutti i contatti"
 
-#: apps/marketing/lead_excel.py:79 templates/people/lead_list.html:16
+#: apps/marketing/lead_excel.py:80 templates/people/lead_list.html:16
 msgid "New, not contacted yet"
 msgstr "Nuovi, non ancora contattati"
 
-#: apps/marketing/lead_excel.py:79 apps/people/models.py:127
+#: apps/marketing/lead_excel.py:80 apps/people/models.py:127
 #: templates/people/lead_list.html:17
 msgid "Contacted"
 msgstr "Contattato"
 
-#: apps/marketing/lead_excel.py:80 templates/people/lead_list.html:21
+#: apps/marketing/lead_excel.py:81 templates/people/lead_list.html:21
 msgid "Old leads (before the CRM)"
 msgstr "Contatti vecchi (prima del CRM)"
 
-#: apps/marketing/lead_excel.py:80 templates/people/lead_list.html:22
+#: apps/marketing/lead_excel.py:81 templates/people/lead_list.html:22
 msgid "Older leads (from your Meta files)"
 msgstr "Contatti più vecchi (dai tuoi file Meta)"
 
-#: apps/marketing/lead_excel.py:81 apps/people/models.py:136
+#: apps/marketing/lead_excel.py:82 apps/people/models.py:136
 #: templates/people/lead_list.html:20
 msgid "Lost"
 msgstr "Perso"
 
-#: apps/marketing/lead_excel.py:159 apps/marketing/services.py:642
+#: apps/marketing/lead_excel.py:165 apps/marketing/services.py:642
 #: apps/marketing/services.py:750 apps/people/services.py:301
 #: apps/people/services.py:303 apps/people/views.py:175
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
 
-#: apps/marketing/lead_excel.py:162 apps/people/services.py:305
+#: apps/marketing/lead_excel.py:168 apps/people/services.py:305
 msgid "No campaign"
 msgstr "Nessuna campagna"
 
-#: apps/marketing/lead_excel.py:205
+#: apps/marketing/lead_excel.py:211
 msgid "yes"
 msgstr "sì"
 
-#: apps/marketing/lead_excel.py:205 apps/marketing/lead_excel.py:216
-#: apps/marketing/lead_excel.py:217
+#: apps/marketing/lead_excel.py:211 apps/marketing/lead_excel.py:222
+#: apps/marketing/lead_excel.py:223
 msgid "no"
 msgstr "no"
 
@@ -3492,79 +3496,79 @@ msgid "Export without that selection"
 msgstr "Esporta senza quella selezione"
 
 #: templates/core/data.html:24 templates/core/data.html:28
-#: templates/core/data.html:32
+#: templates/core/data.html:32 templates/core/data.html:36
 msgid "none ticked = all"
 msgstr "nessuna spunta = tutti"
 
-#: templates/core/data.html:28 templates/finance/overview.html:84
+#: templates/core/data.html:28
+msgid "Exported before"
+msgstr "Già esportati prima"
+
+#: templates/core/data.html:32 templates/finance/overview.html:84
 #: templates/marketing/campaigns.html:45 templates/people/lead_list.html:30
 #: templates/people/person_detail.html:201
 msgid "Campaign"
 msgstr "Campagna"
 
-#: templates/core/data.html:37
+#: templates/core/data.html:41
 msgid "from the phone number"
 msgstr "dal numero di telefono"
 
-#: templates/core/data.html:42
+#: templates/core/data.html:46
 msgid "Arrived from"
 msgstr "Arrivati dal"
 
-#: templates/core/data.html:43 templates/finance/overview.html:18
+#: templates/core/data.html:47 templates/finance/overview.html:18
 #: templates/finance/received.html:18 templates/marketing/campaigns.html:19
 msgid "to"
 msgstr "a"
 
-#: templates/core/data.html:44
+#: templates/core/data.html:48
 msgid "Order"
 msgstr "Ordine"
 
-#: templates/core/data.html:46
-msgid "Only people not exported yet"
-msgstr "Solo persone non ancora esportate"
-
-#: templates/core/data.html:50
+#: templates/core/data.html:53
 msgid "What goes in the file"
 msgstr "Cosa va nel file"
 
-#: templates/core/data.html:50 templates/people/lead_list.html:23
+#: templates/core/data.html:53 templates/people/lead_list.html:23
 msgid "All"
 msgstr "Tutti"
 
-#: templates/core/data.html:50
+#: templates/core/data.html:53
 msgid "None"
 msgstr "Nessuna"
 
-#: templates/core/data.html:58
+#: templates/core/data.html:61
 msgid "Their answers on the Meta form"
 msgstr "Le loro risposte al modulo Meta"
 
-#: templates/core/data.html:67 templates/core/data.html:94
+#: templates/core/data.html:70 templates/core/data.html:97
 msgid "people match"
 msgstr "persone corrispondono"
 
-#: templates/core/data.html:69
+#: templates/core/data.html:72
 msgid "Download Excel"
 msgstr "Scarica Excel"
 
-#: templates/core/data.html:71
+#: templates/core/data.html:74
 msgid "Never in the file: patients and people who accepted a preventiv."
 msgstr "Mai nel file: pazienti e persone che hanno accettato un preventivo."
 
-#: templates/core/data.html:72
+#: templates/core/data.html:75
 msgid "Never in the file: campaign, ad set and ad names, and prices."
 msgstr "Mai nel file: nomi di campagna, gruppo di inserzioni e inserzione, e prezzi."
 
-#: templates/core/data.html:73
+#: templates/core/data.html:76
 #, python-format
 msgid "Everyone downloaded gets a %% on their picture."
 msgstr "Chi viene scaricato riceve un %% sulla sua immagine."
 
-#: templates/core/data.html:79
+#: templates/core/data.html:82
 msgid "Full copy of everything"
 msgstr "Copia completa di tutto"
 
-#: templates/core/data.html:80
+#: templates/core/data.html:83
 msgid ""
 "Every table as a CSV file that opens in Excel, in one ZIP: a complete copy "
 "for safekeeping, not for daily work. Photos and documents are exported per "
@@ -3572,34 +3576,34 @@ msgid ""
 "The meaning of each table is in docs/DATA.md."
 msgstr "Ogni tabella come file CSV che si apre in Excel, in un unico ZIP: una copia completa da conservare, non per il lavoro quotidiano. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → «Scarica tutto su questo paziente». Il significato di ogni tabella è in docs/DATA.md."
 
-#: templates/core/data.html:81
+#: templates/core/data.html:84
 msgid "Download everything (ZIP of CSV files)"
 msgstr "Scarica tutto (ZIP di file CSV)"
 
-#: templates/core/data.html:83
+#: templates/core/data.html:86
 msgid "Records"
 msgstr "Record"
 
-#: templates/core/data.html:83 templates/quotations/_pdf_lines.html:6
+#: templates/core/data.html:86 templates/quotations/_pdf_lines.html:6
 #: templates/quotations/pdf.html:94 templates/quotations/pdf.html:113
 #: templates/quotations/version.html:131 templates/quotations/version.html:193
 #: templates/visits/pdf.html:81 templates/visits/visit_form.html:49
 msgid "Total"
 msgstr "Totale"
 
-#: templates/core/data.html:83
+#: templates/core/data.html:86
 msgid "of which archived"
 msgstr "di cui archiviati"
 
-#: templates/core/data.html:86
+#: templates/core/data.html:89
 msgid "Archived records are kept, never deleted, and can be restored."
 msgstr "I record archiviati vengono conservati, mai cancellati, e si possono ripristinare."
 
-#: templates/core/data.html:94
+#: templates/core/data.html:97
 msgid "person matches"
 msgstr "persona corrisponde"
 
-#: templates/core/data.html:95
+#: templates/core/data.html:98
 msgid "columns in the file"
 msgstr "colonne nel file"
 
@@ -6112,6 +6116,9 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Only people not exported yet"
+#~ msgstr "Solo persone non ancora esportate"
 
 #~ msgid "Became patient"
 #~ msgstr "Diventato paziente"

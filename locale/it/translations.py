@@ -1396,7 +1396,6 @@ IT = {
     "Not Dream Dental (e.g. the French webinars): its leads are Older, only the Owner sees them.": "Non Dream Dental (es. i webinar francesi): i suoi contatti sono «più vecchi», li vede solo il Titolare.",
     "Campaign without a name": "Campagna senza nome",
     "Order": "Ordine",
-    "Only people not exported yet": "Solo persone non ancora esportate",
     "none ticked = all": "nessuna spunta = tutti",
     "Not Dream Dental: its leads are Older, only you see them.": "Non Dream Dental: i suoi contatti sono «più vecchi», li vedi solo tu.",
     "Exported": "Esportato",
@@ -1420,6 +1419,8 @@ IT = {
     "Everyone downloaded gets a %% on their picture.": "Chi viene scaricato riceve un %% sulla sua immagine.",
     "person matches": "persona corrisponde",
     "columns in the file": "colonne nel file",
+    "Not exported yet": "Non ancora esportati",
+    "Exported before": "Già esportati prima",
 }
 
 PLURALS = {

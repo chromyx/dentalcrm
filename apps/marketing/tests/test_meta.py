@@ -601,3 +601,15 @@ def test_patients_and_accepted_preventivi_never_exported_and_preventiv_filter(cl
     counted = client.get(reverse("people:lead_excel"), {"count": "1", "preventiv": "declined"}).json()
     assert counted == {"leads": 1, "people": 1}
     assert leads[73].person.__class__.objects.get(pk=leads[73].person_id).exported_at is None  # counting marks nobody
+
+
+def test_export_filter_already_exported_or_not():
+    from apps.marketing import lead_excel
+
+    first, _c = services.import_lead(lead_data(81))
+    lead_excel.workbook(people=[str(first.person_id)])  # exports only the first
+    services.import_lead(lead_data(82))
+    ids = lambda found: [lead.external_id for lead in found]  # noqa: E731
+    assert ids(lead_excel.filtered(exported=["yes"])) == ["meta:90081"]
+    assert ids(lead_excel.filtered(exported=["no"])) == ["meta:90082"]
+    assert len(lead_excel.filtered(exported=["yes", "no"])) == 2

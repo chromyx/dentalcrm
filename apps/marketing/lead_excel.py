@@ -70,6 +70,7 @@ DATES = {"arrived", "last_contact", "exported"}
 COLUMN_GROUPS = [(gettext_lazy("Contact"), ["arrived", "first_name", "last_name", "typed", "phone", "email", "nationality"]),
                  (gettext_lazy("Where they stand"), ["platform", "source", "stage", "preventiv", "contacted", "last_contact",
                                                      "old", "older", "tags", "exported"])]
+EXPORTED = [("no", gettext_lazy("Not exported yet")), ("yes", gettext_lazy("Already exported"))]
 PREVENTIV = [("none", gettext_lazy("No preventiv yet")), ("sent", gettext_lazy("Preventiv sent, no answer yet")),
              ("declined", gettext_lazy("Preventiv declined"))]
 SORTS = [("newest", gettext_lazy("Newest first")), ("oldest", gettext_lazy("Oldest first")), ("name", gettext_lazy("Name A–Z"))]
@@ -95,7 +96,7 @@ def _many(value):
 
 
 def filtered(which="all", start=None, end=None, source=(), group=(), nationality=(), not_exported=False, sort="oldest",
-             people=(), preventiv=()):
+             people=(), preventiv=(), exported=()):
     """The leads to export. Each filter takes several choices (any of them): groups of leads (see WHICH), sources,
     campaign groups ("other" = none) and nationalities; plus arrival dates and "not exported yet". Empty = everything."""
     from .models import CampaignGroup, MetaForm
@@ -112,7 +113,12 @@ def filtered(which="all", start=None, end=None, source=(), group=(), nationality
     nationalities = _many(nationality)
     if nationalities:
         qs = qs.filter(person__nationality__in=nationalities)
+    done = _many(exported) & {"yes", "no"}
     if not_exported:
+        done = {"no"}
+    if done == {"yes"}:  # people already in an earlier export
+        qs = qs.filter(person__exported_at__isnull=False)
+    elif done == {"no"}:
         qs = qs.filter(person__exported_at__isnull=True)
     wanted = _many(preventiv) & set(PREVENTIV_Q)
     if wanted:

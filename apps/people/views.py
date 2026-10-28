@@ -119,7 +119,7 @@ def lead_excel(request):
     filters = dict(start=day("from"), end=day("to"), source=request.GET.getlist("source"), group=request.GET.getlist("group"),
                    nationality=request.GET.getlist("nationality"), not_exported=bool(request.GET.get("not_exported")),
                    sort=request.GET.get("sort", "newest"), people=request.GET.get("people", "").split(","),
-                   preventiv=request.GET.getlist("preventiv"))
+                   preventiv=request.GET.getlist("preventiv"), exported=request.GET.getlist("exported"))
     if request.GET.get("count"):  # the live count on the export page; nothing is marked as exported
         from django.http import JsonResponse
 

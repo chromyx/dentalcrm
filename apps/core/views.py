@@ -130,7 +130,7 @@ def data_page(request):
     return render(request, "core/data.html", {
         "rows": exports.counts(), "nav_active": "settings", "people": ",".join(chosen), "people_count": len(chosen),
         "which": lead_excel.WHICH, "column_groups": lead_excel.column_groups(), "sorts": lead_excel.SORTS,
-        "preventiv": lead_excel.PREVENTIV,
+        "preventiv": lead_excel.PREVENTIV, "exported": lead_excel.EXPORTED,
         "questions": lead_excel.questions_of(lead_excel.leads_for("all")),
         "sources": LeadSource.objects.all(), "groups": lead_excel.group_choices(),
         "nationalities": Person.all_objects.exclude(nationality="").order_by("nationality")
