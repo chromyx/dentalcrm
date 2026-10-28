@@ -256,7 +256,7 @@ class TestPatientFile:
         logged_in.post(reverse("people:note_add", args=[person.pk]), {"text": "  "})
         assert not Note.objects.exists()
 
-    def test_edit_pin_archive_note_keeps_history(self, logged_in):
+    def test_edit_pin_archive_note_not_in_the_history_of_changes(self, logged_in):
         person = Person.objects.create(first_name="A")
         note = Note.objects.create(person=person, text="first text")
         logged_in.post(reverse("people:note_edit", args=[note.pk]), {"text": "corrected text"})
@@ -266,7 +266,7 @@ class TestPatientFile:
         logged_in.post(reverse("people:note_archive", args=[note.pk]))
         assert not Note.objects.exists() and Note.all_objects.filter(pk=note.pk).exists()
         logged = str(list(AuditLog.objects.filter(object_id=str(note.pk)).values_list("changes", flat=True)))
-        assert "first text" in logged and "corrected text" in logged
+        assert "first text" not in logged and "corrected text" not in logged  # notes are not history (2026-10-28)
 
     def test_panel_shows_pinned_notes_and_timeline_has_all_with_pin_and_edit(self, logged_in):
         person = Person.objects.create(first_name="A")
@@ -284,11 +284,11 @@ class TestPatientFile:
         logged_in.post(reverse("people:patient_create"), {"first_name": "P", "last_name": "Q", "preferred_language": "it", "first_note": "prefers mornings"})
         assert set(Note.objects.values_list("text", flat=True)) == {"saw the ad twice", "prefers mornings"}
 
-    def test_activity_shows_changes_to_person_and_notes(self, logged_in):
+    def test_activity_shows_changes_to_person_but_not_notes(self, logged_in):
         person = Person.objects.create(first_name="A")
         Note.objects.create(person=person, text="hello")
         html = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "history"}).content.decode()
-        assert "Created" in html and "note: hello" in html
+        assert "Created" in html and "note: hello" not in html
 
 
 def test_patient_list_columns_and_sorting(logged_in):

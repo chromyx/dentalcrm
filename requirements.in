@@ -9,6 +9,7 @@ whitenoise
 django-axes
 weasyprint
 pypdf
+openpyxl
 phonenumbers
 pillow
 pillow-heif

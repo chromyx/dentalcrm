@@ -115,7 +115,7 @@ def test_problem_is_saved_and_nothing_happens_until_connected(fake, person, monk
 
 
 def test_settings_page_and_callback_state_check(client, django_user_model, fake):
-    client.force_login(django_user_model.objects.create_user("admin2", password="x" * 12, is_staff=True))
+    client.force_login(django_user_model.objects.create_user("admin2", password="x" * 12, is_staff=True, is_superuser=True))
     client.post(reverse("gcal:page"), {"action": "client", "client_id": "cid", "client_secret": "csecret"})
     page = client.get(reverse("gcal:page")).content.decode()
     assert "/settings/google/callback/" in page and "csecret" not in page

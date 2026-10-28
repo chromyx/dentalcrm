@@ -182,8 +182,12 @@ def refresh_last_contacted(person):
 @transaction.atomic
 def log_contact(person, channel, outcome, summary="", at=None, next_follow_up=None, follow_up_reason="",
                 close_follow_up=None, stage=None, lost_reason=""):
-    """Record a contact; optionally close the follow-up it answers, plan the next one and move the lead."""
-    from .models import ContactEvent
+    """Record a contact; close the follow-ups it answers, plan the next one and move the lead.
+
+    Every open lead always has a next step (clinic's rule, 2026-10-28): when no follow-up is chosen, one is planned
+    in 2 days by itself. Plain follow-ups due by today are answered by this contact and closed; calls and video
+    calls with a time keep their own date."""
+    from .models import ContactEvent, FollowUp
 
     event = ContactEvent.objects.create(
         person=person, channel=channel, outcome=outcome, summary=summary.strip(),
@@ -192,14 +196,27 @@ def log_contact(person, channel, outcome, summary="", at=None, next_follow_up=No
     refresh_last_contacted(person)
     if close_follow_up is not None:
         complete_follow_up(close_follow_up, result=event.get_outcome_display())
-    if next_follow_up:
-        add_follow_up(person, next_follow_up, follow_up_reason or _("Follow up"))
+    for answered in FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN, kind="follow_up",
+                                            due_on__lte=timezone.localdate()):
+        complete_follow_up(answered, result=event.get_outcome_display())
     lead = open_lead(person)
     if lead and stage:
         change_stage(lead, stage, note=summary, lost_reason=lost_reason)
     elif lead and lead.stage == Lead.Stage.NEW and outcome != "no_answer":
         change_stage(lead, Lead.Stage.CONTACTED)  # first real contact moves a new lead on by itself
+    if next_follow_up:
+        add_follow_up(person, next_follow_up, follow_up_reason or _("Follow up"))
+    elif lead and lead.stage not in AUTO_FOLLOW_UP_STOPS and not person.follow_ups.filter(status=FollowUp.Status.OPEN).exists():
+        from apps.audit import recorder
+
+        reason = _("No answer: try again") if outcome == "no_answer" else _("Check back after the last contact")
+        with recorder.system():  # planned by the CRM itself
+            add_follow_up(person, timezone.localdate() + timezone.timedelta(days=AUTO_FOLLOW_UP_DAYS), reason)
     return event
+
+
+AUTO_FOLLOW_UP_DAYS = 2
+AUTO_FOLLOW_UP_STOPS = (Lead.Stage.LOST, Lead.Stage.COMPLETED)
 
 
 def add_follow_up(person, due_on, reason="", rule_key="", kind="follow_up", time=None):

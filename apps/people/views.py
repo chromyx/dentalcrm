@@ -96,6 +96,21 @@ def archived_people(request):
     return render(request, "people/archived.html", {"people": people[:200], "q": q, "nav_active": "patients"})
 
 
+def lead_excel(request):
+    """Every lead as an Excel file, for calling them one by one: the Owner's only (Admin and Staff never download)."""
+    from django.utils import timezone
+
+    from apps.marketing.lead_excel import workbook
+
+    if not request.user.is_superuser:
+        raise Http404
+    data, _count = workbook()
+    response = FileResponse(data, as_attachment=True, filename=f"leads-{timezone.localdate():%Y-%m-%d}.xlsx",
+                            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 def lead_list(request):
     qs = Lead.objects.select_related("person", "source").prefetch_related("person__tags")
     q = request.GET.get("q", "").strip()
@@ -103,6 +118,10 @@ def lead_list(request):
     source = request.GET.get("source", "")
     sort = request.GET.get("sort", "-received")
     qs = _search(qs, q, prefix="person__")
+    if status == "old":  # leads from before the CRM, imported later: their own list
+        qs = qs.filter(is_old=True)
+    elif status != "all":
+        qs = qs.filter(is_old=False)
     if status == "open":
         qs = qs.filter(converted_at__isnull=True).exclude(stage=Lead.Stage.LOST)
     elif status == "new":  # the same leads as Today's "New leads to contact"

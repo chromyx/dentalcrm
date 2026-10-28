@@ -5,7 +5,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.utils import timezone
 
-from apps.backups.views import staff_member_required
+from apps.backups.views import owner_required
 
 from .models import AuditLog
 
@@ -17,7 +17,7 @@ def _date(value):
         return None
 
 
-@staff_member_required
+@owner_required
 def history(request):
     logs = AuditLog.objects.select_related("content_type")
     action = request.GET.get("action", "")

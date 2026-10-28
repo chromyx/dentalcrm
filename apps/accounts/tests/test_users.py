@@ -11,7 +11,7 @@ GOOD = "a-long-passphrase-42"
 
 @pytest.fixture
 def admin(client):
-    user = User.objects.create_user("owner", email="owner@example.com", password=GOOD, is_staff=True)
+    user = User.objects.create_user("owner", email="owner@example.com", password=GOOD, is_staff=True, is_superuser=True)
     client.force_login(user)
     return user
 

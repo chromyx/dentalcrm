@@ -9,9 +9,12 @@ class PeopleConfig(AppConfig):
         from apps.audit import recorder
         from apps.core.models import Tag
 
-        from .models import ContactEvent, FollowUp, Lead, LeadSource, LeadStageChange, Note, PatientProfile, Person
+        from .models import ContactEvent, FollowUp, Lead, LeadSource, PatientProfile, Person
 
-        for model in (Person, Lead, PatientProfile, Note, ContactEvent, FollowUp, LeadStageChange, LeadSource, Tag):
+        # Not recorded: notes (Meta answers land there too) and lead stage moves (the lead keeps its own stage history)
+        recorder.register(Person, exclude=("last_contacted_at",))
+        recorder.register(Lead, exclude=("stage",))
+        for model in (PatientProfile, ContactEvent, FollowUp, LeadSource, Tag):
             recorder.register(model)
 
         from . import auto_tags

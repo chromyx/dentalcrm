@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
-from apps.backups.views import staff_member_required
+from apps.backups.views import owner_required
 from apps.finance.services import PERIODS, period_range
 from apps.quotations.forms import MONEY
 
@@ -23,7 +23,7 @@ class ConnectForm(forms.Form):
                                     help_text=gettext_lazy("For ad spend, e.g. act_1234567890 (Ads Manager → account menu)."))
 
 
-@staff_member_required
+@owner_required
 def meta_page(request):
     conn = MetaConnection.get()
     form = ConnectForm(request.POST or None)
@@ -87,6 +87,13 @@ def meta_page(request):
                 messages.error(request, failed[0].error)
             else:
                 messages.success(request, _("Synced with Meta."))
+            return redirect("marketing:meta")
+        elif action == "everything":
+            from .tasks import import_everything
+
+            import_everything.delay()
+            messages.success(request, _("Importing every lead Meta still has, from every page and form. "
+                                        "It runs in the background: refresh this page in a minute or two."))
             return redirect("marketing:meta")
         elif action == "disconnect":
             services.disconnect()

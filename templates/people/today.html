@@ -52,9 +52,9 @@
       {% empty %}<p class="muted">{% translate "No preventiv is waiting for an answer." %}</p>{% endfor %}
     </section>
     <section class="card">
-      <h2>{% translate "Going cold" %} <span class="count">{{ going_cold|length }}</span></h2>
+      <h2>{% translate "No answer, nothing planned" %} <span class="count">{{ going_cold|length }}</span></h2>
       <p class="muted small">{% blocktranslate count days=stale_days %}Open leads with no contact for {{ days }} day or more and no follow-up planned.{% plural %}Open leads with no contact for {{ days }} days or more and no follow-up planned.{% endblocktranslate %}</p>
-      {% for lead in going_cold %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "No lead is going cold." %}</p>{% endfor %}
+      {% for lead in going_cold %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every lead has a next step." %}</p>{% endfor %}
     </section>
   </div>
   <aside class="desk-rail" aria-label="{% translate 'The day' %}">

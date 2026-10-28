@@ -135,7 +135,7 @@ def test_nothing_happens_until_connected(graph):
 
 
 def test_pages(client, django_user_model, connected):
-    staff = django_user_model.objects.create_user("admin2", password="x" * 12, is_staff=True)
+    staff = django_user_model.objects.create_user("admin2", password="x" * 12, is_staff=True, is_superuser=True)
     client.force_login(staff)
     page = client.get(reverse("marketing:meta")).content.decode()
     assert "Dream Dental Clinic" in page and TOKEN not in page
@@ -203,13 +203,13 @@ def test_leads_without_campaign_are_grouped_by_form(connected, graph):
     assert "Form: Implants form" in names
 
 
-def test_only_the_last_14_days_are_imported(connected, graph):
+def test_only_the_last_90_days_are_imported_by_the_regular_sync(connected, graph):
     from datetime import timedelta
 
     from django.utils import timezone
 
     recent = (timezone.now() - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%S+0000")
-    old = (timezone.now() - timedelta(days=40)).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    old = (timezone.now() - timedelta(days=100)).strftime("%Y-%m-%dT%H:%M:%S+0000")
     graph.leads = [lead_data(5, created_time=recent), lead_data(6, created_time=old)]
     services.sync_leads()
     assert list(Lead.objects.values_list("external_id", flat=True)) == ["meta:90005"]
@@ -315,19 +315,18 @@ def test_fixed_cost_per_lead_group_dream_dental_it():
     from apps.marketing.models import CampaignGroup, MetaForm
 
     it = CampaignGroup.objects.get(name="Dream Dental IT")
-    assert (it.cost_per_lead, it.spent_before, it.counted_from) == (D("4.00"), D("553.00"), date(2026, 10, 27))
+    assert (it.cost_per_lead, it.spent_before, it.counted_from) == (D("4.00"), None, date(2026, 10, 27))  # €553 dropped 28.10
     MetaForm.objects.create(form_id="F-IT2", name="Dream Dental IT 09 2026")
     before = Lead.objects.create(person=Person.objects.create(first_name="Old"), form_id="F-IT2",
                                  received_at=timezone.make_aware(datetime(2026, 10, 20, 9)))
     after = [Lead.objects.create(person=Person.objects.create(first_name=f"New{i}"), form_id="F-IT2",
                                  received_at=timezone.make_aware(datetime(2026, 10, 28, 9))) for i in range(3)]
     assert services.lead_cost(before) == D("4.00") and services.lead_cost(after[0]) == D("4.00")
-    assert services.ad_spend_total() == D("553.00") + 4 * D("4.00")  # past expense + €4 × every IT lead
-    assert services.past_ad_spend() == D("553.00")
-    assert services.past_ad_spend(date(2026, 10, 1), date(2026, 10, 31)) == D("553.00")  # dated 26.10
+    assert services.ad_spend_total() == 4 * D("4.00")  # €4 × every IT lead, old ones included; nothing else
+    assert services.past_ad_spend() == 0
     assert services.ad_spend_total(date(2026, 11, 1), date(2026, 11, 30)) == 0
     group = next(g for g in services.campaign_groups() if g["name"] == "Dream Dental IT")
-    assert (group["spend"], group["past"], group["cost_per_lead"], group["leads"]) == (D("16.00"), D("553.00"), D("4.00"), 4)
+    assert (group["spend"], group["past"], group["cost_per_lead"], group["leads"]) == (D("16.00"), 0, D("4.00"), 4)
     assert group["cost_per_patient"] is None  # no patients yet: the past expense never inflates per-lead figures
 
 
@@ -339,7 +338,59 @@ def test_campaigns_page_shows_all_ads_ever_to_the_cent(client, django_user_model
 
     from apps.marketing.models import AdSpend
 
-    client.force_login(django_user_model.objects.create_user("boss", password="x" * 12, is_staff=True))
+    client.force_login(django_user_model.objects.create_user("boss", password="x" * 12, is_staff=True, is_superuser=True))
     AdSpend.objects.create(campaign_name="Dream Dental Deni", date=date(2026, 10, 5), spend=D("269.71"), spend_eur=D("269.71"))
     page = client.get(reverse("marketing:campaigns"), {"period": "all"}).content.decode()
     assert "€269.71" in page and "All ads ever" in page
+
+
+def test_meta_imports_and_their_notes_are_not_in_the_history_of_changes():
+    from apps.audit.models import AuditLog
+
+    before = AuditLog.objects.count()
+    services.import_lead({"id": "HIST1", "created_time": "2026-10-20T09:00:00+0000", "form_id": "F1",
+                          "field_data": [{"name": "full_name", "values": ["Lia Neri"]}, {"name": "quale_trattamento", "values": ["impianti"]}]})
+    lead = Lead.objects.get(external_id="meta:HIST1")
+    assert "impianti" in lead.person.person_notes.get().text
+    assert AuditLog.objects.count() == before
+
+
+def test_import_everything_marks_older_leads_old_and_keeps_every_answer(connected, graph):
+    from datetime import timedelta
+
+    from apps.marketing.models import MetaConnection
+
+    services.sync_leads()
+    newest = Lead.objects.order_by("received_at").first()
+    older = (newest.received_at - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    graph.leads.append(lead_data(3, created_time=older))
+    run = services.import_everything()
+    assert run.ok and run.count == 1
+    old = Lead.objects.get(external_id="meta:90003")
+    assert old.is_old and old.person.tags.filter(name="Old").exists()
+    assert old.form_answers["quale_trattamento"] == "impianti" and old.form_answers["full_name"] == "mario.rossi3"
+    assert not Lead.objects.get(external_id="meta:90001").is_old
+    assert MetaConnection.get().old_before == newest.received_at
+    assert services.import_everything().count == 0  # never doubled
+
+
+def test_excel_of_every_lead_owner_only_with_every_question_and_no_campaign(client, django_user_model):
+    import io
+
+    from openpyxl import load_workbook
+
+    services.import_lead(lead_data(7))
+    admin = django_user_model.objects.create_user("adm", password="x" * 12, is_staff=True)
+    client.force_login(admin)
+    assert client.get(reverse("people:lead_excel")).status_code == 404
+    assert "Excel of every lead" not in client.get(reverse("people:lead_list")).content.decode()
+    client.force_login(django_user_model.objects.create_user("own", password="x" * 12, is_staff=True, is_superuser=True))
+    response = client.get(reverse("people:lead_excel"))
+    sheet = load_workbook(io.BytesIO(b"".join(response.streaming_content))).active
+    rows = [[c.value for c in row] for row in sheet.iter_rows()]
+    head, row = rows[0], dict(zip(rows[0], rows[1]))
+    assert "quale_trattamento" in head and row["quale_trattamento"] == "impianti"
+    assert row["Phone"] == "+393451234507" and row["Email"] == "m7@example.com" and row["Facebook or Instagram"] == "Instagram"
+    every_cell = " ".join(str(v) for r in rows for v in r if v is not None)
+    assert "Implants Italia" not in every_cell and "Bari 35-65" not in every_cell and "Video 1" not in every_cell
+    assert "full_name" not in head and "phone_number" not in head  # already their own columns

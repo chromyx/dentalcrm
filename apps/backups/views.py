@@ -20,7 +20,17 @@ def staff_member_required(view):
     return wrapper
 
 
-@staff_member_required
+def owner_required(view):
+    """The Owner only (backups, users, Meta, Google, history of changes, every download). Others get "not found"."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_superuser:
+            raise Http404
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+@owner_required
 def backups_page(request):
     return render(request, "backups/backups.html", {
         "status": service.status(),
@@ -30,7 +40,7 @@ def backups_page(request):
     })
 
 
-@staff_member_required
+@owner_required
 @require_POST
 def backup_now(request):
     tasks.backup_manual.delay()
@@ -38,7 +48,7 @@ def backup_now(request):
     return redirect("backups:page")
 
 
-@staff_member_required
+@owner_required
 @require_POST
 def restore_test_now(request):
     tasks.restore_test.delay()

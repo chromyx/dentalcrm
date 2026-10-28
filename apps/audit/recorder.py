@@ -18,12 +18,24 @@ from django.utils.functional import Promise
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 
 _current_user = contextvars.ContextVar("audit_current_user", default=None)
+_quiet = contextvars.ContextVar("audit_quiet", default=False)
 _registry: dict[type[models.Model], set[str]] = {}
 
 # Never written to the log, whatever the model (spec §20: no passwords or secrets).
 ALWAYS_EXCLUDED = {"password", "last_login", "updated_at", "created_at"}
 SECRET_HINTS = ("password", "secret", "token", "api_key")
 REDACTED = "••••"
+
+
+class system:
+    """`with recorder.system():` work the CRM does by itself (Meta imports, automatic tags and follow-ups) is not
+    written to the history: the history is what people did."""
+
+    def __enter__(self):
+        self._token = _quiet.set(True)
+
+    def __exit__(self, *exc):
+        _quiet.reset(self._token)
 
 
 def set_current_user(user):
@@ -85,6 +97,8 @@ def _snapshot(instance):
 def _write(action, instance, changes):
     from .models import AuditLog
 
+    if _quiet.get():
+        return
     user = _current_user.get()
     authenticated = user is not None and getattr(user, "is_authenticated", False)
     AuditLog.objects.create(

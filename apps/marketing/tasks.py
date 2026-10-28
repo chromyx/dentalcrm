@@ -24,3 +24,12 @@ def sync_spend():
 
     result = run()
     return result.count if result else 0
+
+
+@shared_task(name="marketing.import_everything")
+def import_everything():
+    """Started from Settings → Meta: every lead Meta still has, from every page and form."""
+    from .services import import_everything as run
+
+    result = run()
+    return result.count if result else 0

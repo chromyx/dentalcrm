@@ -138,6 +138,9 @@ class Lead(ArchivableModel, SampleDataMixin):
     lost_reason = models.CharField(_("reason lost"), max_length=200, blank=True)
     notes = models.TextField(_("notes"), blank=True)
     converted_at = models.DateTimeField(_("became patient"), null=True, blank=True)
+    form_answers = models.JSONField(default=dict, blank=True, help_text="Every question of the Meta form and its answer.")
+    is_old = models.BooleanField(_("old lead"), default=False, db_index=True,
+                                 help_text=_("Arrived before the CRM started: kept apart from the daily lists."))
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

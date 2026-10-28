@@ -25,8 +25,11 @@ class MetaConnection(models.Model):
     page_id = models.CharField(max_length=40, blank=True)
     page_name = models.CharField(max_length=200, blank=True)
     active = models.BooleanField(_("import is on"), default=True)
-    import_days = models.PositiveSmallIntegerField(_("import leads from the last … days"), default=14,
+    import_days = models.PositiveSmallIntegerField(_("import leads from the last … days"), default=90,
                                                    help_text=_("Older leads in Meta are left out."))
+    old_before = models.DateTimeField(null=True, blank=True,
+                                      help_text="Set by the first full import: leads received before it are marked Old.")
+    last_full_import = models.DateTimeField(null=True, blank=True)
     connected_at = models.DateTimeField(null=True, blank=True)
     last_leads_sync = models.DateTimeField(null=True, blank=True)
     last_spend_sync = models.DateTimeField(null=True, blank=True)
@@ -58,6 +61,8 @@ class MetaForm(models.Model):
 
     form_id = models.CharField(max_length=40, unique=True)
     name = models.CharField(_("form"), max_length=200)
+    page_id = models.CharField(max_length=40, blank=True)  # the Facebook page it belongs to (Deni, IT...)
+    page_name = models.CharField(max_length=200, blank=True)
     status = models.CharField(max_length=20, blank=True)
     import_enabled = models.BooleanField(_("import leads"), default=True)
     last_lead_at = models.DateTimeField(null=True, blank=True)

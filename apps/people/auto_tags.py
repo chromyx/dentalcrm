@@ -90,8 +90,15 @@ def tag_for(key):
 
 def refresh(person):
     """Add the automatic tags that are true, remove the ones that are not. Returns the keys now set."""
+    from apps.audit import recorder
+
     if person is None or person.pk is None:
         return set()
+    with recorder.system():
+        return _refresh(person)
+
+
+def _refresh(person):
     want = current_keys(person)
     have = {t.key: t for t in person.tags.exclude(key=None)}
     for key in want - set(have):

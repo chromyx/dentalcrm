@@ -22,7 +22,7 @@ def today(request):
     stale_days = ClinicSettings.get().lead_stale_days
     open_follow_ups = FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person")
     working = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.COMPLETED])
-               .filter(converted_at__isnull=True).select_related("person", "source"))
+               .filter(converted_at__isnull=True, is_old=False).select_related("person", "source"))  # Old leads: their own list
     overdue = list(open_follow_ups.filter(due_on__lt=today_date))
     due_today = list(open_follow_ups.filter(due_on=today_date, time__isnull=True))  # timed ones are in the schedule
     from apps.quotations.models import QuotationVersion
@@ -51,7 +51,7 @@ def today(request):
     from apps.visits.services import for_today
 
     context["visits"] = for_today()
-    if request.user.is_staff:
+    if request.user.is_superuser:  # Meta, Google and backup warnings: the Owner's to fix
         from apps.marketing.models import MetaConnection
 
         context["meta"] = MetaConnection.get()
@@ -99,7 +99,7 @@ def _schedule(day):
 def lead_board(request):
     stale_days = ClinicSettings.get().lead_stale_days
     open_fu = Prefetch("person__follow_ups", queryset=FollowUp.objects.filter(status=FollowUp.Status.OPEN), to_attr="open_fu")
-    leads = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.RETURNING])
+    leads = (Lead.objects.filter(is_old=False).exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.RETURNING])
              .exclude(stage=Lead.Stage.COMPLETED, received_at__lt=timezone.now() - timedelta(days=COMPLETED_SHOWN_DAYS))
              .select_related("person", "source").prefetch_related(open_fu, "person__tags")
              # in every column: not contacted yet first, then the newest lead at the top down to the oldest

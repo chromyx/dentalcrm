@@ -12,11 +12,13 @@
     <p><span class="pill status-accepted">{% translate "Connected" %}</span> {{ conn.page_name }}{% if conn.ad_account_id %} · {{ conn.ad_account_id }}{% endif %}</p>
     <dl class="facts">
       <dt>{% translate "Leads last fetched" %}</dt><dd>{{ conn.last_leads_sync|date:"d.m.Y H:i"|default:"—" }}</dd>
+      <dt>{% translate "Every lead last imported" %}</dt><dd>{{ conn.last_full_import|date:"d.m.Y H:i"|default:"—" }}</dd>
       <dt>{% translate "Ad spend last fetched" %}</dt><dd>{% if conn.ad_account_id %}{{ conn.last_spend_sync|date:"d.m.Y H:i"|default:"—" }}{% else %}{% translate "add the ad account ID to fetch spend" %}{% endif %}</dd>
     </dl>
     {% for r in problems %}<p class="warn card small"><strong>{{ r.get_kind_display }} · {% translate "not working" %} ({{ r.started_at|date:"d.m.Y H:i" }}):</strong> {{ r.error }}</p>{% endfor %}
     <div class="actions">
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sync"><button class="btn primary" type="submit">{% translate "Sync now" %}</button></form>
+      <form method="post" data-confirm="{% translate "Import every lead Meta still has, from every page and form? Leads already here are not doubled; older ones get the tag Old." %}" data-ok="{% translate 'Import everything' %}">{% csrf_token %}<input type="hidden" name="action" value="everything"><button class="btn" type="submit">{% translate "Import every lead Meta still has" %}</button></form>
       <form method="post" data-confirm="{% translate "Disconnect Meta? Imported leads and spend stay." %}" data-danger>{% csrf_token %}<input type="hidden" name="action" value="disconnect"><button class="btn" type="submit">{% translate "Disconnect" %}</button></form>
     </div>
     <p class="muted small">{% translate "New leads are fetched every 2 minutes, ad spend every morning." %}</p>

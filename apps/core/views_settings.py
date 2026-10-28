@@ -26,6 +26,7 @@ SECTIONS = {
     "warranty": (WarrantyForm, gettext_lazy("Warranty PDF saved. New preventiv PDFs end with it.")),
 }
 FILE_FIELDS = {"logo": "logo", "icon": "app_icon", "warranty": "warranty_pdf"}
+OWNER_SECTIONS = {"icon", "icon_remove"}
 
 
 @staff_member_required
@@ -42,6 +43,8 @@ def settings_page(request):
 
     if request.method == "POST":
         section = request.POST.get("section")
+        if section in OWNER_SECTIONS and not request.user.is_superuser:
+            raise Http404  # the app icon is the Owner's
         if section in SECTIONS:
             form_class, done = SECTIONS[section]
             field = FILE_FIELDS.get(section)

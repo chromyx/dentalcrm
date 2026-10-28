@@ -37,7 +37,7 @@ def _period(request):
 def overview(request):
     """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes."""
     period, start, end = _period(request)
-    if request.GET.get("export") == "csv":
+    if request.GET.get("export") == "csv" and request.user.is_superuser:  # downloads are the Owner's
         first, last = services.period_range(period, start=start, end=end)
         response = HttpResponse(services.export_csv(first, last), content_type="text/csv; charset=utf-8")
         name = f"finances-{first or 'all'}-{last or 'time'}.csv"

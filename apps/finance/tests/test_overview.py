@@ -61,7 +61,7 @@ def test_clinic_figures(clinic):
 
 
 def test_page_and_export(client, django_user_model, clinic):
-    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True, is_superuser=True))
     html = client.get(reverse("finance:overview"), {"from": "2026-01-01", "to": "2026-01-31"}).content.decode()
     assert "Patients who still owe" in html and "Per patient" not in html
     csv = client.get(reverse("finance:overview"), {"from": "2026-01-01", "to": "2026-01-31", "export": "csv"})

@@ -87,7 +87,7 @@ class ClinicSettings(models.Model):
         help_text=_("Used when a phone number is typed without +country code. Two letters, e.g. IT, AL."),
     )
     lead_stale_days = models.PositiveSmallIntegerField(
-        _("lead turns red after (days without contact)"), default=3,
+        _("lead turns red after (days without contact)"), default=1,
         help_text=_("On the lead board and the Today page."),
     )
     default_currency = models.CharField(

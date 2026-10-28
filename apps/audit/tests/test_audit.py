@@ -14,7 +14,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def admin(django_user_model):
-    return django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True)
+    return django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True, is_superuser=True)
 
 
 @pytest.fixture

@@ -1,6 +1,8 @@
 """Settings → Users (administrators only). There is no public sign-up: only an administrator adds people.
 
-Admin = can open every setting, backups, Meta, Google, exports and this page. Staff = daily work only.
+Owner = everything, including this page, Meta, Google, backups, history and every download.
+Admin = daily work + price list, preventiv texts and clinic settings; sees everything, downloads nothing.
+Staff = daily work only.
 Switching someone off keeps all their history; nobody is ever deleted. An administrator can't switch off or
 demote themselves, so the clinic never ends up without one.
 """
@@ -12,10 +14,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.backups.views import staff_member_required
+from apps.backups.views import owner_required
 
 User = get_user_model()
-ROLE_CHOICES = [("staff", gettext_lazy("Staff: daily work")), ("admin", gettext_lazy("Admin: also settings, backups, users"))]
+ROLE_CHOICES = [("staff", gettext_lazy("Staff: daily work")),
+                ("admin", gettext_lazy("Admin: also price list, preventiv texts and clinic settings; no downloads")),
+                ("owner", gettext_lazy("Owner: everything, users, Meta, backups, history, downloads"))]
+
+
+def role_of(user):
+    return "owner" if user.is_superuser else "admin" if user.is_staff else "staff"
 
 
 class UserForm(forms.ModelForm):
@@ -33,7 +41,7 @@ class UserForm(forms.ModelForm):
         self.editing_self = editing_self
         self.fields["email"].required = True
         if self.instance.pk:
-            self.fields["role"].initial = "admin" if self.instance.is_staff else "staff"
+            self.fields["role"].initial = role_of(self.instance)
             self.fields.pop("password")  # passwords are changed with "Set a new password"
         else:
             self.fields["password"].required = True
@@ -61,7 +69,8 @@ class UserForm(forms.ModelForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         if not self.editing_self:
-            user.is_staff = self.cleaned_data["role"] == "admin"
+            user.is_staff = self.cleaned_data["role"] in ("admin", "owner")
+            user.is_superuser = self.cleaned_data["role"] == "owner"
         if self.cleaned_data.get("password"):
             user.set_password(self.cleaned_data["password"])
         if commit:
@@ -82,13 +91,13 @@ class NewPasswordForm(forms.Form):
         return self.cleaned_data["password"]
 
 
-@staff_member_required
+@owner_required
 def users(request):
     return render(request, "accounts/users.html", {"users": User.objects.order_by("-is_active", "username"),
                                                    "nav_active": "settings"})
 
 
-@staff_member_required
+@owner_required
 def user_edit(request, pk=None):
     user = get_object_or_404(User, pk=pk) if pk else User()
     editing_self = user.pk == request.user.pk

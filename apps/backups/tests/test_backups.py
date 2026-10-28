@@ -214,7 +214,7 @@ class TestFailuresAndStatus:
         assert service.status()["problems"] == ["backup_old"]
 
     def test_pages_and_alert(self, client, django_user_model):
-        client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True))
+        client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True, is_superuser=True))
         assert "Backups need attention" in client.get(reverse("core:home")).content.decode()
         assert client.get(reverse("backups:page")).status_code == 200
         assert "Open Backups" in client.get(reverse("core:settings")).content.decode()

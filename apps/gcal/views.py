@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.backups.views import staff_member_required
+from apps.backups.views import owner_required
 
 from . import google, services
 from .models import GoogleConnection
@@ -25,7 +25,7 @@ def _redirect_uri(request):
     return request.build_absolute_uri(reverse("gcal:callback"))
 
 
-@staff_member_required
+@owner_required
 def google_page(request):
     conn = GoogleConnection.get()
     form = ClientForm(request.POST or None, initial={"client_id": conn.client_id})
@@ -88,7 +88,7 @@ def feed(request, token):
     return response
 
 
-@staff_member_required
+@owner_required
 def callback(request):
     """Google sends the clinic back here after the login."""
     state = request.session.pop("gcal_state", None)

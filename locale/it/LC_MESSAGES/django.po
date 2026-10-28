@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 21:20+0100\n"
+"POT-Creation-Date: 2026-10-28 21:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,50 +17,55 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/accounts/views_users.py:18
+#: apps/accounts/views_users.py:20
 msgid "Staff: daily work"
 msgstr "Personale: lavoro quotidiano"
 
-#: apps/accounts/views_users.py:18
-msgid "Admin: also settings, backups, users"
-msgstr "Amministratore: anche impostazioni, backup, utenti"
+#: apps/accounts/views_users.py:21
+msgid ""
+"Admin: also price list, preventiv texts and clinic settings; no downloads"
+msgstr "Admin: anche listino, testi dei preventivi e impostazioni della clinica; nessun download"
 
 #: apps/accounts/views_users.py:22
+msgid "Owner: everything, users, Meta, backups, history, downloads"
+msgstr "Titolare: tutto, utenti, Meta, backup, cronologia, download"
+
+#: apps/accounts/views_users.py:30
 msgid "role"
 msgstr "ruolo"
 
-#: apps/accounts/views_users.py:23
+#: apps/accounts/views_users.py:31
 msgid "starting password"
 msgstr "password iniziale"
 
-#: apps/accounts/views_users.py:24
+#: apps/accounts/views_users.py:32
 msgid ""
 "At least 12 characters. Tell it to the person in person; they can change it "
 "after logging in."
 msgstr "Almeno 12 caratteri. Comunicala alla persona di persona; potrà cambiarla dopo l'accesso."
 
-#: apps/accounts/views_users.py:29
+#: apps/accounts/views_users.py:37
 msgid "can log in"
 msgstr "può accedere"
 
-#: apps/accounts/views_users.py:48
+#: apps/accounts/views_users.py:56
 msgid "Another user already has this email."
 msgstr "Un altro utente ha già questa email."
 
-#: apps/accounts/views_users.py:73
+#: apps/accounts/views_users.py:82
 msgid "new password"
 msgstr "nuova password"
 
-#: apps/accounts/views_users.py:74
+#: apps/accounts/views_users.py:83
 msgid "At least 12 characters."
 msgstr "Almeno 12 caratteri."
 
-#: apps/accounts/views_users.py:102
+#: apps/accounts/views_users.py:111
 #, python-format
 msgid "New password set for %(name)s."
 msgstr "Nuova password impostata per %(name)s."
 
-#: apps/accounts/views_users.py:106
+#: apps/accounts/views_users.py:115
 #, python-format
 msgid "%(name)s saved."
 msgstr "%(name)s salvato."
@@ -112,12 +117,12 @@ msgid "Running"
 msgstr "In corso"
 
 #: apps/backups/models.py:15 apps/backups/models.py:47
-#: templates/marketing/meta.html:68
+#: templates/marketing/meta.html:70
 msgid "OK"
 msgstr "OK"
 
 #: apps/backups/models.py:16 apps/backups/models.py:48
-#: templates/marketing/meta.html:68
+#: templates/marketing/meta.html:70
 msgid "Failed"
 msgstr "Non riuscito"
 
@@ -130,7 +135,7 @@ msgid "kind"
 msgstr "tipo"
 
 #: apps/backups/models.py:20 apps/finance/models.py:81
-#: apps/finance/models.py:149 apps/people/models.py:279
+#: apps/finance/models.py:149 apps/people/models.py:282
 #: apps/quotations/models.py:70 apps/visits/models.py:28
 #: apps/visits/models.py:136
 msgid "status"
@@ -148,12 +153,12 @@ msgstr "terminato"
 msgid "verified"
 msgstr "verificato"
 
-#: apps/backups/views.py:37
+#: apps/backups/views.py:47
 msgid ""
 "Backup started. It runs in the background; refresh this page in a minute."
 msgstr "Backup avviato. Viene eseguito in background; aggiorna questa pagina tra un minuto."
 
-#: apps/backups/views.py:45
+#: apps/backups/views.py:55
 msgid ""
 "Restore test started. It runs in the background; refresh this page in a "
 "minute."
@@ -228,7 +233,7 @@ msgid ""
 msgstr "Facoltativo. Mostrato barrato accanto al prezzo quando il preventivo mostra il risparmio."
 
 #: apps/catalogue/models.py:58 apps/finance/models.py:84
-#: apps/finance/models.py:145 apps/marketing/models.py:84
+#: apps/finance/models.py:145 apps/marketing/models.py:89
 #: apps/quotations/forms.py:59 apps/quotations/models.py:72
 #: apps/visits/models.py:32
 msgid "currency"
@@ -273,7 +278,7 @@ msgid "services"
 msgstr "servizi"
 
 #: apps/catalogue/models.py:82 apps/core/models.py:138
-#: apps/marketing/models.py:138 apps/people/models.py:21
+#: apps/marketing/models.py:143 apps/people/models.py:21
 msgid "name"
 msgstr "nome"
 
@@ -339,7 +344,7 @@ msgstr "Nota clinica"
 
 #: apps/catalogue/models.py:128 apps/documents/models.py:26
 #: apps/finance/models.py:77 apps/finance/models.py:121
-#: apps/people/models.py:226
+#: apps/people/models.py:229
 msgid "Other"
 msgstr "Altro"
 
@@ -643,25 +648,25 @@ msgid "valid from"
 msgstr "valido dal"
 
 #: apps/core/models.py:173 apps/finance/models.py:89
-#: apps/marketing/models.py:89 apps/people/forms.py:37
-#: apps/people/models.py:156 apps/people/models.py:163
+#: apps/marketing/models.py:94 apps/people/forms.py:37
+#: apps/people/models.py:159 apps/people/models.py:166
 #: apps/visits/models.py:137
 msgid "note"
 msgstr "nota"
 
-#: apps/core/navigation.py:24 apps/people/models.py:309 templates/base.html:44
+#: apps/core/navigation.py:24 apps/people/models.py:312 templates/base.html:44
 #: templates/base.html:62 templates/people/coming_up.html:6
 #: templates/people/today.html:3 templates/people/today.html:4
 #: templates/people/today.html:7
 msgid "Today"
 msgstr "Oggi"
 
-#: apps/core/navigation.py:25 apps/marketing/models.py:115
-#: templates/base.html:64 templates/finance/overview.html:84
-#: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:45
-#: templates/people/lead_form.html:6 templates/people/lead_list.html:3
-#: templates/people/lead_list.html:4 templates/people/lead_list.html:7
-#: templates/people/person_detail.html:8
+#: apps/core/navigation.py:25 apps/marketing/lead_excel.py:69
+#: apps/marketing/models.py:120 templates/base.html:64
+#: templates/finance/overview.html:84 templates/marketing/campaigns.html:26
+#: templates/marketing/campaigns.html:45 templates/people/lead_form.html:6
+#: templates/people/lead_list.html:3 templates/people/lead_list.html:4
+#: templates/people/lead_list.html:7 templates/people/person_detail.html:8
 msgid "Leads"
 msgstr "Contatti"
 
@@ -673,7 +678,7 @@ msgstr "Contatti"
 msgid "Patients"
 msgstr "Pazienti"
 
-#: apps/core/navigation.py:27 apps/people/views.py:159
+#: apps/core/navigation.py:27 apps/people/views.py:178
 #: templates/people/search.html:11 templates/quotations/list.html:3
 #: templates/quotations/list.html:4 templates/quotations/list.html:6
 msgid "Preventivi"
@@ -733,33 +738,33 @@ msgstr "Icona salvata. I telefoni la mostrano la prossima volta che il CRM viene
 msgid "Warranty PDF saved. New preventiv PDFs end with it."
 msgstr "PDF della garanzia salvato. I nuovi PDF dei preventivi finiscono con questo."
 
-#: apps/core/views_settings.py:63
+#: apps/core/views_settings.py:66
 msgid "Logo removed."
 msgstr "Logo rimosso."
 
-#: apps/core/views_settings.py:70
+#: apps/core/views_settings.py:73
 msgid "App icon removed. The standard icon is used again."
 msgstr "Icona tolta. Si usa di nuovo l'icona standard."
 
-#: apps/core/views_settings.py:77
+#: apps/core/views_settings.py:80
 msgid "Warranty PDF removed. Preventiv PDFs end without it."
 msgstr "PDF della garanzia rimosso. I PDF dei preventivi finiscono senza."
 
-#: apps/core/views_settings.py:85
+#: apps/core/views_settings.py:88
 #, python-format
 msgid "Could not read the Bank of Albania rate: %(error)s"
 msgstr "Impossibile leggere il cambio della Banca d'Albania: %(error)s"
 
-#: apps/core/views_settings.py:87
+#: apps/core/views_settings.py:90
 #, python-format
 msgid "Rate updated: %(rate)s."
 msgstr "Cambio aggiornato: %(rate)s."
 
-#: apps/core/views_settings.py:87
+#: apps/core/views_settings.py:90
 msgid "Already up to date."
 msgstr "Già aggiornato."
 
-#: apps/core/views_settings.py:93
+#: apps/core/views_settings.py:96
 msgid "New exchange rate saved. Earlier amounts keep the rate they used."
 msgstr "Nuovo tasso di cambio salvato. Gli importi precedenti mantengono il tasso usato."
 
@@ -836,7 +841,7 @@ msgid "Filled in from the camera when the photo has it."
 msgstr "Compilata dalla fotocamera quando la foto la contiene."
 
 #: apps/documents/models.py:42 apps/finance/models.py:154
-#: apps/people/forms.py:116 apps/people/models.py:139 apps/people/models.py:164
+#: apps/people/forms.py:116 apps/people/models.py:139 apps/people/models.py:167
 msgid "notes"
 msgstr "note"
 
@@ -912,7 +917,7 @@ msgid "Saved."
 msgstr "Salvato."
 
 #: apps/documents/views.py:103 apps/finance/views.py:114
-#: apps/finance/views.py:181 apps/people/views.py:331 apps/visits/views.py:91
+#: apps/finance/views.py:181 apps/people/views.py:350 apps/visits/views.py:91
 msgid "Restored."
 msgstr "Ripristinato."
 
@@ -970,7 +975,7 @@ msgstr "Bonifico"
 msgid "Financing partner"
 msgstr "Finanziamento"
 
-#: apps/finance/models.py:80 apps/people/models.py:275
+#: apps/finance/models.py:80 apps/people/models.py:278
 msgid "type"
 msgstr "tipo"
 
@@ -985,7 +990,7 @@ msgid "amount"
 msgstr "importo"
 
 #: apps/finance/models.py:85 apps/finance/models.py:146
-#: apps/marketing/models.py:80 apps/people/forms.py:211
+#: apps/marketing/models.py:85 apps/people/forms.py:214
 #: apps/visits/models.py:29
 msgid "date"
 msgstr "data"
@@ -1055,7 +1060,7 @@ msgstr "Clinica"
 
 #: apps/finance/models.py:135 templates/finance/receipt_pdf.html:30
 #: templates/finance/received.html:32 templates/people/archived.html:18
-#: templates/people/lead_board.html:27 templates/people/lead_list.html:43
+#: templates/people/lead_board.html:27 templates/people/lead_list.html:45
 #: templates/people/patient_list.html:28 templates/people/person_detail.html:37
 #: templates/people/search.html:22
 msgid "Patient"
@@ -1294,6 +1299,79 @@ msgstr "Accesso Google annullato."
 msgid "Connected to Google Calendar (%(n)s events added)."
 msgstr "Collegato a Google Calendar (%(n)s eventi aggiunti)."
 
+#: apps/marketing/lead_excel.py:70 apps/people/models.py:118
+#: apps/people/models.py:179
+msgid "Arrived"
+msgstr "Arrivato"
+
+#: apps/marketing/lead_excel.py:70 templates/people/person_detail.html:183
+msgid "First name"
+msgstr "Nome"
+
+#: apps/marketing/lead_excel.py:70 templates/people/person_detail.html:184
+msgid "Last name"
+msgstr "Cognome"
+
+#: apps/marketing/lead_excel.py:70
+msgid "Name as typed"
+msgstr "Nome come scritto"
+
+#: apps/marketing/lead_excel.py:70 templates/people/person_detail.html:186
+msgid "Phone"
+msgstr "Telefono"
+
+#: apps/marketing/lead_excel.py:70 apps/people/models.py:224
+#: templates/accounts/users.html:14 templates/people/person_detail.html:62
+#: templates/people/person_detail.html:63
+#: templates/people/person_detail.html:188
+msgid "Email"
+msgstr "Email"
+
+#: apps/marketing/lead_excel.py:71
+msgid "Page"
+msgstr "Pagina"
+
+#: apps/marketing/lead_excel.py:71
+msgid "Facebook or Instagram"
+msgstr "Facebook o Instagram"
+
+#: apps/marketing/lead_excel.py:71 templates/people/lead_list.html:24
+msgid "Source"
+msgstr "Provenienza"
+
+#: apps/marketing/lead_excel.py:71 templates/people/_timeline.html:20
+#: templates/people/lead_board.html:35
+msgid "Stage"
+msgstr "Fase"
+
+#: apps/marketing/lead_excel.py:71
+msgid "Contact logged"
+msgstr "Contatto registrato"
+
+#: apps/marketing/lead_excel.py:71
+msgid "Last contact"
+msgstr "Ultimo contatto"
+
+#: apps/marketing/lead_excel.py:72
+msgid "Became patient"
+msgstr "Diventato paziente"
+
+#: apps/marketing/lead_excel.py:72
+msgid "Old lead"
+msgstr "Contatto vecchio"
+
+#: apps/marketing/lead_excel.py:72 templates/people/patient_list.html:29
+msgid "Tags"
+msgstr "Tag"
+
+#: apps/marketing/lead_excel.py:80 apps/marketing/lead_excel.py:82
+msgid "yes"
+msgstr "sì"
+
+#: apps/marketing/lead_excel.py:80 apps/marketing/lead_excel.py:82
+msgid "no"
+msgstr "no"
+
 #: apps/marketing/models.py:24
 msgid "ad account ID"
 msgstr "ID account pubblicitario"
@@ -1314,82 +1392,82 @@ msgstr "importa i contatti degli ultimi … giorni"
 msgid "Older leads in Meta are left out."
 msgstr "I contatti più vecchi in Meta vengono esclusi."
 
-#: apps/marketing/models.py:60
+#: apps/marketing/models.py:63
 msgid "form"
 msgstr "modulo"
 
-#: apps/marketing/models.py:62
+#: apps/marketing/models.py:67
 msgid "import leads"
 msgstr "importa contatti"
 
-#: apps/marketing/models.py:77 apps/people/models.py:238
+#: apps/marketing/models.py:82 apps/people/models.py:241
 msgid "Entered by hand"
 msgstr "Inserito a mano"
 
-#: apps/marketing/models.py:82 apps/people/forms.py:110
+#: apps/marketing/models.py:87 apps/people/forms.py:110
 #: apps/people/models.py:127
 msgid "campaign"
 msgstr "campagna"
 
-#: apps/marketing/models.py:83
+#: apps/marketing/models.py:88
 msgid "spend"
 msgstr "spesa"
 
-#: apps/marketing/models.py:116 templates/marketing/campaigns.html:25
+#: apps/marketing/models.py:121 templates/marketing/campaigns.html:25
 msgid "Ad spend"
 msgstr "Spesa pubblicitaria"
 
-#: apps/marketing/models.py:117
+#: apps/marketing/models.py:122
 msgid "Forms"
 msgstr "Moduli"
 
-#: apps/marketing/models.py:139
+#: apps/marketing/models.py:144
 msgid "words"
 msgstr "parole"
 
-#: apps/marketing/models.py:139
+#: apps/marketing/models.py:144
 msgid "Comma-separated, e.g. Deni or IT"
 msgstr "Separate da virgole, es. Deni o IT"
 
-#: apps/marketing/models.py:143
+#: apps/marketing/models.py:148
 msgid "fixed cost per lead (€)"
 msgstr "costo fisso per contatto (€)"
 
-#: apps/marketing/models.py:144
+#: apps/marketing/models.py:149
 msgid "spent before (€)"
 msgstr "speso prima (€)"
 
-#: apps/marketing/models.py:145
+#: apps/marketing/models.py:150
 msgid "counted from"
 msgstr "conteggiato dal"
 
-#: apps/marketing/services.py:79
+#: apps/marketing/services.py:80
 msgid ""
 "This key doesn't give access to any Facebook page. Assign the clinic's page "
 "to the system user."
 msgstr "Questa chiave non dà accesso a nessuna pagina Facebook. Assegna la pagina della clinica all'utente di sistema."
 
-#: apps/marketing/services.py:215
+#: apps/marketing/services.py:288
 #, python-format
 msgid "Phone as typed (check it): %(phone)s"
 msgstr "Telefono come scritto (da controllare): %(phone)s"
 
-#: apps/marketing/services.py:217 apps/marketing/services.py:250
+#: apps/marketing/services.py:290 apps/marketing/services.py:323
 msgid "Answers from the Meta form:"
 msgstr "Risposte dal modulo Meta:"
 
-#: apps/marketing/services.py:416 apps/marketing/services.py:524
-#: apps/people/services.py:282 apps/people/views.py:128
+#: apps/marketing/services.py:489 apps/marketing/services.py:597
+#: apps/people/services.py:299 apps/people/views.py:147
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
 
-#: apps/marketing/services.py:417 apps/marketing/services.py:431
-#: apps/marketing/services.py:534
+#: apps/marketing/services.py:490 apps/marketing/services.py:504
+#: apps/marketing/services.py:607
 msgid "Other campaigns"
 msgstr "Altre campagne"
 
-#: apps/marketing/services.py:543
+#: apps/marketing/services.py:616
 #, python-format
 msgid "Before the CRM (until %(date)s)"
 msgstr "Prima del CRM (fino al %(date)s)"
@@ -1429,19 +1507,25 @@ msgstr "Gruppi di campagne salvati."
 msgid "Synced with Meta."
 msgstr "Sincronizzato con Meta."
 
-#: apps/marketing/views.py:93
+#: apps/marketing/views.py:95
+msgid ""
+"Importing every lead Meta still has, from every page and form. It runs in "
+"the background: refresh this page in a minute or two."
+msgstr "Importazione di tutti i contatti che Meta conserva ancora, da ogni pagina e modulo. Avviene in background: ricarica la pagina tra un paio di minuti."
+
+#: apps/marketing/views.py:100
 msgid "Disconnected. Imported leads and spend stay in the CRM."
 msgstr "Scollegato. Contatti e spese importati restano nel CRM."
 
-#: apps/marketing/views.py:107
+#: apps/marketing/views.py:114
 msgid "Use the same name as the leads' campaign, e.g. “Google – implants”."
 msgstr "Usa lo stesso nome della campagna dei contatti, es. “Google – impianti”."
 
-#: apps/marketing/views.py:147
+#: apps/marketing/views.py:154
 msgid "Spend saved."
 msgstr "Spesa salvata."
 
-#: apps/marketing/views.py:157
+#: apps/marketing/views.py:164
 msgid "Spend removed."
 msgstr "Spesa tolta."
 
@@ -1550,7 +1634,7 @@ msgstr "cognome"
 msgid "No follow-up"
 msgstr "Nessun richiamo"
 
-#: apps/people/forms.py:163 apps/people/models.py:311
+#: apps/people/forms.py:163 apps/people/models.py:314
 #: templates/people/today.html:65
 msgid "Tomorrow"
 msgstr "Domani"
@@ -1571,7 +1655,7 @@ msgstr "Scegli una data"
 msgid "how"
 msgstr "come"
 
-#: apps/people/forms.py:168 apps/people/models.py:244 apps/people/models.py:281
+#: apps/people/forms.py:168 apps/people/models.py:247 apps/people/models.py:284
 msgid "result"
 msgstr "esito"
 
@@ -1599,7 +1683,7 @@ msgstr "fase del contatto"
 msgid "why lost"
 msgstr "perché perso"
 
-#: apps/people/forms.py:176 apps/people/models.py:242
+#: apps/people/forms.py:176 apps/people/models.py:245
 msgid "when"
 msgstr "quando"
 
@@ -1607,20 +1691,20 @@ msgstr "quando"
 msgid "Change only to record an earlier contact."
 msgstr "Cambia solo per registrare un contatto precedente."
 
-#: apps/people/forms.py:185
+#: apps/people/forms.py:188
 #, python-format
 msgid "Keep: %(stage)s"
 msgstr "Mantieni: %(stage)s"
 
-#: apps/people/forms.py:191
+#: apps/people/forms.py:194
 msgid "Pick the follow-up date."
 msgstr "Scegli la data del richiamo."
 
-#: apps/people/forms.py:193 apps/people/services.py:161
+#: apps/people/forms.py:196 apps/people/services.py:161
 msgid "Say why the lead was lost."
 msgstr "Indica perché il contatto è stato perso."
 
-#: apps/people/forms.py:223
+#: apps/people/forms.py:226
 msgid "A call needs a time."
 msgstr "Una chiamata ha bisogno di un orario."
 
@@ -1681,7 +1765,7 @@ msgstr "persone"
 msgid "New"
 msgstr "Nuovo"
 
-#: apps/people/models.py:112 templates/people/lead_list.html:16
+#: apps/people/models.py:112 templates/people/lead_list.html:17
 msgid "Contacted"
 msgstr "Contattato"
 
@@ -1693,8 +1777,8 @@ msgstr "Informazioni inviate"
 msgid "Follow-up due"
 msgstr "Da richiamare"
 
-#: apps/people/models.py:116 apps/people/models.py:173
-#: apps/people/models.py:232
+#: apps/people/models.py:116 apps/people/models.py:176
+#: apps/people/models.py:235
 msgid "Interested"
 msgstr "Interessato"
 
@@ -1702,23 +1786,19 @@ msgstr "Interessato"
 msgid "Booked"
 msgstr "Prenotato"
 
-#: apps/people/models.py:118 apps/people/models.py:176
-msgid "Arrived"
-msgstr "Arrivato"
-
 #: apps/people/models.py:119
 msgid "Treatment ongoing"
 msgstr "Trattamento in corso"
 
-#: apps/people/models.py:120 apps/people/models.py:179
+#: apps/people/models.py:120 apps/people/models.py:182
 msgid "Completed"
 msgstr "Completato"
 
-#: apps/people/models.py:121 templates/people/lead_list.html:19
+#: apps/people/models.py:121 templates/people/lead_list.html:20
 msgid "Lost"
 msgstr "Perso"
 
-#: apps/people/models.py:122 apps/people/models.py:180
+#: apps/people/models.py:122 apps/people/models.py:183
 msgid "Returning patient"
 msgstr "Paziente di ritorno"
 
@@ -1746,189 +1826,190 @@ msgstr "motivo della perdita"
 msgid "became patient"
 msgstr "diventato paziente"
 
-#: apps/people/models.py:145
+#: apps/people/models.py:142
+msgid "old lead"
+msgstr "contatto vecchio"
+
+#: apps/people/models.py:143
+msgid "Arrived before the CRM started: kept apart from the daily lists."
+msgstr "Arrivato prima dell'inizio del CRM: tenuto fuori dalle liste quotidiane."
+
+#: apps/people/models.py:148
 msgid "lead"
 msgstr "contatto"
 
-#: apps/people/models.py:146
+#: apps/people/models.py:149
 msgid "leads"
 msgstr "contatti"
 
-#: apps/people/models.py:157
+#: apps/people/models.py:160
 msgid "pinned"
 msgstr "fissata"
 
-#: apps/people/models.py:158
+#: apps/people/models.py:161
 msgid "written"
 msgstr "scritta"
 
-#: apps/people/models.py:172
+#: apps/people/models.py:175
 msgid "Lead converted"
 msgstr "Contatto convertito"
 
-#: apps/people/models.py:174
+#: apps/people/models.py:177
 msgid "Visit planned"
 msgstr "Visita pianificata"
 
-#: apps/people/models.py:175
+#: apps/people/models.py:178
 msgid "Travel booked"
 msgstr "Viaggio prenotato"
 
-#: apps/people/models.py:177
+#: apps/people/models.py:180
 msgid "Treatment in progress"
 msgstr "Trattamento in corso"
 
-#: apps/people/models.py:178
+#: apps/people/models.py:181
 msgid "Second visit required"
 msgstr "Seconda visita necessaria"
 
-#: apps/people/models.py:181
+#: apps/people/models.py:184
 msgid "Lost or inactive"
 msgstr "Perso o inattivo"
 
-#: apps/people/models.py:185
+#: apps/people/models.py:188
 msgid "from lead"
 msgstr "dal contatto"
 
-#: apps/people/models.py:187
+#: apps/people/models.py:190
 msgid "journey"
 msgstr "percorso"
 
-#: apps/people/models.py:188
+#: apps/people/models.py:191
 msgid "confirmed to come"
 msgstr "confermato che verrà"
 
-#: apps/people/models.py:192 templates/people/_duplicates.html:7
+#: apps/people/models.py:195 templates/people/_duplicates.html:7
 msgid "patient"
 msgstr "paziente"
 
-#: apps/people/models.py:193
+#: apps/people/models.py:196
 msgid "patients"
 msgstr "pazienti"
 
-#: apps/people/models.py:220 apps/people/models.py:271
+#: apps/people/models.py:223 apps/people/models.py:274
 msgid "Phone call"
 msgstr "Telefonata"
 
-#: apps/people/models.py:221 templates/accounts/users.html:14
-#: templates/people/person_detail.html:62
-#: templates/people/person_detail.html:63
-#: templates/people/person_detail.html:188
-msgid "Email"
-msgstr "Email"
-
-#: apps/people/models.py:223
+#: apps/people/models.py:226
 msgid "Facebook / Instagram message"
 msgstr "Messaggio Facebook / Instagram"
 
-#: apps/people/models.py:224 apps/people/models.py:272
+#: apps/people/models.py:227 apps/people/models.py:275
 #: templates/people/person_detail.html:117
 msgid "Video call"
 msgstr "Videochiamata"
 
-#: apps/people/models.py:225
+#: apps/people/models.py:228
 msgid "In person"
 msgstr "Di persona"
 
-#: apps/people/models.py:229
+#: apps/people/models.py:232
 msgid "Spoke with them"
 msgstr "Ho parlato con lui/lei"
 
-#: apps/people/models.py:230
+#: apps/people/models.py:233
 msgid "No answer"
 msgstr "Nessuna risposta"
 
-#: apps/people/models.py:231
+#: apps/people/models.py:234
 msgid "Left a message"
 msgstr "Lasciato un messaggio"
 
-#: apps/people/models.py:233
+#: apps/people/models.py:236
 msgid "Not interested"
 msgstr "Non interessato"
 
-#: apps/people/models.py:234
+#: apps/people/models.py:237
 msgid "Booked a visit"
 msgstr "Ha prenotato una visita"
 
-#: apps/people/models.py:235
+#: apps/people/models.py:238
 msgid "They contacted us"
 msgstr "Ci ha contattato"
 
-#: apps/people/models.py:239
+#: apps/people/models.py:242
 msgid "Synced from an integration"
 msgstr "Sincronizzato da un'integrazione"
 
-#: apps/people/models.py:243
+#: apps/people/models.py:246
 msgid "channel"
 msgstr "canale"
 
-#: apps/people/models.py:245
+#: apps/people/models.py:248
 msgid "summary"
 msgstr "riepilogo"
 
-#: apps/people/models.py:251
+#: apps/people/models.py:254
 msgid "contact"
 msgstr "contatto"
 
-#: apps/people/models.py:252
+#: apps/people/models.py:255
 msgid "contacts"
 msgstr "contatti"
 
-#: apps/people/models.py:265
+#: apps/people/models.py:268
 msgid "To do"
 msgstr "Da fare"
 
-#: apps/people/models.py:266 templates/people/_fu_row.html:9
+#: apps/people/models.py:269 templates/people/_fu_row.html:9
 #: templates/people/_schedule_row.html:6
 #: templates/people/person_detail.html:110 templates/visits/visit_form.html:97
 msgid "Done"
 msgstr "Fatto"
 
-#: apps/people/models.py:267
+#: apps/people/models.py:270
 msgid "Cancelled"
 msgstr "Annullato"
 
-#: apps/people/models.py:270 templates/people/_timeline.html:18
+#: apps/people/models.py:273 templates/people/_timeline.html:18
 #: templates/people/follow_up_form.html:3
 #: templates/people/follow_up_form.html:4 templates/people/lead_board.html:34
 #: templates/people/person_detail.html:116
 msgid "Follow-up"
 msgstr "Richiamo"
 
-#: apps/people/models.py:276
+#: apps/people/models.py:279
 msgid "due"
 msgstr "scadenza"
 
-#: apps/people/models.py:277
+#: apps/people/models.py:280
 msgid "time"
 msgstr "ora"
 
-#: apps/people/models.py:277
+#: apps/people/models.py:280
 msgid "Optional. With a time it shows in Today's schedule."
 msgstr "Facoltativo. Con un orario appare nel programma di Oggi."
 
-#: apps/people/models.py:278
+#: apps/people/models.py:281
 msgid "reason"
 msgstr "motivo"
 
-#: apps/people/models.py:280
+#: apps/people/models.py:283
 msgid "done"
 msgstr "fatto"
 
-#: apps/people/models.py:287
+#: apps/people/models.py:290
 msgid "follow-up"
 msgstr "richiamo"
 
-#: apps/people/models.py:288
+#: apps/people/models.py:291
 msgid "follow-ups"
 msgstr "richiami"
 
-#: apps/people/models.py:313
+#: apps/people/models.py:316
 #, python-format
 msgid "In %(n)s days"
 msgstr "Tra %(n)s giorni"
 
-#: apps/people/models.py:314
+#: apps/people/models.py:317
 #, python-format
 msgid "%(n)s day late"
 msgid_plural "%(n)s days late"
@@ -1944,7 +2025,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:283
+#: apps/people/services.py:80 apps/people/views.py:302
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -1956,11 +2037,19 @@ msgstr "Questa persona non è un paziente."
 msgid "Unknown stage."
 msgstr "Fase sconosciuta."
 
-#: apps/people/services.py:196 templates/people/log_contact.html:8
+#: apps/people/services.py:208 templates/people/log_contact.html:8
 msgid "Follow up"
 msgstr "Richiamare"
 
-#: apps/people/services.py:284
+#: apps/people/services.py:212
+msgid "No answer: try again"
+msgstr "Nessuna risposta: riprova"
+
+#: apps/people/services.py:212
+msgid "Check back after the last contact"
+msgstr "Ricontatta dopo l'ultimo contatto"
+
+#: apps/people/services.py:301
 msgid "No campaign"
 msgstr "Nessuna campagna"
 
@@ -1999,74 +2088,74 @@ msgstr "Prossima visita"
 msgid "Still to pay"
 msgstr "Da pagare"
 
-#: apps/people/views.py:141
+#: apps/people/views.py:160
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:143 templates/base.html:72
+#: apps/people/views.py:162 templates/base.html:72
 #: templates/people/patient_list.html:9
 msgid "New patient"
 msgstr "Nuovo paziente"
 
-#: apps/people/views.py:150
+#: apps/people/views.py:169
 msgid "Lead saved."
 msgstr "Contatto salvato."
 
-#: apps/people/views.py:158
+#: apps/people/views.py:177
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:160 templates/people/coming_up.html:10
+#: apps/people/views.py:179 templates/people/coming_up.html:10
 #: templates/people/today.html:71 templates/quotations/version.html:221
 msgid "Visits"
 msgstr "Visite"
 
-#: apps/people/views.py:161
+#: apps/people/views.py:180
 msgid "Money"
 msgstr "Soldi"
 
-#: apps/people/views.py:162 templates/documents/compare.html:6
+#: apps/people/views.py:181 templates/documents/compare.html:6
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:163 templates/people/person_detail.html:215
+#: apps/people/views.py:182 templates/people/person_detail.html:215
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:273
+#: apps/people/views.py:292
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:275
+#: apps/people/views.py:294
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:290
+#: apps/people/views.py:309
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:318
+#: apps/people/views.py:337
 #, python-format
 msgid "%(name)s is a lead again."
 msgstr "%(name)s è di nuovo un contatto."
 
-#: apps/people/views.py:338
+#: apps/people/views.py:357
 #, python-format
 msgid ""
 "%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
 msgstr "%(name)s archiviato. Non è stato cancellato nulla: Pazienti → Archiviati lo riporta indietro."
 
-#: apps/people/views.py:363 apps/people/views.py:374
+#: apps/people/views.py:382 apps/people/views.py:393
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:365
+#: apps/people/views.py:384
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:391
+#: apps/people/views.py:410
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
@@ -2803,7 +2892,7 @@ msgstr "Questo è il tuo account: ruolo e accesso non si possono disattivare qui
 #: templates/catalogue/service_list.html:33
 #: templates/catalogue/text_form.html:11 templates/documents/detail.html:32
 #: templates/gcal/google.html:53 templates/gcal/google.html:73
-#: templates/marketing/meta.html:57 templates/marketing/spend_form.html:12
+#: templates/marketing/meta.html:59 templates/marketing/spend_form.html:12
 #: templates/people/contact_edit.html:13
 #: templates/people/follow_up_form.html:12 templates/people/person_form.html:27
 #: templates/quotations/version.html:132
@@ -2825,9 +2914,9 @@ msgstr "Imposta nuova password"
 
 #: templates/accounts/users.html:11
 msgid ""
-"Nobody can sign up by themselves: only an administrator adds people here. "
-"Switching someone off stops their login and keeps all their history."
-msgstr "Nessuno può registrarsi da solo: solo un amministratore aggiunge le persone qui. Disattivare qualcuno blocca il suo accesso e conserva tutta la sua cronologia."
+"Nobody can sign up by themselves: only the Owner adds people here. Switching "
+"someone off stops their login and keeps all their history."
+msgstr "Nessuno può registrarsi da solo: solo il Titolare aggiunge persone qui. Disattivare qualcuno blocca il suo accesso e conserva tutta la sua cronologia."
 
 #: templates/accounts/users.html:14
 msgid "User"
@@ -2850,6 +2939,10 @@ msgid "switched off"
 msgstr "disattivato"
 
 #: templates/accounts/users.html:20
+msgid "Owner"
+msgstr "Titolare"
+
+#: templates/accounts/users.html:20
 msgid "Admin"
 msgstr "Amministratore"
 
@@ -2864,7 +2957,7 @@ msgid "Edit"
 msgstr "Modifica"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:24
+#: templates/audit/history.html:7 templates/core/settings.html:23
 msgid "History of changes"
 msgstr "Cronologia delle modifiche"
 
@@ -3065,7 +3158,7 @@ msgid "Log out"
 msgstr "Esci"
 
 #: templates/base.html:46 templates/people/archived.html:9
-#: templates/people/lead_board.html:14 templates/people/lead_list.html:13
+#: templates/people/lead_board.html:14 templates/people/lead_list.html:14
 #: templates/people/patient_list.html:13 templates/people/search.html:3
 #: templates/people/search.html:4 templates/people/search.html:7
 #: templates/quotations/list.html:9
@@ -3362,26 +3455,26 @@ msgstr "PDF della garanzia"
 msgid "At the end of every preventiv"
 msgstr "Alla fine di ogni preventivo"
 
-#: templates/core/settings.html:14 templates/core/settings.html:74
+#: templates/core/settings.html:14 templates/core/settings.html:87
+msgid "Preventiv defaults"
+msgstr "Impostazioni dei preventivi"
+
+#: templates/core/settings.html:14
+msgid "Validity, colours, currency"
+msgstr "Validità, colori, valuta"
+
+#: templates/core/settings.html:15
+msgid "Exchange rate"
+msgstr "Cambio"
+
+#: templates/core/settings.html:17 templates/core/settings.html:74
 #: templates/core/settings.html:76
 msgid "App icon"
 msgstr "Icona dell'app"
 
-#: templates/core/settings.html:14
+#: templates/core/settings.html:17
 msgid "Browser tab and home screen"
 msgstr "Scheda del browser e schermata home"
-
-#: templates/core/settings.html:15 templates/core/settings.html:87
-msgid "Preventiv defaults"
-msgstr "Impostazioni dei preventivi"
-
-#: templates/core/settings.html:15
-msgid "Validity, colours, currency"
-msgstr "Validità, colori, valuta"
-
-#: templates/core/settings.html:16
-msgid "Exchange rate"
-msgstr "Cambio"
 
 #: templates/core/settings.html:18
 msgid "Leads and ad spend"
@@ -3403,7 +3496,7 @@ msgstr "Chi può accedere, e il suo ruolo"
 msgid "Every night, tested weekly"
 msgstr "Ogni notte, verificati ogni settimana"
 
-#: templates/core/settings.html:24
+#: templates/core/settings.html:23
 msgid "Who changed what, when"
 msgstr "Chi ha cambiato cosa, e quando"
 
@@ -3972,7 +4065,7 @@ msgid "All campaign figures"
 msgstr "Tutti i dati delle campagne"
 
 #: templates/finance/overview.html:84 templates/marketing/campaigns.html:45
-#: templates/people/lead_list.html:27 templates/people/person_detail.html:201
+#: templates/people/lead_list.html:29 templates/people/person_detail.html:201
 msgid "Campaign"
 msgstr "Campagna"
 
@@ -3999,7 +4092,7 @@ msgstr "spesa passata"
 msgid "Counted in the costs, not in cost per lead or per patient."
 msgstr "Conteggiata nei costi, non nel costo per contatto o per paziente."
 
-#: templates/finance/overview.html:121 templates/people/lead_list.html:28
+#: templates/finance/overview.html:121 templates/people/lead_list.html:30
 msgid "All campaigns"
 msgstr "Tutte le campagne"
 
@@ -4173,7 +4266,7 @@ msgid "optional, direct connection"
 msgstr "facoltativo, collegamento diretto"
 
 #: templates/gcal/google.html:32 templates/marketing/meta.html:10
-#: templates/people/lead_list.html:14 templates/quotations/list.html:10
+#: templates/people/lead_list.html:15 templates/quotations/list.html:10
 msgid "Status"
 msgstr "Stato"
 
@@ -4189,7 +4282,7 @@ msgstr "Ultima sincronizzazione"
 msgid "Last problem"
 msgstr "Ultimo problema"
 
-#: templates/gcal/google.html:38 templates/marketing/meta.html:19
+#: templates/gcal/google.html:38 templates/marketing/meta.html:20
 msgid "Sync now"
 msgstr "Sincronizza ora"
 
@@ -4197,7 +4290,7 @@ msgstr "Sincronizza ora"
 msgid "Disconnect Google Calendar? The events already there stay."
 msgstr "Scollegare Google Calendar? Gli eventi già presenti restano."
 
-#: templates/gcal/google.html:39 templates/marketing/meta.html:20
+#: templates/gcal/google.html:39 templates/marketing/meta.html:22
 msgid "Disconnect"
 msgstr "Scollega"
 
@@ -4222,7 +4315,7 @@ msgid ""
 "In Google Cloud, add this exact address as an “Authorised redirect URI”:"
 msgstr "In Google Cloud, aggiungi esattamente questo indirizzo come “URI di reindirizzamento autorizzato”:"
 
-#: templates/gcal/google.html:59 templates/marketing/meta.html:29
+#: templates/gcal/google.html:59 templates/marketing/meta.html:31
 msgid "Connect"
 msgstr "Collega"
 
@@ -4285,7 +4378,7 @@ msgstr "Apri le impostazioni Meta"
 msgid "in the CRM"
 msgstr "nel CRM"
 
-#: templates/marketing/campaigns.html:28 templates/people/lead_list.html:18
+#: templates/marketing/campaigns.html:28 templates/people/lead_list.html:19
 msgid "Became patients"
 msgstr "Diventati pazienti"
 
@@ -4344,118 +4437,136 @@ msgid "Leads last fetched"
 msgstr "Ultimo scaricamento contatti"
 
 #: templates/marketing/meta.html:15
+msgid "Every lead last imported"
+msgstr "Ultima importazione completa"
+
+#: templates/marketing/meta.html:16
 msgid "Ad spend last fetched"
 msgstr "Ultimo scaricamento spesa"
 
-#: templates/marketing/meta.html:15
+#: templates/marketing/meta.html:16
 msgid "add the ad account ID to fetch spend"
 msgstr "aggiungi l'ID account pubblicitario per scaricare la spesa"
 
-#: templates/marketing/meta.html:17
+#: templates/marketing/meta.html:18
 msgid "not working"
 msgstr "non funziona"
 
-#: templates/marketing/meta.html:20
+#: templates/marketing/meta.html:21
+msgid ""
+"Import every lead Meta still has, from every page and form? Leads already "
+"here are not doubled; older ones get the tag Old."
+msgstr "Importare tutti i contatti che Meta conserva ancora, da ogni pagina e modulo? Quelli già presenti non vengono duplicati; i più vecchi ricevono l'etichetta Old."
+
+#: templates/marketing/meta.html:21
+msgid "Import everything"
+msgstr "Importa tutto"
+
+#: templates/marketing/meta.html:21
+msgid "Import every lead Meta still has"
+msgstr "Importa tutti i contatti che Meta conserva"
+
+#: templates/marketing/meta.html:22
 msgid "Disconnect Meta? Imported leads and spend stay."
 msgstr "Scollegare Meta? Contatti e spese importati restano."
 
-#: templates/marketing/meta.html:22
+#: templates/marketing/meta.html:24
 msgid "New leads are fetched every 2 minutes, ad spend every morning."
 msgstr "I nuovi contatti arrivano ogni 2 minuti, la spesa pubblicitaria ogni mattina."
 
-#: templates/marketing/meta.html:24
+#: templates/marketing/meta.html:26
 msgid ""
 "Not connected yet. Follow docs/META.md to create the access key in Meta "
 "Business Settings, then paste it below."
 msgstr "Non ancora collegato. Segui docs/META.md per creare la chiave nelle Impostazioni aziendali Meta, poi incollala qui sotto."
 
-#: templates/marketing/meta.html:29
+#: templates/marketing/meta.html:31
 msgid "Change the access key"
 msgstr "Cambia la chiave di accesso"
 
-#: templates/marketing/meta.html:33
+#: templates/marketing/meta.html:35
 msgid "Check and connect"
 msgstr "Verifica e collega"
 
-#: templates/marketing/meta.html:39
+#: templates/marketing/meta.html:41
 msgid "Facebook page"
 msgstr "Pagina Facebook"
 
-#: templates/marketing/meta.html:42
+#: templates/marketing/meta.html:44
 msgid "Use this page"
 msgstr "Usa questa pagina"
 
-#: templates/marketing/meta.html:49
+#: templates/marketing/meta.html:51
 msgid "Lead forms"
 msgstr "Moduli contatti"
 
-#: templates/marketing/meta.html:53
+#: templates/marketing/meta.html:55
 msgid "last lead"
 msgstr "ultimo contatto"
 
-#: templates/marketing/meta.html:54
+#: templates/marketing/meta.html:56
 msgid "No lead forms found on this page yet."
 msgstr "Nessun modulo contatti trovato su questa pagina."
 
-#: templates/marketing/meta.html:55
+#: templates/marketing/meta.html:57
 msgid "Import is on"
 msgstr "Importazione attiva"
 
-#: templates/marketing/meta.html:56
+#: templates/marketing/meta.html:58
 msgid "Import leads from the last"
 msgstr "Importa i contatti degli ultimi"
 
-#: templates/marketing/meta.html:56
+#: templates/marketing/meta.html:58
 msgid "days (older leads in Meta are left out)"
 msgstr "giorni (i contatti più vecchi in Meta vengono esclusi)"
 
-#: templates/marketing/meta.html:64
+#: templates/marketing/meta.html:66
 msgid "Sync history"
 msgstr "Storico sincronizzazioni"
 
-#: templates/marketing/meta.html:74
+#: templates/marketing/meta.html:76
 msgid "Campaign groups"
 msgstr "Gruppi di campagne"
 
-#: templates/marketing/meta.html:75
+#: templates/marketing/meta.html:77
 msgid ""
 "Splits Finances and Campaigns per brand. A lead or campaign joins the first "
 "group whose word is in its campaign, ad set, ad or form name (whole word, "
 "any capitals). Everything else is “Other campaigns”."
 msgstr "Divide Finanze e Campagne per marchio. Un contatto o una campagna entra nel primo gruppo la cui parola compare nel nome della campagna, del gruppo di inserzioni, dell'inserzione o del modulo (parola intera, maiuscole o minuscole). Tutto il resto è “Altre campagne”."
 
-#: templates/marketing/meta.html:78
+#: templates/marketing/meta.html:80
 msgid ""
 "For ads whose spend Meta can't read: a fixed cost per lead, and what was "
 "spent before counting started (shown once, on the day before). Leave empty "
 "to use the spend read from Meta."
 msgstr "Per le inserzioni la cui spesa Meta non fornisce: un costo fisso per contatto e quanto è stato speso prima dell'inizio del conteggio (mostrato una volta, il giorno prima). Lascia vuoto per usare la spesa letta da Meta."
 
-#: templates/marketing/meta.html:80
+#: templates/marketing/meta.html:82
 msgid "Group"
 msgstr "Gruppo"
 
-#: templates/marketing/meta.html:81 templates/marketing/meta.html:87
+#: templates/marketing/meta.html:83 templates/marketing/meta.html:89
 msgid "Words"
 msgstr "Parole"
 
-#: templates/marketing/meta.html:82 templates/marketing/meta.html:88
+#: templates/marketing/meta.html:84 templates/marketing/meta.html:90
 msgid "€ per lead"
 msgstr "€ per contatto"
 
-#: templates/marketing/meta.html:83 templates/marketing/meta.html:89
+#: templates/marketing/meta.html:85 templates/marketing/meta.html:91
 msgid "Spent before (€)"
 msgstr "Speso prima (€)"
 
-#: templates/marketing/meta.html:84 templates/marketing/meta.html:90
+#: templates/marketing/meta.html:86 templates/marketing/meta.html:92
 msgid "Counted from"
 msgstr "Conteggiato dal"
 
-#: templates/marketing/meta.html:86
+#: templates/marketing/meta.html:88
 msgid "New group"
 msgstr "Nuovo gruppo"
 
-#: templates/marketing/meta.html:91
+#: templates/marketing/meta.html:93
 msgid "Save groups"
 msgstr "Salva gruppi"
 
@@ -4520,12 +4631,12 @@ msgid "overdue"
 msgstr "in ritardo"
 
 #: templates/people/_lead_row.html:4 templates/people/lead_board.html:27
-#: templates/people/lead_list.html:43 templates/people/patient_list.html:40
+#: templates/people/lead_list.html:45 templates/people/patient_list.html:40
 #: templates/people/person_detail.html:38
 msgid "SAMPLE"
 msgstr "ESEMPIO"
 
-#: templates/people/_lead_row.html:5 templates/people/lead_list.html:52
+#: templates/people/_lead_row.html:5 templates/people/lead_list.html:54
 #, python-format
 msgid "arrived %(when)s ago"
 msgstr "arrivato %(when)s fa"
@@ -4535,7 +4646,7 @@ msgstr "arrivato %(when)s fa"
 msgid "last contact %(when)s ago"
 msgstr "ultimo contatto %(when)s fa"
 
-#: templates/people/_lead_row.html:9 templates/people/lead_list.html:57
+#: templates/people/_lead_row.html:9 templates/people/lead_list.html:58
 #: templates/people/log_contact.html:3 templates/people/log_contact.html:4
 #: templates/people/log_contact.html:7 templates/people/person_detail.html:118
 msgid "Log contact"
@@ -4581,10 +4692,6 @@ msgstr "sincronizzato"
 msgid "Correct"
 msgstr "Correggi"
 
-#: templates/people/_timeline.html:20 templates/people/lead_board.html:35
-msgid "Stage"
-msgstr "Fase"
-
 #: templates/people/_timeline.html:23
 msgid "Lead received"
 msgstr "Contatto ricevuto"
@@ -4613,7 +4720,7 @@ msgstr "Diventato paziente"
 msgid "Nothing yet. Log the first contact."
 msgstr "Ancora nulla. Registra il primo contatto."
 
-#: templates/people/archived.html:9 templates/people/lead_list.html:13
+#: templates/people/archived.html:9 templates/people/lead_list.html:14
 #: templates/people/patient_list.html:13
 msgid "Name, phone or email"
 msgstr "Nome, telefono o email"
@@ -4701,7 +4808,7 @@ msgstr "Elenco"
 
 #: templates/people/lead_board.html:10 templates/people/lead_form.html:3
 #: templates/people/lead_form.html:4 templates/people/lead_form.html:7
-#: templates/people/lead_list.html:9
+#: templates/people/lead_list.html:10
 msgid "New lead"
 msgstr "Nuovo contatto"
 
@@ -4778,51 +4885,59 @@ msgid "Save lead"
 msgstr "Salva contatto"
 
 #: templates/people/lead_list.html:8
+msgid "Excel of every lead"
+msgstr "Excel di tutti i contatti"
+
+#: templates/people/lead_list.html:9
 msgid "Board"
 msgstr "Bacheca"
 
-#: templates/people/lead_list.html:15
+#: templates/people/lead_list.html:16
 msgid "New, not contacted yet"
 msgstr "Nuovi, non ancora contattati"
 
-#: templates/people/lead_list.html:17
+#: templates/people/lead_list.html:18
 msgid "Open leads"
 msgstr "Contatti aperti"
 
-#: templates/people/lead_list.html:20
+#: templates/people/lead_list.html:21
+msgid "Old leads (before the CRM)"
+msgstr "Contatti vecchi (prima del CRM)"
+
+#: templates/people/lead_list.html:22
 msgid "All"
 msgstr "Tutti"
 
-#: templates/people/lead_list.html:22
-msgid "Source"
-msgstr "Provenienza"
-
-#: templates/people/lead_list.html:23
+#: templates/people/lead_list.html:25
 msgid "All sources"
 msgstr "Tutte le provenienze"
 
-#: templates/people/lead_list.html:31 templates/people/patient_list.html:15
+#: templates/people/lead_list.html:33 templates/people/patient_list.html:15
 msgid "Sort"
 msgstr "Ordina"
 
-#: templates/people/lead_list.html:32 templates/people/patient_list.html:17
+#: templates/people/lead_list.html:34 templates/people/patient_list.html:17
 msgid "Newest first"
 msgstr "Più recenti"
 
-#: templates/people/lead_list.html:33 templates/people/patient_list.html:18
+#: templates/people/lead_list.html:35 templates/people/patient_list.html:18
 msgid "Oldest first"
 msgstr "Meno recenti"
 
-#: templates/people/lead_list.html:34 templates/people/patient_list.html:16
+#: templates/people/lead_list.html:36 templates/people/patient_list.html:16
 msgid "Name A–Z"
 msgstr "Nome A–Z"
 
-#: templates/people/lead_list.html:53
+#: templates/people/lead_list.html:45
+msgid "Old"
+msgstr "Vecchio"
+
+#: templates/people/lead_list.html:54
 #, python-format
 msgid "contact %(when)s ago"
 msgstr "contatto %(when)s fa"
 
-#: templates/people/lead_list.html:61
+#: templates/people/lead_list.html:62
 msgid "No leads here."
 msgstr "Nessun contatto qui."
 
@@ -4860,10 +4975,6 @@ msgstr "Prima la prossima visita"
 #: templates/people/patient_list.html:21
 msgid "Owes the most first"
 msgstr "Prima chi deve di più"
-
-#: templates/people/patient_list.html:29
-msgid "Tags"
-msgstr "Tag"
 
 #: templates/people/patient_list.html:32
 msgid "Sort by this column; click again to reverse"
@@ -5019,21 +5130,9 @@ msgstr[1] "%(n)s preventivi eliminati"
 msgid "Removed for good at %(time)s"
 msgstr "Eliminato definitivamente alle %(time)s"
 
-#: templates/people/person_detail.html:183
-msgid "First name"
-msgstr "Nome"
-
-#: templates/people/person_detail.html:184
-msgid "Last name"
-msgstr "Cognome"
-
 #: templates/people/person_detail.html:185
 msgid "Facebook / Instagram"
 msgstr "Facebook / Instagram"
-
-#: templates/people/person_detail.html:186
-msgid "Phone"
-msgstr "Telefono"
 
 #: templates/people/person_detail.html:187
 msgid "Second phone"
@@ -5188,8 +5287,8 @@ msgid "No preventiv is waiting for an answer."
 msgstr "Nessun preventivo in attesa di risposta."
 
 #: templates/people/today.html:55
-msgid "Going cold"
-msgstr "Si stanno raffreddando"
+msgid "No answer, nothing planned"
+msgstr "Nessuna risposta, niente pianificato"
 
 #: templates/people/today.html:56
 #, python-format
@@ -5202,8 +5301,8 @@ msgstr[0] "Contatti aperti senza contatto da %(days)s giorno o più e senza rich
 msgstr[1] "Contatti aperti senza contatto da %(days)s giorni o più e senza richiamo pianificato."
 
 #: templates/people/today.html:57
-msgid "No lead is going cold."
-msgstr "Nessun contatto si sta raffreddando."
+msgid "Every lead has a next step."
+msgstr "Ogni contatto ha un prossimo passo."
 
 #: templates/people/today.html:60
 msgid "The day"
@@ -5789,6 +5888,15 @@ msgstr "Aggiungi appuntamento"
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
 
+#~ msgid "Admin: also settings, backups, users"
+#~ msgstr "Amministratore: anche impostazioni, backup, utenti"
+
+#~ msgid "Going cold"
+#~ msgstr "Si stanno raffreddando"
+
+#~ msgid "No lead is going cold."
+#~ msgstr "Nessun contatto si sta raffreddando."
+
 #~ msgid "Later this week"
 #~ msgstr "Più avanti questa settimana"
 
@@ -6008,9 +6116,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Visit descriptions and texts"
 #~ msgstr "Descrizioni delle visite e testi"
-
-#~ msgid "Last contact"
-#~ msgstr "Ultimo contatto"
 
 #~ msgid "never"
 #~ msgstr "mai"

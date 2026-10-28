@@ -182,6 +182,9 @@ class LogContactForm(forms.Form):
             self.fields.pop("stage")
             self.fields.pop("lost_reason")
         else:
+            # an open lead always gets a next step: in 2 days unless another day is picked (or it is marked lost)
+            self.fields["follow_up"].choices = [c for c in self.FOLLOW_UP_CHOICES if c[0]]
+            self.fields["follow_up"].initial = "2"
             self.fields["stage"].choices = [("", _("Keep: %(stage)s") % {"stage": lead.get_stage_display()})] + list(Lead.Stage.choices)
 
     def clean(self):

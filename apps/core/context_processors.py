@@ -20,7 +20,8 @@ def _counts():
 
     return {
         "dashboard": FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__lte=timezone.localdate()).count(),
-        "leads": Lead.objects.filter(stage=Lead.Stage.NEW, converted_at__isnull=True, person__last_contacted_at__isnull=True).count(),
+        "leads": Lead.objects.filter(stage=Lead.Stage.NEW, converted_at__isnull=True, person__last_contacted_at__isnull=True,
+                                     is_old=False).count(),
     }
 
 

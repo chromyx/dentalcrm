@@ -208,7 +208,7 @@
         <p class="muted">{% translate "Added directly as a patient." %}</p>
       {% endfor %}
       <p style="margin-top:12px"><a href="?tab=history#file-tabs">{% translate "Full history of changes" %} →</a></p>
-      {% if user.is_staff %}<p><a class="btn" href="{% url 'core:patient_export' person.pk %}">{% translate "Download everything about this patient (ZIP)" %}</a></p>{% endif %}
+      {% if user.is_superuser %}<p><a class="btn" href="{% url 'core:patient_export' person.pk %}">{% translate "Download everything about this patient (ZIP)" %}</a></p>{% endif %}
 
 
     {% elif tab == "history" %}

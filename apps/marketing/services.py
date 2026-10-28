@@ -11,6 +11,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.audit import recorder
 from apps.people import services as people
 from apps.people.models import Lead, LeadSource, Note, Person
 
@@ -105,18 +106,29 @@ def disconnect():
     conn.save()
 
 
-def _page_token(conn):
-    return meta.get(conn.page_id, conn.token, fields="access_token")["access_token"]
+def _page_token(conn, page_id=None):
+    return meta.get(page_id or conn.page_id, conn.token, fields="access_token")["access_token"]
+
+
+def _pages(conn):
+    """Every Facebook page the key can see (Dream Dental Deni, Dream Dental IT...): {id: name}."""
+    pages = {p["id"]: p.get("name", "") for p in meta.get_all("me/accounts", conn.token, fields="id,name")}
+    if conn.page_id and conn.page_id not in pages:
+        pages[conn.page_id] = conn.page_name
+    return pages
 
 
 def refresh_forms():
-    """Fetch the page's lead forms. New forms are imported by default; switched-off forms stay off."""
+    """Fetch the lead forms of every page. New forms are imported by default; switched-off forms stay off."""
     def run(conn):
-        forms = meta.get_all(f"{conn.page_id}/leadgen_forms", _page_token(conn), fields="id,name,status")
-        for f in forms:
-            MetaForm.objects.update_or_create(form_id=f["id"], defaults={"name": f.get("name", f["id"])[:200],
-                                                                          "status": f.get("status", "")[:20]})
-        return len(forms)
+        count = 0
+        for page_id, page_name in _pages(conn).items():
+            for f in meta.get_all(f"{page_id}/leadgen_forms", _page_token(conn, page_id), fields="id,name,status"):
+                MetaForm.objects.update_or_create(form_id=f["id"], defaults={
+                    "name": f.get("name", f["id"])[:200], "status": f.get("status", "")[:20],
+                    "page_id": page_id, "page_name": page_name[:200]})
+                count += 1
+        return count
     return _record(SyncRun.Kind.FORMS, run)
 
 
@@ -129,8 +141,12 @@ def sync_leads():
         return None
 
     def run(conn):
-        page_token, count = _page_token(conn), 0
+        tokens, count = {}, 0
         for form in MetaForm.objects.filter(import_enabled=True).exclude(status__in=["ARCHIVED", "DELETED"]):  # those get no new leads
+            page_id = form.page_id or conn.page_id
+            if page_id not in tokens:
+                tokens[page_id] = _page_token(conn, page_id)
+            page_token = tokens[page_id]
             window_start = timezone.now() - timedelta(days=conn.import_days)
             since = max(form.last_lead_at - timedelta(minutes=1), window_start) if form.last_lead_at else window_start
             params = {"fields": LEAD_FIELDS, "limit": 100,
@@ -147,9 +163,57 @@ def sync_leads():
     return _record(SyncRun.Kind.LEADS, run)
 
 
+def import_everything():
+    """Once (and again whenever wanted): every lead Meta still has, from every page and every form, archived ones
+    too, with no date limit. Meta keeps lead details for about 90 days, so older ones can't come back.
+    Leads older than the oldest one in the CRM before the first full import are marked Old (kept out of the daily
+    lists). Leads already in the CRM get what they were missing, the form answers included.
+    Returns the run (count = leads added)."""
+    from apps.core.models import Tag
+
+    def run(conn):
+        if conn.old_before is None:
+            first = Lead.all_objects.filter(external_id__startswith="meta:").order_by("received_at").first()
+            conn.old_before = first.received_at if first else timezone.now()
+            conn.save(update_fields=["old_before"])
+        refresh_forms()
+        old_tag, added = None, 0
+        tokens = {}
+        for form in MetaForm.objects.all():
+            page_id = form.page_id or conn.page_id
+            if page_id not in tokens:
+                tokens[page_id] = _page_token(conn, page_id)
+            for data in meta.get_all(f"{form.form_id}/leads", tokens[page_id], limit_pages=500,
+                                     fields=LEAD_FIELDS, limit=100):
+                lead, created = import_lead(data)
+                if lead is None:
+                    continue
+                if created:
+                    added += 1
+                    if lead.received_at < conn.old_before:
+                        with recorder.system():
+                            lead.is_old = True
+                            lead.save(update_fields=["is_old"])
+                            old_tag = old_tag or Tag.objects.get_or_create(name="Old")[0]
+                            lead.person.tags.add(old_tag)
+                if form.last_lead_at is None or lead.received_at > form.last_lead_at:
+                    form.last_lead_at = lead.received_at
+            form.save()
+        conn.last_full_import = timezone.now()
+        conn.save(update_fields=["last_full_import"])
+        return added
+    return _record(SyncRun.Kind.LEADS, run)
+
+
 def _answers(field_data):
     return {(f.get("name") or "").strip().lower(): ", ".join(v for v in f.get("values", []) if v).strip()
             for f in field_data or []}
+
+
+def _answers_as_asked(field_data):
+    """{question as Meta names it: answer}, for the Excel of every lead."""
+    return {(f.get("name") or "").strip(): ", ".join(v for v in f.get("values", []) if v).strip()
+            for f in field_data or [] if f.get("name")}
 
 
 def _received(text):
@@ -159,10 +223,16 @@ def _received(text):
         return timezone.now()
 
 
-@transaction.atomic
 def import_lead(data):
     """One lead from Meta -> (Lead, created). The same Meta lead is never imported twice. A known phone or email
-    joins the existing person (a returning contact) instead of creating a duplicate."""
+    joins the existing person (a returning contact) instead of creating a duplicate. The CRM's own work: not written
+    to the history of changes."""
+    with recorder.system():
+        return _import_lead(data)
+
+
+@transaction.atomic
+def _import_lead(data):
     external_id = f"meta:{data['id']}"
     existing = Lead.all_objects.filter(external_id=external_id).select_related("person").first()
     answers = _answers(data.get("field_data"))
@@ -181,6 +251,9 @@ def import_lead(data):
     used |= {k for k in (phone_key, email_key) if k}
     if existing:
         _fill_missing(existing.person, full, raw_phone, email)  # earlier imports get what they missed
+        if answers and not existing.form_answers:
+            existing.form_answers = _answers_as_asked(data.get("field_data"))
+            existing.save(update_fields=["form_answers"])
         return existing, False
     try:
         phone = people.normalize_phone(raw_phone)
@@ -208,7 +281,7 @@ def import_lead(data):
         campaign_name=(data.get("campaign_name") or "")[:200], adset_name=(data.get("adset_name") or "")[:200],
         ad_name=(data.get("ad_name") or "")[:200], campaign_id=data.get("campaign_id") or "",
         adset_id=data.get("adset_id") or "", ad_id=data.get("ad_id") or "", form_id=data.get("form_id") or "",
-        platform=platform[:10],
+        platform=platform[:10], form_answers=_answers_as_asked(data.get("field_data")),
     )
     other = [f"{k.replace('_', ' ').capitalize()}: {v}" for k, v in answers.items() if v and k not in used]
     if raw_phone and not phone:

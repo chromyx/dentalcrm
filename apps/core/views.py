@@ -8,8 +8,14 @@ from .services import system_check
 
 
 def _require_dev_or_staff(request):
-    # Login is already required by middleware. On the live server, only administrators see system details.
-    if not (settings.DEBUG or request.user.is_staff):
+    # Login is already required by middleware. On the live server, only the Owner sees system details.
+    if not (settings.DEBUG or request.user.is_superuser):
+        raise Http404
+
+
+def _require_owner(request):
+    # Every download (all data, a patient's ZIP) is the Owner's, on this computer too.
+    if not request.user.is_superuser:
         raise Http404
 
 
@@ -108,7 +114,7 @@ def data_page(request):
     """Settings → Data and exports (administrators): live counts of everything stored, and the full export."""
     from . import exports
 
-    _require_dev_or_staff(request)
+    _require_owner(request)
     if request.GET.get("download") == "all":
         from django.http import FileResponse
         from django.utils import timezone
@@ -130,7 +136,7 @@ def patient_export(request, pk):
 
     from . import exports
 
-    _require_dev_or_staff(request)
+    _require_owner(request)
     person = get_object_or_404(Person.all_objects, pk=pk)
     zipped, _failed = exports.patient_zip(person)
     response = FileResponse(zipped, content_type="application/zip", as_attachment=True,
