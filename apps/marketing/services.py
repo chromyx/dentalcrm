@@ -158,6 +158,8 @@ def sync_leads():
                     continue  # Meta's filter is the main guard; this keeps older leads out whatever Meta sends
                 lead, created = import_lead(data)
                 count += created
+                if created and conn.old_before and lead.received_at < conn.old_before:
+                    mark_old(lead)  # from before the CRM, whichever import brings it
                 if lead and (form.last_lead_at is None or lead.received_at > form.last_lead_at):
                     form.last_lead_at = lead.received_at
             form.save()
@@ -199,7 +201,8 @@ def import_everything():
 
 
 def old_cutoff(conn=None):
-    """Leads received before this are Old: fixed at the first full import as the oldest lead the CRM had then."""
+    """Leads received before this are Old: when the CRM started, i.e. the oldest lead it had before imports went
+    further back (set by migration 0008; on a new install, the oldest lead at the first full import)."""
     conn = conn or MetaConnection.get()
     if conn.old_before is None:
         first = Lead.with_older.filter(external_id__startswith="meta:").order_by("received_at").first()
@@ -255,6 +258,14 @@ def import_csv(files):
                 import_lead(data)  # fills only what is missing; the lead keeps its labels
                 out["already"] += 1
                 continue
+            same = _same_lead_in_crm(data)
+            if same is not None:  # the same lead under Meta's other ID: only its missing answers are added
+                if not same.form_answers and answers:
+                    with recorder.system():
+                        same.form_answers = _answers_as_asked(answers)
+                        same.save(update_fields=["form_answers"])
+                out["already"] += 1
+                continue
             dental = group_for(row.get("campaign_name"), row.get("adset_name"), row.get("ad_name"), row.get("form_name"),
                                groups=groups) is not None
             lead, created = import_lead(data)
@@ -274,6 +285,24 @@ def import_csv(files):
                 mark_old(lead)
                 out["old"] += 1
     return out
+
+
+def _same_lead_in_crm(data):
+    """Meta's CSV files carry other lead IDs than its API: the same person arriving at the same second is the same lead.
+    Returns that lead, or None."""
+    answers = _answers(data.get("field_data"))
+    phone_key, email_key = _find(answers, PHONE_WORDS, ("url",)), _find(answers, EMAIL_WORDS, ("url",))
+    try:
+        phone = people.normalize_phone(answers[phone_key]) if phone_key else ""
+    except ValidationError:
+        phone = ""
+    email = answers[email_key] if email_key and "@" in answers[email_key] else ""
+    if not (phone or email):
+        return None
+    who = Q(person__phone=phone) if phone else Q()
+    if email:
+        who = who | Q(person__email__iexact=email) if phone else Q(person__email__iexact=email)
+    return Lead.all_objects.filter(who, received_at=_received(data.get("created_time"))).first()
 
 
 def _csv_time(text):

@@ -448,3 +448,30 @@ def test_meta_csv_files_older_for_the_owner_only_old_for_dental(client, django_u
     client.force_login(django_user_model.objects.create_user("own3", password="x" * 12, is_staff=True, is_superuser=True))
     assert client.get(reverse("people:detail", args=[older.person_id])).status_code == 200
     assert "Marie Louise" in client.get(reverse("people:lead_list"), {"status": "older"}).content.decode()
+
+
+def test_the_regular_sync_marks_leads_from_before_the_crm_old(connected, graph):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.marketing.models import MetaConnection
+
+    conn = MetaConnection.get()
+    conn.old_before = timezone.now() - timedelta(days=10)
+    conn.save()
+    older = (timezone.now() - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    graph.leads = [lead_data(11), lead_data(12, created_time=older)]
+    services.sync_leads()
+    assert Lead.objects.get(external_id="meta:90012").is_old and not Lead.objects.get(external_id="meta:90011").is_old
+
+
+def test_csv_lead_with_another_id_but_same_person_and_time_is_not_doubled():
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    services.import_lead({"id": "API1", "created_time": "2026-09-21T00:40:30+0000", "form_id": "F9",
+                          "field_data": [{"name": "full_name", "values": ["Michelina Amenta"]},
+                                         {"name": "phone_number", "values": ["+393758239514"]}]})
+    csv_row = IT_CSV.replace("2026-09-20T17:40:30-07:00", "2026-09-20T17:40:30-07:00")  # same second as the API lead
+    done = services.import_csv([SimpleUploadedFile("IT.csv", csv_row.encode())])
+    assert done["already"] == 1 and done["added"] == 0 and Lead.with_older.count() == 1
