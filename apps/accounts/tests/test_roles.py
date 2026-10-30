@@ -46,3 +46,20 @@ def test_owner_sets_roles(client, django_user_model):
                                                                      "role": role, "is_active": "on"})
         other.refresh_from_db()
         assert (other.is_staff, other.is_superuser) == (staff, superuser), role
+
+
+def test_owner_only_people_are_hidden_from_admin_on_every_page(admin):
+    from datetime import date
+
+    from apps.people.models import Person
+
+    hidden = Person.objects.create(first_name="Marie", last_name="Furio", phone="+33656724383", owner_only=True)
+    Person.objects.create(first_name="Old", last_name="Gone", owner_only=True, archived_at=__import__("django.utils.timezone", fromlist=["now"]).now())
+    for name in ("people:edit", "people:photo"):
+        assert admin.get(reverse(name, args=[hidden.pk])).status_code == 404, name
+    for name in ("people:tags", "people:archive", "people:note_add", "people:remove_as_patient", "quotations:create"):
+        assert admin.post(reverse(name, args=[hidden.pk])).status_code == 404, name
+    assert admin.get(reverse("visits:create", args=[hidden.pk])).status_code == 404
+    assert admin.get(reverse("finance:payment_create", args=[hidden.pk])).status_code == 404
+    assert "Gone" not in admin.get(reverse("people:archived")).content.decode()
+    assert date.today()

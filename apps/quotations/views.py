@@ -18,6 +18,7 @@ from . import totals as calc
 from .forms import (AcceptForm, BuilderForm, DeclineForm, ExtraFormSet, LineFormSet, TextFormSet, errors_text,
                     extra_initial, line_initial, text_initial)
 from .models import Quotation, QuotationVersion
+from apps.people.access import person_for
 
 
 def _builder_url(version, anchor=""):
@@ -26,7 +27,7 @@ def _builder_url(version, anchor=""):
 
 @require_POST
 def create(request, person_pk):
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     version = services.create_quotation(person)
     messages.success(request, _("Preventiv %(ref)s started.") % {"ref": version.display_ref})
     return redirect(_builder_url(version))

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-29 00:27+0100\n"
+"POT-Creation-Date: 2026-10-30 16:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -679,7 +679,7 @@ msgstr "Contatti"
 msgid "Patients"
 msgstr "Pazienti"
 
-#: apps/core/navigation.py:27 apps/people/views.py:206
+#: apps/core/navigation.py:27 apps/people/views.py:209
 #: templates/people/search.html:11 templates/quotations/list.html:3
 #: templates/quotations/list.html:4 templates/quotations/list.html:6
 msgid "Preventivi"
@@ -889,40 +889,40 @@ msgstr "Ricevuta di pagamento"
 msgid "Expense receipt"
 msgstr "Ricevuta di spesa"
 
-#: apps/documents/views.py:48 templates/documents/_tab.html:2
+#: apps/documents/views.py:49 templates/documents/_tab.html:2
 #, python-format
 msgid "%(n)s file(s) saved."
 msgstr "%(n)s file salvati."
 
-#: apps/documents/views.py:50
+#: apps/documents/views.py:51
 #, python-format
 msgid ""
 "%(n)s file(s) were already in the patient's folders and were not added again."
 msgstr "%(n)s file erano già nelle cartelle del paziente e non sono stati aggiunti di nuovo."
 
-#: apps/documents/views.py:54
+#: apps/documents/views.py:55
 msgid "Choose at least one file."
 msgstr "Scegli almeno un file."
 
-#: apps/documents/views.py:83
+#: apps/documents/views.py:84
 msgid "Link saved."
 msgstr "Link salvato."
 
-#: apps/documents/views.py:83
+#: apps/documents/views.py:84
 msgid "This link was already saved."
 msgstr "Questo link era già salvato."
 
-#: apps/documents/views.py:92 apps/gcal/views.py:47 apps/marketing/views.py:59
-#: apps/quotations/views.py:171
+#: apps/documents/views.py:93 apps/gcal/views.py:47 apps/marketing/views.py:59
+#: apps/quotations/views.py:172
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/documents/views.py:103 apps/finance/views.py:114
-#: apps/finance/views.py:181 apps/people/views.py:381 apps/visits/views.py:91
+#: apps/documents/views.py:104 apps/finance/views.py:115
+#: apps/finance/views.py:182 apps/people/views.py:384 apps/visits/views.py:92
 msgid "Restored."
 msgstr "Ripristinato."
 
-#: apps/documents/views.py:106
+#: apps/documents/views.py:107
 msgid "File archived. Nothing was deleted; it can be restored."
 msgstr "File archiviato. Non è stato cancellato nulla; si può ripristinare."
 
@@ -991,7 +991,7 @@ msgid "amount"
 msgstr "importo"
 
 #: apps/finance/models.py:85 apps/finance/models.py:146
-#: apps/marketing/models.py:89 apps/people/forms.py:214
+#: apps/marketing/models.py:89 apps/people/forms.py:211
 #: apps/visits/models.py:29
 msgid "date"
 msgstr "data"
@@ -1172,44 +1172,44 @@ msgstr "Costo"
 msgid "Advertising"
 msgstr "Pubblicità"
 
-#: apps/finance/views.py:58
+#: apps/finance/views.py:59
 msgid "Where patients came from"
 msgstr "Da dove arrivano i pazienti"
 
-#: apps/finance/views.py:58 apps/finance/views.py:59
+#: apps/finance/views.py:59 apps/finance/views.py:60
 #: templates/finance/received.html:49
 msgid "No payments in this period."
 msgstr "Nessun pagamento in questo periodo."
 
-#: apps/finance/views.py:59
+#: apps/finance/views.py:60
 msgid "How patients paid"
 msgstr "Come hanno pagato i pazienti"
 
-#: apps/finance/views.py:60
+#: apps/finance/views.py:61
 msgid "Where the money went"
 msgstr "Dove sono andati i soldi"
 
-#: apps/finance/views.py:60
+#: apps/finance/views.py:61
 msgid "No costs in this period."
 msgstr "Nessun costo in questo periodo."
 
-#: apps/finance/views.py:88
+#: apps/finance/views.py:89
 msgid "Payment saved."
 msgstr "Pagamento salvato."
 
-#: apps/finance/views.py:117
+#: apps/finance/views.py:118
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:132
+#: apps/finance/views.py:133
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:157
+#: apps/finance/views.py:158
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:184
+#: apps/finance/views.py:185
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
@@ -1444,13 +1444,13 @@ msgid "Lost"
 msgstr "Perso"
 
 #: apps/marketing/lead_excel.py:165 apps/marketing/services.py:642
-#: apps/marketing/services.py:750 apps/people/services.py:301
-#: apps/people/services.py:303 apps/people/views.py:175
+#: apps/marketing/services.py:750 apps/people/services.py:290
+#: apps/people/services.py:292 apps/people/views.py:178
 #, python-format
 msgid "Form: %(name)s"
 msgstr "Modulo: %(name)s"
 
-#: apps/marketing/lead_excel.py:168 apps/people/services.py:305
+#: apps/marketing/lead_excel.py:168 apps/people/services.py:294
 msgid "No campaign"
 msgstr "Nessuna campagna"
 
@@ -1797,20 +1797,20 @@ msgstr "quando"
 msgid "Change only to record an earlier contact."
 msgstr "Cambia solo per registrare un contatto precedente."
 
-#: apps/people/forms.py:188
+#: apps/people/forms.py:185
 #, python-format
 msgid "Keep: %(stage)s"
 msgstr "Mantieni: %(stage)s"
 
-#: apps/people/forms.py:194
+#: apps/people/forms.py:191
 msgid "Pick the follow-up date."
 msgstr "Scegli la data del richiamo."
 
-#: apps/people/forms.py:196 apps/people/services.py:161
+#: apps/people/forms.py:193 apps/people/services.py:161
 msgid "Say why the lead was lost."
 msgstr "Indica perché il contatto è stato perso."
 
-#: apps/people/forms.py:226
+#: apps/people/forms.py:223
 msgid "A call needs a time."
 msgstr "Una chiamata ha bisogno di un orario."
 
@@ -2132,7 +2132,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:333
+#: apps/people/services.py:80 apps/people/views.py:336
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -2144,19 +2144,11 @@ msgstr "Questa persona non è un paziente."
 msgid "Unknown stage."
 msgstr "Fase sconosciuta."
 
-#: apps/people/services.py:208 templates/people/log_contact.html:8
+#: apps/people/services.py:207 templates/people/log_contact.html:8
 msgid "Follow up"
 msgstr "Richiamare"
 
-#: apps/people/services.py:212
-msgid "No answer: try again"
-msgstr "Nessuna risposta: riprova"
-
-#: apps/people/services.py:212
-msgid "Check back after the last contact"
-msgstr "Ricontatta dopo l'ultimo contatto"
-
-#: apps/people/services.py:301
+#: apps/people/services.py:290
 msgid "Campaign without a name"
 msgstr "Campagna senza nome"
 
@@ -2181,122 +2173,122 @@ msgid_plural "%(n)s days ago"
 msgstr[0] "%(n)s giorno fa"
 msgstr[1] "%(n)s giorni fa"
 
-#: apps/people/views.py:88 templates/people/patient_list.html:19
+#: apps/people/views.py:89 templates/people/patient_list.html:19
 #: templates/people/person_detail.html:78
 msgid "Journey"
 msgstr "Percorso"
 
-#: apps/people/views.py:88 templates/people/person_detail.html:95
+#: apps/people/views.py:89 templates/people/person_detail.html:95
 msgid "Next visit"
 msgstr "Prossima visita"
 
-#: apps/people/views.py:88 templates/finance/_tab.html:7
+#: apps/people/views.py:89 templates/finance/_tab.html:7
 #: templates/finance/payment_form.html:9 templates/people/person_detail.html:97
 msgid "Still to pay"
 msgstr "Da pagare"
 
-#: apps/people/views.py:188
+#: apps/people/views.py:191
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:190 templates/base.html:72
+#: apps/people/views.py:193 templates/base.html:72
 #: templates/people/patient_list.html:9
 msgid "New patient"
 msgstr "Nuovo paziente"
 
-#: apps/people/views.py:197
+#: apps/people/views.py:200
 msgid "Lead saved."
 msgstr "Contatto salvato."
 
-#: apps/people/views.py:205
+#: apps/people/views.py:208
 msgid "Overview"
 msgstr "Riepilogo"
 
-#: apps/people/views.py:207 templates/people/coming_up.html:10
+#: apps/people/views.py:210 templates/people/coming_up.html:10
 #: templates/people/today.html:71 templates/quotations/version.html:221
 msgid "Visits"
 msgstr "Visite"
 
-#: apps/people/views.py:208
+#: apps/people/views.py:211
 msgid "Money"
 msgstr "Soldi"
 
-#: apps/people/views.py:209 templates/documents/compare.html:6
+#: apps/people/views.py:212 templates/documents/compare.html:6
 msgid "Documents"
 msgstr "Documenti"
 
-#: apps/people/views.py:210 templates/people/person_detail.html:215
+#: apps/people/views.py:213 templates/people/person_detail.html:215
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:323
+#: apps/people/views.py:326
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:325
+#: apps/people/views.py:328
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:340
+#: apps/people/views.py:343
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:368
+#: apps/people/views.py:371
 #, python-format
 msgid "%(name)s is a lead again."
 msgstr "%(name)s è di nuovo un contatto."
 
-#: apps/people/views.py:388
+#: apps/people/views.py:391
 #, python-format
 msgid ""
 "%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
 msgstr "%(name)s archiviato. Non è stato cancellato nulla: Pazienti → Archiviati lo riporta indietro."
 
-#: apps/people/views.py:413 apps/people/views.py:424
+#: apps/people/views.py:416 apps/people/views.py:427
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:415
+#: apps/people/views.py:418
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:441
+#: apps/people/views.py:444
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
-#: apps/people/views_contact.py:36
+#: apps/people/views_contact.py:37
 msgid "Contact saved."
 msgstr "Contatto registrato."
 
-#: apps/people/views_contact.py:51
+#: apps/people/views_contact.py:52
 msgid "Contact removed. It stays in the history."
 msgstr "Contatto rimosso. Resta nella cronologia."
 
-#: apps/people/views_contact.py:56
+#: apps/people/views_contact.py:57
 msgid "Contact corrected."
 msgstr "Contatto corretto."
 
-#: apps/people/views_contact.py:68
+#: apps/people/views_contact.py:69
 #, python-format
 msgid "%(what)s planned."
 msgstr "Pianificato: %(what)s."
 
-#: apps/people/views_contact.py:80
+#: apps/people/views_contact.py:81
 msgid "Follow-up cancelled."
 msgstr "Richiamo annullato."
 
-#: apps/people/views_contact.py:84
+#: apps/people/views_contact.py:85
 msgid "Follow-up moved."
 msgstr "Richiamo spostato."
 
-#: apps/people/views_contact.py:100
+#: apps/people/views_contact.py:101
 #, python-format
 msgid "Journey changed to %(stage)s."
 msgstr "Percorso cambiato in %(stage)s."
 
-#: apps/people/views_contact.py:118
+#: apps/people/views_contact.py:119
 #, python-format
 msgid "Stage changed to %(stage)s."
 msgstr "Fase cambiata in %(stage)s."
@@ -2641,7 +2633,7 @@ msgstr "Questa versione è ancora una bozza; modificala direttamente."
 msgid "Only a sent preventiv can be accepted."
 msgstr "Si può accettare solo un preventivo inviato."
 
-#: apps/quotations/services.py:362 apps/quotations/views.py:202
+#: apps/quotations/services.py:362 apps/quotations/views.py:203
 msgid "Choose which option the patient accepted."
 msgstr "Scegli quale opzione ha accettato il paziente."
 
@@ -2671,50 +2663,50 @@ msgstr "Altri trattamenti"
 msgid "Visit %(n)s"
 msgstr "Visita %(n)s"
 
-#: apps/quotations/views.py:31
+#: apps/quotations/views.py:32
 #, python-format
 msgid "Preventiv %(ref)s started."
 msgstr "Preventivo %(ref)s iniziato."
 
-#: apps/quotations/views.py:60
+#: apps/quotations/views.py:61
 #, python-format
 msgid "Preventiv %(ref)s restored."
 msgstr "Preventivo %(ref)s ripristinato."
 
-#: apps/quotations/views.py:63
+#: apps/quotations/views.py:64
 #, python-format
 msgid ""
 "Preventiv %(ref)s deleted. It can be restored from the patient's Preventivi "
 "tab for 6 hours."
 msgstr "Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente per 6 ore."
 
-#: apps/quotations/views.py:126 apps/visits/views.py:57
+#: apps/quotations/views.py:127 apps/visits/views.py:58
 msgid "Please check the highlighted fields. Nothing was saved."
 msgstr "Controlla i campi evidenziati. Non è stato salvato nulla."
 
-#: apps/quotations/views.py:169
+#: apps/quotations/views.py:170
 msgid "Preventiv marked as sent and locked. A follow-up was planned."
 msgstr "Preventivo segnato come inviato e bloccato. È stato pianificato un richiamo."
 
-#: apps/quotations/views.py:175
+#: apps/quotations/views.py:176
 msgid "Deleted."
 msgstr "Eliminato."
 
-#: apps/quotations/views.py:190
+#: apps/quotations/views.py:191
 #, python-format
 msgid "Version %(n)s created. The earlier version is kept unchanged."
 msgstr "Versione %(n)s creata. La versione precedente resta invariata."
 
-#: apps/quotations/views.py:194
+#: apps/quotations/views.py:195
 #, python-format
 msgid "Copied as a new preventiv %(ref)s."
 msgstr "Copiato come nuovo preventivo %(ref)s."
 
-#: apps/quotations/views.py:200
+#: apps/quotations/views.py:201
 msgid "Marked as accepted."
 msgstr "Segnato come accettato."
 
-#: apps/quotations/views.py:208
+#: apps/quotations/views.py:209
 msgid "Marked as declined."
 msgstr "Segnato come rifiutato."
 
@@ -2869,25 +2861,25 @@ msgid ""
 "Visit 1 and visit 2 already exist: link them to this preventiv on each visit."
 msgstr "Le visite 1 e 2 esistono già: collegale a questo preventivo da ciascuna visita."
 
-#: apps/visits/views.py:54
+#: apps/visits/views.py:55
 msgid "Visit saved."
 msgstr "Visita salvata."
 
-#: apps/visits/views.py:82
+#: apps/visits/views.py:83
 #, python-format
 msgid "%(visit)s marked as done."
 msgstr "%(visit)s segnata come fatta."
 
-#: apps/visits/views.py:94
+#: apps/visits/views.py:95
 msgid "Visit archived. Nothing was deleted; it can be restored."
 msgstr "Visita archiviata. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/visits/views.py:106
+#: apps/visits/views.py:107
 #, python-format
 msgid "Visits planned: %(list)s."
 msgstr "Visite pianificate: %(list)s."
 
-#: apps/visits/views.py:130
+#: apps/visits/views.py:131
 msgid "Appointment saved."
 msgstr "Appuntamento salvato."
 
@@ -6116,6 +6108,12 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "No answer: try again"
+#~ msgstr "Nessuna risposta: riprova"
+
+#~ msgid "Check back after the last contact"
+#~ msgstr "Ricontatta dopo l'ultimo contatto"
 
 #~ msgid "Only people not exported yet"
 #~ msgstr "Solo persone non ancora esportate"

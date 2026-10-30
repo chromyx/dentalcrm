@@ -12,6 +12,7 @@ from apps.core.http import next_url
 from . import services
 from .forms import ContactEditForm, FollowUpForm, LogContactForm
 from .models import ContactEvent, FollowUp, Lead, Person
+from .access import person_for
 
 
 def _file(person, tab="overview"):
@@ -19,7 +20,7 @@ def _file(person, tab="overview"):
 
 
 def log_contact(request, pk):
-    person = get_object_or_404(Person, pk=pk)
+    person = person_for(request, pk)
     lead = services.open_lead(person)
     follow_up = None
     if (fid := request.GET.get("follow_up") or request.POST.get("close_follow_up", "")).isdigit():
@@ -59,7 +60,7 @@ def contact_edit(request, pk):
 
 
 def follow_up_add(request, pk):
-    person = get_object_or_404(Person, pk=pk)
+    person = person_for(request, pk)
     kind = request.GET.get("kind") if request.GET.get("kind") in FollowUp.Kind.values else FollowUp.Kind.FOLLOW_UP
     form = FollowUpForm(request.POST or None, initial={"kind": kind})
     if request.method == "POST" and form.is_valid():

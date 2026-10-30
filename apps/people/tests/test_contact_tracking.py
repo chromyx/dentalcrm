@@ -187,7 +187,7 @@ def test_patient_file_title_is_just_the_name(logged_in, lead):
     assert html.count("After tapping Call") == 1
 
 
-def test_every_contact_with_an_open_lead_plans_the_next_check_in_2_days():
+def test_a_logged_contact_closes_open_follow_ups_and_plans_none_by_itself():
     from datetime import timedelta
 
     from django.utils import timezone
@@ -197,15 +197,15 @@ def test_every_contact_with_an_open_lead_plans_the_next_check_in_2_days():
 
     person = Person.objects.create(first_name="Auto", last_name="Check")
     Lead.objects.create(person=person)
-    old = FollowUp.objects.create(person=person, due_on=timezone.localdate(), reason="call today")
-    services.log_contact(person, "whatsapp", "no_answer")
-    old.refresh_from_db()
-    assert old.status == FollowUp.Status.DONE  # the contact answered it
-    planned = person.follow_ups.get(status=FollowUp.Status.OPEN)
-    assert planned.due_on == timezone.localdate() + timedelta(days=2) and "No answer" in planned.reason
-    services.log_contact(person, "call", "reached")
-    assert person.follow_ups.filter(status=FollowUp.Status.OPEN).count() == 1  # the future one stays; no duplicate
-    services.log_contact(person, "call", "reached", stage=Lead.Stage.LOST, lost_reason="too far")
-    patient_only = Person.objects.create(first_name="No", last_name="Lead")
-    services.log_contact(patient_only, "call", "reached")
-    assert not patient_only.follow_ups.exists()  # only leads get the automatic check
+    today = FollowUp.objects.create(person=person, due_on=timezone.localdate(), reason="call today")
+    later = FollowUp.objects.create(person=person, due_on=timezone.localdate() + timedelta(days=2), reason="check later")
+    call = FollowUp.objects.create(person=person, due_on=timezone.localdate() + timedelta(days=3), kind="call",
+                                   time=timezone.now().time(), reason="booked call")
+    services.log_contact(person, "whatsapp", "reached")
+    for f in (today, later, call):
+        f.refresh_from_db()
+    assert today.status == later.status == FollowUp.Status.DONE  # contacted: done, whatever the date
+    assert call.status == FollowUp.Status.OPEN  # a call booked at a time keeps its date
+    assert not person.follow_ups.filter(status=FollowUp.Status.OPEN, kind="follow_up").exists()  # none planned by itself
+    services.log_contact(person, "call", "reached", next_follow_up=timezone.localdate() + timedelta(days=5))
+    assert person.follow_ups.filter(status=FollowUp.Status.OPEN, kind="follow_up").count() == 1  # the one chosen

@@ -236,7 +236,7 @@
 {% if editable %}
 {{ price_data|json_script:"price-data" }}
 <script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
-<script>ddcRows({totalId: "id_lines-TOTAL_FORMS", rowLabel: "{% filter escapejs %}{% translate 'Treatment' %}{% endfilter %}", startWithOne: true});
+<script>ddcRows({totalId: "id_lines-TOTAL_FORMS", rowLabel: "{% filter escapejs %}{% translate 'Treatment' %}{% endfilter %}", startWithOne: true, autosave: true});
 (function () {  // "+ Add extra cost" copies the empty row; an unsaved row can be removed with ✕
   var rows = document.getElementById("extra-rows"), total = document.getElementById("id_extras-TOTAL_FORMS");
   function setup(row) { var x = row.querySelector(".row-remove"); if (x) { x.addEventListener("click", function () { row.remove(); }); } }

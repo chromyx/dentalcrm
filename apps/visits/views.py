@@ -19,6 +19,7 @@ from apps.quotations.models import QuotationVersion
 from . import pdf, services
 from .forms import AppointmentForm, ItemFormSet, VisitForm, item_initial, row_data
 from .models import Appointment, Visit
+from apps.people.access import person_for
 
 
 def _visits_tab(person_pk):
@@ -64,7 +65,7 @@ def _page(request, person, visit):
 
 
 def create(request, person_pk):
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     visit = Visit(person=person, number=services.next_number(person), currency=ClinicSettings.get().default_currency,
                   is_sample=person.is_sample)
     return _page(request, person, visit)

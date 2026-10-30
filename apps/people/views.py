@@ -18,6 +18,7 @@ from apps.core.models import ClinicSettings, Tag
 from . import services
 from .forms import ConvertLeadForm, LeadForm, NoteForm, PersonForm
 from .models import FollowUp, Lead, LeadSource, Note, PatientProfile, Person
+from .access import person_for
 
 PAGE_SIZE = 25
 PATIENT_SORTS = {"name": ("last_name", "first_name"), "-created": ("-created_at",), "created": ("created_at",),
@@ -91,7 +92,9 @@ def patient_list(request):
 
 def archived_people(request):
     """Everyone archived (patients and leads), newest first, to open or bring back."""
-    people = Person.all_objects.filter(archived_at__isnull=False).select_related("patient").order_by("-archived_at")
+    from .access import visible_people
+
+    people = visible_people(request, Person.all_objects.filter(archived_at__isnull=False)).select_related("patient").order_by("-archived_at")
     q = request.GET.get("q", "").strip()
     if q:
         people = _search(people, q)
@@ -311,7 +314,7 @@ def person_detail(request, pk):
 
 
 def person_edit(request, pk):
-    person = get_object_or_404(Person, pk=pk)
+    person = person_for(request, pk)
     form = PersonForm(request.POST or None, request.FILES or None, instance=person, require_names=person.is_patient)
     fields = [f for f in form.fields if hasattr(person, f)]
     seen = live.form_fingerprint(Person.objects.get(pk=person.pk), fields)  # what is saved right now
@@ -347,7 +350,7 @@ def lead_convert(request, pk):
 
 @require_POST
 def person_tags(request, pk):
-    person = get_object_or_404(Person, pk=pk)
+    person = person_for(request, pk)
     if name := request.POST.get("add", "").strip():
         tag = Tag.get_or_create_by_name(name)
         if not tag.key:  # automatic tags are set by the CRM only
@@ -359,7 +362,7 @@ def person_tags(request, pk):
 
 @require_POST
 def remove_as_patient(request, pk):
-    person = get_object_or_404(Person, pk=pk)
+    person = person_for(request, pk)
     try:
         services.remove_as_patient(person)
     except Exception as exc:  # ValidationError: not a patient
@@ -371,7 +374,7 @@ def remove_as_patient(request, pk):
 
 @require_POST
 def person_archive(request, pk):
-    person = get_object_or_404(Person.all_objects, pk=pk)
+    person = person_for(request, pk, Person.all_objects)
     with transaction.atomic():
         if request.POST.get("restore"):
             person.restore()
@@ -393,7 +396,7 @@ def person_archive(request, pk):
 
 @require_GET
 def person_photo(request, pk):
-    person = get_object_or_404(Person.all_objects, pk=pk)
+    person = person_for(request, pk, Person.all_objects)
     if not person.photo:
         raise Http404
     response = FileResponse(open_stored(person.photo), content_type="image/jpeg")
@@ -403,7 +406,7 @@ def person_photo(request, pk):
 
 @require_POST
 def note_add(request, pk):
-    person = get_object_or_404(Person, pk=pk)
+    person = person_for(request, pk)
     form = NoteForm(request.POST)
     if form.is_valid():
         note = form.save(commit=False)

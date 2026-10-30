@@ -252,6 +252,11 @@ def workbook(which="all", columns=None, questions=None, **filters):
         sheet.append([_value(k, lead, answers, typed) for k, _l in first]
                      + [_readable(answers.get(q, "")) for q in asked]
                      + [_value(k, lead, answers, typed) for k, _l in rest])
+    # what people typed in a public form is text, never a formula ("=HYPERLINK(...)" stays words, nothing runs)
+    for row in sheet.iter_rows():
+        for cell in row:
+            if isinstance(cell.value, str) and cell.value[:1] in ("=", "+", "-", "@"):
+                cell.data_type = "s"
     # readable straight away: bold heading row that stays put, dates as dates, sensible widths
     for cell in sheet[1]:
         cell.font = Font(bold=True, color="FFFFFF")

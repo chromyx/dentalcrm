@@ -15,6 +15,7 @@ from apps.core.models import ClinicSettings
 
 from . import compare, services
 from .models import Document
+from apps.people.access import person_for
 
 
 def _folder_url(person_pk, folder=""):
@@ -26,7 +27,7 @@ def _folder_url(person_pk, folder=""):
 def upload(request, person_pk):
     """One or many files into one folder. The page sends them one by one so a slow phone connection never times out;
     without JavaScript the whole batch arrives in one request and is handled the same way."""
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     folder = request.POST.get("folder", "")
     visit = person.visits.filter(pk=request.POST.get("visit") or None).first() if request.POST.get("visit") else None
     try:
@@ -70,7 +71,7 @@ class DocumentForm(forms.ModelForm):
 @require_POST
 def add_link(request, person_pk):
     """Save a link to a scan or X-ray kept online (scanners and labs often send a link instead of a file)."""
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     folder = request.POST.get("folder") or Document.Folder.XRAY
     field = forms.URLField(max_length=1000, assume_scheme="https")
     try:
@@ -135,7 +136,7 @@ def preview(request, pk):
 
 def comparison(request, person_pk):
     """Before/after: two photos side by side. Tap a photo below to put it on the left (before) or right (after)."""
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     all_photos, before, after = compare.pick(person, request.GET.get("before"), request.GET.get("after"))
     return render(request, "documents/compare.html", {
         "person": person, "photos": all_photos, "before": before, "after": after,
@@ -146,7 +147,7 @@ def comparison(request, person_pk):
 @require_GET
 def comparison_image(request, person_pk):
     """The pair as one JPEG to download or share (no patient name on it)."""
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     _all, before, after = compare.pick(person, request.GET.get("before"), request.GET.get("after"))
     response = HttpResponse(compare.image(person, before, after, ClinicSettings.get().name), content_type="image/jpeg")
     disposition = "attachment" if request.GET.get("download") else "inline"

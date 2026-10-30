@@ -1357,8 +1357,6 @@ IT = {
     "Importing every lead Meta still has, from every page and form. It runs in the background: refresh this page in a minute or two.": "Importazione di tutti i contatti che Meta conserva ancora, da ogni pagina e modulo. Avviene in background: ricarica la pagina tra un paio di minuti.",
     "old lead": "contatto vecchio",
     "Arrived before the CRM started: kept apart from the daily lists.": "Arrivato prima dell'inizio del CRM: tenuto fuori dalle liste quotidiane.",
-    "No answer: try again": "Nessuna risposta: riprova",
-    "Check back after the last contact": "Ricontatta dopo l'ultimo contatto",
     "Nobody can sign up by themselves: only the Owner adds people here. Switching someone off stops their login and keeps all their history.": "Nessuno può registrarsi da solo: solo il Titolare aggiunge persone qui. Disattivare qualcuno blocca il suo accesso e conserva tutta la sua cronologia.",
     "Owner": "Titolare",
     "Every lead last imported": "Ultima importazione completa",

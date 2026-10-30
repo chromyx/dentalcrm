@@ -14,6 +14,7 @@ from apps.people.models import Person
 from . import pdf, services
 from .forms import ExpenseForm, PaymentForm
 from .models import Expense, Payment
+from apps.people.access import person_for
 
 
 def _date(text):
@@ -94,7 +95,7 @@ def _payment_page(request, person, payment):
 
 
 def payment_create(request, person_pk):
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     payment = Payment(person=person, is_sample=person.is_sample, currency=ClinicSettings.get().default_currency)
     if (visit := request.GET.get("visit", "")).isdigit():
         payment.visit = person.visits.filter(pk=int(visit)).first()
@@ -162,7 +163,7 @@ def _page(request, person, expense):
 
 
 def create(request, person_pk):
-    person = get_object_or_404(Person, pk=person_pk)
+    person = person_for(request, person_pk)
     expense = Expense(person=person, is_sample=person.is_sample, currency=ClinicSettings.get().default_currency,
                       category=request.GET.get("category") if request.GET.get("category") in Expense.Category.values else "")
     return _page(request, person, expense)
