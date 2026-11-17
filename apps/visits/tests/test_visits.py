@@ -155,8 +155,12 @@ class TestScreens:
         return client.post(reverse("visits:create", args=[person.pk]), data)
 
     def test_new_visit_is_linked_to_a_preventiv_and_shows_the_tag(self, logged_in, person):
+        from datetime import timedelta
+        from django.utils import timezone
+
         version = michele(person)
-        response = self.post_visit(logged_in, person, **{"v-quotation_version": version.pk})
+        future = (timezone.localdate() + timedelta(days=30)).isoformat()  # "Visit booked" only shows for visits still ahead
+        response = self.post_visit(logged_in, person, **{"v-quotation_version": version.pk, "v-date": future})
         assert response.status_code == 302 and response.url.endswith("?tab=visits")
         visit = Visit.objects.get(person=person)
         assert visit.quotation_version == version and not visit.items.exists() and visit.share == D("1095.00")

@@ -114,19 +114,25 @@ def test_a_meta_problem_is_logged_and_shown(connected, graph, monkeypatch):
 
 
 def test_spend_sync_and_lead_cost(connected, graph):
+    from datetime import timedelta
+    from django.utils import timezone
+
+    # Spend on two days of the month the test leads arrive in (they arrive "now"), so the test works on any date.
+    day1 = timezone.localdate().replace(day=1)
+    day2 = day1 + timedelta(days=1)
     graph.insights = [
-        {"campaign_id": "C1", "campaign_name": "Implants Italia", "date_start": "2026-10-19", "spend": "60.00",
+        {"campaign_id": "C1", "campaign_name": "Implants Italia", "date_start": day1.isoformat(), "spend": "60.00",
          "impressions": "5000", "clicks": "120", "account_currency": "EUR", "actions": [{"action_type": "lead", "value": "2"}]},
-        {"campaign_id": "C1", "campaign_name": "Implants Italia", "date_start": "2026-10-20", "spend": "40.00",
+        {"campaign_id": "C1", "campaign_name": "Implants Italia", "date_start": day2.isoformat(), "spend": "40.00",
          "impressions": "3000", "clicks": "80", "account_currency": "EUR"},
     ]
     services.sync_leads()
     assert services.sync_spend().ok
     services.sync_spend()  # re-reading the same days updates, never duplicates
-    assert AdSpend.objects.count() == 2 and AdSpend.objects.get(date=date(2026, 10, 19)).platform_leads == 2
+    assert AdSpend.objects.count() == 2 and AdSpend.objects.get(date=day1).platform_leads == 2
     lead = Lead.objects.get(external_id="meta:90001")
     assert services.lead_cost(lead) == D("50.00")  # €100 that month ÷ 2 leads
-    report = services.campaigns(date(2026, 10, 1), date(2026, 10, 31))
+    report = services.campaigns(*services._month(day1))
     assert report["totals"]["spend"] == D("100.00") and report["totals"]["cost_per_lead"] == D("50.00")
 
 
