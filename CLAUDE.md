@@ -1,0 +1,102 @@
+# CLAUDE.md — shared context for DREAM Dental Clinic CRM
+
+This file is the **single source of project context**. The owner works from two PCs, a phone and Claude Code Cloud,
+so nothing important may live only in a local Claude memory: write it here, in `docs/ROADMAP.md`, or in another
+file under `docs/`, and push it.
+
+## Session routine (every session, any device)
+
+**Start:** `git pull` (on `develop`) → read this file and `docs/ROADMAP.md` → tell the owner in **3 lines** where we left off.
+
+**End** (when the owner says stop / done / bye, or asks to wrap up): update **Current status** and add a
+**Session log** entry (today's date, what was done) here, update `docs/ROADMAP.md` (tick steps, fix "Next" lines),
+commit everything with a clear message, and push to `develop`.
+
+A repo hook (`.claude/hooks/session-reminder.js`, wired in `.claude/settings.json`) reminds about both at the start of
+a session and when a prompt arrives after a break of 2+ hours.
+
+## What the project is
+
+The web CRM of **DREAM DENTAL CLINIC** (Albania; many Italian patients): leads and Meta campaigns, patients and their
+file, preventivi (quotations) with PDFs, visits and appointments, travel, payments and expenses, patient document
+folders, exports, backups. The owner is not a developer: explain in plain language, keep daily use non-technical.
+
+- **Backend:** Python 3.13 (in Docker), Django 5.2 LTS, PostgreSQL 17 (psycopg 3).
+- **Jobs:** Celery + Redis, celery-beat schedule in `config/settings/base.py` (`CELERY_BEAT_SCHEDULE`); every job is safe to run twice.
+- **Frontend:** Django templates, **one plain stylesheet** `static/css/app.css` and small vanilla JS (`static/js/`), no build step.
+  HTMX/Tailwind are **not** in use today (ARCHITECTURE.md: HTMX only when a screen needs partial updates; visual polish later in one pass).
+- **PDF:** WeasyPrint. **Images:** Pillow + pillow-heif (iPhone HEIC). **Phones:** `phonenumbers` (E.164).
+- **Login protection:** django-axes. **Secrets/OAuth tokens:** Fernet-encrypted (`cryptography`).
+- **Files:** private storage (local in dev, S3-compatible private bucket via django-storages in prod).
+- **Languages:** EN and IT for the UI and PDFs (`locale/it/`), per-patient preferred language for documents.
+- **Everything runs in Docker Compose:** `web`, `worker`, `db`, `redis`. Production: Hetzner + Coolify, files on Cloudflare R2, backups on Backblaze B2 (DEPLOY.md).
+
+### Code map
+- `config/` — settings `base` / `dev` / `test` / `prod`, urls, celery.
+- `apps/core` — ClinicSettings, exchange rates, money helpers (`money.py`), private storage (`storage.py`), navigation, settings pages, sample data purge.
+- `apps/accounts` — custom `User` (from migration 1), Owner / Admin / Staff roles, `ensure_admin`.
+- `apps/audit` — AuditLog and the automatic recorder (`recorder.py`).
+- `apps/people` — Person, Lead, PatientProfile, contacts, follow-ups, stages, journey, auto-tags, access rules (`access.py`).
+- `apps/quotations` — preventivi, versions, totals, PDF. `apps/catalogue` — price list, packages, text blocks.
+- `apps/visits` — visits, appointments, visit PDFs. `apps/finance` — payments, expenses/travel rows, receipts, Finances page.
+- `apps/documents` — patient folders, previews, before/after. `apps/marketing` — Meta leads, ad spend, campaigns, lead Excel.
+- `apps/gcal` — one-way Google Calendar sync. `apps/backups` — encrypted backups and restore tests. `apps/testapp` — test-only models.
+- Docs: `docs/ROADMAP.md` (status), `docs/spec/` (client spec §1–26), `ARCHITECTURE.md`, `DATA.md`, `PREVENTIV.md`, `PATIENT_FILE.md`, `DEPLOY.md`, `BACKUPS.md`, `PRIVACY.md`, `META.md`, `GOOGLE_CALENDAR.md`, `ACCEPTANCE.md`, `PLAN_2026-10-28.md`.
+
+## Foundational decisions (from ROADMAP.md, short)
+- **Preventiv live first** (2026-10-25): the clinic should use the CRM for real preventivi as early as possible; the spec's stage order was changed for that.
+- **Lead and follow-up tracking before the preventiv**; working new leads matters as much as old contacts.
+- **Function first, polish later:** solid structure and a clean base look now, one design pass later. **Keep it compact:** one place for each thing, nothing shown twice.
+- **Patient file = 6 tabs** (Overview · Preventivs · Visits · Money · Documents · Details); notes panel always visible.
+- **Menu:** Today, Leads, Patients, Preventivs, Finances, Calendar, Campaigns, Settings. Phones: bottom bar; computers: side menu. Leads: board on a computer, grouped list on a phone.
+- **Appointments live inside visits** (D1); **travel bookings are expense rows** (D3); two stage lists: lead stages and the patient journey (B1).
+- **Real patients only** in a version with login security, private storage, backups and a tested restore (spec §26) — hence A10/A11 in milestone A.
+- **Roles** (2026-10-28): Owner (everything), Admin (everything except users, Meta settings, exports, backups, history), Staff.
+- **No fake features:** anything blocked gets a clear label and a manual fallback.
+
+## How to run it
+From the project folder (PowerShell or the app's terminal), with Docker Desktop running and a `.env` (copy `.env.example`, fill in the values):
+
+| What | Command |
+|---|---|
+| Start | `docker compose up -d --build` → <http://localhost:8000> |
+| Stop | `docker compose down` (data kept) |
+| Logs | `docker compose logs -f web worker` |
+| Admin login (once) | `docker compose exec web python manage.py createsuperuser` |
+| Sample data | `docker compose exec web python manage.py load_sample_data` (remove: `purge_sample_data --yes`) |
+| New migrations | `docker compose exec web python manage.py makemigrations` |
+
+If two clones of this repo sit in folders with the same name on one PC, set `COMPOSE_PROJECT_NAME` in `.env` so they don't share database volumes.
+
+## How to run the tests
+`docker compose exec web pytest`
+
+- `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
+- Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-11-18: **399 passed**.
+- On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
+
+## Current status (2026-11-18)
+`develop` and `main` currently point at the same commit (`c516371`, 2026-11-17); work happens on `develop`.
+
+- **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
+- **A11 Security and go live 🟨:** code side done (headers, error pages, buckets, `docker-compose.prod.yml`, DEPLOY.md). **Waiting on the clinic:** DEPLOY.md phases 0–7 (Hetzner + Coolify).
+- **Also done:** B1 journey, B4 folders, B5 before/after, C1 payments, D1 calendar, D3 travel, D4 Google Calendar (one-way), E2 Meta leads (waiting on clinic's META.md steps 1–5), E3 ad spend + Campaigns, F1+F2 exports, PLAN_2026-10-28 items A–G (roles, Meta backfill + Old leads, lead Excel, €4/lead IT, follow-up rules), plus the export page and Owner-only privacy fixes of mid-November.
+- **Partly done:** C2 expenses (still: €3,000 suggestion setting; automatic expenses from travel bookings).
+- **Not started:** B2 conversion history, B3 custom fields, B6 clinical, B7 merge, B8 global search + quick actions, B9 dashboard v1 (largely covered by Today), C3 financing (needs the partner), D2 follow-up rules (check against the 2026-10-28 decisions first), E1 integration health, E4 WhatsApp (decision needed), F3 hardening, G1 E2E/mobile, G2 acceptance.
+- **Later:** PLAN_2026-10-28 §H (selling to other clinics).
+
+**Next:** get A11 live (blocked on the clinic), and meanwhile build F3 hardening + E1 integration health, then B7 merge / B3 custom fields.
+
+## Working rules
+1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
+2. **Tests before every commit:** `docker compose exec web pytest` must be green. New behaviour gets tests; tests must not depend on today's date.
+3. **Never float money:** `Decimal` amounts with a `currency` (EUR or ALL); every payment/cost keeps its EUR value **frozen at the rate of its day**; currencies never mixed in one total; a quotation is never revenue.
+4. **Private file storage only:** patient files go through `apps/core/storage.private_storage()`, are served only behind login (never a public or guessable URL), originals kept byte for byte; never in `static/`.
+5. **Every change audited:** register models with `apps.audit.recorder.register(Model)` in the app's `ready()`. **Never** use `queryset.update()` or `bulk_create()` on audited models (they bypass the log). Work the CRM does by itself runs inside `with recorder.system():` and stays out of the history (decision 2026-10-28). No secrets in audit entries.
+6. **Archive, don't delete**; sample data is labelled and removable; business rules live in `services.py`, inside transactions; views stay thin.
+7. **Secrets** only from `.env` / hosting variables; never commit `.env`, never print secrets.
+8. Every new string in EN and IT (see SETUP.md "Translations").
+
+## Session log
+- **2026-11-18** — New local work environment: fresh clone, `.env` with new secrets (`COMPOSE_PROJECT_NAME=dentalcrm-dev` to keep it apart from the older clone), Docker stack built and running, 89 migrations applied, 399 tests passing. Switched to `develop`, read README, ROADMAP, spec §1–26 and the code; added this CLAUDE.md and the session-reminder hook.

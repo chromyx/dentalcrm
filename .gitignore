@@ -15,3 +15,7 @@ celerybeat-schedule*
 
 # A separate clone of this repository was placed here by mistake; never track it.
 /dentalcrm/
+
+# Claude Code session-reminder state (per machine)
+.claude/.last-prompt
+.claude/settings.local.json
