@@ -17,8 +17,18 @@ class ServiceRowForm(forms.ModelForm):
             "standard_price": forms.NumberInput(attrs=MONEY),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # One name is enough: the clinic often writes only the Italian one; the other is copied from it.
+        self.fields["name_en"].required = False
+
     def clean(self):
         cleaned = super().clean()
+        en, it = (cleaned.get("name_en") or "").strip(), (cleaned.get("name_it") or "").strip()
+        if not en and not it:
+            self.add_error("name_en", _("Write the name in English or Italian."))
+        elif not en:
+            cleaned["name_en"] = it
         std, price = cleaned.get("standard_price"), cleaned.get("price")
         if std is not None and price is not None and std < price:
             self.add_error("standard_price", _("The standard price should not be lower than the price."))
@@ -31,7 +41,7 @@ class ServiceForm(ServiceRowForm):
     class Meta(ServiceRowForm.Meta):
         fields = [
             "category", "name_en", "name_it", "description_en", "description_it", "unit", "price", "standard_price",
-            "currency", "included", "warranty_en", "warranty_it", "active", "notes", "order",
+            "currency", "included", "price_list_note", "warranty_en", "warranty_it", "active", "notes", "order",
         ]
         widgets = {
             **ServiceRowForm.Meta.widgets,

@@ -1419,6 +1419,19 @@ IT = {
     "columns in the file": "colonne nel file",
     "Not exported yet": "Non ancora esportati",
     "Exported before": "Già esportati prima",
+    'Not saved yet': 'Non ancora salvato',
+    'Prices of individual treatments': 'Prezzi dei singoli trattamenti',
+    'Not included in the offer': "Non incluso nell'offerta",
+    'Not included unless mentioned in the offer': "Non incluso se non menzionato nell'offerta",
+    'gram': 'grammo',
+    'session': 'seduta',
+    'arch': 'arcata',
+    'per gram': 'al grammo',
+    'per session': 'a seduta',
+    'note on the printed price list': 'nota sul listino stampato',
+    'Printed next to the price on the price list page at the end of every preventiv.': 'Stampata accanto al prezzo nella pagina del listino alla fine di ogni preventivo.',
+    'Write the name in English or Italian.': 'Scrivi il nome in inglese o in italiano.',
+    'none': 'nessuna',
 }
 
 PLURALS = {

@@ -39,7 +39,40 @@ class TestStartingData:
         assert set(TextBlock.objects.filter(default_on=True).values_list("kind", flat=True)) == {"materials", "note", "warranty"}
 
 
+class TestClinicPriceList2026:
+    """The clinic's sheet of further treatments (2026-11-18), added next to what was already there."""
+
+    def test_new_treatments_are_added_and_old_ones_kept(self):
+        it = {s.name_it: s for s in Service.objects.all()}
+        assert it["Innesto osseo"].price == Decimal("400") and it["Innesto osseo"].price_list_note == "not_included"
+        assert (it["Solo innesto osseo"].price, it["Solo innesto osseo"].unit) == (Decimal("300"), "gram")
+        assert (it["Sbiancamento"].price, it["Sbiancamento"].unit) == (Decimal("120"), "session")
+        assert it["Dente in zirconia ZirconZahn Prettau"].price_list_note == "unless_mentioned"
+        assert it["Perno implantare Hiossen"].price_list_note == ""
+        assert it["Barra in titanio"].price == Decimal("700")
+        assert Service.objects.get(name_en="Titanium bar / support structure").price == Decimal("250")  # kept
+        assert Service.objects.count() == 8 + 29
+
+    def test_running_it_again_adds_nothing_twice(self):
+        from importlib import import_module
+
+        from django.apps import apps as django_apps
+
+        before = Service.objects.count()
+        import_module("apps.catalogue.migrations.0007_clinic_price_list_2026_11").add(django_apps, None)
+        assert Service.objects.count() == before
+
+
 class TestPriceList:
+    def test_italian_name_alone_is_enough(self, logged_in):
+        response = logged_in.post(reverse("catalogue:services"), {"action": "add", **row("new", name_it="Pulizia profonda", price="80")})
+        assert response.status_code == 302
+        assert Service.objects.get(name_it="Pulizia profonda").name_en == "Pulizia profonda"
+
+    def test_a_name_is_needed(self, logged_in):
+        response = logged_in.post(reverse("catalogue:services"), {"action": "add", **row("new", price="80")})
+        assert response.status_code == 200 and not Service.objects.filter(price=Decimal("80"), name_en="").exists()
+
     def test_page_lists_services_grouped(self, logged_in):
         html = logged_in.get(reverse("catalogue:services")).content.decode()
         assert "Zirconia crown" in html and "Implants" in html and "Prosthetics" in html

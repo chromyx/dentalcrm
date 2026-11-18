@@ -193,3 +193,25 @@ def test_every_preventiv_pdf_ends_with_the_warranty_pdf(tmp_path, settings):
     assert len(PdfReader(io.BytesIO(pdf.render_pdf(version))).pages) == without + 2
     clinic.warranty_pdf.storage.delete(clinic.warranty_pdf.name)  # lost file: the preventiv is still made
     assert len(PdfReader(io.BytesIO(pdf.render_pdf(version))).pages) == without
+
+
+def test_every_preventiv_ends_with_the_whole_price_list():
+    html = pdf.render_html(michele("it"))
+    tail = html[html.index('class="price-list"'):]
+    assert "Listino prezzi" in tail and "Rialzo del seno mascellare" in tail and "€ 800" in tail
+    assert "Non incluso nell'offerta" in tail and "Non incluso se non menzionato nell'offerta" in tail
+    assert "€ 300 <span class=\"unit\">/ grammo</span>" in tail and "/ seduta" in tail
+    assert "Studio implantare" not in tail  # always included: no price to show
+
+
+def test_price_list_in_english_and_only_active_treatments():
+    Service.objects.filter(name_en="Sinus lift").update(active=False)
+    tail = pdf.render_html(michele("en")).split('class="price-list"', 1)[1]
+    assert "Price list" in tail and "Bone graft" in tail and "Not included in the offer" in tail and "/ gram" in tail
+    assert "Sinus lift" not in tail.replace("Mini sinus lift", "")
+
+
+def test_preventiv_page_saves_only_with_the_save_button(logged_in):
+    version = michele("it")
+    html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
+    assert "autosave: true" not in html and "refreshPrices: true" in html and "Not saved yet" in html

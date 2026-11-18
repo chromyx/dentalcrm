@@ -129,6 +129,7 @@
 
   <div class="save-bar">
     <span class="save-total">{% translate "Total" %} <strong>{% for r in result.options %}{% if r.label %}{{ r.label }}: {% endif %}{% money r.total version.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}</strong></span>
+    <span class="unsaved" role="status">{% translate "Not saved yet" %}</span>
     <button class="btn primary" type="submit" name="action" value="save">{% translate "Save" %}</button>
     <button class="btn" type="submit" name="action" value="save_send" data-confirm="{% translate 'Mark this preventiv as sent?' %}" data-confirm-text="{% translate 'It is saved, the final PDF is made and this version is locked. To change it later, Edit makes a new version and keeps this one as it was.' %}" data-ok="{% translate 'Mark as sent' %}">{% translate "Save and mark as sent" %}</button>
   </div>
@@ -236,7 +237,15 @@
 {% if editable %}
 {{ price_data|json_script:"price-data" }}
 <script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
-<script>ddcRows({totalId: "id_lines-TOTAL_FORMS", rowLabel: "{% filter escapejs %}{% translate 'Treatment' %}{% endfilter %}", startWithOne: true, autosave: true});
+<script>ddcRows({totalId: "id_lines-TOTAL_FORMS", rowLabel: "{% filter escapejs %}{% translate 'Treatment' %}{% endfilter %}", startWithOne: true, refreshPrices: true});
+(function () {  // saved only with Save (no saving per treatment: on a phone it closed the keyboard); show what isn't saved yet
+  var form = document.getElementById("builder"), bar = form && form.querySelector(".save-bar");
+  if (!bar) { return; }
+  function dirty() { bar.classList.add("dirty"); }
+  form.addEventListener("input", dirty);
+  form.addEventListener("change", dirty);
+  document.addEventListener("click", function (e) { if (e.target.closest(".row-remove, #add-row, #add-extra")) { dirty(); } });
+})();
 (function () {  // "+ Add extra cost" copies the empty row; an unsaved row can be removed with ✕
   var rows = document.getElementById("extra-rows"), total = document.getElementById("id_extras-TOTAL_FORMS");
   function setup(row) { var x = row.querySelector(".row-remove"); if (x) { x.addEventListener("click", function () { row.remove(); }); } }

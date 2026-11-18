@@ -653,6 +653,8 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
 .inline-select select { width: auto; }
 .text-block.visit-text { background: var(--bg); margin: 0 -8px; padding: 10px 8px; border-radius: var(--radius-sm); border-top: 0; }
 .save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; margin: 0 -4px 16px; background: rgba(245, 247, 248, .95); border-top: 1px solid var(--line); backdrop-filter: blur(4px); }
+.save-bar .unsaved { display: none; align-self: center; font-size: .85rem; font-weight: 600; color: #b45309; }
+.save-bar.dirty .unsaved { display: inline; }
 
 /* ---------- Computer: notes beside tabs; narrower screens stack ---------- */
 @media (max-width: 1099px) {
@@ -813,6 +815,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 @media (max-width: 899px) {
   /* Preventiv save bar: the total, then the two buttons side by side */
   .save-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px 12px; margin: 0 -14px 16px; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 20px rgba(27, 22, 23, .08); }
+  .save-bar .unsaved { grid-column: 1 / -1; }
   .save-bar .save-total { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: .9rem; }
   .save-bar .btn { width: 100%; white-space: normal; line-height: 1.2; min-height: 46px; }
   .qb-head input:not([type=checkbox]), .qb-head select { min-height: 44px; }

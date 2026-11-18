@@ -60,6 +60,29 @@ def filename(version):
     return f"{ref}{'-' + name if name else ''}.pdf"
 
 
+UNIT_SUFFIX = {"gram": "per gram", "session": "per session", "arch": "per arch"}
+
+
+def price_list(language, cents=True):
+    """The whole price list for the last page of every preventiv (clinic's rule, 2026-11-18): active treatments with a
+    price, by category, in the preventiv's language. Treatments that are always included (price 0) are left out."""
+    from apps.catalogue.models import Service
+
+    from .templatetags.money import format_money
+
+    groups, current = [], None
+    services = (Service.objects.filter(active=True, included=False, price__gt=0).select_related("category")
+                .order_by("category__order", "category__pk", "order", "pk"))
+    for s in services:
+        key = s.category_id
+        if current is None or current["key"] != key:
+            current = {"key": key, "name": s.category.tr("name", language) if s.category else "", "items": []}
+            groups.append(current)
+        current["items"].append({"name": s.tr("name", language), "price": format_money(s.price, s.currency, language, cents=cents),
+                                 "unit": s.unit if s.unit in UNIT_SUFFIX else "", "note": s.price_list_note})
+    return groups
+
+
 def render_html(version, draft=False):
     clinic = ClinicSettings.get()
     language = version.language
@@ -79,6 +102,7 @@ def render_html(version, draft=False):
             "currency": version.currency, "pdf_lang": language, "cents": clinic.pdf_show_cents,
             "multi": result["options"][0]["option"] is not None,  # any option, even just one, uses the option layout
             "show_standard": version.show_standard_prices,
+            "price_list": price_list(language, cents=clinic.pdf_show_cents),
         })
 
 

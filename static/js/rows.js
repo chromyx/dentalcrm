@@ -95,6 +95,32 @@
       var remove = row.querySelector(".row-remove");  // a row not saved yet simply disappears
       if (remove) { remove.addEventListener("click", function () { row.remove(); number(); }); }
     }
+    // opts.refreshPrices: back on this tab after adding a treatment to the price list (opened in another tab), the
+    // new treatments appear in every row's list without reloading the page, so nothing typed here is lost.
+    if (opts.refreshPrices) {
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") { return; }
+        fetch(location.href, {credentials: "same-origin"}).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+          if (!html) { return; }
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var fresh = doc.getElementById("price-data"), tpl = doc.getElementById("row-template");
+          if (!fresh || !tpl) { return; }
+          var data = JSON.parse(fresh.textContent);
+          Object.keys(data).forEach(function (k) { prices[k] = data[k]; });
+          document.getElementById("row-template").innerHTML = tpl.innerHTML;
+          var freshSelect = tpl.content.querySelector("select[name$=-service]");
+          if (!freshSelect) { return; }
+          rows.querySelectorAll("select[name$=-service]").forEach(function (select) {
+            var own = select.querySelector('option[value="own"]');
+            Array.prototype.forEach.call(freshSelect.options, function (o) {
+              if (o.value && !select.querySelector('option[value="' + o.value + '"]')) {
+                select.insertBefore(o.cloneNode(true), own);
+              }
+            });
+          });
+        }).catch(function () { /* offline: the list stays as it was */ });
+      });
+    }
     function number() { rows.querySelectorAll(".row-no").forEach(function (el, i) { el.textContent = (opts.rowLabel || "") + " " + (i + 1); }); }
     function add(focus) {
       var html = document.getElementById("row-template").innerHTML.replace(/__prefix__/g, total.value);

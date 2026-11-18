@@ -51,6 +51,17 @@
   .section .body { padding: 8px 10px; white-space: pre-line; }
   .section .pay-note { white-space: normal; padding-bottom: 0; } .pay-note p { margin: 0 0 4px; }
   .section .amount { padding: 0 10px 8px; }
+  .price-list { break-before: page; }
+  .price-list h1 { text-align: center; }
+  .price-list .intro { text-align: center; color: var(--muted); font-size: 8pt; margin-bottom: 10px; }
+  .prices { margin-top: 4px; }
+  .prices td { padding: 5px 8px; border: 1px solid var(--line); font-size: 8pt; vertical-align: middle; }
+  .prices tr { break-inside: avoid; }
+  .prices tr:nth-child(even) td { background: #f9f5f4; }
+  .prices td.pr { width: 26%; text-align: right; font-weight: bold; white-space: nowrap; }
+  .prices .note { display: block; color: var(--muted); font-size: 6.5pt; margin-top: 1px; }
+  .prices .unit { font-weight: normal; color: var(--muted); font-size: 7pt; }
+  .prices-group { break-inside: avoid-page; }
   .patient .who { font-size: 13pt; font-weight: bold; color: #2b2124; }
 </style>
 </head>
@@ -156,5 +167,23 @@
     {% if text.body %}<div class="body">{{ text.body }}</div>{% endif %}
   </div>
 {% endfor %}
+
+{% if price_list %}
+<div class="price-list">
+  <h1>{% translate "Price list" %}</h1>
+  <div class="intro">{{ clinic.name }} · {% translate "Prices of individual treatments" %}</div>
+  {% for g in price_list %}
+    <div class="prices-group">
+      {% if g.name %}<div class="bar">{{ g.name }}</div>{% endif %}
+      <table class="prices">
+        {% for s in g.items %}
+          <tr><td>{{ s.name }}{% if s.note == "not_included" %}<span class="note">{% translate "Not included in the offer" %}</span>{% elif s.note == "unless_mentioned" %}<span class="note">{% translate "Not included unless mentioned in the offer" %}</span>{% endif %}</td>
+            <td class="pr">{{ s.price }}{% if s.unit == "gram" %} <span class="unit">/ {% translate "gram" %}</span>{% elif s.unit == "session" %} <span class="unit">/ {% translate "session" %}</span>{% elif s.unit == "arch" %} <span class="unit">/ {% translate "arch" %}</span>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
 </body>
 </html>

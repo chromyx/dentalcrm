@@ -43,6 +43,13 @@ class Service(Bilingual, ArchivableModel):
         EACH = "each", _("each")
         ARCH = "arch", _("per arch")
         TREATMENT = "treatment", _("per treatment")
+        GRAM = "gram", _("per gram")
+        SESSION = "session", _("per session")
+
+    class ListNote(models.TextChoices):
+        NONE = "", _("none")
+        NOT_INCLUDED = "not_included", _("Not included in the offer")
+        UNLESS_MENTIONED = "unless_mentioned", _("Not included unless mentioned in the offer")
 
     category = models.ForeignKey(ServiceCategory, null=True, blank=True, on_delete=models.PROTECT, verbose_name=_("category"))
     name_en = models.CharField(_("name (English)"), max_length=150)
@@ -59,6 +66,9 @@ class Service(Bilingual, ArchivableModel):
     included = models.BooleanField(
         _("included (free)"), default=False, help_text=_("Shown as INCLUDED instead of a price, e.g. 3D scan."),
     )
+    price_list_note = models.CharField(
+        _("note on the printed price list"), max_length=20, choices=ListNote.choices, blank=True, default="",
+        help_text=_("Printed next to the price on the price list page at the end of every preventiv."))
     warranty_en = models.CharField(_("warranty (English)"), max_length=120, blank=True)
     warranty_it = models.CharField(_("warranty (Italian)"), max_length=120, blank=True)
     active = models.BooleanField(_("active"), default=True, help_text=_("Inactive services are hidden when building a preventiv."))
