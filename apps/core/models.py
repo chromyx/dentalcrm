@@ -128,8 +128,28 @@ class ClinicSettings(models.Model):
 
     @classmethod
     def get(cls):
-        obj, _created = cls.objects.get_or_create(pk=1)
+        obj, created = cls.objects.get_or_create(pk=1)
+        if created:  # a new install: start with the clinic's warranty, like migration 0010 does for an existing one
+            obj.seed_warranty()
         return obj
+
+    def seed_warranty(self):
+        """The clinic's 10-year implant warranty PDF (apps/core/seed), when none is set. A storage problem never
+        stops anything: it can be uploaded in Settings."""
+        import logging
+        from pathlib import Path
+
+        from django.core.files.base import ContentFile
+
+        seed = Path(__file__).resolve().parent / "seed" / "garanzia_implanto_10_anni_it.pdf"
+        if self.warranty_pdf or not seed.exists():
+            return
+        try:
+            # stored without save(): automatic setup work is not a change in the History of changes
+            self.warranty_pdf.save("warranty-garanzia-implanto-10-anni.pdf", ContentFile(seed.read_bytes()), save=False)
+            type(self).objects.filter(pk=self.pk).update(warranty_pdf=self.warranty_pdf.name)
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Warranty PDF not stored, upload it in Settings: %s", exc)
 
 
 class Tag(models.Model):

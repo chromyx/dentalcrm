@@ -215,3 +215,17 @@ def test_preventiv_page_saves_only_with_the_save_button(logged_in):
     version = michele("it")
     html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
     assert "autosave: true" not in html and "refreshPrices: true" in html and "Not saved yet" in html
+
+
+def test_price_list_comes_after_the_preventiv_and_before_the_warranty():
+    import io
+
+    from pypdf import PdfReader
+
+    ClinicSettings.objects.all().delete()
+    ClinicSettings.get()  # a new install starts with the clinic's warranty PDF
+    pages = [p.extract_text() for p in PdfReader(io.BytesIO(pdf.render_pdf(michele("it")))).pages]
+    first_list = next(i for i, t in enumerate(pages) if "LISTINO PREZZI" in t)
+    first_warranty = next(i for i, t in enumerate(pages) if "DRM-IMP" in t)
+    assert "garanzia" in "".join(pages[:first_list]).lower()  # the warranty text stays in the preventiv
+    assert 0 < first_list < first_warranty
