@@ -83,6 +83,80 @@ def price_list(language, cents=True):
     return groups
 
 
+UPPER = set(range(11, 19)) | set(range(21, 29))
+LOWER = set(range(31, 39)) | set(range(41, 49))
+
+
+def _arch(line):
+    teeth = {int(t) for t in (line.teeth or []) if str(t).isdigit()}
+    if teeth and teeth <= UPPER:
+        return "upper"
+    if teeth and teeth <= LOWER:
+        return "lower"
+    return "other"
+
+
+def quote_blocks(result):
+    """Page 1 (clinic's model, 2026-11-18): the treatments grouped by upper arch, lower arch and the rest, then
+    the extra costs, and a box with the real price, the discount % and the preferential price. One block per option."""
+    from django.utils.translation import gettext as _
+
+    names = {"upper": _("Upper arch"), "lower": _("Lower arch"), "other": _("Other treatments"), "extras": _("Extra costs")}
+    blocks = []
+    for r in result["options"]:
+        lines = r["lines"]  # with options: the shared lines plus this option's own
+        groups = {"upper": [], "lower": [], "other": []}
+        for line in lines:
+            groups[_arch(line)].append(line)
+        out = [{"key": k, "rows": rows} for k, rows in groups.items() if rows]
+        if r["extras"]:
+            out.append({"key": "extras", "rows": [{"name": e.name, "quantity": 1, "unit_price": e.amount, "amount": e.amount,
+                                                   "standard_price": None, "is_included": False} for e in r["extras"]]})
+        arches = any(g["key"] in ("upper", "lower") for g in out)
+        for g in out:  # headings only when they say something: an arch is involved, or extras sit apart
+            g["name"] = names[g["key"]] if (arches or g["key"] == "extras" or len(out) > 1) else ""
+        real = (r["standard"] if r["standard"] and r["savings"] else r["subtotal"]) + r["extras_total"]
+        pct = None
+        if real and real > r["total"]:
+            pct = f"{((real - r['total']) * 100 / real):.1f}".rstrip("0").rstrip(".")
+        if pct and translation.get_language() == "it":
+            pct = pct.replace(".", ",")
+        blocks.append({"label": r["label"], "groups": out, "total": r["total"],
+                       "real": real if real and real > r["total"] else None, "pct": pct})
+    return blocks
+
+
+def _age(person, on):
+    born = person.date_of_birth
+    if not born:
+        return None
+    return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
+
+
+def _country(person, language):
+    """The patient's country in the PDF's language, from the phone prefix; else the nationality stored."""
+    import phonenumbers
+    from phonenumbers import geocoder
+
+    try:
+        region = phonenumbers.region_code_for_number(phonenumbers.parse(person.phone)) if person.phone else None
+        if region and region != "ZZ":
+            return geocoder._region_display_name(region, language) or person.nationality
+    except Exception:
+        pass
+    return person.nationality
+
+
+def _prepared_by():
+    """Who made the PDF: the logged-in person's name (none for the shared login without a name)."""
+    from apps.audit.recorder import _current_user
+
+    user = _current_user.get()
+    if not user or not getattr(user, "is_authenticated", False):
+        return ""
+    return user.get_full_name().strip()
+
+
 def render_html(version, draft=False):
     clinic = ClinicSettings.get()
     language = version.language
@@ -103,6 +177,11 @@ def render_html(version, draft=False):
             "multi": result["options"][0]["option"] is not None,  # any option, even just one, uses the option layout
             "show_standard": version.show_standard_prices,
             "price_list": price_list(language, cents=clinic.pdf_show_cents),
+            "quote_blocks": quote_blocks(result),
+            "age": _age(version.quotation.person, date), "city": "", "country": _country(version.quotation.person, language),
+            "prepared_by": _prepared_by(),
+            "website": re.sub(r"^https?://(www\.)?", "", clinic.website or "").rstrip("/"),
+            "clinic_place": (clinic.address or "").strip().splitlines()[-1].strip() if (clinic.address or "").strip() else "",
         })
 
 

@@ -287,7 +287,7 @@ class TestLifeCycle:
         assert version.texts.count() == TextBlock.objects.filter(default_on=True).count()
         services.add_service_line(version, svc(ZIRCONIA), 1)
         assert version.lines.get().name == "Corona definitiva in zirconia"  # person prefers Italian
-        assert version.title == "Preventivo"
+        assert version.title == "Preventivo odontoiatrico"
         services.change_language(version, "en")
         assert version.lines.get().name == "Zirconia crown" and version.title == "Treatment quotation"
         assert version.texts.filter(title="Materials and quality").exists()

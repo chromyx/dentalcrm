@@ -6,13 +6,15 @@
 <style>
   @page {
     size: A4; margin: 14mm 14mm 18mm 14mm;
-    @bottom-center { content: element(footer); }
+    @bottom-left { content: element(footer); width: 150mm; }
     @bottom-right { content: counter(page) " / " counter(pages); font-family: "DejaVu Sans", sans-serif; font-size: 7pt; color: #9a9a9a; }
   }
   :root { --head: {{ clinic.pdf_header_color }}; --section: {{ clinic.pdf_section_color }}; --total: {{ clinic.pdf_total_color }}; --ink: #2b2b2b; --line: #ead9dd; --muted: #8a7f81; }
   * { box-sizing: border-box; }
-  body { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: var(--ink); margin: 0; line-height: 1.4; }
-  .footer { position: running(footer); text-align: center; font-size: 7pt; color: #9a9a9a; }
+  html { background: #fff; }
+  body { background: #fff; font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: var(--ink); margin: 0; line-height: 1.4; }
+  .footer { position: running(footer); font-size: 7.5pt; color: #6f6668; display: flex; justify-content: space-between; width: 100%; }
+  .footer .web { color: var(--head); }
   .watermark { position: fixed; top: 38%; left: 0; right: 0; text-align: center; font-size: 90pt; font-weight: bold; color: rgba(150, 126, 128, .13); transform: rotate(-28deg); }
 
   .head { text-align: center; margin-bottom: 14px; }
@@ -51,6 +53,46 @@
   .section .body { padding: 8px 10px; white-space: pre-line; }
   .section .pay-note { white-space: normal; padding-bottom: 0; } .pay-note p { margin: 0 0 4px; }
   .section .amount { padding: 0 10px 8px; }
+
+  /* Page 1, after the clinic's own model (2026-11-18) */
+  .top { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .top td { vertical-align: middle; padding: 0; }
+  .top .logo { width: 28mm; padding-right: 7mm; }
+  .top .logo img { width: 28mm; height: 28mm; object-fit: contain; display: block; }
+  .top h1 { color: #2b2124; font-size: 19pt; margin: 0 0 6px; letter-spacing: 0; text-transform: none; }
+  .top .issued { color: #5f5658; font-size: 9pt; white-space: nowrap; }
+  .top .issued .ref { color: var(--muted); font-size: 7.5pt; margin-left: 10px; }
+  .top .sub { width: 100%; border-collapse: collapse; }
+  .top .sub td { padding: 0; vertical-align: bottom; }
+  .top .where { text-align: right; color: #5f5658; font-size: 9pt; white-space: nowrap; }
+  .subtitle { margin: -4px 0 10px; color: #5f5658; }
+  .who { width: 100%; border-collapse: collapse; background: var(--section); margin: 6px 0 12px; }
+  .who th { text-align: left; font-size: 8pt; color: #4a3f42; padding: 10px 10px 2px; }
+  .who td { padding: 4px 10px 12px; font-size: 9pt; }
+  .who .w-name { width: 34%; }
+  .who .fill { display: inline-block; min-width: 80%; border-bottom: 1px solid #3a3335; padding-bottom: 1px; }
+  .who .fill.short { min-width: 60%; }
+  .opt { margin: 14px 0 4px; font-weight: bold; color: var(--head); font-size: 10pt; text-transform: uppercase; }
+  .q { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .q thead th { background: var(--section); text-align: right; font-size: 8pt; padding: 9px 8px 7px; color: #2b2124; vertical-align: top; }
+  .q thead th small { display: block; font-weight: normal; color: var(--muted); font-size: 6.8pt; margin-top: 3px; }
+  .q thead th.c-name { text-align: left; } .q thead th.c-qty { text-align: center; }
+  .q thead th.c-promo { background: #ead9dd; }
+  .q td { padding: 7px 8px; border-bottom: 1px solid var(--line); font-size: 8.5pt; text-align: right; vertical-align: top; }
+  .q td.c-name { text-align: left; } .q td.c-qty { text-align: center; }
+  .q td.c-promo { font-weight: bold; color: var(--head); }
+  .q .teeth { display: block; color: #5f5658; font-size: 7pt; margin-top: 2px; }
+  .q .c-name { width: 40%; } .q .c-qty { width: 7%; } .q .c-p { width: 18.5%; } .q .c-t { width: 16%; }
+  .q thead th { white-space: nowrap; }
+  .q tr { break-inside: avoid; }
+  .q tr.grp td { background: #fbf4f5; font-weight: bold; font-size: 9pt; text-align: left; padding: 9px 8px; border-bottom: 0; }
+  .sum { width: 100%; border-collapse: collapse; margin-top: 16px; break-inside: avoid; }
+  .sum td { width: 33.3%; background: var(--section); border: 1px solid var(--line); padding: 10px 12px 12px; vertical-align: top; }
+  .sum .k { font-weight: bold; color: var(--head); font-size: 8.5pt; }
+  .sum .v { font-weight: bold; font-size: 11pt; margin-top: 8px; color: #2b2124; }
+  .sum .pref .v { font-size: 20pt; margin-top: 4px; }
+  .valid { margin: 12px 0 0; font-size: 8.5pt; }
+  .rest { break-before: page; }
   .price-list { break-before: page; }
   .price-list h1 { text-align: center; }
   .price-list .intro { text-align: center; color: var(--muted); font-size: 8pt; margin-bottom: 10px; }
@@ -66,67 +108,74 @@
 </style>
 </head>
 <body>
-<div class="footer">{{ clinic.name }}{% if clinic.address %} · {{ clinic.address|linebreaksbr|striptags }}{% endif %}{% if clinic.phone %} · {{ clinic.phone }}{% endif %}{% if clinic.email %} · {{ clinic.email }}{% endif %}{% if clinic.website %} · {{ clinic.website }}{% endif %}</div>
+<div class="footer"><span class="by">{% if prepared_by %}{% translate "Prepared by" %} {{ prepared_by }}{% endif %}</span><span class="web">{{ website }}</span></div>
 {% if draft %}<div class="watermark">{% translate "DRAFT" %}</div>{% endif %}
 
-<div class="head">
-  {% if logo %}<img src="{{ logo }}" alt="{{ clinic.name }}">{% else %}<div class="clinic">{{ clinic.name }}</div>{% endif %}
-  <h1>{{ version.title|default:_("Treatment quotation") }}</h1>
-  {% if version.subtitle %}<div class="subtitle">{{ version.subtitle }}</div>{% endif %}
-</div>
+{# ===== Page 1: the quote, kept simple (clinic's model, 2026-11-18) ===== #}
+<table class="top">
+  <tr>
+    {% if logo %}<td class="logo"><img src="{{ logo }}" alt="{{ clinic.name }}"></td>{% endif %}
+    <td class="title">
+      <h1>{{ version.title|default:_("Treatment quotation") }}</h1>
+      <table class="sub"><tr>
+        <td class="issued">{% translate "Date of issue" %}&nbsp; {{ date|date:"j F Y"|lower }}<span class="ref">{% translate "Ref." %} {{ version.display_ref }}</span></td>
+        <td class="where">{{ clinic_place }}{% if clinic_place and clinic.phone %}&nbsp; | &nbsp;{% endif %}{{ clinic.phone }}</td>
+      </tr></table>
+    </td>
+  </tr>
+</table>
+{% if version.subtitle %}<div class="subtitle">{{ version.subtitle }}</div>{% endif %}
 
-<div class="patient">{% translate "PATIENT" %}: <span class="who">{{ person.full_name|default:person.display_name }}</span>
-  <small>{% translate "Ref." %} {{ version.display_ref }} · {{ date|date:"d.m.Y" }} · {% translate "valid until" %} {{ valid_until|date:"d.m.Y" }}</small></div>
+<table class="who">
+  <tr>
+    <th class="w-name">{% translate "Name and surname" %}</th><th>{% translate "Sex" %}</th><th>{% translate "Age" %}</th><th>{% translate "City" %}</th><th>{% translate "Country" %}</th>
+  </tr>
+  <tr>
+    <td class="w-name"><span class="fill">{{ person.full_name|default:person.display_name }}</span></td>
+    <td><span class="fill short">&nbsp;</span></td>
+    <td><span class="fill short">{% if age is not None %}{{ age }}{% else %}&nbsp;{% endif %}</span></td>
+    <td><span class="fill">{% if city %}{{ city }}{% else %}&nbsp;{% endif %}</span></td>
+    <td><span class="fill">{% if country %}{{ country }}{% else %}&nbsp;{% endif %}</span></td>
+  </tr>
+</table>
 
-{% if version.summary %}<div class="section"><div class="body">{{ version.summary }}</div></div>{% endif %}
+{% for block in quote_blocks %}
+  {% if block.label %}<div class="opt">{{ block.label }}</div>{% endif %}
+  <table class="q">
+    <thead><tr>
+      <th class="c-name">{% translate "Treatment" %}</th>
+      <th class="c-qty">{% translate "Qty" %}</th>
+      <th class="c-p">{% translate "Real price" %}<small>{% translate "per unit" %}</small></th>
+      <th class="c-p c-promo">{% translate "Discounted price" %}<small>{% translate "per unit" %}</small></th>
+      <th class="c-t">{% translate "Total" %}<small>{% translate "applied" %}</small></th>
+    </tr></thead>
+    <tbody>
+    {% for group in block.groups %}
+      {% if group.name %}<tr class="grp"><td colspan="5">{{ group.name }}</td></tr>{% endif %}
+      {% for row in group.rows %}
+        <tr>
+          <td class="c-name">{{ row.name }}{% if row.teeth %}<span class="teeth">{{ row.teeth|join:", " }}</span>{% endif %}{% if row.description %}<span class="teeth">{{ row.description }}</span>{% endif %}</td>
+          <td class="c-qty">{{ row.quantity }}</td>
+          <td class="c-p">{% if row.standard_price %}{% pm row.standard_price %}{% else %}—{% endif %}</td>
+          <td class="c-p c-promo">{% if row.is_included %}{% translate "Free" %}{% else %}{% pm row.unit_price %}{% endif %}</td>
+          <td class="c-t">{% pm row.amount %}</td>
+        </tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+  <table class="sum">
+    <tr>
+      <td><div class="k">{% translate "Real price" %}</div><div class="v">{% if block.real %}{% pm block.real %}{% else %}—{% endif %}</div></td>
+      <td><div class="k">{% translate "Discount" %} %</div><div class="v">{% if block.pct %}{{ block.pct }}%{% else %}—{% endif %}</div></td>
+      <td class="pref"><div class="k">{% translate "Preferential price" %}</div><div class="v">{% pm block.total %}</div></td>
+    </tr>
+  </table>
+{% endfor %}
+<p class="valid">{% blocktranslate count days=version.valid_days %}This quote is valid for {{ days }} day from the date of issue.{% plural %}This quote is valid for {{ days }} days from the date of issue.{% endblocktranslate %}</p>
 
-{% if not multi %}
-  {% with r=result.options.0 %}
-    {% if r.savings %}
-      <div class="hero">
-        <div class="k">{% translate "Reference value" %}</div>
-        <div class="old">{% pm r.standard %}</div>
-        <div class="k">{% translate "Promotional price" %}</div>
-        <div class="new">{% pm r.total %}</div>
-      </div>
-      <div class="saving">{% translate "Promotional saving" %}: {% pm r.savings %} | {{ r.savings_pct }}%</div>
-    {% endif %}
-    {% include "quotations/_pdf_lines.html" with lines=r.lines %}
-    {% if not r.savings or r.discount or r.extras_total %}
-      <table class="total">
-        {% if r.discount %}
-          <tr><td>{% translate "Subtotal" %}</td><td class="amt">{% pm r.subtotal %}</td></tr>
-          <tr><td>{% translate "Discount" %}{% if version.discount_type == "percent" %} {{ version.discount_value|floatformat:"-2" }}%{% endif %}</td><td class="amt">− {% pm r.discount %}</td></tr>
-        {% endif %}
-        {% if r.extras_total %}
-          <tr><td>{% translate "Total treatments" %}</td><td class="amt">{% pm r.treatments_total %}</td></tr>
-          {% for e in r.extras %}<tr><td>{{ e.name }}</td><td class="amt">{% pm e.amount %}</td></tr>{% endfor %}
-        {% endif %}
-        <tr class="grand"><td>{% translate "Total" %}</td><td class="amt">{% pm r.total %}</td></tr>
-      </table>
-    {% endif %}
-  {% endwith %}
-{% else %}
-  {% if result.shared_lines %}
-    <div class="bar">{% translate "Treatment common to all options" %}</div>
-    {% include "quotations/_pdf_lines.html" with lines=result.shared_lines %}
-  {% endif %}
-  {% for r in result.options %}
-    <div class="bar">{{ r.label }}</div>
-    {% include "quotations/_pdf_lines.html" with lines=r.lines only_option=r.option %}
-    <table class="total">
-      {% if r.standard and r.savings %}<tr><td>{% translate "Reference value" %}</td><td class="amt">{% pm r.standard %}</td></tr>{% endif %}
-      {% if r.discount %}<tr><td>{% translate "Discount" %}</td><td class="amt">− {% pm r.discount %}</td></tr>{% endif %}
-      {% if r.extras_total %}
-        <tr><td>{% translate "Total treatments" %}</td><td class="amt">{% pm r.treatments_total %}</td></tr>
-        {% for e in r.extras %}<tr><td>{{ e.name }}</td><td class="amt">{% pm e.amount %}</td></tr>{% endfor %}
-      {% endif %}
-      <tr class="grand"><td>{% translate "Total" %} · {{ r.label }}</td><td class="amt">{% pm r.total %}</td></tr>
-      {% if r.savings %}<tr><td>{% translate "Promotional saving" %}</td><td class="amt">{% pm r.savings %} | {{ r.savings_pct }}%</td></tr>{% endif %}
-    </table>
-  {% endfor %}
-{% endif %}
-
+{# ===== Then the conditions and texts, the price list and the warranty PDF ===== #}
+<div class="rest">
 {% if version.previous_quote_amount %}
   <table class="total">
     <tr><td>{% translate "Quote given earlier" %}</td><td class="amt">{% pm version.previous_quote_amount %}</td></tr>
@@ -168,6 +217,7 @@
   </div>
 {% endfor %}
 
+</div>
 {% if price_list %}
 <div class="price-list">
   <h1>{% translate "Price list" %}</h1>

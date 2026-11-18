@@ -113,7 +113,7 @@ def test_marzano_rebuilt_exactly(logged_in, version):
     version.language = "it"
     version.save()
     html = pdf.render_html(version)
-    assert "€ 3.480" in html and "€ 1.590" in html and "€ 1.890" in html and "54,3%" in html
+    assert "€ 3.480" in html and "€ 1.590" in html and "54,3%" in html  # real price, preferential price, discount
     assert html.count("€ 795") >= 2  # half under each visit section
 
 
@@ -281,7 +281,7 @@ def test_switching_language_on_the_page_translates_everything(logged_in, version
     save(logged_in, version, lines=page_rows, language="it")
     version.refresh_from_db()
     line.refresh_from_db()
-    assert version.language == "it" and version.title == "Preventivo"
+    assert version.language == "it" and version.title == "Preventivo odontoiatrico"
     assert line.name == line.service.name_it
     for text in version.texts.select_related("source"):
         assert text.title == (text.source.title_it if text.source else "Prima visita"), text.title

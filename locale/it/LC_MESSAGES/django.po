@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 16:39+0100\n"
+"POT-Creation-Date: 2026-11-18 17:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -217,11 +217,11 @@ msgstr "a seduta"
 msgid "none"
 msgstr "nessuna"
 
-#: apps/catalogue/models.py:51 templates/quotations/pdf.html:180
+#: apps/catalogue/models.py:51 templates/quotations/pdf.html:230
 msgid "Not included in the offer"
 msgstr "Non incluso nell'offerta"
 
-#: apps/catalogue/models.py:52 templates/quotations/pdf.html:180
+#: apps/catalogue/models.py:52 templates/quotations/pdf.html:230
 msgid "Not included unless mentioned in the offer"
 msgstr "Non incluso se non menzionato nell'offerta"
 
@@ -311,7 +311,7 @@ msgstr "servizio"
 msgid "services"
 msgstr "servizi"
 
-#: apps/catalogue/models.py:92 apps/core/models.py:138
+#: apps/catalogue/models.py:92 apps/core/models.py:158
 #: apps/marketing/models.py:147 apps/people/models.py:21
 msgid "name"
 msgstr "nome"
@@ -352,7 +352,7 @@ msgstr "Servizi inclusi"
 
 #: apps/catalogue/models.py:132 apps/finance/models.py:65
 #: templates/finance/_tab.html:13 templates/people/person_detail.html:69
-#: templates/quotations/pdf.html:151 templates/visits/_tab.html:23
+#: templates/quotations/pdf.html:200 templates/visits/_tab.html:23
 msgid "Payment"
 msgstr "Pagamento"
 
@@ -669,19 +669,19 @@ msgstr "mostra i centesimi nei PDF"
 msgid "clinic settings"
 msgstr "impostazioni della clinica"
 
-#: apps/core/models.py:139
+#: apps/core/models.py:159
 msgid "colour"
 msgstr "colore"
 
-#: apps/core/models.py:170
+#: apps/core/models.py:190
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:172
+#: apps/core/models.py:192
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:173 apps/finance/models.py:89
+#: apps/core/models.py:193 apps/finance/models.py:89
 #: apps/marketing/models.py:98 apps/people/forms.py:37
 #: apps/people/models.py:176 apps/people/models.py:183
 #: apps/visits/models.py:137
@@ -2578,7 +2578,6 @@ msgid "sent"
 msgstr "inviato"
 
 #: apps/quotations/models.py:96 templates/quotations/list.html:25
-#: templates/quotations/pdf.html:79
 msgid "valid until"
 msgstr "valido fino al"
 
@@ -2608,6 +2607,23 @@ msgid ""
 "visit."
 msgstr "Una sezione di visita: il PDF aggiunge l'importo dei trattamenti previsti per quella visita."
 
+#: apps/quotations/pdf.py:104
+msgid "Upper arch"
+msgstr "Arcata superiore"
+
+#: apps/quotations/pdf.py:104
+msgid "Lower arch"
+msgstr "Arcata inferiore"
+
+#: apps/quotations/pdf.py:104 apps/quotations/templatetags/money.py:50
+msgid "Other treatments"
+msgstr "Altri trattamenti"
+
+#: apps/quotations/pdf.py:104 templates/quotations/pdf.html:203
+#: templates/quotations/version.html:70 templates/quotations/version.html:167
+msgid "Extra costs"
+msgstr "Costi aggiuntivi"
+
 #: apps/quotations/services.py:60
 #, python-format
 msgid "“%(token)s” is not a tooth range."
@@ -2634,9 +2650,9 @@ msgid ""
 msgstr "Questa versione è già stata inviata e non può cambiare. Usa “Rivedi” per creare una nuova versione."
 
 #: apps/quotations/services.py:107 apps/quotations/services.py:206
-#: apps/quotations/services.py:209 templates/quotations/pdf.html:74
+#: apps/quotations/services.py:209 templates/quotations/pdf.html:119
 msgid "Treatment quotation"
-msgstr "Preventivo"
+msgstr "Preventivo odontoiatrico"
 
 #: apps/quotations/services.py:269
 msgid "Add at least one treatment."
@@ -2675,21 +2691,17 @@ msgstr "Scegli quale opzione ha accettato il paziente."
 msgid "Only a sent preventiv can be declined."
 msgstr "Si può rifiutare solo un preventivo inviato."
 
-#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:154
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:203
 msgid "First visit"
 msgstr "Prima visita"
 
-#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:154
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:203
 msgid "Second visit"
 msgstr "Seconda visita"
 
 #: apps/quotations/templatetags/money.py:48
 msgid "Third visit"
 msgstr "Terza visita"
-
-#: apps/quotations/templatetags/money.py:50
-msgid "Other treatments"
-msgstr "Altri trattamenti"
 
 #: apps/quotations/templatetags/money.py:51 apps/visits/models.py:53
 #: templates/quotations/version.html:111 templates/quotations/version.html:196
@@ -3345,7 +3357,7 @@ msgstr "Sezioni del listino"
 #: templates/catalogue/_subnav.html:3 templates/catalogue/service_list.html:3
 #: templates/catalogue/service_list.html:4
 #: templates/catalogue/service_list.html:7 templates/core/settings.html:9
-#: templates/quotations/pdf.html:173
+#: templates/quotations/pdf.html:223
 msgid "Price list"
 msgstr "Listino prezzi"
 
@@ -3380,7 +3392,8 @@ msgstr "Servizio"
 
 #: templates/catalogue/package_form.html:18
 #: templates/quotations/_pdf_lines.html:4 templates/quotations/_row.html:10
-#: templates/visits/_row.html:10 templates/visits/pdf.html:57
+#: templates/quotations/pdf.html:147 templates/visits/_row.html:10
+#: templates/visits/pdf.html:57
 msgid "Qty"
 msgstr "Q.tà"
 
@@ -3612,9 +3625,9 @@ msgid "Records"
 msgstr "Record"
 
 #: templates/core/data.html:86 templates/quotations/_pdf_lines.html:6
-#: templates/quotations/pdf.html:105 templates/quotations/pdf.html:124
-#: templates/quotations/version.html:131 templates/quotations/version.html:194
-#: templates/visits/pdf.html:81 templates/visits/visit_form.html:49
+#: templates/quotations/pdf.html:150 templates/quotations/version.html:131
+#: templates/quotations/version.html:194 templates/visits/pdf.html:81
+#: templates/visits/visit_form.html:49
 msgid "Total"
 msgstr "Totale"
 
@@ -5614,8 +5627,9 @@ msgid "Remove this cost"
 msgstr "Togli questo costo"
 
 #: templates/quotations/_pdf_lines.html:3 templates/quotations/_row.html:7
-#: templates/quotations/version.html:240 templates/visits/_row.html:8
-#: templates/visits/pdf.html:55 templates/visits/visit_form.html:127
+#: templates/quotations/pdf.html:146 templates/quotations/version.html:240
+#: templates/visits/_row.html:8 templates/visits/pdf.html:55
+#: templates/visits/visit_form.html:127
 msgid "Treatment"
 msgstr "Trattamento"
 
@@ -5674,90 +5688,114 @@ msgstr "Riferimento o nome"
 msgid "All statuses"
 msgstr "Tutti gli stati"
 
-#: templates/quotations/pdf.html:70
+#: templates/quotations/pdf.html:111
+msgid "Prepared by"
+msgstr "Preparato da"
+
+#: templates/quotations/pdf.html:112
 msgid "DRAFT"
 msgstr "BOZZA"
 
-#: templates/quotations/pdf.html:78 templates/visits/pdf.html:50
-msgid "PATIENT"
-msgstr "PAZIENTE"
+#: templates/quotations/pdf.html:121
+msgid "Date of issue"
+msgstr "Data di emissione"
 
-#: templates/quotations/pdf.html:79 templates/visits/pdf.html:51
+#: templates/quotations/pdf.html:121 templates/visits/pdf.html:51
 msgid "Ref."
 msgstr "Rif."
 
-#: templates/quotations/pdf.html:87 templates/quotations/pdf.html:118
-#: templates/quotations/version.html:184
-msgid "Reference value"
-msgstr "Valore di riferimento"
+#: templates/quotations/pdf.html:131
+msgid "Name and surname"
+msgstr "Nome e cognome"
 
-#: templates/quotations/pdf.html:89 templates/quotations/version.html:185
-msgid "Promotional price"
-msgstr "Prezzo promozionale"
+#: templates/quotations/pdf.html:131
+msgid "Sex"
+msgstr "Sesso"
 
-#: templates/quotations/pdf.html:92 templates/quotations/pdf.html:125
-msgid "Promotional saving"
-msgstr "Risparmio promozionale"
+#: templates/quotations/pdf.html:131
+msgid "Age"
+msgstr "Età"
 
-#: templates/quotations/pdf.html:98 templates/quotations/version.html:190
-#: templates/visits/pdf.html:78 templates/visits/visit_form.html:48
-msgid "Subtotal"
-msgstr "Subtotale"
+#: templates/quotations/pdf.html:131
+msgid "City"
+msgstr "Città"
 
-#: templates/quotations/pdf.html:99 templates/quotations/pdf.html:119
-#: templates/quotations/version.html:191 templates/visits/pdf.html:79
+#: templates/quotations/pdf.html:131
+msgid "Country"
+msgstr "Paese"
+
+#: templates/quotations/pdf.html:148 templates/quotations/pdf.html:169
+msgid "Real price"
+msgstr "Prezzo reale"
+
+#: templates/quotations/pdf.html:148 templates/quotations/pdf.html:149
+msgid "per unit"
+msgstr "per unità"
+
+#: templates/quotations/pdf.html:149
+msgid "Discounted price"
+msgstr "Prezzo scontato"
+
+#: templates/quotations/pdf.html:150
+msgid "applied"
+msgstr "applicato"
+
+#: templates/quotations/pdf.html:160
+msgid "Free"
+msgstr "Gratis"
+
+#: templates/quotations/pdf.html:170 templates/quotations/version.html:191
+#: templates/visits/pdf.html:79
 msgid "Discount"
 msgstr "Sconto"
 
-#: templates/quotations/pdf.html:102 templates/quotations/pdf.html:121
-msgid "Total treatments"
-msgstr "Totale trattamenti"
+#: templates/quotations/pdf.html:171
+msgid "Preferential price"
+msgstr "Prezzo preferenziale"
 
-#: templates/quotations/pdf.html:111
-msgid "Treatment common to all options"
-msgstr "Trattamenti comuni a tutte le opzioni"
+#: templates/quotations/pdf.html:175
+#, python-format
+msgid "This quote is valid for %(days)s day from the date of issue."
+msgid_plural "This quote is valid for %(days)s days from the date of issue."
+msgstr[0] "Il presente preventivo è valido per %(days)s giorno dalla data di emissione."
+msgstr[1] "Il presente preventivo è valido per %(days)s giorni dalla data di emissione."
 
-#: templates/quotations/pdf.html:132
+#: templates/quotations/pdf.html:181
 msgid "Quote given earlier"
 msgstr "Preventivo fornito in precedenza"
 
-#: templates/quotations/pdf.html:133 templates/quotations/version.html:186
+#: templates/quotations/pdf.html:182 templates/quotations/version.html:186
 msgid "Saving"
 msgstr "Risparmio"
 
-#: templates/quotations/pdf.html:142
+#: templates/quotations/pdf.html:191
 msgid "Amount for the planned treatments"
 msgstr "Importo per le prestazioni previste"
 
-#: templates/quotations/pdf.html:154 templates/quotations/version.html:70
-#: templates/quotations/version.html:167
-msgid "Extra costs"
-msgstr "Costi aggiuntivi"
-
-#: templates/quotations/pdf.html:160
+#: templates/quotations/pdf.html:209
 msgid "Summary and conditions"
 msgstr "Riepilogo e condizioni"
 
-#: templates/quotations/pdf.html:161
+#: templates/quotations/pdf.html:210
 #, python-format
 msgid ""
 "The promotional price of %(total)s is paid in two halves: %(first)s (50%%) "
 "at the first visit and %(second)s (50%%) at the second visit."
 msgstr "Il prezzo promozionale di %(total)s si paga in due metà: %(first)s (50%%) alla prima visita e %(second)s (50%%) alla seconda visita."
 
-#: templates/quotations/pdf.html:174
+#: templates/quotations/pdf.html:224
 msgid "Prices of individual treatments"
 msgstr "Prezzi dei singoli trattamenti"
 
-#: templates/quotations/pdf.html:181
+#: templates/quotations/pdf.html:231
 msgid "gram"
 msgstr "grammo"
 
-#: templates/quotations/pdf.html:181
+#: templates/quotations/pdf.html:231
 msgid "session"
 msgstr "seduta"
 
-#: templates/quotations/pdf.html:181
+#: templates/quotations/pdf.html:231
 msgid "arch"
 msgstr "arcata"
 
@@ -5955,9 +5993,22 @@ msgstr "Totali"
 msgid "Updated when you save."
 msgstr "Aggiornati quando salvi."
 
+#: templates/quotations/version.html:184
+msgid "Reference value"
+msgstr "Valore di riferimento"
+
+#: templates/quotations/version.html:185
+msgid "Promotional price"
+msgstr "Prezzo promozionale"
+
 #: templates/quotations/version.html:189
 msgid "Standard value"
 msgstr "Valore standard"
+
+#: templates/quotations/version.html:190 templates/visits/pdf.html:78
+#: templates/visits/visit_form.html:48
+msgid "Subtotal"
+msgstr "Subtotale"
 
 #: templates/quotations/version.html:195
 msgid "Saving vs earlier quote"
@@ -6085,6 +6136,10 @@ msgstr "Trattamenti eseguiti"
 msgid "Planned treatments"
 msgstr "Trattamenti previsti"
 
+#: templates/visits/pdf.html:50
+msgid "PATIENT"
+msgstr "PAZIENTE"
+
 #: templates/visits/pdf.html:51
 msgid "printed on"
 msgstr "stampato il"
@@ -6163,6 +6218,15 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Promotional saving"
+#~ msgstr "Risparmio promozionale"
+
+#~ msgid "Total treatments"
+#~ msgstr "Totale trattamenti"
+
+#~ msgid "Treatment common to all options"
+#~ msgstr "Trattamenti comuni a tutte le opzioni"
 
 #~ msgid "No answer: try again"
 #~ msgstr "Nessuna risposta: riprova"
