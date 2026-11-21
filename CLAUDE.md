@@ -73,20 +73,21 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-11-18: **399 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-11-21: **412 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
-## Current status (2026-11-18)
-`develop` and `main` currently point at the same commit (`c516371`, 2026-11-17); work happens on `develop`.
+## Current status (2026-11-21)
+`develop` and `main` point at the same commit (`572f829`); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
-- **A11 Security and go live 🟨:** code side done (headers, error pages, buckets, `docker-compose.prod.yml`, DEPLOY.md). **Waiting on the clinic:** DEPLOY.md phases 0–7 (Hetzner + Coolify).
+- **A11 Security and go live 🟨:** live since 2026-11-20. Still open (owner, in the Hetzner/Coolify consoles): firewall allowing only 22/80/443 (8000/6001/6002 are public today), SSH keys only, Coolify behind HTTPS, the .al domain, clinic address/phone/website in Settings.
+- **A9e Preventiv v2 ✅** (2026-11-18/21): save only with Save + leave warning, new PDF page 1 after the clinic's model, full price list page, 29 new treatments, warranty PDF on new installs.
 - **Also done:** B1 journey, B4 folders, B5 before/after, C1 payments, D1 calendar, D3 travel, D4 Google Calendar (one-way), E2 Meta leads (waiting on clinic's META.md steps 1–5), E3 ad spend + Campaigns, F1+F2 exports, PLAN_2026-10-28 items A–G (roles, Meta backfill + Old leads, lead Excel, €4/lead IT, follow-up rules), plus the export page and Owner-only privacy fixes of mid-November.
 - **Partly done:** C2 expenses (still: €3,000 suggestion setting; automatic expenses from travel bookings).
 - **Not started:** B2 conversion history, B3 custom fields, B6 clinical, B7 merge, B8 global search + quick actions, B9 dashboard v1 (largely covered by Today), C3 financing (needs the partner), D2 follow-up rules (check against the 2026-10-28 decisions first), E1 integration health, E4 WhatsApp (decision needed), F3 hardening, G1 E2E/mobile, G2 acceptance.
 - **Later:** PLAN_2026-10-28 §H (selling to other clinics).
 
-**Next:** get A11 live (blocked on the clinic), and meanwhile build F3 hardening + E1 integration health, then B7 merge / B3 custom fields.
+**Next:** close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); open review items: owner-only check on note/follow-up edit pages, 4 Meta tests dated 2026-10-21 that fail after ~19 Jan 2027, calendar feed token in the full ZIP. Then F3 hardening + E1 integration health, B7 merge / B3 custom fields.
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -99,4 +100,6 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-11-21** — Checked Hetzner (backups ok, no firewall, Coolify ports public, SSH password login on) and the live site (HTTPS, headers, login everywhere: ok; 29 new treatments arrived; PDF builds in ~2 s). Security review of 0c78eb7..a9c9362: no findings. Code-review fixes pushed (`572f829`): leave-without-saving question, "Not saved yet" after a failed save, real price per line only when standard prices are shown, price-list refresh only after using the link, dead autosave code removed, warranty seeding via `recorder.system()`.
+- **2026-11-18** — Preventivi save only with Save; 29 further treatments + price-list page at the end of every PDF; warranty PDF on new installs; new PDF page 1 after the clinic's model (pushed `a9c9362`).
 - **2026-11-18** — New local work environment: fresh clone, `.env` with new secrets (`COMPOSE_PROJECT_NAME=dentalcrm-dev` to keep it apart from the older clone), Docker stack built and running, 89 migrations applied, 399 tests passing. Switched to `develop`, read README, ROADMAP, spec §1–26 and the code; added this CLAUDE.md and the session-reminder hook.
