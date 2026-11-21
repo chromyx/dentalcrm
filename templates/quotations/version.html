@@ -127,7 +127,7 @@
     <label style="margin-top:10px">{{ form.internal_note.label|capfirst }} <span class="muted">({% translate "never printed" %})</span>{{ form.internal_note }}</label>
   </details>
 
-  <div class="save-bar">
+  <div class="save-bar{% if unsaved %} dirty{% endif %}">
     <span class="save-total">{% translate "Total" %} <strong>{% for r in result.options %}{% if r.label %}{{ r.label }}: {% endif %}{% money r.total version.currency %}{% if not forloop.last %} · {% endif %}{% endfor %}</strong></span>
     <span class="unsaved" role="status">{% translate "Not saved yet" %}</span>
     <button class="btn primary" type="submit" name="action" value="save">{% translate "Save" %}</button>
@@ -241,10 +241,26 @@
 (function () {  // saved only with Save (no saving per treatment: on a phone it closed the keyboard); show what isn't saved yet
   var form = document.getElementById("builder"), bar = form && form.querySelector(".save-bar");
   if (!bar) { return; }
+  var leaving = false;
   function dirty() { bar.classList.add("dirty"); }
   form.addEventListener("input", dirty);
   form.addEventListener("change", dirty);
   document.addEventListener("click", function (e) { if (e.target.closest(".row-remove, #add-row, #add-extra")) { dirty(); } });
+  document.addEventListener("submit", function (e) { if (!e.defaultPrevented) { leaving = true; } });  // not when a confirm was cancelled
+  // A link away from the page asks first (the clinic's own dialog); closing the tab or Back gets the browser's.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[href]");
+    if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !bar.classList.contains("dirty") || a.target === "_blank" || a.getAttribute("href").charAt(0) === "#") { return; }
+    e.preventDefault();
+    ddcAsk({title: "{% filter escapejs %}{% translate 'Leave without saving?' %}{% endfilter %}",
+            text: "{% filter escapejs %}{% translate 'The changes to this preventiv are not saved yet.' %}{% endfilter %}",
+            ok: "{% filter escapejs %}{% translate 'Leave' %}{% endfilter %}", danger: true}).then(function (yes) {
+      if (yes) { leaving = true; location.href = a.href; }
+    });
+  });
+  window.addEventListener("beforeunload", function (e) {
+    if (!leaving && bar.classList.contains("dirty")) { e.preventDefault(); e.returnValue = ""; }
+  });
 })();
 (function () {  // "+ Add extra cost" copies the empty row; an unsaved row can be removed with ✕
   var rows = document.getElementById("extra-rows"), total = document.getElementById("id_extras-TOTAL_FORMS");

@@ -257,3 +257,20 @@ def test_free_lines_and_country_from_phone():
     services.add_service_line(version, Service.objects.get(name_en__startswith="Implant study"), 1)
     page1 = pdf.render_html(version).split('class="rest"', 1)[0]
     assert "Gratis" in page1 and "Italia" in page1
+
+
+def test_hidden_standard_prices_stay_hidden_on_page_one():
+    version = michele("it")
+    services.add_service_line(version, Service.objects.get(name_en="Zirconia crown"), 1)  # standard €300 in the price list
+    version.show_standard_prices = False
+    version.save()
+    page1 = pdf.render_html(version).split('class="rest"', 1)[0]
+    assert "€ 700" not in page1  # the implant's standard price
+
+
+def test_failed_save_keeps_not_saved_note_and_leave_question(logged_in):
+    version = michele()
+    html = logged_in.get(reverse("quotations:version", args=[version.pk])).content.decode()
+    assert 'class="save-bar"' in html and "Leave without saving?" in html
+    response = logged_in.post(reverse("quotations:version", args=[version.pk]), {"action": "save"})  # missing form data
+    assert response.status_code == 200 and 'class="save-bar dirty"' in response.content.decode()

@@ -216,5 +216,7 @@ def store_pdf(version):
     """Create the final PDF once, at sending time. It is never regenerated afterwards."""
     if version.pdf and version.pdf.storage.exists(version.pdf.name):
         return version.pdf  # a lost file is made again from the locked content, which never changes
+    # shortcut: a rebuilt file takes today's price list page and "Prepared by" from whoever opens it (only when the stored
+    # file is lost; restore it from the backups instead); freeze both on the version if rebuilding becomes common.
     version.pdf.save(filename(version), ContentFile(render_pdf(version)), save=True)
     return version.pdf

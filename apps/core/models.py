@@ -145,9 +145,11 @@ class ClinicSettings(models.Model):
         if self.warranty_pdf or not seed.exists():
             return
         try:
-            # stored without save(): automatic setup work is not a change in the History of changes
-            self.warranty_pdf.save("warranty-garanzia-implanto-10-anni.pdf", ContentFile(seed.read_bytes()), save=False)
-            type(self).objects.filter(pk=self.pk).update(warranty_pdf=self.warranty_pdf.name)
+            from apps.audit import recorder
+
+            with recorder.system():  # automatic setup work is not a change in the History of changes
+                self.warranty_pdf.save("warranty-garanzia-implanto-10-anni.pdf", ContentFile(seed.read_bytes()), save=False)
+                self.save(update_fields=["warranty_pdf"])
         except Exception as exc:
             logging.getLogger(__name__).warning("Warranty PDF not stored, upload it in Settings: %s", exc)
 

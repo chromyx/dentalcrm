@@ -164,3 +164,12 @@ def test_app_icon_is_cut_square_served_publicly_and_can_be_removed(logged_in, cl
     assert logged_in.get(reverse("core:app_icon", args=[77])).status_code == 404
     logged_in.post(URL, {"section": "icon_remove"})
     assert not ClinicSettings.get().app_icon
+
+
+def test_new_install_starts_with_the_warranty_pdf_and_no_history_entry():
+    from apps.audit.models import AuditLog
+
+    ClinicSettings.objects.all().delete()
+    AuditLog.objects.all().delete()
+    assert ClinicSettings.get().warranty_pdf.name.endswith(".pdf")
+    assert not AuditLog.objects.filter(action=AuditLog.Action.UPDATE).exists()  # creating the settings is logged, the seeding is not

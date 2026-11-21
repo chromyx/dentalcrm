@@ -35,21 +35,6 @@
     var prices = JSON.parse(document.getElementById("price-data").textContent);
     var rows = document.getElementById("rows"), total = document.getElementById(opts.totalId);
     var ownLabel = rows.dataset.own;
-    // opts.autosave (the preventiv): a treatment picked from the price list, or written by hand with its price, is
-    // saved at once; the page comes back where it was, with the totals updated.
-    var form = rows.closest("form"), KEY = "ddc-autosave-scroll:" + location.pathname;
-    function autosave() {
-      if (!opts.autosave || !form) { return; }
-      var save = form.querySelector('button[name="action"][value="save"]');
-      try { sessionStorage.setItem(KEY, String(window.scrollY)); } catch (e) { /* private mode */ }
-      if (save) { form.requestSubmit(save); } else { form.requestSubmit(); }
-    }
-    if (opts.autosave) {
-      try {
-        var y = sessionStorage.getItem(KEY);
-        if (y !== null) { sessionStorage.removeItem(KEY); window.scrollTo(0, Number(y)); }
-      } catch (e) { /* private mode */ }
-    }
     function summary(row) {  // "3 × €300 = €900 · −50% (standard €1.800)" under each row, as typed
       var out = row.querySelector(".r-sum"); if (!out) { return; }
       var qty = Number((row.querySelector(".qty-input") || {}).value) || 0, price = Number((row.querySelector(".price-input") || {}).value);
@@ -78,15 +63,6 @@
         row.querySelector("input[name$=-is_included]").checked = p.included;
         var qty = row.querySelector(".qty-input"); if (!qty.value) { qty.value = 1; }
         summary(row);
-        autosave();
-      });
-      // a treatment written by hand is saved once it has a name and a price
-      [name, row.querySelector(".price-input")].forEach(function (input) {
-        if (!input) { return; }
-        input.addEventListener("change", function () {
-          var price = row.querySelector(".price-input");
-          if (service.value === "own" && name && name.value.trim() && price && price.value !== "") { autosave(); }
-        });
       });
       row.addEventListener("input", function () { summary(row); });
       row.addEventListener("change", function () { summary(row); });
@@ -98,8 +74,10 @@
     // opts.refreshPrices: back on this tab after adding a treatment to the price list (opened in another tab), the
     // new treatments appear in every row's list without reloading the page, so nothing typed here is lost.
     if (opts.refreshPrices) {
+      var priceListOpened = false;
+      document.addEventListener("click", function (e) { if (e.target.closest(".new-svc")) { priceListOpened = true; } });
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState !== "visible") { return; }
+        if (document.visibilityState !== "visible" || !priceListOpened) { return; }
         fetch(location.href, {credentials: "same-origin"}).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
           if (!html) { return; }
           var doc = new DOMParser().parseFromString(html, "text/html");

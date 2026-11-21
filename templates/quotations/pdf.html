@@ -156,7 +156,7 @@
         <tr>
           <td class="c-name">{{ row.name }}{% if row.teeth %}<span class="teeth">{{ row.teeth|join:", " }}</span>{% endif %}{% if row.description %}<span class="teeth">{{ row.description }}</span>{% endif %}</td>
           <td class="c-qty">{{ row.quantity }}</td>
-          <td class="c-p">{% if row.standard_price %}{% pm row.standard_price %}{% else %}—{% endif %}</td>
+          <td class="c-p">{% if show_standard and row.standard_price %}{% pm row.standard_price %}{% else %}—{% endif %}</td>
           <td class="c-p c-promo">{% if row.is_included %}{% translate "Free" %}{% else %}{% pm row.unit_price %}{% endif %}</td>
           <td class="c-t">{% pm row.amount %}</td>
         </tr>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 17:47+0100\n"
+"POT-Creation-Date: 2026-11-21 10:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -311,7 +311,7 @@ msgstr "servizio"
 msgid "services"
 msgstr "servizi"
 
-#: apps/catalogue/models.py:92 apps/core/models.py:158
+#: apps/catalogue/models.py:92 apps/core/models.py:160
 #: apps/marketing/models.py:147 apps/people/models.py:21
 msgid "name"
 msgstr "nome"
@@ -669,19 +669,19 @@ msgstr "mostra i centesimi nei PDF"
 msgid "clinic settings"
 msgstr "impostazioni della clinica"
 
-#: apps/core/models.py:159
+#: apps/core/models.py:161
 msgid "colour"
 msgstr "colore"
 
-#: apps/core/models.py:190
+#: apps/core/models.py:192
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:192
+#: apps/core/models.py:194
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:193 apps/finance/models.py:89
+#: apps/core/models.py:195 apps/finance/models.py:89
 #: apps/marketing/models.py:98 apps/people/forms.py:37
 #: apps/people/models.py:176 apps/people/models.py:183
 #: apps/visits/models.py:137
@@ -947,7 +947,7 @@ msgid "This link was already saved."
 msgstr "Questo link era già salvato."
 
 #: apps/documents/views.py:93 apps/gcal/views.py:47 apps/marketing/views.py:59
-#: apps/quotations/views.py:172
+#: apps/quotations/views.py:173
 msgid "Saved."
 msgstr "Salvato."
 
@@ -2683,7 +2683,7 @@ msgstr "Questa versione è ancora una bozza; modificala direttamente."
 msgid "Only a sent preventiv can be accepted."
 msgstr "Si può accettare solo un preventivo inviato."
 
-#: apps/quotations/services.py:362 apps/quotations/views.py:203
+#: apps/quotations/services.py:362 apps/quotations/views.py:204
 msgid "Choose which option the patient accepted."
 msgstr "Scegli quale opzione ha accettato il paziente."
 
@@ -2726,33 +2726,33 @@ msgid ""
 "tab for 6 hours."
 msgstr "Preventivo %(ref)s eliminato. Si può ripristinare dalla scheda Preventivi del paziente per 6 ore."
 
-#: apps/quotations/views.py:127 apps/visits/views.py:58
+#: apps/quotations/views.py:128 apps/visits/views.py:58
 msgid "Please check the highlighted fields. Nothing was saved."
 msgstr "Controlla i campi evidenziati. Non è stato salvato nulla."
 
-#: apps/quotations/views.py:170
+#: apps/quotations/views.py:171
 msgid "Preventiv marked as sent and locked. A follow-up was planned."
 msgstr "Preventivo segnato come inviato e bloccato. È stato pianificato un richiamo."
 
-#: apps/quotations/views.py:176
+#: apps/quotations/views.py:177
 msgid "Deleted."
 msgstr "Eliminato."
 
-#: apps/quotations/views.py:191
+#: apps/quotations/views.py:192
 #, python-format
 msgid "Version %(n)s created. The earlier version is kept unchanged."
 msgstr "Versione %(n)s creata. La versione precedente resta invariata."
 
-#: apps/quotations/views.py:195
+#: apps/quotations/views.py:196
 #, python-format
 msgid "Copied as a new preventiv %(ref)s."
 msgstr "Copiato come nuovo preventivo %(ref)s."
 
-#: apps/quotations/views.py:201
+#: apps/quotations/views.py:202
 msgid "Marked as accepted."
 msgstr "Segnato come accettato."
 
-#: apps/quotations/views.py:209
+#: apps/quotations/views.py:210
 msgid "Marked as declined."
 msgstr "Segnato come rifiutato."
 
@@ -6053,6 +6053,18 @@ msgid ""
 "Creates Visit 1, Visit 2… with these treatments and prices, ready to book "
 "and mark done."
 msgstr "Crea Visita 1, Visita 2… con questi trattamenti e prezzi, pronte da prenotare e segnare come fatte."
+
+#: templates/quotations/version.html:255
+msgid "Leave without saving?"
+msgstr "Uscire senza salvare?"
+
+#: templates/quotations/version.html:256
+msgid "The changes to this preventiv are not saved yet."
+msgstr "Le modifiche a questo preventivo non sono ancora salvate."
+
+#: templates/quotations/version.html:257
+msgid "Leave"
+msgstr "Esci"
 
 #: templates/visits/_tab.html:3 templates/visits/visit_form.html:10
 msgid "New visit"

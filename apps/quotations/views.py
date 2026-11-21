@@ -103,6 +103,7 @@ def _context(version, forms=None):
             "price_data": _price_data(version, services_qs),
             "problems": services.check_ready(version, result),
             "suggestions": services.suggested_texts(version, result),
+            "unsaved": forms is not None,  # a save that failed: what is on the page is not saved
         })
     else:
         ctx.update({"accept_form": AcceptForm(version=version), "decline_form": DeclineForm(), "pdf_name": pdf.filename(version),
