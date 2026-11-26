@@ -90,6 +90,12 @@
   .rest .section { border: 1px solid #d0d0d0; }
   .rest .section h2 { background: var(--head); color: #fff; text-align: center; font-size: 9.5pt; padding: 3px 8px; text-transform: none; }
   .rest .section .body { text-align: center; }
+  .reviews { width: 100%; margin-top: 16px; border: 2px solid var(--head); background: var(--section); break-inside: avoid; }
+  .reviews td { padding: 8px 12px; vertical-align: middle; }
+  .reviews .r-logo { width: 35%; text-align: center; } .reviews .r-logo img { max-height: 22mm; max-width: 50mm; }
+  .reviews .r-link { text-align: center; font-size: 11pt; font-weight: bold; }
+  .reviews .r-link a { color: var(--head); text-decoration: underline; }
+  .reviews .r-link span { display: block; font-size: 8.5pt; font-weight: normal; color: #5f5658; margin-top: 4px; }
   .sign { margin: 22px 0 0 50%; font-weight: bold; font-size: 8.5pt; border-bottom: 2px solid #9a9a9a; padding-bottom: 14px; break-inside: avoid; }
   .price-list { break-before: page; }
   .price-list h1 { text-align: center; }
@@ -212,6 +218,12 @@
   </div>
 {% endfor %}
 <div class="sign">{% translate "Patient's signature" %}:</div>
+{% if clinic.google_maps_url %}
+<table class="reviews"><tr>
+  <td class="r-logo">{% if logo %}<img src="{{ logo }}" alt="{{ clinic.name }}">{% else %}{{ clinic.name }}{% endif %}</td>
+  <td class="r-link"><a href="{{ clinic.google_maps_url }}">{% translate "Click here: reviews and location on Google Maps" %}</a>{% if clinic_place %}<span>{{ clinic_place }}</span>{% endif %}</td>
+</tr></table>
+{% endif %}
 </div>
 {% if price_list %}
 <div class="price-list">

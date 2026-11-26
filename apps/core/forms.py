@@ -14,10 +14,12 @@ LOGO_FORMATS = {"PNG", "JPEG", "WEBP"}
 class ClinicDetailsForm(forms.ModelForm):
     # A website typed without "https://" gets it added.
     website = forms.URLField(label=_("website"), required=False, assume_scheme="https")
+    google_maps_url = forms.URLField(label=_("Google Maps link"), required=False, assume_scheme="https", max_length=500,
+                                     help_text=_("The clinic on Google Maps: reviews and location. Printed as a link at the end of every preventiv."))
 
     class Meta:
         model = ClinicSettings
-        fields = ["name", "legal_name", "tax_id", "address", "phone", "email", "website"]
+        fields = ["name", "legal_name", "tax_id", "address", "phone", "email", "website", "google_maps_url"]
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
 
 

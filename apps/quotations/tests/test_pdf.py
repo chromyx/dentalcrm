@@ -277,3 +277,14 @@ def test_failed_save_keeps_not_saved_note_and_leave_question(logged_in):
     assert 'class="save-bar"' in html and "Leave without saving?" in html
     response = logged_in.post(reverse("quotations:version", args=[version.pk]), {"action": "save"})  # missing form data
     assert response.status_code == 200 and 'class="save-bar dirty"' in response.content.decode()
+
+
+def test_reviews_and_location_link_at_the_end():
+    clinic = ClinicSettings.get()
+    clinic.google_maps_url = "https://www.google.com/maps/place/Dream+Dental"
+    clinic.save()
+    rest = pdf.render_html(michele("it")).split('class="rest"', 1)[1].split('class="price-list"', 1)[0]
+    assert 'href="https://www.google.com/maps/place/Dream+Dental"' in rest and "recensioni e posizione su Google Maps" in rest
+    clinic.google_maps_url = ""
+    clinic.save()
+    assert "Google Maps" not in pdf.render_html(michele("it")).split('class="rest"', 1)[1]

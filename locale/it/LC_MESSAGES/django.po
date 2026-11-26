@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 12:55+0100\n"
+"POT-Creation-Date: 2026-11-26 14:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -217,11 +217,11 @@ msgstr "a seduta"
 msgid "none"
 msgstr "nessuna"
 
-#: apps/catalogue/models.py:51 templates/quotations/pdf.html:225
+#: apps/catalogue/models.py:51 templates/quotations/pdf.html:237
 msgid "Not included in the offer"
 msgstr "Non incluso nell'offerta"
 
-#: apps/catalogue/models.py:52 templates/quotations/pdf.html:225
+#: apps/catalogue/models.py:52 templates/quotations/pdf.html:237
 msgid "Not included unless mentioned in the offer"
 msgstr "Non incluso se non menzionato nell'offerta"
 
@@ -311,7 +311,7 @@ msgstr "servizio"
 msgid "services"
 msgstr "servizi"
 
-#: apps/catalogue/models.py:92 apps/core/models.py:160
+#: apps/catalogue/models.py:92 apps/core/models.py:163
 #: apps/marketing/models.py:147 apps/people/models.py:21
 msgid "name"
 msgstr "nome"
@@ -352,7 +352,7 @@ msgstr "Servizi inclusi"
 
 #: apps/catalogue/models.py:132 apps/finance/models.py:65
 #: templates/finance/_tab.html:13 templates/people/person_detail.html:69
-#: templates/quotations/pdf.html:195 templates/visits/_tab.html:23
+#: templates/quotations/pdf.html:201 templates/visits/_tab.html:23
 msgid "Payment"
 msgstr "Pagamento"
 
@@ -471,43 +471,53 @@ msgstr "Testo rimosso."
 msgid "website"
 msgstr "sito web"
 
-#: apps/core/forms.py:42
+#: apps/core/forms.py:17 apps/core/models.py:80
+msgid "Google Maps link"
+msgstr "Link Google Maps"
+
+#: apps/core/forms.py:18 apps/core/models.py:81
+msgid ""
+"The clinic on Google Maps: reviews and location. Printed as a link at the "
+"end of every preventiv."
+msgstr "La clinica su Google Maps: recensioni e posizione. Stampato come link alla fine di ogni preventivo."
+
+#: apps/core/forms.py:44
 msgid "Use a two-letter country code such as IT or AL."
 msgstr "Usa un codice paese di due lettere, come IT o AL."
 
-#: apps/core/forms.py:48
+#: apps/core/forms.py:50
 msgid "Use letters and numbers only."
 msgstr "Usa solo lettere e numeri."
 
-#: apps/core/forms.py:67
+#: apps/core/forms.py:69
 msgid "Choose a PDF file."
 msgstr "Scegli un file PDF."
 
-#: apps/core/forms.py:69
+#: apps/core/forms.py:71
 msgid "The PDF must be smaller than 10 MB."
 msgstr "Il PDF deve essere più piccolo di 10 MB."
 
-#: apps/core/forms.py:76
+#: apps/core/forms.py:78
 msgid "This file is not a readable PDF (or it is password protected)."
 msgstr "Questo file non è un PDF leggibile (o è protetto da password)."
 
-#: apps/core/forms.py:91 apps/core/forms.py:119
+#: apps/core/forms.py:93 apps/core/forms.py:121
 msgid "Choose an image file."
 msgstr "Scegli un file immagine."
 
-#: apps/core/forms.py:93
+#: apps/core/forms.py:95
 msgid "The logo must be smaller than 2 MB."
 msgstr "Il logo deve essere più piccolo di 2 MB."
 
-#: apps/core/forms.py:100 apps/core/forms.py:131 apps/core/images.py:28
+#: apps/core/forms.py:102 apps/core/forms.py:133 apps/core/images.py:28
 msgid "This file is not a readable image."
 msgstr "Questo file non è un'immagine leggibile."
 
-#: apps/core/forms.py:102 apps/core/forms.py:133
+#: apps/core/forms.py:104 apps/core/forms.py:135
 msgid "Use a PNG, JPEG or WEBP image."
 msgstr "Usa un'immagine PNG, JPEG o WEBP."
 
-#: apps/core/forms.py:121
+#: apps/core/forms.py:123
 msgid "The image must be smaller than 2 MB."
 msgstr "L'immagine deve essere più piccola di 2 MB."
 
@@ -575,113 +585,113 @@ msgstr "telefono"
 msgid "email"
 msgstr "email"
 
-#: apps/core/models.py:79
+#: apps/core/models.py:82
 msgid "logo"
 msgstr "logo"
 
-#: apps/core/models.py:80
+#: apps/core/models.py:83
 msgid "app icon"
 msgstr "icona dell'app"
 
-#: apps/core/models.py:81
+#: apps/core/models.py:84
 msgid "The picture in the browser tab and on the phone's home screen."
 msgstr "L'immagine nella scheda del browser e nella schermata home del telefono."
 
-#: apps/core/models.py:82
+#: apps/core/models.py:85
 msgid "warranty PDF"
 msgstr "PDF della garanzia"
 
-#: apps/core/models.py:83
+#: apps/core/models.py:86
 msgid "Added as the last pages of every preventiv PDF."
 msgstr "Aggiunto come ultime pagine di ogni PDF del preventivo."
 
-#: apps/core/models.py:86
+#: apps/core/models.py:89
 msgid "default phone country"
 msgstr "paese predefinito del telefono"
 
-#: apps/core/models.py:87
+#: apps/core/models.py:90
 msgid ""
 "Used when a phone number is typed without +country code. Two letters, e.g. "
 "IT, AL."
 msgstr "Usato quando un numero è scritto senza +prefisso internazionale. Due lettere, es. IT, AL."
 
-#: apps/core/models.py:90
+#: apps/core/models.py:93
 msgid "lead turns red after (days without contact)"
 msgstr "il contatto diventa rosso dopo (giorni senza contatto)"
 
-#: apps/core/models.py:91
+#: apps/core/models.py:94
 msgid "On the lead board and the Today page."
 msgstr "Nella bacheca dei contatti e nella pagina Oggi."
 
-#: apps/core/models.py:94
+#: apps/core/models.py:97
 msgid "default preventiv currency"
 msgstr "valuta predefinita del preventivo"
 
-#: apps/core/models.py:96
+#: apps/core/models.py:99
 msgid "preventiv validity (days)"
 msgstr "validità del preventivo (giorni)"
 
-#: apps/core/models.py:98
+#: apps/core/models.py:101
 msgid "preventiv reference prefix"
 msgstr "prefisso del riferimento"
 
-#: apps/core/models.py:99
+#: apps/core/models.py:102
 msgid ""
 "References look like DDC1026-MF: prefix, month and year, patient initials."
 msgstr "I riferimenti sono come DDC1026-MF: prefisso, mese e anno, iniziali del paziente."
 
-#: apps/core/models.py:102
+#: apps/core/models.py:105
 msgid "follow up a sent preventiv after (days)"
 msgstr "richiamare dopo l'invio del preventivo (giorni)"
 
-#: apps/core/models.py:103
+#: apps/core/models.py:106
 msgid ""
 "0 = off. Otherwise a follow-up is planned automatically when a preventiv is "
 "marked as sent."
 msgstr "0 = disattivato. Altrimenti un richiamo viene pianificato automaticamente quando un preventivo è segnato come inviato."
 
-#: apps/core/models.py:106
+#: apps/core/models.py:109
 msgid "suggest 'included services' above (EUR)"
 msgstr "suggerisci 'servizi inclusi' sopra (EUR)"
 
-#: apps/core/models.py:108
+#: apps/core/models.py:111
 msgid ""
 "Only a suggestion when building a preventiv. Nothing is added automatically."
 msgstr "Solo un suggerimento durante la creazione del preventivo. Nulla viene aggiunto automaticamente."
 
-#: apps/core/models.py:111
+#: apps/core/models.py:114
 msgid "PDF header colour"
 msgstr "colore intestazione PDF"
 
-#: apps/core/models.py:112
+#: apps/core/models.py:115
 msgid "PDF section colour"
 msgstr "colore sezioni PDF"
 
-#: apps/core/models.py:113
+#: apps/core/models.py:116
 msgid "PDF total colour"
 msgstr "colore totale PDF"
 
-#: apps/core/models.py:114
+#: apps/core/models.py:117
 msgid "show cents on PDFs"
 msgstr "mostra i centesimi nei PDF"
 
-#: apps/core/models.py:119 apps/core/models.py:120
+#: apps/core/models.py:122 apps/core/models.py:123
 msgid "clinic settings"
 msgstr "impostazioni della clinica"
 
-#: apps/core/models.py:161
+#: apps/core/models.py:164
 msgid "colour"
 msgstr "colore"
 
-#: apps/core/models.py:192
+#: apps/core/models.py:195
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:194
+#: apps/core/models.py:197
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:195 apps/finance/models.py:89
+#: apps/core/models.py:198 apps/finance/models.py:89
 #: apps/marketing/models.py:98 apps/people/forms.py:37
 #: apps/people/models.py:176 apps/people/models.py:183
 #: apps/visits/models.py:137
@@ -1097,7 +1107,7 @@ msgstr "Clinica"
 #: templates/finance/received.html:32 templates/people/archived.html:18
 #: templates/people/lead_board.html:27 templates/people/lead_list.html:50
 #: templates/people/patient_list.html:28 templates/people/person_detail.html:37
-#: templates/people/search.html:22 templates/quotations/pdf.html:125
+#: templates/people/search.html:22 templates/quotations/pdf.html:131
 msgid "Patient"
 msgstr "Paziente"
 
@@ -2615,7 +2625,7 @@ msgstr "Arcata superiore"
 msgid "Lower arch"
 msgstr "Arcata inferiore"
 
-#: apps/quotations/pdf.py:109 templates/quotations/pdf.html:198
+#: apps/quotations/pdf.py:109 templates/quotations/pdf.html:204
 #: templates/quotations/version.html:70 templates/quotations/version.html:167
 msgid "Extra costs"
 msgstr "Costi aggiuntivi"
@@ -2646,7 +2656,7 @@ msgid ""
 msgstr "Questa versione è già stata inviata e non può cambiare. Usa “Rivedi” per creare una nuova versione."
 
 #: apps/quotations/services.py:107 apps/quotations/services.py:206
-#: apps/quotations/services.py:209 templates/quotations/pdf.html:113
+#: apps/quotations/services.py:209 templates/quotations/pdf.html:119
 msgid "Treatment quotation"
 msgstr "Preventivo odontoiatrico"
 
@@ -2687,11 +2697,11 @@ msgstr "Scegli quale opzione ha accettato il paziente."
 msgid "Only a sent preventiv can be declined."
 msgstr "Si può rifiutare solo un preventivo inviato."
 
-#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:198
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:204
 msgid "First visit"
 msgstr "Prima visita"
 
-#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:198
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:204
 msgid "Second visit"
 msgstr "Seconda visita"
 
@@ -3357,7 +3367,7 @@ msgstr "Sezioni del listino"
 #: templates/catalogue/_subnav.html:3 templates/catalogue/service_list.html:3
 #: templates/catalogue/service_list.html:4
 #: templates/catalogue/service_list.html:7 templates/core/settings.html:9
-#: templates/quotations/pdf.html:218
+#: templates/quotations/pdf.html:230
 msgid "Price list"
 msgstr "Listino prezzi"
 
@@ -3624,7 +3634,7 @@ msgid "Records"
 msgstr "Record"
 
 #: templates/core/data.html:86 templates/quotations/_pdf_lines.html:6
-#: templates/quotations/pdf.html:145 templates/quotations/pdf.html:166
+#: templates/quotations/pdf.html:151 templates/quotations/pdf.html:172
 #: templates/quotations/version.html:131 templates/quotations/version.html:194
 #: templates/visits/pdf.html:81 templates/visits/visit_form.html:49
 msgid "Total"
@@ -3910,7 +3920,7 @@ msgid "Date, visit and note (optional)"
 msgstr "Data, visita e nota (facoltativo)"
 
 #: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
-#: templates/finance/received.html:32 templates/quotations/pdf.html:129
+#: templates/finance/received.html:32 templates/quotations/pdf.html:135
 msgid "Date"
 msgstr "Data"
 
@@ -5686,111 +5696,115 @@ msgstr "Riferimento o nome"
 msgid "All statuses"
 msgstr "Tutti gli stati"
 
-#: templates/quotations/pdf.html:109
+#: templates/quotations/pdf.html:115
 msgid "Prepared by"
 msgstr "Preparato da"
 
-#: templates/quotations/pdf.html:110
+#: templates/quotations/pdf.html:116
 msgid "DRAFT"
 msgstr "BOZZA"
 
-#: templates/quotations/pdf.html:126
+#: templates/quotations/pdf.html:132
 msgid "Age"
 msgstr "Età"
 
-#: templates/quotations/pdf.html:127
+#: templates/quotations/pdf.html:133
 msgid "Country"
 msgstr "Paese"
 
-#: templates/quotations/pdf.html:128
+#: templates/quotations/pdf.html:134
 msgid "Consultant"
 msgstr "Consulente"
 
-#: templates/quotations/pdf.html:130 templates/quotations/version.html:146
+#: templates/quotations/pdf.html:136 templates/quotations/version.html:146
 msgid "Valid until"
 msgstr "Valido fino al"
 
-#: templates/quotations/pdf.html:131 templates/visits/pdf.html:51
+#: templates/quotations/pdf.html:137 templates/visits/pdf.html:51
 msgid "Ref."
 msgstr "Rif."
 
-#: templates/quotations/pdf.html:142
+#: templates/quotations/pdf.html:148
 msgid "Treatment description"
 msgstr "Descrizione prestazione"
 
-#: templates/quotations/pdf.html:143
+#: templates/quotations/pdf.html:149
 msgid "Quantity"
 msgstr "Quantità"
 
-#: templates/quotations/pdf.html:144
+#: templates/quotations/pdf.html:150
 msgid "Price / unit"
 msgstr "Prezzo / unità"
 
-#: templates/quotations/pdf.html:155
+#: templates/quotations/pdf.html:161
 msgid "Free"
 msgstr "Gratis"
 
-#: templates/quotations/pdf.html:163 templates/quotations/version.html:190
+#: templates/quotations/pdf.html:169 templates/quotations/version.html:190
 #: templates/visits/pdf.html:78 templates/visits/visit_form.html:48
 msgid "Subtotal"
 msgstr "Subtotale"
 
-#: templates/quotations/pdf.html:164 templates/quotations/version.html:191
+#: templates/quotations/pdf.html:170 templates/quotations/version.html:191
 #: templates/visits/pdf.html:79
 msgid "Discount"
 msgstr "Sconto"
 
-#: templates/quotations/pdf.html:169
+#: templates/quotations/pdf.html:175
 #, python-format
 msgid "This quote is valid for %(days)s day from the date of issue."
 msgid_plural "This quote is valid for %(days)s days from the date of issue."
 msgstr[0] "Il presente preventivo è valido per %(days)s giorno dalla data di emissione."
 msgstr[1] "Il presente preventivo è valido per %(days)s giorni dalla data di emissione."
 
-#: templates/quotations/pdf.html:173
+#: templates/quotations/pdf.html:179
 msgid "Terms and conditions"
 msgstr "Termini e condizioni"
 
-#: templates/quotations/pdf.html:176
+#: templates/quotations/pdf.html:182
 msgid "Quote given earlier"
 msgstr "Preventivo fornito in precedenza"
 
-#: templates/quotations/pdf.html:177 templates/quotations/version.html:186
+#: templates/quotations/pdf.html:183 templates/quotations/version.html:186
 msgid "Saving"
 msgstr "Risparmio"
 
-#: templates/quotations/pdf.html:186
+#: templates/quotations/pdf.html:192
 msgid "Amount for the planned treatments"
 msgstr "Importo per le prestazioni previste"
 
-#: templates/quotations/pdf.html:204
+#: templates/quotations/pdf.html:210
 msgid "Summary and conditions"
 msgstr "Riepilogo e condizioni"
 
-#: templates/quotations/pdf.html:205
+#: templates/quotations/pdf.html:211
 #, python-format
 msgid ""
 "The promotional price of %(total)s is paid in two halves: %(first)s (50%%) "
 "at the first visit and %(second)s (50%%) at the second visit."
 msgstr "Il prezzo promozionale di %(total)s si paga in due metà: %(first)s (50%%) alla prima visita e %(second)s (50%%) alla seconda visita."
 
-#: templates/quotations/pdf.html:214
+#: templates/quotations/pdf.html:220
 msgid "Patient's signature"
 msgstr "Firma del paziente"
 
-#: templates/quotations/pdf.html:219
+#: templates/quotations/pdf.html:224
+msgid "Click here: reviews and location on Google Maps"
+msgstr "Clicca qui: recensioni e posizione su Google Maps"
+
+#: templates/quotations/pdf.html:231
 msgid "Prices of individual treatments"
 msgstr "Prezzi dei singoli trattamenti"
 
-#: templates/quotations/pdf.html:226
+#: templates/quotations/pdf.html:238
 msgid "gram"
 msgstr "grammo"
 
-#: templates/quotations/pdf.html:226
+#: templates/quotations/pdf.html:238
 msgid "session"
 msgstr "seduta"
 
-#: templates/quotations/pdf.html:226
+#: templates/quotations/pdf.html:238
 msgid "arch"
 msgstr "arcata"
 

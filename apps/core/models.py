@@ -76,6 +76,9 @@ class ClinicSettings(models.Model):
     phone = models.CharField(_("phone"), max_length=40, blank=True)
     email = models.EmailField(_("email"), blank=True)
     website = models.URLField(_("website"), blank=True)
+    google_maps_url = models.URLField(
+        _("Google Maps link"), max_length=500, blank=True,
+        help_text=_("The clinic on Google Maps: reviews and location. Printed as a link at the end of every preventiv."))
     logo = models.ImageField(_("logo"), storage=private_storage, upload_to="branding/", blank=True)
     app_icon = models.ImageField(_("app icon"), storage=private_storage, upload_to="branding/", blank=True,
                                  help_text=_("The picture in the browser tab and on the phone's home screen."))
