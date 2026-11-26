@@ -13,6 +13,7 @@ from weasyprint import HTML
 from apps.core.models import ClinicSettings
 
 from . import totals as calc
+from .totals import ZERO
 
 
 def _logo_data_uri(clinic):
@@ -96,33 +97,34 @@ def _arch(line):
     return "other"
 
 
-def quote_blocks(result):
-    """Page 1 (clinic's model, 2026-11-18): the treatments grouped by upper arch, lower arch and the rest, then
-    the extra costs, and a box with the real price, the discount % and the preferential price. One block per option."""
+def quote_blocks(result, version):
+    """Page 1 (clinic's reference form, 2026-11-26): general lines first, then upper arch, lower arch and extra costs.
+    Each line shows its full price per unit (the standard price when the preventiv shows standard prices); included
+    lines say Free. Subtotal of the lines minus the discount = the total, so the numbers on the page add up."""
     from django.utils.translation import gettext as _
 
-    names = {"upper": _("Upper arch"), "lower": _("Lower arch"), "other": _("Other treatments"), "extras": _("Extra costs")}
+    from .totals import rnd
+
+    cur = version.currency
+    names = {"other": "", "upper": _("Upper arch"), "lower": _("Lower arch"), "extras": _("Extra costs")}
     blocks = []
     for r in result["options"]:
-        lines = r["lines"]  # with options: the shared lines plus this option's own
-        groups = {"upper": [], "lower": [], "other": []}
-        for line in lines:
-            groups[_arch(line)].append(line)
-        out = [{"key": k, "rows": rows} for k, rows in groups.items() if rows]
+        groups = {"other": [], "upper": [], "lower": []}
+        subtotal = ZERO
+        for line in r["lines"]:  # with options: the shared lines plus this option's own
+            full = line.standard_price if version.show_standard_prices and line.standard_price else None
+            unit = full if full is not None else (None if line.is_included else line.unit_price)
+            amount = ZERO if line.is_included else rnd(unit * line.quantity, cur)
+            subtotal += amount
+            groups[_arch(line)].append({"name": line.name, "teeth": line.teeth, "description": line.description,
+                                        "quantity": line.quantity, "unit": unit, "amount": amount, "free": line.is_included})
+        out = [{"name": names[k], "rows": rows} for k, rows in groups.items() if rows]
         if r["extras"]:
-            out.append({"key": "extras", "rows": [{"name": e.name, "quantity": 1, "unit_price": e.amount, "amount": e.amount,
-                                                   "standard_price": None, "is_included": False} for e in r["extras"]]})
-        arches = any(g["key"] in ("upper", "lower") for g in out)
-        for g in out:  # headings only when they say something: an arch is involved, or extras sit apart
-            g["name"] = names[g["key"]] if (arches or g["key"] == "extras" or len(out) > 1) else ""
-        real = (r["standard"] if r["standard"] and r["savings"] else r["subtotal"]) + r["extras_total"]
-        pct = None
-        if real and real > r["total"]:
-            pct = f"{((real - r['total']) * 100 / real):.1f}".rstrip("0").rstrip(".")
-        if pct and translation.get_language() == "it":
-            pct = pct.replace(".", ",")
-        blocks.append({"label": r["label"], "groups": out, "total": r["total"],
-                       "real": real if real and real > r["total"] else None, "pct": pct})
+            out.append({"name": names["extras"], "rows": [{"name": e.name, "quantity": 1, "unit": e.amount, "amount": e.amount,
+                                                           "free": False} for e in r["extras"]]})
+            subtotal += r["extras_total"]
+        discount = subtotal - r["total"] if subtotal > r["total"] else ZERO
+        blocks.append({"label": r["label"], "groups": out, "subtotal": subtotal, "discount": discount, "total": r["total"]})
     return blocks
 
 
@@ -177,7 +179,8 @@ def render_html(version, draft=False):
             "multi": result["options"][0]["option"] is not None,  # any option, even just one, uses the option layout
             "show_standard": version.show_standard_prices,
             "price_list": price_list(language, cents=clinic.pdf_show_cents),
-            "quote_blocks": quote_blocks(result),
+            "quote_blocks": quote_blocks(result, version),
+            "whatsapp": re.sub(r"\D", "", clinic.phone or ""),
             "age": _age(version.quotation.person, date), "city": "", "country": _country(version.quotation.person, language),
             "prepared_by": _prepared_by(),
             "website": re.sub(r"^https?://(www\.)?", "", clinic.website or "").rstrip("/"),

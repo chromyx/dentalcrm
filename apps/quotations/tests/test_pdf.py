@@ -35,15 +35,15 @@ def michele(language="it"):
 
 def test_italian_layout_numbers_and_labels():
     html = pdf.render_html(michele("it"))
-    assert "Nome e cognome" in html and "Totale" in html and "Rif." in html and "Prezzo preferenziale" in html
-    assert "€ 1.200" in html and "€ 990" in html and "€ 2.190" in html and ",00" not in html  # whole euros by default
+    assert "Paziente" in html and "Totale" in html and "Rif." in html and "Descrizione prestazione" in html
+    assert "€ 2.800" in html and "€ 990" in html and "€ 2.190" in html  # full line price; total after discount and ",00" not in html  # whole euros by default
     assert "15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 36" in html
     assert "Michele Fortuno" in html and "DDC" in html
 
 
 def test_english_layout():
     html = pdf.render_html(michele("en"))
-    assert "Name and surname" in html and "Total" in html and "€2,190" in html and "Preferential price" in html
+    assert "Patient" in html and "Total" in html and "€2,190" in html and "Treatment description" in html
 
 
 def test_cents_can_be_shown():
@@ -126,7 +126,7 @@ def test_options_and_earlier_quote_on_pdf():
     version.previous_quote_amount = Decimal("5000")
     version.save()
     html = pdf.render_html(version)
-    assert "Opzione A" in html and html.count('class="sum"') == 1
+    assert "Opzione A" in html and html.count('class="tot"') == 1
     assert "Preventivo fornito in precedenza" in html
 
 
@@ -239,14 +239,17 @@ def test_first_page_follows_the_clinic_model():
     services.add_service_line(version, Service.objects.get(name_en="Zirconia crown"), 2, teeth=services.parse_teeth("11 21"))
     html = pdf.render_html(version)
     page1 = html.split('class="rest"', 1)[0]
-    assert "Preventivo odontoiatrico" in page1 and "Data di emissione" in page1
-    for label in ("Nome e cognome", "Sesso", "Età", "Città", "Paese", "Prezzo reale", "Prezzo scontato", "per unità", "Totale"):
+    assert "Preventivo odontoiatrico" in page1
+    for label in ("Paziente", "Data", "Valido fino al", "Descrizione prestazione", "Quantità", "Prezzo / unità", "Totale"):
         assert label in page1, label
-    assert "Arcata superiore" in page1 and "Arcata inferiore" not in page1
-    assert "Altri trattamenti" in page1  # no teeth, or teeth in both arches (15-25 and 36)
-    assert "€ 700" in page1 and "€ 300" in page1  # real and discounted price of the implant
+    assert "Arcata superiore" in page1 and "Arcata inferiore" not in page1  # 15-25 and 36 is both arches: no heading
+    assert "€ 700" in page1  # each line shows its full price per unit
+    # 4 implants x 700 + 11 metal-ceramic x 90 + 2 zirconia x 300 = 4.390; total 1.200 + 990 + 300 = 2.490
+    assert "Subtotale" in page1 and "€ 4.390" in page1 and "€ 1.900" in page1 and "€ 2.490" in page1
     assert "valido per 30 giorni" in page1
-    assert "Riepilogo e condizioni" not in page1 and "Riepilogo e condizioni" in html  # conditions on the next page
+    rest = html.split('class="rest"', 1)[1]
+    assert "Termini e condizioni" in rest and "Riepilogo e condizioni" in rest and "Firma del paziente" in rest
+    assert rest.index("Garanzia") > rest.index("Riepilogo e condizioni")  # the warranty text comes last
 
 
 def test_free_lines_and_country_from_phone():

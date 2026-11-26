@@ -113,7 +113,7 @@ def test_marzano_rebuilt_exactly(logged_in, version):
     version.language = "it"
     version.save()
     html = pdf.render_html(version)
-    assert "€ 3.480" in html and "€ 1.590" in html and "54,3%" in html  # real price, preferential price, discount
+    assert "€ 3.480" in html and "€ 1.590" in html and "€ 1.890" in html  # subtotal, total, discount
     assert html.count("€ 795") >= 2  # half under each visit section
 
 
