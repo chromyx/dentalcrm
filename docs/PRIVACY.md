@@ -41,3 +41,11 @@
 - **Meta lead forms and ads:** only the lead's form data is imported. Ad data is aggregated campaign data.
 - **WhatsApp:** only official, approved integrations. By default only the date of last contact and short summaries are stored, not message contents.
 - **Local AI (Ollama idea):** runs on the clinic's own PC, so data is not sent to an AI company. Still list it in the privacy notice if it is used.
+- **Old paper files (Settings → Old paper files, 2026-11-30):** photos of the paper patient files are stored in the
+  CRM's private storage like any patient document. To fill in the fields, a batch of resized photos is downloaded and
+  read by an AI assistant in the owner's own session (Claude Code; Gemini only after checking its privacy setting with
+  `/privacy`, and never a free tier that may train on the data). No API key, no automatic sending: each batch is a
+  deliberate step by the owner. The unzipped batch folder (`paper_batches/`, never in git) is deleted after approval.
+  Codice fiscale, health answers and treatments are never copied into fields; they stay only in the photos. List
+  "AI-assisted reading of paper records" (Anthropic as processor) in the privacy notice and ask the consultant whether
+  a DPA with Anthropic is needed. An automatic reader (plan step 9) would need a paid API with a DPA first.

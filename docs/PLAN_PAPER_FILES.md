@@ -77,7 +77,7 @@ mistakes (a wrong phone) do not block the results upload; the review screen list
    the 60th stays waiting as the unfinished last patient). **~290k tokens ≈ 5k per patient, ~16 min.** 57 of 58 have
    Unsure items (cursive names, crossed-out phone digits); 6 have a paid amount (5 assumed lek, 1 €); 1 needs a
    Paid on date before Approve; every review page opens. Accuracy per field: after the owner reviews this batch.
-8. **Docs + privacy:** `PATIENT_FILE.md` (how to use), `PRIVACY.md` (photos are read by Claude Code in the owner's
+8. 🟨 **Docs + privacy:** (PRIVACY.md line ✅ 2026-12-01; deployed ✅ 2026-11-30) `PATIENT_FILE.md` (how to use), `PRIVACY.md` (photos are read by Claude Code in the owner's
    own session), ROADMAP, CLAUDE.md status. Then deploy (merge to develop → main, Coolify).
 9. **Read automatically** *(needs a paid API, owner decides)*: a Celery job sends waiting files to Claude or the Gemini
    paid tier (never the free tier) and feeds the response straight into the same "mark as read" service from step 4.
