@@ -1,10 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import views, views_paper
 
 app_name = "documents"
 
 urlpatterns = [
+    path("paper-files/", views_paper.paper_files_page, name="paper_files"),
+    path("paper-files/upload/", views_paper.paper_files_upload, name="paper_files_upload"),
+    path("paper-files/photo/<int:pk>/", views_paper.paper_file_photo, name="paper_file_photo"),
     path("upload/<int:person_pk>/", views.upload, name="upload"),
     path("link/<int:person_pk>/", views.add_link, name="add_link"),
     path("compare/<int:person_pk>/", views.comparison, name="compare"),

@@ -6802,3 +6802,56 @@ msgstr "foto cartella cartacea"
 
 msgid "paper file photos"
 msgstr "foto cartelle cartacee"
+
+msgid "loose photos"
+msgstr "foto sparse"
+
+msgid "Old paper files"
+msgstr "Cartelle cartacee"
+
+msgid "Upload, read and approve paper cards"
+msgstr "Carica, leggi e approva le schede cartacee"
+
+msgid "Choose at least one photo."
+msgstr "Scegli almeno una foto."
+
+#, python-format
+msgid "%(n)s loose photo(s) uploaded and waiting to be grouped."
+msgstr "%(n)s foto sparse caricate, in attesa di essere raggruppate."
+
+#, python-format
+msgid "Patient file #%(id)s created with %(n)s photo(s)."
+msgstr "Cartella paziente #%(id)s creata con %(n)s foto."
+
+msgid "New patient file"
+msgstr "Nuova cartella paziente"
+
+msgid "Select the 2–3 photos of one patient's paper file."
+msgstr "Seleziona le 2–3 foto della cartella cartacea di un paziente."
+
+msgid "Upload patient file"
+msgstr "Carica cartella paziente"
+
+msgid "Loose photos"
+msgstr "Foto sparse"
+
+msgid "Bulk upload many photos at once; the reader will group them into patients."
+msgstr "Carica molte foto insieme; il lettore le raggrupperà per paziente."
+
+msgid "Upload loose photos"
+msgstr "Carica foto sparse"
+
+msgid "Things the reader found that the CRM doesn't store yet"
+msgstr "Cose trovate dal lettore che il CRM non salva ancora"
+
+msgid "Files"
+msgstr "File"
+
+msgid "Photos"
+msgstr "Foto"
+
+msgid "Loose"
+msgstr "Sparsa"
+
+msgid "No paper files yet."
+msgstr "Nessuna cartella cartacea."

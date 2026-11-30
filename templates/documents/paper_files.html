@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Old paper files" %}{% endblock %}
+{% block mobile_title %}{% translate "Old paper files" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Old paper files" %}</h1>
+
+<section class="card">
+  <div class="actions" style="flex-wrap:wrap;gap:8px">
+    <a class="btn {% if not status_filter %}primary{% endif %}" href="{% url 'documents:paper_files' %}">
+      {% translate "All" %} ({{ counts.total }})
+    </a>
+    <a class="btn {% if status_filter == 'waiting' %}primary{% endif %}" href="{% url 'documents:paper_files' %}?status=waiting">
+      {% translate "Waiting" %} ({{ counts.waiting }})
+    </a>
+    <a class="btn {% if status_filter == 'read' %}primary{% endif %}" href="{% url 'documents:paper_files' %}?status=read">
+      {% translate "Read" %} ({{ counts.read }})
+    </a>
+    <a class="btn {% if status_filter == 'approved' %}primary{% endif %}" href="{% url 'documents:paper_files' %}?status=approved">
+      {% translate "Approved" %} ({{ counts.approved }})
+    </a>
+    <a class="btn {% if status_filter == 'skipped' %}primary{% endif %}" href="{% url 'documents:paper_files' %}?status=skipped">
+      {% translate "Skipped" %} ({{ counts.skipped }})
+    </a>
+  </div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+  <section class="card">
+    <h2>{% translate "New patient file" %}</h2>
+    <p class="muted">{% translate "Select the 2–3 photos of one patient's paper file." %}</p>
+    <form method="post" action="{% url 'documents:paper_files_upload' %}" enctype="multipart/form-data" class="form">
+      {% csrf_token %}
+      <input type="hidden" name="mode" value="patient">
+      <input type="file" name="files" accept="image/*" multiple required>
+      <button class="btn primary" type="submit">{% translate "Upload patient file" %}</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Loose photos" %}</h2>
+    <p class="muted">{% translate "Bulk upload many photos at once; the reader will group them into patients." %}</p>
+    <form method="post" action="{% url 'documents:paper_files_upload' %}" enctype="multipart/form-data" class="form">
+      {% csrf_token %}
+      <input type="hidden" name="mode" value="loose">
+      <input type="file" name="files" accept="image/*" multiple required>
+      <button class="btn" type="submit">{% translate "Upload loose photos" %}</button>
+    </form>
+  </section>
+</div>
+
+{% if extra_kinds %}
+<section class="card">
+  <h2>{% translate "Things the reader found that the CRM doesn't store yet" %}</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    {% for kind, count in extra_kinds %}
+      <span class="pill">{{ kind }} ({{ count }})</span>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{% translate "Files" %}</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>{% translate "Status" %}</th>
+        <th>{% translate "Photos" %}</th>
+        <th>{% translate "Patient" %}</th>
+        <th>{% translate "Created" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pf in files %}
+        <tr>
+          <td>#{{ pf.pk }}{% if pf.is_loose %} <span class="pill">{% translate "Loose" %}</span>{% endif %}</td>
+          <td>{{ pf.get_status_display }}</td>
+          <td>
+            {{ pf.photos.count }}
+            {% with first=pf.photos.first %}
+              {% if first %}
+                <a href="{% url 'documents:paper_file_photo' first.pk %}" target="_blank" rel="noopener">
+                  <img src="{% url 'documents:paper_file_photo' first.pk %}" alt="" style="height:36px;width:36px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-left:6px">
+                </a>
+              {% endif %}
+            {% endwith %}
+          </td>
+          <td>
+            {% if pf.person %}
+              <a href="{% url 'people:detail' pf.person_id %}">{{ pf.person }}</a>
+            {% elif pf.fields_read.first_name or pf.fields_read.last_name %}
+              {{ pf.fields_read.first_name }} {{ pf.fields_read.last_name }}
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ pf.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% translate "No paper files yet." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

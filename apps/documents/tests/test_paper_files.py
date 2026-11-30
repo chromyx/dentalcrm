@@ -116,3 +116,85 @@ def test_paper_file_and_photo_are_audited():
     photo_ct = ContentType.objects.get_for_model(PaperFilePhoto)
     assert AuditLog.objects.filter(content_type=pf_ct, object_id=str(pf.pk)).exists()
     assert AuditLog.objects.filter(content_type=photo_ct, object_id=str(photo.pk)).exists()
+
+
+def _make_jpg(name="card.jpg", color="white"):
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (400, 300), color).save(buf, "JPEG")
+    return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
+
+
+def test_paper_files_page_is_owner_only(client, django_user_model):
+    from django.urls import reverse
+
+    staff = django_user_model.objects.create_user("staff_pf", password="x" * 12)
+    admin = django_user_model.objects.create_user("admin_pf", password="x" * 12, is_staff=True)
+    owner = django_user_model.objects.create_user("owner_pf", password="x" * 12, is_staff=True, is_superuser=True)
+
+    url = reverse("documents:paper_files")
+    for user in (staff, admin):
+        client.force_login(user)
+        assert client.get(url).status_code == 404
+        assert client.post(reverse("documents:paper_files_upload"), {"mode": "patient"}).status_code == 404
+
+    client.force_login(owner)
+    assert client.get(url).status_code == 200
+    assert "Old paper files" in client.get(reverse("core:settings")).content.decode()
+
+
+def test_upload_patient_file_and_loose_photos(client, django_user_model):
+    from django.urls import reverse
+
+    owner = django_user_model.objects.create_user("owner_up", password="x" * 12, is_staff=True, is_superuser=True)
+    client.force_login(owner)
+
+    # New patient file (2 photos -> 1 PaperFile with 2 PaperFilePhotos)
+    res = client.post(
+        reverse("documents:paper_files_upload"),
+        {"mode": "patient", "files": [_make_jpg("p1.jpg"), _make_jpg("p2.jpg")]},
+    )
+    assert res.status_code == 302
+    pf = PaperFile.objects.get(is_loose=False)
+    assert pf.photos.count() == 2
+    assert pf.status == PaperFile.Status.WAITING
+
+    # Loose photos bulk upload
+    res = client.post(
+        reverse("documents:paper_files_upload"),
+        {"mode": "loose", "files": [_make_jpg("b.jpg"), _make_jpg("a.jpg")]},
+    )
+    assert res.status_code == 302
+    loose = PaperFile.objects.get(is_loose=True)
+    assert [p.original_filename for p in loose.photos.all()] == ["a.jpg", "b.jpg"]
+
+    # Private photo serving requires owner
+    photo_url = reverse("documents:paper_file_photo", args=[pf.photos.first().pk])
+    assert client.get(photo_url).status_code == 200
+
+
+def test_paper_files_status_filter_and_extra_kinds_summary(client, django_user_model):
+    from django.urls import reverse
+
+    owner = django_user_model.objects.create_user("owner_f", password="x" * 12, is_staff=True, is_superuser=True)
+    client.force_login(owner)
+
+    w = PaperFile.objects.create(status=PaperFile.Status.WAITING)
+    r = PaperFile.objects.create(
+        status=PaperFile.Status.READ,
+        fields_read={"first_name": "Giulia", "last_name": "Bianchi", "extra_kinds": ["date of birth", "referring dentist"]},
+    )
+    PaperFile.objects.create(
+        status=PaperFile.Status.APPROVED,
+        fields_read={"extra_kinds": ["date of birth"]},
+    )
+
+    body = client.get(reverse("documents:paper_files")).content.decode()
+    assert "date of birth (2)" in body
+    assert "referring dentist (1)" in body
+
+    filtered = client.get(reverse("documents:paper_files"), {"status": "read"}).content.decode()
+    assert f"#{r.pk}" in filtered
+    assert f"#{w.pk}" not in filtered

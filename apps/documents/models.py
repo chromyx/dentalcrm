@@ -79,6 +79,7 @@ class PaperFile(ArchivableModel):
         SKIPPED = "skipped", _("Skipped")
 
     status = models.CharField(_("status"), max_length=15, choices=Status.choices, default=Status.WAITING, db_index=True)
+    is_loose = models.BooleanField(_("loose photos"), default=False)
     fields_read = models.JSONField(_("read fields"), default=dict, blank=True)
     fields_approved = models.JSONField(_("approved fields"), default=dict, blank=True)
     unsure = models.TextField(_("unsure"), blank=True)
