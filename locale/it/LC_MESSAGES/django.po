@@ -6762,3 +6762,43 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "“+ New visit” arrives in step A9b."
 #~ msgstr "“+ Nuova visita” arriva nella fase A9b."
+
+#: apps/documents/models.py
+msgid "Waiting"
+msgstr "In attesa"
+
+msgid "Read"
+msgstr "Letto"
+
+msgid "Approved"
+msgstr "Approvato"
+
+msgid "Skipped"
+msgstr "Saltato"
+
+msgid "read fields"
+msgstr "campi letti"
+
+msgid "approved fields"
+msgstr "campi approvati"
+
+msgid "unsure"
+msgstr "incerto"
+
+msgid "created"
+msgstr "creato"
+
+msgid "updated"
+msgstr "aggiornato"
+
+msgid "paper file"
+msgstr "cartella cartacea"
+
+msgid "paper files"
+msgstr "cartelle cartacee"
+
+msgid "paper file photo"
+msgstr "foto cartella cartacea"
+
+msgid "paper file photos"
+msgstr "foto cartelle cartacee"

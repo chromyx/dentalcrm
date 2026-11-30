@@ -67,3 +67,65 @@ class Document(ArchivableModel, SampleDataMixin):
     @property
     def is_pdf(self):
         return self.content_type == "application/pdf"
+
+
+class PaperFile(ArchivableModel):
+    """An old paper patient file waiting to be read, reviewed and approved into the CRM."""
+
+    class Status(models.TextChoices):
+        WAITING = "waiting", _("Waiting")
+        READ = "read", _("Read")
+        APPROVED = "approved", _("Approved")
+        SKIPPED = "skipped", _("Skipped")
+
+    status = models.CharField(_("status"), max_length=15, choices=Status.choices, default=Status.WAITING, db_index=True)
+    fields_read = models.JSONField(_("read fields"), default=dict, blank=True)
+    fields_approved = models.JSONField(_("approved fields"), default=dict, blank=True)
+    unsure = models.TextField(_("unsure"), blank=True)
+    person = models.ForeignKey(
+        "people.Person",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="paper_files",
+        verbose_name=_("patient"),
+    )
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated"), auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("paper file")
+        verbose_name_plural = _("paper files")
+
+    def __str__(self):
+        return f"Paper file #{self.pk} ({self.get_status_display()})"
+
+
+class PaperFilePhoto(ArchivableModel):
+    """A single photo belonging to a PaperFile, kept in private storage."""
+
+    class Kind(models.TextChoices):
+        CARD = "card", _("Card")
+        PREVENTIV = "preventiv", _("Preventiv")
+        OTHER = "other", _("Other")
+
+    paper_file = models.ForeignKey(
+        PaperFile,
+        on_delete=models.CASCADE,
+        related_name="photos",
+        verbose_name=_("paper file"),
+    )
+    file = models.FileField(_("file"), storage=private_storage, upload_to="paper_files/")
+    order = models.PositiveIntegerField(_("order"), default=0)
+    kind = models.CharField(_("kind"), max_length=15, choices=Kind.choices, default=Kind.CARD)
+    original_filename = models.CharField(_("original file name"), max_length=255, blank=True)
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = _("paper file photo")
+        verbose_name_plural = _("paper file photos")
+
+    def __str__(self):
+        return self.original_filename or self.file.name or f"Photo #{self.pk}"

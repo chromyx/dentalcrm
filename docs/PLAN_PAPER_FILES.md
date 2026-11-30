@@ -20,10 +20,18 @@ Progress is always visible. Owner only.
   (`<input type=file accept="image/*" multiple>`; HEIC works). **The first 495 photos** (`Downloads/patient files`,
   one flat folder, phone timestamps, 2026-11-30) go in once as a bulk upload of loose photos; the reader groups them
   into patients (cover/header page starts a new one, as in the test) and the owner confirms the grouping in review.
-- **Reader: an AI in the owner's own session, batch by batch** — **Gemini first** (owner's Google AI Plus student
-  plan, VS Code; saves Claude tokens; privacy setting checked with `/privacy` before any patient photo), Claude Code
-  as backup. No paid API, no API key (the owner keeps the $40 Claude API credit). The CRM never calls an AI by itself.
+- **Reader is swappable (free session first, automatic later):**
+  - **Now (free):** an AI in the owner's own session, batch by batch — **Gemini first** (owner's Google AI Plus student
+    plan, VS Code; saves Claude tokens; privacy setting checked with `/privacy` before any patient photo), Claude Code
+    as backup. No paid API, no API key (the owner keeps the $40 Claude API credit).
+  - **Later (optional, needs a paid API, owner decides):** design the `results.json` format and the "mark as read"
+    service so an automatic reader (a Celery job calling Claude or the Gemini **paid tier** — never the free tier,
+    because these are patient files) only produces the same results shape and needs no other changes.
 - **Never stored as fields:** codice fiscale, health answers, treatments. They stay in the photos.
+- **Extra kinds (`extra_kinds`):** the reader also outputs `extra_kinds` — a list of kinds of information seen on the
+  page that the CRM has no field for (e.g. `"date of birth"`, `"referring dentist"`). Never the values, and never
+  health answers or codice fiscale. Shown on the review screen and summarised on the main page so the owner can
+  decide what fields to add later.
 - **Keep what was read and what was approved, separately** (`fields_read`, `fields_approved`). That gives the
   accuracy per field for free and, later, a checked dataset (photo → correct fields) if a model is ever trained.
 - **Training our own model: not now** (decided 2026-11-30). 495 photos of two clinics' forms is too little to
@@ -40,18 +48,19 @@ of 50.** Batch size can go down (e.g. 20) to fit a usage window.
 ## Build steps (each: build → tests green → owner tries it → commit)
 1. **Models** (`apps/documents`): `PaperFile` (status: waiting / read / approved / skipped; `fields_read` JSON = what was
    read; `fields_approved` JSON = what the owner approved; `unsure` text; `person` FK set on approval; created/updated) and `PaperFilePhoto` (private file, order,
-   kind card/preventiv). Audited.
+   kind card / preventiv / other). Audited.
 2. **Upload page** (Settings → Old paper files): counters waiting / read / approved / skipped; "New patient file"
    upload from the phone; **"Loose photos"** bulk upload (many photos, grouped later by the reader); list
-   filterable by status. EN + IT strings. A results upload may split loose photos into patient files.
+   filterable by status; summary **"Things the reader found that the CRM doesn't store yet (count)"** from
+   `extra_kinds`. EN + IT strings. A results upload may split loose photos into patient files.
 3. **Batch out:** "Download next batch" (choose 20 / 50) → ZIP with each waiting file's photos resized to
    ~1400 px long side, named `<file id>_<n>.jpg`, plus `files.json` (ids, photo names, order). No names in the ZIP
    besides what is on the photos. The files stay "waiting" until results come back.
-4. **Batch in:** "Upload results" takes `results.json` (one object per file id: the list columns + Unsure + kind per
-   photo, same shape as `import_paper_cards`) → those files become "read". Unknown ids or bad values are listed,
+4. **Batch in:** "Upload results" takes `results.json` (one object per file id: the list columns + Unsure + `extra_kinds` + kind per
+   photo, same shape as `import_paper_cards`) and passes it to a shared **"mark as read"** service → those files become "read". Unknown ids or bad values are listed,
    nothing half-saved.
 5. **Review screen:** photos (previews, tap to zoom) beside an editable form with the read fields; Unsure items
-   highlighted; "already in the CRM: <name>" warning via `existing_person`; buttons **Approve** (runs `import_row`
+   highlighted; `extra_kinds` shown; "already in the CRM: <name>" warning via `existing_person`; buttons **Approve** (runs `import_row`
    with the stored photos, status approved, link to the patient), **Skip**, **Back to waiting**. Next/previous.
 6. **How the AI reader (Gemini or Claude Code) reads a batch** (written into `PATIENT_FILE.md`): unzip into a new folder, run
    `crop_card_tops`, read the tops with the reading rules (groups of ~10 patients, careful/high effort),
@@ -60,6 +69,8 @@ of 50.** Batch size can go down (e.g. 20) to fit a usage window.
    write the numbers here.
 8. **Docs + privacy:** `PATIENT_FILE.md` (how to use), `PRIVACY.md` (photos are read by Claude Code in the owner's
    own session), ROADMAP, CLAUDE.md status. Then deploy (merge to develop → main, Coolify).
+9. **Read automatically** *(needs a paid API, owner decides)*: a Celery job sends waiting files to Claude or the Gemini
+   paid tier (never the free tier) and feeds the response straight into the same "mark as read" service from step 4.
 
 ## Tests to add
 Owner-only access (Admin/Staff get 403); upload stores private files; batch ZIP contains only waiting files and
