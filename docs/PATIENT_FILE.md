@@ -99,6 +99,17 @@ them batch by batch when the owner has time and tokens, the owner checks each pa
    - Photo kinds: `card` (patient card, cover, medical-history page), `preventiv` (a price quotation), `other`.
 5. Tell the owner the batch is ready, how many patients, how many have Unsure items, and the tokens used.
 
+**From a cloud session (reader key, 2026-11-30):** the live site is reached with the Owner's reader key
+(Settings → Old paper files → Reader key) in the environment variable `PAPER_READER_KEY`; never print it.
+Base address `https://dentalcrm.2.28.204.105.sslip.io/documents/paper-files/reader/`, header
+`Authorization: Bearer $PAPER_READER_KEY`:
+- `GET status/` → counts and `photos_waiting`;
+- `GET batch/?size=20` → the next batch ZIP (204 = nothing waiting); unzip into `paper_batches/<date>-<n>/`;
+- `POST results/` with `results.json` as the body (`Content-Type: application/json`) → `{"marked": n, "errors": [...]}`
+  (400 = nothing saved; fix and send again).
+Read each batch as above, send the results, then the next batch, until nothing is waiting. The owner approves on
+the review screen. Delete each `paper_batches/` folder once its results are accepted.
+
 ## Old paper cards (Excel import, 2026-11-30)
 The older way for a whole folder at once: Claude reads the photos into an Excel list, the owner checks it, the
 command imports it. The page above reuses the same import (`import_row`) and the reading rules below.
