@@ -6855,3 +6855,18 @@ msgstr "Sparsa"
 
 msgid "No paper files yet."
 msgstr "Nessuna cartella cartacea."
+
+msgid "No waiting files to download."
+msgstr "Nessun file in attesa da scaricare."
+
+msgid "Download next batch"
+msgstr "Scarica il prossimo lotto"
+
+msgid "Downloads a ZIP with resized photos and files.json. Files stay Waiting until you upload the results."
+msgstr "Scarica un file ZIP con le foto ridimensionate e files.json. I file restano In attesa finché non carichi i risultati."
+
+msgid "Download next 20"
+msgstr "Scarica i prossimi 20"
+
+msgid "Download next 50"
+msgstr "Scarica i prossimi 50"

@@ -50,6 +50,19 @@
   </section>
 </div>
 
+<section class="card">
+  <h2>{% translate "Download next batch" %}</h2>
+  {% if counts.waiting %}
+    <p class="muted">{% translate "Downloads a ZIP with resized photos and files.json. Files stay Waiting until you upload the results." %}</p>
+    <div class="actions">
+      <a class="btn primary" href="{% url 'documents:paper_files_batch' %}?size=20">{% translate "Download next 20" %}</a>
+      <a class="btn" href="{% url 'documents:paper_files_batch' %}?size=50">{% translate "Download next 50" %}</a>
+    </div>
+  {% else %}
+    <p class="muted">{% translate "No waiting files to download." %}</p>
+  {% endif %}
+</section>
+
 {% if extra_kinds %}
 <section class="card">
   <h2>{% translate "Things the reader found that the CRM doesn't store yet" %}</h2>

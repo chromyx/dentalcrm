@@ -198,3 +198,62 @@ def test_paper_files_status_filter_and_extra_kinds_summary(client, django_user_m
     filtered = client.get(reverse("documents:paper_files"), {"status": "read"}).content.decode()
     assert f"#{r.pk}" in filtered
     assert f"#{w.pk}" not in filtered
+
+
+def test_download_batch_zip_contains_only_waiting_resized_photos(client, django_user_model):
+    import io
+    import json
+    import zipfile
+    from django.urls import reverse
+    from PIL import Image
+
+    staff = django_user_model.objects.create_user("staff_b", password="x" * 12)
+    client.force_login(staff)
+    assert client.get(reverse("documents:paper_files_batch")).status_code == 404
+
+    owner = django_user_model.objects.create_user("owner_b", password="x" * 12, is_staff=True, is_superuser=True)
+    client.force_login(owner)
+
+    # Empty queue redirects with message
+    empty_res = client.get(reverse("documents:paper_files_batch"))
+    assert empty_res.status_code == 302
+
+    # Waiting file with large photo + already-read file (must be excluded)
+    waiting = PaperFile.objects.create(status=PaperFile.Status.WAITING)
+    big_buf = io.BytesIO()
+    Image.new("RGB", (2400, 1800), "blue").save(big_buf, "JPEG")
+    PaperFilePhoto.objects.create(
+        paper_file=waiting,
+        file=SimpleUploadedFile("big.jpg", big_buf.getvalue(), content_type="image/jpeg"),
+        order=1,
+    )
+    already_read = PaperFile.objects.create(
+        status=PaperFile.Status.READ,
+        fields_read={"first_name": "Secret", "last_name": "Patient"},
+    )
+    PaperFilePhoto.objects.create(
+        paper_file=already_read,
+        file=_make_jpg("read.jpg"),
+        order=1,
+    )
+
+    res = client.get(reverse("documents:paper_files_batch"), {"size": "20"})
+    assert res.status_code == 200
+    assert res["Content-Type"] == "application/zip"
+
+    zf = zipfile.ZipFile(io.BytesIO(res.content))
+    names = set(zf.namelist())
+    expected_photo = f"{waiting.pk}_1.jpg"
+    assert names == {expected_photo, "files.json"}
+
+    with Image.open(io.BytesIO(zf.read(expected_photo))) as img:
+        assert max(img.size) == 1400
+
+    manifest = json.loads(zf.read("files.json"))
+    assert len(manifest["files"]) == 1
+    assert manifest["files"][0]["id"] == waiting.pk
+    assert manifest["files"][0]["photos"][0]["filename"] == expected_photo
+    assert "Secret" not in res.content.decode("latin1")
+
+    waiting.refresh_from_db()
+    assert waiting.status == PaperFile.Status.WAITING

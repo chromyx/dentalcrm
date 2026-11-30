@@ -1,7 +1,7 @@
 """Owner-only views for Old paper files (upload, batch export, results import, review & approve)."""
 
 from django.contrib import messages
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -61,3 +61,16 @@ def paper_files_upload(request):
 def paper_file_photo(request, pk):
     photo = get_object_or_404(PaperFilePhoto.all_objects, pk=pk)
     return FileResponse(open_stored(photo.file), content_type="image/jpeg")
+
+
+@owner_required
+@require_GET
+def paper_files_batch(request):
+    size = 50 if request.GET.get("size") == "50" else 20
+    data, _count = paper_files.build_waiting_batch_zip(limit=size)
+    if data is None:
+        messages.info(request, _("No waiting files to download."))
+        return redirect(reverse("documents:paper_files"))
+    response = HttpResponse(data, content_type="application/zip")
+    response["Content-Disposition"] = 'attachment; filename="paper_files_batch.zip"'
+    return response
