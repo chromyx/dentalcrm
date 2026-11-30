@@ -16,11 +16,20 @@ Progress is always visible. Owner only.
 ## Decisions
 - **A page, not a new database:** Settings → **Old paper files**, Owner only (`owner_required`), same CRM, private
   storage, covered by the backups. New models registered with the audit recorder; archive, don't delete.
-- **One upload = one patient:** on the phone, "New patient file" → take or pick that patient's 2–3 photos
-  (`<input type=file accept="image/*" multiple>`; HEIC works). No guessing which page belongs to whom.
+- **One upload = one patient** for new photos: on the phone, "New patient file" → that patient's 2–3 photos
+  (`<input type=file accept="image/*" multiple>`; HEIC works). **The first 495 photos** (`Downloads/patient files`,
+  one flat folder, phone timestamps, 2026-11-30) go in once as a bulk upload of loose photos; the reader groups them
+  into patients (cover/header page starts a new one, as in the test) and the owner confirms the grouping in review.
 - **Reader: Claude Code, in a normal session, batch by batch.** No Claude API, no API key, no extra cost (the
   owner keeps the $40 API credit). The CRM never calls an AI by itself.
 - **Never stored as fields:** codice fiscale, health answers, treatments. They stay in the photos.
+- **Keep what was read and what was approved, separately** (`fields_read`, `fields_approved`). That gives the
+  accuracy per field for free and, later, a checked dataset (photo → correct fields) if a model is ever trained.
+- **Training our own model: not now** (decided 2026-11-30). 495 photos of two clinics' forms is too little to
+  train a reader that works for other clinics' forms; patient data (Italian patients: GDPR) must not go into a
+  model that is sold without consent/anonymising; and a general reader (any form, no training) is what a sold
+  CRM needs. Revisit when there are a few thousand approved files, with legal advice, de-identified data, and a
+  measured reason (cost or accuracy) that a general reader cannot meet.
 
 ## Tokens (estimate, measure on the first batch)
 The 3-photo test used ~80k tokens, mostly start-up cost. Reading top crops first and opening a full page only for
@@ -28,11 +37,12 @@ preventivi or doubtful items, in batches of 50 patients: roughly **5–10k token
 of 50.** Batch size can go down (e.g. 20) to fit a usage window.
 
 ## Build steps (each: build → tests green → owner tries it → commit)
-1. **Models** (`apps/documents`): `PaperFile` (status: waiting / read / approved / skipped; `fields` JSON = what was
-   read; `unsure` text; `person` FK set on approval; created/updated) and `PaperFilePhoto` (private file, order,
+1. **Models** (`apps/documents`): `PaperFile` (status: waiting / read / approved / skipped; `fields_read` JSON = what was
+   read; `fields_approved` JSON = what the owner approved; `unsure` text; `person` FK set on approval; created/updated) and `PaperFilePhoto` (private file, order,
    kind card/preventiv). Audited.
 2. **Upload page** (Settings → Old paper files): counters waiting / read / approved / skipped; "New patient file"
-   upload from the phone; list filterable by status. EN + IT strings.
+   upload from the phone; **"Loose photos"** bulk upload (many photos, grouped later by the reader); list
+   filterable by status. EN + IT strings. A results upload may split loose photos into patient files.
 3. **Batch out:** "Download next batch" (choose 20 / 50) → ZIP with each waiting file's photos resized to
    ~1400 px long side, named `<file id>_<n>.jpg`, plus `files.json` (ids, photo names, order). No names in the ZIP
    besides what is on the photos. The files stay "waiting" until results come back.
@@ -45,7 +55,8 @@ of 50.** Batch size can go down (e.g. 20) to fit a usage window.
 6. **How Claude Code reads a batch** (written into `PATIENT_FILE.md`): unzip into a new folder, run
    `crop_card_tops`, read the tops with the reading rules (subagents of ~10 patients each, careful/high effort),
    open the full page only for preventivi, paid amounts or doubtful items, write `results.json`. The owner uploads it.
-7. **First real batch: 20 patients.** Check accuracy and real tokens per patient; write the numbers here.
+7. **First real batch: 20 patients.** Check accuracy (read vs approved, per field) and real tokens per patient;
+   write the numbers here.
 8. **Docs + privacy:** `PATIENT_FILE.md` (how to use), `PRIVACY.md` (photos are read by Claude Code in the owner's
    own session), ROADMAP, CLAUDE.md status. Then deploy (merge to develop → main, Coolify).
 
