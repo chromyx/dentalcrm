@@ -123,6 +123,15 @@ patient; Unsure is only for the owner's check and is not imported.
   - *Kartela e pacientit* (Klinika Dentare Eda & Gelda): Z./Znj. = name, Mosha = age, Adresa, Tel,
     "Tiranë, më" = card date. The treatment table and implant stickers are not copied (they stay in the photo).
   - *Cartella paziente / Patient medical card* (DREAM cover): only the name; it starts a new patient.
+  - *Kartelë Klinike* (Mbiemri, Emri, Seksi, Datëlindja → extra kinds only, Profesioni, Adresa, Tel/Cel; the health
+    checklist is not copied) and *Klinika Dentare Franceze* cards (same layout as Eda & Gelda).
+  - **Payments (owner, 2026-11-30):** an amount in the *Pagesa* column or a "paguar/pagato/paid/acconto" line is
+    paid, with that row's date. No date → it goes in the note ("Card shows … (no date on the card)"), not a payment.
+    A total that looks like a price (after a discount, a crown/implant/bridge cost) goes in the note. No currency
+    sign = lek (ALL).
+  - **Approving (owner, 2026-11-30): approve every read file**, adding whatever is readable. A file whose review
+    page says "Already in the CRM" with the same full name but a different phone: move the phone into the note and
+    clear it before Approve, so it joins the existing patient (no duplicates).
   - *Kartele mjekesore* (no clinic name, Albanian medical-history sheet): Data = card date, Emri = first name,
     Mbiemer = last name, Tel, Adresa. Nr.regj, Profesion, tooth number, the disease checklist, allergies and past
     surgery are **not copied**. Kind `card`; it starts a new patient unless the name matches the card before it.
