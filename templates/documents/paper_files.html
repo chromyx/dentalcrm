@@ -79,6 +79,27 @@
   {% endif %}
 </section>
 
+<section class="card">
+  <h2>{% translate "Reader key" %}</h2>
+  <p class="muted">{% translate "Lets the AI reader (Claude Code in the cloud) download the next batch and upload results without your login. It can do nothing else: approving stays here." %}</p>
+  {% if new_reader_key %}
+    <div class="card warn">
+      <p><strong>{% translate "Your new reader key (shown only now):" %}</strong></p>
+      <p><code style="word-break:break-all;user-select:all">{{ new_reader_key }}</code></p>
+      <p><small>{% translate "Save it in the secure key form Claude shows you (host:" %} {{ request.get_host }}). {% translate "Never paste it into a chat." %}</small></p>
+    </div>
+  {% elif reader_key %}
+    <p>{% translate "A reader key is on." %} {% if reader_key.last_used_at %}{% translate "Last used:" %} {{ reader_key.last_used_at|date:"d.m.Y H:i" }}{% endif %}</p>
+  {% else %}
+    <p class="muted">{% translate "No reader key." %}</p>
+  {% endif %}
+  <form method="post" action="{% url 'documents:paper_reader_key' %}" class="actions">
+    {% csrf_token %}
+    <button class="btn" name="action" value="new">{% if reader_key %}{% translate "Make a new key" %}{% else %}{% translate "Make a reader key" %}{% endif %}</button>
+    {% if reader_key %}<button class="btn" name="action" value="off">{% translate "Turn the key off" %}</button>{% endif %}
+  </form>
+</section>
+
 {% if extra_kinds %}
 <section class="card">
   <h2>{% translate "Things the reader found that the CRM doesn't store yet" %}</h2>

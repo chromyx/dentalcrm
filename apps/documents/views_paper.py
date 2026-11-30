@@ -19,6 +19,10 @@ from .models import PaperFile, PaperFilePhoto
 @owner_required
 @require_GET
 def paper_files_page(request):
+    return _page(request)
+
+
+def _page(request, new_reader_key=""):
     status = request.GET.get("status", "")
     if status not in PaperFile.Status.values:
         status = ""
@@ -38,6 +42,9 @@ def paper_files_page(request):
         "status_filter": status,
         "extra_kinds": paper_files.extra_kinds_summary(),
         "to_review": paper_files.next_to_review(),
+        "reader_key": paper_files.active_reader_key(),
+        "new_reader_key": new_reader_key,
+        "reader_url": request.build_absolute_uri(reverse("documents:reader_status")),
         "nav_active": "settings",
     })
 
@@ -178,3 +185,80 @@ def _after_review(pf):
     if following is not None:
         return redirect(reverse("documents:paper_file_review", args=[following.pk]))
     return redirect(reverse("documents:paper_files"))
+
+
+# ---------------------------------------------------------------------------------------------------- reader key
+
+@owner_required
+@require_POST
+def paper_reader_key(request):
+    """Create a new reader key (shown once on the page) or turn the key off."""
+    if request.POST.get("action") == "off":
+        paper_files.turn_off_reader_key()
+        messages.success(request, _("The reader key is turned off."))
+        return redirect(reverse("documents:paper_files"))
+    key = paper_files.new_reader_key(request.user)
+    return _page(request, new_reader_key=key)  # shown once, never stored or sent again
+
+
+def reader_api(view):
+    """For the AI reader: no login, only `Authorization: Bearer <reader key>`. Anything else gets "not found"."""
+    from functools import wraps
+
+    from django.contrib.auth.decorators import login_not_required
+    from django.http import Http404
+    from django.views.decorators.csrf import csrf_exempt
+
+    from apps.audit import recorder
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        user = paper_files.reader_for(request.headers.get("Authorization"))
+        if user is None:
+            raise Http404
+        request.user = user
+        token = recorder.set_current_user(user)  # results show in the history as the Owner's
+        try:
+            response = view(request, *args, **kwargs)
+        finally:
+            recorder.reset_current_user(token)
+        response["Cache-Control"] = "no-store"
+        return response
+    return login_not_required(csrf_exempt(wrapper))
+
+
+@reader_api
+@require_GET
+def reader_status(request):
+    counts = paper_files.paper_file_counts()
+    counts["photos_waiting"] = PaperFilePhoto.objects.filter(paper_file__status=PaperFile.Status.WAITING,
+                                                             paper_file__archived_at__isnull=True).count()
+    return JsonResponse(counts)
+
+
+@reader_api
+@require_GET
+def reader_batch(request):
+    size = 50 if request.GET.get("size") == "50" else 20
+    data, _count = paper_files.build_waiting_batch_zip(limit=size)
+    if data is None:
+        return HttpResponse(status=204)
+    response = HttpResponse(data, content_type="application/zip")
+    response["Content-Disposition"] = 'attachment; filename="paper_files_batch.zip"'
+    return response
+
+
+@reader_api
+@require_POST
+def reader_results(request):
+    import json
+
+    if len(request.body) > paper_files.MAX_RESULTS_MB * 1024 * 1024:
+        return JsonResponse({"marked": 0, "errors": [_("The results file is larger than %(mb)s MB.")
+                                                     % {"mb": paper_files.MAX_RESULTS_MB}]}, status=400)
+    try:
+        data = json.loads(request.body.decode("utf-8-sig"))
+    except (UnicodeDecodeError, ValueError):
+        return JsonResponse({"marked": 0, "errors": [_("The results file is not valid JSON.")]}, status=400)
+    marked, errors = paper_files.apply_read_results(data)
+    return JsonResponse({"marked": marked, "errors": errors}, status=400 if errors else 200)

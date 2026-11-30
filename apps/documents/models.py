@@ -4,6 +4,7 @@ The uploaded original is stored untouched in private storage under a random name
 Files are only ever served through the CRM after the login check, never by a public link.
 """
 
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -130,3 +131,23 @@ class PaperFilePhoto(ArchivableModel):
 
     def __str__(self):
         return self.original_filename or self.file.name or f"Photo #{self.pk}"
+
+
+class PaperReaderKey(ArchivableModel):
+    """A key that lets the AI reader fetch the next batch and send results without the Owner login (Old paper files).
+
+    Only a fingerprint (SHA-256) of the key is stored; the key itself is shown once. It can do nothing else: no
+    patients, no review, no approval. Turning it off archives it."""
+
+    key_hash = models.CharField(max_length=64, unique=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+                                   verbose_name=_("created by"))
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    last_used_at = models.DateTimeField(_("last used"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("paper reader key")
+        verbose_name_plural = _("paper reader keys")
+
+    def __str__(self):
+        return f"Paper reader key #{self.pk}"

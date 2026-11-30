@@ -448,3 +448,59 @@ def next_to_review(after=None):
     """The next read paper file waiting for review (after `after`, else the first), or None."""
     queue = PaperFile.objects.filter(status=PaperFile.Status.READ, is_loose=False).order_by("pk")
     return (queue.filter(pk__gt=after.pk).first() if after else None) or queue.first()
+
+
+# ---------------------------------------------------------------------------------------------------- reader key
+
+def _key_hash(key):
+    import hashlib
+
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+@transaction.atomic
+def new_reader_key(user):
+    """A new reader key for the Owner (the previous one stops working). Returns the key, shown only once."""
+    import secrets
+
+    from .models import PaperReaderKey
+
+    for old in PaperReaderKey.objects.all():
+        old.archive()
+    key = "pfr_" + secrets.token_urlsafe(32)
+    PaperReaderKey.objects.create(key_hash=_key_hash(key), created_by=user)
+    return key
+
+
+def turn_off_reader_key():
+    from .models import PaperReaderKey
+
+    for old in PaperReaderKey.objects.all():
+        old.archive()
+
+
+def active_reader_key():
+    from .models import PaperReaderKey
+
+    return PaperReaderKey.objects.select_related("created_by").first()
+
+
+def reader_for(authorization):
+    """The Owner behind an `Authorization: Bearer <key>` header, or None. The key's creator must still be an
+    active Owner, so a key stops working with its Owner account."""
+    from django.utils import timezone
+
+    from apps.audit import recorder
+
+    from .models import PaperReaderKey
+
+    scheme, _sep, key = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not key.strip():
+        return None
+    found = PaperReaderKey.objects.select_related("created_by").filter(key_hash=_key_hash(key.strip())).first()
+    if found is None or not (found.created_by.is_active and found.created_by.is_superuser):
+        return None
+    with recorder.system():
+        found.last_used_at = timezone.now()
+        found.save(update_fields=["last_used_at"])
+    return found.created_by
