@@ -120,6 +120,7 @@ Build function first; one place for each thing; nothing shown twice; no tables t
 - An installable phone app (PWA), free (A3).
 - One tap from an accepted preventiv → treatment plan (B6).
 - **To decide:** two-factor login for the shared account (an authenticator app on the clinic phone); an Albanian PDF template.
+- **Old paper files (agreed 2026-11-30, 🟨 planned):** photos of the paper patient files uploaded on an Owner-only page, read in batches by the CRM (Claude API, $40 credit with a spend cap), reviewed beside the photos and approved into patients, documents and payments. Plan: `docs/PLAN_PAPER_FILES.md`. Done so far: the import command and the reading rules (branch `claude/patient-files-bulk-upload-19852e`).
 
 ## Ideas to lighten the clinic's daily load
 Ideas the clinic approved on 2026-10-25 are built into the steps above and marked 💡. New ideas get added to the right step as they come up.
