@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 
 import apps.core.images  # noqa: F401  (opens iPhone HEIC photos)
 
-TOP = 0.45  # the header ends above the tooth chart, a little under halfway down the page
+TOP = 0.5  # the header ends a little under halfway down the page (lower on photos taken at an angle)
 WIDTH = 700
 
 

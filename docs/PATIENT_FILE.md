@@ -59,15 +59,36 @@ On a computer the notes panel sits on the right, next to the tabs. On a phone it
 - **Navigation:** on a phone, a bottom bar (Today, Leads, +, Patients, More) and search in the top bar. On a computer, the side menu with search and "+ New lead".
 
 ## Old paper cards (import, 2026-11-30)
-The clinic's old paper cards ("Kartela e pacientit", Klinika Dentare Eda & Gelda) come in from phone photos:
-1. Photos of every card page (and preventiv, if any) go into one folder, patient after patient.
-2. `python manage.py crop_card_tops <photos> <tops>` saves a small copy of each page's top (name, phone, age,
-   address, date), so Claude reads hundreds of cards cheaply and fills the Excel list.
-3. The owner checks the list: First name, Last name, Phone, Address, Age, Card date, Paid, Currency, Paid on,
-   Card photos, Preventiv photos, Note (photo cells: file names separated by commas; phones without a country
-   code count as Albanian).
-4. `python manage.py import_paper_cards <list.xlsx> <photos>` checks and lists problems; with `--apply` it imports.
-   Each row: a patient (an existing person is found by phone, else by exact name) with journey "Completed", a note
-   with the card date and age, card photos in Documents → Medical history, preventiv photos in → Quotations, and a
-   paid amount as a payment on its date (method "Other"). Treatments stay in the photos. Running it again adds
-   nothing twice; it runs as the CRM itself, so it stays out of the history.
+The clinic's paper files come in from phone photos, read by Claude, checked by the owner, then imported.
+
+1. The owner photographs every page, patient after patient, into one folder (any order inside a patient is fine).
+2. `python manage.py crop_card_tops <photos> <tops>` saves a small copy of the top half of each photo, so reading
+   hundreds of pages costs little. Originals are not touched.
+3. Claude reads the tops (rules below) and writes the list `cards.xlsx` (phone cells as text).
+4. The owner checks the list, starting with the **Unsure** column.
+5. `python manage.py import_paper_cards cards.xlsx <photos>` checks and lists problems; `--apply` imports.
+   Each row: a patient (an existing person is found by phone or email, else by exact name; missing phone, email
+   or address is filled in, nothing is overwritten) with journey "Completed", a note with the card date and age,
+   card photos in Documents → Medical history, preventiv photos in → Quotations, and a paid amount as a payment
+   on its date (method "Other"). Running it again adds nothing twice; it runs as the CRM itself (no history entries).
+
+**List columns:** First name · Last name · Phone · Email · Address · Age · Card date · Paid · Currency · Paid on ·
+Card photos · Preventiv photos · Note · Unsure. Photo cells: file names separated by commas. Note goes onto the
+patient; Unsure is only for the owner's check and is not imported.
+
+**Reading rules (for Claude):**
+- Page types seen so far:
+  - *Kartela e pacientit* (Klinika Dentare Eda & Gelda): Z./Znj. = name, Mosha = age, Adresa, Tel,
+    "Tiranë, më" = card date. The treatment table and implant stickers are not copied (they stay in the photo).
+  - *Cartella paziente / Patient medical card* (DREAM cover): only the name; it starts a new patient.
+  - *Preventivo medico* with *Anamnesi sanitaria* (DREAM): Nome, Cognome, Residenza = address, Telefono, E-mail.
+    It is a medical-history page, so it goes under Card photos. **Never copy the Codice fiscale or the health answers.**
+  - A page with no header (back side, more treatment rows) belongs to the patient before it.
+  - A price quotation goes under Preventiv photos. Its total is **not** a payment (a quotation is never revenue):
+    Paid is filled only from a clear "paguar / pagato / paid" amount or from what the owner says.
+- Names in normal capitals (CARMELINA → Carmelina); keep accents only when clearly written.
+- Phone: add the country code when it is clear: +39 for Italian mobiles (3xx…), +355 for Albanian (06x…), keep
+  00xx / +xx as written. Without a code the import guesses Albanian, then Italian.
+- Dates as dd.mm.yyyy. Every photo file name in exactly one row; rows in photo order.
+- Anything not certain (a letter, a digit, which patient a page belongs to) goes in Unsure with the alternatives,
+  e.g. "name Agron or Agroni". Never guess silently.

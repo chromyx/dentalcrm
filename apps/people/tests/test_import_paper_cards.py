@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 from django.core.management import call_command
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from PIL import Image
 
 from apps.documents.models import Document
@@ -77,3 +77,19 @@ def test_crop_card_tops(tmp_path):
     call_command("crop_card_tops", photos, str(tmp_path / "tops"))
     top = Image.open(tmp_path / "tops" / "IMG_1.jpg")
     assert top.height < top.width and top.width <= 700
+
+
+def test_phone_without_country_code_is_albanian_or_italian(tmp_path):
+    rows = [["Carmelina", "Colli", "351 8035083", "Alba (CN)", "", "", "", "", "", "IMG_1.jpg", "", "",
+             "Carmelina72colli@gmail.com"],
+            ["Arta", "Hoxha", "069 123 4567", "", "", "", "", "", "", "IMG_2.jpg", "", "", ""],
+            ["Bad", "Number", "1234567", "", "", "", "", "", "", "IMG_3.jpg", "", "", ""]]
+    path, photos = setup_files(tmp_path, rows)
+    book = load_workbook(path)
+    book.active.cell(1, 13, "Email")
+    book.save(path)
+    call_command("import_paper_cards", path, photos, "--apply")
+    people = {p.last_name: p for p in Person.objects.all()}
+    assert (people["Colli"].phone, people["Colli"].email) == ("+393518035083", "carmelina72colli@gmail.com")
+    assert people["Hoxha"].phone == "+355691234567"
+    assert "Number" not in people

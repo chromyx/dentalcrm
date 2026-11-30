@@ -1,8 +1,8 @@
 """Bring the old paper patient cards (photos) into the CRM, from one checked Excel list.
 
-One row per patient: First name, Last name, Phone, Address, Age, Card date, Paid, Currency, Paid on,
+One row per patient: First name, Last name, Phone, Email, Address, Age, Card date, Paid, Currency, Paid on,
 Card photos, Preventiv photos, Note. Photo cells hold file names from the photos folder, separated by commas.
-Each row becomes a patient (or finds the existing one by phone, else by exact name), the card photos go into
+Each row becomes a patient (or finds the existing one by phone or email, else by exact name), the card photos go into
 Documents → Medical history, the preventiv photos into Documents → Quotations, and a paid amount becomes a
 payment on its date. Running it twice adds nothing twice.
 
@@ -11,6 +11,8 @@ payment on its date. Running it twice adds nothing twice.
 """
 
 import re
+
+import phonenumbers
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -18,6 +20,7 @@ from pathlib import Path
 from django.core.exceptions import ValidationError
 from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
+from django.core.validators import validate_email
 from django.db import transaction
 from openpyxl import load_workbook
 
@@ -28,8 +31,20 @@ from apps.finance.models import Payment
 from apps.people.models import Note, PatientProfile, Person
 from apps.people.services import find_duplicates, make_patient, normalize_phone
 
-REGION = "AL"  # the cards are from a Tirana clinic: numbers without a country code are Albanian
 CARD_SOURCE = "Old paper card"
+
+
+def _phone(raw):
+    """Numbers written without a country code: Albanian when that is a real number (069…), else Italian (351…)."""
+    raw = raw.strip()
+    for region in ("AL", "IT"):
+        try:
+            number = normalize_phone(raw, region)
+        except ValidationError:
+            continue
+        if not raw or raw.startswith(("+", "00")) or phonenumbers.is_valid_number(phonenumbers.parse(number)):
+            return number
+    raise ValidationError("not a real Albanian or Italian number, write it with + and the country code")
 
 
 def _date(value):
@@ -69,10 +84,16 @@ def read_rows(path, folder):
         if not (row["first_name"] or row["last_name"]):
             problems.append("no name")
         try:
-            row["phone"] = normalize_phone(text.get("phone", ""), REGION)
+            row["phone"] = _phone(text.get("phone", ""))
         except ValidationError as exc:
             row["phone"] = ""
             problems.append(f"phone: {exc.messages[0]}")
+        row["email"] = text.get("email", "").lower()
+        try:
+            if row["email"]:
+                validate_email(row["email"])
+        except ValidationError:
+            problems.append("email: not an email address")
         for key, column in (("card_date", "card date"), ("paid_on", "paid on")):
             try:
                 row[key] = _date(raw.get(column))
@@ -103,8 +124,8 @@ def read_rows(path, folder):
 
 
 def existing_person(row):
-    if row["phone"]:
-        return find_duplicates(phone=row["phone"]).first()
+    if row["phone"] or row["email"]:
+        return find_duplicates(phone=row["phone"], email=row["email"]).first()
     return Person.all_objects.filter(first_name__iexact=row["first_name"], last_name__iexact=row["last_name"],
                                      merged_into__isnull=True).first()
 
@@ -116,9 +137,11 @@ def import_row(row):
     created = person is None
     if created:
         person = Person.objects.create(first_name=row["first_name"], last_name=row["last_name"], phone=row["phone"],
-                                       address=row["address"])
-    elif row["address"] and not person.address:
-        person.address = row["address"]
+                                       email=row["email"], address=row["address"])
+    else:
+        for field in ("phone", "email", "address"):  # fill what the CRM is missing, never overwrite
+            if row[field] and not getattr(person, field):
+                setattr(person, field, row[field])
         person.save()
     if not PatientProfile.all_objects.filter(person=person).exists():
         profile = make_patient(person)
