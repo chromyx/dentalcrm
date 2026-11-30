@@ -19,3 +19,6 @@ celerybeat-schedule*
 # Claude Code session-reminder state (per machine)
 .claude/.last-prompt
 .claude/settings.local.json
+
+# Old paper files: downloaded batches (patient photos) unzipped for reading; never tracked
+/paper_batches/

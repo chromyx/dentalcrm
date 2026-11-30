@@ -46,23 +46,28 @@ preventivi or doubtful items, in batches of 50 patients: roughly **5–10k token
 of 50.** Batch size can go down (e.g. 20) to fit a usage window.
 
 ## Build steps (each: build → tests green → owner tries it → commit)
-1. **Models** (`apps/documents`): `PaperFile` (status: waiting / read / approved / skipped; `fields_read` JSON = what was
+**Status 2026-11-30:** steps 1–6 built and tested on `develop` (1–3 by Gemini, checked; 4–6 by Claude Code),
+waiting for the owner to try them on localhost. Next: step 7 (first real batch of 20), then 8 (privacy, deploy).
+Built differently from the first draft: loose photos are sent one by one into one loose file (no 100-files or proxy
+limits), a batch holds at most 3 photos per patient (a big loose file comes in slices, `partial`), field
+mistakes (a wrong phone) do not block the results upload; the review screen lists them and Approve waits for them.
+1. ✅ **Models** (`apps/documents`): `PaperFile` (status: waiting / read / approved / skipped; `fields_read` JSON = what was
    read; `fields_approved` JSON = what the owner approved; `unsure` text; `person` FK set on approval; created/updated) and `PaperFilePhoto` (private file, order,
    kind card / preventiv / other). Audited.
-2. **Upload page** (Settings → Old paper files): counters waiting / read / approved / skipped; "New patient file"
+2. ✅ **Upload page** (Settings → Old paper files): counters waiting / read / approved / skipped; "New patient file"
    upload from the phone; **"Loose photos"** bulk upload (many photos, grouped later by the reader); list
    filterable by status; summary **"Things the reader found that the CRM doesn't store yet (count)"** from
    `extra_kinds`. EN + IT strings. A results upload may split loose photos into patient files.
-3. **Batch out:** "Download next batch" (choose 20 / 50) → ZIP with each waiting file's photos resized to
+3. ✅ **Batch out:** "Download next batch" (choose 20 / 50) → ZIP with each waiting file's photos resized to
    ~1400 px long side, named `<file id>_<n>.jpg`, plus `files.json` (ids, photo names, order). No names in the ZIP
    besides what is on the photos. The files stay "waiting" until results come back.
-4. **Batch in:** "Upload results" takes `results.json` (one object per file id: the list columns + Unsure + `extra_kinds` + kind per
+4. ✅ **Batch in:** "Upload results" takes `results.json` (one object per file id: the list columns + Unsure + `extra_kinds` + kind per
    photo, same shape as `import_paper_cards`) and passes it to a shared **"mark as read"** service → those files become "read". Unknown ids or bad values are listed,
    nothing half-saved.
-5. **Review screen:** photos (previews, tap to zoom) beside an editable form with the read fields; Unsure items
+5. ✅ **Review screen:** photos (previews, tap to zoom) beside an editable form with the read fields; Unsure items
    highlighted; `extra_kinds` shown; "already in the CRM: <name>" warning via `existing_person`; buttons **Approve** (runs `import_row`
    with the stored photos, status approved, link to the patient), **Skip**, **Back to waiting**. Next/previous.
-6. **How the AI reader (Gemini or Claude Code) reads a batch** (written into `PATIENT_FILE.md`): unzip into a new folder, run
+6. ✅ **How the AI reader (Gemini or Claude Code) reads a batch** (written into `PATIENT_FILE.md`): unzip into a new folder, run
    `crop_card_tops`, read the tops with the reading rules (groups of ~10 patients, careful/high effort),
    open the full page only for preventivi, paid amounts or doubtful items, write `results.json`. The owner uploads it.
 7. **First real batch: 20 patients.** Check accuracy (read vs approved, per field) and real tokens per patient;

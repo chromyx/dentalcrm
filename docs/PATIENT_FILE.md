@@ -58,8 +58,50 @@ On a computer the notes panel sits on the right, next to the tabs. On a phone it
 - **Lead board:** a column per stage on a computer (drag cards between them); on a phone, a list grouped by stage with a stage picker on each card. Lost leads are hidden from the board and listed under Leads → List → Lost.
 - **Navigation:** on a phone, a bottom bar (Today, Leads, +, Patients, More) and search in the top bar. On a computer, the side menu with search and "+ New lead".
 
-## Old paper cards (import, 2026-11-30)
-The clinic's paper files come in from phone photos, read by Claude, checked by the owner, then imported.
+## Old paper files page (Settings → Old paper files, Owner only)
+The everyday way in for paper files (plan: `docs/PLAN_PAPER_FILES.md`). Photos go into the CRM first, an AI reads
+them batch by batch when the owner has time and tokens, the owner checks each patient next to the photos.
+
+**For the owner**
+1. **New patient file** (phone): choose the 2–3 photos of one patient → *Upload patient file*.
+   **Loose photos** (computer): choose many photos (e.g. the whole old folder) → *Upload loose photos*; they are sent
+   one by one, keep the page open until it says *Done*. The reader groups them into patients later.
+2. **Download next 20** (or 50) → `paper_files_batch.zip`. Nothing changes in the CRM; the files stay *Waiting*.
+3. Give the ZIP to the reader (steps below). It writes `results.json`.
+4. **Upload results** → the files become *Read*. If anything is wrong in the file, nothing is saved and the problems
+   are listed; fix them (or ask the reader to) and upload again.
+5. **Review read files**: photos beside the fields. Check *Unsure* first, correct the fields, set each photo's kind
+   (Card → Medical history, Preventiv → Quotations, Other → Other, *Not this patient* → back to waiting).
+   **Approve** makes the patient (or adds to the one already in the CRM, shown in yellow), puts the photos in
+   Documents, adds the note and the paid amount as a payment; the next read file opens. **Skip** changes nothing in
+   patients or payments; **Back to waiting** sends the file to the next batch.
+6. Delete the unzipped batch folder from the computer after approving it (the photos stay in the CRM).
+
+**For the reader (Gemini or Claude Code, in the owner's own session)** — one batch:
+1. Unzip into a new folder inside the project: `paper_batches/<date>/` (git ignores it; never copy photos anywhere
+   else, never commit them). Open `files.json`: each entry is a paper file `id` with its photo names
+   `<id>_<n>.jpg` in order; `is_loose` = loose photos to be grouped; `partial` = more of that loose file comes in a
+   later batch.
+2. Make light copies of the page tops:
+   `docker compose exec web python manage.py crop_card_tops paper_batches/<date> paper_batches/<date>/tops`
+3. Read the tops with the **reading rules** below, about 10 patients at a time, carefully (high effort). Open the full
+   photo only for a preventiv, a paid amount, a page with no header, or anything doubtful.
+4. Write `paper_batches/<date>/results.json` in the shape of `results_example` in `files.json`:
+   - a normal file: `{"id": 12, "first_name": …, "last_name": …, "phone": …, "email": …, "address": …, "age": …,
+     "card_date": "dd.mm.yyyy", "paid": …, "currency": "EUR"|"ALL", "paid_on": …, "note": …, "unsure": …,
+     "extra_kinds": […], "photos": {"12_1.jpg": "card", "12_2.jpg": "preventiv"}}` (empty text when not on the page);
+   - a loose file: `{"id": 7, "patients": [{…same fields…, "photos": {"7_1.jpg": "card", "7_2.jpg": "card"}}, …],
+     "not_patient_photos": ["7_9.jpg"]}`. A cover/header page starts a new patient. **If `partial` is true, leave
+     out the last patient** (the rest of their pages is in the next batch); photos not named stay waiting.
+     Every photo in at most one patient.
+   - `extra_kinds`: kinds of information on the page the CRM has no field for (e.g. "date of birth", "referring
+     dentist") — **names of kinds only, never the values**, never health answers or codice fiscale.
+   - Photo kinds: `card` (patient card, cover, medical-history page), `preventiv` (a price quotation), `other`.
+5. Tell the owner the batch is ready, how many patients, how many have Unsure items, and the tokens used.
+
+## Old paper cards (Excel import, 2026-11-30)
+The older way for a whole folder at once: Claude reads the photos into an Excel list, the owner checks it, the
+command imports it. The page above reuses the same import (`import_row`) and the reading rules below.
 
 1. The owner photographs every page, patient after patient, into one folder (any order inside a patient is fine).
 2. `python manage.py crop_card_tops <photos> <tops>` saves a small copy of the top half of each photo, so reading
@@ -73,10 +115,10 @@ The clinic's paper files come in from phone photos, read by Claude, checked by t
    on its date (method "Other"). Running it again adds nothing twice; it runs as the CRM itself (no history entries).
 
 **List columns:** First name · Last name · Phone · Email · Address · Age · Card date · Paid · Currency · Paid on ·
-Card photos · Preventiv photos · Note · Unsure. Photo cells: file names separated by commas. Note goes onto the
+Card photos · Preventiv photos · Other photos (optional, → Documents → Other) · Note · Unsure. Photo cells: file names separated by commas. Note goes onto the
 patient; Unsure is only for the owner's check and is not imported.
 
-**Reading rules (for Claude):**
+**Reading rules (for the reader, page and Excel alike):**
 - Page types seen so far:
   - *Kartela e pacientit* (Klinika Dentare Eda & Gelda): Z./Znj. = name, Mosha = age, Adresa, Tel,
     "Tiranë, më" = card date. The treatment table and implant stickers are not copied (they stay in the photo).
