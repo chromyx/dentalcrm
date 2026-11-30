@@ -57,3 +57,17 @@ On a computer the notes panel sits on the right, next to the tabs. On a phone it
 - **Today page** (the home screen): overdue and due follow-ups, new leads never contacted, open leads going cold (no contact and nothing planned), the next 7 days.
 - **Lead board:** a column per stage on a computer (drag cards between them); on a phone, a list grouped by stage with a stage picker on each card. Lost leads are hidden from the board and listed under Leads → List → Lost.
 - **Navigation:** on a phone, a bottom bar (Today, Leads, +, Patients, More) and search in the top bar. On a computer, the side menu with search and "+ New lead".
+
+## Old paper cards (import, 2026-11-30)
+The clinic's old paper cards ("Kartela e pacientit", Klinika Dentare Eda & Gelda) come in from phone photos:
+1. Photos of every card page (and preventiv, if any) go into one folder, patient after patient.
+2. `python manage.py crop_card_tops <photos> <tops>` saves a small copy of each page's top (name, phone, age,
+   address, date), so Claude reads hundreds of cards cheaply and fills the Excel list.
+3. The owner checks the list: First name, Last name, Phone, Address, Age, Card date, Paid, Currency, Paid on,
+   Card photos, Preventiv photos, Note (photo cells: file names separated by commas; phones without a country
+   code count as Albanian).
+4. `python manage.py import_paper_cards <list.xlsx> <photos>` checks and lists problems; with `--apply` it imports.
+   Each row: a patient (an existing person is found by phone, else by exact name) with journey "Completed", a note
+   with the card date and age, card photos in Documents → Medical history, preventiv photos in → Quotations, and a
+   paid amount as a payment on its date (method "Other"). Treatments stay in the photos. Running it again adds
+   nothing twice; it runs as the CRM itself, so it stays out of the history.
