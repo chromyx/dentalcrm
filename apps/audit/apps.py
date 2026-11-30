@@ -28,5 +28,5 @@ class AuditConfig(AppConfig):
                 finally:
                     recorder.reset_current_user(token)
 
-        user_logged_in.connect(on_login, dispatch_uid="audit-login")
-        user_logged_out.connect(on_logout, dispatch_uid="audit-logout")
+        user_logged_in.connect(on_login, weak=False, dispatch_uid="audit-login")  # local functions: keep them alive
+        user_logged_out.connect(on_logout, weak=False, dispatch_uid="audit-logout")
