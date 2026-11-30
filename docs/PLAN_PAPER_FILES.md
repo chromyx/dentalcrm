@@ -20,8 +20,9 @@ Progress is always visible. Owner only.
   (`<input type=file accept="image/*" multiple>`; HEIC works). **The first 495 photos** (`Downloads/patient files`,
   one flat folder, phone timestamps, 2026-11-30) go in once as a bulk upload of loose photos; the reader groups them
   into patients (cover/header page starts a new one, as in the test) and the owner confirms the grouping in review.
-- **Reader: Claude Code, in a normal session, batch by batch.** No Claude API, no API key, no extra cost (the
-  owner keeps the $40 API credit). The CRM never calls an AI by itself.
+- **Reader: an AI in the owner's own session, batch by batch** — **Gemini first** (owner's Google AI Plus student
+  plan, VS Code; saves Claude tokens; privacy setting checked with `/privacy` before any patient photo), Claude Code
+  as backup. No paid API, no API key (the owner keeps the $40 Claude API credit). The CRM never calls an AI by itself.
 - **Never stored as fields:** codice fiscale, health answers, treatments. They stay in the photos.
 - **Keep what was read and what was approved, separately** (`fields_read`, `fields_approved`). That gives the
   accuracy per field for free and, later, a checked dataset (photo → correct fields) if a model is ever trained.
@@ -52,8 +53,8 @@ of 50.** Batch size can go down (e.g. 20) to fit a usage window.
 5. **Review screen:** photos (previews, tap to zoom) beside an editable form with the read fields; Unsure items
    highlighted; "already in the CRM: <name>" warning via `existing_person`; buttons **Approve** (runs `import_row`
    with the stored photos, status approved, link to the patient), **Skip**, **Back to waiting**. Next/previous.
-6. **How Claude Code reads a batch** (written into `PATIENT_FILE.md`): unzip into a new folder, run
-   `crop_card_tops`, read the tops with the reading rules (subagents of ~10 patients each, careful/high effort),
+6. **How the AI reader (Gemini or Claude Code) reads a batch** (written into `PATIENT_FILE.md`): unzip into a new folder, run
+   `crop_card_tops`, read the tops with the reading rules (groups of ~10 patients, careful/high effort),
    open the full page only for preventivi, paid amounts or doubtful items, write `results.json`. The owner uploads it.
 7. **First real batch: 20 patients.** Check accuracy (read vs approved, per field) and real tokens per patient;
    write the numbers here.

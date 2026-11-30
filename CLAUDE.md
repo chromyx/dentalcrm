@@ -12,6 +12,8 @@ file under `docs/`, and push it.
 **Session log** entry (today's date, what was done) here, update `docs/ROADMAP.md` (tick steps, fix "Next" lines),
 commit everything with a clear message, and push to `develop`.
 
+Gemini (VS Code, owner's Google AI Plus plan) reads `GEMINI.md`, which sends it here: same routine and rules.
+
 A repo hook (`.claude/hooks/session-reminder.js`, wired in `.claude/settings.json`) reminds about both at the start of
 a session and when a prompt arrives after a break of 2+ hours.
 
@@ -87,7 +89,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 - **Partly done:** C2 expenses (still: €3,000 suggestion setting; automatic expenses from travel bookings).
 - **Not started:** B2 conversion history, B3 custom fields, B6 clinical, B7 merge, B8 global search + quick actions, B9 dashboard v1 (largely covered by Today), C3 financing (needs the partner), D2 follow-up rules (check against the 2026-10-28 decisions first), E1 integration health, E4 WhatsApp (decision needed), F3 hardening, G1 E2E/mobile, G2 acceptance.
 - **Later:** PLAN_2026-10-28 §H (selling to other clinics).
-- **Old paper files 🟨 (planned 2026-11-30):** `docs/PLAN_PAPER_FILES.md`. 495 phone photos of paper patient files in the owner's `Downloads/patient files` (more to come). Built and tested so far: `import_paper_cards` + `crop_card_tops` commands and the reading rules (`PATIENT_FILE.md` → "Old paper cards"). Next: the Owner-only page (upload → download batch → Claude Code reads → upload results → review → Approve). No Claude API (owner keeps the credit); no own model yet.
+- **Old paper files 🟨 (planned 2026-11-30):** `docs/PLAN_PAPER_FILES.md`. 495 phone photos of paper patient files in the owner's `Downloads/patient files` (more to come). Built and tested so far: `import_paper_cards` + `crop_card_tops` commands and the reading rules (`PATIENT_FILE.md` → "Old paper cards"). Next: the Owner-only page (upload → download batch → an AI reads, Gemini first, Claude Code as backup → upload results → review → Approve). No paid API (owner keeps the credit); no own model yet.
 
 **Next:** build the old paper files plan (`docs/PLAN_PAPER_FILES.md`, step 1 onwards); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); open review items: owner-only check on note/follow-up edit pages, 4 Meta tests dated 2026-10-21 that fail after ~19 Jan 2027, calendar feed token in the full ZIP. Then F3 hardening + E1 integration health, B7 merge / B3 custom fields.
 
