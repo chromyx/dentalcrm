@@ -1018,3 +1018,16 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .export-count span { font-size: .8rem; }
   .export-summary #export-cols, .export-rules { display: none; }
 }
+
+/* Old paper files: review screen photos (tap = full size) */
+.paper-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.paper-photos figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.paper-photos img { width: 100%; height: auto; max-height: 520px; object-fit: contain; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.paper-thumb { height: 36px; width: 36px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-left: 6px; }
+.upload-progress { margin-top: 8px; font-size: .9rem; }
+@media (max-width: 700px) { .paper-photos { grid-template-columns: 1fr; } }
+@media (min-width: 1100px) {
+  .paper-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .paper-review > .card:first-of-type { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+  .paper-review .paper-photos { grid-template-columns: 1fr; }
+}

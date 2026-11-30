@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Paper file" %} #{{ pf.pk }}{% endblock %}
+{% block mobile_title %}{% translate "Paper file" %} #{{ pf.pk }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'documents:paper_files' %}">← {% translate "Old paper files" %}</a></p>
+<div class="actions" style="justify-content:space-between;align-items:center">
+  <h1 style="margin:0">{% translate "Paper file" %} #{{ pf.pk }} <span class="pill">{{ pf.get_status_display }}</span></h1>
+  <div class="actions">
+    {% if previous %}<a class="btn small" href="{% url 'documents:paper_file_review' previous.pk %}">← {% translate "Previous" %}</a>{% endif %}
+    {% if following %}<a class="btn small" href="{% url 'documents:paper_file_review' following.pk %}">{% translate "Next" %} →</a>{% endif %}
+  </div>
+</div>
+
+{% if pf.status == "approved" %}
+  <section class="card">
+    <p class="ok-text">{% translate "Approved." %}
+      {% if pf.person %}<a href="{% url 'people:detail' pf.person_id %}">{% translate "Open the patient" %}: {{ pf.person }}</a>{% endif %}
+    </p>
+  </section>
+{% endif %}
+
+{% if problems %}
+  <div class="error" style="margin:12px 0">
+    <strong>{% translate "Not approved yet:" %}</strong>
+    <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+{% if existing %}
+  <div class="card warn">
+    {% translate "Already in the CRM:" %}
+    <a href="{% url 'people:detail' existing.pk %}" target="_blank" rel="noopener">{{ existing }}</a>.
+    {% translate "Approve adds the photos, note and payment to this patient; nothing is overwritten." %}
+  </div>
+{% endif %}
+
+<form method="post" class="form paper-review">
+  {% csrf_token %}
+  <section class="card">
+    <h2>{% translate "Photos" %}</h2>
+    <p class="muted">{% translate "Tap a photo to see it full size." %}</p>
+    <div class="paper-photos">
+      {% for photo in photos %}
+        <figure>
+          <a href="{% url 'documents:paper_file_photo' photo.pk %}" target="_blank" rel="noopener">
+            <img src="{% url 'documents:paper_file_photo' photo.pk %}" alt="{% translate 'Photo' %} {{ forloop.counter }}" loading="lazy">
+          </a>
+          <figcaption>
+            {% if pf.status == "approved" %}
+              {{ photo.get_kind_display }}
+            {% else %}
+              <select name="photo_{{ photo.pk }}" aria-label="{% translate 'Kind of photo' %} {{ forloop.counter }}">
+                {% for value, label in kinds %}<option value="{{ value }}"{% if photo.kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                <option value="out">{% translate "Not this patient" %}</option>
+              </select>
+            {% endif %}
+          </figcaption>
+        </figure>
+      {% empty %}
+        <p class="muted">{% translate "No photos." %}</p>
+      {% endfor %}
+    </div>
+    <p class="muted"><small>{% translate "Card → Medical history, Preventiv → Quotations, Other → Other. “Not this patient” takes the photo out; it waits to be read again." %}</small></p>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "What the reader found" %}</h2>
+    {% if pf.unsure %}
+      <div class="card warn"><strong>{% translate "Unsure" %}:</strong> {{ pf.unsure|linebreaksbr }}</div>
+    {% endif %}
+    {% if extra_kinds %}
+      <p>{% translate "Also on the paper, not stored by the CRM:" %}
+        {% for kind in extra_kinds %}<span class="pill">{{ kind }}</span> {% endfor %}</p>
+    {% endif %}
+    {% if field_problems %}
+      <div class="error" style="margin-bottom:12px">
+        <strong>{% translate "To check before approving:" %}</strong>
+        <ul>{% for p in field_problems %}<li>{{ p }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <fieldset {% if pf.status == "approved" %}disabled{% endif %} style="border:0;padding:0;margin:0">
+      <div class="two-col">
+        <div class="field"><label for="f-first">{% translate "First name" %}</label><input id="f-first" name="first_name" value="{{ values.first_name }}" autocomplete="off"></div>
+        <div class="field"><label for="f-last">{% translate "Last name" %}</label><input id="f-last" name="last_name" value="{{ values.last_name }}" autocomplete="off"></div>
+        <div class="field"><label for="f-phone">{% translate "Phone" %}</label><input id="f-phone" name="phone" value="{{ values.phone }}" inputmode="tel" autocomplete="off"></div>
+        <div class="field"><label for="f-email">{% translate "Email" %}</label><input id="f-email" name="email" value="{{ values.email }}" inputmode="email" autocomplete="off"></div>
+        <div class="field"><label for="f-address">{% translate "Address" %}</label><input id="f-address" name="address" value="{{ values.address }}" autocomplete="off"></div>
+        <div class="field"><label for="f-age">{% translate "Age on the card" %}</label><input id="f-age" name="age" value="{{ values.age }}" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="f-date">{% translate "Card date" %}</label><input id="f-date" name="card_date" value="{{ values.card_date }}" placeholder="dd.mm.yyyy" autocomplete="off"></div>
+        <div class="field"><label for="f-paid">{% translate "Paid" %}</label><input id="f-paid" name="paid" value="{{ values.paid }}" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="f-currency">{% translate "Currency" %}</label>
+          <select id="f-currency" name="currency">
+            <option value="EUR"{% if values.currency != "ALL" %} selected{% endif %}>EUR</option>
+            <option value="ALL"{% if values.currency == "ALL" %} selected{% endif %}>ALL</option>
+          </select>
+        </div>
+        <div class="field"><label for="f-paid-on">{% translate "Paid on" %}</label><input id="f-paid-on" name="paid_on" value="{{ values.paid_on }}" placeholder="dd.mm.yyyy" autocomplete="off"></div>
+        <div class="field"><label for="f-note">{% translate "Note" %}</label><textarea id="f-note" name="note" rows="2">{{ values.note }}</textarea></div>
+      </div>
+    </fieldset>
+    {% if pf.status != "approved" %}
+      <div class="actions" style="margin-top:8px">
+        <button class="btn primary" name="action" value="approve">{% translate "Approve" %}</button>
+        {% if pf.status != "skipped" %}<button class="btn" name="action" value="skip">{% translate "Skip" %}</button>{% endif %}
+        {% if pf.status != "waiting" %}<button class="btn" name="action" value="waiting">{% translate "Back to waiting" %}</button>{% endif %}
+      </div>
+      <p class="muted"><small>{% translate "Approve makes the patient (or finds the one already in the CRM), puts the photos in Documents, adds the note and the paid amount as a payment. Skip changes nothing in patients or payments." %}</small></p>
+    {% endif %}
+  </section>
+</form>
+{% endblock %}

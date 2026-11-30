@@ -93,3 +93,15 @@ def test_phone_without_country_code_is_albanian_or_italian(tmp_path):
     assert (people["Colli"].phone, people["Colli"].email) == ("+393518035083", "carmelina72colli@gmail.com")
     assert people["Hoxha"].phone == "+355691234567"
     assert "Number" not in people
+
+
+def test_other_photos_column_goes_to_documents_other(tmp_path):
+    header = HEADER[:-1] + ["Other photos", "Note"]
+    excel, photos = setup_files(tmp_path, [])
+    book = Workbook()
+    book.active.append(header)
+    book.active.append(AGRON[:10] + ["", "IMG_3.jpg", ""])
+    book.save(excel)
+    call_command("import_paper_cards", excel, photos, "--apply")
+    folders = sorted(Document.objects.values_list("folder", flat=True))
+    assert folders == ["medical", "medical", "other"]

@@ -1,16 +1,17 @@
 """Bring the old paper patient cards (photos) into the CRM, from one checked Excel list.
 
 One row per patient: First name, Last name, Phone, Email, Address, Age, Card date, Paid, Currency, Paid on,
-Card photos, Preventiv photos, Note. Photo cells hold file names from the photos folder, separated by commas.
-Each row becomes a patient (or finds the existing one by phone or email, else by exact name), the card photos go into
-Documents → Medical history, the preventiv photos into Documents → Quotations, and a paid amount becomes a
-payment on its date. Running it twice adds nothing twice.
+Card photos, Preventiv photos, Other photos (optional), Note. Photo cells hold file names from the photos folder,
+separated by commas. Each row becomes a patient (or finds the existing one by phone or email, else by exact name), the
+card photos go into Documents → Medical history, the preventiv photos into Documents → Quotations, other photos into
+Documents → Other, and a paid amount becomes a payment on its date. Running it twice adds nothing twice.
 
     python manage.py import_paper_cards cards.xlsx photos/          # check only: lists problems, changes nothing
     python manage.py import_paper_cards cards.xlsx photos/ --apply  # import
 """
 
 import re
+from contextlib import contextmanager
 
 import phonenumbers
 from datetime import date, datetime
@@ -22,6 +23,7 @@ from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.utils.translation import gettext as _
 from openpyxl import load_workbook
 
 from apps.audit import recorder
@@ -44,7 +46,7 @@ def _phone(raw):
             continue
         if not raw or raw.startswith(("+", "00")) or phonenumbers.is_valid_number(phonenumbers.parse(number)):
             return number
-    raise ValidationError("not a real Albanian or Italian number, write it with + and the country code")
+    raise ValidationError(_("not a real Albanian or Italian number, write it with + and the country code"))
 
 
 def _date(value):
@@ -66,6 +68,60 @@ def _files(cell, folder):
     return [folder / n for n in names]
 
 
+FIELDS = ("first_name", "last_name", "phone", "email", "address", "age", "card_date", "paid", "currency", "paid_on",
+          "note")
+
+
+def clean_fields(text, dates=None):
+    """Check one patient's fields (text values; `dates` may hold real dates from Excel cells).
+
+    Returns (row, problems): row has the CRM values (phone in E.164, dates, Decimal paid), problems is a list of
+    short messages. Shared by the Excel import and the Old paper files review screen."""
+    dates = dates or {}
+    text = {k: str(v).strip() if v is not None else "" for k, v in text.items()}
+    problems, row = [], {
+        "first_name": text.get("first_name", ""), "last_name": text.get("last_name", ""),
+        "address": text.get("address", ""), "age": text.get("age", ""), "note": text.get("note", ""),
+    }
+    if not (row["first_name"] or row["last_name"]):
+        problems.append(_("no name"))
+    try:
+        row["phone"] = _phone(text.get("phone", ""))
+    except ValidationError as exc:
+        row["phone"] = ""
+        problems.append(_("phone: %(problem)s") % {"problem": exc.messages[0]})
+    row["email"] = text.get("email", "").lower()
+    try:
+        if row["email"]:
+            validate_email(row["email"])
+    except ValidationError:
+        problems.append(_("email: not an email address"))
+    for key, label in (("card_date", _("card date")), ("paid_on", _("paid on"))):
+        try:
+            row[key] = _date(dates.get(key, text.get(key)))
+        except (ValueError, TypeError):
+            row[key] = None
+            problems.append(_("%(field)s: not a date") % {"field": label})
+    row["paid"], row["currency"] = None, ""
+    if text.get("paid"):
+        try:
+            row["paid"] = Decimal(text["paid"].replace("€", "").replace(" ", "").replace(",", "."))
+            if row["paid"] <= 0:
+                raise InvalidOperation
+        except InvalidOperation:
+            row["paid"] = None
+            problems.append(_("paid: not an amount"))
+        currency = {"": "EUR", "€": "EUR", "EURO": "EUR", "LEK": "ALL", "LEKE": "ALL"}.get(
+            text.get("currency", "").upper(), text.get("currency", "").upper())
+        if currency not in ("EUR", "ALL"):
+            problems.append(_("currency: EUR or ALL"))
+        row["currency"] = currency
+        row["paid_on"] = row["paid_on"] or row["card_date"]
+        if row["paid_on"] is None:
+            problems.append(_("paid: no date (Paid on or Card date)"))
+    return row, problems
+
+
 def read_rows(path, folder):
     """[(row number, values dict, problems list)] for every non-empty row."""
     sheet = load_workbook(path, data_only=True).active
@@ -76,51 +132,26 @@ def read_rows(path, folder):
         raw = {h: v for h, v in zip(header, values) if h}
         if not any(str(v or "").strip() for v in raw.values()):
             continue
-        text = {h: str(v).strip() if v is not None else "" for h, v in raw.items()}
-        problems, row = [], {
-            "first_name": text.get("first name", ""), "last_name": text.get("last name", ""),
-            "address": text.get("address", ""), "age": text.get("age", ""), "note": text.get("note", ""),
-        }
-        if not (row["first_name"] or row["last_name"]):
-            problems.append("no name")
-        try:
-            row["phone"] = _phone(text.get("phone", ""))
-        except ValidationError as exc:
-            row["phone"] = ""
-            problems.append(f"phone: {exc.messages[0]}")
-        row["email"] = text.get("email", "").lower()
-        try:
-            if row["email"]:
-                validate_email(row["email"])
-        except ValidationError:
-            problems.append("email: not an email address")
-        for key, column in (("card_date", "card date"), ("paid_on", "paid on")):
-            try:
-                row[key] = _date(raw.get(column))
-            except (ValueError, TypeError):
-                row[key] = None
-                problems.append(f"{column}: not a date")
-        row["paid"] = None
-        if text.get("paid"):
-            try:
-                row["paid"] = Decimal(text["paid"].replace("€", "").replace(" ", "").replace(",", "."))
-                if row["paid"] <= 0:
-                    raise InvalidOperation
-            except InvalidOperation:
-                problems.append("paid: not an amount")
-            currency = {"": "EUR", "€": "EUR", "EURO": "EUR", "LEK": "ALL", "LEKE": "ALL"}.get(
-                text.get("currency", "").upper(), text.get("currency", "").upper())
-            if currency not in ("EUR", "ALL"):
-                problems.append("currency: EUR or ALL")
-            row["currency"] = currency
-            row["paid_on"] = row["paid_on"] or row["card_date"]
-            if row["paid_on"] is None:
-                problems.append("paid: no date (Paid on or Card date)")
+        text = {key: raw.get(key.replace("_", " ")) for key in FIELDS}
+        row, problems = clean_fields(text, dates={"card_date": raw.get("card date"), "paid_on": raw.get("paid on")})
         row["card_photos"] = _files(raw.get("card photos"), folder)
         row["preventiv_photos"] = _files(raw.get("preventiv photos"), folder)
-        problems += [f"photo not found: {p.name}" for p in row["card_photos"] + row["preventiv_photos"] if not p.is_file()]
+        row["other_photos"] = _files(raw.get("other photos"), folder)
+        problems += [f"photo not found: {p.name}" for p in
+                     row["card_photos"] + row["preventiv_photos"] + row["other_photos"] if not p.is_file()]
         result.append((number, row, problems))
     return result
+
+
+@contextmanager
+def _opened(item):
+    """A photo to store: a path on disk (Excel import) or a stored paper file photo (Old paper files page)."""
+    if isinstance(item, Path):
+        with item.open("rb") as handle:
+            yield File(handle, name=item.name)
+    else:  # a PaperFilePhoto: keep the phone's file name, as an upload would
+        with item.file.open("rb") as handle:
+            yield File(handle, name=item.original_filename or Path(item.file.name).name)
 
 
 def existing_person(row):
@@ -132,7 +163,7 @@ def existing_person(row):
 
 @transaction.atomic
 def import_row(row):
-    """Returns (person, created)."""
+    """Returns (person, created). Photo lists hold paths or stored files; used by the Old paper files Approve too."""
     person = existing_person(row)
     created = person is None
     if created:
@@ -155,11 +186,12 @@ def import_row(row):
     text = " ".join(facts)
     if not Note.objects.filter(person=person, text=text).exists():
         Note.objects.create(person=person, text=text)
-    for paths, folder in ((row["card_photos"], Document.Folder.MEDICAL),
-                          (row["preventiv_photos"], Document.Folder.QUOTATIONS)):
-        for path in paths:
-            with path.open("rb") as handle:
-                store(person, File(handle, name=path.name), folder, notes=CARD_SOURCE, date=row["card_date"])
+    for items, folder in ((row["card_photos"], Document.Folder.MEDICAL),
+                          (row["preventiv_photos"], Document.Folder.QUOTATIONS),
+                          (row.get("other_photos", ()), Document.Folder.OTHER)):
+        for item in items:
+            with _opened(item) as upload:
+                store(person, upload, folder, notes=CARD_SOURCE, date=row["card_date"])
     if row["paid"] is not None:
         Payment.objects.get_or_create(
             person=person, amount=row["paid"], currency=row["currency"], date=row["paid_on"],

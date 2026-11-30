@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:50+0100\n"
+"POT-Creation-Date: 2026-11-30 19:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,7 +70,7 @@ msgstr "Nuova password impostata per %(name)s."
 msgid "%(name)s saved."
 msgstr "%(name)s salvato."
 
-#: apps/audit/models.py:16
+#: apps/audit/models.py:16 templates/documents/paper_files.html:102
 msgid "Created"
 msgstr "Creato"
 
@@ -131,13 +131,14 @@ msgid "Removed (older than the retention period)"
 msgstr "Rimosso (oltre il periodo di conservazione)"
 
 #: apps/backups/models.py:19 apps/catalogue/models.py:140
+#: apps/documents/models.py:122
 msgid "kind"
 msgstr "tipo"
 
-#: apps/backups/models.py:20 apps/finance/models.py:81
-#: apps/finance/models.py:149 apps/people/models.py:299
-#: apps/quotations/models.py:70 apps/visits/models.py:28
-#: apps/visits/models.py:136
+#: apps/backups/models.py:20 apps/documents/models.py:81
+#: apps/finance/models.py:81 apps/finance/models.py:149
+#: apps/people/models.py:299 apps/quotations/models.py:70
+#: apps/visits/models.py:28 apps/visits/models.py:136
 msgid "status"
 msgstr "stato"
 
@@ -181,7 +182,7 @@ msgid "name (Italian)"
 msgstr "nome (italiano)"
 
 #: apps/catalogue/models.py:30 apps/catalogue/models.py:76
-#: apps/catalogue/models.py:155
+#: apps/catalogue/models.py:155 apps/documents/models.py:121
 msgid "order"
 msgstr "ordine"
 
@@ -217,11 +218,11 @@ msgstr "a seduta"
 msgid "none"
 msgstr "nessuna"
 
-#: apps/catalogue/models.py:51 templates/quotations/pdf.html:237
+#: apps/catalogue/models.py:51 templates/quotations/pdf.html:243
 msgid "Not included in the offer"
 msgstr "Non incluso nell'offerta"
 
-#: apps/catalogue/models.py:52 templates/quotations/pdf.html:237
+#: apps/catalogue/models.py:52 templates/quotations/pdf.html:243
 msgid "Not included unless mentioned in the offer"
 msgstr "Non incluso se non menzionato nell'offerta"
 
@@ -352,7 +353,7 @@ msgstr "Servizi inclusi"
 
 #: apps/catalogue/models.py:132 apps/finance/models.py:65
 #: templates/finance/_tab.html:13 templates/people/person_detail.html:69
-#: templates/quotations/pdf.html:201 templates/visits/_tab.html:23
+#: templates/quotations/pdf.html:207 templates/visits/_tab.html:23
 msgid "Payment"
 msgstr "Pagamento"
 
@@ -377,8 +378,8 @@ msgid "Clinical note"
 msgstr "Nota clinica"
 
 #: apps/catalogue/models.py:138 apps/documents/models.py:26
-#: apps/finance/models.py:77 apps/finance/models.py:121
-#: apps/people/models.py:246
+#: apps/documents/models.py:112 apps/finance/models.py:77
+#: apps/finance/models.py:121 apps/people/models.py:246
 msgid "Other"
 msgstr "Altro"
 
@@ -753,7 +754,8 @@ msgstr "Campagne"
 #: templates/catalogue/_subnav.html:1 templates/core/data.html:6
 #: templates/core/settings.html:3 templates/core/settings.html:4
 #: templates/core/settings.html:6 templates/core/settings.html:8
-#: templates/gcal/google.html:6 templates/marketing/meta.html:6
+#: templates/documents/paper_files.html:6 templates/gcal/google.html:6
+#: templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Impostazioni"
 
@@ -865,7 +867,7 @@ msgstr "Pagamenti e ricevute"
 msgid "folder"
 msgstr "cartella"
 
-#: apps/documents/models.py:30
+#: apps/documents/models.py:30 apps/documents/models.py:120
 msgid "file"
 msgstr "file"
 
@@ -873,7 +875,7 @@ msgstr "file"
 msgid "link"
 msgstr "link"
 
-#: apps/documents/models.py:34
+#: apps/documents/models.py:34 apps/documents/models.py:123
 msgid "original file name"
 msgstr "nome originale del file"
 
@@ -901,6 +903,180 @@ msgstr "documento"
 #: apps/documents/models.py:48
 msgid "documents"
 msgstr "documenti"
+
+#: apps/documents/models.py:76 templates/documents/paper_files.html:15
+msgid "Waiting"
+msgstr "In attesa"
+
+#: apps/documents/models.py:77 templates/documents/paper_files.html:18
+msgid "Read"
+msgstr "Letto"
+
+#: apps/documents/models.py:78 templates/documents/paper_files.html:21
+msgid "Approved"
+msgstr "Approvato"
+
+#: apps/documents/models.py:79 templates/documents/paper_files.html:24
+msgid "Skipped"
+msgstr "Saltato"
+
+#: apps/documents/models.py:82
+msgid "loose photos"
+msgstr "foto sparse"
+
+#: apps/documents/models.py:83
+msgid "read fields"
+msgstr "campi letti"
+
+#: apps/documents/models.py:84
+msgid "approved fields"
+msgstr "campi approvati"
+
+#: apps/documents/models.py:85
+msgid "unsure"
+msgstr "incerto"
+
+#: apps/documents/models.py:92 apps/people/models.py:212
+#: templates/people/_duplicates.html:7
+msgid "patient"
+msgstr "paziente"
+
+#: apps/documents/models.py:94 apps/documents/models.py:124
+msgid "created"
+msgstr "creato"
+
+#: apps/documents/models.py:95
+msgid "updated"
+msgstr "aggiornato"
+
+#: apps/documents/models.py:99 apps/documents/models.py:118
+msgid "paper file"
+msgstr "cartella cartacea"
+
+#: apps/documents/models.py:100
+msgid "paper files"
+msgstr "cartelle cartacee"
+
+#: apps/documents/models.py:110 apps/finance/models.py:74
+msgid "Card"
+msgstr "Carta"
+
+#: apps/documents/models.py:111 apps/marketing/lead_excel.py:63
+#: templates/core/data.html:24 templates/people/person_detail.html:65
+#: templates/people/person_detail.html:99 templates/quotations/version.html:10
+#: templates/visits/visit_form.html:56
+msgid "Preventiv"
+msgstr "Preventivo"
+
+#: apps/documents/models.py:128
+msgid "paper file photo"
+msgstr "foto cartella cartacea"
+
+#: apps/documents/models.py:129
+msgid "paper file photos"
+msgstr "foto cartelle cartacee"
+
+#: apps/documents/paper_files.py:185
+#, python-format
+msgid "The results file is larger than %(mb)s MB."
+msgstr "Il file dei risultati supera %(mb)s MB."
+
+#: apps/documents/paper_files.py:189
+msgid "The results file is not valid JSON."
+msgstr "Il file dei risultati non è un JSON valido."
+
+#: apps/documents/paper_files.py:216 apps/documents/paper_files.py:221
+#, python-format
+msgid "“%(key)s” must be text."
+msgstr "“%(key)s” deve essere un testo."
+
+#: apps/documents/paper_files.py:224
+msgid "“extra_kinds” must be a list of short texts."
+msgstr "“extra_kinds” deve essere un elenco di brevi testi."
+
+#: apps/documents/paper_files.py:235
+msgid "“photos” must map photo names to card, preventiv or other."
+msgstr "“photos” deve abbinare ogni nome di foto a card, preventiv o other."
+
+#: apps/documents/paper_files.py:241
+#, python-format
+msgid "no photo called %(name)s in this file."
+msgstr "nessuna foto chiamata %(name)s in questo file."
+
+#: apps/documents/paper_files.py:243
+#, python-format
+msgid "%(name)s: the kind must be card, preventiv or other."
+msgstr "%(name)s: il tipo deve essere card, preventiv o other."
+
+#: apps/documents/paper_files.py:245
+#, python-format
+msgid "%(name)s is given twice."
+msgstr "%(name)s è indicata due volte."
+
+#: apps/documents/paper_files.py:253
+#, python-format
+msgid "unknown key “%(key)s”."
+msgstr "chiave sconosciuta “%(key)s”."
+
+#: apps/documents/paper_files.py:266
+msgid "The results file has no list of files (\"files\": [...])."
+msgstr "Il file dei risultati non contiene un elenco di file (\"files\": [...])."
+
+#: apps/documents/paper_files.py:271
+#, python-format
+msgid "Entry %(n)s"
+msgstr "Voce %(n)s"
+
+#: apps/documents/paper_files.py:271
+msgid "needs the file id as a number."
+msgstr "serve il numero (id) del file."
+
+#: apps/documents/paper_files.py:274
+#, python-format
+msgid "File #%(id)s"
+msgstr "File #%(id)s"
+
+#: apps/documents/paper_files.py:276
+msgid "is in the results twice."
+msgstr "compare due volte nei risultati."
+
+#: apps/documents/paper_files.py:281
+msgid "no such paper file (or it was archived)."
+msgstr "questa cartella cartacea non esiste (o è stata archiviata)."
+
+#: apps/documents/paper_files.py:285
+#, python-format
+msgid "it is already %(status)s."
+msgstr "è già: %(status)s."
+
+#: apps/documents/paper_files.py:297
+msgid "“patients” must be a list."
+msgstr "“patients” deve essere un elenco."
+
+#: apps/documents/paper_files.py:301
+#, python-format
+msgid "File #%(id)s, patient %(n)s"
+msgstr "File #%(id)s, paziente %(n)s"
+
+#: apps/documents/paper_files.py:303
+msgid "must be an object with the patient's fields."
+msgstr "deve essere un oggetto con i campi del paziente."
+
+#: apps/documents/paper_files.py:309
+msgid "has no photos."
+msgstr "non ha foto."
+
+#: apps/documents/paper_files.py:313
+msgid "“not_patient_photos” must be a list of photo names."
+msgstr "“not_patient_photos” deve essere un elenco di nomi di foto."
+
+#: apps/documents/paper_files.py:415 apps/documents/paper_files.py:436
+msgid "This paper file is already approved."
+msgstr "Questa cartella cartacea è già approvata."
+
+#: apps/documents/paper_files.py:421
+msgid "This paper file has no photos."
+msgstr "Questa cartella cartacea non ha foto."
 
 #: apps/documents/services.py:22
 #, python-format
@@ -970,6 +1146,71 @@ msgstr "Ripristinato."
 msgid "File archived. Nothing was deleted; it can be restored."
 msgstr "File archiviato. Non è stato cancellato nulla; si può ripristinare."
 
+#: apps/documents/views_paper.py:59
+msgid "That loose-photos upload is no longer open."
+msgstr "Quel caricamento di foto sparse non è più aperto."
+
+#: apps/documents/views_paper.py:62 apps/documents/views_paper.py:63
+msgid "Choose at least one photo."
+msgstr "Scegli almeno una foto."
+
+#: apps/documents/views_paper.py:71
+#, python-format
+msgid "%(n)s loose photo(s) uploaded and waiting to be grouped."
+msgstr "%(n)s foto sparse caricate, in attesa di essere raggruppate."
+
+#: apps/documents/views_paper.py:73
+#, python-format
+msgid "Patient file #%(id)s created with %(n)s photo(s)."
+msgstr "Cartella paziente #%(id)s creata con %(n)s foto."
+
+#: apps/documents/views_paper.py:92 templates/documents/paper_files.html:65
+msgid "No waiting files to download."
+msgstr "Nessun file in attesa da scaricare."
+
+#: apps/documents/views_paper.py:104
+msgid "Choose the results.json file."
+msgstr "Scegli il file results.json."
+
+#: apps/documents/views_paper.py:113
+msgid "Nothing was saved. Fix these in results.json and upload it again:"
+msgstr "Non è stato salvato nulla. Correggi questi punti in results.json e caricalo di nuovo:"
+
+#: apps/documents/views_paper.py:117
+#, python-format
+msgid "…and %(n)s more."
+msgstr "…e altri %(n)s."
+
+#: apps/documents/views_paper.py:119
+#, python-format
+msgid "%(n)s paper file(s) read and ready for review."
+msgstr "%(n)s cartelle cartacee lette e pronte per il controllo."
+
+#: apps/documents/views_paper.py:139
+#, python-format
+msgid "%(n)s photo(s) taken out of this file; they wait to be read again."
+msgstr "%(n)s foto tolte da questo file; aspettano di essere lette di nuovo."
+
+#: apps/documents/views_paper.py:144
+#, python-format
+msgid "Approved: new patient %(name)s."
+msgstr "Approvato: nuovo paziente %(name)s."
+
+#: apps/documents/views_paper.py:145
+#, python-format
+msgid "Approved: added to %(name)s, already in the CRM."
+msgstr "Approvato: aggiunto a %(name)s, già presente nel CRM."
+
+#: apps/documents/views_paper.py:149
+#, python-format
+msgid "Paper file #%(id)s skipped."
+msgstr "Cartella cartacea #%(id)s saltata."
+
+#: apps/documents/views_paper.py:153
+#, python-format
+msgid "Paper file #%(id)s is waiting again; it comes in the next batch."
+msgstr "La cartella cartacea #%(id)s è di nuovo in attesa; arriverà nel prossimo lotto."
+
 #: apps/finance/forms.py:51
 #, python-format
 msgid "The file must be smaller than %(mb)s MB."
@@ -1007,10 +1248,6 @@ msgstr "Da pagare alla prossima visita"
 #: apps/finance/models.py:73
 msgid "Cash"
 msgstr "Contanti"
-
-#: apps/finance/models.py:74
-msgid "Card"
-msgstr "Carta"
 
 #: apps/finance/models.py:75
 msgid "Bank transfer"
@@ -1103,11 +1340,12 @@ msgstr "Annullata"
 msgid "Clinic"
 msgstr "Clinica"
 
-#: apps/finance/models.py:135 templates/finance/receipt_pdf.html:30
-#: templates/finance/received.html:32 templates/people/archived.html:18
-#: templates/people/lead_board.html:27 templates/people/lead_list.html:50
-#: templates/people/patient_list.html:28 templates/people/person_detail.html:37
-#: templates/people/search.html:22 templates/quotations/pdf.html:131
+#: apps/finance/models.py:135 templates/documents/paper_files.html:101
+#: templates/finance/receipt_pdf.html:30 templates/finance/received.html:32
+#: templates/people/archived.html:18 templates/people/lead_board.html:27
+#: templates/people/lead_list.html:50 templates/people/patient_list.html:28
+#: templates/people/person_detail.html:37 templates/people/search.html:22
+#: templates/quotations/pdf.html:133
 msgid "Patient"
 msgstr "Paziente"
 
@@ -1349,11 +1587,15 @@ msgstr "Collegato a Google Calendar (%(n)s eventi aggiunti)."
 msgid "Arrived"
 msgstr "Arrivato"
 
-#: apps/marketing/lead_excel.py:60 templates/people/person_detail.html:183
+#: apps/marketing/lead_excel.py:60
+#: templates/documents/paper_file_review.html:83
+#: templates/people/person_detail.html:183
 msgid "First name"
 msgstr "Nome"
 
-#: apps/marketing/lead_excel.py:60 templates/people/person_detail.html:184
+#: apps/marketing/lead_excel.py:60
+#: templates/documents/paper_file_review.html:84
+#: templates/people/person_detail.html:184
 msgid "Last name"
 msgstr "Cognome"
 
@@ -1361,12 +1603,16 @@ msgstr "Cognome"
 msgid "Name as typed"
 msgstr "Nome come scritto"
 
-#: apps/marketing/lead_excel.py:61 templates/people/person_detail.html:186
+#: apps/marketing/lead_excel.py:61
+#: templates/documents/paper_file_review.html:85
+#: templates/people/person_detail.html:186
 msgid "Phone"
 msgstr "Telefono"
 
 #: apps/marketing/lead_excel.py:61 apps/people/models.py:241
-#: templates/accounts/users.html:14 templates/people/person_detail.html:62
+#: templates/accounts/users.html:14
+#: templates/documents/paper_file_review.html:86
+#: templates/people/person_detail.html:62
 #: templates/people/person_detail.html:63
 #: templates/people/person_detail.html:188
 msgid "Email"
@@ -1390,13 +1636,6 @@ msgstr "Provenienza"
 #: templates/people/lead_board.html:35
 msgid "Stage"
 msgstr "Fase"
-
-#: apps/marketing/lead_excel.py:63 templates/core/data.html:24
-#: templates/people/person_detail.html:65
-#: templates/people/person_detail.html:99 templates/quotations/version.html:10
-#: templates/visits/visit_form.html:56
-msgid "Preventiv"
-msgstr "Preventivo"
 
 #: apps/marketing/lead_excel.py:64
 msgid "Contact logged"
@@ -1858,6 +2097,49 @@ msgstr "Indica perché il contatto è stato perso."
 msgid "A call needs a time."
 msgstr "Una chiamata ha bisogno di un orario."
 
+#: apps/people/management/commands/import_paper_cards.py:49
+msgid ""
+"not a real Albanian or Italian number, write it with + and the country code"
+msgstr "non è un numero albanese o italiano valido, scrivilo con + e il prefisso del paese"
+
+#: apps/people/management/commands/import_paper_cards.py:87
+msgid "no name"
+msgstr "nessun nome"
+
+#: apps/people/management/commands/import_paper_cards.py:92
+#, python-format
+msgid "phone: %(problem)s"
+msgstr "telefono: %(problem)s"
+
+#: apps/people/management/commands/import_paper_cards.py:98
+msgid "email: not an email address"
+msgstr "email: non è un indirizzo email"
+
+#: apps/people/management/commands/import_paper_cards.py:99
+msgid "card date"
+msgstr "data della scheda"
+
+#: apps/people/management/commands/import_paper_cards.py:99
+msgid "paid on"
+msgstr "pagato il"
+
+#: apps/people/management/commands/import_paper_cards.py:104
+#, python-format
+msgid "%(field)s: not a date"
+msgstr "%(field)s: non è una data"
+
+#: apps/people/management/commands/import_paper_cards.py:113
+msgid "paid: not an amount"
+msgstr "pagato: non è un importo"
+
+#: apps/people/management/commands/import_paper_cards.py:117
+msgid "currency: EUR or ALL"
+msgstr "valuta: EUR o ALL"
+
+#: apps/people/management/commands/import_paper_cards.py:121
+msgid "paid: no date (Paid on or Card date)"
+msgstr "pagato: manca la data (Pagato il o Data della scheda)"
+
 #: apps/people/models.py:40
 msgid "Facebook / Instagram name"
 msgstr "nome Facebook / Instagram"
@@ -2036,10 +2318,6 @@ msgstr "percorso"
 #: apps/people/models.py:208
 msgid "confirmed to come"
 msgstr "confermato che verrà"
-
-#: apps/people/models.py:212 templates/people/_duplicates.html:7
-msgid "patient"
-msgstr "paziente"
 
 #: apps/people/models.py:213
 msgid "patients"
@@ -2617,15 +2895,15 @@ msgid ""
 "visit."
 msgstr "Una sezione di visita: il PDF aggiunge l'importo dei trattamenti previsti per quella visita."
 
-#: apps/quotations/pdf.py:109
+#: apps/quotations/pdf.py:110
 msgid "Upper arch"
 msgstr "Arcata superiore"
 
-#: apps/quotations/pdf.py:109
+#: apps/quotations/pdf.py:110
 msgid "Lower arch"
 msgstr "Arcata inferiore"
 
-#: apps/quotations/pdf.py:109 templates/quotations/pdf.html:204
+#: apps/quotations/pdf.py:110 templates/quotations/pdf.html:210
 #: templates/quotations/version.html:70 templates/quotations/version.html:167
 msgid "Extra costs"
 msgstr "Costi aggiuntivi"
@@ -2656,7 +2934,7 @@ msgid ""
 msgstr "Questa versione è già stata inviata e non può cambiare. Usa “Rivedi” per creare una nuova versione."
 
 #: apps/quotations/services.py:107 apps/quotations/services.py:206
-#: apps/quotations/services.py:209 templates/quotations/pdf.html:119
+#: apps/quotations/services.py:209 templates/quotations/pdf.html:121
 msgid "Treatment quotation"
 msgstr "Preventivo odontoiatrico"
 
@@ -2697,11 +2975,11 @@ msgstr "Scegli quale opzione ha accettato il paziente."
 msgid "Only a sent preventiv can be declined."
 msgstr "Si può rifiutare solo un preventivo inviato."
 
-#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:204
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:210
 msgid "First visit"
 msgstr "Prima visita"
 
-#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:204
+#: apps/quotations/templatetags/money.py:48 templates/quotations/pdf.html:210
 msgid "Second visit"
 msgstr "Seconda visita"
 
@@ -3032,7 +3310,7 @@ msgstr "Aggiungi una persona"
 
 #: templates/accounts/user_form.html:4 templates/accounts/user_form.html:6
 #: templates/accounts/users.html:3 templates/accounts/users.html:4
-#: templates/accounts/users.html:8 templates/core/settings.html:21
+#: templates/accounts/users.html:8 templates/core/settings.html:22
 msgid "Users"
 msgstr "Utenti"
 
@@ -3112,7 +3390,7 @@ msgid "Edit"
 msgstr "Modifica"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:23
+#: templates/audit/history.html:7 templates/core/settings.html:24
 msgid "History of changes"
 msgstr "Cronologia delle modifiche"
 
@@ -3198,13 +3476,13 @@ msgstr "Nessun test di ripristino nell'ultima settimana."
 msgid "The last restore test failed."
 msgstr "L'ultimo test di ripristino non è riuscito."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:128
+#: templates/backups/_problems.html:13 templates/core/settings.html:129
 msgid "Open Backups"
 msgstr "Apri Backup"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:22
-#: templates/core/settings.html:125
+#: templates/backups/backups.html:7 templates/core/settings.html:23
+#: templates/core/settings.html:126
 msgid "Backups"
 msgstr "Backup"
 
@@ -3275,7 +3553,7 @@ msgid ""
 msgstr "Come ripristinare dopo un guasto e dove conservare la chiave di cifratura: docs/BACKUPS.md."
 
 #: templates/base.html:16 templates/catalogue/package_form.html:20
-#: templates/core/settings.html:61 templates/marketing/spend_form.html:16
+#: templates/core/settings.html:62 templates/marketing/spend_form.html:16
 #: templates/quotations/_extra_row.html:5 templates/quotations/_row.html:16
 #: templates/quotations/version.html:114 templates/visits/_row.html:5
 msgid "Remove"
@@ -3367,7 +3645,7 @@ msgstr "Sezioni del listino"
 #: templates/catalogue/_subnav.html:3 templates/catalogue/service_list.html:3
 #: templates/catalogue/service_list.html:4
 #: templates/catalogue/service_list.html:7 templates/core/settings.html:9
-#: templates/quotations/pdf.html:230
+#: templates/quotations/pdf.html:236
 msgid "Price list"
 msgstr "Listino prezzi"
 
@@ -3580,7 +3858,8 @@ msgstr "Ordine"
 msgid "What goes in the file"
 msgstr "Cosa va nel file"
 
-#: templates/core/data.html:53 templates/people/lead_list.html:23
+#: templates/core/data.html:53 templates/documents/paper_files.html:12
+#: templates/people/lead_list.html:23
 msgid "All"
 msgstr "Tutti"
 
@@ -3634,7 +3913,7 @@ msgid "Records"
 msgstr "Record"
 
 #: templates/core/data.html:86 templates/quotations/_pdf_lines.html:6
-#: templates/quotations/pdf.html:151 templates/quotations/pdf.html:172
+#: templates/quotations/pdf.html:154 templates/quotations/pdf.html:177
 #: templates/quotations/version.html:131 templates/quotations/version.html:194
 #: templates/visits/pdf.html:81 templates/visits/visit_form.html:49
 msgid "Total"
@@ -3681,7 +3960,7 @@ msgstr "Testi del preventivo"
 msgid "English and Italian, used on every PDF"
 msgstr "In inglese e italiano, usati in ogni PDF"
 
-#: templates/core/settings.html:11 templates/core/settings.html:29
+#: templates/core/settings.html:11 templates/core/settings.html:30
 msgid "Clinic details"
 msgstr "Dati della clinica"
 
@@ -3689,7 +3968,7 @@ msgstr "Dati della clinica"
 msgid "Name, address, contacts"
 msgstr "Nome, indirizzo, contatti"
 
-#: templates/core/settings.html:12 templates/core/settings.html:39
+#: templates/core/settings.html:12 templates/core/settings.html:40
 msgid "Logo"
 msgstr "Logo"
 
@@ -3697,7 +3976,7 @@ msgstr "Logo"
 msgid "On the menu and every PDF"
 msgstr "Nel menu e su ogni PDF"
 
-#: templates/core/settings.html:13 templates/core/settings.html:56
+#: templates/core/settings.html:13 templates/core/settings.html:57
 msgid "Warranty PDF"
 msgstr "PDF della garanzia"
 
@@ -3705,7 +3984,7 @@ msgstr "PDF della garanzia"
 msgid "At the end of every preventiv"
 msgstr "Alla fine di ogni preventivo"
 
-#: templates/core/settings.html:14 templates/core/settings.html:87
+#: templates/core/settings.html:14 templates/core/settings.html:88
 msgid "Preventiv defaults"
 msgstr "Impostazioni dei preventivi"
 
@@ -3717,8 +3996,8 @@ msgstr "Validità, colori, valuta"
 msgid "Exchange rate"
 msgstr "Cambio"
 
-#: templates/core/settings.html:17 templates/core/settings.html:74
-#: templates/core/settings.html:76
+#: templates/core/settings.html:17 templates/core/settings.html:75
+#: templates/core/settings.html:77
 msgid "App icon"
 msgstr "Icona dell'app"
 
@@ -3738,142 +4017,153 @@ msgstr "Visite e chiamate sul telefono"
 msgid "Everything as Excel files"
 msgstr "Tutto come file Excel"
 
+#: templates/core/settings.html:21 templates/documents/paper_file_review.html:6
+#: templates/documents/paper_files.html:3
+#: templates/documents/paper_files.html:4
+#: templates/documents/paper_files.html:7
+msgid "Old paper files"
+msgstr "Cartelle cartacee"
+
 #: templates/core/settings.html:21
+msgid "Upload, read and approve paper cards"
+msgstr "Carica, leggi e approva le schede cartacee"
+
+#: templates/core/settings.html:22
 msgid "Who can log in, and their role"
 msgstr "Chi può accedere, e il suo ruolo"
 
-#: templates/core/settings.html:22
+#: templates/core/settings.html:23
 msgid "Every night, tested weekly"
 msgstr "Ogni notte, verificati ogni settimana"
 
-#: templates/core/settings.html:23
+#: templates/core/settings.html:24
 msgid "Who changed what, when"
 msgstr "Chi ha cambiato cosa, e quando"
 
-#: templates/core/settings.html:30
+#: templates/core/settings.html:31
 msgid "Used on preventivi, PDFs and across the CRM."
 msgstr "Usati nei preventivi, nei PDF e in tutto il CRM."
 
-#: templates/core/settings.html:34
+#: templates/core/settings.html:35
 msgid "Save details"
 msgstr "Salva i dati"
 
-#: templates/core/settings.html:41
+#: templates/core/settings.html:42
 msgid "Clinic logo"
 msgstr "Logo della clinica"
 
-#: templates/core/settings.html:43
+#: templates/core/settings.html:44
 msgid "Remove logo"
 msgstr "Rimuovi logo"
 
-#: templates/core/settings.html:45
+#: templates/core/settings.html:46
 msgid "No logo yet. Preventivi show the clinic name instead."
 msgstr "Nessun logo. I preventivi mostrano invece il nome della clinica."
 
-#: templates/core/settings.html:50
+#: templates/core/settings.html:51
 msgid "PNG, JPEG or WEBP, up to 2 MB."
 msgstr "PNG, JPEG o WEBP, fino a 2 MB."
 
-#: templates/core/settings.html:51
+#: templates/core/settings.html:52
 msgid "Upload logo"
 msgstr "Carica logo"
 
-#: templates/core/settings.html:57
+#: templates/core/settings.html:58
 msgid "Added as the last pages of every preventiv PDF, after everything else."
 msgstr "Aggiunto come ultime pagine di ogni PDF del preventivo, dopo tutto il resto."
 
-#: templates/core/settings.html:59
+#: templates/core/settings.html:60
 msgid "Open the warranty PDF"
 msgstr "Apri il PDF della garanzia"
 
-#: templates/core/settings.html:60
+#: templates/core/settings.html:61
 msgid "Remove the warranty PDF? New preventiv PDFs end without it."
 msgstr "Rimuovere il PDF della garanzia? I nuovi PDF dei preventivi finiranno senza."
 
-#: templates/core/settings.html:63
+#: templates/core/settings.html:64
 msgid "No warranty PDF yet: preventiv PDFs end with the warranty text only."
 msgstr "Nessun PDF della garanzia: i PDF dei preventivi finiscono solo con il testo della garanzia."
 
-#: templates/core/settings.html:68
+#: templates/core/settings.html:69
 msgid "PDF, up to 10 MB."
 msgstr "PDF, fino a 10 MB."
 
-#: templates/core/settings.html:69
+#: templates/core/settings.html:70
 msgid "Replace"
 msgstr "Sostituisci"
 
-#: templates/core/settings.html:69 templates/documents/_tab.html:24
+#: templates/core/settings.html:70 templates/documents/_tab.html:24
 msgid "Upload"
 msgstr "Carica"
 
-#: templates/core/settings.html:75
+#: templates/core/settings.html:76
 msgid ""
 "The picture in the browser tab and on the phone's home screen when the CRM "
 "is installed. Any picture works: it is cut to a square from the centre. The "
 "stacked version of the logo looks best."
 msgstr "L'immagine nella scheda del browser e nella schermata home del telefono quando il CRM è installato. Va bene qualsiasi immagine: viene tagliata quadrata dal centro. La versione verticale del logo è la migliore."
 
-#: templates/core/settings.html:78
+#: templates/core/settings.html:79
 msgid "Use the standard icon"
 msgstr "Usa l'icona standard"
 
-#: templates/core/settings.html:82
+#: templates/core/settings.html:83
 msgid "Save app icon"
 msgstr "Salva icona"
 
-#: templates/core/settings.html:91
+#: templates/core/settings.html:92
 msgid "Save defaults"
 msgstr "Salva impostazioni"
 
-#: templates/core/settings.html:96
+#: templates/core/settings.html:97
 msgid "Exchange rate EUR → ALL"
 msgstr "Tasso di cambio EUR → ALL"
 
-#: templates/core/settings.html:98
+#: templates/core/settings.html:99
 msgid "Current rate"
 msgstr "Tasso attuale"
 
-#: templates/core/settings.html:99
+#: templates/core/settings.html:100
 msgid "since"
 msgstr "dal"
 
-#: templates/core/settings.html:101
+#: templates/core/settings.html:102
 msgid "No rate yet. Add one before recording amounts in lek."
 msgstr "Nessun tasso. Aggiungine uno prima di registrare importi in lek."
 
-#: templates/core/settings.html:103
+#: templates/core/settings.html:104
 msgid ""
 "Updated by itself every working day from the official rate of the Bank of "
 "Albania. A new rate applies from now on; amounts already recorded keep the "
 "rate they were converted with."
 msgstr "Si aggiorna da solo ogni giorno lavorativo con il cambio ufficiale della Banca d'Albania. Un nuovo cambio vale da adesso; gli importi già registrati mantengono il cambio con cui sono stati convertiti."
 
-#: templates/core/settings.html:104
+#: templates/core/settings.html:105
 msgid "Update from the Bank of Albania now"
 msgstr "Aggiorna ora dalla Banca d'Albania"
 
-#: templates/core/settings.html:105
+#: templates/core/settings.html:106
 msgid "Type a rate by hand"
 msgstr "Inserisci un cambio a mano"
 
-#: templates/core/settings.html:109
+#: templates/core/settings.html:110
 msgid "Add new rate"
 msgstr "Aggiungi nuovo tasso"
 
-#: templates/core/settings.html:111
+#: templates/core/settings.html:112
 msgid "It applies until the bank publishes its next rate."
 msgstr "Vale finché la banca non pubblica il cambio successivo."
 
-#: templates/core/settings.html:114
+#: templates/core/settings.html:115
 msgid "History"
 msgstr "Storico"
 
-#: templates/core/settings.html:127
+#: templates/core/settings.html:128
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Ultimo backup riuscito: %(when)s."
 
-#: templates/core/settings.html:127
+#: templates/core/settings.html:128
 msgid "No backup yet."
 msgstr "Ancora nessun backup."
 
@@ -3920,12 +4210,14 @@ msgid "Date, visit and note (optional)"
 msgstr "Data, visita e nota (facoltativo)"
 
 #: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
-#: templates/finance/received.html:32 templates/quotations/pdf.html:135
+#: templates/finance/received.html:32 templates/quotations/pdf.html:137
 msgid "Date"
 msgstr "Data"
 
-#: templates/documents/_tab.html:20 templates/finance/receipt_pdf.html:35
-#: templates/people/_timeline.html:11 templates/quotations/version.html:149
+#: templates/documents/_tab.html:20
+#: templates/documents/paper_file_review.html:98
+#: templates/finance/receipt_pdf.html:35 templates/people/_timeline.html:11
+#: templates/quotations/version.html:149
 msgid "Note"
 msgstr "Nota"
 
@@ -4084,6 +4376,234 @@ msgstr "Ripristina"
 msgid "Archive"
 msgstr "Archivia"
 
+#: templates/documents/paper_file_review.html:3
+#: templates/documents/paper_file_review.html:4
+#: templates/documents/paper_file_review.html:8
+msgid "Paper file"
+msgstr "Cartella cartacea"
+
+#: templates/documents/paper_file_review.html:10
+#: templates/partials/pager.html:3
+msgid "Previous"
+msgstr "Precedente"
+
+#: templates/documents/paper_file_review.html:11
+#: templates/partials/pager.html:5
+msgid "Next"
+msgstr "Successiva"
+
+#: templates/documents/paper_file_review.html:17
+msgid "Approved."
+msgstr "Approvato."
+
+#: templates/documents/paper_file_review.html:18
+msgid "Open the patient"
+msgstr "Apri il paziente"
+
+#: templates/documents/paper_file_review.html:25
+msgid "Not approved yet:"
+msgstr "Non ancora approvato:"
+
+#: templates/documents/paper_file_review.html:31
+msgid "Already in the CRM:"
+msgstr "Già nel CRM:"
+
+#: templates/documents/paper_file_review.html:33
+msgid ""
+"Approve adds the photos, note and payment to this patient; nothing is "
+"overwritten."
+msgstr "Approva aggiunge foto, nota e pagamento a questo paziente; nulla viene sovrascritto."
+
+#: templates/documents/paper_file_review.html:40
+#: templates/documents/paper_files.html:100
+msgid "Photos"
+msgstr "Foto"
+
+#: templates/documents/paper_file_review.html:41
+msgid "Tap a photo to see it full size."
+msgstr "Tocca una foto per vederla a grandezza intera."
+
+#: templates/documents/paper_file_review.html:46
+msgid "Photo"
+msgstr "Foto"
+
+#: templates/documents/paper_file_review.html:52
+msgid "Kind of photo"
+msgstr "Tipo di foto"
+
+#: templates/documents/paper_file_review.html:54
+msgid "Not this patient"
+msgstr "Non è di questo paziente"
+
+#: templates/documents/paper_file_review.html:60
+msgid "No photos."
+msgstr "Nessuna foto."
+
+#: templates/documents/paper_file_review.html:63
+msgid ""
+"Card → Medical history, Preventiv → Quotations, Other → Other. “Not this "
+"patient” takes the photo out; it waits to be read again."
+msgstr "Scheda → Anamnesi, Preventivo → Preventivi, Altro → Altro. “Non è di questo paziente” toglie la foto; aspetta di essere letta di nuovo."
+
+#: templates/documents/paper_file_review.html:67
+msgid "What the reader found"
+msgstr "Cosa ha trovato il lettore"
+
+#: templates/documents/paper_file_review.html:69
+msgid "Unsure"
+msgstr "Incerto"
+
+#: templates/documents/paper_file_review.html:72
+msgid "Also on the paper, not stored by the CRM:"
+msgstr "Presente anche sulla carta, non salvato dal CRM:"
+
+#: templates/documents/paper_file_review.html:77
+msgid "To check before approving:"
+msgstr "Da controllare prima di approvare:"
+
+#: templates/documents/paper_file_review.html:87
+#: templates/people/person_detail.html:192
+msgid "Address"
+msgstr "Indirizzo"
+
+#: templates/documents/paper_file_review.html:88
+msgid "Age on the card"
+msgstr "Età sulla scheda"
+
+#: templates/documents/paper_file_review.html:89
+msgid "Card date"
+msgstr "Data della scheda"
+
+#: templates/documents/paper_file_review.html:90 templates/finance/_tab.html:5
+msgid "Paid"
+msgstr "Pagato"
+
+#: templates/documents/paper_file_review.html:91
+msgid "Currency"
+msgstr "Valuta"
+
+#: templates/documents/paper_file_review.html:97
+msgid "Paid on"
+msgstr "Pagato il"
+
+#: templates/documents/paper_file_review.html:103
+msgid "Approve"
+msgstr "Approva"
+
+#: templates/documents/paper_file_review.html:104
+msgid "Skip"
+msgstr "Salta"
+
+#: templates/documents/paper_file_review.html:105
+msgid "Back to waiting"
+msgstr "Rimetti in attesa"
+
+#: templates/documents/paper_file_review.html:107
+msgid ""
+"Approve makes the patient (or finds the one already in the CRM), puts the "
+"photos in Documents, adds the note and the paid amount as a payment. Skip "
+"changes nothing in patients or payments."
+msgstr "Approva crea il paziente (o trova quello già nel CRM), mette le foto nei Documenti, aggiunge la nota e l’importo pagato come pagamento. Salta non cambia nulla in pazienti o pagamenti."
+
+#: templates/documents/paper_files.html:31
+msgid "New patient file"
+msgstr "Nuova cartella paziente"
+
+#: templates/documents/paper_files.html:32
+msgid "Select the 2–3 photos of one patient's paper file."
+msgstr "Seleziona le 2–3 foto della cartella cartacea di un paziente."
+
+#: templates/documents/paper_files.html:37
+msgid "Upload patient file"
+msgstr "Carica cartella paziente"
+
+#: templates/documents/paper_files.html:42
+msgid "Loose photos"
+msgstr "Foto sparse"
+
+#: templates/documents/paper_files.html:43
+msgid ""
+"Many photos at once (for example the whole folder of old files); the reader "
+"groups them into patients. They are sent one by one, so keep this page open "
+"until it says done."
+msgstr "Molte foto insieme (per esempio tutta la cartella dei vecchi file); il lettore le raggruppa per paziente. Vengono inviate una alla volta: tieni aperta questa pagina finché non dice fatto."
+
+#: templates/documents/paper_files.html:45
+#, python-format
+msgid "Sending photo %%(n)s of %%(total)s…"
+msgstr "Invio della foto %%(n)s di %%(total)s…"
+
+#: templates/documents/paper_files.html:45
+#, python-format
+msgid "Done: %%(n)s photos uploaded."
+msgstr "Fatto: %%(n)s foto caricate."
+
+#: templates/documents/paper_files.html:46
+#, python-format
+msgid ""
+"Stopped: %%(error)s. The photos sent so far are saved; choose the rest and "
+"upload again."
+msgstr "Interrotto: %%(error)s. Le foto inviate finora sono salvate; scegli le altre e carica di nuovo."
+
+#: templates/documents/paper_files.html:50
+msgid "Upload loose photos"
+msgstr "Carica foto sparse"
+
+#: templates/documents/paper_files.html:57
+msgid "Download next batch"
+msgstr "Scarica il prossimo lotto"
+
+#: templates/documents/paper_files.html:59
+msgid ""
+"Downloads a ZIP with resized photos and files.json. Files stay Waiting until "
+"you upload the results."
+msgstr "Scarica un file ZIP con le foto ridimensionate e files.json. I file restano In attesa finché non carichi i risultati."
+
+#: templates/documents/paper_files.html:61
+msgid "Download next 20"
+msgstr "Scarica i prossimi 20"
+
+#: templates/documents/paper_files.html:62
+msgid "Download next 50"
+msgstr "Scarica i prossimi 50"
+
+#: templates/documents/paper_files.html:70
+#: templates/documents/paper_files.html:75
+msgid "Upload results"
+msgstr "Carica i risultati"
+
+#: templates/documents/paper_files.html:71
+msgid ""
+"The results.json written by the reader for a downloaded batch. Nothing is "
+"saved if any line has a problem."
+msgstr "Il file results.json scritto dal lettore per un lotto scaricato. Se una riga ha un problema non viene salvato nulla."
+
+#: templates/documents/paper_files.html:78
+msgid "Review read files"
+msgstr "Controlla i file letti"
+
+#: templates/documents/paper_files.html:84
+msgid "Things the reader found that the CRM doesn't store yet"
+msgstr "Cose trovate dal lettore che il CRM non salva ancora"
+
+#: templates/documents/paper_files.html:94
+msgid "Files"
+msgstr "File"
+
+#: templates/documents/paper_files.html:99 templates/gcal/google.html:32
+#: templates/marketing/meta.html:10 templates/people/lead_list.html:15
+#: templates/quotations/list.html:10
+msgid "Status"
+msgstr "Stato"
+
+#: templates/documents/paper_files.html:108
+msgid "Loose"
+msgstr "Sparsa"
+
+#: templates/documents/paper_files.html:132
+msgid "No paper files yet."
+msgstr "Nessuna cartella cartacea."
+
 #: templates/errors/error.html:17
 msgid "Page not found"
 msgstr "Pagina non trovata"
@@ -4140,10 +4660,6 @@ msgstr "dal preventivo accettato"
 #: templates/finance/_tab.html:4
 msgid "no accepted preventiv or visits yet"
 msgstr "ancora nessun preventivo accettato o visita"
-
-#: templates/finance/_tab.html:5
-msgid "Paid"
-msgstr "Pagato"
 
 #: templates/finance/_tab.html:6 templates/people/person_detail.html:97
 msgid "Paid in advance"
@@ -4504,11 +5020,6 @@ msgstr "Crea il link del calendario"
 #: templates/gcal/google.html:29
 msgid "optional, direct connection"
 msgstr "facoltativo, collegamento diretto"
-
-#: templates/gcal/google.html:32 templates/marketing/meta.html:10
-#: templates/people/lead_list.html:15 templates/quotations/list.html:10
-msgid "Status"
-msgstr "Stato"
 
 #: templates/gcal/google.html:34 templates/marketing/meta.html:12
 msgid "Connected"
@@ -4895,14 +5406,6 @@ msgstr "CRM realizzato e assistito da"
 #: templates/quotations/version.html:126 templates/visits/visit_form.html:80
 msgid "optional"
 msgstr "facoltativo"
-
-#: templates/partials/pager.html:3
-msgid "Previous"
-msgstr "Precedente"
-
-#: templates/partials/pager.html:5
-msgid "Next"
-msgstr "Successiva"
 
 #: templates/people/_activity.html:8
 msgid "Nothing recorded yet."
@@ -5428,10 +5931,6 @@ msgstr "Data di nascita"
 msgid "Document language"
 msgstr "Lingua dei documenti"
 
-#: templates/people/person_detail.html:192
-msgid "Address"
-msgstr "Indirizzo"
-
 #: templates/people/person_detail.html:194
 msgid "Edit details"
 msgstr "Modifica dati"
@@ -5672,11 +6171,11 @@ msgstr "Denti"
 msgid "Pick teeth"
 msgstr "Scegli i denti"
 
-#: templates/quotations/_row.html:11
+#: templates/quotations/_row.html:11 templates/quotations/pdf.html:152
 msgid "Standard price"
 msgstr "Prezzo standard"
 
-#: templates/quotations/_row.html:12
+#: templates/quotations/_row.html:12 templates/quotations/pdf.html:152
 msgid "Promo price"
 msgstr "Prezzo promo"
 
@@ -5696,115 +6195,120 @@ msgstr "Riferimento o nome"
 msgid "All statuses"
 msgstr "Tutti gli stati"
 
-#: templates/quotations/pdf.html:115
+#: templates/quotations/pdf.html:117
 msgid "Prepared by"
 msgstr "Preparato da"
 
-#: templates/quotations/pdf.html:116
+#: templates/quotations/pdf.html:118
 msgid "DRAFT"
 msgstr "BOZZA"
 
-#: templates/quotations/pdf.html:132
+#: templates/quotations/pdf.html:134
 msgid "Age"
 msgstr "Età"
 
-#: templates/quotations/pdf.html:133
+#: templates/quotations/pdf.html:135
 msgid "Country"
 msgstr "Paese"
 
-#: templates/quotations/pdf.html:134
+#: templates/quotations/pdf.html:136
 msgid "Consultant"
 msgstr "Consulente"
 
-#: templates/quotations/pdf.html:136 templates/quotations/version.html:146
+#: templates/quotations/pdf.html:138 templates/quotations/version.html:146
 msgid "Valid until"
 msgstr "Valido fino al"
 
-#: templates/quotations/pdf.html:137 templates/visits/pdf.html:51
+#: templates/quotations/pdf.html:139 templates/visits/pdf.html:51
 msgid "Ref."
 msgstr "Rif."
 
-#: templates/quotations/pdf.html:148
+#: templates/quotations/pdf.html:150
 msgid "Treatment description"
 msgstr "Descrizione prestazione"
 
-#: templates/quotations/pdf.html:149
+#: templates/quotations/pdf.html:151
 msgid "Quantity"
 msgstr "Quantità"
 
-#: templates/quotations/pdf.html:150
+#: templates/quotations/pdf.html:153
 msgid "Price / unit"
 msgstr "Prezzo / unità"
 
-#: templates/quotations/pdf.html:161
+#: templates/quotations/pdf.html:165
 msgid "Free"
 msgstr "Gratis"
 
-#: templates/quotations/pdf.html:169 templates/quotations/version.html:190
+#: templates/quotations/pdf.html:172 templates/quotations/version.html:189
+msgid "Standard value"
+msgstr "Valore standard"
+
+#: templates/quotations/pdf.html:174 templates/quotations/version.html:190
 #: templates/visits/pdf.html:78 templates/visits/visit_form.html:48
 msgid "Subtotal"
 msgstr "Subtotale"
 
-#: templates/quotations/pdf.html:170 templates/quotations/version.html:191
+#: templates/quotations/pdf.html:175 templates/quotations/version.html:191
 #: templates/visits/pdf.html:79
 msgid "Discount"
 msgstr "Sconto"
 
-#: templates/quotations/pdf.html:175
+#: templates/quotations/pdf.html:178 templates/quotations/pdf.html:189
+#: templates/quotations/version.html:186
+msgid "Saving"
+msgstr "Risparmio"
+
+#: templates/quotations/pdf.html:181
 #, python-format
 msgid "This quote is valid for %(days)s day from the date of issue."
 msgid_plural "This quote is valid for %(days)s days from the date of issue."
 msgstr[0] "Il presente preventivo è valido per %(days)s giorno dalla data di emissione."
 msgstr[1] "Il presente preventivo è valido per %(days)s giorni dalla data di emissione."
 
-#: templates/quotations/pdf.html:179
+#: templates/quotations/pdf.html:185
 msgid "Terms and conditions"
 msgstr "Termini e condizioni"
 
-#: templates/quotations/pdf.html:182
+#: templates/quotations/pdf.html:188
 msgid "Quote given earlier"
 msgstr "Preventivo fornito in precedenza"
 
-#: templates/quotations/pdf.html:183 templates/quotations/version.html:186
-msgid "Saving"
-msgstr "Risparmio"
-
-#: templates/quotations/pdf.html:192
+#: templates/quotations/pdf.html:198
 msgid "Amount for the planned treatments"
 msgstr "Importo per le prestazioni previste"
 
-#: templates/quotations/pdf.html:210
+#: templates/quotations/pdf.html:216
 msgid "Summary and conditions"
 msgstr "Riepilogo e condizioni"
 
-#: templates/quotations/pdf.html:211
+#: templates/quotations/pdf.html:217
 #, python-format
 msgid ""
 "The promotional price of %(total)s is paid in two halves: %(first)s (50%%) "
 "at the first visit and %(second)s (50%%) at the second visit."
 msgstr "Il prezzo promozionale di %(total)s si paga in due metà: %(first)s (50%%) alla prima visita e %(second)s (50%%) alla seconda visita."
 
-#: templates/quotations/pdf.html:220
+#: templates/quotations/pdf.html:226
 msgid "Patient's signature"
 msgstr "Firma del paziente"
 
-#: templates/quotations/pdf.html:224
+#: templates/quotations/pdf.html:230
 msgid "Click here: reviews and location on Google Maps"
 msgstr "Clicca qui: recensioni e posizione su Google Maps"
 
-#: templates/quotations/pdf.html:231
+#: templates/quotations/pdf.html:237
 msgid "Prices of individual treatments"
 msgstr "Prezzi dei singoli trattamenti"
 
-#: templates/quotations/pdf.html:238
+#: templates/quotations/pdf.html:244
 msgid "gram"
 msgstr "grammo"
 
-#: templates/quotations/pdf.html:238
+#: templates/quotations/pdf.html:244
 msgid "session"
 msgstr "seduta"
 
-#: templates/quotations/pdf.html:238
+#: templates/quotations/pdf.html:244
 msgid "arch"
 msgstr "arcata"
 
@@ -6005,10 +6509,6 @@ msgstr "Valore di riferimento"
 #: templates/quotations/version.html:185
 msgid "Promotional price"
 msgstr "Prezzo promozionale"
-
-#: templates/quotations/version.html:189
-msgid "Standard value"
-msgstr "Valore standard"
 
 #: templates/quotations/version.html:195
 msgid "Saving vs earlier quote"
@@ -6297,9 +6797,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgid "Form questions"
 #~ msgstr "Domande del modulo"
 
-#~ msgid "What the CRM holds"
-#~ msgstr "Cosa contiene il CRM"
-
 #~ msgid "Excel of leads"
 #~ msgstr "Excel dei contatti"
 
@@ -6440,10 +6937,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgid "Received by lead source"
 #~ msgstr "Incassato per provenienza"
 
-#, python-format
-#~ msgid "Visit %(n)s %(status)s"
-#~ msgstr "Visita %(n)s %(status)s"
-
 #~ msgid ""
 #~ "Every change is recorded automatically and can't be edited or deleted. "
 #~ "With the shared login, the history shows the shared account, not which "
@@ -6547,9 +7040,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgid "Discard this draft?"
 #~ msgstr "Eliminare questa bozza?"
 
-#~ msgid "Discard draft"
-#~ msgstr "Elimina bozza"
-
 #~ msgid "Revise (new version)"
 #~ msgstr "Rivedi (nuova versione)"
 
@@ -6630,9 +7120,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Expenses"
 #~ msgstr "Spese"
-
-#~ msgid "Photo"
-#~ msgstr "Foto"
 
 #, python-format
 #~ msgid "This part of the patient file arrives in roadmap step %(step)s."
@@ -6763,110 +7250,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgid "“+ New visit” arrives in step A9b."
 #~ msgstr "“+ Nuova visita” arriva nella fase A9b."
 
-#: apps/documents/models.py
-msgid "Waiting"
-msgstr "In attesa"
-
-msgid "Read"
-msgstr "Letto"
-
-msgid "Approved"
-msgstr "Approvato"
-
-msgid "Skipped"
-msgstr "Saltato"
-
-msgid "read fields"
-msgstr "campi letti"
-
-msgid "approved fields"
-msgstr "campi approvati"
-
-msgid "unsure"
-msgstr "incerto"
-
-msgid "created"
-msgstr "creato"
-
-msgid "updated"
-msgstr "aggiornato"
-
-msgid "paper file"
-msgstr "cartella cartacea"
-
-msgid "paper files"
-msgstr "cartelle cartacee"
-
-msgid "paper file photo"
-msgstr "foto cartella cartacea"
-
-msgid "paper file photos"
-msgstr "foto cartelle cartacee"
-
-msgid "loose photos"
-msgstr "foto sparse"
-
-msgid "Old paper files"
-msgstr "Cartelle cartacee"
-
-msgid "Upload, read and approve paper cards"
-msgstr "Carica, leggi e approva le schede cartacee"
-
-msgid "Choose at least one photo."
-msgstr "Scegli almeno una foto."
-
-#, python-format
-msgid "%(n)s loose photo(s) uploaded and waiting to be grouped."
-msgstr "%(n)s foto sparse caricate, in attesa di essere raggruppate."
-
-#, python-format
-msgid "Patient file #%(id)s created with %(n)s photo(s)."
-msgstr "Cartella paziente #%(id)s creata con %(n)s foto."
-
-msgid "New patient file"
-msgstr "Nuova cartella paziente"
-
-msgid "Select the 2–3 photos of one patient's paper file."
-msgstr "Seleziona le 2–3 foto della cartella cartacea di un paziente."
-
-msgid "Upload patient file"
-msgstr "Carica cartella paziente"
-
-msgid "Loose photos"
-msgstr "Foto sparse"
-
-msgid "Bulk upload many photos at once; the reader will group them into patients."
-msgstr "Carica molte foto insieme; il lettore le raggrupperà per paziente."
-
-msgid "Upload loose photos"
-msgstr "Carica foto sparse"
-
-msgid "Things the reader found that the CRM doesn't store yet"
-msgstr "Cose trovate dal lettore che il CRM non salva ancora"
-
-msgid "Files"
-msgstr "File"
-
-msgid "Photos"
-msgstr "Foto"
-
-msgid "Loose"
-msgstr "Sparsa"
-
-msgid "No paper files yet."
-msgstr "Nessuna cartella cartacea."
-
-msgid "No waiting files to download."
-msgstr "Nessun file in attesa da scaricare."
-
-msgid "Download next batch"
-msgstr "Scarica il prossimo lotto"
-
-msgid "Downloads a ZIP with resized photos and files.json. Files stay Waiting until you upload the results."
-msgstr "Scarica un file ZIP con le foto ridimensionate e files.json. I file restano In attesa finché non carichi i risultati."
-
-msgid "Download next 20"
-msgstr "Scarica i prossimi 20"
-
-msgid "Download next 50"
-msgstr "Scarica i prossimi 50"
+#~ msgid ""
+#~ "Bulk upload many photos at once; the reader will group them into patients."
+#~ msgstr "Carica molte foto insieme; il lettore le raggrupperà per paziente."
