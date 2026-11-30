@@ -36,7 +36,8 @@ def michele(language="it"):
 def test_italian_layout_numbers_and_labels():
     html = pdf.render_html(michele("it"))
     assert "Paziente" in html and "Totale" in html and "Rif." in html and "Descrizione prestazione" in html
-    assert "€ 2.800" in html and "€ 990" in html and "€ 2.190" in html  # full line price; total after discount and ",00" not in html  # whole euros by default
+    assert "<s>€ 700</s>" in html and "€ 1.200" in html and "€ 990" in html and "€ 2.190" in html  # standard crossed out, promo totals
+    assert ",00" not in html  # whole euros by default
     assert "15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 36" in html
     assert "Michele Fortuno" in html and "DDC" in html
 
@@ -240,16 +241,28 @@ def test_first_page_follows_the_clinic_model():
     html = pdf.render_html(version)
     page1 = html.split('class="rest"', 1)[0]
     assert "Preventivo odontoiatrico" in page1
-    for label in ("Paziente", "Data", "Valido fino al", "Descrizione prestazione", "Quantità", "Prezzo / unità", "Totale"):
+    for label in ("Paziente", "Data", "Valido fino al", "Descrizione prestazione", "Quantità", "Prezzo standard", "Prezzo promo", "Totale"):
         assert label in page1, label
     assert "Arcata superiore" in page1 and "Arcata inferiore" not in page1  # 15-25 and 36 is both arches: no heading
-    assert "€ 700" in page1  # each line shows its full price per unit
-    # 4 implants x 700 + 11 metal-ceramic x 90 + 2 zirconia x 300 = 4.390; total 1.200 + 990 + 300 = 2.490
-    assert "Subtotale" in page1 and "€ 4.390" in page1 and "€ 1.900" in page1 and "€ 2.490" in page1
+    assert "<s>€ 700</s>" in page1 and "€ 300" in page1  # standard and promo price per unit on each line
+    # standard 4 x 700 + 11 x 90 + 2 x 300 = 4.390; total 1.200 + 990 + 300 = 2.490; saving 1.900
+    assert "Valore standard" in page1 and "€ 4.390" in page1 and "Risparmio" in page1 and "€ 1.900" in page1 and "€ 2.490" in page1
+    assert "Subtotale" not in page1  # no discount on the whole preventiv
     assert "valido per 30 giorni" in page1
     rest = html.split('class="rest"', 1)[1]
     assert "Termini e condizioni" in rest and "Riepilogo e condizioni" in rest and "Firma del paziente" in rest
     assert rest.index("Garanzia") > rest.index("Riepilogo e condizioni")  # the warranty text comes last
+
+
+def test_own_treatment_shows_standard_and_promo_price():
+    """Owner, 2026-11-27: an orthodontic appliance typed by hand, standard 3800 and promo 1800, needs both on the PDF row."""
+    version = services.create_quotation(Person.objects.create(first_name="Anna", last_name="Neri"))
+    line = services.add_custom_line(version, "Apparecchio ortodontico", Decimal("1800"))
+    services.update_line(line, standard_price=Decimal("3800"))
+    page1 = pdf.render_html(version).split('class="rest"', 1)[0]
+    row = page1.split("Apparecchio ortodontico", 1)[1].split("</tr>", 1)[0]
+    assert "<s>€ 3.800</s>" in row and row.count("€ 1.800") == 2  # promo per unit and line total
+    assert "Valore standard" in page1 and "Risparmio" in page1 and "€ 2.000" in page1
 
 
 def test_free_lines_and_country_from_phone():

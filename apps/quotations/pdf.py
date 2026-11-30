@@ -99,8 +99,9 @@ def _arch(line):
 
 def quote_blocks(result, version):
     """Page 1 (clinic's reference form, 2026-11-26): general lines first, then upper arch, lower arch and extra costs.
-    Each line shows its full price per unit (the standard price when the preventiv shows standard prices); included
-    lines say Free. Subtotal of the lines minus the discount = the total, so the numbers on the page add up."""
+    Each line shows its standard price per unit (crossed out, when the preventiv shows standard prices) and the price the
+    patient pays; included lines say Free. Line totals use the promo price, so subtotal − discount = total
+    (owner, 2026-11-27: "3800 standard, 1800 promo" must both be on the row)."""
     from django.utils.translation import gettext as _
 
     from .totals import rnd
@@ -112,19 +113,21 @@ def quote_blocks(result, version):
         groups = {"other": [], "upper": [], "lower": []}
         subtotal = ZERO
         for line in r["lines"]:  # with options: the shared lines plus this option's own
-            full = line.standard_price if version.show_standard_prices and line.standard_price else None
-            unit = full if full is not None else (None if line.is_included else line.unit_price)
+            unit = None if line.is_included else line.unit_price
+            standard = line.standard_price if version.show_standard_prices and line.standard_price and line.standard_price != unit else None
             amount = ZERO if line.is_included else rnd(unit * line.quantity, cur)
             subtotal += amount
             groups[_arch(line)].append({"name": line.name, "teeth": line.teeth, "description": line.description,
-                                        "quantity": line.quantity, "unit": unit, "amount": amount, "free": line.is_included})
+                                        "quantity": line.quantity, "standard": standard, "unit": unit, "amount": amount,
+                                        "free": line.is_included})
         out = [{"name": names[k], "rows": rows} for k, rows in groups.items() if rows]
         if r["extras"]:
             out.append({"name": names["extras"], "rows": [{"name": e.name, "quantity": 1, "unit": e.amount, "amount": e.amount,
                                                            "free": False} for e in r["extras"]]})
             subtotal += r["extras_total"]
         discount = subtotal - r["total"] if subtotal > r["total"] else ZERO
-        blocks.append({"label": r["label"], "groups": out, "subtotal": subtotal, "discount": discount, "total": r["total"]})
+        blocks.append({"label": r["label"], "groups": out, "subtotal": subtotal, "discount": discount, "total": r["total"],
+                       "standard": r["standard"] if r["savings"] else None, "savings": r["savings"]})
     return blocks
 
 

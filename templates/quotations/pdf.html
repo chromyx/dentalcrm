@@ -76,6 +76,8 @@
   .q td.free { color: #c00000; font-weight: bold; }
   .q .teeth { color: #6f6668; font-size: 7.5pt; }
   .q .c-name { width: 52%; } .q .c-qty { width: 12%; } .q .c-p { width: 18%; } .q .c-t { width: 18%; }
+  .q.std .c-name { width: 42%; } .q.std .c-qty { width: 10%; } .q.std .c-p, .q.std .c-s { width: 15%; }
+  .q td.c-s { text-align: right; color: #6f6668; }
   .q tr { break-inside: avoid; }
   .q tr.grp td { background: #e6e6e6; font-weight: bold; font-size: 10pt; text-align: center; border-top: 8px solid #fff; }
   .tot { width: 46%; margin: 6px 0 0 auto; border-collapse: collapse; break-inside: avoid; }
@@ -143,20 +145,22 @@
 
 {% for block in quote_blocks %}
   {% if block.label %}<div class="bar opt">{{ block.label }}</div>{% endif %}
-  <table class="q">
+  <table class="q{% if show_standard %} std{% endif %}">
     <thead><tr>
       <th class="c-name">{% translate "Treatment description" %}</th>
       <th class="c-qty">{% translate "Quantity" %}</th>
-      <th class="c-p">{% translate "Price / unit" %}</th>
+      {% if show_standard %}<th class="c-s">{% translate "Standard price" %}</th><th class="c-p">{% translate "Promo price" %}</th>
+      {% else %}<th class="c-p">{% translate "Price / unit" %}</th>{% endif %}
       <th class="c-t">{% translate "Total" %}</th>
     </tr></thead>
     <tbody>
     {% for group in block.groups %}
-      {% if group.name %}<tr class="grp"><td colspan="4">{{ group.name }}</td></tr>{% endif %}
+      {% if group.name %}<tr class="grp"><td colspan="{% if show_standard %}5{% else %}4{% endif %}">{{ group.name }}</td></tr>{% endif %}
       {% for row in group.rows %}
         <tr>
           <td class="c-name">{{ row.name }}{% if row.teeth %} <span class="teeth">({{ row.teeth|join:", " }})</span>{% endif %}{% if row.description %} <span class="teeth">· {{ row.description }}</span>{% endif %}</td>
           <td class="c-qty">{{ row.quantity }}</td>
+          {% if show_standard %}<td class="c-s">{% if row.standard %}<s>{% pm row.standard %}</s>{% endif %}</td>{% endif %}
           <td class="c-p">{% if row.unit is not None %}{% pm row.unit %}{% else %}—{% endif %}</td>
           <td class="c-t{% if row.free %} free{% endif %}">{% if row.free %}{% translate "Free" %}{% else %}{% pm row.amount %}{% endif %}</td>
         </tr>
@@ -165,11 +169,13 @@
     </tbody>
   </table>
   <table class="tot">
+    {% if block.standard %}<tr><td class="k">{% translate "Standard value" %}</td><td class="v"><s>{% pm block.standard %}</s></td></tr>{% endif %}
     {% if block.discount %}
       <tr><td class="k">{% translate "Subtotal" %}</td><td class="v">{% pm block.subtotal %}</td></tr>
       <tr class="disc"><td class="k">{% translate "Discount" %}</td><td class="v">{% pm block.discount %}</td></tr>
     {% endif %}
     <tr class="grand"><td class="k">{% translate "Total" %}{% if block.label %} · {{ block.label }}{% endif %}:</td><td class="v">{% pm block.total %}</td></tr>
+    {% if block.savings %}<tr class="disc"><td class="k">{% translate "Saving" %}</td><td class="v">{% pm block.savings %}</td></tr>{% endif %}
   </table>
 {% endfor %}
 <p class="valid">{% blocktranslate count days=version.valid_days %}This quote is valid for {{ days }} day from the date of issue.{% plural %}This quote is valid for {{ days }} days from the date of issue.{% endblocktranslate %}</p>
