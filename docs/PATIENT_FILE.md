@@ -123,6 +123,11 @@ patient; Unsure is only for the owner's check and is not imported.
   - *Kartela e pacientit* (Klinika Dentare Eda & Gelda): Z./Znj. = name, Mosha = age, Adresa, Tel,
     "Tiranë, më" = card date. The treatment table and implant stickers are not copied (they stay in the photo).
   - *Cartella paziente / Patient medical card* (DREAM cover): only the name; it starts a new patient.
+  - *Kartele mjekesore* (no clinic name, Albanian medical-history sheet): Data = card date, Emri = first name,
+    Mbiemer = last name, Tel, Adresa. Nr.regj, Profesion, tooth number, the disease checklist, allergies and past
+    surgery are **not copied**. Kind `card`; it starts a new patient unless the name matches the card before it.
+  - Eda & Gelda cards sometimes have an older header ("KLINIKA DENTARE EDA") and a filled Nr. (card number →
+    extra kind). Amounts on these cards without a currency sign are lek (ALL); say so in Unsure.
   - *Preventivo medico* with *Anamnesi sanitaria* (DREAM): Nome, Cognome, Residenza = address, Telefono, E-mail.
     It is a medical-history page, so it goes under Card photos. **Never copy the Codice fiscale or the health answers.**
   - A page with no header (back side, more treatment rows) belongs to the patient before it.

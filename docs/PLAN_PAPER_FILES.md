@@ -72,6 +72,11 @@ mistakes (a wrong phone) do not block the results upload; the review screen list
    open the full page only for preventivi, paid amounts or doubtful items, write `results.json`. The owner uploads it.
 7. **First real batch: 20 patients.** Check accuracy (read vs approved, per field) and real tokens per patient;
    write the numbers here.
+   **2026-11-30, local test (Claude Code reader, careful, one reader for the whole batch):** all 495 photos loaded as one
+   loose file (0 errors). First batch = 60 photos → **58 patients read** (most Eda & Gelda cards are one photo each;
+   the 60th stays waiting as the unfinished last patient). **~290k tokens ≈ 5k per patient, ~16 min.** 57 of 58 have
+   Unsure items (cursive names, crossed-out phone digits); 6 have a paid amount (5 assumed lek, 1 €); 1 needs a
+   Paid on date before Approve; every review page opens. Accuracy per field: after the owner reviews this batch.
 8. **Docs + privacy:** `PATIENT_FILE.md` (how to use), `PRIVACY.md` (photos are read by Claude Code in the owner's
    own session), ROADMAP, CLAUDE.md status. Then deploy (merge to develop → main, Coolify).
 9. **Read automatically** *(needs a paid API, owner decides)*: a Celery job sends waiting files to Claude or the Gemini
