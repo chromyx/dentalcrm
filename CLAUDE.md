@@ -75,7 +75,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-11-30: **448 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-01: **457 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-11-30)
@@ -104,6 +104,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-01 (Claude Code Cloud)** — Owner asked to accept all 306 read paper files. Added **Approve all read files** (Owner only, chunks of 15 from the page, owner's same-name/other-phone rule, files with problems stay Read and are listed); 457 tests; on `develop`.
 - **2026-11-30 (Claude Code Cloud, batches 4–9)** — Read all 318 remaining paper file photos through the reader key (6 batches, 306 patients marked Read, 0 photos waiting); nothing approved yet. Payments recorded only from a dated 'paguar'/Pagesa row; undated amounts went into the note, unclear readings into Unsure.
 - **2026-11-30 (Claude Code Cloud, reader key)** — Added the Owner-only reader key (status / next batch / results with `Authorization: Bearer`, nothing else; 453 tests) and deployed it (`main` = `88ccf58`). The network-secret form refuses the sslip.io address (it contains an IP), so the key is in the environment variable `PAPER_READER_KEY`; a new session picks it up.
 - **2026-11-30 (Claude Code Cloud, later)** — Pulled develop (175 patients approved live, 318 photos left in loose file #2). The cloud session cannot open the live site (network policy blocks the host, and it needs the Owner login), so no batch was read here. Added the PRIVACY.md note on AI-assisted reading of paper files (plan step 8); docs only, on `develop`.

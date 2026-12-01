@@ -1460,6 +1460,13 @@ IT = {
     'Write the name in English or Italian.': 'Scrivi il nome in inglese o in italiano.',
     'none': 'nessuna',
     # Old paper files (docs/PLAN_PAPER_FILES.md)
+    '%(n)s paper file(s) approved.': '%(n)s cartelle cartacee approvate.',
+    'Paper file #%(id)s not approved: %(problems)s': 'Cartella cartacea #%(id)s non approvata: %(problems)s',
+    'Approve all read files as they were read? Same name with a different phone joins the existing patient (the phone goes into the note). Files with problems stay to review.': 'Approvare tutti i file letti così come sono stati letti? Stesso nome con un altro telefono si unisce al paziente esistente (il telefono va nella nota). I file con problemi restano da controllare.',
+    'Approving… %%(done)s done, %%(left)s left.': 'Approvazione… %%(done)s fatte, %%(left)s rimaste.',
+    'Done: %%(done)s approved, %%(bad)s to review by hand.': 'Fatto: %%(done)s approvate, %%(bad)s da controllare a mano.',
+    'Stopped: %%(error)s. What was approved is saved; press the button again to go on.': 'Interrotto: %%(error)s. Quanto approvato è salvato; premi di nuovo il pulsante per continuare.',
+    'Approve all read files': 'Approva tutti i file letti',
     'created by': 'creato da',
     'last used': 'ultimo uso',
     'paper reader key': 'chiave del lettore cartelle',

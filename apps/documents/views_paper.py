@@ -262,3 +262,21 @@ def reader_results(request):
         return JsonResponse({"marked": 0, "errors": [_("The results file is not valid JSON.")]}, status=400)
     marked, errors = paper_files.apply_read_results(data)
     return JsonResponse({"marked": marked, "errors": errors}, status=400 if errors else 200)
+
+
+@owner_required
+@require_POST
+def paper_files_approve_all(request):
+    """Approve every read paper file with the owner's rules, a few at a time (the page's script repeats the call until
+    none is left, so the live server never times out). Files with problems stay read and are listed."""
+    after = request.POST.get("after", "0")
+    approved, problems, last, left = paper_files.approve_read_files(after=int(after) if after.isdigit() else 0)
+    listed = [{"id": pf.pk, "url": reverse("documents:paper_file_review", args=[pf.pk]), "problems": msgs}
+              for pf, msgs in problems]
+    if request.headers.get("Accept", "").startswith("application/json"):
+        return JsonResponse({"approved": approved, "problems": listed, "after": last, "left": left})
+    messages.success(request, _("%(n)s paper file(s) approved.") % {"n": approved})
+    for item in listed:
+        messages.error(request, _("Paper file #%(id)s not approved: %(problems)s")
+                       % {"id": item["id"], "problems": "; ".join(item["problems"])})
+    return redirect(reverse("documents:paper_files"))

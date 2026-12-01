@@ -76,6 +76,10 @@ them batch by batch when the owner has time and tokens, the owner checks each pa
    Documents, adds the note and the paid amount as a payment; the next read file opens. **Skip** changes nothing in
    patients or payments; **Back to waiting** sends the file to the next batch.
 6. Delete the unzipped batch folder from the computer after approving it (the photos stay in the CRM).
+7. **Approve all read files** (button under *Review read files*) approves every read file as read, a few at a time,
+   with the owner's rule: same full name already in the CRM with another phone → the phone goes into the note and the
+   file joins that patient. Files with problems (e.g. a blurred photo with no name) stay *Read* and are listed with a
+   link to review them by hand.
 
 **For the reader (Gemini or Claude Code, in the owner's own session)** — one batch:
 1. Unzip into a new folder inside the project: `paper_batches/<date>/` (git ignores it; never copy photos anywhere

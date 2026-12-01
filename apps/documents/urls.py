@@ -12,6 +12,7 @@ urlpatterns = [
     path("paper-files/reader/status/", views_paper.reader_status, name="reader_status"),
     path("paper-files/reader/batch/", views_paper.reader_batch, name="reader_batch"),
     path("paper-files/reader/results/", views_paper.reader_results, name="reader_results"),
+    path("paper-files/approve-all/", views_paper.paper_files_approve_all, name="paper_files_approve_all"),
     path("paper-files/results/", views_paper.paper_files_results, name="paper_files_results"),
     path("paper-files/<int:pk>/", views_paper.paper_file_review, name="paper_file_review"),
     path("paper-files/photo/<int:pk>/", views_paper.paper_file_photo, name="paper_file_photo"),

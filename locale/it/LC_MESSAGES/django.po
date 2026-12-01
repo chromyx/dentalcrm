@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 22:39+0100\n"
+"POT-Creation-Date: 2026-12-01 09:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,7 +70,7 @@ msgstr "Nuova password impostata per %(name)s."
 msgid "%(name)s saved."
 msgstr "%(name)s salvato."
 
-#: apps/audit/models.py:16 templates/documents/paper_files.html:123
+#: apps/audit/models.py:16 templates/documents/paper_files.html:133
 msgid "Created"
 msgstr "Creato"
 
@@ -1232,6 +1232,16 @@ msgstr "La cartella cartacea #%(id)s è di nuovo in attesa; arriverà nel prossi
 msgid "The reader key is turned off."
 msgstr "La chiave del lettore è disattivata."
 
+#: apps/documents/views_paper.py:278
+#, python-format
+msgid "%(n)s paper file(s) approved."
+msgstr "%(n)s cartelle cartacee approvate."
+
+#: apps/documents/views_paper.py:280
+#, python-format
+msgid "Paper file #%(id)s not approved: %(problems)s"
+msgstr "Cartella cartacea #%(id)s non approvata: %(problems)s"
+
 #: apps/finance/forms.py:51
 #, python-format
 msgid "The file must be smaller than %(mb)s MB."
@@ -1361,7 +1371,7 @@ msgstr "Annullata"
 msgid "Clinic"
 msgstr "Clinica"
 
-#: apps/finance/models.py:135 templates/documents/paper_files.html:122
+#: apps/finance/models.py:135 templates/documents/paper_files.html:132
 #: templates/finance/receipt_pdf.html:30 templates/finance/received.html:32
 #: templates/people/archived.html:18 templates/people/lead_board.html:27
 #: templates/people/lead_list.html:50 templates/people/patient_list.html:28
@@ -4436,7 +4446,7 @@ msgid ""
 msgstr "Approva aggiunge foto, nota e pagamento a questo paziente; nulla viene sovrascritto."
 
 #: templates/documents/paper_file_review.html:40
-#: templates/documents/paper_files.html:121
+#: templates/documents/paper_files.html:131
 msgid "Photos"
 msgstr "Foto"
 
@@ -4603,72 +4613,100 @@ msgstr "Il file results.json scritto dal lettore per un lotto scaricato. Se una 
 msgid "Review read files"
 msgstr "Controlla i file letti"
 
+#: templates/documents/paper_files.html:80
+msgid ""
+"Approve all read files as they were read? Same name with a different phone "
+"joins the existing patient (the phone goes into the note). Files with "
+"problems stay to review."
+msgstr "Approvare tutti i file letti così come sono stati letti? Stesso nome con un altro telefono si unisce al paziente esistente (il telefono va nella nota). I file con problemi restano da controllare."
+
+#: templates/documents/paper_files.html:81
+#, python-format
+msgid "Approving… %%(done)s done, %%(left)s left."
+msgstr "Approvazione… %%(done)s fatte, %%(left)s rimaste."
+
+#: templates/documents/paper_files.html:82
+#, python-format
+msgid "Done: %%(done)s approved, %%(bad)s to review by hand."
+msgstr "Fatto: %%(done)s approvate, %%(bad)s da controllare a mano."
+
 #: templates/documents/paper_files.html:83
+#, python-format
+msgid ""
+"Stopped: %%(error)s. What was approved is saved; press the button again to "
+"go on."
+msgstr "Interrotto: %%(error)s. Quanto approvato è salvato; premi di nuovo il pulsante per continuare."
+
+#: templates/documents/paper_files.html:85
+msgid "Approve all read files"
+msgstr "Approva tutti i file letti"
+
+#: templates/documents/paper_files.html:93
 msgid "Reader key"
 msgstr "Chiave del lettore"
 
-#: templates/documents/paper_files.html:84
+#: templates/documents/paper_files.html:94
 msgid ""
 "Lets the AI reader (Claude Code in the cloud) download the next batch and "
 "upload results without your login. It can do nothing else: approving stays "
 "here."
 msgstr "Permette al lettore IA (Claude Code nel cloud) di scaricare il prossimo lotto e caricare i risultati senza il tuo accesso. Non può fare altro: l’approvazione resta qui."
 
-#: templates/documents/paper_files.html:87
+#: templates/documents/paper_files.html:97
 msgid "Your new reader key (shown only now):"
 msgstr "La tua nuova chiave del lettore (mostrata solo ora):"
 
-#: templates/documents/paper_files.html:89
+#: templates/documents/paper_files.html:99
 msgid "Save it in the secure key form Claude shows you (host:"
 msgstr "Salvala nel modulo sicuro per le chiavi che Claude ti mostra (host:"
 
-#: templates/documents/paper_files.html:89
+#: templates/documents/paper_files.html:99
 msgid "Never paste it into a chat."
 msgstr "Non incollarla mai in una chat."
 
-#: templates/documents/paper_files.html:92
+#: templates/documents/paper_files.html:102
 msgid "A reader key is on."
 msgstr "Una chiave del lettore è attiva."
 
-#: templates/documents/paper_files.html:92
+#: templates/documents/paper_files.html:102
 msgid "Last used:"
 msgstr "Ultimo uso:"
 
-#: templates/documents/paper_files.html:94
+#: templates/documents/paper_files.html:104
 msgid "No reader key."
 msgstr "Nessuna chiave del lettore."
 
-#: templates/documents/paper_files.html:98
+#: templates/documents/paper_files.html:108
 msgid "Make a new key"
 msgstr "Crea una nuova chiave"
 
-#: templates/documents/paper_files.html:98
+#: templates/documents/paper_files.html:108
 msgid "Make a reader key"
 msgstr "Crea una chiave del lettore"
 
-#: templates/documents/paper_files.html:99
+#: templates/documents/paper_files.html:109
 msgid "Turn the key off"
 msgstr "Disattiva la chiave"
 
-#: templates/documents/paper_files.html:105
+#: templates/documents/paper_files.html:115
 msgid "Things the reader found that the CRM doesn't store yet"
 msgstr "Cose trovate dal lettore che il CRM non salva ancora"
 
-#: templates/documents/paper_files.html:115
+#: templates/documents/paper_files.html:125
 msgid "Files"
 msgstr "File"
 
-#: templates/documents/paper_files.html:120 templates/gcal/google.html:32
+#: templates/documents/paper_files.html:130 templates/gcal/google.html:32
 #: templates/marketing/meta.html:10 templates/people/lead_list.html:15
 #: templates/quotations/list.html:10
 msgid "Status"
 msgstr "Stato"
 
-#: templates/documents/paper_files.html:129
+#: templates/documents/paper_files.html:139
 msgid "Loose"
 msgstr "Sparsa"
 
-#: templates/documents/paper_files.html:153
+#: templates/documents/paper_files.html:163
 msgid "No paper files yet."
 msgstr "Nessuna cartella cartacea."
 

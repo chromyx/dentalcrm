@@ -504,3 +504,45 @@ def reader_for(authorization):
         found.last_used_at = timezone.now()
         found.save(update_fields=["last_used_at"])
     return found.created_by
+
+
+# ---------------------------------------------------------------------------------------------------- approve all
+
+def with_owner_rules(values):
+    """The owner's approval rule (PATIENT_FILE.md, 2026-11-30): when the CRM already has a patient with the same full
+    name but the card's phone (or email) matches nobody, the phone and email move into the note and are cleared, so
+    the file joins that patient instead of making a duplicate. Returns the values to approve."""
+    from apps.people.models import Person
+
+    values = dict(values)
+    row, problems = check_values(values)
+    if problems or not (row["first_name"] and row["last_name"]) or not (row["phone"] or row["email"]):
+        return values
+    if already_in_crm(row) is not None:
+        return values  # the phone or email already finds the patient
+    same_name = Person.all_objects.filter(first_name__iexact=row["first_name"], last_name__iexact=row["last_name"],
+                                          merged_into__isnull=True).exists()
+    if not same_name:
+        return values
+    moved = " ".join(f"{label} on the card: {values[key]}." for key, label in (("phone", "Phone"), ("email", "Email"))
+                     if values.get(key))
+    values["note"] = " ".join(part for part in (values.get("note", "").strip(), moved) if part)
+    values["phone"] = values["email"] = ""
+    return values
+
+
+def approve_read_files(after=0, limit=15):
+    """Approve the next `limit` read paper files (number above `after`) with the owner's rules, each on its own.
+
+    Files whose values are not right (no name, a wrong date...) stay read and are returned with the reasons.
+    Returns (approved count, [(paper file, problems)], last number handled, files left after it)."""
+    queue = PaperFile.objects.filter(status=PaperFile.Status.READ, is_loose=False, pk__gt=after).order_by("pk")
+    approved, problems, last = 0, [], after
+    for pf in list(queue[:limit]):
+        last = pf.pk
+        try:
+            approve(pf, with_owner_rules(review_values(pf)))
+            approved += 1
+        except ValidationError as exc:
+            problems.append((pf, exc.messages))
+    return approved, problems, last, queue.filter(pk__gt=last).count()
