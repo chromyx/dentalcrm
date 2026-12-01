@@ -79,7 +79,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-11-30)
-`main` = `develop` up to `88ccf58` (reader key deployed 2026-11-30); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
+`main` = `develop` up to `cc856c1` (Approve all read files deployed 2026-12-01); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
 - **A11 Security and go live 🟨:** live since 2026-11-20. Done 2026-11-21: Hetzner firewall `dentalcrm-web` (only 22/80/443 open), Coolify at https://coolify.2.28.204.105.sslip.io, SSH keys only (`/etc/ssh/sshd_config.d/00-keys-only.conf`; emergency access = Hetzner web console). Still open: the .al domain, clinic address/phone/website in Settings.
