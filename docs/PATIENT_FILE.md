@@ -134,6 +134,12 @@ Card photos · Preventiv photos · Other photos (optional, → Documents → Oth
 patient; Unsure is only for the owner's check and is not imported.
 
 **Reading rules (for the reader, page and Excel alike):**
+- **Every photo counts (owner, 2026-12-01):** from every patient photo take at least the **name** plus **one or two
+  more facts** (phone, address, age, card date, paid amount, card number…). A back side or second page goes with its
+  patient. Leave a photo out only when it truly has no patient on it, and say why in Unsure. Take your time: read
+  slowly, zoom where needed; accuracy matters more than speed.
+- **Learn as you go:** when a new kind of page appears, add it to the list below (its fields, what is not copied), so the
+  next reader knows it. Re-photographed cards of a patient already in the CRM are fine: approving joins them.
 - Page types seen so far:
   - *Kartela e pacientit* (Klinika Dentare Eda & Gelda): Z./Znj. = name, Mosha = age, Adresa, Tel,
     "Tiranë, më" = card date. The treatment table and implant stickers are not copied (they stay in the photo).
