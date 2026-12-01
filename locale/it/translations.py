@@ -1478,6 +1478,8 @@ IT = {
     'Save it in the secure key form Claude shows you (host:': 'Salvala nel modulo sicuro per le chiavi che Claude ti mostra (host:',
     'Never paste it into a chat.': 'Non incollarla mai in una chat.',
     'A reader key is on.': 'Una chiave del lettore è attiva.',
+    'It turns itself off on %(when)s.': 'Si disattiva da sola il %(when)s.',
+    '“%(name)s” is already uploaded (paper file #%(id)s).': '“%(name)s” è già caricata (cartella cartacea n. %(id)s).',
     'Last used:': 'Ultimo uso:',
     'No reader key.': 'Nessuna chiave del lettore.',
     'Make a new key': 'Crea una nuova chiave',

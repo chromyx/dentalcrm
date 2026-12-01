@@ -93,3 +93,13 @@ def test_only_the_owner_can_make_a_key(client, django_user_model):
     client.force_login(admin)
     assert client.post(reverse("documents:paper_reader_key"), {"action": "new"}).status_code == 404
     assert not PaperReaderKey.all_objects.exists()
+
+
+def test_key_stops_working_after_its_lifetime(client, owner):
+    key = make_key(client, owner)
+    stored = PaperReaderKey.objects.get()
+    stored.created_at -= PaperReaderKey.LIFETIME
+    stored.save()
+    assert client.get(reverse("documents:reader_status"), **auth(key)).status_code == 404
+    client.force_login(owner)
+    assert "A reader key is on." not in client.get(reverse("documents:paper_files")).content.decode()

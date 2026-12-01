@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 09:43+0100\n"
+"POT-Creation-Date: 2026-12-01 10:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -131,11 +131,11 @@ msgid "Removed (older than the retention period)"
 msgstr "Rimosso (oltre il periodo di conservazione)"
 
 #: apps/backups/models.py:19 apps/catalogue/models.py:140
-#: apps/documents/models.py:123
+#: apps/documents/models.py:125
 msgid "kind"
 msgstr "tipo"
 
-#: apps/backups/models.py:20 apps/documents/models.py:82
+#: apps/backups/models.py:20 apps/documents/models.py:84
 #: apps/finance/models.py:81 apps/finance/models.py:149
 #: apps/people/models.py:299 apps/quotations/models.py:70
 #: apps/visits/models.py:28 apps/visits/models.py:136
@@ -182,7 +182,7 @@ msgid "name (Italian)"
 msgstr "nome (italiano)"
 
 #: apps/catalogue/models.py:30 apps/catalogue/models.py:76
-#: apps/catalogue/models.py:155 apps/documents/models.py:122
+#: apps/catalogue/models.py:155 apps/documents/models.py:124
 msgid "order"
 msgstr "ordine"
 
@@ -335,7 +335,7 @@ msgstr "pacchetti"
 msgid "quantity"
 msgstr "quantità"
 
-#: apps/catalogue/models.py:113 apps/documents/models.py:42
+#: apps/catalogue/models.py:113 apps/documents/models.py:44
 #: apps/finance/models.py:88 apps/finance/models.py:151
 #: apps/quotations/forms.py:119 apps/quotations/models.py:145
 #: apps/quotations/models.py:187 apps/visits/models.py:45
@@ -377,8 +377,8 @@ msgstr "Diagnostica"
 msgid "Clinical note"
 msgstr "Nota clinica"
 
-#: apps/catalogue/models.py:138 apps/documents/models.py:27
-#: apps/documents/models.py:113 apps/finance/models.py:77
+#: apps/catalogue/models.py:138 apps/documents/models.py:29
+#: apps/documents/models.py:115 apps/finance/models.py:77
 #: apps/finance/models.py:121 apps/people/models.py:246
 msgid "Other"
 msgstr "Altro"
@@ -823,275 +823,280 @@ msgstr "PRIMA"
 msgid "AFTER"
 msgstr "DOPO"
 
-#: apps/documents/models.py:17
+#: apps/documents/models.py:19
 msgid "Before photos"
 msgstr "Foto prima"
 
-#: apps/documents/models.py:18
+#: apps/documents/models.py:20
 msgid "After photos"
 msgstr "Foto dopo"
 
-#: apps/documents/models.py:19
+#: apps/documents/models.py:21
 msgid "X-rays and scans"
 msgstr "Radiografie e scansioni"
 
-#: apps/documents/models.py:20
+#: apps/documents/models.py:22
 msgid "Medical history"
 msgstr "Anamnesi"
 
-#: apps/documents/models.py:21
+#: apps/documents/models.py:23
 msgid "Consent forms"
 msgstr "Consensi"
 
-#: apps/documents/models.py:22
+#: apps/documents/models.py:24
 msgid "Quotations"
 msgstr "Preventivi"
 
-#: apps/documents/models.py:23
+#: apps/documents/models.py:25
 msgid "Treatment reports"
 msgstr "Relazioni dei trattamenti"
 
-#: apps/documents/models.py:24
+#: apps/documents/models.py:26
 msgid "Prescriptions"
 msgstr "Prescrizioni"
 
-#: apps/documents/models.py:25
+#: apps/documents/models.py:27
 msgid "Travel"
 msgstr "Viaggi"
 
-#: apps/documents/models.py:26
+#: apps/documents/models.py:28
 msgid "Payments and receipts"
 msgstr "Pagamenti e ricevute"
 
-#: apps/documents/models.py:30
+#: apps/documents/models.py:32
 msgid "folder"
 msgstr "cartella"
 
-#: apps/documents/models.py:31 apps/documents/models.py:121
+#: apps/documents/models.py:33 apps/documents/models.py:123
 msgid "file"
 msgstr "file"
 
-#: apps/documents/models.py:33
+#: apps/documents/models.py:35
 msgid "link"
 msgstr "link"
 
-#: apps/documents/models.py:35 apps/documents/models.py:124
+#: apps/documents/models.py:37 apps/documents/models.py:126
 msgid "original file name"
 msgstr "nome originale del file"
 
-#: apps/documents/models.py:39
+#: apps/documents/models.py:41
 msgid "photo or document date"
 msgstr "data della foto o del documento"
 
-#: apps/documents/models.py:40
+#: apps/documents/models.py:42
 msgid "Filled in from the camera when the photo has it."
 msgstr "Compilata dalla fotocamera quando la foto la contiene."
 
-#: apps/documents/models.py:43 apps/finance/models.py:154
+#: apps/documents/models.py:45 apps/finance/models.py:154
 #: apps/people/forms.py:116 apps/people/models.py:154 apps/people/models.py:184
 msgid "notes"
 msgstr "note"
 
-#: apps/documents/models.py:44
+#: apps/documents/models.py:46
 msgid "uploaded"
 msgstr "caricato"
 
-#: apps/documents/models.py:48
+#: apps/documents/models.py:50
 msgid "document"
 msgstr "documento"
 
-#: apps/documents/models.py:49
+#: apps/documents/models.py:51
 msgid "documents"
 msgstr "documenti"
 
-#: apps/documents/models.py:77 templates/documents/paper_files.html:15
+#: apps/documents/models.py:79 templates/documents/paper_files.html:15
 msgid "Waiting"
 msgstr "In attesa"
 
-#: apps/documents/models.py:78 templates/documents/paper_files.html:18
+#: apps/documents/models.py:80 templates/documents/paper_files.html:18
 msgid "Read"
 msgstr "Letto"
 
-#: apps/documents/models.py:79 templates/documents/paper_files.html:21
+#: apps/documents/models.py:81 templates/documents/paper_files.html:21
 msgid "Approved"
 msgstr "Approvato"
 
-#: apps/documents/models.py:80 templates/documents/paper_files.html:24
+#: apps/documents/models.py:82 templates/documents/paper_files.html:24
 msgid "Skipped"
 msgstr "Saltato"
 
-#: apps/documents/models.py:83
+#: apps/documents/models.py:85
 msgid "loose photos"
 msgstr "foto sparse"
 
-#: apps/documents/models.py:84
+#: apps/documents/models.py:86
 msgid "read fields"
 msgstr "campi letti"
 
-#: apps/documents/models.py:85
+#: apps/documents/models.py:87
 msgid "approved fields"
 msgstr "campi approvati"
 
-#: apps/documents/models.py:86
+#: apps/documents/models.py:88
 msgid "unsure"
 msgstr "incerto"
 
-#: apps/documents/models.py:93 apps/people/models.py:212
+#: apps/documents/models.py:95 apps/people/models.py:212
 #: templates/people/_duplicates.html:7
 msgid "patient"
 msgstr "paziente"
 
-#: apps/documents/models.py:95 apps/documents/models.py:125
-#: apps/documents/models.py:145
+#: apps/documents/models.py:97 apps/documents/models.py:128
+#: apps/documents/models.py:148
 msgid "created"
 msgstr "creato"
 
-#: apps/documents/models.py:96
+#: apps/documents/models.py:98
 msgid "updated"
 msgstr "aggiornato"
 
-#: apps/documents/models.py:100 apps/documents/models.py:119
+#: apps/documents/models.py:102 apps/documents/models.py:121
 msgid "paper file"
 msgstr "cartella cartacea"
 
-#: apps/documents/models.py:101
+#: apps/documents/models.py:103
 msgid "paper files"
 msgstr "cartelle cartacee"
 
-#: apps/documents/models.py:111 apps/finance/models.py:74
+#: apps/documents/models.py:113 apps/finance/models.py:74
 msgid "Card"
 msgstr "Carta"
 
-#: apps/documents/models.py:112 apps/marketing/lead_excel.py:63
+#: apps/documents/models.py:114 apps/marketing/lead_excel.py:63
 #: templates/core/data.html:24 templates/people/person_detail.html:65
 #: templates/people/person_detail.html:99 templates/quotations/version.html:10
 #: templates/visits/visit_form.html:56
 msgid "Preventiv"
 msgstr "Preventivo"
 
-#: apps/documents/models.py:129
+#: apps/documents/models.py:132
 msgid "paper file photo"
 msgstr "foto cartella cartacea"
 
-#: apps/documents/models.py:130
+#: apps/documents/models.py:133
 msgid "paper file photos"
 msgstr "foto cartelle cartacee"
 
-#: apps/documents/models.py:144
+#: apps/documents/models.py:147
 msgid "created by"
 msgstr "creato da"
 
-#: apps/documents/models.py:146
+#: apps/documents/models.py:149
 msgid "last used"
 msgstr "ultimo uso"
 
-#: apps/documents/models.py:149
+#: apps/documents/models.py:154
 msgid "paper reader key"
 msgstr "chiave del lettore cartelle"
 
-#: apps/documents/models.py:150
+#: apps/documents/models.py:155
 msgid "paper reader keys"
 msgstr "chiavi del lettore cartelle"
 
-#: apps/documents/paper_files.py:185 apps/documents/views_paper.py:257
+#: apps/documents/paper_files.py:119
+#, python-format
+msgid "“%(name)s” is already uploaded (paper file #%(id)s)."
+msgstr "“%(name)s” è già caricata (cartella cartacea n. %(id)s)."
+
+#: apps/documents/paper_files.py:204 apps/documents/views_paper.py:257
 #, python-format
 msgid "The results file is larger than %(mb)s MB."
 msgstr "Il file dei risultati supera %(mb)s MB."
 
-#: apps/documents/paper_files.py:189 apps/documents/views_paper.py:262
+#: apps/documents/paper_files.py:208 apps/documents/views_paper.py:262
 msgid "The results file is not valid JSON."
 msgstr "Il file dei risultati non è un JSON valido."
 
-#: apps/documents/paper_files.py:216 apps/documents/paper_files.py:221
+#: apps/documents/paper_files.py:235 apps/documents/paper_files.py:240
 #, python-format
 msgid "“%(key)s” must be text."
 msgstr "“%(key)s” deve essere un testo."
 
-#: apps/documents/paper_files.py:224
+#: apps/documents/paper_files.py:243
 msgid "“extra_kinds” must be a list of short texts."
 msgstr "“extra_kinds” deve essere un elenco di brevi testi."
 
-#: apps/documents/paper_files.py:235
+#: apps/documents/paper_files.py:254
 msgid "“photos” must map photo names to card, preventiv or other."
 msgstr "“photos” deve abbinare ogni nome di foto a card, preventiv o other."
 
-#: apps/documents/paper_files.py:241
+#: apps/documents/paper_files.py:260
 #, python-format
 msgid "no photo called %(name)s in this file."
 msgstr "nessuna foto chiamata %(name)s in questo file."
 
-#: apps/documents/paper_files.py:243
+#: apps/documents/paper_files.py:262
 #, python-format
 msgid "%(name)s: the kind must be card, preventiv or other."
 msgstr "%(name)s: il tipo deve essere card, preventiv o other."
 
-#: apps/documents/paper_files.py:245
+#: apps/documents/paper_files.py:264
 #, python-format
 msgid "%(name)s is given twice."
 msgstr "%(name)s è indicata due volte."
 
-#: apps/documents/paper_files.py:253
+#: apps/documents/paper_files.py:272
 #, python-format
 msgid "unknown key “%(key)s”."
 msgstr "chiave sconosciuta “%(key)s”."
 
-#: apps/documents/paper_files.py:266
+#: apps/documents/paper_files.py:285
 msgid "The results file has no list of files (\"files\": [...])."
 msgstr "Il file dei risultati non contiene un elenco di file (\"files\": [...])."
 
-#: apps/documents/paper_files.py:271
+#: apps/documents/paper_files.py:290
 #, python-format
 msgid "Entry %(n)s"
 msgstr "Voce %(n)s"
 
-#: apps/documents/paper_files.py:271
+#: apps/documents/paper_files.py:290
 msgid "needs the file id as a number."
 msgstr "serve il numero (id) del file."
 
-#: apps/documents/paper_files.py:274
+#: apps/documents/paper_files.py:293
 #, python-format
 msgid "File #%(id)s"
 msgstr "File #%(id)s"
 
-#: apps/documents/paper_files.py:276
+#: apps/documents/paper_files.py:295
 msgid "is in the results twice."
 msgstr "compare due volte nei risultati."
 
-#: apps/documents/paper_files.py:281
+#: apps/documents/paper_files.py:300
 msgid "no such paper file (or it was archived)."
 msgstr "questa cartella cartacea non esiste (o è stata archiviata)."
 
-#: apps/documents/paper_files.py:285
+#: apps/documents/paper_files.py:304
 #, python-format
 msgid "it is already %(status)s."
 msgstr "è già: %(status)s."
 
-#: apps/documents/paper_files.py:297
+#: apps/documents/paper_files.py:316
 msgid "“patients” must be a list."
 msgstr "“patients” deve essere un elenco."
 
-#: apps/documents/paper_files.py:301
+#: apps/documents/paper_files.py:320
 #, python-format
 msgid "File #%(id)s, patient %(n)s"
 msgstr "File #%(id)s, paziente %(n)s"
 
-#: apps/documents/paper_files.py:303
+#: apps/documents/paper_files.py:322
 msgid "must be an object with the patient's fields."
 msgstr "deve essere un oggetto con i campi del paziente."
 
-#: apps/documents/paper_files.py:309
+#: apps/documents/paper_files.py:328
 msgid "has no photos."
 msgstr "non ha foto."
 
-#: apps/documents/paper_files.py:313
+#: apps/documents/paper_files.py:332
 msgid "“not_patient_photos” must be a list of photo names."
 msgstr "“not_patient_photos” deve essere un elenco di nomi di foto."
 
-#: apps/documents/paper_files.py:415 apps/documents/paper_files.py:436
+#: apps/documents/paper_files.py:434 apps/documents/paper_files.py:455
 msgid "This paper file is already approved."
 msgstr "Questa cartella cartacea è già approvata."
 
-#: apps/documents/paper_files.py:421
+#: apps/documents/paper_files.py:440
 msgid "This paper file has no photos."
 msgstr "Questa cartella cartacea non ha foto."
 
@@ -4667,6 +4672,11 @@ msgstr "Non incollarla mai in una chat."
 #: templates/documents/paper_files.html:102
 msgid "A reader key is on."
 msgstr "Una chiave del lettore è attiva."
+
+#: templates/documents/paper_files.html:102
+#, python-format
+msgid "It turns itself off on %(when)s."
+msgstr "Si disattiva da sola il %(when)s."
 
 #: templates/documents/paper_files.html:102
 msgid "Last used:"

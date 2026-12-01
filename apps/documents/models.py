@@ -4,6 +4,8 @@ The uploaded original is stored untouched in private storage under a random name
 Files are only ever served through the CRM after the login check, never by a public link.
 """
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -122,6 +124,7 @@ class PaperFilePhoto(ArchivableModel):
     order = models.PositiveIntegerField(_("order"), default=0)
     kind = models.CharField(_("kind"), max_length=15, choices=Kind.choices, default=Kind.CARD)
     original_filename = models.CharField(_("original file name"), max_length=255, blank=True)
+    sha256 = models.CharField(max_length=64, blank=True, db_index=True)  # of the upload: the same photo is stored once
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     class Meta:
@@ -145,9 +148,15 @@ class PaperReaderKey(ArchivableModel):
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
     last_used_at = models.DateTimeField(_("last used"), null=True, blank=True)
 
+    LIFETIME = timedelta(hours=24)  # a forgotten key must not open patient photos for ever
+
     class Meta:
         verbose_name = _("paper reader key")
         verbose_name_plural = _("paper reader keys")
+
+    @property
+    def expires_at(self):
+        return self.created_at + self.LIFETIME
 
     def __str__(self):
         return f"Paper reader key #{self.pk}"

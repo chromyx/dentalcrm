@@ -118,10 +118,11 @@ def test_paper_file_and_photo_are_audited():
     assert AuditLog.objects.filter(content_type=photo_ct, object_id=str(photo.pk)).exists()
 
 
-def _make_jpg(name="card.jpg", color="white"):
+def _make_jpg(name="card.jpg", color=None):
     import io
     from PIL import Image
 
+    color = color or (sum(map(ord, name)) % 256, 120, 200)  # a shade per name: different photos, different bytes
     buf = io.BytesIO()
     Image.new("RGB", (400, 300), color).save(buf, "JPEG")
     return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
@@ -257,3 +258,14 @@ def test_download_batch_zip_contains_only_waiting_resized_photos(client, django_
 
     waiting.refresh_from_db()
     assert waiting.status == PaperFile.Status.WAITING
+
+
+def test_the_same_photo_is_uploaded_only_once(client, django_user_model):
+    from apps.documents.paper_files import store_paper_file_uploads
+
+    first, errors = store_paper_file_uploads([_make_jpg("a.jpg", "white")], loose=True)
+    assert errors == [] and first.photos.count() == 1
+    again, errors = store_paper_file_uploads([_make_jpg("a copy.jpg", "white"), _make_jpg("b.jpg", "black"),
+                                              _make_jpg("b again.jpg", "black")], loose=True)
+    assert again.photos.count() == 1 and len(errors) == 2
+    assert f"paper file #{first.pk}" in errors[0]

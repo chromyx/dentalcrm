@@ -77,9 +77,10 @@ def extra_kinds_summary():
 # ---------------------------------------------------------------------------------------------------- upload
 
 def _store_photo(paper_file, upload, order):
+    sha = _upload_sha(upload)
     lighter = compact_photo(upload)
     photo = PaperFilePhoto(paper_file=paper_file, order=order, kind=PaperFilePhoto.Kind.CARD,
-                           original_filename=(upload.name or "")[:255])
+                           original_filename=(upload.name or "")[:255], sha256=sha)
     if lighter is not None:
         photo.file.save(lighter.name, lighter, save=False)
     else:
@@ -89,18 +90,36 @@ def _store_photo(paper_file, upload, order):
     return photo
 
 
+def _upload_sha(upload):
+    import hashlib
+
+    digest = hashlib.sha256()
+    upload.seek(0)
+    for chunk in upload.chunks():
+        digest.update(chunk)
+    upload.seek(0)
+    return digest.hexdigest()
+
+
 @transaction.atomic
 def store_paper_file_uploads(uploads, *, loose=False, into=None):
     """Store uploaded photos as a new paper file, or add them to the loose-photos file `into`.
 
     Every photo is checked first. Returns (paper_file or None, errors list)."""
-    valid, errors = [], []
+    valid, errors, seen = [], [], set()
     for upload in uploads:
         try:
             validate_image(upload, MAX_MB, PHOTO_FORMATS)
         except ValidationError as exc:
             errors.append(f"{upload.name}: {' '.join(exc.messages)}")
             continue
+        sha = _upload_sha(upload)
+        twin = PaperFilePhoto.objects.filter(sha256=sha).first()
+        if twin is not None or sha in seen:
+            errors.append(_("“%(name)s” is already uploaded (paper file #%(id)s).")
+                          % {"name": upload.name, "id": twin.paper_file_id if twin else "—"})
+            continue
+        seen.add(sha)
         valid.append(upload)
     if not valid:
         return None, errors
@@ -480,9 +499,13 @@ def turn_off_reader_key():
 
 
 def active_reader_key():
+    """The key that still works (not turned off, not older than its lifetime), or None."""
+    from django.utils import timezone
+
     from .models import PaperReaderKey
 
-    return PaperReaderKey.objects.select_related("created_by").first()
+    return PaperReaderKey.objects.select_related("created_by").filter(
+        created_at__gt=timezone.now() - PaperReaderKey.LIFETIME).first()
 
 
 def reader_for(authorization):
@@ -498,7 +521,8 @@ def reader_for(authorization):
     if scheme.lower() != "bearer" or not key.strip():
         return None
     found = PaperReaderKey.objects.select_related("created_by").filter(key_hash=_key_hash(key.strip())).first()
-    if found is None or not (found.created_by.is_active and found.created_by.is_superuser):
+    if found is None or found.expires_at <= timezone.now() or not (found.created_by.is_active
+                                                                    and found.created_by.is_superuser):
         return None
     with recorder.system():
         found.last_used_at = timezone.now()
@@ -515,6 +539,12 @@ def with_owner_rules(values):
     from apps.people.models import Person
 
     values = dict(values)
+    if values.get("paid") and not (values.get("paid_on") or values.get("card_date")):
+        # owner, 2026-11-30: an amount with no date anywhere goes into the note, not into Finances
+        money = " ".join(str(values.get(k) or "").strip() for k in ("paid", "currency")).strip()
+        values["note"] = " ".join(p for p in (values.get("note", "").strip(),
+                                              f"Card shows {money} (no date on the card).") if p)
+        values["paid"] = values["currency"] = values["paid_on"] = ""
     row, problems = check_values(values)
     if problems or not (row["first_name"] and row["last_name"]) or not (row["phone"] or row["email"]):
         return values

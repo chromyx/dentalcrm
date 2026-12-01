@@ -70,3 +70,15 @@ def test_only_the_owner_can_approve_all(client, django_user_model):
     assert client.post(reverse("documents:paper_files_approve_all")).status_code == 404
     pf.refresh_from_db()
     assert pf.status == PaperFile.Status.READ and not Person.objects.exists()
+
+
+def test_paid_amount_without_any_date_goes_into_the_note(client, owner):
+    from apps.finance.models import Payment
+
+    pf = read({"first_name": "Arta", "last_name": "Hoxha", "phone": "069 333 3333", "paid": "10000",
+               "currency": "ALL", "card_date": "", "paid_on": ""})
+    body = approve_all(client)
+    assert body["approved"] == 1 and body["problems"] == []
+    pf.refresh_from_db()
+    assert not Payment.objects.filter(person=pf.person).exists()
+    assert "Card shows 10000 ALL (no date on the card)." in Note.objects.get(person=pf.person).text

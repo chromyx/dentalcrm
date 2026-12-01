@@ -15,7 +15,8 @@ from apps.documents.models import PaperFile, PaperFilePhoto
 pytestmark = pytest.mark.django_db
 
 
-def jpg(name="p.jpg", color="white"):
+def jpg(name="p.jpg", color=None):
+    color = color or (sum(map(ord, name)) % 256, 120, 200)  # a shade per name: different photos, different bytes
     buf = io.BytesIO()
     Image.new("RGB", (400, 300), color).save(buf, "JPEG")
     return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
