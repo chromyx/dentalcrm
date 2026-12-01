@@ -161,6 +161,18 @@ patient; Unsure is only for the owner's check and is not imported.
   - *Preventivo medico* with *Anamnesi sanitaria* (DREAM): Nome, Cognome, Residenza = address, Telefono, E-mail.
     It is a medical-history page, so it goes under Card photos. **Never copy the Codice fiscale or the health answers.**
   - A page with no header (back side, more treatment rows) belongs to the patient before it.
+  - **X-ray envelopes and forms (2026-12-01):** Rö-Gent, KO-GENT, LAD Radiologji, Imazheria Golloshi, GERI,
+    Grafi 3D Unik, German / Sirona / E-Ray Grafi Dentare, Arjoni, Qendra Kristal, or a plain envelope with a name
+    and "Panoramex" + date. Copy only the patient's name (Emri / Mbiemri, or the handwritten name) and the date as
+    card date; **the address and phone printed on them are the x-ray centre's, never the patient's**. Kind `other`;
+    each envelope is its own patient unless the same name is on the card next to it (then put them together).
+    Sometimes Emri/Mbiemri are swapped: say so in Unsure.
+  - *Consenso* page (DREAM): often only a first name and the patient's signature; card date from "Data".
+  - *Klinika Dentare Eda* (older header) and *Klinika Dentare Franceze* cards often carry a card number (Nr.) →
+    extra kind "card number". Eda & Gelda cards with implant stickers: stickers are not copied.
+  - A loose upload can repeat photos already uploaded in another loose file (new photos of the same cards, so the
+    duplicate check does not catch them). Read them again and say "photographed twice" with the other photo name in
+    Unsure; approving joins the same patient.
   - A price quotation goes under Preventiv photos. Its total is **not** a payment (a quotation is never revenue):
     Paid is filled only from a clear "paguar / pagato / paid" amount or from what the owner says.
 - Names in normal capitals (CARMELINA → Carmelina); keep accents only when clearly written.
