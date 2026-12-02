@@ -139,7 +139,9 @@ STORAGES = {
     # Where encrypted backups are kept. Live: a separate bucket at a different provider (config/settings/prod.py).
     "backups": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
-        "OPTIONS": {"location": Path(env("BACKUP_ROOT", default=str(BASE_DIR / "backups"))), "base_url": None},
+        # Overwriting is safe (a stored copy is named by its own content) and saves a "does it exist?" check per file.
+        "OPTIONS": {"location": Path(env("BACKUP_ROOT", default=str(BASE_DIR / "backups"))), "base_url": None,
+                    "allow_overwrite": True},
     },
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024

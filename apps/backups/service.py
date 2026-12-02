@@ -67,11 +67,14 @@ def walk(storage, path=""):
         yield from walk(storage, f"{path}/{d}" if path else d)
 
 
-def _put(key, local_path):
+def _put(key, local_path, check_size=True):
+    """Copy a file to the backup storage. The size check costs one request; it is skipped for stored photo copies
+    (any upload error is still raised, and the weekly restore test checks every copy's fingerprint), because
+    Backblaze B2's free plan allows only 2,500 such checks a day."""
     store = backup_storage()
     with open(local_path, "rb") as f:
         saved = store.save(key, File(f))
-    if saved != key or store.size(saved) != Path(local_path).stat().st_size:
+    if saved != key or (check_size and store.size(saved) != Path(local_path).stat().st_size):
         raise BackupError(f"Copying {key} to the backup storage failed.")
 
 
@@ -165,9 +168,10 @@ def _store_file(name, tmp):
     stored = StoredFile.objects.filter(sha256=sha).first()
     if stored is None:
         stored = StoredFile(sha256=sha, size=size)
-        if not backup_storage().exists(stored.key):  # e.g. already there from before a database restore
-            crypto.encrypt_file(plain, tmp / "enc")
-            _put(stored.key, tmp / "enc")
+        # No "is it already there?" request first: a copy left from before a database restore has the same
+        # content, so it is simply written again.
+        crypto.encrypt_file(plain, tmp / "enc")
+        _put(stored.key, tmp / "enc", check_size=False)
         stored.save()
     return stored
 
@@ -186,6 +190,18 @@ def check_storage_address(storage=None):
             "Buckets, find the bucket's 'Endpoint' (like s3.eu-central-003.backblazeb2.com) and set "
             "BACKUP_STORAGE_ENDPOINT_URL=https://<that endpoint> and BACKUP_STORAGE_REGION=<the part after s3.>, "
             "e.g. eu-central-003. Then redeploy.")
+
+
+def explain(exc):
+    """The error as shown in Settings → Backups, with a plain hint when the storage refused access."""
+    text = f"{type(exc).__name__}: {exc}"
+    response = getattr(exc, "response", None)
+    if isinstance(response, dict) and response.get("ResponseMetadata", {}).get("HTTPStatusCode") == 403:
+        text += (" — The backup storage refused access (403). On Backblaze B2 this usually means a daily free limit "
+                 "was reached: open Backblaze → Caps & Alerts and raise the cap for Class B transactions (cents a "
+                 "month). Otherwise the application key was deleted or changed: check BACKUP_STORAGE_ACCESS_KEY_ID "
+                 "and BACKUP_STORAGE_SECRET_ACCESS_KEY in Coolify (docs/BACKUPS.md).")
+    return text[:4000]
 
 
 def run_backup(kind=BackupRun.Kind.DAILY):
@@ -233,7 +249,7 @@ def run_backup(kind=BackupRun.Kind.DAILY):
         run.status = BackupRun.Status.OK
     except Exception as exc:  # any failure is recorded and shown on the Today page
         run.status = BackupRun.Status.FAILED
-        run.error = f"{type(exc).__name__}: {exc}"[:4000]
+        run.error = explain(exc)
         BackupRunFile.objects.filter(run=run).delete()
         try:
             _delete(folder)
@@ -387,7 +403,7 @@ def restore_test(run=None):
         test.status = RestoreTest.Status.OK
     except Exception as exc:
         test.status = RestoreTest.Status.FAILED
-        test.error = f"{type(exc).__name__}: {exc}"[:4000]
+        test.error = explain(exc)
     test.finished_at = timezone.now()
     test.save()
     return test

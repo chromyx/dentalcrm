@@ -252,7 +252,8 @@ class TestBuckets:
             settings.STORAGES = {
                 **settings.STORAGES,
                 "private": {"BACKEND": "storages.backends.s3.S3Storage", "OPTIONS": {**opts, "bucket_name": "ddc-private"}},
-                "backups": {"BACKEND": "storages.backends.s3.S3Storage", "OPTIONS": {**opts, "bucket_name": "ddc-backups"}},
+                "backups": {"BACKEND": "storages.backends.s3.S3Storage",  # as in config/settings/prod.py
+                            "OPTIONS": {**opts, "bucket_name": "ddc-backups", "file_overwrite": True}},
             }
             yield s3
 
@@ -279,6 +280,21 @@ class TestBuckets:
         assert test.status == "ok", test.error
         assert test.files_checked == 1
 
+    def test_new_photos_cost_no_checks_on_the_backup_bucket(self, buckets):
+        """Backblaze B2's free plan allows 2,500 HeadObject requests a day, then answers 403 Forbidden (2026-12-02:
+        about 1,000 new paper-file photos at 3 checks each stopped the backups). Only the 3 folder files are checked."""
+        for i in range(5):
+            storages["private"].save(f"documents/paper/{i}.jpg", ContentFile(f"photo {i}".encode()))
+        heads = []
+        client = storages["backups"].connection.meta.client
+        client.meta.events.register("before-parameter-build.s3.HeadObject", lambda params, **kw: heads.append(params["Key"]))
+
+        run = service.run_backup("daily")
+        assert run.status == "ok", run.error
+        assert sorted(heads) == sorted(f"{run.folder}/{n}" for n in service.FILES)
+        assert len([k for k in self.keys(buckets, "ddc-backups") if k.startswith("objects/")]) == 5
+        assert service.restore_test(run).status == "ok"
+
     def test_photo_is_served_through_the_app_not_a_public_link(self, buckets, client, django_user_model):
         person = Person.objects.create(first_name="Cloud", last_name="Patient")
         person.photo.save("p.jpg", ContentFile(b"\xff\xd8\xff photo"), save=True)
@@ -287,6 +303,31 @@ class TestBuckets:
         client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
         response = client.get(reverse("people:photo", args=[person.pk]))
         assert b"".join(response.streaming_content) == b"\xff\xd8\xff photo"
+
+
+def test_storage_refusal_gets_a_plain_explanation():
+    from botocore.exceptions import ClientError
+
+    refused = ClientError({"Error": {"Code": "403", "Message": "Forbidden"},
+                           "ResponseMetadata": {"HTTPStatusCode": 403}}, "HeadObject")
+    text = service.explain(refused)
+    assert text.startswith("ClientError: An error occurred (403) when calling the HeadObject operation: Forbidden")
+    assert "Caps & Alerts" in text and "BACKUP_STORAGE_ACCESS_KEY_ID" in text
+    assert service.explain(ValueError("x")) == "ValueError: x"
+
+
+def test_copies_left_from_before_a_database_restore_are_written_again(clinic_data):
+    first = service.run_backup("daily")
+    assert first.status == "ok", first.error
+    # As after restoring an older database: the stored copies are in the bucket, but the records of them are not.
+    BackupRunFile.objects.all().delete()
+    StoredFile.objects.all().delete()
+    from apps.backups.models import FileFingerprint
+
+    FileFingerprint.objects.all().delete()
+    second = service.run_backup("daily")
+    assert second.status == "ok", second.error
+    assert len(objects_in_backup_storage()) == 1 and service.restore_test(second).status == "ok"
 
 
 def test_backblaze_website_address_gets_a_clear_message():

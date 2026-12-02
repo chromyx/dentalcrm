@@ -29,7 +29,7 @@
         <td>{{ run.started_at|date:"d.m.Y H:i" }}</td>
         <td>{{ run.get_kind_display }}</td>
         <td><strong class="{% if run.status == 'ok' %}ok-text{% elif run.status == 'failed' %}danger-text{% else %}muted{% endif %}">{{ run.get_status_display }}</strong>
-          {% if run.error %}<br><small class="muted">{{ run.error|truncatechars:200 }}</small>{% endif %}</td>
+          {% if run.error %}<br><small class="muted">{{ run.error|truncatechars:600 }}</small>{% endif %}</td>
         <td class="num">{% if run.status == 'ok' %}{{ run.media_files }} {% translate "files" %}{% endif %}</td>
       </tr>
     {% empty %}<tr><td class="muted">{% translate "No backups yet." %}</td></tr>{% endfor %}
@@ -43,7 +43,7 @@
     {% for t in tests %}
       <tr><td>{{ t.started_at|date:"d.m.Y H:i" }}</td>
         <td><strong class="{% if t.status == 'ok' %}ok-text{% elif t.status == 'failed' %}danger-text{% endif %}">{{ t.get_status_display }}</strong>
-          {% if t.error %}<br><small class="muted">{{ t.error|truncatechars:200 }}</small>{% endif %}</td>
+          {% if t.error %}<br><small class="muted">{{ t.error|truncatechars:600 }}</small>{% endif %}</td>
         <td>{% if t.status == 'ok' %}{% blocktranslate with t=t.tables_checked f=t.files_checked %}{{ t }} tables and {{ f }} files matched{% endblocktranslate %}{% endif %}</td></tr>
     {% endfor %}
   </table>

@@ -18,7 +18,7 @@ Times are clinic time (Europe/Tirane). The jobs run by themselves in the backgro
    - **Unchanged files** are recognised by size and date without being read again.
 3. **File list:** each backup also stores an encrypted list of which file had which content that night, so **any kept night can be restored exactly**, even if the database is lost.
 4. **Encryption:** everything is encrypted with **your backup key** (AES + an integrity check). A damaged or tampered file is detected.
-5. **Verification:** the database dump is decrypted again straight away and checked. Every new file copy is checked by size. Only then is the backup marked **OK**.
+5. **Verification:** the database dump is decrypted again straight away and checked, and the backup's own three files are checked by size. A failed photo upload stops the backup with an error; each photo copy is then fully checked against its fingerprint by the weekly restore test. Only then is the backup marked **OK**.
 6. **Retention:** daily backups are kept 14 days and monthly backups 12 months. **File copies that no kept backup needs any more are deleted automatically.**
 
 **Why this matters (COSTS.md):** at 50 patients a month, copying all photos every night would grow to about 1 TB of backups in a year. Now backups stay about the size of the photo collection itself.
@@ -70,6 +70,13 @@ For when the database or server is lost. Take your time; nothing here is rushed.
 5. **Run a fresh backup** (`backup_now`) once everything works.
 
 **Expected time:** minutes for the database. Photos take longer the more there are.
+
+## If a backup fails with "403 Forbidden"
+The backup storage (Backblaze B2) refused a request. Settings → Backups shows the reason with a short hint.
+- **Most likely: a daily free limit.** B2's free plan allows 2,500 "Class B" requests a day (checking or downloading a file; it resets at 01:00 Tirana time, midnight UTC). Since 2026-12-02 a backup makes only 3 of these, however many photos are new, but the **Sunday restore test downloads every stored photo**: one request per photo. Once there are more than ~2,400 photos it needs a higher cap.
+  **Fix:** Backblaze → **Caps & Alerts** → set the **Class B Transactions** daily cap to e.g. **$1** (a payment method must be on the account). The real cost is tiny: $0.004 per 10,000 requests, so a few cents a month. Then press **Back up now** and **Test a restore now**.
+- **Otherwise: the application key.** If Caps & Alerts shows no cap reached, check in Backblaze → Application Keys that the key still exists and is for `ddc-backups` with Read and Write, and that `BACKUP_STORAGE_ACCESS_KEY_ID` / `BACKUP_STORAGE_SECRET_ACCESS_KEY` in Coolify match it. Redeploy after changing them.
+- A failed backup loses nothing: photo copies already made are kept and not uploaded again; the next backup continues from there.
 
 ## If the hosting company or storage fails
 - **Hosting gone, backup storage fine:** set up new hosting (DEPLOY.md), then follow the disaster recovery above.

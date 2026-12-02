@@ -28,7 +28,7 @@ def _endpoint(url):
     return f"{parts.scheme}://{parts.netloc}" if parts.scheme and parts.netloc else url
 
 
-def _bucket(prefix):
+def _bucket(prefix, overwrite=False):
     """A private S3-compatible bucket (Cloudflare R2, Backblaze B2...). Files are never public: the app streams them
     after checking the login, and any signed link expires after 5 minutes."""
     return {
@@ -40,7 +40,7 @@ def _bucket(prefix):
             "secret_key": env(f"{prefix}_SECRET_ACCESS_KEY"),  # noqa: F405
             "region_name": env(f"{prefix}_REGION", default="auto"),  # noqa: F405
             "default_acl": None, "querystring_auth": True, "querystring_expire": 300,
-            "file_overwrite": False, "signature_version": "s3v4",
+            "file_overwrite": overwrite, "signature_version": "s3v4",
         },
     }
 
@@ -52,7 +52,9 @@ STORAGES = {
 if env("PRIVATE_STORAGE_BUCKET", default=""):  # noqa: F405
     STORAGES["private"] = _bucket("PRIVATE_STORAGE")
 if env("BACKUP_STORAGE_BUCKET", default=""):  # noqa: F405
-    STORAGES["backups"] = _bucket("BACKUP_STORAGE")
+    # Backup copies are named by their own content, so overwriting is harmless. It also spares a "does it exist?"
+    # request per file: Backblaze B2's free plan allows 2,500 of those a day and then refuses with 403 Forbidden.
+    STORAGES["backups"] = _bucket("BACKUP_STORAGE", overwrite=True)
 
 # HSTS preload is a long-term commitment to the browsers' HTTPS list; decide after go-live (docs/DEPLOY.md).
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
