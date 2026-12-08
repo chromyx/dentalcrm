@@ -114,6 +114,15 @@ Base address `https://dentalcrm.2.28.204.105.sslip.io/documents/paper-files/read
 Read each batch as above, send the results, then the next batch, until nothing is waiting. The owner approves on
 the review screen. Delete each `paper_batches/` folder once its results are accepted.
 
+**From the owner's PC (desktop app, 2026-12-08):** the owner saves the key with
+`Set-Content -NoNewline paper_batches\.reader_key (Read-Host "Paste the reader key")` in the project folder
+(git ignores `paper_batches/`); the reader sends `Authorization: Bearer <file contents>` and never prints it.
+No Docker or Pillow needed: the batch photos are already ~1400 px, so the reader opens them directly and skips
+`crop_card_tops`. The owner says **"run batch"**; the main session gives **one batch (`size=50`) to a fresh subagent**
+(this section + the reading rules below are its whole brief); the subagent reports patients read, Unsure count,
+photos still waiting and any `errors`, then stops. When `status/` shows 0 photos waiting: the owner approves
+(Approve all), turns the key off, and `paper_batches/` is deleted.
+
 ## Old paper cards (Excel import, 2026-11-30)
 The older way for a whole folder at once: Claude reads the photos into an Excel list, the owner checks it, the
 command imports it. The page above reuses the same import (`import_row`) and the reading rules below.
