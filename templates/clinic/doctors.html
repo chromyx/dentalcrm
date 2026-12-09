@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Doctors" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Doctors" %}</h1>
+<p class="muted">{% translate "The names staff pick in Klinika and see on the receipt. A doctor who left is switched off, never deleted." %}</p>
+<form method="post" class="form card">
+  {% csrf_token %}
+  {{ formset.management_form }}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Active" %}</th><th>{% translate "Order" %}</th></tr></thead>
+    <tbody>
+    {% for f in formset %}
+      <tr>
+        <td>{{ f.id }}{{ f.name }}{% for e in f.name.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
+        <td>{{ f.active }}</td>
+        <td style="max-width:90px">{{ f.order }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <button class="btn primary" type="submit">{% translate "Save" %}</button>
+</form>
+{% endblock %}

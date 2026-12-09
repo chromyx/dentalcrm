@@ -1,0 +1,20 @@
+.rc { color: #1b1617; }
+.rc table { width: 100%; border-collapse: collapse; }
+.rc th { text-align: left; font-weight: 600; }
+.rc .num { text-align: right; white-space: nowrap; }
+.rc-head { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+.rc-logo { max-height: 90px; max-width: 45%; }
+.rc-clinic { text-align: right; font-size: .9em; line-height: 1.4; }
+.rc-name { font-weight: 700; font-size: 1.15em; letter-spacing: .04em; text-transform: uppercase; }
+.rc-title { font-size: 1.35em; font-weight: 600; margin: 18px 0 10px; }
+.rc-facts { margin-bottom: 14px; }
+.rc-facts th { width: 30%; color: #5a5053; font-weight: 500; padding: 2px 0; }
+.rc-table thead th { border-bottom: 2px solid {{ clinic.pdf_header_color|default:"#967E80" }}; padding: 6px 4px; }
+.rc-table td { border-bottom: 1px solid #dcd7d8; padding: 7px 4px; vertical-align: top; }
+.rc-teeth { font-size: .82em; color: #5a5053; }
+.rc-totals { margin-top: 10px; width: 60% !important; margin-left: auto; }
+.rc-totals th, .rc-totals td { padding: 3px 4px; }
+.rc-grand th, .rc-grand td { font-size: 1.15em; font-weight: 700; border-top: 2px solid {{ clinic.pdf_header_color|default:"#967E80" }}; padding-top: 6px; }
+.rc-foot { display: flex; gap: 14px; align-items: center; margin-top: 22px; }
+.rc-qr { width: 110px; height: 110px; image-rendering: pixelated; }
+.rc-note { font-size: .8em; color: #5a5053; }

@@ -1031,3 +1031,34 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .paper-review > .card:first-of-type { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
   .paper-review .paper-photos { grid-template-columns: 1fr; }
 }
+
+/* ---------- Klinika (local patients, receipts: docs/PLAN_KLINIKA.md) ---------- */
+.big-add { display: flex; align-items: center; gap: 18px; padding: 22px 26px; margin-bottom: 16px; border-radius: var(--radius); background: var(--brand); color: var(--brand-ink); text-decoration: none; box-shadow: var(--shadow); }
+.big-add:hover { background: var(--brand-dark); }
+.big-add-plus { font-size: 2.6rem; line-height: 1; font-weight: 300; width: 64px; height: 64px; flex: none; border-radius: 50%; background: rgba(255,255,255,.18); display: inline-flex; align-items: center; justify-content: center; }
+.big-add strong { display: block; font-size: 1.45rem; }
+.big-add small { display: block; opacity: .9; }
+.k-form { max-width: 980px; }
+.k-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+.k-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1.3fr) auto; gap: 6px 10px; align-items: end; padding: 10px 0; border-top: 1px solid var(--line); }
+.k-row label { display: flex; flex-direction: column; gap: 4px; }
+.k-row .teeth-grid, .k-row .k-sum { grid-column: 1 / -1; }
+.k-row .k-sum:empty { display: none; }
+.k-remove { min-height: 42px; }
+.k-total { font-size: 1.2rem; margin: 14px 0 0; text-align: right; }
+.k-total strong { font-size: 1.5rem; }
+.k-save { position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(transparent, var(--bg) 35%); }
+.k-save-btn { width: 100%; min-height: 56px; font-size: 1.15rem; font-weight: 650; }
+.k-receipt { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.k-print { display: flex; flex-direction: column; gap: 8px; }
+.k-print .btn { min-height: 52px; font-size: 1.05rem; }
+.k-frame { position: absolute; width: 0; height: 0; border: 0; visibility: hidden; }
+@media (max-width: 899px) {
+  .k-grid3 { grid-template-columns: 1fr; }
+  .k-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .k-row .k-svc { grid-column: 1 / -1; }
+  .k-receipt { grid-template-columns: 1fr; }
+  .k-receipt > div:last-child { order: -1; }
+  .k-save { bottom: var(--bottom-bar); }
+  .big-add { padding: 18px; }
+}

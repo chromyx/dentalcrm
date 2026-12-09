@@ -1,0 +1,60 @@
+{% load i18n money %}<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ receipt.number }}</title>
+<style>
+  /* 80mm Xprinter: 72mm printable. Paper size comes from the printer driver; Chrome margins "None". */
+  @page { margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { width: 72mm; margin: 0 auto; padding: 2mm 0 6mm; font: 12px/1.35 Arial, Helvetica, sans-serif; color: #000; }
+  .c { text-align: center; }
+  .name { font-size: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .small { font-size: 10.5px; }
+  hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { vertical-align: top; padding: 2px 0; }
+  .num { text-align: right; white-space: nowrap; padding-left: 6px; }
+  .grand td { font-size: 15px; font-weight: 700; padding-top: 4px; }
+  .qr { width: 32mm; height: 32mm; image-rendering: pixelated; display: block; margin: 6px auto 2px; }
+  .screen { margin: 16px auto; text-align: center; }
+  .screen button { font: inherit; font-size: 15px; padding: 10px 18px; }
+  @media print { .screen { display: none; } }
+</style>
+</head>
+<body>
+  <div class="c">
+    <div class="name">{{ clinic.name }}</div>
+    {% if clinic.tax_id %}<div class="small">NIPT: {{ clinic.tax_id }}</div>{% endif %}
+    {% if clinic.address %}<div class="small">{{ clinic.address|linebreaksbr }}</div>{% endif %}
+    {% if clinic.phone %}<div class="small">Tel: {{ clinic.phone }}</div>{% endif %}
+  </div>
+  <hr>
+  <table>
+    <tr><td><strong>{% translate "Receipt" %}</strong></td><td class="num"><strong>{{ receipt.number }}</strong></td></tr>
+    <tr><td>{% translate "Date" %}</td><td class="num">{{ visit.date|date:"d/m/Y" }} {% now "H:i" %}</td></tr>
+    {% if visit.doctor %}<tr><td>{% translate "Doctor" %}</td><td class="num">{{ visit.doctor }}</td></tr>{% endif %}
+    <tr><td>{% translate "Patient" %}</td><td class="num">{{ person.display_name }}</td></tr>
+  </table>
+  <hr>
+  <table>
+    {% for item in items %}
+    <tr><td colspan="2">{{ item.name }}{% if item.teeth %} <span class="small">({{ item.teeth|join:", " }})</span>{% endif %}</td></tr>
+    <tr><td class="small">{% if item.quantity > 1 %}{{ item.quantity }} × {% money item.unit_price currency %}{% endif %}</td><td class="num">{% money item.amount currency %}</td></tr>
+    {% endfor %}
+  </table>
+  <hr>
+  <table>
+    {% if visit.discount %}<tr><td>{% translate "Discount" %}</td><td class="num">−{% money visit.discount currency %}</td></tr>{% endif %}
+    <tr class="grand"><td>{% translate "Total" %}</td><td class="num">{% money total currency %}</td></tr>
+    <tr><td>{% translate "Paid" %}</td><td class="num">{% money paid currency %}</td></tr>
+    {% if remaining > 0 %}<tr><td>{% translate "Still to pay" %}</td><td class="num">{% money remaining currency %}</td></tr>{% endif %}
+  </table>
+  <hr>
+  <img class="qr" src="{{ qr }}" alt="QR">
+  <div class="c small">{% if receipt.nivf %}NIVF: {{ receipt.nivf }}{% else %}{% translate "Not a fiscal invoice: the fiscal invoice is issued separately." %}{% endif %}</div>
+  <div class="c" style="margin-top:6px"><strong>{% translate "Thank you!" %}</strong></div>
+  <div class="screen"><button type="button" onclick="window.print()">🖨 {% translate "Print" %}</button></div>
+</body>
+</html>

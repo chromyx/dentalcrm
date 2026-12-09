@@ -1,0 +1,7101 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 20:21+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/accounts/views_users.py:20
+msgid "Staff: daily work"
+msgstr ""
+
+#: apps/accounts/views_users.py:21
+msgid ""
+"Admin: also price list, preventiv texts and clinic settings; no downloads"
+msgstr ""
+
+#: apps/accounts/views_users.py:22
+msgid "Owner: everything, users, Meta, backups, history, downloads"
+msgstr ""
+
+#: apps/accounts/views_users.py:30
+msgid "role"
+msgstr ""
+
+#: apps/accounts/views_users.py:31
+msgid "starting password"
+msgstr ""
+
+#: apps/accounts/views_users.py:32
+msgid ""
+"At least 12 characters. Tell it to the person in person; they can change it "
+"after logging in."
+msgstr ""
+
+#: apps/accounts/views_users.py:37
+msgid "can log in"
+msgstr ""
+
+#: apps/accounts/views_users.py:56
+msgid "Another user already has this email."
+msgstr ""
+
+#: apps/accounts/views_users.py:82
+msgid "new password"
+msgstr ""
+
+#: apps/accounts/views_users.py:83
+msgid "At least 12 characters."
+msgstr ""
+
+#: apps/accounts/views_users.py:111
+#, python-format
+msgid "New password set for %(name)s."
+msgstr ""
+
+#: apps/accounts/views_users.py:115
+#, python-format
+msgid "%(name)s saved."
+msgstr ""
+
+#: apps/audit/models.py:16 templates/documents/paper_files.html:133
+msgid "Created"
+msgstr ""
+
+#: apps/audit/models.py:17
+msgid "Changed"
+msgstr ""
+
+#: apps/audit/models.py:18
+msgid "Deleted"
+msgstr ""
+
+#: apps/audit/models.py:19 templates/people/archived.html:3
+#: templates/people/archived.html:4 templates/people/archived.html:7
+#: templates/people/patient_list.html:8
+msgid "Archived"
+msgstr ""
+
+#: apps/audit/models.py:20
+msgid "Restored"
+msgstr ""
+
+#: apps/audit/models.py:21
+msgid "Logged in"
+msgstr ""
+
+#: apps/audit/models.py:22
+msgid "Logged out"
+msgstr ""
+
+#: apps/backups/models.py:9
+msgid "Daily"
+msgstr ""
+
+#: apps/backups/models.py:10
+msgid "Monthly"
+msgstr ""
+
+#: apps/backups/models.py:11
+msgid "Manual"
+msgstr ""
+
+#: apps/backups/models.py:14 apps/backups/models.py:46
+msgid "Running"
+msgstr ""
+
+#: apps/backups/models.py:15 apps/backups/models.py:47
+#: templates/marketing/meta.html:96
+msgid "OK"
+msgstr ""
+
+#: apps/backups/models.py:16 apps/backups/models.py:48
+#: templates/marketing/meta.html:96
+msgid "Failed"
+msgstr ""
+
+#: apps/backups/models.py:17
+msgid "Removed (older than the retention period)"
+msgstr ""
+
+#: apps/backups/models.py:19 apps/catalogue/models.py:140
+#: apps/documents/models.py:125
+msgid "kind"
+msgstr ""
+
+#: apps/backups/models.py:20 apps/documents/models.py:84
+#: apps/finance/models.py:81 apps/finance/models.py:149
+#: apps/people/models.py:299 apps/quotations/models.py:70
+#: apps/visits/models.py:28 apps/visits/models.py:138
+msgid "status"
+msgstr ""
+
+#: apps/backups/models.py:21 templates/quotations/list.html:25
+msgid "started"
+msgstr ""
+
+#: apps/backups/models.py:22
+msgid "finished"
+msgstr ""
+
+#: apps/backups/models.py:28
+msgid "verified"
+msgstr ""
+
+#: apps/backups/views.py:47
+msgid ""
+"Backup started. It runs in the background; refresh this page in a minute."
+msgstr ""
+
+#: apps/backups/views.py:55
+msgid ""
+"Restore test started. It runs in the background; refresh this page in a "
+"minute."
+msgstr ""
+
+#: apps/catalogue/forms.py:29
+msgid "Write the name in English or Italian."
+msgstr ""
+
+#: apps/catalogue/forms.py:34
+msgid "The standard price should not be lower than the price."
+msgstr ""
+
+#: apps/catalogue/models.py:28 apps/catalogue/models.py:55
+msgid "name (English)"
+msgstr ""
+
+#: apps/catalogue/models.py:29 apps/catalogue/models.py:56
+msgid "name (Italian)"
+msgstr ""
+
+#: apps/catalogue/models.py:30 apps/catalogue/models.py:76
+#: apps/catalogue/models.py:155 apps/clinic/models.py:18
+#: apps/documents/models.py:124
+msgid "order"
+msgstr ""
+
+#: apps/catalogue/models.py:34
+msgid "service category"
+msgstr ""
+
+#: apps/catalogue/models.py:35
+msgid "service categories"
+msgstr ""
+
+#: apps/catalogue/models.py:43
+msgid "each"
+msgstr ""
+
+#: apps/catalogue/models.py:44
+msgid "per arch"
+msgstr ""
+
+#: apps/catalogue/models.py:45
+msgid "per treatment"
+msgstr ""
+
+#: apps/catalogue/models.py:46
+msgid "per gram"
+msgstr ""
+
+#: apps/catalogue/models.py:47
+msgid "per session"
+msgstr ""
+
+#: apps/catalogue/models.py:50
+msgid "none"
+msgstr ""
+
+#: apps/catalogue/models.py:51 templates/quotations/pdf.html:243
+msgid "Not included in the offer"
+msgstr ""
+
+#: apps/catalogue/models.py:52 templates/quotations/pdf.html:243
+msgid "Not included unless mentioned in the offer"
+msgstr ""
+
+#: apps/catalogue/models.py:54 apps/finance/models.py:141
+msgid "category"
+msgstr ""
+
+#: apps/catalogue/models.py:57
+msgid "description (English)"
+msgstr ""
+
+#: apps/catalogue/models.py:58
+msgid "description (Italian)"
+msgstr ""
+
+#: apps/catalogue/models.py:59
+msgid "unit"
+msgstr ""
+
+#: apps/catalogue/models.py:60 apps/quotations/models.py:147
+#: apps/visits/forms.py:75 apps/visits/models.py:109
+msgid "price"
+msgstr ""
+
+#: apps/catalogue/models.py:62 apps/quotations/forms.py:117
+#: apps/quotations/models.py:148
+msgid "standard price"
+msgstr ""
+
+#: apps/catalogue/models.py:63
+msgid ""
+"Optional. Shown crossed out next to the price when a preventiv shows savings."
+msgstr ""
+
+#: apps/catalogue/models.py:65 apps/clinic/forms.py:30
+#: apps/finance/models.py:84 apps/finance/models.py:145
+#: apps/marketing/models.py:93 apps/quotations/forms.py:59
+#: apps/quotations/models.py:72 apps/visits/models.py:32
+msgid "currency"
+msgstr ""
+
+#: apps/catalogue/models.py:67 apps/quotations/models.py:149
+#: apps/visits/models.py:110
+msgid "included (free)"
+msgstr ""
+
+#: apps/catalogue/models.py:67
+msgid "Shown as INCLUDED instead of a price, e.g. 3D scan."
+msgstr ""
+
+#: apps/catalogue/models.py:70
+msgid "note on the printed price list"
+msgstr ""
+
+#: apps/catalogue/models.py:71
+msgid ""
+"Printed next to the price on the price list page at the end of every "
+"preventiv."
+msgstr ""
+
+#: apps/catalogue/models.py:72
+msgid "warranty (English)"
+msgstr ""
+
+#: apps/catalogue/models.py:73
+msgid "warranty (Italian)"
+msgstr ""
+
+#: apps/catalogue/models.py:74 apps/catalogue/models.py:94
+#: apps/catalogue/models.py:154 apps/clinic/models.py:17
+#: apps/people/models.py:22
+msgid "active"
+msgstr ""
+
+#: apps/catalogue/models.py:74
+msgid "Inactive services are hidden when building a preventiv."
+msgstr ""
+
+#: apps/catalogue/models.py:75
+msgid "internal notes"
+msgstr ""
+
+#: apps/catalogue/models.py:82 apps/catalogue/models.py:111
+msgid "service"
+msgstr ""
+
+#: apps/catalogue/models.py:83
+msgid "services"
+msgstr ""
+
+#: apps/catalogue/models.py:92 apps/clinic/models.py:16 apps/core/models.py:163
+#: apps/marketing/models.py:147 apps/people/models.py:21
+msgid "name"
+msgstr ""
+
+#: apps/catalogue/models.py:93 apps/finance/models.py:142
+#: apps/quotations/models.py:143
+msgid "description"
+msgstr ""
+
+#: apps/catalogue/models.py:99
+msgid "package"
+msgstr ""
+
+#: apps/catalogue/models.py:100
+msgid "packages"
+msgstr ""
+
+#: apps/catalogue/models.py:112 apps/quotations/models.py:146
+#: apps/visits/models.py:108
+msgid "quantity"
+msgstr ""
+
+#: apps/catalogue/models.py:113 apps/documents/models.py:44
+#: apps/finance/models.py:88 apps/finance/models.py:151
+#: apps/quotations/forms.py:119 apps/quotations/models.py:145
+#: apps/quotations/models.py:187 apps/visits/models.py:47
+#: templates/catalogue/package_list.html:17
+msgid "visit"
+msgstr ""
+
+#: apps/catalogue/models.py:113
+msgid "1, 2… or empty."
+msgstr ""
+
+#: apps/catalogue/models.py:131
+msgid "Included services"
+msgstr ""
+
+#: apps/catalogue/models.py:132 apps/finance/models.py:65
+#: templates/clinic/register.html:43 templates/finance/_tab.html:13
+#: templates/people/person_detail.html:69 templates/quotations/pdf.html:207
+#: templates/visits/_tab.html:23
+msgid "Payment"
+msgstr ""
+
+#: apps/catalogue/models.py:133
+msgid "Clinical phases"
+msgstr ""
+
+#: apps/catalogue/models.py:134
+msgid "Materials and quality"
+msgstr ""
+
+#: apps/catalogue/models.py:135
+msgid "Warranty"
+msgstr ""
+
+#: apps/catalogue/models.py:136
+msgid "Diagnostics"
+msgstr ""
+
+#: apps/catalogue/models.py:137
+msgid "Clinical note"
+msgstr ""
+
+#: apps/catalogue/models.py:138 apps/documents/models.py:29
+#: apps/documents/models.py:115 apps/finance/models.py:77
+#: apps/finance/models.py:121 apps/people/models.py:246
+msgid "Other"
+msgstr ""
+
+#: apps/catalogue/models.py:141
+msgid "title (English)"
+msgstr ""
+
+#: apps/catalogue/models.py:142
+msgid "title (Italian)"
+msgstr ""
+
+#: apps/catalogue/models.py:143
+msgid "text (English)"
+msgstr ""
+
+#: apps/catalogue/models.py:144
+msgid "text (Italian)"
+msgstr ""
+
+#: apps/catalogue/models.py:145 templates/catalogue/text_list.html:17
+msgid "ticked by default"
+msgstr ""
+
+#: apps/catalogue/models.py:145
+msgid "Pre-ticked on every new preventiv."
+msgstr ""
+
+#: apps/catalogue/models.py:147
+msgid "default text for visit"
+msgstr ""
+
+#: apps/catalogue/models.py:148
+msgid ""
+"Used automatically as the description of visit 1, 2… when a preventiv has "
+"treatments for it."
+msgstr ""
+
+#: apps/catalogue/models.py:151
+msgid "suggest when total is above (EUR)"
+msgstr ""
+
+#: apps/catalogue/models.py:152
+msgid "Optional. Only a suggestion: you still decide whether to include it."
+msgstr ""
+
+#: apps/catalogue/models.py:160
+msgid "text block"
+msgstr ""
+
+#: apps/catalogue/models.py:161
+msgid "text blocks"
+msgstr ""
+
+#: apps/catalogue/views.py:30
+#, python-format
+msgid "Added %(name)s."
+msgstr ""
+
+#: apps/catalogue/views.py:37 apps/catalogue/views.py:59
+#, python-format
+msgid "Saved %(name)s."
+msgstr ""
+
+#: apps/catalogue/views.py:44
+msgid "Category added."
+msgstr ""
+
+#: apps/catalogue/views.py:69
+#, python-format
+msgid "%(name)s removed from the price list. Old preventivi keep their copy."
+msgstr ""
+
+#: apps/catalogue/views.py:94
+msgid "Package saved."
+msgstr ""
+
+#: apps/catalogue/views.py:103
+msgid "Package removed."
+msgstr ""
+
+#: apps/catalogue/views.py:118
+msgid "Text saved."
+msgstr ""
+
+#: apps/catalogue/views.py:127
+msgid "Text removed."
+msgstr ""
+
+#: apps/clinic/forms.py:17
+msgid "X-ray"
+msgstr ""
+
+#: apps/clinic/forms.py:17
+msgid "Photo before"
+msgstr ""
+
+#: apps/clinic/forms.py:18
+msgid "Photo after"
+msgstr ""
+
+#: apps/clinic/forms.py:23 apps/people/forms.py:148 apps/people/models.py:37
+msgid "first name"
+msgstr ""
+
+#: apps/clinic/forms.py:24 apps/people/forms.py:149 apps/people/models.py:38
+msgid "last name"
+msgstr ""
+
+#: apps/clinic/forms.py:25 apps/core/models.py:76 apps/people/forms.py:107
+#: apps/people/models.py:43
+msgid "phone"
+msgstr ""
+
+#: apps/clinic/forms.py:26 apps/clinic/models.py:22 apps/visits/models.py:40
+msgid "doctor"
+msgstr ""
+
+#: apps/clinic/forms.py:28 apps/finance/models.py:85 apps/finance/models.py:146
+#: apps/marketing/models.py:89 apps/people/forms.py:211
+#: apps/visits/models.py:29
+msgid "date"
+msgstr ""
+
+#: apps/clinic/forms.py:31
+msgid "paid now"
+msgstr ""
+
+#: apps/clinic/forms.py:32 apps/finance/models.py:86
+msgid "how they paid"
+msgstr ""
+
+#: apps/clinic/forms.py:33
+msgid "photos are"
+msgstr ""
+
+#: apps/clinic/forms.py:34
+msgid "note (never printed)"
+msgstr ""
+
+#: apps/clinic/forms.py:52 apps/clinic/services.py:42
+msgid "Write the patient's name."
+msgstr ""
+
+#: apps/clinic/forms.py:67
+#, python-format
+msgid "Row %(n)s: write the treatment."
+msgstr ""
+
+#: apps/clinic/forms.py:72
+#, python-format
+msgid "Row %(n)s: %(error)s"
+msgstr ""
+
+#: apps/clinic/forms.py:80
+#, python-format
+msgid "Row %(n)s: the price must be a number."
+msgstr ""
+
+#: apps/clinic/forms.py:83
+#, python-format
+msgid "Row %(n)s: write the price."
+msgstr ""
+
+#: apps/clinic/models.py:23
+msgid "doctors"
+msgstr ""
+
+#: apps/clinic/models.py:42
+msgid "QR link works"
+msgstr ""
+
+#: apps/clinic/models.py:43
+msgid "NIVF of the fiscal invoice"
+msgstr ""
+
+#: apps/clinic/models.py:44
+msgid "From DentalSoft or the fiscal device, if a fiscal invoice was made."
+msgstr ""
+
+#: apps/clinic/models.py:50 apps/finance/models.py:152
+#: templates/finance/_tab.html:27 templates/finance/_tab.html:49
+msgid "receipt"
+msgstr ""
+
+#: apps/clinic/models.py:51
+msgid "receipts"
+msgstr ""
+
+#: apps/clinic/services.py:39 apps/quotations/services.py:269
+msgid "Add at least one treatment."
+msgstr ""
+
+#: apps/clinic/services.py:52
+msgid "The amount paid cannot be negative."
+msgstr ""
+
+#: apps/clinic/views.py:73
+#, python-format
+msgid "Saved. Receipt %(number)s is ready to print."
+msgstr ""
+
+#: apps/clinic/views.py:79 apps/quotations/views.py:128 apps/visits/views.py:58
+msgid "Please check the highlighted fields. Nothing was saved."
+msgstr ""
+
+#: apps/clinic/views.py:121 apps/documents/views.py:93 apps/gcal/views.py:47
+#: apps/marketing/views.py:59 apps/quotations/views.py:173
+msgid "Saved."
+msgstr ""
+
+#: apps/clinic/views.py:173
+msgid "Doctors saved."
+msgstr ""
+
+#: apps/core/forms.py:16 apps/core/models.py:78
+msgid "website"
+msgstr ""
+
+#: apps/core/forms.py:17 apps/core/models.py:80
+msgid "Google Maps link"
+msgstr ""
+
+#: apps/core/forms.py:18 apps/core/models.py:81
+msgid ""
+"The clinic on Google Maps: reviews and location. Printed as a link at the "
+"end of every preventiv."
+msgstr ""
+
+#: apps/core/forms.py:44
+msgid "Use a two-letter country code such as IT or AL."
+msgstr ""
+
+#: apps/core/forms.py:50
+msgid "Use letters and numbers only."
+msgstr ""
+
+#: apps/core/forms.py:69
+msgid "Choose a PDF file."
+msgstr ""
+
+#: apps/core/forms.py:71
+msgid "The PDF must be smaller than 10 MB."
+msgstr ""
+
+#: apps/core/forms.py:78
+msgid "This file is not a readable PDF (or it is password protected)."
+msgstr ""
+
+#: apps/core/forms.py:93 apps/core/forms.py:121
+msgid "Choose an image file."
+msgstr ""
+
+#: apps/core/forms.py:95
+msgid "The logo must be smaller than 2 MB."
+msgstr ""
+
+#: apps/core/forms.py:102 apps/core/forms.py:133 apps/core/images.py:28
+msgid "This file is not a readable image."
+msgstr ""
+
+#: apps/core/forms.py:104 apps/core/forms.py:135
+msgid "Use a PNG, JPEG or WEBP image."
+msgstr ""
+
+#: apps/core/forms.py:123
+msgid "The image must be smaller than 2 MB."
+msgstr ""
+
+#: apps/core/images.py:21
+#, python-format
+msgid "The image must be smaller than %(mb)s MB."
+msgstr ""
+
+#: apps/core/images.py:32
+msgid ""
+"This image type isn't supported. Use a photo (JPEG, PNG, WEBP or iPhone "
+"HEIC)."
+msgstr ""
+
+#: apps/core/live.py:60
+#, python-format
+msgid ""
+"%(who)s saved this at %(time)s, after you opened it. Nothing of yours was "
+"saved yet: your changes are still here. Check what changed, then save again."
+msgstr ""
+
+#: apps/core/live.py:62
+msgid ""
+"Someone else saved this after you opened it. Nothing of yours was saved yet: "
+"your changes are still here. Check what changed, then save again."
+msgstr ""
+
+#: apps/core/models.py:12
+msgid "Use a colour like #967E80."
+msgstr ""
+
+#: apps/core/models.py:27 templates/people/_duplicates.html:7
+msgid "archived"
+msgstr ""
+
+#: apps/core/models.py:51
+msgid "Records are archived, not deleted. Use archive() instead."
+msgstr ""
+
+#: apps/core/models.py:60
+msgid "sample data"
+msgstr ""
+
+#: apps/core/models.py:72
+msgid "clinic name"
+msgstr ""
+
+#: apps/core/models.py:73
+msgid "legal / company name"
+msgstr ""
+
+#: apps/core/models.py:74
+msgid "tax number (NIPT)"
+msgstr ""
+
+#: apps/core/models.py:75 apps/people/models.py:56
+msgid "address"
+msgstr ""
+
+#: apps/core/models.py:77 apps/people/forms.py:108 apps/people/models.py:45
+msgid "email"
+msgstr ""
+
+#: apps/core/models.py:82
+msgid "logo"
+msgstr ""
+
+#: apps/core/models.py:83
+msgid "app icon"
+msgstr ""
+
+#: apps/core/models.py:84
+msgid "The picture in the browser tab and on the phone's home screen."
+msgstr ""
+
+#: apps/core/models.py:85
+msgid "warranty PDF"
+msgstr ""
+
+#: apps/core/models.py:86
+msgid "Added as the last pages of every preventiv PDF."
+msgstr ""
+
+#: apps/core/models.py:89
+msgid "default phone country"
+msgstr ""
+
+#: apps/core/models.py:90
+msgid ""
+"Used when a phone number is typed without +country code. Two letters, e.g. "
+"IT, AL."
+msgstr ""
+
+#: apps/core/models.py:93
+msgid "lead turns red after (days without contact)"
+msgstr ""
+
+#: apps/core/models.py:94
+msgid "On the lead board and the Today page."
+msgstr ""
+
+#: apps/core/models.py:97
+msgid "default preventiv currency"
+msgstr ""
+
+#: apps/core/models.py:99
+msgid "preventiv validity (days)"
+msgstr ""
+
+#: apps/core/models.py:101
+msgid "preventiv reference prefix"
+msgstr ""
+
+#: apps/core/models.py:102
+msgid ""
+"References look like DDC1026-MF: prefix, month and year, patient initials."
+msgstr ""
+
+#: apps/core/models.py:105
+msgid "follow up a sent preventiv after (days)"
+msgstr ""
+
+#: apps/core/models.py:106
+msgid ""
+"0 = off. Otherwise a follow-up is planned automatically when a preventiv is "
+"marked as sent."
+msgstr ""
+
+#: apps/core/models.py:109
+msgid "suggest 'included services' above (EUR)"
+msgstr ""
+
+#: apps/core/models.py:111
+msgid ""
+"Only a suggestion when building a preventiv. Nothing is added automatically."
+msgstr ""
+
+#: apps/core/models.py:114
+msgid "PDF header colour"
+msgstr ""
+
+#: apps/core/models.py:115
+msgid "PDF section colour"
+msgstr ""
+
+#: apps/core/models.py:116
+msgid "PDF total colour"
+msgstr ""
+
+#: apps/core/models.py:117
+msgid "show cents on PDFs"
+msgstr ""
+
+#: apps/core/models.py:122 apps/core/models.py:123
+msgid "clinic settings"
+msgstr ""
+
+#: apps/core/models.py:164
+msgid "colour"
+msgstr ""
+
+#: apps/core/models.py:195
+msgid "lek per 1 euro"
+msgstr ""
+
+#: apps/core/models.py:197
+msgid "valid from"
+msgstr ""
+
+#: apps/core/models.py:198 apps/finance/models.py:89
+#: apps/marketing/models.py:98 apps/people/forms.py:37
+#: apps/people/models.py:176 apps/people/models.py:183
+#: apps/visits/models.py:139
+msgid "note"
+msgstr ""
+
+#: apps/core/navigation.py:25 apps/people/models.py:329 templates/base.html:44
+#: templates/base.html:62 templates/clinic/home.html:33
+#: templates/people/coming_up.html:6 templates/people/today.html:3
+#: templates/people/today.html:4 templates/people/today.html:7
+msgid "Today"
+msgstr ""
+
+#: apps/core/navigation.py:26 apps/marketing/lead_excel.py:245
+#: apps/marketing/models.py:124 templates/base.html:64
+#: templates/core/data.html:20 templates/finance/overview.html:84
+#: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:45
+#: templates/people/lead_form.html:6 templates/people/lead_list.html:3
+#: templates/people/lead_list.html:4 templates/people/lead_list.html:7
+#: templates/people/person_detail.html:8
+msgid "Leads"
+msgstr ""
+
+#: apps/core/navigation.py:27 templates/base.html:67
+#: templates/finance/overview.html:85 templates/marketing/campaigns.html:46
+#: templates/people/archived.html:6 templates/people/patient_list.html:3
+#: templates/people/patient_list.html:4 templates/people/patient_list.html:7
+#: templates/people/person_detail.html:8
+msgid "Patients"
+msgstr ""
+
+#: apps/core/navigation.py:28 apps/people/views.py:209
+#: templates/people/search.html:11 templates/quotations/list.html:3
+#: templates/quotations/list.html:4 templates/quotations/list.html:6
+msgid "Preventivi"
+msgstr ""
+
+#: apps/core/navigation.py:29 templates/finance/overview.html:3
+#: templates/finance/overview.html:4 templates/finance/overview.html:7
+#: templates/finance/received.html:6
+msgid "Finances"
+msgstr ""
+
+#: apps/core/navigation.py:30 templates/core/settings.html:20
+#: templates/gcal/google.html:7 templates/people/today.html:68
+#: templates/visits/calendar.html:3 templates/visits/calendar.html:4
+#: templates/visits/calendar.html:7
+msgid "Calendar"
+msgstr ""
+
+#: apps/core/navigation.py:31 templates/finance/overview.html:79
+#: templates/marketing/campaigns.html:3 templates/marketing/campaigns.html:4
+#: templates/marketing/campaigns.html:7 templates/marketing/spend_form.html:6
+msgid "Campaigns"
+msgstr ""
+
+#: apps/core/navigation.py:32 templates/accounts/users.html:6
+#: templates/audit/history.html:6 templates/backups/backups.html:6
+#: templates/catalogue/_subnav.html:1 templates/clinic/doctors.html:5
+#: templates/core/data.html:6 templates/core/settings.html:3
+#: templates/core/settings.html:4 templates/core/settings.html:6
+#: templates/core/settings.html:8 templates/documents/paper_files.html:6
+#: templates/gcal/google.html:6 templates/marketing/meta.html:6
+msgid "Settings"
+msgstr ""
+
+#: apps/core/views.py:88
+msgid "The login page had been open too long. Please log in again."
+msgstr ""
+
+#: apps/core/views_settings.py:22
+msgid "Clinic details saved."
+msgstr ""
+
+#: apps/core/views_settings.py:23
+msgid "Preventiv defaults saved."
+msgstr ""
+
+#: apps/core/views_settings.py:24
+msgid "Logo uploaded."
+msgstr ""
+
+#: apps/core/views_settings.py:25
+msgid ""
+"App icon saved. Phones show it the next time the CRM is added to the home "
+"screen."
+msgstr ""
+
+#: apps/core/views_settings.py:26
+msgid "Warranty PDF saved. New preventiv PDFs end with it."
+msgstr ""
+
+#: apps/core/views_settings.py:66
+msgid "Logo removed."
+msgstr ""
+
+#: apps/core/views_settings.py:73
+msgid "App icon removed. The standard icon is used again."
+msgstr ""
+
+#: apps/core/views_settings.py:80
+msgid "Warranty PDF removed. Preventiv PDFs end without it."
+msgstr ""
+
+#: apps/core/views_settings.py:88
+#, python-format
+msgid "Could not read the Bank of Albania rate: %(error)s"
+msgstr ""
+
+#: apps/core/views_settings.py:90
+#, python-format
+msgid "Rate updated: %(rate)s."
+msgstr ""
+
+#: apps/core/views_settings.py:90
+msgid "Already up to date."
+msgstr ""
+
+#: apps/core/views_settings.py:96
+msgid "New exchange rate saved. Earlier amounts keep the rate they used."
+msgstr ""
+
+#: apps/documents/compare.py:66
+msgid "BEFORE"
+msgstr ""
+
+#: apps/documents/compare.py:66
+msgid "AFTER"
+msgstr ""
+
+#: apps/documents/models.py:19
+msgid "Before photos"
+msgstr ""
+
+#: apps/documents/models.py:20
+msgid "After photos"
+msgstr ""
+
+#: apps/documents/models.py:21
+msgid "X-rays and scans"
+msgstr ""
+
+#: apps/documents/models.py:22
+msgid "Medical history"
+msgstr ""
+
+#: apps/documents/models.py:23
+msgid "Consent forms"
+msgstr ""
+
+#: apps/documents/models.py:24
+msgid "Quotations"
+msgstr ""
+
+#: apps/documents/models.py:25
+msgid "Treatment reports"
+msgstr ""
+
+#: apps/documents/models.py:26
+msgid "Prescriptions"
+msgstr ""
+
+#: apps/documents/models.py:27
+msgid "Travel"
+msgstr ""
+
+#: apps/documents/models.py:28
+msgid "Payments and receipts"
+msgstr ""
+
+#: apps/documents/models.py:32
+msgid "folder"
+msgstr ""
+
+#: apps/documents/models.py:33 apps/documents/models.py:123
+msgid "file"
+msgstr ""
+
+#: apps/documents/models.py:35
+msgid "link"
+msgstr ""
+
+#: apps/documents/models.py:37 apps/documents/models.py:126
+msgid "original file name"
+msgstr ""
+
+#: apps/documents/models.py:41
+msgid "photo or document date"
+msgstr ""
+
+#: apps/documents/models.py:42
+msgid "Filled in from the camera when the photo has it."
+msgstr ""
+
+#: apps/documents/models.py:45 apps/finance/models.py:154
+#: apps/people/forms.py:116 apps/people/models.py:154 apps/people/models.py:184
+msgid "notes"
+msgstr ""
+
+#: apps/documents/models.py:46
+msgid "uploaded"
+msgstr ""
+
+#: apps/documents/models.py:50
+msgid "document"
+msgstr ""
+
+#: apps/documents/models.py:51
+msgid "documents"
+msgstr ""
+
+#: apps/documents/models.py:79 templates/documents/paper_files.html:15
+msgid "Waiting"
+msgstr ""
+
+#: apps/documents/models.py:80 templates/documents/paper_files.html:18
+msgid "Read"
+msgstr ""
+
+#: apps/documents/models.py:81 templates/documents/paper_files.html:21
+msgid "Approved"
+msgstr ""
+
+#: apps/documents/models.py:82 templates/documents/paper_files.html:24
+msgid "Skipped"
+msgstr ""
+
+#: apps/documents/models.py:85
+msgid "loose photos"
+msgstr ""
+
+#: apps/documents/models.py:86
+msgid "read fields"
+msgstr ""
+
+#: apps/documents/models.py:87
+msgid "approved fields"
+msgstr ""
+
+#: apps/documents/models.py:88
+msgid "unsure"
+msgstr ""
+
+#: apps/documents/models.py:95 apps/people/models.py:212
+#: templates/people/_duplicates.html:7
+msgid "patient"
+msgstr ""
+
+#: apps/documents/models.py:97 apps/documents/models.py:128
+#: apps/documents/models.py:148
+msgid "created"
+msgstr ""
+
+#: apps/documents/models.py:98
+msgid "updated"
+msgstr ""
+
+#: apps/documents/models.py:102 apps/documents/models.py:121
+msgid "paper file"
+msgstr ""
+
+#: apps/documents/models.py:103
+msgid "paper files"
+msgstr ""
+
+#: apps/documents/models.py:113 apps/finance/models.py:74
+msgid "Card"
+msgstr ""
+
+#: apps/documents/models.py:114 apps/marketing/lead_excel.py:63
+#: templates/core/data.html:24 templates/people/person_detail.html:65
+#: templates/people/person_detail.html:99 templates/quotations/version.html:10
+#: templates/visits/visit_form.html:56
+msgid "Preventiv"
+msgstr ""
+
+#: apps/documents/models.py:132
+msgid "paper file photo"
+msgstr ""
+
+#: apps/documents/models.py:133
+msgid "paper file photos"
+msgstr ""
+
+#: apps/documents/models.py:147
+msgid "created by"
+msgstr ""
+
+#: apps/documents/models.py:149
+msgid "last used"
+msgstr ""
+
+#: apps/documents/models.py:154
+msgid "paper reader key"
+msgstr ""
+
+#: apps/documents/models.py:155
+msgid "paper reader keys"
+msgstr ""
+
+#: apps/documents/paper_files.py:119
+#, python-format
+msgid "“%(name)s” is already uploaded (paper file #%(id)s)."
+msgstr ""
+
+#: apps/documents/paper_files.py:204 apps/documents/views_paper.py:257
+#, python-format
+msgid "The results file is larger than %(mb)s MB."
+msgstr ""
+
+#: apps/documents/paper_files.py:208 apps/documents/views_paper.py:262
+msgid "The results file is not valid JSON."
+msgstr ""
+
+#: apps/documents/paper_files.py:235 apps/documents/paper_files.py:240
+#, python-format
+msgid "“%(key)s” must be text."
+msgstr ""
+
+#: apps/documents/paper_files.py:243
+msgid "“extra_kinds” must be a list of short texts."
+msgstr ""
+
+#: apps/documents/paper_files.py:254
+msgid "“photos” must map photo names to card, preventiv or other."
+msgstr ""
+
+#: apps/documents/paper_files.py:260
+#, python-format
+msgid "no photo called %(name)s in this file."
+msgstr ""
+
+#: apps/documents/paper_files.py:262
+#, python-format
+msgid "%(name)s: the kind must be card, preventiv or other."
+msgstr ""
+
+#: apps/documents/paper_files.py:264
+#, python-format
+msgid "%(name)s is given twice."
+msgstr ""
+
+#: apps/documents/paper_files.py:272
+#, python-format
+msgid "unknown key “%(key)s”."
+msgstr ""
+
+#: apps/documents/paper_files.py:285
+msgid "The results file has no list of files (\"files\": [...])."
+msgstr ""
+
+#: apps/documents/paper_files.py:290
+#, python-format
+msgid "Entry %(n)s"
+msgstr ""
+
+#: apps/documents/paper_files.py:290
+msgid "needs the file id as a number."
+msgstr ""
+
+#: apps/documents/paper_files.py:293
+#, python-format
+msgid "File #%(id)s"
+msgstr ""
+
+#: apps/documents/paper_files.py:295
+msgid "is in the results twice."
+msgstr ""
+
+#: apps/documents/paper_files.py:300
+msgid "no such paper file (or it was archived)."
+msgstr ""
+
+#: apps/documents/paper_files.py:304
+#, python-format
+msgid "it is already %(status)s."
+msgstr ""
+
+#: apps/documents/paper_files.py:316
+msgid "“patients” must be a list."
+msgstr ""
+
+#: apps/documents/paper_files.py:320
+#, python-format
+msgid "File #%(id)s, patient %(n)s"
+msgstr ""
+
+#: apps/documents/paper_files.py:322
+msgid "must be an object with the patient's fields."
+msgstr ""
+
+#: apps/documents/paper_files.py:328
+msgid "has no photos."
+msgstr ""
+
+#: apps/documents/paper_files.py:332
+msgid "“not_patient_photos” must be a list of photo names."
+msgstr ""
+
+#: apps/documents/paper_files.py:434 apps/documents/paper_files.py:455
+msgid "This paper file is already approved."
+msgstr ""
+
+#: apps/documents/paper_files.py:440
+msgid "This paper file has no photos."
+msgstr ""
+
+#: apps/documents/services.py:22
+#, python-format
+msgid "“%(name)s” is larger than %(mb)s MB."
+msgstr ""
+
+#: apps/documents/services.py:31
+#, python-format
+msgid "“%(name)s” is not a photo or PDF that can be stored."
+msgstr ""
+
+#: apps/documents/services.py:52 apps/documents/services.py:81
+msgid "Choose a folder."
+msgstr ""
+
+#: apps/documents/services.py:102 templates/visits/_tab.html:21
+#: templates/visits/visit_form.html:13
+msgid "Preventiv PDF"
+msgstr ""
+
+#: apps/documents/services.py:105
+msgid "Visit PDF"
+msgstr ""
+
+#: apps/documents/services.py:110 templates/finance/receipt_pdf.html:26
+msgid "Payment receipt"
+msgstr ""
+
+#: apps/documents/services.py:113
+msgid "Expense receipt"
+msgstr ""
+
+#: apps/documents/views.py:49 templates/documents/_tab.html:2
+#, python-format
+msgid "%(n)s file(s) saved."
+msgstr ""
+
+#: apps/documents/views.py:51
+#, python-format
+msgid ""
+"%(n)s file(s) were already in the patient's folders and were not added again."
+msgstr ""
+
+#: apps/documents/views.py:55
+msgid "Choose at least one file."
+msgstr ""
+
+#: apps/documents/views.py:84
+msgid "Link saved."
+msgstr ""
+
+#: apps/documents/views.py:84
+msgid "This link was already saved."
+msgstr ""
+
+#: apps/documents/views.py:104 apps/finance/views.py:115
+#: apps/finance/views.py:182 apps/people/views.py:384 apps/visits/views.py:92
+msgid "Restored."
+msgstr ""
+
+#: apps/documents/views.py:107
+msgid "File archived. Nothing was deleted; it can be restored."
+msgstr ""
+
+#: apps/documents/views_paper.py:66
+msgid "That loose-photos upload is no longer open."
+msgstr ""
+
+#: apps/documents/views_paper.py:69 apps/documents/views_paper.py:70
+msgid "Choose at least one photo."
+msgstr ""
+
+#: apps/documents/views_paper.py:78
+#, python-format
+msgid "%(n)s loose photo(s) uploaded and waiting to be grouped."
+msgstr ""
+
+#: apps/documents/views_paper.py:80
+#, python-format
+msgid "Patient file #%(id)s created with %(n)s photo(s)."
+msgstr ""
+
+#: apps/documents/views_paper.py:99 templates/documents/paper_files.html:65
+msgid "No waiting files to download."
+msgstr ""
+
+#: apps/documents/views_paper.py:111
+msgid "Choose the results.json file."
+msgstr ""
+
+#: apps/documents/views_paper.py:120
+msgid "Nothing was saved. Fix these in results.json and upload it again:"
+msgstr ""
+
+#: apps/documents/views_paper.py:124
+#, python-format
+msgid "…and %(n)s more."
+msgstr ""
+
+#: apps/documents/views_paper.py:126
+#, python-format
+msgid "%(n)s paper file(s) read and ready for review."
+msgstr ""
+
+#: apps/documents/views_paper.py:146
+#, python-format
+msgid "%(n)s photo(s) taken out of this file; they wait to be read again."
+msgstr ""
+
+#: apps/documents/views_paper.py:151
+#, python-format
+msgid "Approved: new patient %(name)s."
+msgstr ""
+
+#: apps/documents/views_paper.py:152
+#, python-format
+msgid "Approved: added to %(name)s, already in the CRM."
+msgstr ""
+
+#: apps/documents/views_paper.py:156
+#, python-format
+msgid "Paper file #%(id)s skipped."
+msgstr ""
+
+#: apps/documents/views_paper.py:160
+#, python-format
+msgid "Paper file #%(id)s is waiting again; it comes in the next batch."
+msgstr ""
+
+#: apps/documents/views_paper.py:198
+msgid "The reader key is turned off."
+msgstr ""
+
+#: apps/documents/views_paper.py:278
+#, python-format
+msgid "%(n)s paper file(s) approved."
+msgstr ""
+
+#: apps/documents/views_paper.py:280
+#, python-format
+msgid "Paper file #%(id)s not approved: %(problems)s"
+msgstr ""
+
+#: apps/finance/forms.py:51
+#, python-format
+msgid "The file must be smaller than %(mb)s MB."
+msgstr ""
+
+#: apps/finance/models.py:33 apps/quotations/services.py:160
+msgid "Add the EUR → ALL exchange rate in Settings first."
+msgstr ""
+
+#: apps/finance/models.py:41 apps/quotations/models.py:74
+msgid "lek per euro used"
+msgstr ""
+
+#: apps/finance/models.py:42
+msgid "value in EUR"
+msgstr ""
+
+#: apps/finance/models.py:64
+msgid "Deposit"
+msgstr ""
+
+#: apps/finance/models.py:66
+msgid "Refund"
+msgstr ""
+
+#: apps/finance/models.py:69
+msgctxt "payment status"
+msgid "Paid"
+msgstr ""
+
+#: apps/finance/models.py:70 templates/finance/_tab.html:16
+msgid "To be paid at the next visit"
+msgstr ""
+
+#: apps/finance/models.py:73
+msgid "Cash"
+msgstr ""
+
+#: apps/finance/models.py:75
+msgid "Bank transfer"
+msgstr ""
+
+#: apps/finance/models.py:76
+msgid "Financing partner"
+msgstr ""
+
+#: apps/finance/models.py:80 apps/people/models.py:295
+msgid "type"
+msgstr ""
+
+#: apps/finance/models.py:82
+msgid ""
+"“To be paid at the next visit” is not counted as paid until you mark it paid."
+msgstr ""
+
+#: apps/finance/models.py:83 apps/finance/models.py:144
+#: apps/quotations/forms.py:151 apps/quotations/models.py:171
+msgid "amount"
+msgstr ""
+
+#: apps/finance/models.py:95
+msgid "payment"
+msgstr ""
+
+#: apps/finance/models.py:96
+msgid "payments"
+msgstr ""
+
+#: apps/finance/models.py:116
+msgid "Lead / advertising cost"
+msgstr ""
+
+#: apps/finance/models.py:117 templates/finance/_tab.html:35
+msgid "Flight"
+msgstr ""
+
+#: apps/finance/models.py:118 templates/finance/_tab.html:36
+msgid "Hotel"
+msgstr ""
+
+#: apps/finance/models.py:119
+msgid "Transfer / taxi"
+msgstr ""
+
+#: apps/finance/models.py:120
+msgid "X-ray / scan"
+msgstr ""
+
+#: apps/finance/models.py:124
+msgid "Getting the patient"
+msgstr ""
+
+#: apps/finance/models.py:125
+msgid "Travel and stay"
+msgstr ""
+
+#: apps/finance/models.py:126
+msgid "Clinic and other"
+msgstr ""
+
+#: apps/finance/models.py:129
+msgctxt "expense status"
+msgid "Planned"
+msgstr ""
+
+#: apps/finance/models.py:130
+msgctxt "expense status"
+msgid "Paid"
+msgstr ""
+
+#: apps/finance/models.py:131
+msgctxt "expense status"
+msgid "Cancelled"
+msgstr ""
+
+#: apps/finance/models.py:134
+msgid "Clinic"
+msgstr ""
+
+#: apps/finance/models.py:135 templates/clinic/_receipt_body.html:16
+#: templates/clinic/receipt_80mm.html:38 templates/clinic/register.html:14
+#: templates/documents/paper_files.html:132
+#: templates/finance/receipt_pdf.html:30 templates/finance/received.html:32
+#: templates/people/archived.html:18 templates/people/lead_board.html:27
+#: templates/people/lead_list.html:50 templates/people/patient_list.html:28
+#: templates/people/person_detail.html:37 templates/people/search.html:22
+#: templates/quotations/pdf.html:133
+msgid "Patient"
+msgstr ""
+
+#: apps/finance/models.py:143
+msgid "e.g. Ryanair BGY–TIA 12.11, Hotel Rogner 3 nights"
+msgstr ""
+
+#: apps/finance/models.py:147 templates/finance/_tab.html:49
+msgid "paid by"
+msgstr ""
+
+#: apps/finance/models.py:148
+msgid "supplier"
+msgstr ""
+
+#: apps/finance/models.py:153
+msgid "Photo or PDF, up to 15 MB."
+msgstr ""
+
+#: apps/finance/models.py:156
+msgid "trip"
+msgstr ""
+
+#: apps/finance/models.py:157
+msgid "Arrival at the clinic"
+msgstr ""
+
+#: apps/finance/models.py:157
+msgid "Going home"
+msgstr ""
+
+#: apps/finance/models.py:158
+msgid "departs / check-in / pickup"
+msgstr ""
+
+#: apps/finance/models.py:159
+msgid "lands / check-out"
+msgstr ""
+
+#: apps/finance/models.py:160
+msgid "route or place"
+msgstr ""
+
+#: apps/finance/models.py:160
+msgid "e.g. BGY → TIA, Hotel Rogner"
+msgstr ""
+
+#: apps/finance/models.py:161
+msgid "booking reference"
+msgstr ""
+
+#: apps/finance/models.py:161
+msgid "e.g. flight FR1234 or booking code"
+msgstr ""
+
+#: apps/finance/models.py:167
+msgid "expense"
+msgstr ""
+
+#: apps/finance/models.py:168
+msgid "expenses"
+msgstr ""
+
+#: apps/finance/services.py:20
+msgid "This month"
+msgstr ""
+
+#: apps/finance/services.py:20
+msgid "Last month"
+msgstr ""
+
+#: apps/finance/services.py:20
+msgid "This quarter"
+msgstr ""
+
+#: apps/finance/services.py:21
+msgid "This year"
+msgstr ""
+
+#: apps/finance/services.py:21
+msgid "All time"
+msgstr ""
+
+#: apps/finance/services.py:163
+msgid "No lead source"
+msgstr ""
+
+#: apps/finance/services.py:168
+msgid "Advertising (Meta and others)"
+msgstr ""
+
+#: apps/finance/services.py:170
+msgid "Advertising before the CRM"
+msgstr ""
+
+#: apps/finance/services.py:263 templates/finance/_tab.html:34
+msgid "Cost"
+msgstr ""
+
+#: apps/finance/services.py:272
+msgid "Advertising"
+msgstr ""
+
+#: apps/finance/views.py:59
+msgid "Where patients came from"
+msgstr ""
+
+#: apps/finance/views.py:59 apps/finance/views.py:60
+#: templates/finance/received.html:49
+msgid "No payments in this period."
+msgstr ""
+
+#: apps/finance/views.py:60
+msgid "How patients paid"
+msgstr ""
+
+#: apps/finance/views.py:61
+msgid "Where the money went"
+msgstr ""
+
+#: apps/finance/views.py:61
+msgid "No costs in this period."
+msgstr ""
+
+#: apps/finance/views.py:89
+msgid "Payment saved."
+msgstr ""
+
+#: apps/finance/views.py:118
+msgid "Payment archived. Nothing was deleted; it can be restored."
+msgstr ""
+
+#: apps/finance/views.py:133
+msgid "Marked as paid."
+msgstr ""
+
+#: apps/finance/views.py:158
+msgid "Expense saved."
+msgstr ""
+
+#: apps/finance/views.py:185
+msgid "Expense archived. Nothing was deleted; it can be restored."
+msgstr ""
+
+#: apps/gcal/models.py:18
+msgid "Initials only (e.g. G.B.)"
+msgstr ""
+
+#: apps/gcal/models.py:19
+msgid "Full name"
+msgstr ""
+
+#: apps/gcal/models.py:21 apps/gcal/views.py:18
+msgid "OAuth client ID"
+msgstr ""
+
+#: apps/gcal/models.py:27
+msgid "patient names in events"
+msgstr ""
+
+#: apps/gcal/models.py:30
+msgid "sync is on"
+msgstr ""
+
+#: apps/gcal/services.py:36
+msgid ""
+"Google did not give a lasting key. Remove the CRM's access in your Google "
+"account (Security → Third-party access) and connect again."
+msgstr ""
+
+#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: templates/visits/calendar.html:28
+msgid "lands"
+msgstr ""
+
+#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: templates/visits/calendar.html:28
+msgid "pickup"
+msgstr ""
+
+#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: templates/visits/calendar.html:28
+msgid "flies home"
+msgstr ""
+
+#: apps/gcal/views.py:19
+msgid "OAuth client secret"
+msgstr ""
+
+#: apps/gcal/views.py:21
+msgid ""
+"Stored encrypted and never shown again. Leave empty to keep the saved one."
+msgstr ""
+
+#: apps/gcal/views.py:36
+msgid "Saved. Now press Connect and log in with the clinic's Google account."
+msgstr ""
+
+#: apps/gcal/views.py:53 apps/gcal/views.py:105
+#, python-format
+msgid "Google refused: %(error)s"
+msgstr ""
+
+#: apps/gcal/views.py:55
+#, python-format
+msgid "Google Calendar is up to date (%(n)s changes)."
+msgstr ""
+
+#: apps/gcal/views.py:61
+msgid ""
+"New calendar link made. Add it to the calendar apps again; the old link no "
+"longer works."
+msgstr ""
+
+#: apps/gcal/views.py:65
+msgid "Disconnected. The events already in Google stay there."
+msgstr ""
+
+#: apps/gcal/views.py:96
+msgid "The Google login could not be confirmed. Please press Connect again."
+msgstr ""
+
+#: apps/gcal/views.py:99
+msgid "Google login was cancelled."
+msgstr ""
+
+#: apps/gcal/views.py:107
+#, python-format
+msgid "Connected to Google Calendar (%(n)s events added)."
+msgstr ""
+
+#: apps/marketing/lead_excel.py:60 apps/people/models.py:133
+#: apps/people/models.py:196
+msgid "Arrived"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:60
+#: templates/documents/paper_file_review.html:83
+#: templates/people/person_detail.html:183
+msgid "First name"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:60
+#: templates/documents/paper_file_review.html:84
+#: templates/people/person_detail.html:184
+msgid "Last name"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:61
+msgid "Name as typed"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:61
+#: templates/documents/paper_file_review.html:85
+#: templates/people/person_detail.html:186
+msgid "Phone"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:61 apps/people/models.py:241
+#: templates/accounts/users.html:14
+#: templates/documents/paper_file_review.html:86
+#: templates/people/person_detail.html:62
+#: templates/people/person_detail.html:63
+#: templates/people/person_detail.html:188
+msgid "Email"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:61 templates/core/data.html:41
+#: templates/people/person_detail.html:190
+msgid "Nationality"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:62
+msgid "Facebook or Instagram"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:62 templates/core/data.html:36
+#: templates/people/lead_list.html:25
+msgid "Source"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:62 templates/people/_timeline.html:20
+#: templates/people/lead_board.html:35
+msgid "Stage"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:64
+msgid "Contact logged"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:64
+msgid "Last contact"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:65
+msgid "Old lead"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:65
+msgid "Older lead"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:65 templates/people/patient_list.html:29
+msgid "Tags"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:66 apps/marketing/lead_excel.py:73
+msgid "Already exported"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:70
+msgid "Contact"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:71
+msgid "Where they stand"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:73
+msgid "Not exported yet"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:74
+msgid "No preventiv yet"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:74
+msgid "Preventiv sent, no answer yet"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:75 templates/people/_timeline.html:25
+msgid "Preventiv declined"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:76 templates/people/lead_list.html:35
+#: templates/people/patient_list.html:17
+msgid "Newest first"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:76 templates/people/lead_list.html:36
+#: templates/people/patient_list.html:18
+msgid "Oldest first"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:76 templates/people/lead_list.html:37
+#: templates/people/patient_list.html:16
+msgid "Name A–Z"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:80
+msgid "All leads"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:80 templates/people/lead_list.html:16
+msgid "New, not contacted yet"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:80 apps/people/models.py:127
+#: templates/people/lead_list.html:17
+msgid "Contacted"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:81 templates/people/lead_list.html:21
+msgid "Old leads (before the CRM)"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:81 templates/people/lead_list.html:22
+msgid "Older leads (from your Meta files)"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:82 apps/people/models.py:136
+#: templates/people/lead_list.html:20
+msgid "Lost"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:165 apps/marketing/services.py:642
+#: apps/marketing/services.py:750 apps/people/services.py:290
+#: apps/people/services.py:292 apps/people/views.py:178
+#, python-format
+msgid "Form: %(name)s"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:168 apps/people/services.py:294
+msgid "No campaign"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:211
+msgid "yes"
+msgstr ""
+
+#: apps/marketing/lead_excel.py:211 apps/marketing/lead_excel.py:222
+#: apps/marketing/lead_excel.py:223
+msgid "no"
+msgstr ""
+
+#: apps/marketing/models.py:24
+msgid "ad account ID"
+msgstr ""
+
+#: apps/marketing/models.py:24
+msgid "Starts with act_"
+msgstr ""
+
+#: apps/marketing/models.py:27
+msgid "import is on"
+msgstr ""
+
+#: apps/marketing/models.py:28
+msgid "import leads from the last … days"
+msgstr ""
+
+#: apps/marketing/models.py:29
+msgid "Older leads in Meta are left out."
+msgstr ""
+
+#: apps/marketing/models.py:63
+msgid "form"
+msgstr ""
+
+#: apps/marketing/models.py:69
+msgid "import leads"
+msgstr ""
+
+#: apps/marketing/models.py:70
+msgid "Older leads"
+msgstr ""
+
+#: apps/marketing/models.py:71
+msgid ""
+"Not Dream Dental (e.g. the French webinars): its leads are Older, only the "
+"Owner sees them."
+msgstr ""
+
+#: apps/marketing/models.py:86 apps/people/models.py:258
+msgid "Entered by hand"
+msgstr ""
+
+#: apps/marketing/models.py:91 apps/people/forms.py:110
+#: apps/people/models.py:142
+msgid "campaign"
+msgstr ""
+
+#: apps/marketing/models.py:92
+msgid "spend"
+msgstr ""
+
+#: apps/marketing/models.py:125 templates/marketing/campaigns.html:25
+msgid "Ad spend"
+msgstr ""
+
+#: apps/marketing/models.py:126
+msgid "Forms"
+msgstr ""
+
+#: apps/marketing/models.py:148
+msgid "words"
+msgstr ""
+
+#: apps/marketing/models.py:148
+msgid "Comma-separated, e.g. Deni or IT"
+msgstr ""
+
+#: apps/marketing/models.py:152
+msgid "fixed cost per lead (€)"
+msgstr ""
+
+#: apps/marketing/models.py:153
+msgid "spent before (€)"
+msgstr ""
+
+#: apps/marketing/models.py:154
+msgid "counted from"
+msgstr ""
+
+#: apps/marketing/services.py:80
+msgid ""
+"This key doesn't give access to any Facebook page. Assign the clinic's page "
+"to the system user."
+msgstr ""
+
+#: apps/marketing/services.py:439
+#, python-format
+msgid "Phone as typed (check it): %(phone)s"
+msgstr ""
+
+#: apps/marketing/services.py:441 apps/marketing/services.py:476
+msgid "Answers from the Meta form:"
+msgstr ""
+
+#: apps/marketing/services.py:643 apps/marketing/services.py:657
+#: apps/marketing/services.py:760
+msgid "Other campaigns"
+msgstr ""
+
+#: apps/marketing/services.py:769
+#, python-format
+msgid "Before the CRM (until %(date)s)"
+msgstr ""
+
+#: apps/marketing/views.py:22
+msgid "Meta access key (system user token)"
+msgstr ""
+
+#: apps/marketing/views.py:23
+msgid ""
+"Paste it from Meta Business Settings → System users. It is stored encrypted "
+"and never shown again."
+msgstr ""
+
+#: apps/marketing/views.py:24
+msgid "Ad account ID"
+msgstr ""
+
+#: apps/marketing/views.py:25
+msgid "For ad spend, e.g. act_1234567890 (Ads Manager → account menu)."
+msgstr ""
+
+#: apps/marketing/views.py:38
+#, python-format
+msgid "Meta did not accept the key: %(error)s"
+msgstr ""
+
+#: apps/marketing/views.py:42
+msgid "Connected to Meta."
+msgstr ""
+
+#: apps/marketing/views.py:84
+msgid "Campaign groups saved."
+msgstr ""
+
+#: apps/marketing/views.py:92
+msgid "Synced with Meta."
+msgstr ""
+
+#: apps/marketing/views.py:97
+msgid "Choose one or more CSV files downloaded from Meta."
+msgstr ""
+
+#: apps/marketing/views.py:101
+#, python-format
+msgid ""
+"%(added)s leads added (%(old)s Old, %(older)s Older), %(already)s were "
+"already in the CRM, %(tests)s Meta test leads skipped."
+msgstr ""
+
+#: apps/marketing/views.py:108
+msgid ""
+"Importing every lead Meta still has, from every page and form. It runs in "
+"the background: refresh this page in a minute or two."
+msgstr ""
+
+#: apps/marketing/views.py:113
+msgid "Disconnected. Imported leads and spend stay in the CRM."
+msgstr ""
+
+#: apps/marketing/views.py:133
+msgid "Use the same name as the leads' campaign, e.g. “Google – implants”."
+msgstr ""
+
+#: apps/marketing/views.py:173
+msgid "Spend saved."
+msgstr ""
+
+#: apps/marketing/views.py:183
+msgid "Spend removed."
+msgstr ""
+
+#: apps/people/auto_tags.py:17
+msgid "In the clinic now"
+msgstr ""
+
+#: apps/people/auto_tags.py:18
+msgid "Visit booked"
+msgstr ""
+
+#: apps/people/auto_tags.py:19
+msgid "Flight booked"
+msgstr ""
+
+#: apps/people/auto_tags.py:20
+msgid "Hotel booked"
+msgstr ""
+
+#: apps/people/auto_tags.py:21
+msgid "Video call booked"
+msgstr ""
+
+#: apps/people/auto_tags.py:22 apps/people/models.py:129
+#: templates/people/_timeline.html:25
+msgid "Preventiv sent"
+msgstr ""
+
+#: apps/people/auto_tags.py:23 templates/people/_timeline.html:25
+msgid "Preventiv accepted"
+msgstr ""
+
+#: apps/people/auto_tags.py:24
+msgid "Preventiv expired"
+msgstr ""
+
+#: apps/people/auto_tags.py:25
+msgid "Payment due"
+msgstr ""
+
+#: apps/people/auto_tags.py:26
+msgid "Treatment finished"
+msgstr ""
+
+#: apps/people/forms.py:27
+msgid ""
+"Someone with this phone number or email already exists. Open them, or tick "
+"\"Create anyway\"."
+msgstr ""
+
+#: apps/people/forms.py:34
+msgid "add tags"
+msgstr ""
+
+#: apps/people/forms.py:34
+msgid "Separate with commas, e.g. Implants, VIP."
+msgstr ""
+
+#: apps/people/forms.py:38
+msgid "Saved as the first dated note on the file."
+msgstr ""
+
+#: apps/people/forms.py:40 apps/people/forms.py:117
+msgid "Create anyway"
+msgstr ""
+
+#: apps/people/forms.py:83
+msgid "Enter at least a name, phone or email."
+msgstr ""
+
+#: apps/people/forms.py:104
+msgid "name or Facebook name"
+msgstr ""
+
+#: apps/people/forms.py:105
+msgid ""
+"Type it as it appears, e.g. marco.rossi_92. You can correct it when the lead "
+"becomes a patient."
+msgstr ""
+
+#: apps/people/forms.py:109 apps/people/models.py:141
+msgid "source"
+msgstr ""
+
+#: apps/people/forms.py:112 apps/people/models.py:140
+msgid "received"
+msgstr ""
+
+#: apps/people/forms.py:115
+msgid "follow up on"
+msgstr ""
+
+#: apps/people/forms.py:141
+msgid "First contact"
+msgstr ""
+
+#: apps/people/forms.py:163
+msgid "No follow-up"
+msgstr ""
+
+#: apps/people/forms.py:163 apps/people/models.py:331
+#: templates/people/today.html:65
+msgid "Tomorrow"
+msgstr ""
+
+#: apps/people/forms.py:163
+msgid "In 2 days"
+msgstr ""
+
+#: apps/people/forms.py:163
+msgid "In a week"
+msgstr ""
+
+#: apps/people/forms.py:163
+msgid "Pick a date"
+msgstr ""
+
+#: apps/people/forms.py:166
+msgid "how"
+msgstr ""
+
+#: apps/people/forms.py:168 apps/people/models.py:264 apps/people/models.py:301
+msgid "result"
+msgstr ""
+
+#: apps/people/forms.py:170
+msgid "what was said"
+msgstr ""
+
+#: apps/people/forms.py:171
+msgid "next follow-up"
+msgstr ""
+
+#: apps/people/forms.py:172
+msgid "follow-up date"
+msgstr ""
+
+#: apps/people/forms.py:173
+msgid "follow-up reason"
+msgstr ""
+
+#: apps/people/forms.py:174
+msgid "lead stage"
+msgstr ""
+
+#: apps/people/forms.py:175
+msgid "why lost"
+msgstr ""
+
+#: apps/people/forms.py:176 apps/people/models.py:262
+msgid "when"
+msgstr ""
+
+#: apps/people/forms.py:176
+msgid "Change only to record an earlier contact."
+msgstr ""
+
+#: apps/people/forms.py:185
+#, python-format
+msgid "Keep: %(stage)s"
+msgstr ""
+
+#: apps/people/forms.py:191
+msgid "Pick the follow-up date."
+msgstr ""
+
+#: apps/people/forms.py:193 apps/people/services.py:161
+msgid "Say why the lead was lost."
+msgstr ""
+
+#: apps/people/forms.py:223
+msgid "A call needs a time."
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:49
+msgid ""
+"not a real Albanian or Italian number, write it with + and the country code"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:87
+msgid "no name"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:92
+#, python-format
+msgid "phone: %(problem)s"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:98
+msgid "email: not an email address"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:99
+msgid "card date"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:99
+msgid "paid on"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:104
+#, python-format
+msgid "%(field)s: not a date"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:113
+msgid "paid: not an amount"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:117
+msgid "currency: EUR or ALL"
+msgstr ""
+
+#: apps/people/management/commands/import_paper_cards.py:121
+msgid "paid: no date (Paid on or Card date)"
+msgstr ""
+
+#: apps/people/models.py:40
+msgid "Facebook / Instagram name"
+msgstr ""
+
+#: apps/people/models.py:41
+msgid ""
+"The name shown on social media, kept even after the real name is entered."
+msgstr ""
+
+#: apps/people/models.py:43
+msgid "With country code, e.g. +39 345 123 4567."
+msgstr ""
+
+#: apps/people/models.py:44
+msgid "second phone"
+msgstr ""
+
+#: apps/people/models.py:46
+msgid "date of birth"
+msgstr ""
+
+#: apps/people/models.py:47
+msgid "nationality"
+msgstr ""
+
+#: apps/people/models.py:53
+msgid "preferred language"
+msgstr ""
+
+#: apps/people/models.py:54
+msgid "Language of this person's preventivi and documents."
+msgstr ""
+
+#: apps/people/models.py:57
+msgid "tags"
+msgstr ""
+
+#: apps/people/models.py:58
+msgid "profile photo"
+msgstr ""
+
+#: apps/people/models.py:60
+msgid "last contacted"
+msgstr ""
+
+#: apps/people/models.py:67
+msgid "person"
+msgstr ""
+
+#: apps/people/models.py:68
+msgid "people"
+msgstr ""
+
+#: apps/people/models.py:126
+msgid "New"
+msgstr ""
+
+#: apps/people/models.py:128
+msgid "Information sent"
+msgstr ""
+
+#: apps/people/models.py:130
+msgid "Follow-up due"
+msgstr ""
+
+#: apps/people/models.py:131 apps/people/models.py:193
+#: apps/people/models.py:252
+msgid "Interested"
+msgstr ""
+
+#: apps/people/models.py:132
+msgid "Booked"
+msgstr ""
+
+#: apps/people/models.py:134
+msgid "Treatment ongoing"
+msgstr ""
+
+#: apps/people/models.py:135 apps/people/models.py:199
+msgid "Completed"
+msgstr ""
+
+#: apps/people/models.py:137 apps/people/models.py:200
+msgid "Returning patient"
+msgstr ""
+
+#: apps/people/models.py:143
+msgid "ad set"
+msgstr ""
+
+#: apps/people/models.py:144
+msgid "ad"
+msgstr ""
+
+#: apps/people/models.py:145
+msgid "external lead ID"
+msgstr ""
+
+#: apps/people/models.py:152
+msgid "stage"
+msgstr ""
+
+#: apps/people/models.py:153
+msgid "reason lost"
+msgstr ""
+
+#: apps/people/models.py:155 templates/people/person_detail.html:199
+msgid "became patient"
+msgstr ""
+
+#: apps/people/models.py:157
+msgid "old lead"
+msgstr ""
+
+#: apps/people/models.py:158
+msgid "Arrived before the CRM started: kept apart from the daily lists."
+msgstr ""
+
+#: apps/people/models.py:159
+msgid "older lead"
+msgstr ""
+
+#: apps/people/models.py:160
+msgid ""
+"From the Owner's Meta files, not a Dream Dental form: only the Owner sees it."
+msgstr ""
+
+#: apps/people/models.py:165
+msgid "lead"
+msgstr ""
+
+#: apps/people/models.py:166
+msgid "leads"
+msgstr ""
+
+#: apps/people/models.py:177
+msgid "pinned"
+msgstr ""
+
+#: apps/people/models.py:178
+msgid "written"
+msgstr ""
+
+#: apps/people/models.py:192
+msgid "Lead converted"
+msgstr ""
+
+#: apps/people/models.py:194
+msgid "Visit planned"
+msgstr ""
+
+#: apps/people/models.py:195
+msgid "Travel booked"
+msgstr ""
+
+#: apps/people/models.py:197
+msgid "Treatment in progress"
+msgstr ""
+
+#: apps/people/models.py:198
+msgid "Second visit required"
+msgstr ""
+
+#: apps/people/models.py:201
+msgid "Lost or inactive"
+msgstr ""
+
+#: apps/people/models.py:205
+msgid "from lead"
+msgstr ""
+
+#: apps/people/models.py:207
+msgid "journey"
+msgstr ""
+
+#: apps/people/models.py:208
+msgid "confirmed to come"
+msgstr ""
+
+#: apps/people/models.py:213
+msgid "patients"
+msgstr ""
+
+#: apps/people/models.py:240 apps/people/models.py:291
+msgid "Phone call"
+msgstr ""
+
+#: apps/people/models.py:243
+msgid "Facebook / Instagram message"
+msgstr ""
+
+#: apps/people/models.py:244 apps/people/models.py:292
+#: templates/people/person_detail.html:117
+msgid "Video call"
+msgstr ""
+
+#: apps/people/models.py:245
+msgid "In person"
+msgstr ""
+
+#: apps/people/models.py:249
+msgid "Spoke with them"
+msgstr ""
+
+#: apps/people/models.py:250
+msgid "No answer"
+msgstr ""
+
+#: apps/people/models.py:251
+msgid "Left a message"
+msgstr ""
+
+#: apps/people/models.py:253
+msgid "Not interested"
+msgstr ""
+
+#: apps/people/models.py:254
+msgid "Booked a visit"
+msgstr ""
+
+#: apps/people/models.py:255
+msgid "They contacted us"
+msgstr ""
+
+#: apps/people/models.py:259
+msgid "Synced from an integration"
+msgstr ""
+
+#: apps/people/models.py:263
+msgid "channel"
+msgstr ""
+
+#: apps/people/models.py:265
+msgid "summary"
+msgstr ""
+
+#: apps/people/models.py:271
+msgid "contact"
+msgstr ""
+
+#: apps/people/models.py:272
+msgid "contacts"
+msgstr ""
+
+#: apps/people/models.py:285
+msgid "To do"
+msgstr ""
+
+#: apps/people/models.py:286 templates/people/_fu_row.html:9
+#: templates/people/_schedule_row.html:6
+#: templates/people/person_detail.html:110 templates/visits/visit_form.html:97
+msgid "Done"
+msgstr ""
+
+#: apps/people/models.py:287
+msgid "Cancelled"
+msgstr ""
+
+#: apps/people/models.py:290 templates/people/_timeline.html:18
+#: templates/people/follow_up_form.html:3
+#: templates/people/follow_up_form.html:4 templates/people/lead_board.html:34
+#: templates/people/person_detail.html:116
+msgid "Follow-up"
+msgstr ""
+
+#: apps/people/models.py:296
+msgid "due"
+msgstr ""
+
+#: apps/people/models.py:297
+msgid "time"
+msgstr ""
+
+#: apps/people/models.py:297
+msgid "Optional. With a time it shows in Today's schedule."
+msgstr ""
+
+#: apps/people/models.py:298
+msgid "reason"
+msgstr ""
+
+#: apps/people/models.py:300
+msgid "done"
+msgstr ""
+
+#: apps/people/models.py:307
+msgid "follow-up"
+msgstr ""
+
+#: apps/people/models.py:308
+msgid "follow-ups"
+msgstr ""
+
+#: apps/people/models.py:333
+#, python-format
+msgid "In %(n)s days"
+msgstr ""
+
+#: apps/people/models.py:334
+#, python-format
+msgid "%(n)s day late"
+msgid_plural "%(n)s days late"
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/people/services.py:28
+msgid "This doesn't look like a phone number."
+msgstr ""
+
+#: apps/people/services.py:30
+msgid ""
+"This phone number has the wrong number of digits. Check the country code."
+msgstr ""
+
+#: apps/people/services.py:80 apps/people/views.py:336
+msgid "This person is already a patient."
+msgstr ""
+
+#: apps/people/services.py:106
+msgid "This person is not a patient."
+msgstr ""
+
+#: apps/people/services.py:159
+msgid "Unknown stage."
+msgstr ""
+
+#: apps/people/services.py:207 templates/people/log_contact.html:8
+msgid "Follow up"
+msgstr ""
+
+#: apps/people/services.py:290
+msgid "Campaign without a name"
+msgstr ""
+
+#: apps/people/templatetags/people_tags.py:25
+msgid "just now"
+msgstr ""
+
+#: apps/people/templatetags/people_tags.py:27
+#, python-format
+msgid "%(n)s min ago"
+msgstr ""
+
+#: apps/people/templatetags/people_tags.py:30
+#, python-format
+msgid "%(n)s h ago"
+msgstr ""
+
+#: apps/people/templatetags/people_tags.py:32
+#, python-format
+msgid "%(n)s day ago"
+msgid_plural "%(n)s days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/people/views.py:89 templates/people/patient_list.html:19
+#: templates/people/person_detail.html:78
+msgid "Journey"
+msgstr ""
+
+#: apps/people/views.py:89 templates/people/person_detail.html:95
+msgid "Next visit"
+msgstr ""
+
+#: apps/people/views.py:89 templates/clinic/_receipt_body.html:33
+#: templates/clinic/receipt_80mm.html:52 templates/finance/_tab.html:7
+#: templates/finance/payment_form.html:9 templates/people/person_detail.html:97
+msgid "Still to pay"
+msgstr ""
+
+#: apps/people/views.py:191
+msgid "Patient created."
+msgstr ""
+
+#: apps/people/views.py:193 templates/base.html:72 templates/base.html:73
+#: templates/clinic/home.html:8 templates/clinic/receipt.html:18
+#: templates/clinic/register.html:3 templates/clinic/register.html:4
+#: templates/clinic/register.html:7 templates/people/patient_list.html:9
+msgid "New patient"
+msgstr ""
+
+#: apps/people/views.py:200
+msgid "Lead saved."
+msgstr ""
+
+#: apps/people/views.py:208
+msgid "Overview"
+msgstr ""
+
+#: apps/people/views.py:210 templates/people/coming_up.html:10
+#: templates/people/today.html:71 templates/quotations/version.html:222
+msgid "Visits"
+msgstr ""
+
+#: apps/people/views.py:211
+msgid "Money"
+msgstr ""
+
+#: apps/people/views.py:212 templates/documents/compare.html:6
+msgid "Documents"
+msgstr ""
+
+#: apps/people/views.py:213 templates/people/person_detail.html:215
+msgid "Details"
+msgstr ""
+
+#: apps/people/views.py:326
+msgid "Changes saved."
+msgstr ""
+
+#: apps/people/views.py:328
+#, python-format
+msgid "Edit %(name)s"
+msgstr ""
+
+#: apps/people/views.py:343
+#, python-format
+msgid "%(name)s is now a patient."
+msgstr ""
+
+#: apps/people/views.py:371
+#, python-format
+msgid "%(name)s is a lead again."
+msgstr ""
+
+#: apps/people/views.py:391
+#, python-format
+msgid ""
+"%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
+msgstr ""
+
+#: apps/people/views.py:416 apps/people/views.py:427
+msgid "Note saved."
+msgstr ""
+
+#: apps/people/views.py:418
+msgid "The note was empty, nothing saved."
+msgstr ""
+
+#: apps/people/views.py:444
+msgid "Note archived. It stays in the history."
+msgstr ""
+
+#: apps/people/views_contact.py:37
+msgid "Contact saved."
+msgstr ""
+
+#: apps/people/views_contact.py:52
+msgid "Contact removed. It stays in the history."
+msgstr ""
+
+#: apps/people/views_contact.py:57
+msgid "Contact corrected."
+msgstr ""
+
+#: apps/people/views_contact.py:69
+#, python-format
+msgid "%(what)s planned."
+msgstr ""
+
+#: apps/people/views_contact.py:81
+msgid "Follow-up cancelled."
+msgstr ""
+
+#: apps/people/views_contact.py:85
+msgid "Follow-up moved."
+msgstr ""
+
+#: apps/people/views_contact.py:101
+#, python-format
+msgid "Journey changed to %(stage)s."
+msgstr ""
+
+#: apps/people/views_contact.py:119
+#, python-format
+msgid "Stage changed to %(stage)s."
+msgstr ""
+
+#: apps/quotations/forms.py:20 apps/quotations/models.py:144
+#: apps/visits/models.py:107 templates/quotations/_pdf_lines.html:11
+#: templates/quotations/version.html:157
+msgid "teeth"
+msgstr ""
+
+#: apps/quotations/forms.py:29 apps/quotations/models.py:99
+msgid "accepted on"
+msgstr ""
+
+#: apps/quotations/forms.py:30
+msgid "option chosen"
+msgstr ""
+
+#: apps/quotations/forms.py:31
+msgid "how did they confirm?"
+msgstr ""
+
+#: apps/quotations/forms.py:32
+msgid "e.g. Confirmed by phone"
+msgstr ""
+
+#: apps/quotations/forms.py:44
+msgid "reason (optional)"
+msgstr ""
+
+#: apps/quotations/forms.py:58 apps/quotations/models.py:71
+msgid "language"
+msgstr ""
+
+#: apps/quotations/forms.py:60
+msgid "Option A"
+msgstr ""
+
+#: apps/quotations/forms.py:61
+msgid "e.g. Metal-ceramic crowns"
+msgstr ""
+
+#: apps/quotations/forms.py:62
+msgid "Option B"
+msgstr ""
+
+#: apps/quotations/forms.py:63
+msgid "e.g. Zirconia crowns"
+msgstr ""
+
+#: apps/quotations/forms.py:64
+msgid "Option C"
+msgstr ""
+
+#: apps/quotations/forms.py:65
+msgid "add a package"
+msgstr ""
+
+#: apps/quotations/forms.py:74
+msgid "summary and conditions"
+msgstr ""
+
+#: apps/quotations/forms.py:86
+msgid "A percentage can't be more than 100."
+msgstr ""
+
+#: apps/quotations/forms.py:112 apps/quotations/models.py:142
+#: apps/visits/forms.py:71 apps/visits/models.py:106
+msgid "treatment"
+msgstr ""
+
+#: apps/quotations/forms.py:113
+msgid "your treatment"
+msgstr ""
+
+#: apps/quotations/forms.py:114
+msgid "e.g. Gum treatment"
+msgstr ""
+
+#: apps/quotations/forms.py:116 apps/visits/forms.py:74
+msgid "qty"
+msgstr ""
+
+#: apps/quotations/forms.py:118
+msgid "promo price"
+msgstr ""
+
+#: apps/quotations/forms.py:120 apps/quotations/models.py:140
+msgid "option"
+msgstr ""
+
+#: apps/quotations/forms.py:121 apps/visits/forms.py:76
+#: templates/visits/pdf.html:67
+msgid "included"
+msgstr ""
+
+#: apps/quotations/forms.py:132
+msgid ""
+"Pick a treatment from the list, or choose “Write your own” and type its name."
+msgstr ""
+
+#: apps/quotations/forms.py:134 apps/visits/forms.py:91
+msgid "Enter the price."
+msgstr ""
+
+#: apps/quotations/forms.py:141 apps/quotations/models.py:77
+#: apps/quotations/models.py:190
+msgid "title"
+msgstr ""
+
+#: apps/quotations/forms.py:142 apps/quotations/models.py:191
+msgid "text"
+msgstr ""
+
+#: apps/quotations/forms.py:149 apps/quotations/models.py:170
+msgid "extra cost"
+msgstr ""
+
+#: apps/quotations/forms.py:150
+msgid "e.g. Travel costs"
+msgstr ""
+
+#: apps/quotations/forms.py:158
+msgid "Type what the cost is for."
+msgstr ""
+
+#: apps/quotations/forms.py:160
+msgid "Enter the amount."
+msgstr ""
+
+#: apps/quotations/models.py:22
+msgid "reference"
+msgstr ""
+
+#: apps/quotations/models.py:27 apps/visits/forms.py:22
+msgid "preventiv"
+msgstr ""
+
+#: apps/quotations/models.py:28
+msgid "preventivi"
+msgstr ""
+
+#: apps/quotations/models.py:45
+msgid "Draft"
+msgstr ""
+
+#: apps/quotations/models.py:46 templates/quotations/version.html:145
+msgid "Sent"
+msgstr ""
+
+#: apps/quotations/models.py:47 templates/quotations/_answer_buttons.html:7
+#: templates/quotations/_answer_buttons.html:13
+#: templates/quotations/_answer_buttons.html:15
+msgid "Accepted"
+msgstr ""
+
+#: apps/quotations/models.py:48 templates/quotations/_answer_buttons.html:19
+#: templates/quotations/_answer_buttons.html:21
+msgid "Declined"
+msgstr ""
+
+#: apps/quotations/models.py:49
+msgid "Expired"
+msgstr ""
+
+#: apps/quotations/models.py:50
+msgid "Replaced by a newer version"
+msgstr ""
+
+#: apps/quotations/models.py:53
+msgid "No discount"
+msgstr ""
+
+#: apps/quotations/models.py:54
+msgid "Percentage"
+msgstr ""
+
+#: apps/quotations/models.py:55
+msgid "Fixed amount"
+msgstr ""
+
+#: apps/quotations/models.py:58
+msgid "Not shown"
+msgstr ""
+
+#: apps/quotations/models.py:59
+msgid "Per visit"
+msgstr ""
+
+#: apps/quotations/models.py:60
+msgid "50 / 50"
+msgstr ""
+
+#: apps/quotations/models.py:61
+msgid "Custom amounts"
+msgstr ""
+
+#: apps/quotations/models.py:75
+msgid "Frozen when list prices were converted to lek."
+msgstr ""
+
+#: apps/quotations/models.py:78
+msgid "subtitle"
+msgstr ""
+
+#: apps/quotations/models.py:79
+msgid "summary box"
+msgstr ""
+
+#: apps/quotations/models.py:80
+msgid "valid for (days)"
+msgstr ""
+
+#: apps/quotations/models.py:81 apps/visits/models.py:33
+msgid "discount"
+msgstr ""
+
+#: apps/quotations/models.py:82
+msgid "discount value"
+msgstr ""
+
+#: apps/quotations/models.py:84
+msgid "earlier quote amount"
+msgstr ""
+
+#: apps/quotations/models.py:85
+msgid "Optional. Shows the saving compared with a quote given before."
+msgstr ""
+
+#: apps/quotations/models.py:87
+msgid "show standard prices and savings"
+msgstr ""
+
+#: apps/quotations/models.py:88
+msgid "payment plan"
+msgstr ""
+
+#: apps/quotations/models.py:90
+msgid "notes on the preventiv"
+msgstr ""
+
+#: apps/quotations/models.py:91 apps/visits/models.py:36
+msgid "internal note"
+msgstr ""
+
+#: apps/quotations/models.py:91 apps/visits/models.py:36
+msgid "Never printed."
+msgstr ""
+
+#: apps/quotations/models.py:95 templates/people/person_detail.html:161
+#: templates/quotations/list.html:25
+msgid "sent"
+msgstr ""
+
+#: apps/quotations/models.py:96 templates/quotations/list.html:25
+msgid "valid until"
+msgstr ""
+
+#: apps/quotations/models.py:101
+msgid "note on the decision"
+msgstr ""
+
+#: apps/quotations/models.py:102
+msgid "PDF"
+msgstr ""
+
+#: apps/quotations/models.py:103
+msgid "Created once when the version is sent; never changed afterwards."
+msgstr ""
+
+#: apps/quotations/models.py:125
+msgid "option name"
+msgstr ""
+
+#: apps/quotations/models.py:140
+msgid "Empty = part of every option."
+msgstr ""
+
+#: apps/quotations/models.py:188
+msgid ""
+"A visit section: the PDF adds the amount of the treatments planned for that "
+"visit."
+msgstr ""
+
+#: apps/quotations/pdf.py:110
+msgid "Upper arch"
+msgstr ""
+
+#: apps/quotations/pdf.py:110
+msgid "Lower arch"
+msgstr ""
+
+#: apps/quotations/pdf.py:110 templates/quotations/pdf.html:210
+#: templates/quotations/version.html:70 templates/quotations/version.html:167
+msgid "Extra costs"
+msgstr ""
+
+#: apps/quotations/services.py:60
+#, python-format
+msgid "“%(token)s” is not a tooth range."
+msgstr ""
+
+#: apps/quotations/services.py:64
+msgid "A range must stay on one arch (upper 11–28 or lower 31–48)."
+msgstr ""
+
+#: apps/quotations/services.py:70
+#, python-format
+msgid "“%(token)s” is not a tooth number (11–48)."
+msgstr ""
+
+#: apps/quotations/services.py:88
+msgid ""
+"Add the EUR → ALL exchange rate in Settings before making a preventiv in lek."
+msgstr ""
+
+#: apps/quotations/services.py:96
+msgid ""
+"This version was already sent and can't change. Use “Revise” to make a new "
+"version."
+msgstr ""
+
+#: apps/quotations/services.py:107 apps/quotations/services.py:206
+#: apps/quotations/services.py:209 templates/quotations/pdf.html:121
+msgid "Treatment quotation"
+msgstr ""
+
+#: apps/quotations/services.py:271
+msgid "Every option needs at least one treatment."
+msgstr ""
+
+#: apps/quotations/services.py:273
+msgid "The payment plan amounts must add up to the total."
+msgstr ""
+
+#: apps/quotations/services.py:304
+#, python-format
+msgid "Preventiv %(ref)s sent: any questions?"
+msgstr ""
+
+#: apps/quotations/services.py:319
+msgid "Only the newest version can be revised."
+msgstr ""
+
+#: apps/quotations/services.py:321
+msgid "This version is still a draft; edit it directly."
+msgstr ""
+
+#: apps/quotations/services.py:360
+msgid "Only a sent preventiv can be accepted."
+msgstr ""
+
+#: apps/quotations/services.py:362 apps/quotations/views.py:204
+msgid "Choose which option the patient accepted."
+msgstr ""
+
+#: apps/quotations/services.py:373
+msgid "Only a sent preventiv can be declined."
+msgstr ""
+
+#: apps/quotations/templatetags/money.py:50 templates/quotations/pdf.html:210
+msgid "First visit"
+msgstr ""
+
+#: apps/quotations/templatetags/money.py:50 templates/quotations/pdf.html:210
+msgid "Second visit"
+msgstr ""
+
+#: apps/quotations/templatetags/money.py:50
+msgid "Third visit"
+msgstr ""
+
+#: apps/quotations/templatetags/money.py:52
+msgid "Other treatments"
+msgstr ""
+
+#: apps/quotations/templatetags/money.py:53 apps/visits/models.py:55
+#: templates/quotations/version.html:111 templates/quotations/version.html:196
+#, python-format
+msgid "Visit %(n)s"
+msgstr ""
+
+#: apps/quotations/views.py:32
+#, python-format
+msgid "Preventiv %(ref)s started."
+msgstr ""
+
+#: apps/quotations/views.py:61
+#, python-format
+msgid "Preventiv %(ref)s restored."
+msgstr ""
+
+#: apps/quotations/views.py:64
+#, python-format
+msgid ""
+"Preventiv %(ref)s deleted. It can be restored from the patient's Preventivi "
+"tab for 6 hours."
+msgstr ""
+
+#: apps/quotations/views.py:171
+msgid "Preventiv marked as sent and locked. A follow-up was planned."
+msgstr ""
+
+#: apps/quotations/views.py:177
+msgid "Deleted."
+msgstr ""
+
+#: apps/quotations/views.py:192
+#, python-format
+msgid "Version %(n)s created. The earlier version is kept unchanged."
+msgstr ""
+
+#: apps/quotations/views.py:196
+#, python-format
+msgid "Copied as a new preventiv %(ref)s."
+msgstr ""
+
+#: apps/quotations/views.py:202
+msgid "Marked as accepted."
+msgstr ""
+
+#: apps/quotations/views.py:210
+msgid "Marked as declined."
+msgstr ""
+
+#: apps/visits/forms.py:23
+msgid ""
+"Visit 1 is paid the first half of its promotional price, visit 2 the second "
+"half."
+msgstr ""
+
+#: apps/visits/forms.py:39
+msgid "Choose the preventiv…"
+msgstr ""
+
+#: apps/visits/forms.py:57
+msgid "A booked or done visit needs a date."
+msgstr ""
+
+#: apps/visits/forms.py:59
+msgid "The end can't be before the start."
+msgstr ""
+
+#: apps/visits/forms.py:61
+msgid "Enter the start date too."
+msgstr ""
+
+#: apps/visits/forms.py:63
+msgid ""
+"A visit linked to a preventiv is visit 1 (first half) or visit 2 (second "
+"half)."
+msgstr ""
+
+#: apps/visits/forms.py:87
+msgid ""
+"Pick a treatment from the price list. New treatments are added in the price "
+"list."
+msgstr ""
+
+#: apps/visits/forms.py:89
+msgid "Pick a treatment from the price list."
+msgstr ""
+
+#: apps/visits/models.py:22
+msgctxt "visit status"
+msgid "Projected"
+msgstr ""
+
+#: apps/visits/models.py:23
+msgctxt "visit status"
+msgid "Booked"
+msgstr ""
+
+#: apps/visits/models.py:24
+msgctxt "visit status"
+msgid "Done"
+msgstr ""
+
+#: apps/visits/models.py:27
+msgid "visit number"
+msgstr ""
+
+#: apps/visits/models.py:30
+msgid ""
+"Planned date, or the day it took place. Can stay empty while only projected."
+msgstr ""
+
+#: apps/visits/models.py:31 templates/people/_schedule_row.html:16
+msgid "until"
+msgstr ""
+
+#: apps/visits/models.py:31
+msgid "Optional, for visits over several days."
+msgstr ""
+
+#: apps/visits/models.py:34
+msgid "Fixed amount taken off the visit total."
+msgstr ""
+
+#: apps/visits/models.py:35
+msgid "notes on the visit PDF"
+msgstr ""
+
+#: apps/visits/models.py:38
+msgid "from preventiv"
+msgstr ""
+
+#: apps/visits/models.py:48
+msgid "visits"
+msgstr ""
+
+#: apps/visits/models.py:129
+msgctxt "appointment status"
+msgid "Planned"
+msgstr ""
+
+#: apps/visits/models.py:130
+msgctxt "appointment status"
+msgid "Done"
+msgstr ""
+
+#: apps/visits/models.py:131 templates/people/_schedule_row.html:7
+#: templates/visits/visit_form.html:98
+msgid "No-show"
+msgstr ""
+
+#: apps/visits/models.py:132
+msgctxt "appointment status"
+msgid "Cancelled"
+msgstr ""
+
+#: apps/visits/models.py:135
+msgid "date and time"
+msgstr ""
+
+#: apps/visits/models.py:136
+msgid "duration (minutes)"
+msgstr ""
+
+#: apps/visits/models.py:137
+msgid "what"
+msgstr ""
+
+#: apps/visits/models.py:137
+msgid "e.g. Implants, Check, Crowns fitting"
+msgstr ""
+
+#: apps/visits/models.py:145
+msgid "appointment"
+msgstr ""
+
+#: apps/visits/models.py:146
+msgid "appointments"
+msgstr ""
+
+#: apps/visits/services.py:84
+msgid "Add the EUR → ALL exchange rate in Settings, or type the price."
+msgstr ""
+
+#: apps/visits/services.py:103
+msgid "Mark the preventiv as accepted with the chosen option first."
+msgstr ""
+
+#: apps/visits/services.py:113
+msgid "Only a sent or accepted preventiv can fill in visits."
+msgstr ""
+
+#: apps/visits/services.py:115
+msgid "The visits for this preventiv were already planned."
+msgstr ""
+
+#: apps/visits/services.py:126
+msgid ""
+"Visit 1 and visit 2 already exist: link them to this preventiv on each visit."
+msgstr ""
+
+#: apps/visits/views.py:55
+msgid "Visit saved."
+msgstr ""
+
+#: apps/visits/views.py:83
+#, python-format
+msgid "%(visit)s marked as done."
+msgstr ""
+
+#: apps/visits/views.py:95
+msgid "Visit archived. Nothing was deleted; it can be restored."
+msgstr ""
+
+#: apps/visits/views.py:107
+#, python-format
+msgid "Visits planned: %(list)s."
+msgstr ""
+
+#: apps/visits/views.py:131
+msgid "Appointment saved."
+msgstr ""
+
+#: templates/accounts/auth_base.html:14 templates/base.html:16
+msgid "Yes"
+msgstr ""
+
+#: templates/accounts/auth_base.html:14 templates/base.html:16
+msgid "Cancel"
+msgstr ""
+
+#: templates/accounts/locked_out.html:3 templates/accounts/locked_out.html:5
+msgid "Temporarily locked"
+msgstr ""
+
+#: templates/accounts/locked_out.html:6
+msgid "Too many wrong passwords from this device."
+msgstr ""
+
+#: templates/accounts/locked_out.html:7
+msgid ""
+"Login from here is paused for 30 minutes. Other devices and networks are not "
+"affected."
+msgstr ""
+
+#: templates/accounts/locked_out.html:8
+msgid ""
+"If you forgot the password, an administrator can reset it with the command "
+"in docs/SETUP.md."
+msgstr ""
+
+#: templates/accounts/login.html:3 templates/accounts/login.html:5
+#: templates/accounts/login.html:19
+msgid "Log in"
+msgstr ""
+
+#: templates/accounts/login.html:6
+#, python-format
+msgid "The %(name)s team's CRM. No account yet? Ask your administrator."
+msgstr ""
+
+#: templates/accounts/login.html:9
+msgid "Wrong username or password."
+msgstr ""
+
+#: templates/accounts/login.html:10
+msgid "Username"
+msgstr ""
+
+#: templates/accounts/login.html:12
+msgid "Password"
+msgstr ""
+
+#: templates/accounts/login.html:15 templates/finance/overview.html:19
+#: templates/finance/received.html:19 templates/marketing/campaigns.html:20
+msgid "Show"
+msgstr ""
+
+#: templates/accounts/login.html:15
+msgid "Hide"
+msgstr ""
+
+#: templates/accounts/login.html:17
+msgid "Caps Lock is on."
+msgstr ""
+
+#: templates/accounts/password_change.html:3
+#: templates/accounts/password_change.html:5 templates/base.html:35
+msgid "Change password"
+msgstr ""
+
+#: templates/accounts/password_change.html:6
+#: templates/accounts/password_change_done.html:7
+msgid "Back to the CRM"
+msgstr ""
+
+#: templates/accounts/password_change.html:15
+msgid "Save new password"
+msgstr ""
+
+#: templates/accounts/password_change_done.html:3
+#: templates/accounts/password_change_done.html:5
+msgid "Password changed"
+msgstr ""
+
+#: templates/accounts/password_change_done.html:6
+msgid "Use the new password the next time you log in."
+msgstr ""
+
+#: templates/accounts/user_form.html:3 templates/accounts/user_form.html:7
+#: templates/accounts/users.html:9
+msgid "Add a person"
+msgstr ""
+
+#: templates/accounts/user_form.html:4 templates/accounts/user_form.html:6
+#: templates/accounts/users.html:3 templates/accounts/users.html:4
+#: templates/accounts/users.html:8 templates/core/settings.html:23
+msgid "Users"
+msgstr ""
+
+#: templates/accounts/user_form.html:8
+msgid ""
+"This is your own account: your role and login can't be switched off here, so "
+"the clinic always keeps an administrator."
+msgstr ""
+
+#: templates/accounts/user_form.html:12
+#: templates/catalogue/service_form.html:11
+#: templates/catalogue/service_list.html:33
+#: templates/catalogue/text_form.html:11 templates/clinic/doctors.html:23
+#: templates/clinic/receipt.html:26 templates/documents/detail.html:32
+#: templates/gcal/google.html:53 templates/gcal/google.html:73
+#: templates/marketing/meta.html:85 templates/marketing/spend_form.html:12
+#: templates/people/contact_edit.html:13
+#: templates/people/follow_up_form.html:12 templates/people/person_form.html:27
+#: templates/quotations/version.html:133
+#: templates/visits/appointment_form.html:11
+msgid "Save"
+msgstr ""
+
+#: templates/accounts/user_form.html:16
+msgid "Set a new password"
+msgstr ""
+
+#: templates/accounts/user_form.html:17
+msgid "For when someone forgot theirs. Tell them the new one in person."
+msgstr ""
+
+#: templates/accounts/user_form.html:20
+msgid "Set new password"
+msgstr ""
+
+#: templates/accounts/users.html:11
+msgid ""
+"Nobody can sign up by themselves: only the Owner adds people here. Switching "
+"someone off stops their login and keeps all their history."
+msgstr ""
+
+#: templates/accounts/users.html:14
+msgid "User"
+msgstr ""
+
+#: templates/accounts/users.html:14
+msgid "Role"
+msgstr ""
+
+#: templates/accounts/users.html:14
+msgid "Last login"
+msgstr ""
+
+#: templates/accounts/users.html:18
+msgid "you"
+msgstr ""
+
+#: templates/accounts/users.html:20
+msgid "switched off"
+msgstr ""
+
+#: templates/accounts/users.html:20
+msgid "Owner"
+msgstr ""
+
+#: templates/accounts/users.html:20
+msgid "Admin"
+msgstr ""
+
+#: templates/accounts/users.html:20
+msgid "Staff"
+msgstr ""
+
+#: templates/accounts/users.html:22 templates/people/_note.html:6
+#: templates/people/_timeline.html:15 templates/quotations/version.html:23
+#: templates/visits/_tab.html:20
+msgid "Edit"
+msgstr ""
+
+#: templates/audit/history.html:3 templates/audit/history.html:4
+#: templates/audit/history.html:7 templates/core/settings.html:25
+msgid "History of changes"
+msgstr ""
+
+#: templates/audit/history.html:8
+msgid ""
+"Every change is recorded automatically, with who made it, and can't be "
+"edited or deleted."
+msgstr ""
+
+#: templates/audit/history.html:11
+msgid "Search record"
+msgstr ""
+
+#: templates/audit/history.html:12
+msgid "Action"
+msgstr ""
+
+#: templates/audit/history.html:13
+msgid "All actions"
+msgstr ""
+
+#: templates/audit/history.html:16
+msgid "Record type"
+msgstr ""
+
+#: templates/audit/history.html:17
+msgid "All record types"
+msgstr ""
+
+#: templates/audit/history.html:20 templates/finance/overview.html:16
+#: templates/finance/received.html:16 templates/marketing/campaigns.html:18
+msgid "From"
+msgstr ""
+
+#: templates/audit/history.html:21
+msgid "To"
+msgstr ""
+
+#: templates/audit/history.html:30
+msgid "shared login"
+msgstr ""
+
+#: templates/audit/history.html:41
+msgid "Nothing recorded for these filters."
+msgstr ""
+
+#: templates/audit/history.html:46
+msgid "Newer"
+msgstr ""
+
+#: templates/audit/history.html:47 templates/partials/pager.html:4
+#, python-format
+msgid "Page %(n)s of %(total)s"
+msgstr ""
+
+#: templates/audit/history.html:48 templates/marketing/meta.html:69
+#: templates/marketing/meta.html:77 templates/people/lead_list.html:50
+msgid "Older"
+msgstr ""
+
+#: templates/backups/_problems.html:3
+msgid "Backups need attention"
+msgstr ""
+
+#: templates/backups/_problems.html:6
+msgid "There is no successful backup yet."
+msgstr ""
+
+#: templates/backups/_problems.html:7
+#, python-format
+msgid "The last successful backup was %(when)s ago."
+msgstr ""
+
+#: templates/backups/_problems.html:8
+msgid "The last backup failed."
+msgstr ""
+
+#: templates/backups/_problems.html:9
+msgid "No restore test in the last week."
+msgstr ""
+
+#: templates/backups/_problems.html:10
+msgid "The last restore test failed."
+msgstr ""
+
+#: templates/backups/_problems.html:13 templates/core/settings.html:130
+msgid "Open Backups"
+msgstr ""
+
+#: templates/backups/backups.html:3 templates/backups/backups.html:4
+#: templates/backups/backups.html:7 templates/core/settings.html:24
+#: templates/core/settings.html:127
+msgid "Backups"
+msgstr ""
+
+#: templates/backups/backups.html:12
+msgid ""
+"Every night the whole database is copied, and every new photo or document is "
+"added once; everything is encrypted and checked. Daily backups are kept 14 "
+"days, monthly backups 12 months. Every Sunday a real restore is tested in a "
+"separate database."
+msgstr ""
+
+#: templates/backups/backups.html:14
+msgid "Last good backup"
+msgstr ""
+
+#: templates/backups/backups.html:14 templates/backups/backups.html:15
+#, python-format
+msgid "%(n)s file"
+msgid_plural "%(n)s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/backups/backups.html:15
+msgid "Files kept in backup"
+msgstr ""
+
+#: templates/backups/backups.html:15
+msgid "(each stored once)"
+msgstr ""
+
+#: templates/backups/backups.html:16
+msgid "Last restore test"
+msgstr ""
+
+#: templates/backups/backups.html:16 templates/backups/backups.html:47
+#, python-format
+msgid "%(t)s tables and %(f)s files matched"
+msgstr ""
+
+#: templates/backups/backups.html:19
+msgid "Back up now"
+msgstr ""
+
+#: templates/backups/backups.html:20
+msgid "Test a restore now"
+msgstr ""
+
+#: templates/backups/backups.html:25
+msgid "Backup history"
+msgstr ""
+
+#: templates/backups/backups.html:33
+msgid "files"
+msgstr ""
+
+#: templates/backups/backups.html:35
+msgid "No backups yet."
+msgstr ""
+
+#: templates/backups/backups.html:41
+msgid "Restore tests"
+msgstr ""
+
+#: templates/backups/backups.html:53
+msgid ""
+"How to restore after a disaster, and where the encryption key must be kept: "
+"docs/BACKUPS.md."
+msgstr ""
+
+#: templates/base.html:16 templates/catalogue/package_form.html:20
+#: templates/clinic/_treatment_row.html:12 templates/core/settings.html:63
+#: templates/marketing/spend_form.html:16
+#: templates/quotations/_extra_row.html:5 templates/quotations/_row.html:16
+#: templates/quotations/version.html:114 templates/visits/_row.html:5
+msgid "Remove"
+msgstr ""
+
+#: templates/base.html:16
+msgid "Undo"
+msgstr ""
+
+#: templates/base.html:16
+msgid "Also open right now by:"
+msgstr ""
+
+#: templates/base.html:19
+msgid "Main menu"
+msgstr ""
+
+#: templates/base.html:26
+msgid "New leads not contacted yet"
+msgstr ""
+
+#: templates/base.html:26 templates/people/today.html:16
+msgid "Follow-ups due"
+msgstr ""
+
+#: templates/base.html:27
+msgid "Planned in roadmap step"
+msgstr ""
+
+#: templates/base.html:33
+msgid "Logged in as"
+msgstr ""
+
+#: templates/base.html:36
+msgid "Log out"
+msgstr ""
+
+#: templates/base.html:46 templates/people/archived.html:9
+#: templates/people/lead_board.html:14 templates/people/lead_list.html:14
+#: templates/people/patient_list.html:13 templates/people/search.html:3
+#: templates/people/search.html:4 templates/people/search.html:7
+#: templates/quotations/list.html:9
+msgid "Search"
+msgstr ""
+
+#: templates/base.html:51
+msgid ""
+"Local test copy on this computer: sample data and test payments, not the "
+"live clinic's numbers."
+msgstr ""
+
+#: templates/base.html:60
+msgid "Quick navigation"
+msgstr ""
+
+#: templates/base.html:65 templates/catalogue/service_list.html:15
+msgid "Add"
+msgstr ""
+
+#: templates/base.html:69 templates/catalogue/service_list.html:34
+msgid "More"
+msgstr ""
+
+#: templates/base.html:73
+msgid "full form"
+msgstr ""
+
+#: templates/base.html:74
+msgid "Find a person to log a contact"
+msgstr ""
+
+#: templates/catalogue/_row_fields.html:4
+msgid "Price €"
+msgstr ""
+
+#: templates/catalogue/_row_fields.html:5
+msgid "Standard €"
+msgstr ""
+
+#: templates/catalogue/_row_fields.html:8 templates/quotations/_row.html:15
+#: templates/visits/_row.html:12
+msgid "Included"
+msgstr ""
+
+#: templates/catalogue/_row_fields.html:9 templates/clinic/doctors.html:12
+msgid "Active"
+msgstr ""
+
+#: templates/catalogue/_subnav.html:2
+msgid "Price list sections"
+msgstr ""
+
+#: templates/catalogue/_subnav.html:3 templates/catalogue/service_list.html:3
+#: templates/catalogue/service_list.html:4
+#: templates/catalogue/service_list.html:7 templates/core/settings.html:9
+#: templates/quotations/pdf.html:236
+msgid "Price list"
+msgstr ""
+
+#: templates/catalogue/_subnav.html:4 templates/catalogue/package_list.html:3
+#: templates/catalogue/package_list.html:4
+#: templates/catalogue/package_list.html:8
+msgid "Packages"
+msgstr ""
+
+#: templates/catalogue/_subnav.html:5 templates/catalogue/text_list.html:3
+#: templates/catalogue/text_list.html:4 templates/catalogue/text_list.html:8
+msgid "Text blocks"
+msgstr ""
+
+#: templates/catalogue/package_form.html:3
+#: templates/catalogue/package_form.html:7
+#: templates/catalogue/package_list.html:9
+msgid "New package"
+msgstr ""
+
+#: templates/catalogue/package_form.html:4
+msgid "Package"
+msgstr ""
+
+#: templates/catalogue/package_form.html:11
+msgid "Services in this package"
+msgstr ""
+
+#: templates/catalogue/package_form.html:17
+msgid "Service"
+msgstr ""
+
+#: templates/catalogue/package_form.html:18
+#: templates/quotations/_pdf_lines.html:4 templates/quotations/_row.html:10
+#: templates/visits/_row.html:10 templates/visits/pdf.html:57
+msgid "Qty"
+msgstr ""
+
+#: templates/catalogue/package_form.html:19 templates/documents/_tab.html:19
+#: templates/finance/receipt_pdf.html:34 templates/people/person_detail.html:67
+#: templates/quotations/_row.html:13
+msgid "Visit"
+msgstr ""
+
+#: templates/catalogue/package_form.html:24
+msgid ""
+"Leave a row empty to ignore it. Save, and three new empty rows appear for "
+"more services."
+msgstr ""
+
+#: templates/catalogue/package_form.html:25
+msgid "Save package"
+msgstr ""
+
+#: templates/catalogue/package_form.html:28
+msgid "Remove package"
+msgstr ""
+
+#: templates/catalogue/package_list.html:11
+msgid ""
+"A package fills a preventiv with several services in one tap, e.g. “All-"
+"on-4”. You can still change everything afterwards."
+msgstr ""
+
+#: templates/catalogue/package_list.html:15
+#: templates/catalogue/text_list.html:17
+msgid "inactive"
+msgstr ""
+
+#: templates/catalogue/package_list.html:18
+msgid "List price total"
+msgstr ""
+
+#: templates/catalogue/package_list.html:22
+msgid "No packages yet."
+msgstr ""
+
+#: templates/catalogue/service_form.html:13
+msgid ""
+"Remove this service from the price list? Old preventivi keep their copy."
+msgstr ""
+
+#: templates/catalogue/service_form.html:14
+msgid "Remove from price list"
+msgstr ""
+
+#: templates/catalogue/service_list.html:8
+msgid ""
+"These are starting prices. You can change any price on a preventiv for that "
+"patient; the price list stays as it is, and saved preventivi never change."
+msgstr ""
+
+#: templates/catalogue/service_list.html:11
+msgid "Add a service"
+msgstr ""
+
+#: templates/catalogue/service_list.html:20
+msgid "Services"
+msgstr ""
+
+#: templates/catalogue/service_list.html:22
+msgid "Show inactive too"
+msgstr ""
+
+#: templates/catalogue/service_list.html:22
+msgid "Active only"
+msgstr ""
+
+#: templates/catalogue/service_list.html:27
+msgid "No category"
+msgstr ""
+
+#: templates/catalogue/service_list.html:39
+msgid "No services yet. Add the first one above."
+msgstr ""
+
+#: templates/catalogue/service_list.html:43
+msgid "Categories"
+msgstr ""
+
+#: templates/catalogue/service_list.html:44
+msgid "None yet."
+msgstr ""
+
+#: templates/catalogue/service_list.html:48
+msgid "Add category"
+msgstr ""
+
+#: templates/catalogue/text_form.html:3 templates/catalogue/text_form.html:4
+msgid "Text block"
+msgstr ""
+
+#: templates/catalogue/text_form.html:7 templates/catalogue/text_list.html:9
+msgid "New text"
+msgstr ""
+
+#: templates/catalogue/text_form.html:14
+msgid "Remove text"
+msgstr ""
+
+#: templates/catalogue/text_list.html:11
+msgid ""
+"Sections you tick on a preventiv (included services, materials, clinical "
+"note…). Write them once in English and Italian; adjust per preventiv when "
+"needed."
+msgstr ""
+
+#: templates/catalogue/text_list.html:17
+#, python-format
+msgid "suggested above €%(amount)s"
+msgstr ""
+
+#: templates/catalogue/text_list.html:22
+msgid "No text blocks yet."
+msgstr ""
+
+#: templates/clinic/_field.html:2 templates/clinic/register.html:52
+#: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
+#: templates/people/log_contact.html:18 templates/people/log_contact.html:24
+#: templates/people/person_form.html:18 templates/quotations/version.html:70
+#: templates/quotations/version.html:85 templates/quotations/version.html:89
+#: templates/quotations/version.html:126 templates/visits/visit_form.html:80
+msgid "optional"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:12 templates/clinic/home.html:41
+#: templates/clinic/public_receipt.html:7 templates/clinic/receipt.html:3
+#: templates/clinic/receipt.html:4 templates/clinic/receipt.html:31
+#: templates/clinic/receipt_80mm.html:35
+msgid "Receipt"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:14 templates/clinic/receipt_80mm.html:36
+#: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
+#: templates/finance/received.html:32 templates/quotations/pdf.html:137
+msgid "Date"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:15 templates/clinic/receipt_80mm.html:37
+msgid "Doctor"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:19
+#: templates/clinic/_treatment_row.html:2
+#: templates/quotations/_pdf_lines.html:3 templates/quotations/_row.html:7
+#: templates/quotations/version.html:240 templates/visits/_row.html:8
+#: templates/visits/pdf.html:55 templates/visits/visit_form.html:127
+msgid "Treatment"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:19
+#: templates/clinic/_treatment_row.html:9 templates/finance/_tab.html:3
+#: templates/quotations/_pdf_lines.html:5 templates/visits/_row.html:11
+#: templates/visits/pdf.html:58
+msgid "Price"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:23
+#: templates/clinic/_treatment_row.html:6 templates/quotations/_row.html:9
+#: templates/visits/_row.html:9 templates/visits/pdf.html:56
+msgid "Teeth"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:30 templates/clinic/receipt_80mm.html:49
+#: templates/quotations/pdf.html:175 templates/quotations/version.html:191
+#: templates/visits/pdf.html:79
+msgid "Discount"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:31 templates/clinic/receipt_80mm.html:50
+#: templates/clinic/register.html:39 templates/core/data.html:86
+#: templates/quotations/_pdf_lines.html:6 templates/quotations/pdf.html:154
+#: templates/quotations/pdf.html:177 templates/quotations/version.html:131
+#: templates/quotations/version.html:194 templates/visits/pdf.html:81
+#: templates/visits/visit_form.html:49
+msgid "Total"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:32 templates/clinic/receipt_80mm.html:51
+#: templates/documents/paper_file_review.html:90 templates/finance/_tab.html:5
+msgid "Paid"
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:38 templates/clinic/receipt_80mm.html:56
+msgid "Not a fiscal invoice: the fiscal invoice is issued separately."
+msgstr ""
+
+#: templates/clinic/_receipt_body.html:39 templates/clinic/receipt_80mm.html:57
+msgid "Thank you!"
+msgstr ""
+
+#: templates/clinic/_treatment_row.html:3
+msgid "e.g. Zirconia crown, Filling"
+msgstr ""
+
+#: templates/clinic/_treatment_row.html:7 templates/quotations/_row.html:9
+#: templates/visits/_row.html:9
+msgid "Pick teeth"
+msgstr ""
+
+#: templates/clinic/doctors.html:3 templates/clinic/doctors.html:6
+#: templates/core/settings.html:10
+msgid "Doctors"
+msgstr ""
+
+#: templates/clinic/doctors.html:7
+msgid ""
+"The names staff pick in Klinika and see on the receipt. A doctor who left is "
+"switched off, never deleted."
+msgstr ""
+
+#: templates/clinic/doctors.html:12
+msgid "Name"
+msgstr ""
+
+#: templates/clinic/doctors.html:12 templates/core/data.html:48
+msgid "Order"
+msgstr ""
+
+#: templates/clinic/home.html:8
+msgid "Treatment, price, receipt, photos"
+msgstr ""
+
+#: templates/clinic/home.html:12
+msgid "Been here before?"
+msgstr ""
+
+#: templates/clinic/home.html:14
+msgid "Name or phone"
+msgstr ""
+
+#: templates/clinic/home.html:15
+msgid "Find"
+msgstr ""
+
+#: templates/clinic/home.html:22 templates/clinic/register.html:3
+#: templates/clinic/register.html:4 templates/clinic/register.html:7
+#: templates/visits/_tab.html:3 templates/visits/visit_form.html:10
+msgid "New visit"
+msgstr ""
+
+#: templates/clinic/home.html:23 templates/documents/detail.html:24
+msgid "File"
+msgstr ""
+
+#: templates/clinic/home.html:27
+msgid "Nobody found. Use the big button to add them."
+msgstr ""
+
+#: templates/clinic/home.html:38
+msgid "owes"
+msgstr ""
+
+#: templates/clinic/home.html:45
+msgid "No patients registered today yet."
+msgstr ""
+
+#: templates/clinic/invoice_pdf.html:5
+msgid "Invoice"
+msgstr ""
+
+#: templates/clinic/public_receipt.html:25
+msgid "Find us on Google Maps"
+msgstr ""
+
+#: templates/clinic/receipt.html:14
+msgid "Print receipt (80mm)"
+msgstr ""
+
+#: templates/clinic/receipt.html:15
+msgid "A4 invoice (PDF)"
+msgstr ""
+
+#: templates/clinic/receipt.html:19
+msgid "New visit for this patient"
+msgstr ""
+
+#: templates/clinic/receipt.html:20
+msgid "Patient file"
+msgstr ""
+
+#: templates/clinic/receipt.html:21
+msgid "Change the visit"
+msgstr ""
+
+#: templates/clinic/receipt_80mm.html:58
+msgid "Print"
+msgstr ""
+
+#: templates/clinic/register.html:29
+msgid ""
+"No EUR → ALL exchange rate in Settings yet: prices from the price list are "
+"filled in euros only."
+msgstr ""
+
+#: templates/clinic/register.html:33
+msgid "What was done"
+msgstr ""
+
+#: templates/clinic/register.html:34
+msgid ""
+"Pick from the price list or write the treatment. Tap 🦷 to choose the teeth. "
+"The price is per tooth (or per treatment without teeth)."
+msgstr ""
+
+#: templates/clinic/register.html:38
+msgid "Add a treatment"
+msgstr ""
+
+#: templates/clinic/register.html:48
+msgid "If they pay less than the total, the rest shows as owed in their file."
+msgstr ""
+
+#: templates/clinic/register.html:52
+msgid "Photos and X-rays"
+msgstr ""
+
+#: templates/clinic/register.html:55
+msgid "Choose or take photos"
+msgstr ""
+
+#: templates/clinic/register.html:64
+msgid "Save and show the receipt"
+msgstr ""
+
+#: templates/core/data.html:3 templates/core/data.html:4
+#: templates/core/data.html:7 templates/core/settings.html:21
+msgid "Data and exports"
+msgstr ""
+
+#: templates/core/data.html:14
+msgid "Who goes in the file"
+msgstr ""
+
+#: templates/core/data.html:16
+#, python-format
+msgid "Only the %(n)s person you selected on the Leads list."
+msgid_plural "Only the %(n)s people you selected on the Leads list."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/core/data.html:17
+msgid "Export without that selection"
+msgstr ""
+
+#: templates/core/data.html:24 templates/core/data.html:28
+#: templates/core/data.html:32 templates/core/data.html:36
+msgid "none ticked = all"
+msgstr ""
+
+#: templates/core/data.html:28
+msgid "Exported before"
+msgstr ""
+
+#: templates/core/data.html:32 templates/finance/overview.html:84
+#: templates/marketing/campaigns.html:45 templates/people/lead_list.html:30
+#: templates/people/person_detail.html:201
+msgid "Campaign"
+msgstr ""
+
+#: templates/core/data.html:41
+msgid "from the phone number"
+msgstr ""
+
+#: templates/core/data.html:46
+msgid "Arrived from"
+msgstr ""
+
+#: templates/core/data.html:47 templates/finance/overview.html:18
+#: templates/finance/received.html:18 templates/marketing/campaigns.html:19
+msgid "to"
+msgstr ""
+
+#: templates/core/data.html:53
+msgid "What goes in the file"
+msgstr ""
+
+#: templates/core/data.html:53 templates/documents/paper_files.html:12
+#: templates/people/lead_list.html:23
+msgid "All"
+msgstr ""
+
+#: templates/core/data.html:53
+msgid "None"
+msgstr ""
+
+#: templates/core/data.html:61
+msgid "Their answers on the Meta form"
+msgstr ""
+
+#: templates/core/data.html:70 templates/core/data.html:97
+msgid "people match"
+msgstr ""
+
+#: templates/core/data.html:72
+msgid "Download Excel"
+msgstr ""
+
+#: templates/core/data.html:74
+msgid "Never in the file: patients and people who accepted a preventiv."
+msgstr ""
+
+#: templates/core/data.html:75
+msgid "Never in the file: campaign, ad set and ad names, and prices."
+msgstr ""
+
+#: templates/core/data.html:76
+#, python-format
+msgid "Everyone downloaded gets a %% on their picture."
+msgstr ""
+
+#: templates/core/data.html:82
+msgid "Full copy of everything"
+msgstr ""
+
+#: templates/core/data.html:83
+msgid ""
+"Every table as a CSV file that opens in Excel, in one ZIP: a complete copy "
+"for safekeeping, not for daily work. Photos and documents are exported per "
+"patient: patient file → Details → “Download everything about this patient”. "
+"The meaning of each table is in docs/DATA.md."
+msgstr ""
+
+#: templates/core/data.html:84
+msgid "Download everything (ZIP of CSV files)"
+msgstr ""
+
+#: templates/core/data.html:86
+msgid "Records"
+msgstr ""
+
+#: templates/core/data.html:86
+msgid "of which archived"
+msgstr ""
+
+#: templates/core/data.html:89
+msgid "Archived records are kept, never deleted, and can be restored."
+msgstr ""
+
+#: templates/core/data.html:97
+msgid "person matches"
+msgstr ""
+
+#: templates/core/data.html:98
+msgid "columns in the file"
+msgstr ""
+
+#: templates/core/section_planned.html:8
+msgid "Not built yet"
+msgstr ""
+
+#: templates/core/section_planned.html:9
+#, python-format
+msgid "This section arrives in roadmap step %(step)s."
+msgstr ""
+
+#: templates/core/section_planned.html:10
+msgid "Nothing here works yet, so no data can be entered or lost on this page."
+msgstr ""
+
+#: templates/core/settings.html:9
+msgid "Treatments and packages"
+msgstr ""
+
+#: templates/core/settings.html:10
+msgid "Picked in Klinika and printed on receipts"
+msgstr ""
+
+#: templates/core/settings.html:11
+msgid "Preventiv texts"
+msgstr ""
+
+#: templates/core/settings.html:11
+msgid "English and Italian, used on every PDF"
+msgstr ""
+
+#: templates/core/settings.html:12 templates/core/settings.html:31
+msgid "Clinic details"
+msgstr ""
+
+#: templates/core/settings.html:12
+msgid "Name, address, contacts"
+msgstr ""
+
+#: templates/core/settings.html:13 templates/core/settings.html:41
+msgid "Logo"
+msgstr ""
+
+#: templates/core/settings.html:13
+msgid "On the menu and every PDF"
+msgstr ""
+
+#: templates/core/settings.html:14 templates/core/settings.html:58
+msgid "Warranty PDF"
+msgstr ""
+
+#: templates/core/settings.html:14
+msgid "At the end of every preventiv"
+msgstr ""
+
+#: templates/core/settings.html:15 templates/core/settings.html:89
+msgid "Preventiv defaults"
+msgstr ""
+
+#: templates/core/settings.html:15
+msgid "Validity, colours, currency"
+msgstr ""
+
+#: templates/core/settings.html:16
+msgid "Exchange rate"
+msgstr ""
+
+#: templates/core/settings.html:18 templates/core/settings.html:76
+#: templates/core/settings.html:78
+msgid "App icon"
+msgstr ""
+
+#: templates/core/settings.html:18
+msgid "Browser tab and home screen"
+msgstr ""
+
+#: templates/core/settings.html:19
+msgid "Leads and ad spend"
+msgstr ""
+
+#: templates/core/settings.html:20
+msgid "Visits and calls on your phone"
+msgstr ""
+
+#: templates/core/settings.html:21
+msgid "Everything as Excel files"
+msgstr ""
+
+#: templates/core/settings.html:22 templates/documents/paper_file_review.html:6
+#: templates/documents/paper_files.html:3
+#: templates/documents/paper_files.html:4
+#: templates/documents/paper_files.html:7
+msgid "Old paper files"
+msgstr ""
+
+#: templates/core/settings.html:22
+msgid "Upload, read and approve paper cards"
+msgstr ""
+
+#: templates/core/settings.html:23
+msgid "Who can log in, and their role"
+msgstr ""
+
+#: templates/core/settings.html:24
+msgid "Every night, tested weekly"
+msgstr ""
+
+#: templates/core/settings.html:25
+msgid "Who changed what, when"
+msgstr ""
+
+#: templates/core/settings.html:32
+msgid "Used on preventivi, PDFs and across the CRM."
+msgstr ""
+
+#: templates/core/settings.html:36
+msgid "Save details"
+msgstr ""
+
+#: templates/core/settings.html:43
+msgid "Clinic logo"
+msgstr ""
+
+#: templates/core/settings.html:45
+msgid "Remove logo"
+msgstr ""
+
+#: templates/core/settings.html:47
+msgid "No logo yet. Preventivi show the clinic name instead."
+msgstr ""
+
+#: templates/core/settings.html:52
+msgid "PNG, JPEG or WEBP, up to 2 MB."
+msgstr ""
+
+#: templates/core/settings.html:53
+msgid "Upload logo"
+msgstr ""
+
+#: templates/core/settings.html:59
+msgid "Added as the last pages of every preventiv PDF, after everything else."
+msgstr ""
+
+#: templates/core/settings.html:61
+msgid "Open the warranty PDF"
+msgstr ""
+
+#: templates/core/settings.html:62
+msgid "Remove the warranty PDF? New preventiv PDFs end without it."
+msgstr ""
+
+#: templates/core/settings.html:65
+msgid "No warranty PDF yet: preventiv PDFs end with the warranty text only."
+msgstr ""
+
+#: templates/core/settings.html:70
+msgid "PDF, up to 10 MB."
+msgstr ""
+
+#: templates/core/settings.html:71
+msgid "Replace"
+msgstr ""
+
+#: templates/core/settings.html:71 templates/documents/_tab.html:24
+msgid "Upload"
+msgstr ""
+
+#: templates/core/settings.html:77
+msgid ""
+"The picture in the browser tab and on the phone's home screen when the CRM "
+"is installed. Any picture works: it is cut to a square from the centre. The "
+"stacked version of the logo looks best."
+msgstr ""
+
+#: templates/core/settings.html:80
+msgid "Use the standard icon"
+msgstr ""
+
+#: templates/core/settings.html:84
+msgid "Save app icon"
+msgstr ""
+
+#: templates/core/settings.html:93
+msgid "Save defaults"
+msgstr ""
+
+#: templates/core/settings.html:98
+msgid "Exchange rate EUR → ALL"
+msgstr ""
+
+#: templates/core/settings.html:100
+msgid "Current rate"
+msgstr ""
+
+#: templates/core/settings.html:101
+msgid "since"
+msgstr ""
+
+#: templates/core/settings.html:103
+msgid "No rate yet. Add one before recording amounts in lek."
+msgstr ""
+
+#: templates/core/settings.html:105
+msgid ""
+"Updated by itself every working day from the official rate of the Bank of "
+"Albania. A new rate applies from now on; amounts already recorded keep the "
+"rate they were converted with."
+msgstr ""
+
+#: templates/core/settings.html:106
+msgid "Update from the Bank of Albania now"
+msgstr ""
+
+#: templates/core/settings.html:107
+msgid "Type a rate by hand"
+msgstr ""
+
+#: templates/core/settings.html:111
+msgid "Add new rate"
+msgstr ""
+
+#: templates/core/settings.html:113
+msgid "It applies until the bank publishes its next rate."
+msgstr ""
+
+#: templates/core/settings.html:116
+msgid "History"
+msgstr ""
+
+#: templates/core/settings.html:129
+#, python-format
+msgid "Last good backup: %(when)s."
+msgstr ""
+
+#: templates/core/settings.html:129
+msgid "No backup yet."
+msgstr ""
+
+#: templates/core/system_check.html:3 templates/core/system_check.html:4
+#: templates/core/system_check.html:6
+msgid "System check"
+msgstr ""
+
+#: templates/core/system_check.html:9
+msgid "Everything is running."
+msgstr ""
+
+#: templates/core/system_check.html:9
+msgid "Something is not running. See the red line below."
+msgstr ""
+
+#: templates/core/system_check.html:15
+msgid "Not working"
+msgstr ""
+
+#: templates/core/system_check.html:20
+msgid "Open a test PDF"
+msgstr ""
+
+#: templates/documents/_tab.html:2
+#, python-format
+msgid "%(n)s already there, not added again."
+msgstr ""
+
+#: templates/documents/_tab.html:6 templates/documents/_tab.html:34
+msgid "Folder"
+msgstr ""
+
+#: templates/documents/_tab.html:12
+msgid "Take photo"
+msgstr ""
+
+#: templates/documents/_tab.html:13
+msgid "Photos or files"
+msgstr ""
+
+#: templates/documents/_tab.html:16
+msgid "Date, visit and note (optional)"
+msgstr ""
+
+#: templates/documents/_tab.html:20
+#: templates/documents/paper_file_review.html:98
+#: templates/finance/receipt_pdf.html:35 templates/people/_timeline.html:11
+#: templates/quotations/version.html:149
+msgid "Note"
+msgstr ""
+
+#: templates/documents/_tab.html:22
+msgid ""
+"Applies to every file in this upload. Photo dates come from the camera when "
+"left empty."
+msgstr ""
+
+#: templates/documents/_tab.html:25
+msgid ""
+"Photos (also iPhone HEIC) and PDFs, up to 30 MB each. The original is kept "
+"unchanged."
+msgstr ""
+
+#: templates/documents/_tab.html:29
+msgid "Add a link instead (scan or X-ray sent as a link)"
+msgstr ""
+
+#: templates/documents/_tab.html:32 templates/documents/detail.html:23
+msgid "Link"
+msgstr ""
+
+#: templates/documents/_tab.html:33
+msgid "Name (optional)"
+msgstr ""
+
+#: templates/documents/_tab.html:33
+msgid "e.g. CBCT scan 26.10"
+msgstr ""
+
+#: templates/documents/_tab.html:35
+msgid "Save link"
+msgstr ""
+
+#: templates/documents/_tab.html:39 templates/documents/compare.html:3
+#: templates/documents/compare.html:4 templates/documents/compare.html:7
+msgid "Before / after"
+msgstr ""
+
+#: templates/documents/_tab.html:64
+msgid "This folder is empty."
+msgstr ""
+
+#: templates/documents/_tab.html:66
+msgid "Latest uploads"
+msgstr ""
+
+#: templates/documents/_tab.html:92
+msgid "Show the folder"
+msgstr ""
+
+#: templates/documents/_tab.html:95
+msgid "Uploading"
+msgstr ""
+
+#: templates/documents/_tab.html:103
+msgid "upload failed, check the connection and try again"
+msgstr ""
+
+#: templates/documents/compare.html:10
+msgid ""
+"No photos yet. Upload them in the Before photos and After photos folders."
+msgstr ""
+
+#: templates/documents/compare.html:15 templates/documents/compare.html:16
+#: templates/documents/compare.html:43
+msgid "Before"
+msgstr ""
+
+#: templates/documents/compare.html:16 templates/documents/compare.html:21
+msgid "Pick a photo below"
+msgstr ""
+
+#: templates/documents/compare.html:20 templates/documents/compare.html:21
+#: templates/documents/compare.html:44
+msgid "After"
+msgstr ""
+
+#: templates/documents/compare.html:27
+msgid "Share as one image"
+msgstr ""
+
+#: templates/documents/compare.html:28 templates/quotations/version.html:21
+msgid "Download"
+msgstr ""
+
+#: templates/documents/compare.html:30
+msgid ""
+"The image shows both photos with “before / after” and their dates in the "
+"patient's language, and the clinic name. It never shows the patient's name. "
+"Share photos only with the patient's consent."
+msgstr ""
+
+#: templates/documents/compare.html:35
+msgid "Choose the photos"
+msgstr ""
+
+#: templates/documents/compare.html:36
+msgid "Tap “Before” or “After” under a photo to put it on that side."
+msgstr ""
+
+#: templates/documents/detail.html:7 templates/finance/expense_form.html:8
+#: templates/finance/payment_form.html:8 templates/people/person_detail.html:25
+#: templates/visits/visit_form.html:18
+msgid "Archived. Nothing was deleted."
+msgstr ""
+
+#: templates/documents/detail.html:11
+msgid "Open the scan"
+msgstr ""
+
+#: templates/documents/detail.html:12
+#, python-format
+msgid "Opens on %(host)s in a new tab."
+msgstr ""
+
+#: templates/documents/detail.html:15
+msgid ""
+"Preview. Tap it to open the original, or download it below: the original is "
+"kept exactly as uploaded."
+msgstr ""
+
+#: templates/documents/detail.html:17
+msgid "Open PDF"
+msgstr ""
+
+#: templates/documents/detail.html:20
+msgid "Download original"
+msgstr ""
+
+#: templates/documents/detail.html:25
+msgid "Uploaded"
+msgstr ""
+
+#: templates/documents/detail.html:35
+msgid "Archive this file? Nothing is deleted and it can be restored."
+msgstr ""
+
+#: templates/documents/detail.html:36 templates/finance/expense_form.html:32
+#: templates/finance/payment_form.html:21 templates/people/archived.html:22
+#: templates/people/person_detail.html:26
+#: templates/people/person_detail.html:168 templates/quotations/version.html:13
+#: templates/visits/visit_form.html:119
+msgid "Restore"
+msgstr ""
+
+#: templates/documents/detail.html:37 templates/finance/expense_form.html:33
+#: templates/finance/payment_form.html:22 templates/people/_note.html:7
+#: templates/people/person_detail.html:16
+#: templates/people/person_detail.html:17 templates/visits/visit_form.html:120
+msgid "Archive"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:3
+#: templates/documents/paper_file_review.html:4
+#: templates/documents/paper_file_review.html:8
+msgid "Paper file"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:10
+#: templates/partials/pager.html:3
+msgid "Previous"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:11
+#: templates/partials/pager.html:5
+msgid "Next"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:17
+msgid "Approved."
+msgstr ""
+
+#: templates/documents/paper_file_review.html:18
+msgid "Open the patient"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:25
+msgid "Not approved yet:"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:31
+msgid "Already in the CRM:"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:33
+msgid ""
+"Approve adds the photos, note and payment to this patient; nothing is "
+"overwritten."
+msgstr ""
+
+#: templates/documents/paper_file_review.html:40
+#: templates/documents/paper_files.html:131
+msgid "Photos"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:41
+msgid "Tap a photo to see it full size."
+msgstr ""
+
+#: templates/documents/paper_file_review.html:46
+msgid "Photo"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:52
+msgid "Kind of photo"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:54
+msgid "Not this patient"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:60
+msgid "No photos."
+msgstr ""
+
+#: templates/documents/paper_file_review.html:63
+msgid ""
+"Card → Medical history, Preventiv → Quotations, Other → Other. “Not this "
+"patient” takes the photo out; it waits to be read again."
+msgstr ""
+
+#: templates/documents/paper_file_review.html:67
+msgid "What the reader found"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:69
+msgid "Unsure"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:72
+msgid "Also on the paper, not stored by the CRM:"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:77
+msgid "To check before approving:"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:87
+#: templates/people/person_detail.html:192
+msgid "Address"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:88
+msgid "Age on the card"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:89
+msgid "Card date"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:91
+msgid "Currency"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:97
+msgid "Paid on"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:103
+msgid "Approve"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:104
+msgid "Skip"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:105
+msgid "Back to waiting"
+msgstr ""
+
+#: templates/documents/paper_file_review.html:107
+msgid ""
+"Approve makes the patient (or finds the one already in the CRM), puts the "
+"photos in Documents, adds the note and the paid amount as a payment. Skip "
+"changes nothing in patients or payments."
+msgstr ""
+
+#: templates/documents/paper_files.html:31
+msgid "New patient file"
+msgstr ""
+
+#: templates/documents/paper_files.html:32
+msgid "Select the 2–3 photos of one patient's paper file."
+msgstr ""
+
+#: templates/documents/paper_files.html:37
+msgid "Upload patient file"
+msgstr ""
+
+#: templates/documents/paper_files.html:42
+msgid "Loose photos"
+msgstr ""
+
+#: templates/documents/paper_files.html:43
+msgid ""
+"Many photos at once (for example the whole folder of old files); the reader "
+"groups them into patients. They are sent one by one, so keep this page open "
+"until it says done."
+msgstr ""
+
+#: templates/documents/paper_files.html:45
+#, python-format
+msgid "Sending photo %%(n)s of %%(total)s…"
+msgstr ""
+
+#: templates/documents/paper_files.html:45
+#, python-format
+msgid "Done: %%(n)s photos uploaded."
+msgstr ""
+
+#: templates/documents/paper_files.html:46
+#, python-format
+msgid ""
+"Stopped: %%(error)s. The photos sent so far are saved; choose the rest and "
+"upload again."
+msgstr ""
+
+#: templates/documents/paper_files.html:50
+msgid "Upload loose photos"
+msgstr ""
+
+#: templates/documents/paper_files.html:57
+msgid "Download next batch"
+msgstr ""
+
+#: templates/documents/paper_files.html:59
+msgid ""
+"Downloads a ZIP with resized photos and files.json. Files stay Waiting until "
+"you upload the results."
+msgstr ""
+
+#: templates/documents/paper_files.html:61
+msgid "Download next 20"
+msgstr ""
+
+#: templates/documents/paper_files.html:62
+msgid "Download next 50"
+msgstr ""
+
+#: templates/documents/paper_files.html:70
+#: templates/documents/paper_files.html:75
+msgid "Upload results"
+msgstr ""
+
+#: templates/documents/paper_files.html:71
+msgid ""
+"The results.json written by the reader for a downloaded batch. Nothing is "
+"saved if any line has a problem."
+msgstr ""
+
+#: templates/documents/paper_files.html:78
+msgid "Review read files"
+msgstr ""
+
+#: templates/documents/paper_files.html:80
+msgid ""
+"Approve all read files as they were read? Same name with a different phone "
+"joins the existing patient (the phone goes into the note). Files with "
+"problems stay to review."
+msgstr ""
+
+#: templates/documents/paper_files.html:81
+#, python-format
+msgid "Approving… %%(done)s done, %%(left)s left."
+msgstr ""
+
+#: templates/documents/paper_files.html:82
+#, python-format
+msgid "Done: %%(done)s approved, %%(bad)s to review by hand."
+msgstr ""
+
+#: templates/documents/paper_files.html:83
+#, python-format
+msgid ""
+"Stopped: %%(error)s. What was approved is saved; press the button again to "
+"go on."
+msgstr ""
+
+#: templates/documents/paper_files.html:85
+msgid "Approve all read files"
+msgstr ""
+
+#: templates/documents/paper_files.html:93
+msgid "Reader key"
+msgstr ""
+
+#: templates/documents/paper_files.html:94
+msgid ""
+"Lets the AI reader (Claude Code in the cloud) download the next batch and "
+"upload results without your login. It can do nothing else: approving stays "
+"here."
+msgstr ""
+
+#: templates/documents/paper_files.html:97
+msgid "Your new reader key (shown only now):"
+msgstr ""
+
+#: templates/documents/paper_files.html:99
+msgid "Save it in the secure key form Claude shows you (host:"
+msgstr ""
+
+#: templates/documents/paper_files.html:99
+msgid "Never paste it into a chat."
+msgstr ""
+
+#: templates/documents/paper_files.html:102
+msgid "A reader key is on."
+msgstr ""
+
+#: templates/documents/paper_files.html:102
+#, python-format
+msgid "It turns itself off on %(when)s."
+msgstr ""
+
+#: templates/documents/paper_files.html:102
+msgid "Last used:"
+msgstr ""
+
+#: templates/documents/paper_files.html:104
+msgid "No reader key."
+msgstr ""
+
+#: templates/documents/paper_files.html:108
+msgid "Make a new key"
+msgstr ""
+
+#: templates/documents/paper_files.html:108
+msgid "Make a reader key"
+msgstr ""
+
+#: templates/documents/paper_files.html:109
+msgid "Turn the key off"
+msgstr ""
+
+#: templates/documents/paper_files.html:115
+msgid "Things the reader found that the CRM doesn't store yet"
+msgstr ""
+
+#: templates/documents/paper_files.html:125
+msgid "Files"
+msgstr ""
+
+#: templates/documents/paper_files.html:130 templates/gcal/google.html:32
+#: templates/marketing/meta.html:10 templates/people/lead_list.html:15
+#: templates/quotations/list.html:10
+msgid "Status"
+msgstr ""
+
+#: templates/documents/paper_files.html:139
+msgid "Loose"
+msgstr ""
+
+#: templates/documents/paper_files.html:163
+msgid "No paper files yet."
+msgstr ""
+
+#: templates/errors/error.html:17
+msgid "Page not found"
+msgstr ""
+
+#: templates/errors/error.html:17
+msgid "Not allowed"
+msgstr ""
+
+#: templates/errors/error.html:17
+msgid "Something in the request was wrong"
+msgstr ""
+
+#: templates/errors/error.html:17
+msgid "Something went wrong"
+msgstr ""
+
+#: templates/errors/error.html:18
+msgid ""
+"The problem was recorded. If you were saving something, check whether it was "
+"saved, then try again."
+msgstr ""
+
+#: templates/errors/error.html:18
+msgid "The page doesn't exist, or the record was archived."
+msgstr ""
+
+#: templates/errors/error.html:18
+msgid ""
+"This page was open for a long time, so for safety nothing was saved. Go "
+"back, reload the page, and do it again."
+msgstr ""
+
+#: templates/errors/error.html:18
+msgid "Go back and try again."
+msgstr ""
+
+#: templates/errors/error.html:19
+msgid "Back to Today"
+msgstr ""
+
+#: templates/finance/_tab.html:4
+msgid "from the visits"
+msgstr ""
+
+#: templates/finance/_tab.html:4
+msgid "from the accepted preventiv"
+msgstr ""
+
+#: templates/finance/_tab.html:4
+msgid "no accepted preventiv or visits yet"
+msgstr ""
+
+#: templates/finance/_tab.html:6 templates/people/person_detail.html:97
+msgid "Paid in advance"
+msgstr ""
+
+#: templates/finance/_tab.html:6
+msgid "more than the price so far"
+msgstr ""
+
+#: templates/finance/_tab.html:8
+msgid "due now for done visits"
+msgstr ""
+
+#: templates/finance/_tab.html:9
+msgid "of which at the next visit"
+msgstr ""
+
+#: templates/finance/_tab.html:12 templates/finance/received.html:25
+msgid "Payments"
+msgstr ""
+
+#: templates/finance/_tab.html:19 templates/finance/receipt_pdf.html:33
+msgid "How they paid"
+msgstr ""
+
+#: templates/finance/_tab.html:20
+msgid "Mark paid"
+msgstr ""
+
+#: templates/finance/_tab.html:30
+msgid "No payments yet."
+msgstr ""
+
+#: templates/finance/_tab.html:32 templates/finance/overview.html:26
+#: templates/finance/overview.html:35 templates/finance/overview.html:40
+#: templates/finance/overview.html:53
+msgid "Costs"
+msgstr ""
+
+#: templates/finance/_tab.html:42
+msgid ""
+"Cancelled costs are not counted. Lead and advertising costs are kept apart "
+"from travel costs."
+msgstr ""
+
+#: templates/finance/_tab.html:52
+msgid "No costs yet."
+msgstr ""
+
+#: templates/finance/_tab.html:53
+msgid "Lead cost"
+msgstr ""
+
+#: templates/finance/_tab.html:53
+msgid ""
+"The campaign's ad spend that month shared by its leads; counted in “Getting "
+"the patient” above."
+msgstr ""
+
+#: templates/finance/expense_form.html:3 templates/finance/expense_form.html:4
+#: templates/finance/expense_form.html:7
+msgid "Expense"
+msgstr ""
+
+#: templates/finance/expense_form.html:3 templates/finance/expense_form.html:4
+#: templates/finance/expense_form.html:7
+msgid "New expense"
+msgstr ""
+
+#: templates/finance/expense_form.html:13
+msgid "Open the receipt"
+msgstr ""
+
+#: templates/finance/expense_form.html:14
+msgid "Save expense"
+msgstr ""
+
+#: templates/finance/expense_form.html:31
+msgid "Archive this expense? Nothing is deleted and it can be restored."
+msgstr ""
+
+#: templates/finance/overview.html:8
+msgid "Export to Excel (CSV)"
+msgstr ""
+
+#: templates/finance/overview.html:12 templates/finance/received.html:12
+#: templates/marketing/campaigns.html:14
+msgid "Period"
+msgstr ""
+
+#: templates/finance/overview.html:25 templates/finance/overview.html:35
+#: templates/finance/overview.html:40 templates/finance/overview.html:53
+#: templates/finance/overview.html:86 templates/finance/received.html:3
+#: templates/finance/received.html:4 templates/finance/received.html:8
+#: templates/marketing/campaigns.html:47
+msgid "Received"
+msgstr ""
+
+#: templates/finance/overview.html:26
+msgid "advertising, travel and clinic costs"
+msgstr ""
+
+#: templates/finance/overview.html:27
+msgid "Net"
+msgstr ""
+
+#: templates/finance/overview.html:27
+#, python-format
+msgid "%(margin)s%% of what came in"
+msgstr ""
+
+#: templates/finance/overview.html:27
+msgid "received minus costs"
+msgstr ""
+
+#: templates/finance/overview.html:28
+msgid "Still to be paid"
+msgstr ""
+
+#: templates/finance/overview.html:28
+#, python-format
+msgid "%(n)s patient, today"
+msgid_plural "%(n)s patients, today"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/finance/overview.html:30
+#, python-format
+msgid ""
+"%(n)s cost in lek has no exchange rate yet and is not counted. Add the rate "
+"in Settings."
+msgid_plural ""
+"%(n)s costs in lek have no exchange rate yet and are not counted. Add the "
+"rate in Settings."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/finance/overview.html:34
+msgid "Last 12 months"
+msgstr ""
+
+#: templates/finance/overview.html:37
+msgid "Received and costs per month, last 12 months"
+msgstr ""
+
+#: templates/finance/overview.html:51
+msgid "Show as a table"
+msgstr ""
+
+#: templates/finance/overview.html:53
+msgid "Month"
+msgstr ""
+
+#: templates/finance/overview.html:59
+msgid "Patients who still owe"
+msgstr ""
+
+#: templates/finance/overview.html:61
+msgid "Nobody owes anything."
+msgstr ""
+
+#: templates/finance/overview.html:79
+msgid "All campaign figures"
+msgstr ""
+
+#: templates/finance/overview.html:84 templates/marketing/campaigns.html:45
+#: templates/marketing/spend_form.html:4
+msgid "Spend"
+msgstr ""
+
+#: templates/finance/overview.html:85 templates/marketing/campaigns.html:27
+#: templates/marketing/campaigns.html:46
+msgid "Cost per lead"
+msgstr ""
+
+#: templates/finance/overview.html:86 templates/marketing/campaigns.html:29
+#: templates/marketing/campaigns.html:46
+msgid "Cost per patient"
+msgstr ""
+
+#: templates/finance/overview.html:112 templates/marketing/campaigns.html:51
+msgid "past expense"
+msgstr ""
+
+#: templates/finance/overview.html:114
+msgid "Counted in the costs, not in cost per lead or per patient."
+msgstr ""
+
+#: templates/finance/overview.html:121 templates/people/lead_list.html:31
+msgid "All campaigns"
+msgstr ""
+
+#: templates/finance/overview.html:130
+msgid "All advertising, past expense included"
+msgstr ""
+
+#: templates/finance/overview.html:132
+msgid "in this period"
+msgstr ""
+
+#: templates/finance/overview.html:132 templates/marketing/campaigns.html:25
+#: templates/marketing/campaigns.html:36
+msgid "before the CRM"
+msgstr ""
+
+#: templates/finance/overview.html:136
+msgid ""
+"Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign "
+"name share what their group spent, so every euro is counted once. Groups are "
+"set in Settings → Meta."
+msgstr ""
+
+#: templates/finance/overview.html:137
+msgid "No campaigns in this period."
+msgstr ""
+
+#: templates/finance/payment_form.html:3 templates/finance/payment_form.html:4
+#: templates/finance/payment_form.html:7
+msgid "New payment"
+msgstr ""
+
+#: templates/finance/payment_form.html:14
+msgid "Save payment"
+msgstr ""
+
+#: templates/finance/payment_form.html:19
+msgid "Receipt PDF"
+msgstr ""
+
+#: templates/finance/payment_form.html:20
+msgid "Archive this payment? Nothing is deleted and it can be restored."
+msgstr ""
+
+#: templates/finance/receipt_pdf.html:26
+msgid "Refund receipt"
+msgstr ""
+
+#: templates/finance/receipt_pdf.html:27
+msgid "No."
+msgstr ""
+
+#: templates/finance/receipt_pdf.html:32
+msgid "Type"
+msgstr ""
+
+#: templates/finance/receipt_pdf.html:36 templates/finance/received.html:32
+#: templates/quotations/_extra_row.html:4 templates/visits/pdf.html:59
+msgid "Amount"
+msgstr ""
+
+#: templates/finance/receipt_pdf.html:38
+msgid ""
+"Issued by the clinic as confirmation of the amount received. This is not a "
+"tax invoice."
+msgstr ""
+
+#: templates/finance/receipt_pdf.html:38
+msgid "Printed on"
+msgstr ""
+
+#: templates/finance/received.html:26
+msgid "Find a patient"
+msgstr ""
+
+#: templates/finance/received.html:28
+msgid ""
+"Every payment counted in “Received”. Open one to correct it, or archive it "
+"if it was entered by mistake."
+msgstr ""
+
+#: templates/finance/received.html:33
+msgid "Method"
+msgstr ""
+
+#: templates/finance/received.html:33
+msgid "Entered in the CRM"
+msgstr ""
+
+#: templates/finance/received.html:42
+msgid "Open"
+msgstr ""
+
+#: templates/finance/received.html:48
+msgid "No payment matches."
+msgstr ""
+
+#: templates/gcal/google.html:10
+msgid "Calendar link (recommended)"
+msgstr ""
+
+#: templates/gcal/google.html:11
+msgid ""
+"Add the clinic's visits, appointments, calls, video calls and flights to any "
+"calendar app: iPhone, Google, Outlook or Samsung. Nothing to set up at "
+"Google. It refreshes by itself (every 15 minutes to a few hours, depending "
+"on the app)."
+msgstr ""
+
+#: templates/gcal/google.html:13
+msgid "Calendar link"
+msgstr ""
+
+#: templates/gcal/google.html:14
+msgid "Copied."
+msgstr ""
+
+#: templates/gcal/google.html:14 templates/quotations/version.html:25
+msgid "Copy"
+msgstr ""
+
+#: templates/gcal/google.html:15
+msgid "How to add it"
+msgstr ""
+
+#: templates/gcal/google.html:17
+msgid ""
+"Settings → Calendar → Accounts → Add Account → Other → Add Subscribed "
+"Calendar → paste the link."
+msgstr ""
+
+#: templates/gcal/google.html:18
+msgid "computer"
+msgstr ""
+
+#: templates/gcal/google.html:18
+msgid "Other calendars → + → From URL → paste the link."
+msgstr ""
+
+#: templates/gcal/google.html:19
+msgid "Add calendar → Subscribe from web → paste the link."
+msgstr ""
+
+#: templates/gcal/google.html:22
+msgid ""
+"Anyone with this link sees the calendar (patients' initials only). Share it "
+"only with the team. If it was shared by mistake, make a new one: the old "
+"link stops working."
+msgstr ""
+
+#: templates/gcal/google.html:23
+msgid "Make a new link?"
+msgstr ""
+
+#: templates/gcal/google.html:23
+msgid ""
+"The old link stops working at once; every calendar that uses it has to be "
+"added again."
+msgstr ""
+
+#: templates/gcal/google.html:23
+msgid "Make a new link"
+msgstr ""
+
+#: templates/gcal/google.html:25
+msgid "Make the calendar link"
+msgstr ""
+
+#: templates/gcal/google.html:29
+msgid "optional, direct connection"
+msgstr ""
+
+#: templates/gcal/google.html:34 templates/marketing/meta.html:12
+msgid "Connected"
+msgstr ""
+
+#: templates/gcal/google.html:35
+msgid "Last sync"
+msgstr ""
+
+#: templates/gcal/google.html:36
+msgid "Last problem"
+msgstr ""
+
+#: templates/gcal/google.html:38 templates/marketing/meta.html:20
+msgid "Sync now"
+msgstr ""
+
+#: templates/gcal/google.html:39
+msgid "Disconnect Google Calendar? The events already there stay."
+msgstr ""
+
+#: templates/gcal/google.html:39 templates/marketing/meta.html:22
+msgid "Disconnect"
+msgstr ""
+
+#: templates/gcal/google.html:41
+msgid ""
+"Visits, appointments, calls and video calls, and flights are sent to Google "
+"every 5 minutes. Changes are made in the CRM; Google only shows them."
+msgstr ""
+
+#: templates/gcal/google.html:43
+msgid ""
+"Not connected. Follow docs/GOOGLE_CALENDAR.md: create the OAuth key in "
+"Google Cloud, paste it below, then Connect."
+msgstr ""
+
+#: templates/gcal/google.html:48
+msgid "OAuth key from Google Cloud"
+msgstr ""
+
+#: templates/gcal/google.html:49
+msgid ""
+"In Google Cloud, add this exact address as an “Authorised redirect URI”:"
+msgstr ""
+
+#: templates/gcal/google.html:59 templates/marketing/meta.html:41
+msgid "Connect"
+msgstr ""
+
+#: templates/gcal/google.html:61
+msgid "Connect again"
+msgstr ""
+
+#: templates/gcal/google.html:61
+msgid "Connect with Google"
+msgstr ""
+
+#: templates/gcal/google.html:62
+msgid ""
+"You log in with the clinic's Google account. The CRM creates a calendar "
+"called “Dream Dental CRM” in it (or uses it if it exists)."
+msgstr ""
+
+#: templates/gcal/google.html:68
+msgid "Privacy and sync"
+msgstr ""
+
+#: templates/gcal/google.html:70
+msgid "Patient names in events"
+msgstr ""
+
+#: templates/gcal/google.html:72
+msgid "Sync is on"
+msgstr ""
+
+#: templates/gcal/google.html:75
+msgid ""
+"Events never contain phone numbers, notes or prices. With initials only, "
+"call reasons are left out too."
+msgstr ""
+
+#: templates/marketing/campaigns.html:8 templates/marketing/campaigns.html:70
+#: templates/marketing/spend_form.html:3 templates/marketing/spend_form.html:7
+msgid "Spend entered by hand"
+msgstr ""
+
+#: templates/marketing/campaigns.html:10
+msgid ""
+"Meta is not connected yet: spend and leads from Facebook and Instagram will "
+"appear here by themselves once it is."
+msgstr ""
+
+#: templates/marketing/campaigns.html:10
+msgid "Connect Meta"
+msgstr ""
+
+#: templates/marketing/campaigns.html:11 templates/people/today.html:12
+msgid "Meta sync problem:"
+msgstr ""
+
+#: templates/marketing/campaigns.html:11 templates/people/today.html:12
+msgid "Open Meta settings"
+msgstr ""
+
+#: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:36
+msgid "in the CRM"
+msgstr ""
+
+#: templates/marketing/campaigns.html:28 templates/people/lead_list.html:19
+msgid "Became patients"
+msgstr ""
+
+#: templates/marketing/campaigns.html:30
+msgid "Received from these leads"
+msgstr ""
+
+#: templates/marketing/campaigns.html:30
+msgid "all their payments"
+msgstr ""
+
+#: templates/marketing/campaigns.html:34
+msgid "All ads ever"
+msgstr ""
+
+#: templates/marketing/campaigns.html:34
+msgid "every campaign, from the start, past expense included"
+msgstr ""
+
+#: templates/marketing/campaigns.html:41
+msgid "Per campaign"
+msgstr ""
+
+#: templates/marketing/campaigns.html:47
+msgid "Return"
+msgstr ""
+
+#: templates/marketing/campaigns.html:51
+msgid "by hand"
+msgstr ""
+
+#: templates/marketing/campaigns.html:51
+msgid "views"
+msgstr ""
+
+#: templates/marketing/campaigns.html:51
+msgid "clicks"
+msgstr ""
+
+#: templates/marketing/campaigns.html:51
+msgid "Meta counted"
+msgstr ""
+
+#: templates/marketing/campaigns.html:64
+msgid ""
+"Leads: people who reached the CRM from the campaign in this period. Return: "
+"money received from them ÷ spend (2× = twice what was spent)."
+msgstr ""
+
+#: templates/marketing/campaigns.html:65
+msgid "No campaigns or spend in this period."
+msgstr ""
+
+#: templates/marketing/meta.html:14
+msgid "Leads last fetched"
+msgstr ""
+
+#: templates/marketing/meta.html:15
+msgid "Every lead last imported"
+msgstr ""
+
+#: templates/marketing/meta.html:16
+msgid "Ad spend last fetched"
+msgstr ""
+
+#: templates/marketing/meta.html:16
+msgid "add the ad account ID to fetch spend"
+msgstr ""
+
+#: templates/marketing/meta.html:18
+msgid "not working"
+msgstr ""
+
+#: templates/marketing/meta.html:21
+msgid ""
+"Import every lead Meta still has, from every page and form? Leads already "
+"here are not doubled; older ones get the tag Old."
+msgstr ""
+
+#: templates/marketing/meta.html:21
+msgid "Import everything"
+msgstr ""
+
+#: templates/marketing/meta.html:21
+msgid "Import every lead Meta still has"
+msgstr ""
+
+#: templates/marketing/meta.html:22
+msgid "Disconnect Meta? Imported leads and spend stay."
+msgstr ""
+
+#: templates/marketing/meta.html:24
+msgid "New leads are fetched every 2 minutes, ad spend every morning."
+msgstr ""
+
+#: templates/marketing/meta.html:26
+msgid ""
+"Not connected yet. Follow docs/META.md to create the access key in Meta "
+"Business Settings, then paste it below."
+msgstr ""
+
+#: templates/marketing/meta.html:31
+msgid "Leads from Meta files (CSV)"
+msgstr ""
+
+#: templates/marketing/meta.html:32
+msgid ""
+"For leads Meta no longer gives out: download each form's leads as CSV in "
+"Meta and add the files here. Leads already in the CRM are not doubled and "
+"keep their labels; Meta's test leads are skipped. Dream Dental forms become "
+"normal leads (Old when from before the CRM); any other form becomes Older: "
+"only you see those, and they never count in Campaigns or Finances."
+msgstr ""
+
+#: templates/marketing/meta.html:36
+msgid "Import the files"
+msgstr ""
+
+#: templates/marketing/meta.html:41
+msgid "Change the access key"
+msgstr ""
+
+#: templates/marketing/meta.html:45
+msgid "Check and connect"
+msgstr ""
+
+#: templates/marketing/meta.html:51
+msgid "Facebook page"
+msgstr ""
+
+#: templates/marketing/meta.html:54
+msgid "Use this page"
+msgstr ""
+
+#: templates/marketing/meta.html:61
+msgid "Lead forms"
+msgstr ""
+
+#: templates/marketing/meta.html:65
+msgid ""
+"Per form: the leads Meta counts, how many of those Meta no longer gives out "
+"(older than 90 days), and how many are in the CRM. Counts refresh with Sync "
+"now or Import every lead."
+msgstr ""
+
+#: templates/marketing/meta.html:67
+msgid "Form"
+msgstr ""
+
+#: templates/marketing/meta.html:67
+msgid "Page"
+msgstr ""
+
+#: templates/marketing/meta.html:67
+msgid "Meta counts"
+msgstr ""
+
+#: templates/marketing/meta.html:68
+msgid "Too old for Meta to give"
+msgstr ""
+
+#: templates/marketing/meta.html:68
+msgid "In the CRM"
+msgstr ""
+
+#: templates/marketing/meta.html:69
+msgid "Not Dream Dental: its leads are Older, only you see them."
+msgstr ""
+
+#: templates/marketing/meta.html:73
+msgid "last lead"
+msgstr ""
+
+#: templates/marketing/meta.html:80
+msgid "All forms"
+msgstr ""
+
+#: templates/marketing/meta.html:82
+msgid "No lead forms found on this page yet."
+msgstr ""
+
+#: templates/marketing/meta.html:83
+msgid "Import is on"
+msgstr ""
+
+#: templates/marketing/meta.html:84
+msgid "Import leads from the last"
+msgstr ""
+
+#: templates/marketing/meta.html:84
+msgid "days (older leads in Meta are left out)"
+msgstr ""
+
+#: templates/marketing/meta.html:92
+msgid "Sync history"
+msgstr ""
+
+#: templates/marketing/meta.html:102
+msgid "Campaign groups"
+msgstr ""
+
+#: templates/marketing/meta.html:103
+msgid ""
+"Splits Finances and Campaigns per brand. A lead or campaign joins the first "
+"group whose word is in its campaign, ad set, ad or form name (whole word, "
+"any capitals). Everything else is “Other campaigns”."
+msgstr ""
+
+#: templates/marketing/meta.html:106
+msgid ""
+"For ads whose spend Meta can't read: a fixed cost per lead, and what was "
+"spent before counting started (shown once, on the day before). Leave empty "
+"to use the spend read from Meta."
+msgstr ""
+
+#: templates/marketing/meta.html:108
+msgid "Group"
+msgstr ""
+
+#: templates/marketing/meta.html:109 templates/marketing/meta.html:115
+msgid "Words"
+msgstr ""
+
+#: templates/marketing/meta.html:110 templates/marketing/meta.html:116
+msgid "€ per lead"
+msgstr ""
+
+#: templates/marketing/meta.html:111 templates/marketing/meta.html:117
+msgid "Spent before (€)"
+msgstr ""
+
+#: templates/marketing/meta.html:112 templates/marketing/meta.html:118
+msgid "Counted from"
+msgstr ""
+
+#: templates/marketing/meta.html:114
+msgid "New group"
+msgstr ""
+
+#: templates/marketing/meta.html:119
+msgid "Save groups"
+msgstr ""
+
+#: templates/marketing/spend_form.html:8
+msgid ""
+"For channels other than Meta (Google, flyers, agencies…), or spend from "
+"before Meta was connected."
+msgstr ""
+
+#: templates/marketing/spend_form.html:15
+msgid "Remove this spend?"
+msgstr ""
+
+#: templates/partials/developer_credit.html:2
+msgid "Developer"
+msgstr ""
+
+#: templates/partials/developer_credit.html:3
+msgid "Built and supported by"
+msgstr ""
+
+#: templates/partials/developer_credit.html:7
+msgid "Close"
+msgstr ""
+
+#: templates/partials/developer_credit.html:10
+msgid "CRM built and supported by"
+msgstr ""
+
+#: templates/people/_activity.html:8
+msgid "Nothing recorded yet."
+msgstr ""
+
+#: templates/people/_avatar.html:1
+msgid "Exported"
+msgstr ""
+
+#: templates/people/_duplicates.html:3
+msgid "Possible duplicate"
+msgstr ""
+
+#: templates/people/_duplicates.html:10
+msgid ""
+"Open the existing record, or tick “Create anyway” below and save again. "
+"Merging duplicates comes in a later step."
+msgstr ""
+
+#: templates/people/_fu_row.html:5
+msgid "overdue"
+msgstr ""
+
+#: templates/people/_lead_row.html:4 templates/people/lead_board.html:27
+#: templates/people/lead_list.html:50 templates/people/patient_list.html:40
+#: templates/people/person_detail.html:38
+msgid "SAMPLE"
+msgstr ""
+
+#: templates/people/_lead_row.html:5 templates/people/lead_list.html:59
+#, python-format
+msgid "arrived %(when)s ago"
+msgstr ""
+
+#: templates/people/_lead_row.html:5
+#, python-format
+msgid "last contact %(when)s ago"
+msgstr ""
+
+#: templates/people/_lead_row.html:9 templates/people/lead_list.html:63
+#: templates/people/log_contact.html:3 templates/people/log_contact.html:4
+#: templates/people/log_contact.html:7 templates/people/person_detail.html:118
+msgid "Log contact"
+msgstr ""
+
+#: templates/people/_note.html:2
+msgid "Pinned"
+msgstr ""
+
+#: templates/people/_note.html:5 templates/people/_timeline.html:14
+msgid "Unpin"
+msgstr ""
+
+#: templates/people/_note.html:5 templates/people/_timeline.html:14
+msgid "Pin"
+msgstr ""
+
+#: templates/people/_schedule_row.html:16 templates/visits/calendar.html:30
+msgid "arrives today"
+msgstr ""
+
+#: templates/people/_tag_filter.html:2
+msgid "Tag"
+msgstr ""
+
+#: templates/people/_tag_filter.html:3
+msgid "All tags"
+msgstr ""
+
+#: templates/people/_tag_filter.html:4
+msgid "Set automatically"
+msgstr ""
+
+#: templates/people/_tag_filter.html:7
+msgid "Your tags"
+msgstr ""
+
+#: templates/people/_timeline.html:7
+msgid "synced"
+msgstr ""
+
+#: templates/people/_timeline.html:9
+msgid "Correct"
+msgstr ""
+
+#: templates/people/_timeline.html:23
+msgid "Lead received"
+msgstr ""
+
+#: templates/people/_timeline.html:25
+msgid "Preventiv started"
+msgstr ""
+
+#: templates/people/_timeline.html:28
+msgid "Visit done"
+msgstr ""
+
+#: templates/people/_timeline.html:28
+msgid "Visit added"
+msgstr ""
+
+#: templates/people/_timeline.html:31
+msgid "Became a patient"
+msgstr ""
+
+#: templates/people/_timeline.html:36
+msgid "Nothing yet. Log the first contact."
+msgstr ""
+
+#: templates/people/archived.html:9 templates/people/lead_list.html:14
+#: templates/people/patient_list.html:13
+msgid "Name, phone or email"
+msgstr ""
+
+#: templates/people/archived.html:12
+msgid ""
+"Archived patients and leads. Nothing was deleted: Restore puts them back in "
+"their list."
+msgstr ""
+
+#: templates/people/archived.html:18 templates/people/person_detail.html:37
+#: templates/people/search.html:22
+msgid "Lead"
+msgstr ""
+
+#: templates/people/archived.html:18
+#, python-format
+msgid "archived %(day)s"
+msgstr ""
+
+#: templates/people/archived.html:25
+msgid "Nobody is archived."
+msgstr ""
+
+#: templates/people/coming_up.html:3 templates/people/coming_up.html:4
+#: templates/people/coming_up.html:7
+msgid "Coming up"
+msgstr ""
+
+#: templates/people/coming_up.html:11
+msgid "Every visit not done yet, earliest first."
+msgstr ""
+
+#: templates/people/coming_up.html:12
+msgid "No visits coming up."
+msgstr ""
+
+#: templates/people/coming_up.html:15 templates/people/person_detail.html:104
+#: templates/people/today.html:30
+msgid "Follow-ups"
+msgstr ""
+
+#: templates/people/coming_up.html:16
+msgid "Every open follow-up: overdue first, then by date."
+msgstr ""
+
+#: templates/people/coming_up.html:17
+msgid "No follow-ups planned."
+msgstr ""
+
+#: templates/people/contact_edit.html:3 templates/people/contact_edit.html:4
+#: templates/people/contact_edit.html:7
+msgid "Correct contact"
+msgstr ""
+
+#: templates/people/contact_edit.html:8
+msgid "The earlier version stays in the history."
+msgstr ""
+
+#: templates/people/contact_edit.html:14
+msgid "Remove this contact"
+msgstr ""
+
+#: templates/people/follow_up_form.html:7
+#: templates/people/person_detail.html:111
+msgid "Move"
+msgstr ""
+
+#: templates/people/follow_up_form.html:7
+msgid "Plan a follow-up or call"
+msgstr ""
+
+#: templates/people/follow_up_form.html:13
+msgid "Cancel it"
+msgstr ""
+
+#: templates/people/lead_board.html:3 templates/people/lead_board.html:4
+#: templates/people/lead_board.html:7
+msgid "Lead board"
+msgstr ""
+
+#: templates/people/lead_board.html:9
+msgid "List"
+msgstr ""
+
+#: templates/people/lead_board.html:10 templates/people/lead_form.html:3
+#: templates/people/lead_form.html:4 templates/people/lead_form.html:7
+#: templates/people/lead_list.html:10
+msgid "New lead"
+msgstr ""
+
+#: templates/people/lead_board.html:14
+msgid "Name or campaign"
+msgstr ""
+
+#: templates/people/lead_board.html:16
+#, python-format
+msgid ""
+"Drag a card to change its stage. Red: no contact for %(days)s day or more."
+msgid_plural ""
+"Drag a card to change its stage. Red: no contact for %(days)s days or more."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/people/lead_board.html:32
+msgid "not contacted yet"
+msgstr ""
+
+#: templates/people/lead_board.html:32
+msgid "contacted today"
+msgstr ""
+
+#: templates/people/lead_board.html:32
+#, python-format
+msgid "%(days)s day since contact"
+msgid_plural "%(days)s days since contact"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/people/lead_board.html:47
+msgid ""
+"Lost leads are not shown on the board; find them under List → Lost. "
+"Completed leads show for 30 days."
+msgstr ""
+
+#: templates/people/lead_board.html:52 templates/people/person_detail.html:87
+msgid "Why was the lead lost?"
+msgstr ""
+
+#: templates/people/lead_board.html:56 templates/people/person_detail.html:87
+msgid "Mark as lost"
+msgstr ""
+
+#: templates/people/lead_board.html:66
+msgid "Could not save. Check the connection and try again."
+msgstr ""
+
+#: templates/people/lead_convert.html:3 templates/people/lead_convert.html:4
+#: templates/people/lead_convert.html:7 templates/people/person_detail.html:92
+msgid "Make patient"
+msgstr ""
+
+#: templates/people/lead_convert.html:9
+#, python-format
+msgid ""
+"“%(handle)s” looks like a Facebook username. Check the real first and last "
+"name."
+msgstr ""
+
+#: templates/people/lead_convert.html:14
+msgid ""
+"Everything already saved for this lead (notes, tags, campaign) stays with "
+"the patient."
+msgstr ""
+
+#: templates/people/lead_convert.html:15
+msgid "Create patient file"
+msgstr ""
+
+#: templates/people/lead_form.html:22
+msgid "Save lead"
+msgstr ""
+
+#: templates/people/lead_list.html:8
+msgid "Excel"
+msgstr ""
+
+#: templates/people/lead_list.html:9
+msgid "Board"
+msgstr ""
+
+#: templates/people/lead_list.html:18
+msgid "Open leads"
+msgstr ""
+
+#: templates/people/lead_list.html:26
+msgid "All sources"
+msgstr ""
+
+#: templates/people/lead_list.html:34 templates/people/patient_list.html:15
+msgid "Sort"
+msgstr ""
+
+#: templates/people/lead_list.html:42
+msgid "Select everyone on this page for an export"
+msgstr ""
+
+#: templates/people/lead_list.html:47
+msgid "Select for an export"
+msgstr ""
+
+#: templates/people/lead_list.html:50
+msgid "Old"
+msgstr ""
+
+#: templates/people/lead_list.html:59
+#, python-format
+msgid "contact %(when)s ago"
+msgstr ""
+
+#: templates/people/lead_list.html:67
+msgid "No leads here."
+msgstr ""
+
+#: templates/people/lead_list.html:73
+msgid "selected"
+msgstr ""
+
+#: templates/people/lead_list.html:74
+msgid "Clear"
+msgstr ""
+
+#: templates/people/lead_list.html:75
+msgid "Export selected"
+msgstr ""
+
+#: templates/people/log_contact.html:8
+#, python-format
+msgid "Answers the follow-up “%(reason)s” due %(due)s. It will be marked done."
+msgstr ""
+
+#: templates/people/log_contact.html:33
+msgid "Earlier contact? Change the time"
+msgstr ""
+
+#: templates/people/log_contact.html:36
+msgid "Save contact"
+msgstr ""
+
+#: templates/people/note_form.html:3 templates/people/note_form.html:4
+#: templates/people/note_form.html:7
+msgid "Edit note"
+msgstr ""
+
+#: templates/people/note_form.html:8
+#, python-format
+msgid "Written %(when)s. The earlier text stays in the history."
+msgstr ""
+
+#: templates/people/note_form.html:12 templates/people/person_detail.html:130
+msgid "Save note"
+msgstr ""
+
+#: templates/people/patient_list.html:20
+msgid "Next visit first"
+msgstr ""
+
+#: templates/people/patient_list.html:21
+msgid "Owes the most first"
+msgstr ""
+
+#: templates/people/patient_list.html:32
+msgid "Sort by this column; click again to reverse"
+msgstr ""
+
+#: templates/people/patient_list.html:45 templates/visits/_tab.html:10
+msgid "no date yet"
+msgstr ""
+
+#: templates/people/patient_list.html:46
+msgid "in advance"
+msgstr ""
+
+#: templates/people/patient_list.html:46 templates/visits/_tab.html:12
+#: templates/visits/_tab.html:13
+msgid "paid"
+msgstr ""
+
+#: templates/people/patient_list.html:49
+msgid "No patients match."
+msgstr ""
+
+#: templates/people/patient_list.html:49
+msgid "No patients yet. Add one, or convert a lead."
+msgstr ""
+
+#: templates/people/person_detail.html:12
+msgid ""
+"Remove as patient? They go back to the leads. Notes, preventivi, visits and "
+"payments stay."
+msgstr ""
+
+#: templates/people/person_detail.html:12
+#: templates/people/person_detail.html:13
+msgid "Remove as patient"
+msgstr ""
+
+#: templates/people/person_detail.html:16
+msgid ""
+"Archive this person? They leave every list. Nothing is deleted: Patients → "
+"Archived brings them back."
+msgstr ""
+
+#: templates/people/person_detail.html:40
+#, python-format
+msgid "%(age)s years"
+msgstr ""
+
+#: templates/people/person_detail.html:45
+msgid "Set by the CRM by itself"
+msgstr ""
+
+#: templates/people/person_detail.html:48
+msgid "Remove tag"
+msgstr ""
+
+#: templates/people/person_detail.html:52
+msgid "tag"
+msgstr ""
+
+#: templates/people/person_detail.html:52
+msgid "Add tag"
+msgstr ""
+
+#: templates/people/person_detail.html:57
+msgid "Quick actions"
+msgstr ""
+
+#: templates/people/person_detail.html:60
+msgid "No phone number yet"
+msgstr ""
+
+#: templates/people/person_detail.html:63
+msgid "No email yet"
+msgstr ""
+
+#: templates/people/person_detail.html:86
+msgid "Lead stage"
+msgstr ""
+
+#: templates/people/person_detail.html:114
+msgid "none planned"
+msgstr ""
+
+#: templates/people/person_detail.html:126 templates/visits/pdf.html:84
+msgid "Notes"
+msgstr ""
+
+#: templates/people/person_detail.html:129
+msgid "Type a note…"
+msgstr ""
+
+#: templates/people/person_detail.html:129
+msgid "New note"
+msgstr ""
+
+#: templates/people/person_detail.html:133
+#, python-format
+msgid "%(n)s note in the timeline"
+msgid_plural "%(n)s notes in the timeline"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/people/person_detail.html:133
+msgid "Pin important ones from the timeline to keep them here."
+msgstr ""
+
+#: templates/people/person_detail.html:138
+msgid "Patient file sections"
+msgstr ""
+
+#: templates/people/person_detail.html:148
+msgid "Came from"
+msgstr ""
+
+#: templates/people/person_detail.html:149
+#, python-format
+msgid ""
+"This lead cost €%(cost)s in ad spend (counted in “Getting the patient”)."
+msgstr ""
+
+#: templates/people/person_detail.html:151
+msgid "Timeline"
+msgstr ""
+
+#: templates/people/person_detail.html:161
+msgid "draft"
+msgstr ""
+
+#: templates/people/person_detail.html:162
+msgid "earlier versions"
+msgstr ""
+
+#: templates/people/person_detail.html:164 templates/quotations/list.html:31
+msgid "No preventivi yet."
+msgstr ""
+
+#: templates/people/person_detail.html:166
+#, python-format
+msgid "%(n)s deleted preventiv"
+msgid_plural "%(n)s deleted preventivi"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/people/person_detail.html:167
+#, python-format
+msgid "Removed for good at %(time)s"
+msgstr ""
+
+#: templates/people/person_detail.html:185
+msgid "Facebook / Instagram"
+msgstr ""
+
+#: templates/people/person_detail.html:187
+msgid "Second phone"
+msgstr ""
+
+#: templates/people/person_detail.html:189
+msgid "Date of birth"
+msgstr ""
+
+#: templates/people/person_detail.html:191
+msgid "Document language"
+msgstr ""
+
+#: templates/people/person_detail.html:194
+msgid "Edit details"
+msgstr ""
+
+#: templates/people/person_detail.html:195
+msgid "Lead and campaign"
+msgstr ""
+
+#: templates/people/person_detail.html:202
+msgid "Ad set"
+msgstr ""
+
+#: templates/people/person_detail.html:203
+msgid "Ad"
+msgstr ""
+
+#: templates/people/person_detail.html:204
+msgid "Reason lost"
+msgstr ""
+
+#: templates/people/person_detail.html:208
+msgid "Added directly as a patient."
+msgstr ""
+
+#: templates/people/person_detail.html:210
+msgid "Full history of changes"
+msgstr ""
+
+#: templates/people/person_detail.html:211
+msgid "Download everything about this patient (ZIP)"
+msgstr ""
+
+#: templates/people/person_form.html:7
+msgid "Back"
+msgstr ""
+
+#: templates/people/person_form.html:16
+msgid "More details (optional)"
+msgstr ""
+
+#: templates/people/search.html:7
+msgid "Name, phone, email, campaign or preventiv"
+msgstr ""
+
+#: templates/people/search.html:16
+msgid "People"
+msgstr ""
+
+#: templates/people/search.html:24
+msgid "No one found."
+msgstr ""
+
+#: templates/people/search.html:27
+msgid "Leads from matching campaigns"
+msgstr ""
+
+#: templates/people/search.html:36
+msgid "Type at least 2 characters."
+msgstr ""
+
+#: templates/people/today.html:11
+msgid "Google Calendar sync problem:"
+msgstr ""
+
+#: templates/people/today.html:11
+msgid "Open Google Calendar settings"
+msgstr ""
+
+#: templates/people/today.html:13
+msgid "The day at a glance"
+msgstr ""
+
+#: templates/people/today.html:14 templates/people/today.html:62
+msgid "Today's schedule"
+msgstr ""
+
+#: templates/people/today.html:15
+msgid "New leads"
+msgstr ""
+
+#: templates/people/today.html:17
+msgid "Preventivi waiting"
+msgstr ""
+
+#: templates/people/today.html:18
+msgid "Visits, 14 days"
+msgstr ""
+
+#: templates/people/today.html:25
+msgid "New leads to contact"
+msgstr ""
+
+#: templates/people/today.html:26
+msgid "Every new lead has been contacted."
+msgstr ""
+
+#: templates/people/today.html:27
+#, python-format
+msgid "See all %(n)s →"
+msgstr ""
+
+#: templates/people/today.html:31
+msgid "today and the next 3 days"
+msgstr ""
+
+#: templates/people/today.html:34
+msgid "Nothing due today."
+msgstr ""
+
+#: templates/people/today.html:36
+msgid "Next 3 days"
+msgstr ""
+
+#: templates/people/today.html:39
+msgid "All follow-ups"
+msgstr ""
+
+#: templates/people/today.html:42
+msgid "Preventivi waiting for an answer"
+msgstr ""
+
+#: templates/people/today.html:48
+#, python-format
+msgid "sent %(days)s day ago"
+msgid_plural "sent %(days)s days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/people/today.html:52
+msgid "No preventiv is waiting for an answer."
+msgstr ""
+
+#: templates/people/today.html:55
+msgid "No answer, nothing planned"
+msgstr ""
+
+#: templates/people/today.html:56
+#, python-format
+msgid ""
+"Open leads with no contact for %(days)s day or more and no follow-up planned."
+msgid_plural ""
+"Open leads with no contact for %(days)s days or more and no follow-up "
+"planned."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/people/today.html:57
+msgid "Every lead has a next step."
+msgstr ""
+
+#: templates/people/today.html:60
+msgid "The day"
+msgstr ""
+
+#: templates/people/today.html:63
+msgid "No appointments, calls or video calls today."
+msgstr ""
+
+#: templates/people/today.html:72
+msgid "No visits in the next 14 days."
+msgstr ""
+
+#: templates/people/today.html:73
+#, python-format
+msgid "See all %(n)s"
+msgid_plural "See all %(n)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/people/today.html:73
+msgid "All coming visits"
+msgstr ""
+
+#: templates/quotations/_answer_buttons.html:7
+#, python-format
+msgid "Patient accepted %(name)s?"
+msgstr ""
+
+#: templates/quotations/_answer_buttons.html:7
+#: templates/quotations/_answer_buttons.html:13
+msgid "Marked as accepted today. You can then plan the visits from it."
+msgstr ""
+
+#: templates/quotations/_answer_buttons.html:13
+msgid "Patient accepted this preventiv?"
+msgstr ""
+
+#: templates/quotations/_answer_buttons.html:19
+msgid "Patient declined this preventiv?"
+msgstr ""
+
+#: templates/quotations/_answer_buttons.html:19
+msgid "Why? (optional, e.g. too expensive)"
+msgstr ""
+
+#: templates/quotations/_extra_row.html:3
+msgid "What for"
+msgstr ""
+
+#: templates/quotations/_extra_row.html:6
+msgid "Remove this cost"
+msgstr ""
+
+#: templates/quotations/_pdf_lines.html:5
+msgid "Standard"
+msgstr ""
+
+#: templates/quotations/_pdf_lines.html:5
+msgid "Promo"
+msgstr ""
+
+#: templates/quotations/_pdf_lines.html:14
+#: templates/quotations/_pdf_lines.html:15
+#: templates/quotations/version.html:159
+msgid "INCLUDED"
+msgstr ""
+
+#: templates/quotations/_row.html:5 templates/visits/_row.html:6
+msgid "Remove this treatment"
+msgstr ""
+
+#: templates/quotations/_row.html:8
+msgid "Your treatment"
+msgstr ""
+
+#: templates/quotations/_row.html:11 templates/quotations/pdf.html:152
+msgid "Standard price"
+msgstr ""
+
+#: templates/quotations/_row.html:12 templates/quotations/pdf.html:152
+msgid "Promo price"
+msgstr ""
+
+#: templates/quotations/_row.html:14
+msgid "Option"
+msgstr ""
+
+#: templates/quotations/list.html:7
+msgid "To start a preventiv, open the patient or lead and tap “+ Preventiv”."
+msgstr ""
+
+#: templates/quotations/list.html:9
+msgid "Reference or name"
+msgstr ""
+
+#: templates/quotations/list.html:11
+msgid "All statuses"
+msgstr ""
+
+#: templates/quotations/pdf.html:117
+msgid "Prepared by"
+msgstr ""
+
+#: templates/quotations/pdf.html:118
+msgid "DRAFT"
+msgstr ""
+
+#: templates/quotations/pdf.html:134
+msgid "Age"
+msgstr ""
+
+#: templates/quotations/pdf.html:135
+msgid "Country"
+msgstr ""
+
+#: templates/quotations/pdf.html:136
+msgid "Consultant"
+msgstr ""
+
+#: templates/quotations/pdf.html:138 templates/quotations/version.html:146
+msgid "Valid until"
+msgstr ""
+
+#: templates/quotations/pdf.html:139 templates/visits/pdf.html:51
+msgid "Ref."
+msgstr ""
+
+#: templates/quotations/pdf.html:150
+msgid "Treatment description"
+msgstr ""
+
+#: templates/quotations/pdf.html:151
+msgid "Quantity"
+msgstr ""
+
+#: templates/quotations/pdf.html:153
+msgid "Price / unit"
+msgstr ""
+
+#: templates/quotations/pdf.html:165
+msgid "Free"
+msgstr ""
+
+#: templates/quotations/pdf.html:172 templates/quotations/version.html:189
+msgid "Standard value"
+msgstr ""
+
+#: templates/quotations/pdf.html:174 templates/quotations/version.html:190
+#: templates/visits/pdf.html:78 templates/visits/visit_form.html:48
+msgid "Subtotal"
+msgstr ""
+
+#: templates/quotations/pdf.html:178 templates/quotations/pdf.html:189
+#: templates/quotations/version.html:186
+msgid "Saving"
+msgstr ""
+
+#: templates/quotations/pdf.html:181
+#, python-format
+msgid "This quote is valid for %(days)s day from the date of issue."
+msgid_plural "This quote is valid for %(days)s days from the date of issue."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/quotations/pdf.html:185
+msgid "Terms and conditions"
+msgstr ""
+
+#: templates/quotations/pdf.html:188
+msgid "Quote given earlier"
+msgstr ""
+
+#: templates/quotations/pdf.html:198
+msgid "Amount for the planned treatments"
+msgstr ""
+
+#: templates/quotations/pdf.html:216
+msgid "Summary and conditions"
+msgstr ""
+
+#: templates/quotations/pdf.html:217
+#, python-format
+msgid ""
+"The promotional price of %(total)s is paid in two halves: %(first)s (50%%) "
+"at the first visit and %(second)s (50%%) at the second visit."
+msgstr ""
+
+#: templates/quotations/pdf.html:226
+msgid "Patient's signature"
+msgstr ""
+
+#: templates/quotations/pdf.html:230
+msgid "Click here: reviews and location on Google Maps"
+msgstr ""
+
+#: templates/quotations/pdf.html:237
+msgid "Prices of individual treatments"
+msgstr ""
+
+#: templates/quotations/pdf.html:244
+msgid "gram"
+msgstr ""
+
+#: templates/quotations/pdf.html:244
+msgid "session"
+msgstr ""
+
+#: templates/quotations/pdf.html:244
+msgid "arch"
+msgstr ""
+
+#: templates/quotations/version.html:15
+msgid "PDF preview"
+msgstr ""
+
+#: templates/quotations/version.html:16 templates/quotations/version.html:17
+#: templates/quotations/version.html:26
+msgid "Delete"
+msgstr ""
+
+#: templates/quotations/version.html:16
+msgid "Delete this preventiv?"
+msgstr ""
+
+#: templates/quotations/version.html:16 templates/quotations/version.html:26
+msgid ""
+"It stays in the bin on the patient's Preventivi tab for 6 hours and can be "
+"restored there. After that it is gone for good."
+msgstr ""
+
+#: templates/quotations/version.html:16
+msgid "Delete this draft version?"
+msgstr ""
+
+#: templates/quotations/version.html:16
+msgid "The versions already sent stay exactly as they are."
+msgstr ""
+
+#: templates/quotations/version.html:22
+msgid "Share"
+msgstr ""
+
+#: templates/quotations/version.html:23
+msgid "Makes a new version to change; the sent one stays exactly as it was."
+msgstr ""
+
+#: templates/quotations/version.html:24
+msgid "Go to the newest version"
+msgstr ""
+
+#: templates/quotations/version.html:26
+msgid "Delete this preventiv and all its versions?"
+msgstr ""
+
+#: templates/quotations/version.html:29
+msgid "Versions"
+msgstr ""
+
+#: templates/quotations/version.html:36
+msgid ""
+"Sharing isn't available in this browser, so the PDF was downloaded instead. "
+"Send it from your downloads."
+msgstr ""
+
+#: templates/quotations/version.html:37
+msgid "This preventiv is deleted (archived). Restore it to use it again."
+msgstr ""
+
+#: templates/quotations/version.html:38
+msgid ""
+"This version was replaced by a newer one. It is kept exactly as it was sent."
+msgstr ""
+
+#: templates/quotations/version.html:52 templates/quotations/version.html:154
+#: templates/quotations/version.html:192 templates/visits/visit_form.html:38
+msgid "Treatments"
+msgstr ""
+
+#: templates/quotations/version.html:53
+msgid ""
+"Pick a treatment from the price list (its prices fill in) or “Write your "
+"own” at the end of the list. Standard price → promo price: the discount is "
+"worked out by itself. Tap 🦷 to choose teeth."
+msgstr ""
+
+#: templates/quotations/version.html:53 templates/visits/visit_form.html:39
+msgid "New treatment in the price list"
+msgstr ""
+
+#: templates/quotations/version.html:55
+msgid "Write your own…"
+msgstr ""
+
+#: templates/quotations/version.html:55
+msgid "standard"
+msgstr ""
+
+#: templates/quotations/version.html:60 templates/visits/visit_form.html:45
+msgid "Add treatment"
+msgstr ""
+
+#: templates/quotations/version.html:64
+msgid ""
+"This preventiv has options from before (A / B / C); they stay as they are."
+msgstr ""
+
+#: templates/quotations/version.html:71
+msgid ""
+"Travel, hotel, transfer or anything else: type what it is and the amount. "
+"Added to the total; the discount doesn't apply to it."
+msgstr ""
+
+#: templates/quotations/version.html:77
+msgid "Add extra cost"
+msgstr ""
+
+#: templates/quotations/version.html:82
+msgid "Title, language and validity"
+msgstr ""
+
+#: templates/quotations/version.html:95
+msgid "Discount and payment"
+msgstr ""
+
+#: templates/quotations/version.html:106
+msgid "Texts on the PDF"
+msgstr ""
+
+#: templates/quotations/version.html:107
+msgid ""
+"Each visit gets a description; the PDF adds “amount for the planned "
+"treatments” under it automatically. Tick a text to remove it."
+msgstr ""
+
+#: templates/quotations/version.html:112
+msgid "Title"
+msgstr ""
+
+#: templates/quotations/version.html:113
+msgid "Text"
+msgstr ""
+
+#: templates/quotations/version.html:113
+msgid "New text (optional)"
+msgstr ""
+
+#: templates/quotations/version.html:118
+#, python-format
+msgid "The total is above €%(amount)s. Add “%(title)s”? (Only a suggestion.)"
+msgstr ""
+
+#: templates/quotations/version.html:119
+msgid "Add it"
+msgstr ""
+
+#: templates/quotations/version.html:125
+msgid "Conditions and internal note"
+msgstr ""
+
+#: templates/quotations/version.html:127 templates/visits/visit_form.html:81
+msgid "never printed"
+msgstr ""
+
+#: templates/quotations/version.html:132
+msgid "Not saved yet"
+msgstr ""
+
+#: templates/quotations/version.html:134
+msgid "Mark this preventiv as sent?"
+msgstr ""
+
+#: templates/quotations/version.html:134
+msgid ""
+"It is saved, the final PDF is made and this version is locked. To change it "
+"later, Edit makes a new version and keeps this one as it was."
+msgstr ""
+
+#: templates/quotations/version.html:134
+msgid "Mark as sent"
+msgstr ""
+
+#: templates/quotations/version.html:134
+msgid "Save and mark as sent"
+msgstr ""
+
+#: templates/quotations/version.html:147
+msgid "Language"
+msgstr ""
+
+#: templates/quotations/version.html:148
+msgid "Accepted on"
+msgstr ""
+
+#: templates/quotations/version.html:178
+msgid "Totals"
+msgstr ""
+
+#: templates/quotations/version.html:179 templates/visits/visit_form.html:51
+msgid "Updated when you save."
+msgstr ""
+
+#: templates/quotations/version.html:184
+msgid "Reference value"
+msgstr ""
+
+#: templates/quotations/version.html:185
+msgid "Promotional price"
+msgstr ""
+
+#: templates/quotations/version.html:195
+msgid "Saving vs earlier quote"
+msgstr ""
+
+#: templates/quotations/version.html:198
+msgid ""
+"Half at each visit. The PDF says so in Summary and conditions, with these "
+"amounts."
+msgstr ""
+
+#: templates/quotations/version.html:208
+msgid "Answer with another date or a note"
+msgstr ""
+
+#: templates/quotations/version.html:209
+msgid "Patient said yes"
+msgstr ""
+
+#: templates/quotations/version.html:212
+msgid "Mark as accepted"
+msgstr ""
+
+#: templates/quotations/version.html:214
+msgid "Patient said no"
+msgstr ""
+
+#: templates/quotations/version.html:217
+msgid "Mark as declined"
+msgstr ""
+
+#: templates/quotations/version.html:224
+msgid "Planned from this preventiv:"
+msgstr ""
+
+#: templates/quotations/version.html:228
+msgid "Plan the visits from this preventiv"
+msgstr ""
+
+#: templates/quotations/version.html:229
+msgid ""
+"Creates Visit 1, Visit 2… with these treatments and prices, ready to book "
+"and mark done."
+msgstr ""
+
+#: templates/quotations/version.html:255
+msgid "Leave without saving?"
+msgstr ""
+
+#: templates/quotations/version.html:256
+msgid "The changes to this preventiv are not saved yet."
+msgstr ""
+
+#: templates/quotations/version.html:257
+msgid "Leave"
+msgstr ""
+
+#: templates/visits/_tab.html:5
+msgid ""
+"Every visit is linked to a preventiv: visit 1 is paid the first half of its "
+"promotional price, visit 2 the second half."
+msgstr ""
+
+#: templates/visits/_tab.html:13
+msgid "nothing paid yet"
+msgstr ""
+
+#: templates/visits/_tab.html:16
+msgid "First half of"
+msgstr ""
+
+#: templates/visits/_tab.html:16
+msgid "Second half of"
+msgstr ""
+
+#: templates/visits/_tab.html:16
+msgid "Linked to"
+msgstr ""
+
+#: templates/visits/_tab.html:17
+msgid "No preventiv linked yet: open the visit and choose one."
+msgstr ""
+
+#: templates/visits/_tab.html:19 templates/visits/visit_form.html:116
+msgid "Mark done"
+msgstr ""
+
+#: templates/visits/_tab.html:26
+msgid "No visits yet."
+msgstr ""
+
+#: templates/visits/_visit_row.html:1
+msgid "update"
+msgstr ""
+
+#: templates/visits/_visit_row.html:1
+msgid "date passed: mark it done or move it"
+msgstr ""
+
+#: templates/visits/appointment_form.html:3
+#: templates/visits/appointment_form.html:4
+#: templates/visits/appointment_form.html:7
+msgid "Appointment"
+msgstr ""
+
+#: templates/visits/appointment_form.html:7
+msgid "New appointment"
+msgstr ""
+
+#: templates/visits/calendar.html:9
+msgid "Previous week"
+msgstr ""
+
+#: templates/visits/calendar.html:10
+msgid "This week"
+msgstr ""
+
+#: templates/visits/calendar.html:11
+msgid "Next week"
+msgstr ""
+
+#: templates/visits/calendar.html:40
+msgid ""
+"Appointments are added on each visit. Calls and video calls come from the "
+"patient's follow-ups."
+msgstr ""
+
+#: templates/visits/pdf.html:46
+msgid "Treatments carried out"
+msgstr ""
+
+#: templates/visits/pdf.html:46
+msgid "Planned treatments"
+msgstr ""
+
+#: templates/visits/pdf.html:50
+msgid "PATIENT"
+msgstr ""
+
+#: templates/visits/pdf.html:51
+msgid "printed on"
+msgstr ""
+
+#: templates/visits/pdf.html:71
+msgid "No treatments entered."
+msgstr ""
+
+#: templates/visits/visit_form.html:33
+msgid ""
+"Projected: expected, no date fixed yet. Booked: the date is agreed. Done: "
+"the patient came."
+msgstr ""
+
+#: templates/visits/visit_form.html:39
+msgid ""
+"Pick a treatment: the price this patient was offered on a preventiv fills "
+"in, otherwise the price-list price. Tap 🦷 to choose teeth."
+msgstr ""
+
+#: templates/visits/visit_form.html:63
+msgid "First visit · first half"
+msgstr ""
+
+#: templates/visits/visit_form.html:63
+msgid "Second visit · second half"
+msgstr ""
+
+#: templates/visits/visit_form.html:65
+#, python-format
+msgid "of the promotional price of %(ref)s"
+msgstr ""
+
+#: templates/visits/visit_form.html:69
+msgid ""
+"This patient has no sent preventiv yet. A visit takes its price from a "
+"preventiv: make it and mark it as sent first."
+msgstr ""
+
+#: templates/visits/visit_form.html:70
+msgid "Go to the patient's preventivi"
+msgstr ""
+
+#: templates/visits/visit_form.html:85
+msgid "Save visit"
+msgstr ""
+
+#: templates/visits/visit_form.html:90
+msgid "Appointments"
+msgstr ""
+
+#: templates/visits/visit_form.html:100
+msgid "Move / edit"
+msgstr ""
+
+#: templates/visits/visit_form.html:103
+msgid "No appointments yet. Adding one books the visit and sets its dates."
+msgstr ""
+
+#: templates/visits/visit_form.html:106
+msgid "Date and time"
+msgstr ""
+
+#: templates/visits/visit_form.html:107
+msgid "Minutes"
+msgstr ""
+
+#: templates/visits/visit_form.html:108
+msgid "What"
+msgstr ""
+
+#: templates/visits/visit_form.html:110
+msgid "Add appointment"
+msgstr ""
+
+#: templates/visits/visit_form.html:118
+msgid "Archive this visit? Nothing is deleted and it can be restored."
+msgstr ""

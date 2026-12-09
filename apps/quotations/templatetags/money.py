@@ -18,8 +18,10 @@ def format_money(amount, currency="EUR", language=None, cents=True):
     places = 0 if currency == "ALL" or not cents else 2
     sign = "-" if amount < 0 else ""
     text = f"{abs(amount):,.{places}f}"  # 1,234.56
-    if language == "it" or currency == "ALL":
+    if language in ("it", "sq") or currency == "ALL":
         text = text.replace(",", "_").replace(".", ",").replace("_", ".")
+    if currency == "ALL" and language == "sq":
+        return f"{sign}{text} Lek"
     if currency == "ALL":
         return f"{sign}ALL {text}"
     return f"{sign}€ {text}" if language == "it" else f"{sign}€{text}"

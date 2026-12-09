@@ -11,6 +11,7 @@ weasyprint
 pypdf
 openpyxl
 phonenumbers
+segno
 pillow
 pillow-heif
 cryptography

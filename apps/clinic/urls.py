@@ -1,0 +1,16 @@
+from django.urls import path
+
+from . import views
+
+app_name = "clinic"
+
+urlpatterns = [
+    path("klinika/", views.home, name="home"),
+    path("klinika/new/", views.register, name="register"),
+    path("klinika/new/<int:person_pk>/", views.register, name="register_for"),
+    path("klinika/receipt/<int:pk>/", views.receipt, name="receipt"),
+    path("klinika/receipt/<int:pk>/80mm/", views.receipt_80mm, name="receipt_80mm"),
+    path("klinika/receipt/<int:pk>/a4.pdf", views.invoice_pdf, name="invoice_pdf"),
+    path("settings/doctors/", views.doctors, name="doctors"),
+    path("r/<str:token>/", views.public_receipt, name="public_receipt"),  # what the QR opens: short, so the QR stays small
+]

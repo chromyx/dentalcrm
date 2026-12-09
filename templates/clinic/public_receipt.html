@@ -1,0 +1,28 @@
+{% load i18n %}<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ clinic.name }} · {% translate "Receipt" %} {{ receipt.number }}</title>
+<style>
+  body { margin: 0; background: {{ clinic.pdf_section_color|default:"#F4E9EC" }}; font: 16px/1.5 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .bar { background: {{ clinic.pdf_header_color|default:"#967E80" }}; height: 8px; }
+  .sheet { max-width: 720px; margin: 24px auto; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 6px 30px rgba(78,59,63,.12); }
+  {% include "clinic/_receipt_css.html" %}
+  .rc-title { color: {{ clinic.pdf_header_color|default:"#967E80" }}; font-family: Georgia, "Times New Roman", serif; font-size: 1.6em; letter-spacing: .02em; }
+  .rc-name { font-family: Georgia, "Times New Roman", serif; }
+  .links { max-width: 720px; margin: 0 auto 32px; padding: 0 16px; text-align: center; font-size: .9em; color: #5a5053; }
+  .links a { color: {{ clinic.pdf_header_color|default:"#967E80" }}; }
+  @media (max-width: 560px) { .sheet { margin: 0; border-radius: 0; padding: 18px; } .rc-head { flex-direction: column; } .rc-clinic { text-align: center; } .rc-totals { width: 100% !important; } }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<div class="sheet">{% include "clinic/_receipt_body.html" %}</div>
+<div class="links">
+  {% if clinic.website %}<a href="{{ clinic.website }}" rel="noopener">{{ clinic.website }}</a>{% endif %}
+  {% if clinic.google_maps_url %}{% if clinic.website %} · {% endif %}<a href="{{ clinic.google_maps_url }}" rel="noopener">{% translate "Find us on Google Maps" %}</a>{% endif %}
+</div>
+</body>
+</html>

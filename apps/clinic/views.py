@@ -1,0 +1,175 @@
+import segno
+from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required
+from django.core.exceptions import ValidationError
+from django.db.models import Q
+from django.forms import modelformset_factory
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import translation
+from django.utils.translation import gettext as _
+from django.views.decorators.clickjacking import xframe_options_sameorigin
+from weasyprint import HTML
+
+from apps.backups.views import staff_member_required
+from apps.catalogue.models import Service
+from apps.core.middleware import CSP
+from apps.core.models import ClinicSettings, ExchangeRate
+from apps.people.access import person_for
+from apps.people.models import Person
+from apps.quotations.forms import errors_text
+from apps.quotations.pdf import _logo_data_uri
+
+from . import services
+from .forms import ReceiptForm, RegisterForm, treatment_rows
+from .models import Doctor, Receipt
+
+PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
+
+
+def home(request):
+    """Klinika: the big "new patient" button, finding a patient who has been here before, and today's receipts."""
+    q = request.GET.get("q", "").strip()
+    found = []
+    if len(q) >= 2:
+        words = Q()
+        for word in q.split():
+            words &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__contains=word)
+        found = Person.objects.filter(words, merged_into__isnull=True)
+        if not request.user.is_superuser:
+            found = found.filter(owner_only=False)
+        found = found.order_by("last_name", "first_name")[:15]
+    receipts = list(services.today_receipts())
+    for r in receipts:
+        r.remaining = r.visit.total - services.paid_for(r.visit)
+    return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "nav_active": "clinic"})
+
+
+def _service_data():
+    """Treatments for the quick list: name and price-list price (EUR; converted to lek on the page)."""
+    return {str(s.pk): {"name": s.tr("name", "it"), "eur": str(s.price)}
+            for s in Service.objects.filter(active=True).select_related("category").order_by("category__order", "order", "name_en")}
+
+
+def register(request, person_pk=None):
+    """One page: who, which doctor, what was done to which teeth and the price, what they paid, photos."""
+    person = person_for(request, person_pk) if person_pk else None
+    form = RegisterForm(request.POST or None, person=person)
+    rows = []
+    if request.method == "POST":
+        rows, row_errors = treatment_rows(request.POST)
+        if form.is_valid() and not row_errors:
+            data = form.cleaned_data
+            try:
+                receipt = services.register(
+                    rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"], paid=data["paid"],
+                    method=data["method"], person=person, first_name=data.get("first_name", ""),
+                    last_name=data.get("last_name", ""), phone=data.get("phone", ""),
+                    photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"])
+            except ValidationError as exc:
+                messages.error(request, errors_text(exc))
+            else:
+                messages.success(request, _("Saved. Receipt %(number)s is ready to print.") % {"number": receipt.number})
+                return redirect("clinic:receipt", pk=receipt.pk)
+        else:
+            for error in row_errors:
+                messages.error(request, error)
+            if form.errors:
+                messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
+    rate = ExchangeRate.current()
+    return render(request, "clinic/register.html", {
+        "form": form, "person": person, "service_data": _service_data(), "nav_active": "clinic",
+        "rate": str(rate.all_per_eur) if rate else "", "posted_rows": _posted_rows(request.POST) if request.method == "POST" else [],
+    })
+
+
+def _posted_rows(post):
+    """After a refused save the rows come back exactly as typed."""
+    return [{"service": s, "name": n, "teeth": t, "price": p} for s, n, t, p in
+            zip(post.getlist("row_service"), post.getlist("row_name"), post.getlist("row_teeth"), post.getlist("row_price"))]
+
+
+def _qr(url):
+    """The QR as an image (data URI): works the same in the browser, on the Xprinter and in the PDF."""
+    return segno.make(url, error="m").svg_data_uri(scale=4, border=1)
+
+
+def receipt_context(request, receipt):
+    visit = receipt.visit
+    clinic = ClinicSettings.get()
+    paid = services.paid_for(visit)
+    url = request.build_absolute_uri(reverse("clinic:public_receipt", args=[receipt.token]))
+    return {"receipt": receipt, "visit": visit, "person": visit.person, "items": list(visit.items.all()),
+            "clinic": clinic, "currency": visit.currency, "total": visit.total, "paid": paid,
+            "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": PRINT_LANGUAGE}
+
+
+def _receipt(request, pk):
+    receipt = get_object_or_404(Receipt.objects.select_related("visit__person", "visit__doctor"), pk=pk)
+    if receipt.visit.person.owner_only and not request.user.is_superuser:
+        raise Http404
+    return receipt
+
+
+def receipt(request, pk):
+    """After saving: print the 80mm receipt or the A4 invoice, add the NIVF, switch the QR link off."""
+    receipt = _receipt(request, pk)
+    form = ReceiptForm(request.POST or None, instance=receipt)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Saved."))
+        return redirect("clinic:receipt", pk=receipt.pk)
+    return render(request, "clinic/receipt.html", {**receipt_context(request, receipt), "form": form, "nav_active": "clinic"})
+
+
+@xframe_options_sameorigin
+def receipt_80mm(request, pk):
+    """The receipt for the 80mm Xprinter: Chrome prints this page (driver paper 80mm, margins None).
+    The receipt page prints it from a hidden frame, so only this page may be framed, and only by the CRM itself."""
+    receipt = _receipt(request, pk)
+    with translation.override(PRINT_LANGUAGE):
+        response = render(request, "clinic/receipt_80mm.html", receipt_context(request, receipt))
+    response["Content-Security-Policy"] = CSP.format(frames="'self'")
+    return response
+
+
+def invoice_pdf(request, pk):
+    receipt = _receipt(request, pk)
+    context = receipt_context(request, receipt)
+    context["logo"] = _logo_data_uri(context["clinic"])
+    with translation.override(PRINT_LANGUAGE):
+        html = render(request, "clinic/invoice_pdf.html", context).content.decode()
+    response = HttpResponse(HTML(string=html).write_pdf(), content_type="application/pdf")
+    disposition = "attachment" if request.GET.get("download") else "inline"
+    response["Content-Disposition"] = f'{disposition}; filename="Fatura-{receipt.number}.pdf"'
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@login_not_required
+def public_receipt(request, token):
+    """What the QR opens, without a login: the full receipt (owner's choice, 2026-12-09), never indexed."""
+    receipt = get_object_or_404(Receipt.objects.select_related("visit__person", "visit__doctor"), token=token, public=True)
+    context = receipt_context(request, receipt)
+    context["logo"] = _logo_data_uri(context["clinic"])
+    with translation.override(PRINT_LANGUAGE):
+        response = render(request, "clinic/public_receipt.html", context)
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Cache-Control"] = "private, no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+DoctorFormSet = modelformset_factory(Doctor, fields=["name", "active", "order"], extra=2, can_delete=False)
+
+
+@staff_member_required
+def doctors(request):
+    """Settings → Doctors: the names staff pick in Klinika. A doctor who left is switched off, never deleted."""
+    formset = DoctorFormSet(request.POST or None, queryset=Doctor.objects.all())
+    if request.method == "POST" and formset.is_valid():
+        formset.save()
+        messages.success(request, _("Doctors saved."))
+        return redirect("clinic:doctors")
+    return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})

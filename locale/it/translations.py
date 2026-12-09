@@ -1593,6 +1593,66 @@ IT = {
     'Upload results': 'Carica i risultati',
     'The results.json written by the reader for a downloaded batch. Nothing is saved if any line has a problem.': 'Il file results.json scritto dal lettore per un lotto scaricato. Se una riga ha un problema non viene salvato nulla.',
     'Review read files': 'Controlla i file letti',
+    # Klinika (2026-12-09)
+    "X-ray": "Radiografia",
+    "Photo before": "Foto prima",
+    "Photo after": "Foto dopo",
+    "doctor": "medico",
+    "doctors": "medici",
+    "Doctor": "Medico",
+    "Doctors": "Medici",
+    "paid now": "pagato ora",
+    "photos are": "le foto sono",
+    "note (never printed)": "nota (mai stampata)",
+    "Write the patient's name.": "Scrivi il nome del paziente.",
+    "Row %(n)s: write the treatment.": "Riga %(n)s: scrivi il trattamento.",
+    "Row %(n)s: %(error)s": "Riga %(n)s: %(error)s",
+    "Row %(n)s: the price must be a number.": "Riga %(n)s: il prezzo deve essere un numero.",
+    "Row %(n)s: write the price.": "Riga %(n)s: scrivi il prezzo.",
+    "QR link works": "Il link del QR funziona",
+    "NIVF of the fiscal invoice": "NIVF della fattura fiscale",
+    "From DentalSoft or the fiscal device, if a fiscal invoice was made.":
+        "Da DentalSoft o dal registratore fiscale, se è stata fatta una fattura fiscale.",
+    "Receipt": "Ricevuta",
+    "receipts": "ricevute",
+    "Invoice": "Fattura",
+    "The amount paid cannot be negative.": "L'importo pagato non può essere negativo.",
+    "Saved. Receipt %(number)s is ready to print.": "Salvato. La ricevuta %(number)s è pronta da stampare.",
+    "Doctors saved.": "Medici salvati.",
+    "full form": "modulo completo",
+    "Not a fiscal invoice: the fiscal invoice is issued separately.":
+        "Non è una fattura fiscale: la fattura fiscale viene emessa a parte.",
+    "Thank you!": "Grazie!",
+    "e.g. Zirconia crown, Filling": "es. Corona in zirconia, Otturazione",
+    "The names staff pick in Klinika and see on the receipt. A doctor who left is switched off, never deleted.":
+        "I nomi che il personale sceglie in Klinika e vede sulla ricevuta. Un medico che è andato via si disattiva, non si cancella mai.",
+    "Name": "Nome",
+    "Treatment, price, receipt, photos": "Trattamento, prezzo, ricevuta, foto",
+    "Been here before?": "È già stato qui?",
+    "Name or phone": "Nome o telefono",
+    "Find": "Cerca",
+    "Nobody found. Use the big button to add them.": "Nessuno trovato. Usa il pulsante grande per aggiungerlo.",
+    "owes": "deve",
+    "No patients registered today yet.": "Nessun paziente registrato oggi.",
+    "Find us on Google Maps": "Trovaci su Google Maps",
+    "Print receipt (80mm)": "Stampa ricevuta (80mm)",
+    "A4 invoice (PDF)": "Fattura A4 (PDF)",
+    "New visit for this patient": "Nuova visita per questo paziente",
+    "Patient file": "Scheda del paziente",
+    "Change the visit": "Modifica la visita",
+    "Print": "Stampa",
+    "No EUR → ALL exchange rate in Settings yet: prices from the price list are filled in euros only.":
+        "Nessun cambio EUR → ALL nelle Impostazioni: i prezzi del listino vengono inseriti solo in euro.",
+    "What was done": "Cosa è stato fatto",
+    "Pick from the price list or write the treatment. Tap 🦷 to choose the teeth. The price is per tooth (or per treatment without teeth).":
+        "Scegli dal listino o scrivi il trattamento. Tocca 🦷 per scegliere i denti. Il prezzo è per dente (o per trattamento senza denti).",
+    "Add a treatment": "Aggiungi un trattamento",
+    "If they pay less than the total, the rest shows as owed in their file.":
+        "Se paga meno del totale, il resto risulta da pagare nella sua scheda.",
+    "Photos and X-rays": "Foto e radiografie",
+    "Choose or take photos": "Scegli o scatta foto",
+    "Save and show the receipt": "Salva e mostra la ricevuta",
+    "Picked in Klinika and printed on receipts": "Scelti in Klinika e stampati sulle ricevute",
 }
 
 PLURALS = {
@@ -1667,17 +1727,27 @@ def fill_plural(match):
     return f'msgid {match.group(1)}msgid_plural {match.group(2)}msgstr[0] "{esc(one)}"\nmsgstr[1] "{esc(many)}"\n\n'
 
 
-if __name__ == "__main__":
+def run(lang="it", table=None, context=None, plurals=None, po=PO):
+    """Fill one language's django.po and compile it. Returns (texts not translated, translations no longer used).
+    locale/sq/translations.py reuses this with its own texts."""
+    global IT, CONTEXT, PLURALS, missing, missing_plurals, untranslated
+    if table is not None:
+        IT, CONTEXT, PLURALS = table, context or {}, plurals or {}
     missing, missing_plurals, untranslated = set(IT) | set(CONTEXT), set(PLURALS), []
-    text = PO.read_text(encoding="utf-8")
+    text = po.read_text(encoding="utf-8")
     text = re.sub(r"^#\| .*\n", "", text, flags=re.M)          # previous-version hints from fuzzy matching
     text = re.sub(r"^#, fuzzy\n", "", text, flags=re.M)
     text = re.sub(r"^#, fuzzy, ", "#, ", text, flags=re.M)     # fuzzy entries are ignored when compiling
     text = PLURAL.sub(fill_plural, text)
     text = ENTRY.sub(fill, text)
-    PO.write_text(text, encoding="utf-8")
-    subprocess.run(["python", "manage.py", "compilemessages", "-l", "it", "--ignore=.venv", "--ignore=dentalcrm"], check=True)
+    po.write_text(text, encoding="utf-8")
+    subprocess.run(["python", "manage.py", "compilemessages", "-l", lang, "--ignore=.venv", "--ignore=dentalcrm"], check=True)
+    return untranslated, missing | missing_plurals
+
+
+if __name__ == "__main__":
+    untranslated, unused = run()
     if untranslated:
         print("NOT TRANSLATED YET:", *untranslated, sep="\n  ")
-    if missing or missing_plurals:
-        print("Translations no longer used:", *sorted(map(str, missing | missing_plurals)), sep="\n  ")
+    if unused:
+        print("Translations no longer used:", *sorted(map(str, unused)), sep="\n  ")

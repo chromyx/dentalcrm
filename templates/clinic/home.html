@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}Klinika{% endblock %}
+{% block mobile_title %}Klinika{% endblock %}
+{% block content %}
+<a class="big-add" href="{% url 'clinic:register' %}">
+  <span class="big-add-plus" aria-hidden="true">+</span>
+  <span><strong>{% translate "New patient" %}</strong><small>{% translate "Treatment, price, receipt, photos" %}</small></span>
+</a>
+
+<section class="card">
+  <h2>{% translate "Been here before?" %}</h2>
+  <form method="get" class="filters" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name or phone' %}" aria-label="{% translate 'Name or phone' %}" autocomplete="off">
+    <button class="btn" type="submit">{% translate "Find" %}</button>
+  </form>
+  {% if q %}
+    {% for p in found %}
+      <div class="work-row">
+        <div class="row-main"><strong>{{ p.display_name }}</strong><span class="muted small">{{ p.phone }}</span></div>
+        <div class="row-actions" style="margin-left:auto">
+          <a class="btn primary small" href="{% url 'clinic:register_for' p.pk %}">+ {% translate "New visit" %}</a>
+          <a class="btn small" href="{% url 'people:detail' p.pk %}">{% translate "File" %}</a>
+        </div>
+      </div>
+    {% empty %}
+      <p class="muted">{% translate "Nobody found. Use the big button to add them." %}</p>
+    {% endfor %}
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{% translate "Today" %} <span class="count">{{ receipts|length }}</span></h2>
+  {% for r in receipts %}
+    <div class="work-row">
+      <div class="row-main">
+        <strong>{{ r.visit.person.display_name }}</strong>
+        <span class="muted small">{{ r.number }}{% if r.visit.doctor %} · {{ r.visit.doctor }}{% endif %} · {% money r.visit.total r.visit.currency %}{% if r.remaining > 0 %} · <span class="danger-text">{% translate "owes" %} {% money r.remaining r.visit.currency %}</span>{% endif %}</span>
+      </div>
+      <div class="row-actions" style="margin-left:auto">
+        <a class="btn small" href="{% url 'clinic:receipt' r.pk %}">🖨 {% translate "Receipt" %}</a>
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted">{% translate "No patients registered today yet." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

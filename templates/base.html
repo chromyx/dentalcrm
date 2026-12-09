@@ -69,7 +69,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>{% translate "More" %}</button>
 </nav>
 <div class="quick-sheet" id="quick-add" hidden>
-  <a class="btn primary" href="{% url 'people:patient_create' %}">+ {% translate "New patient" %}</a>
+  <a class="btn primary" href="{% url 'clinic:register' %}">+ {% translate "New patient" %} (Klinika)</a>
+  <a class="btn" href="{% url 'people:patient_create' %}">+ {% translate "New patient" %} ({% translate "full form" %})</a>
   <a class="btn" href="{% url 'people:search' %}">{% translate "Find a person to log a contact" %}</a>
 </div>
 

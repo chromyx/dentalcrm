@@ -1,0 +1,24 @@
+{% load i18n %}<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<title>{% translate "Invoice" %} {{ receipt.number }}</title>
+<style>
+  @page { size: A4; margin: 16mm; @bottom-center { content: element(footer); } }
+  body { font-family: "Carlito", "DejaVu Sans", sans-serif; font-size: 10.5pt; margin: 0; line-height: 1.4; }
+  .footer { position: running(footer); text-align: center; font-size: 7.5pt; color: #9a9a9a; }
+  .bar { background: {{ clinic.pdf_header_color }}; height: 4mm; margin-bottom: 8mm; }
+  {% include "clinic/_receipt_css.html" %}
+  .rc-head { display: flex; }
+  .rc-title { color: {{ clinic.pdf_header_color }}; font-size: 20pt; text-transform: uppercase; }
+  .rc-table thead th { background: {{ clinic.pdf_section_color }}; }
+  .rc-grand th, .rc-grand td { background: {{ clinic.pdf_total_color }}; }
+  .rc-qr { width: 30mm; height: 30mm; }
+</style>
+</head>
+<body>
+<div class="footer">{{ clinic.name }}{% if clinic.address %} · {{ clinic.address|linebreaksbr|striptags }}{% endif %}{% if clinic.phone %} · {{ clinic.phone }}{% endif %}{% if clinic.website %} · {{ clinic.website }}{% endif %}</div>
+<div class="bar"></div>
+{% include "clinic/_receipt_body.html" %}
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% load i18n money %}<div class="rc">
+  <header class="rc-head">
+    {% if logo %}<img class="rc-logo" src="{{ logo }}" alt="{{ clinic.name }}">{% endif %}
+    <div class="rc-clinic">
+      <div class="rc-name">{{ clinic.name }}</div>
+      {% if clinic.legal_name %}<div>{{ clinic.legal_name }}</div>{% endif %}
+      {% if clinic.tax_id %}<div>NIPT: {{ clinic.tax_id }}</div>{% endif %}
+      {% if clinic.address %}<div>{{ clinic.address|linebreaksbr }}</div>{% endif %}
+      {% if clinic.phone %}<div>Tel: {{ clinic.phone }}</div>{% endif %}
+    </div>
+  </header>
+  <div class="rc-title">{% translate "Receipt" %} {{ receipt.number }}</div>
+  <table class="rc-facts">
+    <tr><th>{% translate "Date" %}</th><td>{{ visit.date|date:"d/m/Y" }}</td></tr>
+    {% if visit.doctor %}<tr><th>{% translate "Doctor" %}</th><td>{{ visit.doctor }}</td></tr>{% endif %}
+    <tr><th>{% translate "Patient" %}</th><td>{{ person.display_name }}</td></tr>
+  </table>
+  <table class="rc-table">
+    <thead><tr><th>{% translate "Treatment" %}</th><th class="num">{% translate "Price" %}</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.name }}{% if item.teeth %}<div class="rc-teeth">{% translate "Teeth" %}: {{ item.teeth|join:", " }}</div>{% endif %}</td>
+        <td class="num">{% if item.quantity > 1 %}<div class="rc-teeth">{{ item.quantity }} × {% money item.unit_price currency %}</div>{% endif %}{% money item.amount currency %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <table class="rc-totals">
+    {% if visit.discount %}<tr><th>{% translate "Discount" %}</th><td class="num">−{% money visit.discount currency %}</td></tr>{% endif %}
+    <tr class="rc-grand"><th>{% translate "Total" %}</th><td class="num">{% money total currency %}</td></tr>
+    <tr><th>{% translate "Paid" %}</th><td class="num">{% money paid currency %}</td></tr>
+    {% if remaining > 0 %}<tr><th>{% translate "Still to pay" %}</th><td class="num">{% money remaining currency %}</td></tr>{% endif %}
+  </table>
+  <footer class="rc-foot">
+    <img class="rc-qr" src="{{ qr }}" alt="QR">
+    <div class="rc-foot-text">
+      {% if receipt.nivf %}<div>NIVF: {{ receipt.nivf }}</div>{% else %}<div class="rc-note">{% translate "Not a fiscal invoice: the fiscal invoice is issued separately." %}</div>{% endif %}
+      <div>{% translate "Thank you!" %}</div>
+    </div>
+  </footer>
+</div>

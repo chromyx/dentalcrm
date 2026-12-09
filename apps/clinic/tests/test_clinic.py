@@ -1,0 +1,196 @@
+"""Klinika (K1–K3): register a local patient in one go, receipt numbers, the 80mm / A4 / QR printouts, staff landing."""
+
+import io
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+from PIL import Image
+
+from apps.audit.models import AuditLog
+from apps.catalogue.models import Service
+from apps.clinic import services
+from apps.clinic.models import Doctor, Receipt
+from apps.documents.models import Document
+from apps.finance.models import Payment
+from apps.people.models import PatientProfile, Person
+from apps.visits.models import Visit
+
+pytestmark = pytest.mark.django_db
+D = Decimal
+DAY = date(2026, 3, 10)
+
+
+@pytest.fixture
+def staff(client, django_user_model):
+    client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
+    return client
+
+
+@pytest.fixture
+def doctor():
+    return Doctor.objects.get(name="Gelda Lilo")  # added by migration 0002
+
+
+def post(client, url=None, **extra):
+    data = {"first_name": "Arta", "last_name": "Hoxha", "phone": "069 123 4567", "date": DAY.isoformat(),
+            "currency": "ALL", "paid": "", "method": "cash", "photo_folder": "xray", "note": "",
+            "row_service": [""], "row_name": ["Mbushje"], "row_teeth": ["16 26"], "row_price": ["5000"]}
+    data.update(extra)
+    return client.post(url or reverse("clinic:register"), data)
+
+
+def test_new_patient_saves_patient_visit_payment_and_receipt(staff, doctor):
+    response = post(staff, doctor=doctor.pk, paid="7000")
+    receipt = Receipt.objects.get()
+    assert response.status_code == 302 and response["Location"] == reverse("clinic:receipt", args=[receipt.pk])
+    person = Person.objects.get(last_name="Hoxha")
+    assert person.phone == "+355691234567" and PatientProfile.objects.filter(person=person).exists()
+    visit = receipt.visit
+    assert (visit.person, visit.status, visit.date, visit.doctor, visit.currency) == (person, Visit.Status.DONE, DAY, doctor, "ALL")
+    item = visit.items.get()
+    assert (item.name, item.teeth, item.quantity, item.unit_price) == ("Mbushje", [16, 26], 2, D("5000"))
+    assert visit.total == D("10000")  # the price is per tooth
+    payment = Payment.objects.get()
+    assert (payment.amount, payment.currency, payment.visit, payment.date) == (D("7000"), "ALL", visit, DAY)
+    assert receipt.number == "K2026-0001" and services.paid_for(visit) == D("7000")
+
+
+def test_receipt_page_shows_what_is_still_owed_in_albanian(staff, doctor):
+    post(staff, doctor=doctor.pk, paid="7000")
+    page = staff.get(reverse("clinic:receipt", args=[Receipt.objects.get().pk])).content.decode()
+    assert "10.000 Lek" in page and "3.000 Lek" in page and "Gelda Lilo" in page
+
+
+def test_price_list_price_when_the_price_is_left_empty(staff):
+    zirconia = Service.objects.get(name_en="Zirconia crown")
+    post(staff, currency="EUR", row_service=[str(zirconia.pk)], row_name=[""], row_teeth=["11"], row_price=[""])
+    item = Receipt.objects.get().visit.items.get()
+    assert item.service == zirconia and item.unit_price == zirconia.price and item.name == zirconia.name_it
+
+
+def test_existing_patient_gets_the_next_visit_and_receipt(staff, doctor):
+    post(staff)
+    person = Person.objects.get()
+    response = post(staff, reverse("clinic:register_for", args=[person.pk]), first_name="", last_name="")
+    assert response.status_code == 302
+    assert Person.objects.count() == 1
+    assert sorted(Receipt.objects.values_list("seq", "visit__number")) == [(1, 1), (2, 2)]
+
+
+@pytest.mark.parametrize("extra, message", [
+    ({"first_name": "", "last_name": ""}, "name"),
+    ({"row_name": [""], "row_teeth": [""], "row_price": [""]}, "at least one treatment"),
+    ({"row_price": ["abc"]}, "must be a number"),
+    ({"row_price": [""]}, "write the price"),
+    ({"row_teeth": ["99-11"]}, "Row 1"),
+])
+def test_nothing_is_saved_when_something_is_missing(staff, extra, message):
+    response = post(staff, **extra)
+    assert response.status_code == 200 and message in response.content.decode()
+    assert not Person.objects.exists() and not Receipt.objects.exists()
+
+
+def test_numbers_start_again_each_year(staff):
+    post(staff)
+    post(staff, date="2027-01-02", last_name="Dervishi")
+    post(staff, date="2027-01-03", last_name="Kola")
+    assert sorted(r.number for r in Receipt.objects.all()) == ["K2026-0001", "K2027-0001", "K2027-0002"]
+
+
+def test_photos_go_into_the_patient_documents(staff):
+    buffer = io.BytesIO()
+    Image.new("RGB", (40, 30), "white").save(buffer, "PNG")
+    data = {"first_name": "Arta", "date": DAY.isoformat(), "currency": "ALL", "method": "cash", "photo_folder": "xray",
+            "row_service": "", "row_name": "Rëntgen", "row_teeth": "", "row_price": "0",
+            "photos": [SimpleUploadedFile("x.png", buffer.getvalue(), content_type="image/png")]}
+    assert staff.post(reverse("clinic:register"), data).status_code == 302
+    doc = Document.objects.get()
+    assert doc.folder == "xray" and doc.visit == Receipt.objects.get().visit
+
+
+def test_qr_page_opens_without_login_and_is_never_indexed(client, staff):
+    post(staff)
+    receipt = Receipt.objects.get()
+    client.logout()
+    response = client.get(reverse("clinic:public_receipt", args=[receipt.token]))
+    assert response.status_code == 200 and "Arta Hoxha" in response.content.decode()
+    assert response["X-Robots-Tag"] == "noindex, nofollow"
+    assert client.get(reverse("clinic:public_receipt", args=["wrong" + receipt.token])).status_code == 404
+    receipt.public = False
+    receipt.save()
+    assert client.get(reverse("clinic:public_receipt", args=[receipt.token])).status_code == 404
+
+
+def test_80mm_and_a4_need_a_login(client, staff):
+    post(staff)
+    receipt = Receipt.objects.get()
+    page = staff.get(reverse("clinic:receipt_80mm", args=[receipt.pk]))
+    assert page.status_code == 200 and "frame-ancestors 'self'" in page["Content-Security-Policy"]
+    assert "Faleminderit" in page.content.decode()  # printed in Albanian whatever the screen language
+    pdf = staff.get(reverse("clinic:invoice_pdf", args=[receipt.pk]))
+    assert pdf.content[:4] == b"%PDF"
+    client.logout()
+    assert client.get(reverse("clinic:receipt_80mm", args=[receipt.pk])).status_code == 302
+    assert client.get(reverse("clinic:invoice_pdf", args=[receipt.pk])).status_code == 302
+
+
+def test_nivf_and_qr_switch_are_saved(staff):
+    post(staff)
+    receipt = Receipt.objects.get()
+    staff.post(reverse("clinic:receipt", args=[receipt.pk]), {"nivf": "abc-123"})
+    receipt.refresh_from_db()
+    assert receipt.nivf == "abc-123" and receipt.public is False  # the box was left unticked
+
+
+def test_qr_token_is_never_in_the_history(staff):
+    post(staff)
+    receipt = Receipt.objects.get()
+    entries = AuditLog.objects.filter(object_repr=receipt.number)
+    assert entries.exists() and all(receipt.token not in str(e.changes) for e in entries)
+
+
+def test_owner_only_patients_stay_hidden(staff):
+    post(staff)
+    person = Person.objects.get()
+    person.owner_only = True
+    person.save()
+    receipt = Receipt.objects.get()
+    assert staff.get(reverse("clinic:receipt", args=[receipt.pk])).status_code == 404
+    assert staff.get(reverse("clinic:register_for", args=[person.pk])).status_code == 404
+    page = staff.get(reverse("clinic:home"), {"q": "Hoxha"}).content.decode()
+    assert reverse("clinic:register_for", args=[person.pk]) not in page and "Nobody found" in page
+
+
+def test_staff_land_on_klinika_and_admins_on_today(client, django_user_model):
+    django_user_model.objects.create_user("reception", password="x" * 12)
+    django_user_model.objects.create_user("boss", password="x" * 12, is_staff=True)
+    login = reverse("accounts:login")
+    assert client.post(login, {"username": "reception", "password": "x" * 12})["Location"] == reverse("clinic:home")
+    client.logout()
+    assert client.post(login, {"username": "boss", "password": "x" * 12})["Location"] == reverse("core:home")
+
+
+def test_klinika_is_first_in_the_menu(staff):
+    response = staff.get(reverse("clinic:home"))
+    assert response.context["nav_items"][0].slug == "clinic" and response.context["nav_active"] == "clinic"
+
+
+def test_doctors_list_is_for_admins(staff, client, django_user_model):
+    assert staff.get(reverse("clinic:doctors")).status_code == 404
+    client.force_login(django_user_model.objects.create_user("boss", password="x" * 12, is_staff=True))
+    data = {"form-TOTAL_FORMS": "2", "form-INITIAL_FORMS": "1", "form-0-id": str(Doctor.objects.get().pk),
+            "form-0-name": "Gelda Lilo", "form-0-active": "on", "form-0-order": "0",
+            "form-1-name": "Dr. Erion Kola", "form-1-active": "on", "form-1-order": "1"}
+    assert client.post(reverse("clinic:doctors"), data).status_code == 302
+    assert list(Doctor.objects.values_list("name", flat=True)) == ["Gelda Lilo", "Dr. Erion Kola"]
+
+
+def test_lek_in_albanian():
+    from apps.quotations.templatetags.money import format_money
+
+    assert format_money(D("384000"), "ALL", "sq") == "384.000 Lek"
+    assert format_money(D("1200.5"), "EUR", "sq") == "€1.200,50"
+    assert format_money(D("384000"), "ALL", "en") == "ALL 384.000"  # other languages unchanged

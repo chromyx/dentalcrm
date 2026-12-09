@@ -21,6 +21,7 @@ class NavItem:
 
 
 NAV = [
+    NavItem("clinic", "Klinika", "clinic:home"),  # first: local patients and receipts (owner, 2026-12-09); one name in every language
     NavItem("dashboard", _("Today"), "core:home"),
     NavItem("leads", _("Leads"), "people:lead_board"),  # computer: the board first; the phone's bottom bar opens the list
     NavItem("patients", _("Patients"), "people:patient_list"),
@@ -44,6 +45,8 @@ def active_slug(request):
         return "quotations"
     if match.namespace == "visits" and match.url_name == "calendar":
         return "calendar"
+    if match.namespace == "clinic":
+        return "settings" if match.url_name == "doctors" else "clinic"
     if match.namespace == "finance":
         return "finance"
     if match.namespace == "gcal":

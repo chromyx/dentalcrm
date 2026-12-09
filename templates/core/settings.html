@@ -7,6 +7,7 @@
 
 <nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
   <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments and packages" %}</small></a>
+  <a href="{% url 'clinic:doctors' %}"><span class="ico">🩺</span><strong>{% translate "Doctors" %}</strong><small>{% translate "Picked in Klinika and printed on receipts" %}</small></a>
   <a href="{% url 'catalogue:texts' %}"><span class="ico">📝</span><strong>{% translate "Preventiv texts" %}</strong><small>{% translate "English and Italian, used on every PDF" %}</small></a>
   <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
   <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>

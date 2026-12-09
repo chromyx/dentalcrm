@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% if person %}{% translate "New visit" %}{% else %}{% translate "New patient" %}{% endif %}{% endblock %}
+{% block mobile_title %}{% if person %}{% translate "New visit" %}{% else %}{% translate "New patient" %}{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
+<h1>{% if person %}{% translate "New visit" %}: {{ person.display_name }}{% else %}{% translate "New patient" %}{% endif %}</h1>
+
+<form method="post" enctype="multipart/form-data" class="form k-form" id="k-form" data-rate="{{ rate }}">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+
+  <section class="card">
+    <h2>{% translate "Patient" %}</h2>
+    {% if person %}
+      <p><strong>{{ person.display_name }}</strong>{% if person.phone %} · {{ person.phone }}{% endif %}</p>
+    {% else %}
+      <div class="k-grid3">
+        {% include "clinic/_field.html" with field=form.first_name %}
+        {% include "clinic/_field.html" with field=form.last_name %}
+        {% include "clinic/_field.html" with field=form.phone %}
+      </div>
+    {% endif %}
+    <div class="k-grid3">
+      {% include "clinic/_field.html" with field=form.doctor %}
+      {% include "clinic/_field.html" with field=form.date %}
+      {% include "clinic/_field.html" with field=form.currency %}
+    </div>
+    {% if not rate %}<small class="muted">{% translate "No EUR → ALL exchange rate in Settings yet: prices from the price list are filled in euros only." %}</small>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{% translate "What was done" %}</h2>
+    <p class="muted small">{% translate "Pick from the price list or write the treatment. Tap 🦷 to choose the teeth. The price is per tooth (or per treatment without teeth)." %}</p>
+    <div id="k-rows">
+      {% for row in posted_rows %}{% include "clinic/_treatment_row.html" %}{% empty %}{% include "clinic/_treatment_row.html" with row=None %}{% endfor %}
+    </div>
+    <button type="button" class="btn" id="k-add-row">+ {% translate "Add a treatment" %}</button>
+    <p class="k-total">{% translate "Total" %}: <strong id="k-total">0</strong></p>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Payment" %}</h2>
+    <div class="k-grid3">
+      {% include "clinic/_field.html" with field=form.paid %}
+      {% include "clinic/_field.html" with field=form.method %}
+    </div>
+    <small class="muted">{% translate "If they pay less than the total, the rest shows as owed in their file." %}</small>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Photos and X-rays" %} <span class="muted h-sub">({% translate "optional" %})</span></h2>
+    <div class="k-grid3">
+      <div class="field">
+        <label for="k-photos">{% translate "Choose or take photos" %}</label>
+        <input type="file" id="k-photos" name="photos" multiple accept="image/*,.heic,.heif,application/pdf">
+      </div>
+      {% include "clinic/_field.html" with field=form.photo_folder %}
+    </div>
+    {% include "clinic/_field.html" with field=form.note %}
+  </section>
+
+  <div class="k-save">
+    <button class="btn primary k-save-btn" type="submit">{% translate "Save and show the receipt" %}</button>
+  </div>
+</form>
+
+<template id="k-row-tpl">{% include "clinic/_treatment_row.html" with row=None %}</template>
+<datalist id="k-services">{% for id, s in service_data.items %}<option value="{{ s.name }}"></option>{% endfor %}</datalist>
+{{ service_data|json_script:"service-data" }}
+<script src="{% static 'js/rows.js' %}"></script>
+<script src="{% static 'js/clinic.js' %}"></script>
+{% endblock %}

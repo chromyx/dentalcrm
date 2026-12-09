@@ -1,0 +1,15 @@
+{% load i18n %}<div class="k-row">
+  <label class="k-svc">{% translate "Treatment" %}
+    <input type="text" name="row_name" list="k-services" value="{{ row.name|default:'' }}" maxlength="200" autocomplete="off" placeholder="{% translate 'e.g. Zirconia crown, Filling' %}">
+  </label>
+  <input type="hidden" name="row_service" value="{{ row.service|default:'' }}">
+  <label class="k-teeth">{% translate "Teeth" %}
+    <span class="teeth-wrap"><input type="text" name="row_teeth" class="teeth-input" value="{{ row.teeth|default:'' }}" inputmode="numeric" placeholder="16, 21"><button type="button" class="btn small teeth-toggle" aria-label="{% translate 'Pick teeth' %}">🦷</button></span>
+  </label>
+  <label class="k-price">{% translate "Price" %}
+    <input type="text" name="row_price" class="price-input" value="{{ row.price|default:'' }}" inputmode="decimal" autocomplete="off">
+  </label>
+  <button type="button" class="btn small k-remove" aria-label="{% translate 'Remove' %}">×</button>
+  <div class="teeth-grid" hidden></div>
+  <small class="k-sum muted"></small>
+</div>

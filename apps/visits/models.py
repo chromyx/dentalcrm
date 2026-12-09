@@ -36,6 +36,8 @@ class Visit(ArchivableModel, SampleDataMixin):
     internal_note = models.TextField(_("internal note"), blank=True, help_text=_("Never printed."))
     quotation_version = models.ForeignKey("quotations.QuotationVersion", null=True, blank=True, on_delete=models.SET_NULL,
                                           related_name="visits", verbose_name=_("from preventiv"))
+    doctor = models.ForeignKey("clinic.Doctor", null=True, blank=True, on_delete=models.PROTECT, related_name="visits",
+                               verbose_name=_("doctor"))
     done_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -29,6 +29,8 @@
     toggle.addEventListener("click", function () { grid.hidden = !grid.hidden; paint(); });
   }
 
+  window.ddcTeeth = teeth;  // the Klinika page uses the same tooth picker
+
   function money(n) { return "€" + n.toLocaleString(undefined, {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}); }
 
   window.ddcRows = function (opts) {

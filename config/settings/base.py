@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.catalogue",
     "apps.quotations",
     "apps.visits",
+    "apps.clinic",
     "apps.finance",
     "apps.documents",
     "apps.marketing",
@@ -117,7 +118,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Languages (spec §4). The clinic works in Europe/Tirane time.
 LANGUAGE_CODE = "en"
-LANGUAGES = [("en", "English"), ("it", "Italiano")]
+LANGUAGES = [("en", "English"), ("it", "Italiano"), ("sq", "Shqip")]  # Shqip: Klinika and its receipts first (2026-12-09)
+LANGUAGE_COOKIE_AGE = 365 * 24 * 3600  # each computer and phone remembers its language
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = env("TIME_ZONE", default="Europe/Tirane")
 USE_I18N = True

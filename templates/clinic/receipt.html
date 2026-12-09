@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Receipt" %} {{ receipt.number }}{% endblock %}
+{% block mobile_title %}{% translate "Receipt" %} {{ receipt.number }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
+<div class="k-receipt">
+  <div class="card k-preview">
+    <style>{% include "clinic/_receipt_css.html" %}</style>
+    {% language "sq" %}{% include "clinic/_receipt_body.html" %}{% endlanguage %}
+  </div>
+  <div>
+    <div class="k-print">
+      <button type="button" class="btn primary k-save-btn" id="k-print-80">🖨 {% translate "Print receipt (80mm)" %}</button>
+      <a class="btn" href="{% url 'clinic:invoice_pdf' receipt.pk %}" target="_blank" rel="noopener">📄 {% translate "A4 invoice (PDF)" %}</a>
+    </div>
+    <div class="actions" style="margin:12px 0 16px">
+      <a class="btn" href="{% url 'clinic:register' %}">+ {% translate "New patient" %}</a>
+      <a class="btn" href="{% url 'clinic:register_for' person.pk %}">+ {% translate "New visit for this patient" %}</a>
+      <a class="btn" href="{% url 'people:detail' person.pk %}">{% translate "Patient file" %}</a>
+      <a class="btn" href="{% url 'visits:edit' visit.pk %}">{% translate "Change the visit" %}</a>
+    </div>
+    <form method="post" class="form card">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn" type="submit">{% translate "Save" %}</button>
+    </form>
+  </div>
+</div>
+{# The 80mm receipt prints from this hidden frame, so the page stays where it is. #}
+<iframe id="k-80" src="{% url 'clinic:receipt_80mm' receipt.pk %}" title="{% translate 'Receipt' %}" class="k-frame" tabindex="-1" aria-hidden="true"></iframe>
+<script>
+  document.getElementById("k-print-80").addEventListener("click", function () {
+    var frame = document.getElementById("k-80");
+    frame.contentWindow.focus(); frame.contentWindow.print();
+  });
+</script>
+{% endblock %}
