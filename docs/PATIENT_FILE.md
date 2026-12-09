@@ -120,7 +120,9 @@ the review screen. Delete each `paper_batches/` folder once its results are acce
 No Docker or Pillow needed: the batch photos are already ~1400 px, so the reader opens them directly and skips
 `crop_card_tops`. The owner says **"run batch"**; the main session gives **one batch (`size=50`) to a fresh subagent**
 (this section + the reading rules below are its whole brief); the subagent reports patients read, Unsure count,
-photos still waiting and any `errors`, then stops. When `status/` shows 0 photos waiting: the owner approves
+photos still waiting and any `errors`, then stops. If the owner uploaded the same folder twice, read only the first file: the next batch can end the first file
+and start the duplicate; the reader names none of the duplicate's photos and the owner Skips the duplicate file.
+When `status/` shows 0 photos waiting: the owner approves
 (Approve all), turns the key off, and `paper_batches/` is deleted.
 
 ## Old paper cards (Excel import, 2026-11-30)
@@ -182,6 +184,26 @@ patient; Unsure is only for the owner's check and is not imported.
   - A loose upload can repeat photos already uploaded in another loose file (new photos of the same cards, so the
     duplicate check does not catch them). Read them again and say "photographed twice" with the other photo name in
     Unsure; approving joins the same patient.
+  - **Other clinics' cards (owner, 2026-12-08):** read them the same way; **first name, last name and phone matter
+    most**, anything else readable (address, age, card date, card number) is a plus.
+  - *Klinike Dentare "biodent"* – *Kartelë Dentare* (Dr. Luela Mamaj & Dr. Armand Alushi): "Gjeneralitetet e
+    pacientit" → Emri/Mbiemri, Adresa, Nr. Cel; Datëlindja and Profesioni → extra kinds only. The clinic's printed
+    address/phone/e-mail/Facebook are never the patient's; systemic diseases, medicines, allergies and the
+    "Historia mjekësore" checklist are not copied. Kind `card`; it starts a new patient.
+  - More x-ray centres (2026-12-08), read like the envelopes above (name + date, kind `other`, centre's address and
+    phone never copied): Radiologji Nënë Tereza, Bosco Scan, Studio Vlora, Grafi Dentare Brryli, Grafi Dentare 3D
+    (Tereza), Grafi Dentare Kamza 1 (green form), Grafi Dentare Panoramex "Kristal", Klinika Egian, Radiologji Dentare
+    Dixhitale Panoramex, Studio Real Grafi Dixhitale; plain envelopes marked "Intraoramex Maxilla/Mandibula". An
+    envelope or CD photographed twice is one patient. An envelope whose name is cut off at the photo edge: alone
+    with nothing readable → `not_patient_photos` (say why); with a date only → its own patient with an empty name,
+    flagged in Unsure for a retake or Skip.
+  - A doctor's or surgeon's stamp (e.g. "Studio Dentare Eda & Gelda", a surgeon's report on a card): the stamp phone
+    is not the patient's; diagnoses are not copied. A prescription slip ("Recetë pa rimbursim") goes with its
+    patient as `other`; a phone on it goes in only if it is clearly the patient's (else Unsure).
+  - Eda & Gelda cards sometimes have a date of birth in the Mosha line → extra kind "date of birth", age left empty.
+  - A printed diet / meal-plan sheet with no name is not a patient page (`not_patient_photos`).
+  - **Several dated payments on one card:** the CRM keeps one payment per file, so the first dated row is the
+    payment and the other dated rows go in the note ("also paid … on …") for the owner to add by hand.
   - A price quotation goes under Preventiv photos. Its total is **not** a payment (a quotation is never revenue):
     Paid is filled only from a clear "paguar / pagato / paid" amount or from what the owner says.
 - Names in normal capitals (CARMELINA → Carmelina); keep accents only when clearly written.
