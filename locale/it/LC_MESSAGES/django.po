@@ -473,15 +473,15 @@ msgstr "Testo rimosso."
 
 #: apps/clinic/forms.py:17
 msgid "X-ray"
-msgstr ""
+msgstr "Radiografia"
 
 #: apps/clinic/forms.py:17
 msgid "Photo before"
-msgstr ""
+msgstr "Foto prima"
 
 #: apps/clinic/forms.py:18
 msgid "Photo after"
-msgstr ""
+msgstr "Foto dopo"
 
 #: apps/clinic/forms.py:23 apps/people/forms.py:148 apps/people/models.py:37
 msgid "first name"
@@ -498,7 +498,7 @@ msgstr "telefono"
 
 #: apps/clinic/forms.py:26 apps/clinic/models.py:22 apps/visits/models.py:40
 msgid "doctor"
-msgstr ""
+msgstr "medico"
 
 #: apps/clinic/forms.py:28 apps/finance/models.py:85 apps/finance/models.py:146
 #: apps/marketing/models.py:89 apps/people/forms.py:211
@@ -508,7 +508,7 @@ msgstr "data"
 
 #: apps/clinic/forms.py:31
 msgid "paid now"
-msgstr ""
+msgstr "pagato ora"
 
 #: apps/clinic/forms.py:32 apps/finance/models.py:86
 msgid "how they paid"
@@ -516,51 +516,51 @@ msgstr "come ha pagato"
 
 #: apps/clinic/forms.py:33
 msgid "photos are"
-msgstr ""
+msgstr "le foto sono"
 
 #: apps/clinic/forms.py:34
 msgid "note (never printed)"
-msgstr ""
+msgstr "nota (mai stampata)"
 
 #: apps/clinic/forms.py:52 apps/clinic/services.py:42
 msgid "Write the patient's name."
-msgstr ""
+msgstr "Scrivi il nome del paziente."
 
 #: apps/clinic/forms.py:67
 #, python-format
 msgid "Row %(n)s: write the treatment."
-msgstr ""
+msgstr "Riga %(n)s: scrivi il trattamento."
 
 #: apps/clinic/forms.py:72
 #, python-format
 msgid "Row %(n)s: %(error)s"
-msgstr ""
+msgstr "Riga %(n)s: %(error)s"
 
 #: apps/clinic/forms.py:80
 #, python-format
 msgid "Row %(n)s: the price must be a number."
-msgstr ""
+msgstr "Riga %(n)s: il prezzo deve essere un numero."
 
 #: apps/clinic/forms.py:83
 #, python-format
 msgid "Row %(n)s: write the price."
-msgstr ""
+msgstr "Riga %(n)s: scrivi il prezzo."
 
 #: apps/clinic/models.py:23
 msgid "doctors"
-msgstr ""
+msgstr "medici"
 
 #: apps/clinic/models.py:42
 msgid "QR link works"
-msgstr ""
+msgstr "Il link del QR funziona"
 
 #: apps/clinic/models.py:43
 msgid "NIVF of the fiscal invoice"
-msgstr ""
+msgstr "NIVF della fattura fiscale"
 
 #: apps/clinic/models.py:44
 msgid "From DentalSoft or the fiscal device, if a fiscal invoice was made."
-msgstr ""
+msgstr "Da DentalSoft o dal registratore fiscale, se è stata fatta una fattura fiscale."
 
 #: apps/clinic/models.py:50 apps/finance/models.py:152
 #: templates/finance/_tab.html:27 templates/finance/_tab.html:49
@@ -569,7 +569,7 @@ msgstr "ricevuta"
 
 #: apps/clinic/models.py:51
 msgid "receipts"
-msgstr ""
+msgstr "ricevute"
 
 #: apps/clinic/services.py:39 apps/quotations/services.py:269
 msgid "Add at least one treatment."
@@ -577,12 +577,12 @@ msgstr "Aggiungi almeno un trattamento."
 
 #: apps/clinic/services.py:52
 msgid "The amount paid cannot be negative."
-msgstr ""
+msgstr "L'importo pagato non può essere negativo."
 
 #: apps/clinic/views.py:73
 #, python-format
 msgid "Saved. Receipt %(number)s is ready to print."
-msgstr ""
+msgstr "Salvato. La ricevuta %(number)s è pronta da stampare."
 
 #: apps/clinic/views.py:79 apps/quotations/views.py:128 apps/visits/views.py:58
 msgid "Please check the highlighted fields. Nothing was saved."
@@ -595,7 +595,7 @@ msgstr "Salvato."
 
 #: apps/clinic/views.py:173
 msgid "Doctors saved."
-msgstr ""
+msgstr "Medici salvati."
 
 #: apps/core/forms.py:16 apps/core/models.py:78
 msgid "website"
@@ -3751,7 +3751,7 @@ msgstr "Altro"
 
 #: templates/base.html:73
 msgid "full form"
-msgstr ""
+msgstr "modulo completo"
 
 #: templates/base.html:74
 msgid "Find a person to log a contact"
@@ -3952,7 +3952,7 @@ msgstr "facoltativo"
 #: templates/clinic/receipt.html:4 templates/clinic/receipt.html:31
 #: templates/clinic/receipt_80mm.html:35
 msgid "Receipt"
-msgstr ""
+msgstr "Ricevuta"
 
 #: templates/clinic/_receipt_body.html:14 templates/clinic/receipt_80mm.html:36
 #: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
@@ -3962,7 +3962,7 @@ msgstr "Data"
 
 #: templates/clinic/_receipt_body.html:15 templates/clinic/receipt_80mm.html:37
 msgid "Doctor"
-msgstr ""
+msgstr "Medico"
 
 #: templates/clinic/_receipt_body.html:19
 #: templates/clinic/_treatment_row.html:2
@@ -4007,15 +4007,15 @@ msgstr "Pagato"
 
 #: templates/clinic/_receipt_body.html:38 templates/clinic/receipt_80mm.html:56
 msgid "Not a fiscal invoice: the fiscal invoice is issued separately."
-msgstr ""
+msgstr "Non è una fattura fiscale: la fattura fiscale viene emessa a parte."
 
 #: templates/clinic/_receipt_body.html:39 templates/clinic/receipt_80mm.html:57
 msgid "Thank you!"
-msgstr ""
+msgstr "Grazie!"
 
 #: templates/clinic/_treatment_row.html:3
 msgid "e.g. Zirconia crown, Filling"
-msgstr ""
+msgstr "es. Corona in zirconia, Otturazione"
 
 #: templates/clinic/_treatment_row.html:7 templates/quotations/_row.html:9
 #: templates/visits/_row.html:9
@@ -4025,17 +4025,17 @@ msgstr "Scegli i denti"
 #: templates/clinic/doctors.html:3 templates/clinic/doctors.html:6
 #: templates/core/settings.html:10
 msgid "Doctors"
-msgstr ""
+msgstr "Medici"
 
 #: templates/clinic/doctors.html:7
 msgid ""
 "The names staff pick in Klinika and see on the receipt. A doctor who left is "
 "switched off, never deleted."
-msgstr ""
+msgstr "I nomi che il personale sceglie in Klinika e vede sulla ricevuta. Un medico che è andato via si disattiva, non si cancella mai."
 
 #: templates/clinic/doctors.html:12
 msgid "Name"
-msgstr ""
+msgstr "Nome"
 
 #: templates/clinic/doctors.html:12 templates/core/data.html:48
 msgid "Order"
@@ -4043,19 +4043,19 @@ msgstr "Ordine"
 
 #: templates/clinic/home.html:8
 msgid "Treatment, price, receipt, photos"
-msgstr ""
+msgstr "Trattamento, prezzo, ricevuta, foto"
 
 #: templates/clinic/home.html:12
 msgid "Been here before?"
-msgstr ""
+msgstr "È già stato qui?"
 
 #: templates/clinic/home.html:14
 msgid "Name or phone"
-msgstr ""
+msgstr "Nome o telefono"
 
 #: templates/clinic/home.html:15
 msgid "Find"
-msgstr ""
+msgstr "Cerca"
 
 #: templates/clinic/home.html:22 templates/clinic/register.html:3
 #: templates/clinic/register.html:4 templates/clinic/register.html:7
@@ -4069,83 +4069,83 @@ msgstr "File"
 
 #: templates/clinic/home.html:27
 msgid "Nobody found. Use the big button to add them."
-msgstr ""
+msgstr "Nessuno trovato. Usa il pulsante grande per aggiungerlo."
 
 #: templates/clinic/home.html:38
 msgid "owes"
-msgstr ""
+msgstr "deve"
 
 #: templates/clinic/home.html:45
 msgid "No patients registered today yet."
-msgstr ""
+msgstr "Nessun paziente registrato oggi."
 
 #: templates/clinic/invoice_pdf.html:5
 msgid "Invoice"
-msgstr ""
+msgstr "Fattura"
 
 #: templates/clinic/public_receipt.html:25
 msgid "Find us on Google Maps"
-msgstr ""
+msgstr "Trovaci su Google Maps"
 
 #: templates/clinic/receipt.html:14
 msgid "Print receipt (80mm)"
-msgstr ""
+msgstr "Stampa ricevuta (80mm)"
 
 #: templates/clinic/receipt.html:15
 msgid "A4 invoice (PDF)"
-msgstr ""
+msgstr "Fattura A4 (PDF)"
 
 #: templates/clinic/receipt.html:19
 msgid "New visit for this patient"
-msgstr ""
+msgstr "Nuova visita per questo paziente"
 
 #: templates/clinic/receipt.html:20
 msgid "Patient file"
-msgstr ""
+msgstr "Scheda del paziente"
 
 #: templates/clinic/receipt.html:21
 msgid "Change the visit"
-msgstr ""
+msgstr "Modifica la visita"
 
 #: templates/clinic/receipt_80mm.html:58
 msgid "Print"
-msgstr ""
+msgstr "Stampa"
 
 #: templates/clinic/register.html:29
 msgid ""
 "No EUR → ALL exchange rate in Settings yet: prices from the price list are "
 "filled in euros only."
-msgstr ""
+msgstr "Nessun cambio EUR → ALL nelle Impostazioni: i prezzi del listino vengono inseriti solo in euro."
 
 #: templates/clinic/register.html:33
 msgid "What was done"
-msgstr ""
+msgstr "Cosa è stato fatto"
 
 #: templates/clinic/register.html:34
 msgid ""
 "Pick from the price list or write the treatment. Tap 🦷 to choose the teeth. "
 "The price is per tooth (or per treatment without teeth)."
-msgstr ""
+msgstr "Scegli dal listino o scrivi il trattamento. Tocca 🦷 per scegliere i denti. Il prezzo è per dente (o per trattamento senza denti)."
 
 #: templates/clinic/register.html:38
 msgid "Add a treatment"
-msgstr ""
+msgstr "Aggiungi un trattamento"
 
 #: templates/clinic/register.html:48
 msgid "If they pay less than the total, the rest shows as owed in their file."
-msgstr ""
+msgstr "Se paga meno del totale, il resto risulta da pagare nella sua scheda."
 
 #: templates/clinic/register.html:52
 msgid "Photos and X-rays"
-msgstr ""
+msgstr "Foto e radiografie"
 
 #: templates/clinic/register.html:55
 msgid "Choose or take photos"
-msgstr ""
+msgstr "Scegli o scatta foto"
 
 #: templates/clinic/register.html:64
 msgid "Save and show the receipt"
-msgstr ""
+msgstr "Salva e mostra la ricevuta"
 
 #: templates/core/data.html:3 templates/core/data.html:4
 #: templates/core/data.html:7 templates/core/settings.html:21
@@ -4288,7 +4288,7 @@ msgstr "Trattamenti e pacchetti"
 
 #: templates/core/settings.html:10
 msgid "Picked in Klinika and printed on receipts"
-msgstr ""
+msgstr "Scelti in Klinika e stampati sulle ricevute"
 
 #: templates/core/settings.html:11
 msgid "Preventiv texts"

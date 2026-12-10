@@ -33,7 +33,7 @@
   <hr>
   <table>
     <tr><td><strong>{% translate "Receipt" %}</strong></td><td class="num"><strong>{{ receipt.number }}</strong></td></tr>
-    <tr><td>{% translate "Date" %}</td><td class="num">{{ visit.date|date:"d/m/Y" }} {% now "H:i" %}</td></tr>
+    <tr><td>{% translate "Date" %}</td><td class="num">{{ visit.date|date:"d/m/Y" }} {{ receipt.created_at|date:"H:i" }}</td></tr>
     {% if visit.doctor %}<tr><td>{% translate "Doctor" %}</td><td class="num">{{ visit.doctor }}</td></tr>{% endif %}
     <tr><td>{% translate "Patient" %}</td><td class="num">{{ person.display_name }}</td></tr>
   </table>

@@ -20,6 +20,10 @@
 ## How the CRM protects it (already built)
 - **Login and lockout:** every page needs a login. Repeated wrong passwords lock that location out. Sessions end after 8 hours idle or when the browser closes.
 - **HTTPS everywhere:** browsers are told never to use plain HTTP. Secure, HTTP-only cookies. Strict browser security headers: no embedding in other sites, no foreign scripts.
+- **Klinika receipt QR (2026-12-09, owner's decision):** the QR printed on a Klinika receipt opens that receipt without a
+  login (clinic, doctor, patient name, treatments, totals; no address, ID number or phone). The link is long and random,
+  never guessable, not indexed by search engines, and can be switched off per receipt ("QR link works"). Whoever holds
+  the paper can see it: mention it in the privacy notice. Photos and x-rays are never on that page.
 - **Private files:** never reachable at a public address. The app sends a file only after checking the login, and any direct storage link expires after 5 minutes.
 - **Encrypted backups:** kept at a different company from the app, with a key only the clinic holds. Restores are tested weekly.
 - **History of every change:** recorded automatically with before and after values (passwords and secrets are never recorded). Records are archived, not deleted.

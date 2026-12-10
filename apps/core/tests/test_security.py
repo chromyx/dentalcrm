@@ -9,7 +9,9 @@ pytestmark = pytest.mark.django_db
 PUBLIC = {"accounts:login", "core:health", "core:manifest", "set_language", "core:app_icon",
           "core:clinic_logo", "gcal:feed",  # the logo is branding shown on the login page; the feed's secret link is its key
           # the paper files reader: a Bearer reader key instead of a login, "not found" without it (test_paper_reader_key)
-          "documents:reader_status", "documents:reader_batch", "documents:reader_results"}
+          "documents:reader_status", "documents:reader_batch", "documents:reader_results",
+          # what a Klinika receipt's QR opens: its long random link is the key (owner, 2026-12-09; test_clinic)
+          "clinic:public_receipt"}
 DUMMY = {"pk": 1, "person_pk": 1, "version_pk": 1, "visit_pk": 1, "size": 192, "slug": "patients", "token": "x", "name": "x.pdf"}
 
 

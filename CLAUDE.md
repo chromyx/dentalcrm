@@ -30,7 +30,8 @@ folders, exports, backups. The owner is not a developer: explain in plain langua
 - **PDF:** WeasyPrint. **Images:** Pillow + pillow-heif (iPhone HEIC). **Phones:** `phonenumbers` (E.164).
 - **Login protection:** django-axes. **Secrets/OAuth tokens:** Fernet-encrypted (`cryptography`).
 - **Files:** private storage (local in dev, S3-compatible private bucket via django-storages in prod).
-- **Languages:** EN and IT for the UI and PDFs (`locale/it/`), per-patient preferred language for documents.
+- **Languages:** EN and IT for the UI and PDFs (`locale/it/`), per-patient preferred language for documents. Albanian
+  (`locale/sq/`, since 2026-12-09) for Klinika, its receipts, the menu and the login page; the rest shows English in SQ.
 - **Everything runs in Docker Compose:** `web`, `worker`, `db`, `redis`. Production: Hetzner + Coolify, files on Cloudflare R2, backups on Backblaze B2 (DEPLOY.md).
 
 ### Code map
@@ -75,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-02: **467 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **487 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-09)
@@ -94,11 +95,12 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   from a cloud session (518 read files, no errors); **#970 is the duplicate, not read: the owner Skips it**. Read files
   await Approve all; a few dated payments beyond the first per card are in the notes to add by hand (list in the session log).
 
-- **Klinika 🟨 (2026-12-09):** new first menu item for local walk-in patients, receipts on the 80mm Xprinter, A4 invoice
-  copy and QR page; decisions and status in `docs/PLAN_KLINIKA.md`. K1–K3 are written on branch `claude/klinika`, **not on
-  `develop`**: Albanian texts and the full test run are still missing.
+- **Klinika 🟨 (2026-12-09/10):** new first menu item for local walk-in patients (`apps/clinic`): big "+ Pacient i ri"
+  button, one screen (doctor, tooth chart, treatment + price, payment, photos), receipts K2026-0001 on the 80mm Xprinter,
+  A4 invoice copy, QR page `/r/<token>/` without login, Settings → Doctors, staff land on Klinika. **K1–K3 ✅ on `develop`,
+  not deployed.** Decisions, owner steps and Xprinter setup in `docs/PLAN_KLINIKA.md`. Next: K4 schedule + reminders, K5 balance.
 
-**Next:** Klinika: finish K1–K3 on branch `claude/klinika` (Albanian texts, full tests, try it), merge into develop, owner tries it; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; optionally merge name-variant pairs later (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli — B7 merge); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); open review items: owner-only check on note/follow-up edit pages, 4 Meta tests dated 2026-10-21 that fail after ~19 Jan 2027, calendar feed token in the full ZIP. Then F3 hardening + E1 integration health, B7 merge / B3 custom fields.
+**Next:** Klinika: owner deploys `develop` → `main`, fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; then K4 (schedule + 3/6/12-month reminders) and K5 (Meta vs Albanian balance); paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; optionally merge name-variant pairs later (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli — B7 merge); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); open review items: owner-only check on note/follow-up edit pages, 4 Meta tests dated 2026-10-21 that fail after ~19 Jan 2027, calendar feed token in the full ZIP. Then F3 hardening + E1 integration health, B7 merge / B3 custom fields.
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -111,6 +113,11 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-10 (Klinika finished)** — Wrote the Albanian texts (`locale/sq/translations.py` reuses `run()` of the Italian
+  filler; 0 missing on Klinika pages, menu, layout, login) and compiled the Italian ones. Added the QR page to the security
+  test's list of public pages and a PRIVACY.md line. Tried it in the browser (PC and phone size): fixed the receipt time
+  (now the time it was saved, not of printing) and made the first name required on the form. 487 tests pass; image builds
+  with `segno`. Merged `claude/klinika` into `develop`; not deployed.
 - **2026-12-09 (Klinika)** — Owner asked for a quick way for staff and doctors to register local patients (photos of
   DentalSoft as the model): asked 8 questions, decisions in `docs/PLAN_KLINIKA.md` (receipt + A4 copy, fiscal invoice stays in
   DentalSoft with its NIVF typed in; doctor list, no doctor logins; Albanian third language; Xprinter on USB; staff land on

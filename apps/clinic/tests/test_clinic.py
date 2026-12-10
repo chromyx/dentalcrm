@@ -81,7 +81,7 @@ def test_existing_patient_gets_the_next_visit_and_receipt(staff, doctor):
 
 
 @pytest.mark.parametrize("extra, message", [
-    ({"first_name": "", "last_name": ""}, "name"),
+    ({"first_name": ""}, "Write the patient&#x27;s name."),
     ({"row_name": [""], "row_teeth": [""], "row_price": [""]}, "at least one treatment"),
     ({"row_price": ["abc"]}, "must be a number"),
     ({"row_price": [""]}, "write the price"),

@@ -20,7 +20,8 @@ METHODS = [m for m in Payment.Method.choices if m[0] != Payment.Method.FINANCING
 
 
 class RegisterForm(forms.Form):
-    first_name = forms.CharField(label=gettext_lazy("first name"), max_length=80, required=False)
+    first_name = forms.CharField(label=gettext_lazy("first name"), max_length=80,
+                                 error_messages={"required": gettext_lazy("Write the patient's name.")})
     last_name = forms.CharField(label=gettext_lazy("last name"), max_length=80, required=False)
     phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False)
     doctor = forms.ModelChoiceField(label=gettext_lazy("doctor"), queryset=Doctor.objects.filter(active=True),
@@ -45,12 +46,6 @@ class RegisterForm(forms.Form):
 
     def clean_phone(self):
         return normalize_phone(self.cleaned_data["phone"], region="AL")  # local patients: 069… is Albanian; +39… still works
-
-    def clean(self):
-        data = super().clean()
-        if self.person is None and not (data.get("first_name") or data.get("last_name")):
-            self.add_error("first_name", _("Write the patient's name."))
-        return data
 
 
 def treatment_rows(post):

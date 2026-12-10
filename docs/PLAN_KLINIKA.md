@@ -25,22 +25,45 @@ appointment and leave a reminder (e.g. 6 months). Model: the DentalSoft screens 
 - Our receipt numbers are a **separate series** from DentalSoft's (#0000154…), so the two are never confused.
 - Reminders show on Klinika/Today and in the patient file when due. No automatic WhatsApp/SMS (E4 still undecided).
 
-## Status (2026-12-09, end of day)
+## Status (2026-12-10)
 
-K1–K3 are written on branch `claude/klinika` (not merged into `develop`):
+**K1–K3 done ✅, on `develop`, not deployed yet.** Albanian texts for every Klinika page, the menu, the layout and the
+login page (`locale/sq/translations.py`, 0 missing there; the rest of the CRM still shows English in Albanian). Tried in
+the browser on PC and phone size: new patient → tooth chart → price from the price list in lek → total and paid → receipt
+K2026-0001 with what is still owed → 80mm page → QR page without login. 487 tests pass.
+
+**Owner, before the clinic uses it:**
+1. Settings → Clinic details: fill NIPT (K31629026K), address (Rr. Ramazan Demneri) and phone (+355 68 332 6375), as on
+   the DentalSoft receipt; they print on every receipt. Settings → Exchange rate must be set for lek prices.
+2. Settings → Doctors: add the other doctors.
+3. Each reception PC and phone: press **SQ** once (bottom of the side menu); it is remembered for a year.
+4. Buy the .al domain before printing QR receipts (see "Watch out").
+5. Xprinter setup (K6) below, then a test print.
+
+**Next:** K4 (schedule + 3/6/12-month reminders), K5 (Meta vs Albanian balance). Small follow-up: Albanian names in the
+price list (today the quick list shows the Italian names; staff can type any name).
+
+### K6 — Xprinter on the reception PC (USB)
+1. Install the Xprinter driver (CD in the box or the Xprinter website) as administrator; pick **80mm** and the USB port.
+2. Windows Settings → Bluetooth & devices → Printers → the Xprinter → Printing preferences: paper **80 × 297 mm** (or the
+   80mm roll), cut at the end of the document.
+3. In the CRM open a receipt → **Printo faturën (80mm)** → Destination: the Xprinter → More settings: Margins **None**,
+   Headers and footers **off**. Chrome remembers these for next time.
+4. Optional one-click printing: a Chrome shortcut with `--kiosk-printing` at the end of its Target prints at once to the
+   *Windows default printer* without the print window. Only worth it on a PC whose default printer is the Xprinter,
+   because A4 prints from that shortcut would also go to the Xprinter.
+
+### Built on 2026-12-09
+
+K1–K3 were first written on branch `claude/klinika`:
 `apps/clinic` (Doctor, Receipt with its own number series K2026-0001, QR token, NIVF), `Visit.doctor`, the Klinika
 page, the new-patient / new-visit screen (`static/js/clinic.js`, reuses the tooth picker of `rows.js`), the 80mm page,
 the A4 PDF, the public QR page `/r/<token>/`, Settings → Doctors (Gelda Lilo added by migration), staff land on
 Klinika after login, Albanian as a third language (`sq`), Lek shown as "384.000 Lek" in Albanian, `segno` for QR codes.
 Klinika reads phone numbers as Albanian (069… → +355), unlike the rest of the CRM (default region IT).
 
-**To finish next session:**
-1. Albanian texts: create `locale/sq/translations.py` (reuse `run()` from `locale/it/translations.py` with an SQ table),
-   cover every text on the Klinika pages, the menu, the layout and the login page; re-run `locale/it/translations.py`
-   (Italian for the new texts is already in its table, not compiled yet).
-2. Run the whole test suite (`apps/clinic` tests: 21 of 22 pass; the one failing waits for the Albanian texts).
-3. Try it in the browser on PC and phone size; print test on the Xprinter at the clinic (K6 steps).
-4. PRIVACY.md line for the QR page; merge into `develop`, owner tries it, deploy.
+PRIVACY.md has the QR page line. The 80mm receipt prints from a hidden frame on the receipt page, so only that page may
+be framed, and only by the CRM itself.
 
 ## Steps
 
