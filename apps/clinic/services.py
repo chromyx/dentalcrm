@@ -94,6 +94,16 @@ def _booked_visit(person, date):
                                  items__isnull=True, receipt__isnull=True).order_by("number").first())
 
 
+def still_to_pay(follow_up):
+    """What is still owed on the visit a "pay the rest" reminder (klinika-pay:<visit>) belongs to, written in Albanian
+    ("6.000 Lek"); "" when it has been paid."""
+    visit = Visit.objects.filter(pk=follow_up.rule_key.split(":")[-1]).first()
+    if visit is None:
+        return ""
+    remaining = visit.total - paid_for(visit)
+    return format_money(remaining, visit.currency, "sq") if remaining > 0 else ""
+
+
 def months_later(day, months):
     """The same day `months` later; a day the month does not have becomes its last day (31 Aug + 6 → 28/29 Feb)."""
     index = day.month - 1 + months

@@ -9,6 +9,8 @@ import secrets
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import secrets as crypto
+
 
 class Doctor(models.Model):
     """A name staff pick on the visit and the receipt (no logins for doctors: owner's decision 2026-12-09)."""
@@ -57,3 +59,53 @@ class Receipt(models.Model):
     def number(self):
         """K2026-0001: K for Klinika, a series of its own so it is never confused with DentalSoft's #0000154."""
         return f"K{self.year}-{self.seq:04d}"
+
+
+class WhatsAppSettings(models.Model):
+    """The clinic's WhatsApp Business number (Meta's Cloud API) that sends the automatic Klinika reminders.
+    Only one row exists. Setup steps: docs/PLAN_KLINIKA.md "Automatic WhatsApp reminders"."""
+
+    active = models.BooleanField(_("automatic reminders are on"), default=False)
+    phone_number_id = models.CharField(_("phone number ID"), max_length=40, blank=True,
+                                       help_text=_("From WhatsApp Manager → API setup (a number, not the phone number)."))
+    token_encrypted = models.TextField(blank=True)
+    checkup_template = models.CharField(_("check-up template"), max_length=100, default="kujtese_kontrolli")
+    payment_template = models.CharField(_("payment template"), max_length=100, default="kujtese_pagese")
+    language = models.CharField(_("template language"), max_length=10, default="sq")
+    last_error = models.CharField(max_length=300, blank=True)
+    last_error_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return "WhatsApp"
+
+    @classmethod
+    def get(cls):
+        obj, _created = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def token(self):
+        return crypto.decrypt(self.token_encrypted) if self.token_encrypted else ""
+
+    @property
+    def ready(self):
+        return bool(self.active and self.phone_number_id and self.token_encrypted)
+
+
+class WhatsAppMessage(models.Model):
+    """One automatic reminder sent (or tried) by WhatsApp. One per follow-up, so nobody gets the same reminder twice."""
+
+    follow_up = models.OneToOneField("people.FollowUp", on_delete=models.CASCADE, related_name="whatsapp_message")
+    phone = models.CharField(max_length=20)
+    template = models.CharField(max_length=100)
+    ok = models.BooleanField(default=False)
+    message_id = models.CharField(max_length=120, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    tries = models.PositiveSmallIntegerField(default=0)
+    sent_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-sent_at"]
+
+    def __str__(self):
+        return f"{self.template} → {self.phone}"

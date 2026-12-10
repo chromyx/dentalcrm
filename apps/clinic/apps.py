@@ -8,7 +8,7 @@ class ClinicConfig(AppConfig):
     def ready(self):
         from apps.audit import recorder
 
-        from .models import Doctor, Receipt
+        from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings
 
-        for model in (Doctor, Receipt):
+        for model in (Doctor, Receipt, WhatsAppSettings, WhatsAppMessage):
             recorder.register(model)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 16:43+0100\n"
+"POT-Creation-Date: 2026-12-10 16:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -182,7 +182,7 @@ msgid "name (Italian)"
 msgstr ""
 
 #: apps/catalogue/models.py:33 apps/catalogue/models.py:81
-#: apps/catalogue/models.py:160 apps/clinic/models.py:18
+#: apps/catalogue/models.py:160 apps/clinic/models.py:20
 #: apps/documents/models.py:124
 msgid "order"
 msgstr "renditja"
@@ -266,7 +266,7 @@ msgid ""
 "Optional. Shown crossed out next to the price when a preventiv shows savings."
 msgstr ""
 
-#: apps/catalogue/models.py:70 apps/clinic/forms.py:33
+#: apps/catalogue/models.py:70 apps/clinic/forms.py:58
 #: apps/finance/models.py:84 apps/finance/models.py:145
 #: apps/marketing/models.py:93 apps/quotations/forms.py:59
 #: apps/quotations/models.py:72 apps/visits/models.py:32
@@ -301,7 +301,7 @@ msgid "warranty (Italian)"
 msgstr ""
 
 #: apps/catalogue/models.py:79 apps/catalogue/models.py:99
-#: apps/catalogue/models.py:159 apps/clinic/models.py:17
+#: apps/catalogue/models.py:159 apps/clinic/models.py:19
 #: apps/people/models.py:22
 msgid "active"
 msgstr "aktiv"
@@ -322,7 +322,7 @@ msgstr ""
 msgid "services"
 msgstr ""
 
-#: apps/catalogue/models.py:97 apps/clinic/models.py:16 apps/core/models.py:163
+#: apps/catalogue/models.py:97 apps/clinic/models.py:18 apps/core/models.py:163
 #: apps/marketing/models.py:147 apps/people/models.py:21
 msgid "name"
 msgstr "emri"
@@ -479,137 +479,176 @@ msgstr ""
 msgid "Text removed."
 msgstr ""
 
-#: apps/clinic/forms.py:17
+#: apps/clinic/forms.py:19
 msgid "X-ray"
 msgstr "Radiografi"
 
-#: apps/clinic/forms.py:17
+#: apps/clinic/forms.py:19
 msgid "Photo before"
 msgstr "Foto para"
 
-#: apps/clinic/forms.py:18
+#: apps/clinic/forms.py:20
 msgid "Photo after"
 msgstr "Foto pas"
 
-#: apps/clinic/forms.py:20
+#: apps/clinic/forms.py:22
 msgid "No reminder"
 msgstr "Pa kujtesë"
 
-#: apps/clinic/forms.py:20 apps/clinic/views.py:132
+#: apps/clinic/forms.py:22 apps/clinic/views.py:137
 msgid "in 3 months"
 msgstr "pas 3 muajsh"
 
-#: apps/clinic/forms.py:20
+#: apps/clinic/forms.py:22
 msgid "in 6 months"
 msgstr "pas 6 muajsh"
 
-#: apps/clinic/forms.py:21
+#: apps/clinic/forms.py:23
 msgid "in 12 months"
 msgstr "pas 12 muajsh"
 
-#: apps/clinic/forms.py:25 apps/people/forms.py:148 apps/people/models.py:37
+#: apps/clinic/forms.py:29
+msgid "access token"
+msgstr "token i hyrjes"
+
+#: apps/clinic/forms.py:30
+msgid ""
+"A permanent token of a system user (Business settings → System users). Leave "
+"empty to keep the saved one."
+msgstr "Një token i përhershëm i një përdoruesi sistemi (Business settings → System users). Lëreni bosh për të mbajtur atë të ruajtur."
+
+#: apps/clinic/forms.py:40
+msgid ""
+"Fill in the phone number ID and the access token before switching it on."
+msgstr "Plotësoni ID-në e numrit dhe tokenin e hyrjes para se ta ndizni."
+
+#: apps/clinic/forms.py:50 apps/people/forms.py:148 apps/people/models.py:37
 msgid "first name"
 msgstr "emri"
 
-#: apps/clinic/forms.py:26 apps/clinic/services.py:47
+#: apps/clinic/forms.py:51 apps/clinic/services.py:47
 msgid "Write the patient's name."
 msgstr "Shkruani emrin e pacientit."
 
-#: apps/clinic/forms.py:27 apps/people/forms.py:149 apps/people/models.py:38
+#: apps/clinic/forms.py:52 apps/people/forms.py:149 apps/people/models.py:38
 msgid "last name"
 msgstr "mbiemri"
 
-#: apps/clinic/forms.py:28 apps/core/models.py:76 apps/people/forms.py:107
+#: apps/clinic/forms.py:53 apps/core/models.py:76 apps/people/forms.py:107
 #: apps/people/models.py:43
 msgid "phone"
 msgstr "telefoni"
 
-#: apps/clinic/forms.py:29 apps/clinic/models.py:22 apps/visits/models.py:40
+#: apps/clinic/forms.py:54 apps/clinic/models.py:24 apps/visits/models.py:40
 msgid "doctor"
 msgstr "doktori"
 
-#: apps/clinic/forms.py:31 apps/finance/models.py:85 apps/finance/models.py:146
+#: apps/clinic/forms.py:56 apps/finance/models.py:85 apps/finance/models.py:146
 #: apps/marketing/models.py:89 apps/people/forms.py:211
 #: apps/visits/models.py:29
 msgid "date"
 msgstr "data"
 
-#: apps/clinic/forms.py:35
+#: apps/clinic/forms.py:60
 msgid "paid now"
 msgstr "paguar tani"
 
-#: apps/clinic/forms.py:36 apps/finance/models.py:86
+#: apps/clinic/forms.py:61 apps/finance/models.py:86
 msgid "how they paid"
 msgstr "si pagoi"
 
-#: apps/clinic/forms.py:38 apps/clinic/models.py:44
+#: apps/clinic/forms.py:63 apps/clinic/models.py:46
 msgid "pays the rest by"
 msgstr "paguan pjesën tjetër deri më"
 
-#: apps/clinic/forms.py:40
+#: apps/clinic/forms.py:65
 msgid "photos are"
 msgstr "fotot janë"
 
-#: apps/clinic/forms.py:42
+#: apps/clinic/forms.py:67
 msgid "note (never printed)"
 msgstr "shënim (nuk printohet kurrë)"
 
-#: apps/clinic/forms.py:44 apps/visits/models.py:135
+#: apps/clinic/forms.py:69 apps/visits/models.py:135
 msgid "date and time"
 msgstr "data dhe ora"
 
-#: apps/clinic/forms.py:46 apps/visits/models.py:137
+#: apps/clinic/forms.py:71 apps/visits/models.py:137
 msgid "what"
 msgstr "për çfarë"
 
-#: apps/clinic/forms.py:47
+#: apps/clinic/forms.py:72
 msgid "check-up"
 msgstr "kontrolli"
 
-#: apps/clinic/forms.py:65
+#: apps/clinic/forms.py:90
 msgid "The next appointment must be in the future."
 msgstr "Takimi i radhës duhet të jetë në të ardhmen."
 
-#: apps/clinic/forms.py:80
+#: apps/clinic/forms.py:105
 #, python-format
 msgid "Row %(n)s: write the treatment."
 msgstr "Rreshti %(n)s: shkruani trajtimin."
 
-#: apps/clinic/forms.py:85
+#: apps/clinic/forms.py:110
 #, python-format
 msgid "Row %(n)s: %(error)s"
 msgstr "Rreshti %(n)s: %(error)s"
 
-#: apps/clinic/forms.py:93
+#: apps/clinic/forms.py:118
 #, python-format
 msgid "Row %(n)s: the price must be a number."
 msgstr "Rreshti %(n)s: çmimi duhet të jetë numër."
 
-#: apps/clinic/forms.py:96
+#: apps/clinic/forms.py:121
 #, python-format
 msgid "Row %(n)s: write the price."
 msgstr "Rreshti %(n)s: shkruani çmimin."
 
-#: apps/clinic/models.py:23
+#: apps/clinic/models.py:25
 msgid "doctors"
 msgstr "doktorët"
 
-#: apps/clinic/models.py:42
+#: apps/clinic/models.py:44
 msgid "QR link works"
 msgstr "Lidhja e QR funksionon"
 
-#: apps/clinic/models.py:43
+#: apps/clinic/models.py:45
 msgid "NIVF of the fiscal invoice"
 msgstr "NIVF i faturës tatimore"
 
-#: apps/clinic/models.py:50 apps/finance/models.py:152
+#: apps/clinic/models.py:52 apps/finance/models.py:152
 #: templates/finance/_tab.html:27 templates/finance/_tab.html:49
 msgid "receipt"
 msgstr "fatura"
 
-#: apps/clinic/models.py:51
+#: apps/clinic/models.py:53
 msgid "receipts"
 msgstr "faturat"
+
+#: apps/clinic/models.py:68
+msgid "automatic reminders are on"
+msgstr "kujtesat automatike janë ndezur"
+
+#: apps/clinic/models.py:69
+msgid "phone number ID"
+msgstr "ID e numrit të telefonit"
+
+#: apps/clinic/models.py:70
+msgid "From WhatsApp Manager → API setup (a number, not the phone number)."
+msgstr "Nga WhatsApp Manager → API setup (një numër, jo numri i telefonit)."
+
+#: apps/clinic/models.py:72
+msgid "check-up template"
+msgstr "shablloni i kontrollit"
+
+#: apps/clinic/models.py:73
+msgid "payment template"
+msgstr "shablloni i pagesës"
+
+#: apps/clinic/models.py:74
+msgid "template language"
+msgstr "gjuha e shabllonit"
 
 #: apps/clinic/services.py:44 apps/quotations/services.py:269
 msgid "Add at least one treatment."
@@ -629,50 +668,69 @@ msgstr "Paguan pjesën tjetër: %(amount)s"
 msgid "Check-up after %(months)s months"
 msgstr "Kontroll pas %(months)s muajsh"
 
-#: apps/clinic/views.py:75
+#: apps/clinic/views.py:74
 #, python-format
 msgid ""
 "Hello %(name)s, this is %(clinic)s. A reminder that %(amount)s is still to "
 "pay. Thank you!"
 msgstr "Përshëndetje %(name)s, ju shkruajmë nga %(clinic)s. Ju kujtojmë se keni ende për të paguar %(amount)s. Faleminderit!"
 
-#: apps/clinic/views.py:77
+#: apps/clinic/views.py:76
 #, python-format
 msgid ""
 "Hello %(name)s, this is %(clinic)s. It is time for your check-up: write or "
 "call us to book an appointment. Thank you!"
 msgstr "Përshëndetje %(name)s, ju shkruajmë nga %(clinic)s. Ju ka ardhur koha për kontroll: na shkruani ose na telefononi për të lënë një takim. Faleminderit!"
 
-#: apps/clinic/views.py:121
+#: apps/clinic/views.py:126
 #, python-format
 msgid "Saved. Receipt %(number)s is ready to print."
 msgstr "U ruajt. Fatura %(number)s është gati për printim."
 
-#: apps/clinic/views.py:127 apps/quotations/views.py:128
+#: apps/clinic/views.py:132 apps/quotations/views.py:128
 #: apps/visits/views.py:58
 msgid "Please check the highlighted fields. Nothing was saved."
 msgstr "Kontrolloni fushat e shënuara. Nuk u ruajt asgjë."
 
-#: apps/clinic/views.py:132
+#: apps/clinic/views.py:137
 msgid "in 1 week"
 msgstr "pas 1 jave"
 
-#: apps/clinic/views.py:132
+#: apps/clinic/views.py:137
 msgid "in 2 weeks"
 msgstr "pas 2 javësh"
 
-#: apps/clinic/views.py:132
+#: apps/clinic/views.py:137
 msgid "in 1 month"
 msgstr "pas 1 muaji"
 
-#: apps/clinic/views.py:173 apps/documents/views.py:93 apps/gcal/views.py:47
-#: apps/marketing/views.py:59 apps/quotations/views.py:173
+#: apps/clinic/views.py:178 apps/clinic/views.py:248 apps/documents/views.py:93
+#: apps/gcal/views.py:47 apps/marketing/views.py:59
+#: apps/quotations/views.py:173
 msgid "Saved."
 msgstr "U ruajt."
 
-#: apps/clinic/views.py:225
+#: apps/clinic/views.py:230
 msgid "Doctors saved."
 msgstr "Doktorët u ruajtën."
+
+#: apps/clinic/views.py:255
+msgid "Fill in the phone number ID, the access token and a phone number first."
+msgstr "Plotësoni më parë ID-në e numrit, tokenin e hyrjes dhe një numër telefoni."
+
+#: apps/clinic/views.py:258
+msgid "Test"
+msgstr "Provë"
+
+#: apps/clinic/views.py:260
+#, python-format
+msgid "WhatsApp did not send it: %(error)s"
+msgstr "WhatsApp nuk e dërgoi: %(error)s"
+
+#: apps/clinic/views.py:262
+#, python-format
+msgid "Sent: the message should arrive on %(phone)s in a few seconds."
+msgstr "U dërgua: mesazhi duhet të vijë në %(phone)s brenda pak sekondash."
 
 #: apps/core/forms.py:16 apps/core/models.py:78
 msgid "website"
@@ -938,7 +996,7 @@ msgstr "Preventivat"
 msgid "Finances"
 msgstr "Financat"
 
-#: apps/core/navigation.py:30 templates/core/settings.html:20
+#: apps/core/navigation.py:30 templates/core/settings.html:21
 #: templates/gcal/google.html:7 templates/people/today.html:68
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
 #: templates/visits/calendar.html:7
@@ -954,10 +1012,11 @@ msgstr "Fushatat"
 #: apps/core/navigation.py:32 templates/accounts/users.html:6
 #: templates/audit/history.html:6 templates/backups/backups.html:6
 #: templates/catalogue/_subnav.html:1 templates/clinic/doctors.html:5
-#: templates/core/data.html:6 templates/core/settings.html:3
-#: templates/core/settings.html:4 templates/core/settings.html:6
-#: templates/core/settings.html:8 templates/documents/paper_files.html:6
-#: templates/gcal/google.html:6 templates/marketing/meta.html:6
+#: templates/clinic/whatsapp.html:5 templates/core/data.html:6
+#: templates/core/settings.html:3 templates/core/settings.html:4
+#: templates/core/settings.html:6 templates/core/settings.html:8
+#: templates/documents/paper_files.html:6 templates/gcal/google.html:6
+#: templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Cilësimet"
 
@@ -3088,10 +3147,10 @@ msgstr ""
 msgid "Never printed."
 msgstr ""
 
-#: apps/quotations/models.py:95 templates/people/person_detail.html:161
-#: templates/quotations/list.html:25
+#: apps/quotations/models.py:95 templates/clinic/whatsapp.html:46
+#: templates/people/person_detail.html:161 templates/quotations/list.html:25
 msgid "sent"
-msgstr ""
+msgstr "dërguar"
 
 #: apps/quotations/models.py:96 templates/quotations/list.html:25
 msgid "valid until"
@@ -3523,7 +3582,7 @@ msgstr ""
 
 #: templates/accounts/user_form.html:4 templates/accounts/user_form.html:6
 #: templates/accounts/users.html:3 templates/accounts/users.html:4
-#: templates/accounts/users.html:8 templates/core/settings.html:23
+#: templates/accounts/users.html:8 templates/core/settings.html:24
 msgid "Users"
 msgstr ""
 
@@ -3538,9 +3597,10 @@ msgstr ""
 #: templates/catalogue/service_list.html:33
 #: templates/catalogue/text_form.html:11 templates/clinic/doctors.html:23
 #: templates/clinic/receipt.html:26 templates/clinic/register.html:119
-#: templates/documents/detail.html:32 templates/gcal/google.html:53
-#: templates/gcal/google.html:73 templates/marketing/meta.html:85
-#: templates/marketing/spend_form.html:12 templates/people/contact_edit.html:13
+#: templates/clinic/whatsapp.html:28 templates/documents/detail.html:32
+#: templates/gcal/google.html:53 templates/gcal/google.html:73
+#: templates/marketing/meta.html:85 templates/marketing/spend_form.html:12
+#: templates/people/contact_edit.html:13
 #: templates/people/follow_up_form.html:12 templates/people/person_form.html:27
 #: templates/quotations/version.html:133
 #: templates/visits/appointment_form.html:11
@@ -3604,7 +3664,7 @@ msgid "Edit"
 msgstr ""
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:25
+#: templates/audit/history.html:7 templates/core/settings.html:26
 msgid "History of changes"
 msgstr ""
 
@@ -3690,13 +3750,13 @@ msgstr ""
 msgid "The last restore test failed."
 msgstr ""
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:130
+#: templates/backups/_problems.html:13 templates/core/settings.html:131
 msgid "Open Backups"
 msgstr ""
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:24
-#: templates/core/settings.html:127
+#: templates/backups/backups.html:7 templates/core/settings.html:25
+#: templates/core/settings.html:128
 msgid "Backups"
 msgstr ""
 
@@ -3767,7 +3827,7 @@ msgid ""
 msgstr ""
 
 #: templates/base.html:16 templates/catalogue/package_form.html:20
-#: templates/clinic/_treatment_row.html:12 templates/core/settings.html:63
+#: templates/clinic/_treatment_row.html:12 templates/core/settings.html:64
 #: templates/marketing/spend_form.html:16
 #: templates/quotations/_extra_row.html:5 templates/quotations/_row.html:16
 #: templates/quotations/version.html:114 templates/visits/_row.html:5
@@ -3985,9 +4045,9 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-#: templates/catalogue/service_list.html:44
+#: templates/catalogue/service_list.html:44 templates/clinic/whatsapp.html:48
 msgid "None yet."
-msgstr ""
+msgstr "Asnjë ende."
 
 #: templates/catalogue/service_list.html:48
 msgid "Add category"
@@ -4178,6 +4238,14 @@ msgstr "WhatsApp hapet me mesazhin të shkruar: shtypni Dërgo, pastaj U krye k�
 msgid "overdue"
 msgstr "me vonesë"
 
+#: templates/clinic/home.html:62
+msgid "sent by WhatsApp"
+msgstr "dërguar me WhatsApp"
+
+#: templates/clinic/home.html:62
+msgid "WhatsApp failed"
+msgstr "WhatsApp dështoi"
+
 #: templates/clinic/home.html:80
 msgid "owes"
 msgstr "detyrohet"
@@ -4293,8 +4361,52 @@ msgstr "Zgjidhni ose bëni foto"
 msgid "Save and show the receipt"
 msgstr "Ruaj dhe shfaq faturën"
 
+#: templates/clinic/whatsapp.html:7
+msgid ""
+"Every morning at 10:00 the CRM sends the Klinika check-up and pay-the-rest "
+"reminders due that day by WhatsApp, once each (about $0.02 a message, paid "
+"to Meta). Without this, the WhatsApp button on Klinika still works: staff "
+"press Send."
+msgstr "Çdo mëngjes në orën 10:00 CRM dërgon me WhatsApp kujtesat e Klinikës (kontroll dhe pagesë) që bien atë ditë, një herë secilën (rreth $0,02 për mesazh, paguar te Meta). Pa këtë, butoni WhatsApp në Klinika funksionon njësoj: stafi shtyp Dërgo."
+
+#: templates/clinic/whatsapp.html:10
+msgid "Automatic reminders are on."
+msgstr "Kujtesat automatike janë ndezur."
+
+#: templates/clinic/whatsapp.html:12
+msgid "Automatic reminders are off."
+msgstr "Kujtesat automatike janë fikur."
+
+#: templates/clinic/whatsapp.html:12
+msgid "Setup steps: docs/PLAN_KLINIKA.md, “Automatic WhatsApp reminders”."
+msgstr "Hapat e konfigurimit: docs/PLAN_KLINIKA.md, “Automatic WhatsApp reminders”."
+
+#: templates/clinic/whatsapp.html:14
+msgid "Last error"
+msgstr "Gabimi i fundit"
+
+#: templates/clinic/whatsapp.html:23
+msgid "saved"
+msgstr "ruajtur"
+
+#: templates/clinic/whatsapp.html:34
+msgid "Send a test"
+msgstr "Dërgo një provë"
+
+#: templates/clinic/whatsapp.html:36
+msgid "Your phone number"
+msgstr "Numri juaj i telefonit"
+
+#: templates/clinic/whatsapp.html:39
+msgid "Send the check-up message"
+msgstr "Dërgo mesazhin e kontrollit"
+
+#: templates/clinic/whatsapp.html:43
+msgid "Last messages"
+msgstr "Mesazhet e fundit"
+
 #: templates/core/data.html:3 templates/core/data.html:4
-#: templates/core/data.html:7 templates/core/settings.html:21
+#: templates/core/data.html:7 templates/core/settings.html:22
 msgid "Data and exports"
 msgstr ""
 
@@ -4439,7 +4551,7 @@ msgstr ""
 msgid "English and Italian, used on every PDF"
 msgstr ""
 
-#: templates/core/settings.html:12 templates/core/settings.html:31
+#: templates/core/settings.html:12 templates/core/settings.html:32
 msgid "Clinic details"
 msgstr ""
 
@@ -4447,7 +4559,7 @@ msgstr ""
 msgid "Name, address, contacts"
 msgstr ""
 
-#: templates/core/settings.html:13 templates/core/settings.html:41
+#: templates/core/settings.html:13 templates/core/settings.html:42
 msgid "Logo"
 msgstr ""
 
@@ -4455,7 +4567,7 @@ msgstr ""
 msgid "On the menu and every PDF"
 msgstr ""
 
-#: templates/core/settings.html:14 templates/core/settings.html:58
+#: templates/core/settings.html:14 templates/core/settings.html:59
 msgid "Warranty PDF"
 msgstr ""
 
@@ -4463,7 +4575,7 @@ msgstr ""
 msgid "At the end of every preventiv"
 msgstr ""
 
-#: templates/core/settings.html:15 templates/core/settings.html:89
+#: templates/core/settings.html:15 templates/core/settings.html:90
 msgid "Preventiv defaults"
 msgstr ""
 
@@ -4475,8 +4587,8 @@ msgstr ""
 msgid "Exchange rate"
 msgstr ""
 
-#: templates/core/settings.html:18 templates/core/settings.html:76
-#: templates/core/settings.html:78
+#: templates/core/settings.html:18 templates/core/settings.html:77
+#: templates/core/settings.html:79
 msgid "App icon"
 msgstr ""
 
@@ -4489,160 +4601,164 @@ msgid "Leads and ad spend"
 msgstr ""
 
 #: templates/core/settings.html:20
+msgid "Klinika reminders sent by themselves"
+msgstr "Kujtesat e Klinikës dërgohen vetë"
+
+#: templates/core/settings.html:21
 msgid "Visits and calls on your phone"
 msgstr ""
 
-#: templates/core/settings.html:21
+#: templates/core/settings.html:22
 msgid "Everything as Excel files"
 msgstr ""
 
-#: templates/core/settings.html:22 templates/documents/paper_file_review.html:6
+#: templates/core/settings.html:23 templates/documents/paper_file_review.html:6
 #: templates/documents/paper_files.html:3
 #: templates/documents/paper_files.html:4
 #: templates/documents/paper_files.html:7
 msgid "Old paper files"
 msgstr ""
 
-#: templates/core/settings.html:22
+#: templates/core/settings.html:23
 msgid "Upload, read and approve paper cards"
 msgstr ""
 
-#: templates/core/settings.html:23
+#: templates/core/settings.html:24
 msgid "Who can log in, and their role"
 msgstr ""
 
-#: templates/core/settings.html:24
+#: templates/core/settings.html:25
 msgid "Every night, tested weekly"
 msgstr ""
 
-#: templates/core/settings.html:25
+#: templates/core/settings.html:26
 msgid "Who changed what, when"
 msgstr ""
 
-#: templates/core/settings.html:32
+#: templates/core/settings.html:33
 msgid "Used on preventivi, PDFs and across the CRM."
 msgstr ""
 
-#: templates/core/settings.html:36
+#: templates/core/settings.html:37
 msgid "Save details"
 msgstr ""
 
-#: templates/core/settings.html:43
+#: templates/core/settings.html:44
 msgid "Clinic logo"
 msgstr ""
 
-#: templates/core/settings.html:45
+#: templates/core/settings.html:46
 msgid "Remove logo"
 msgstr ""
 
-#: templates/core/settings.html:47
+#: templates/core/settings.html:48
 msgid "No logo yet. Preventivi show the clinic name instead."
 msgstr ""
 
-#: templates/core/settings.html:52
+#: templates/core/settings.html:53
 msgid "PNG, JPEG or WEBP, up to 2 MB."
 msgstr ""
 
-#: templates/core/settings.html:53
+#: templates/core/settings.html:54
 msgid "Upload logo"
 msgstr ""
 
-#: templates/core/settings.html:59
+#: templates/core/settings.html:60
 msgid "Added as the last pages of every preventiv PDF, after everything else."
 msgstr ""
 
-#: templates/core/settings.html:61
+#: templates/core/settings.html:62
 msgid "Open the warranty PDF"
 msgstr ""
 
-#: templates/core/settings.html:62
+#: templates/core/settings.html:63
 msgid "Remove the warranty PDF? New preventiv PDFs end without it."
 msgstr ""
 
-#: templates/core/settings.html:65
+#: templates/core/settings.html:66
 msgid "No warranty PDF yet: preventiv PDFs end with the warranty text only."
 msgstr ""
 
-#: templates/core/settings.html:70
+#: templates/core/settings.html:71
 msgid "PDF, up to 10 MB."
 msgstr ""
 
-#: templates/core/settings.html:71
+#: templates/core/settings.html:72
 msgid "Replace"
 msgstr ""
 
-#: templates/core/settings.html:71 templates/documents/_tab.html:24
+#: templates/core/settings.html:72 templates/documents/_tab.html:24
 msgid "Upload"
 msgstr ""
 
-#: templates/core/settings.html:77
+#: templates/core/settings.html:78
 msgid ""
 "The picture in the browser tab and on the phone's home screen when the CRM "
 "is installed. Any picture works: it is cut to a square from the centre. The "
 "stacked version of the logo looks best."
 msgstr ""
 
-#: templates/core/settings.html:80
+#: templates/core/settings.html:81
 msgid "Use the standard icon"
 msgstr ""
 
-#: templates/core/settings.html:84
+#: templates/core/settings.html:85
 msgid "Save app icon"
 msgstr ""
 
-#: templates/core/settings.html:93
+#: templates/core/settings.html:94
 msgid "Save defaults"
 msgstr ""
 
-#: templates/core/settings.html:98
+#: templates/core/settings.html:99
 msgid "Exchange rate EUR → ALL"
 msgstr ""
 
-#: templates/core/settings.html:100
+#: templates/core/settings.html:101
 msgid "Current rate"
 msgstr ""
 
-#: templates/core/settings.html:101
+#: templates/core/settings.html:102
 msgid "since"
 msgstr ""
 
-#: templates/core/settings.html:103
+#: templates/core/settings.html:104
 msgid "No rate yet. Add one before recording amounts in lek."
 msgstr ""
 
-#: templates/core/settings.html:105
+#: templates/core/settings.html:106
 msgid ""
 "Updated by itself every working day from the official rate of the Bank of "
 "Albania. A new rate applies from now on; amounts already recorded keep the "
 "rate they were converted with."
 msgstr ""
 
-#: templates/core/settings.html:106
+#: templates/core/settings.html:107
 msgid "Update from the Bank of Albania now"
 msgstr ""
 
-#: templates/core/settings.html:107
+#: templates/core/settings.html:108
 msgid "Type a rate by hand"
 msgstr ""
 
-#: templates/core/settings.html:111
+#: templates/core/settings.html:112
 msgid "Add new rate"
 msgstr ""
 
-#: templates/core/settings.html:113
+#: templates/core/settings.html:114
 msgid "It applies until the bank publishes its next rate."
 msgstr ""
 
-#: templates/core/settings.html:116
+#: templates/core/settings.html:117
 msgid "History"
 msgstr ""
 
-#: templates/core/settings.html:129
+#: templates/core/settings.html:130
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr ""
 
-#: templates/core/settings.html:129
+#: templates/core/settings.html:130
 msgid "No backup yet."
 msgstr ""
 

@@ -12,13 +12,38 @@ from apps.finance.models import Payment
 from apps.people.services import normalize_phone
 from apps.quotations.services import parse_teeth
 
-from .models import Doctor, Receipt
+from apps.core import secrets as crypto
+
+from .models import Doctor, Receipt, WhatsAppSettings
 
 PHOTO_FOLDERS = [("xray", gettext_lazy("X-ray")), ("before", gettext_lazy("Photo before")),
                  ("after", gettext_lazy("Photo after"))]
 METHODS = [m for m in Payment.Method.choices if m[0] != Payment.Method.FINANCING]
 REMINDERS = [("", gettext_lazy("No reminder")), (3, gettext_lazy("in 3 months")), (6, gettext_lazy("in 6 months")),
              (12, gettext_lazy("in 12 months"))]
+
+
+class WhatsAppForm(forms.ModelForm):
+    """Settings → WhatsApp. The key is never shown again: an empty box keeps the saved one."""
+
+    token = forms.CharField(label=gettext_lazy("access token"), required=False, widget=forms.PasswordInput,
+                            help_text=gettext_lazy("A permanent token of a system user (Business settings → System users). "
+                                                   "Leave empty to keep the saved one."))
+
+    class Meta:
+        model = WhatsAppSettings
+        fields = ["active", "phone_number_id", "checkup_template", "payment_template", "language"]
+
+    def clean(self):
+        data = super().clean()
+        if data.get("active") and not (data.get("phone_number_id") and (data.get("token") or self.instance.token_encrypted)):
+            raise forms.ValidationError(_("Fill in the phone number ID and the access token before switching it on."))
+        return data
+
+    def save(self, commit=True):
+        if self.cleaned_data.get("token"):
+            self.instance.token_encrypted = crypto.encrypt(self.cleaned_data["token"].strip())
+        return super().save(commit)
 
 
 class RegisterForm(forms.Form):

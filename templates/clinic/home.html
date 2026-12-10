@@ -59,10 +59,10 @@
     <div class="work-row{% if f.is_overdue %} overdue{% endif %}">
       <a class="work-main" href="{% url 'people:detail' f.person_id %}">
         <strong>{{ f.person.display_name }}</strong>
-        <small>{% if f.is_overdue %}<span class="danger-text">{% translate "overdue" %} {{ f.due_on|date:"d.m" }}</span> · {% endif %}{{ f.reason }}</small>
+        <small>{% if f.is_overdue %}<span class="danger-text">{% translate "overdue" %} {{ f.due_on|date:"d.m" }}</span> · {% endif %}{{ f.reason }}{% if f.wa_sent.ok %} · <span class="good-text">✓ {% translate "sent by WhatsApp" %} {{ f.wa_sent.sent_at|date:"d.m H:i" }}</span>{% elif f.wa_sent %} · <span class="danger-text">{% translate "WhatsApp failed" %}: {{ f.wa_sent.error }}</span>{% endif %}</small>
       </a>
       <span class="work-actions">
-        {% if f.whatsapp %}<a class="btn small" href="{{ f.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+        {% if f.wa_link %}<a class="btn small" href="{{ f.wa_link }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
         {% if f.person.phone %}<a class="btn small" href="tel:{{ f.person.phone }}">📞</a>{% endif %}
         <a class="btn small primary" href="{% url 'people:log_contact' f.person_id %}?follow_up={{ f.pk }}&amp;next={{ request.path|urlencode }}">{% translate "Done" %}</a>
       </span>

@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from weasyprint import HTML
 
-from apps.backups.views import staff_member_required
+from apps.backups.views import owner_required, staff_member_required
 from apps.catalogue.models import Service
 from apps.core.middleware import CSP
 from apps.core.models import ClinicSettings, ExchangeRate
@@ -26,8 +26,8 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import ReceiptForm, RegisterForm, treatment_rows
-from .models import Doctor, Receipt
+from .forms import ReceiptForm, RegisterForm, WhatsAppForm, treatment_rows
+from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
 
@@ -54,24 +54,23 @@ def home(request):
         reminders = reminders.filter(person__owner_only=False)
     reminders = list(reminders)
     clinic = ClinicSettings.get()
+    sent = {m.follow_up_id: m for m in WhatsAppMessage.objects.filter(follow_up__in=reminders)}
     for f in reminders:
-        f.whatsapp = _whatsapp(f, clinic)
+        f.wa_link, f.wa_sent = _whatsapp(f, clinic), sent.get(f.pk)
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic"})
 
 
 def _whatsapp(follow_up, clinic):
-    """A wa.me link with the reminder already written in Albanian: staff press Send in WhatsApp (free; nothing is sent
-    by the CRM itself). Empty without a phone number."""
+    """A wa.me link with the reminder already written in Albanian: staff press Send in WhatsApp (free). Empty without
+    a phone number. The automatic messages (apps/clinic/whatsapp.py) say the same."""
     person = follow_up.person
     if not person.whatsapp_url:
         return ""
     values = {"name": person.first_name or person.display_name, "clinic": clinic.name}
     with translation.override(PRINT_LANGUAGE):
         if follow_up.rule_key.startswith("klinika-pay:"):
-            visit = Visit.objects.filter(pk=follow_up.rule_key.split(":")[1]).first()
-            remaining = visit.total - services.paid_for(visit) if visit else 0
-            values["amount"] = format_money(remaining, visit.currency) if visit else ""
+            values["amount"] = services.still_to_pay(follow_up) or "0"
             text = _("Hello %(name)s, this is %(clinic)s. A reminder that %(amount)s is still to pay. Thank you!") % values
         else:
             text = _("Hello %(name)s, this is %(clinic)s. It is time for your check-up: write or call us to book an "
@@ -231,3 +230,38 @@ def doctors(request):
         messages.success(request, _("Doctors saved."))
         return redirect("clinic:doctors")
     return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})
+
+
+@owner_required
+def whatsapp_settings(request):
+    """Settings → WhatsApp (Owner only): the clinic's WhatsApp Business number that sends Klinika reminders by itself,
+    a test message, and the last messages sent."""
+    from apps.marketing.meta import MetaError
+
+    from .whatsapp import send_template
+
+    config = WhatsAppSettings.get()
+    form = WhatsAppForm(request.POST if request.POST.get("action") == "save" else None, instance=config)
+    if request.method == "POST":
+        if request.POST.get("action") == "save" and form.is_valid():
+            form.save()
+            messages.success(request, _("Saved."))
+            return redirect("clinic:whatsapp")
+        if request.POST.get("action") == "test":
+            from apps.people.services import normalize_phone
+
+            phone = normalize_phone(request.POST.get("phone", ""))
+            if not phone or not config.phone_number_id or not config.token_encrypted:
+                messages.error(request, _("Fill in the phone number ID, the access token and a phone number first."))
+            else:
+                try:
+                    send_template(config, phone, config.checkup_template, [_("Test"), ClinicSettings.get().name])
+                except MetaError as exc:
+                    messages.error(request, _("WhatsApp did not send it: %(error)s") % {"error": exc})
+                else:
+                    messages.success(request, _("Sent: the message should arrive on %(phone)s in a few seconds.") % {"phone": phone})
+            return redirect("clinic:whatsapp")
+    return render(request, "clinic/whatsapp.html", {
+        "form": form, "config": config, "nav_active": "settings",
+        "recent": WhatsAppMessage.objects.select_related("follow_up__person")[:20],
+    })

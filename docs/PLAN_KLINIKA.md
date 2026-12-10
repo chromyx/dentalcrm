@@ -65,10 +65,10 @@ printer setup at the clinic (steps below).
   chart, All / Nothing for the payment, quick dates for the next appointment, a live receipt panel on computers and the
   total on the phone's save bar, the last doctor remembered on each computer, photos/date/note folded away.
 
-**Next (decision needed):** automatic reminders (see below). Small: the calendar and Finances pages are only partly
+**Next:** the owner sets up the WhatsApp number (steps below). Small: the calendar and Finances pages are only partly
 Albanian (whole-CRM translation pass).
 
-### Automatic reminders by WhatsApp or SMS (checked 2026-12-10, not built)
+### Automatic reminders by WhatsApp or SMS (checked 2026-12-10; owner chose WhatsApp)
 - **Free, built:** the WhatsApp button on each Klinika reminder (wa.me link with the text ready). Staff press Send.
 - **Automatic WhatsApp:** Meta's WhatsApp Business Cloud API. A reminder is a "utility" template message: about
   **$0.02 per message to Albania** (third-party rate cards, May 2026; check Meta's rate card), free when the patient
@@ -77,6 +77,36 @@ Albanian (whole-CRM translation pass).
 - **Automatic SMS:** Twilio about **$0.11–0.14 per SMS** to Albania, Plivo $0.10–0.15 (list prices seen 2026-12-10).
   Local Albanian SMS gateways may be cheaper; ask the operators (One, Vodafone) for a business offer.
 - Recommendation: WhatsApp Cloud API (cheapest, what patients use); SMS only for patients without WhatsApp.
+
+### Automatic WhatsApp reminders (built 2026-12-10, off until set up)
+**How it works:** every morning at 10:00 (`clinic.whatsapp_reminders`, `apps/clinic/whatsapp.py`) the CRM sends each
+open Klinika reminder due today (or up to 2 days late) to the patient's phone: check-ups with `kujtese_kontrolli`,
+"pay the rest" with `kujtese_pagese` (skipped when the rest was paid). One message per reminder (`WhatsAppMessage`),
+a failed one is tried again the next mornings, 3 times at most. Klinika shows "✓ sent by WhatsApp" or the error next
+to the reminder; staff still press Done after the patient answers. Settings → WhatsApp (Owner): number ID, key
+(encrypted, never shown again), template names, a test send and the last 20 messages.
+
+**How the clinic pays:** Meta charges the card added in WhatsApp Manager → Billing (Business settings → Payment
+methods), in USD, per message delivered; the bill comes monthly or when a threshold is reached. A reminder is a
+"utility" message: about $0.02 to an Albanian number (more to Italian numbers, about $0.03). Messages the patient
+answers within 24 h cost nothing extra. Analytics in WhatsApp Manager shows what was spent.
+
+**Owner's setup (once, about an hour plus Meta's waiting):**
+1. A phone number for the clinic's WhatsApp sending that is **not** in the WhatsApp app (a new SIM, or a landline that
+   can receive the code by call). A number already in WhatsApp must be deleted from the app first.
+2. <https://business.facebook.com> → Settings → Accounts → **WhatsApp accounts** → Add → follow the steps with that
+   number (display name: DREAM DENTAL CLINIC). Meta may ask for business verification (NIPT document).
+3. WhatsApp Manager → **Billing** → add the card.
+4. WhatsApp Manager → **Message templates** → Create → category **Utility**, language **Albanian**, two templates:
+   - `kujtese_kontrolli`: "Përshëndetje {{1}}, ju shkruan {{2}}. Ka ardhur koha për kontrollin tuaj: na shkruani ose na
+     telefononi për të lënë një takim. Faleminderit!"
+   - `kujtese_pagese`: "Përshëndetje {{1}}, ju shkruan {{2}}. Ju kujtojmë se keni ende për të paguar {{3}}. Faleminderit!"
+   ({{1}} = first name, {{2}} = clinic name, {{3}} = amount, e.g. "6.000 Lek".) Approval usually takes minutes to a day.
+5. Business settings → **System users** → Add (Admin) → Assign assets: the WhatsApp account (full control) → Generate
+   token, permissions `whatsapp_business_messaging` and `whatsapp_business_management`, expiry **Never**. Copy it.
+6. WhatsApp Manager → **API setup** (or Phone numbers) → copy the **Phone number ID**.
+7. CRM → Settings → **WhatsApp**: paste the ID and the token, Save, **Send a test** to your own phone; when it arrives,
+   tick "automatic reminders are on" and Save.
 
 ### K6 — Xprinter on the reception PC (USB)
 1. Install the Xprinter driver (CD in the box or the Xprinter website) as administrator; pick **80mm** and the USB port.

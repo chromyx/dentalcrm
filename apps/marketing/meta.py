@@ -38,6 +38,25 @@ def get(path, token, **params):
         raise MetaError(f"Meta could not be reached ({exc.__class__.__name__}).") from None
 
 
+def post(path, token, payload):
+    """One POST with a JSON body (the key goes in the header, never in the address); returns the decoded JSON or raises
+    MetaError. Used to send WhatsApp messages (apps/clinic/whatsapp.py)."""
+    request = urllib.request.Request(_url(path, {}).rstrip("?"), data=json.dumps(payload).encode(), method="POST",
+                                     headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                                              "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as exc:
+        try:
+            message = json.loads(exc.read().decode()).get("error", {}).get("message", "")
+        except ValueError:
+            message = ""
+        raise MetaError(message or f"Meta answered with error {exc.code}.") from None
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        raise MetaError(f"Meta could not be reached ({exc.__class__.__name__}).") from None
+
+
 def get_all(path, token, limit_pages=50, **params):
     """Every item of a list, following Meta's "next" pages."""
     items, page = [], get(path, token, **params)
