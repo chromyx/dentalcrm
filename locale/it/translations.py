@@ -1611,8 +1611,6 @@ IT = {
     "Row %(n)s: write the price.": "Riga %(n)s: scrivi il prezzo.",
     "QR link works": "Il link del QR funziona",
     "NIVF of the fiscal invoice": "NIVF della fattura fiscale",
-    "From DentalSoft or the fiscal device, if a fiscal invoice was made.":
-        "Da DentalSoft o dal registratore fiscale, se è stata fatta una fattura fiscale.",
     "Receipt": "Ricevuta",
     "receipts": "ricevute",
     "Invoice": "Fattura",
@@ -1620,8 +1618,6 @@ IT = {
     "Saved. Receipt %(number)s is ready to print.": "Salvato. La ricevuta %(number)s è pronta da stampare.",
     "Doctors saved.": "Medici salvati.",
     "full form": "modulo completo",
-    "Not a fiscal invoice: the fiscal invoice is issued separately.":
-        "Non è una fattura fiscale: la fattura fiscale viene emessa a parte.",
     "Thank you!": "Grazie!",
     "e.g. Zirconia crown, Filling": "es. Corona in zirconia, Otturazione",
     "The names staff pick in Klinika and see on the receipt. A doctor who left is switched off, never deleted.":
@@ -1644,22 +1640,12 @@ IT = {
     "No EUR → ALL exchange rate in Settings yet: prices from the price list are filled in euros only.":
         "Nessun cambio EUR → ALL nelle Impostazioni: i prezzi del listino vengono inseriti solo in euro.",
     "What was done": "Cosa è stato fatto",
-    "Pick from the price list or write the treatment. Tap 🦷 to choose the teeth. The price is per tooth (or per treatment without teeth).":
-        "Scegli dal listino o scrivi il trattamento. Tocca 🦷 per scegliere i denti. Il prezzo è per dente (o per trattamento senza denti).",
     "Add a treatment": "Aggiungi un trattamento",
-    "If they pay less than the total, the rest shows as owed in their file.":
-        "Se paga meno del totale, il resto risulta da pagare nella sua scheda.",
-    "Photos and X-rays": "Foto e radiografie",
     "Choose or take photos": "Scegli o scatta foto",
     "Save and show the receipt": "Salva e mostra la ricevuta",
     "Picked in Klinika and printed on receipts": "Scelti in Klinika e stampati sulle ricevute",
     # Klinika K4–K5 (2026-12-10)
     "No reminder": "Nessun promemoria",
-    "Check-up in 3 months": "Controllo tra 3 mesi",
-    "Check-up in 6 months": "Controllo tra 6 mesi",
-    "Check-up in 12 months": "Controllo tra 12 mesi",
-    "next appointment": "prossimo appuntamento",
-    "reminder": "promemoria",
     "The next appointment must be in the future.": "Il prossimo appuntamento deve essere nel futuro.",
     "Check-up after %(months)s months": "Controllo dopo %(months)s mesi",
     "Meta patients": "Pazienti Meta",
@@ -1669,11 +1655,6 @@ IT = {
     "Today's appointments": "Appuntamenti di oggi",
     "Open visit": "Apri la visita",
     "Register the visit": "Registra la visita",
-    "Check-up reminders": "Promemoria di controllo",
-    "Call them to book the check-up, then press Done.": "Chiamali per fissare il controllo, poi premi Fatto.",
-    "Next time": "La prossima volta",
-    "The appointment goes into the calendar under the doctor; the reminder shows on Klinika and Today when it is due.":
-        "L'appuntamento va nel calendario sotto il medico; il promemoria appare in Klinika e Oggi quando scade.",
     "Balance: Meta and Klinika": "Bilancio: Meta e Klinika",
     "Left": "Resta",
     "Meta patients came from a Meta lead and carry all the advertising. Klinika patients were registered with the "
@@ -1681,6 +1662,32 @@ IT = {
         "I pazienti Meta vengono da un lead Meta e portano tutta la pubblicità. I pazienti Klinika sono stati "
         "registrati con il pulsante Klinika. In EUR al cambio di ogni giorno.",
     "Whole clinic": "Tutta la clinica",
+    "in 3 months": "tra 3 mesi",
+    "in 6 months": "tra 6 mesi",
+    "in 12 months": "tra 12 mesi",
+    "in 1 week": "tra 1 settimana",
+    "in 2 weeks": "tra 2 settimane",
+    "in 1 month": "tra 1 mese",
+    "Most used": "I più usati",
+    "Tap a treatment above or write one, then tap the teeth. The price is per tooth (or per treatment without teeth).": "Tocca un trattamento qui sopra o scrivilo, poi tocca i denti. Il prezzo è per dente (o per trattamento senza denti).",
+    "Nothing": "Niente",
+    "At the next appointment": "Al prossimo appuntamento",
+    "Photos, X-rays, date and note": "Foto, radiografie, data e nota",
+    "pays the rest by": "paga il resto entro il",
+    "check-up": "controllo",
+    "Pays the rest: %(amount)s": "Paga il resto: %(amount)s",
+    "Hello %(name)s, this is %(clinic)s. A reminder that %(amount)s is still to pay. Thank you!": "Buongiorno %(name)s, siamo %(clinic)s. Le ricordiamo che restano da pagare %(amount)s. Grazie!",
+    "Hello %(name)s, this is %(clinic)s. It is time for your check-up: write or call us to book an appointment. Thank you!": "Buongiorno %(name)s, siamo %(clinic)s. È il momento del suo controllo: ci scriva o ci chiami per fissare un appuntamento. Grazie!",
+    "by %(day)s": "entro il %(day)s",
+    "Reminders": "Promemoria",
+    "WhatsApp opens with the message already written: press Send, then Done here.": "WhatsApp si apre con il messaggio già scritto: premi Invia, poi Fatto qui.",
+    "With a date, it is printed on the receipt and a reminder shows on that day (e.g. the next visit).": "Con una data, viene stampata sulla ricevuta e quel giorno compare un promemoria (es. la prossima visita).",
+    "It goes into the calendar under the doctor and is printed on the receipt.": "Va nel calendario sotto il medico ed è stampato sulla ricevuta.",
+    "Reminder": "Promemoria",
+    "A check-up reminder: it shows in the calendar, on Klinika and on Today when it is due.": "Un promemoria di controllo: compare nel calendario, in Klinika e in Oggi quando scade.",
+    "name (Albanian)": "nome (albanese)",
+    "Shown in Klinika and on its receipts.": "Mostrato in Klinika e sulle sue ricevute.",
+    "Check-up due": "Controllo in scadenza",
 }
 
 PLURALS = {

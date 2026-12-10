@@ -56,7 +56,7 @@ def price_data(person, currency, services_qs):
 
 
 @transaction.atomic
-def save_visit(visit, rows):
+def save_visit(visit, rows, language=None):
     """Save the visit and its treatment rows together.
     rows: [{"id", "service", "name", "teeth", "quantity", "unit_price", "is_included", "delete"}]."""
     if visit.status == Visit.Status.DONE and visit.done_at is None:
@@ -76,7 +76,7 @@ def save_visit(visit, rows):
         teeth = row.get("teeth") or []
         if service is not None and item.service_id != service.pk:  # new row, or the treatment was changed
             item.service = service
-            item.name = service.tr("name", visit.person.preferred_language or "it")
+            item.name = service.tr("name", language or visit.person.preferred_language or "it")
             if row.get("unit_price") is None:
                 own = own if own is not None else patient_prices(visit.person, visit.currency)
                 price = own.get(service.pk) or _list_price(service, visit.currency)
@@ -187,8 +187,8 @@ def travel_saved(expense):
 
 def calendar_week(monday, doctor=None):
     """Everything on the clinic's calendar for the week starting on `monday`, per day: visits (all day), arrivals and
-    departures (flights, pickups), appointments and timed calls / video calls, sorted by time.
-    With a doctor: only that doctor's visits and appointments (their schedule)."""
+    departures (flights, pickups), appointments, timed calls / video calls and Klinika check-ups that fall due, sorted
+    by time. With a doctor: only that doctor's visits, appointments and check-ups (their schedule)."""
     from datetime import time
 
     from apps.finance.models import Expense
@@ -212,6 +212,13 @@ def calendar_week(monday, doctor=None):
     for a in appointments:
         local = timezone.localtime(a.starts_at)
         grid[local.date()]["items"].append({"time": local.time(), "kind": "appointment", "obj": a})
+    checkups = FollowUp.objects.filter(status="open", rule_key__startswith="klinika", time__isnull=True,
+                                       due_on__gte=monday, due_on__lte=sunday).select_related("person")
+    if doctor is not None:  # a Klinika reminder belongs to the doctor of the visit that left it (klinika[-pay]:<visit>)
+        mine = visits.model.objects.filter(doctor=doctor).values_list("pk", flat=True)
+        checkups = checkups.filter(rule_key__in=[f"{kind}:{pk}" for pk in mine for kind in ("klinika", "klinika-pay")])
+    for f in checkups:
+        grid[f.due_on]["items"].append({"time": None, "kind": "checkup", "obj": f})
     if doctor is None:  # calls, flights and pickups are the clinic's, not a doctor's
         for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
                   .select_related("person")):

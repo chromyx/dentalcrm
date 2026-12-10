@@ -17,8 +17,8 @@ from .models import Doctor, Receipt
 PHOTO_FOLDERS = [("xray", gettext_lazy("X-ray")), ("before", gettext_lazy("Photo before")),
                  ("after", gettext_lazy("Photo after"))]
 METHODS = [m for m in Payment.Method.choices if m[0] != Payment.Method.FINANCING]
-REMINDERS = [("", gettext_lazy("No reminder")), (3, gettext_lazy("Check-up in 3 months")),
-             (6, gettext_lazy("Check-up in 6 months")), (12, gettext_lazy("Check-up in 12 months"))]
+REMINDERS = [("", gettext_lazy("No reminder")), (3, gettext_lazy("in 3 months")), (6, gettext_lazy("in 6 months")),
+             (12, gettext_lazy("in 12 months"))]
 
 
 class RegisterForm(forms.Form):
@@ -27,20 +27,25 @@ class RegisterForm(forms.Form):
     last_name = forms.CharField(label=gettext_lazy("last name"), max_length=80, required=False)
     phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False)
     doctor = forms.ModelChoiceField(label=gettext_lazy("doctor"), queryset=Doctor.objects.filter(active=True),
-                                    required=False, empty_label="—")
+                                    required=False, empty_label=None, widget=forms.RadioSelect)  # tap buttons
     date = forms.DateField(label=gettext_lazy("date"), initial=timezone.localdate,
                            widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
-    currency = forms.ChoiceField(label=gettext_lazy("currency"), choices=Currency.choices, initial=Currency.ALL)
+    currency = forms.ChoiceField(label=gettext_lazy("currency"), choices=Currency.choices, initial=Currency.ALL,
+                                 widget=forms.RadioSelect)
     paid = forms.DecimalField(label=gettext_lazy("paid now"), min_value=0, max_digits=10, decimal_places=2, required=False)
-    method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH)
-    photo_folder = forms.ChoiceField(label=gettext_lazy("photos are"), choices=PHOTO_FOLDERS, initial="xray")
+    method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
+                               widget=forms.RadioSelect)
+    pay_by = forms.DateField(label=gettext_lazy("pays the rest by"), required=False,
+                             widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    photo_folder = forms.ChoiceField(label=gettext_lazy("photos are"), choices=PHOTO_FOLDERS, initial="xray",
+                                     widget=forms.RadioSelect)
     note = forms.CharField(label=gettext_lazy("note (never printed)"), required=False,
                            widget=forms.Textarea(attrs={"rows": 2}))
-    next_at = forms.DateTimeField(label=gettext_lazy("next appointment"), required=False,
+    next_at = forms.DateTimeField(label=gettext_lazy("date and time"), required=False,
                                   widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"))
     next_what = forms.CharField(label=gettext_lazy("what"), max_length=200, required=False)
-    remind_months = forms.TypedChoiceField(label=gettext_lazy("reminder"), required=False, coerce=int, empty_value=None,
-                                           choices=REMINDERS)
+    remind_months = forms.TypedChoiceField(label=gettext_lazy("check-up"), required=False, coerce=int, empty_value=None,
+                                           choices=REMINDERS, widget=forms.RadioSelect)
 
     def __init__(self, *args, person=None, **kwargs):
         super().__init__(*args, **kwargs)

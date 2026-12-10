@@ -53,9 +53,21 @@
 
 {% if reminders %}
 <section class="card">
-  <h2>{% translate "Check-up reminders" %} <span class="count">{{ reminders|length }}</span></h2>
-  <p class="muted small">{% translate "Call them to book the check-up, then press Done." %}</p>
-  {% for f in reminders %}{% include "people/_fu_row.html" %}{% endfor %}
+  <h2>{% translate "Reminders" %} <span class="count">{{ reminders|length }}</span></h2>
+  <p class="muted small">{% translate "WhatsApp opens with the message already written: press Send, then Done here." %}</p>
+  {% for f in reminders %}
+    <div class="work-row{% if f.is_overdue %} overdue{% endif %}">
+      <a class="work-main" href="{% url 'people:detail' f.person_id %}">
+        <strong>{{ f.person.display_name }}</strong>
+        <small>{% if f.is_overdue %}<span class="danger-text">{% translate "overdue" %} {{ f.due_on|date:"d.m" }}</span> · {% endif %}{{ f.reason }}</small>
+      </a>
+      <span class="work-actions">
+        {% if f.whatsapp %}<a class="btn small" href="{{ f.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+        {% if f.person.phone %}<a class="btn small" href="tel:{{ f.person.phone }}">📞</a>{% endif %}
+        <a class="btn small primary" href="{% url 'people:log_contact' f.person_id %}?follow_up={{ f.pk }}&amp;next={{ request.path|urlencode }}">{% translate "Done" %}</a>
+      </span>
+    </div>
+  {% endfor %}
 </section>
 {% endif %}
 

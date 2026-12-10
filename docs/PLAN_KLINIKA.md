@@ -54,9 +54,29 @@ printer setup at the clinic (steps below).
 4. Buy the .al domain before printing QR receipts (see "Watch out").
 5. Xprinter setup (K6) below, then a test print.
 
-**Next (small follow-ups, not started):** Albanian names in the price list (today the quick list shows the Italian
-names; staff can type any name); the calendar and Finances pages are only partly Albanian (whole-CRM translation pass);
-automatic WhatsApp/SMS reminders wait for the E4 decision.
+- **Owner's changes after trying it (2026-12-10, evening):** treatment names in Albanian (`Service.name_sq`, filled by
+  migration catalogue 0009 for all 39 live treatments, editable in the price list; Klinika's list and receipts use them,
+  Italian when empty); doctors Eda Jemin and Bisera Hadroviq added (clinic 0003); "radiografi" instead of "rëntgen";
+  "not a fiscal invoice" line and the DentalSoft hint removed; next appointment and reminder are two boxes; "pays the
+  rest by" date (only when they owe): printed on the receipt and a reminder that day; check-ups and "pay the rest" show
+  in the calendar; Klinika reminders have a WhatsApp button with the Albanian message already written (free: staff
+  press Send). The screen was reworked for tired dentists: numbered steps, doctors / currency / payment / reminder as
+  tap buttons, one-tap most-used treatments (Klinika's own use, everyday treatments until then) that open the tooth
+  chart, All / Nothing for the payment, quick dates for the next appointment, a live receipt panel on computers and the
+  total on the phone's save bar, the last doctor remembered on each computer, photos/date/note folded away.
+
+**Next (decision needed):** automatic reminders (see below). Small: the calendar and Finances pages are only partly
+Albanian (whole-CRM translation pass).
+
+### Automatic reminders by WhatsApp or SMS (checked 2026-12-10, not built)
+- **Free, built:** the WhatsApp button on each Klinika reminder (wa.me link with the text ready). Staff press Send.
+- **Automatic WhatsApp:** Meta's WhatsApp Business Cloud API. A reminder is a "utility" template message: about
+  **$0.02 per message to Albania** (third-party rate cards, May 2026; check Meta's rate card), free when the patient
+  wrote to the clinic in the last 24 h. Needs a phone number not used in the WhatsApp app, Meta business verification
+  and approved templates; the clinic's Meta app (E2) can be reused. ~500 reminders a month ≈ $10.
+- **Automatic SMS:** Twilio about **$0.11–0.14 per SMS** to Albania, Plivo $0.10–0.15 (list prices seen 2026-12-10).
+  Local Albanian SMS gateways may be cheaper; ask the operators (One, Vodafone) for a business offer.
+- Recommendation: WhatsApp Cloud API (cheapest, what patients use); SMS only for patients without WhatsApp.
 
 ### K6 — Xprinter on the reception PC (USB)
 1. Install the Xprinter driver (CD in the box or the Xprinter website) as administrator; pick **80mm** and the USB port.

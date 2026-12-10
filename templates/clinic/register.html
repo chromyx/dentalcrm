@@ -9,11 +9,13 @@
 <form method="post" enctype="multipart/form-data" class="form k-form" id="k-form" data-rate="{{ rate }}">
   {% csrf_token %}
   {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  <div class="k-layout">
+  <div class="k-main">
 
   <section class="card">
-    <h2>{% translate "Patient" %}</h2>
+    <h2><span class="k-step">1</span> {% translate "Patient" %}</h2>
     {% if person %}
-      <p><strong>{{ person.display_name }}</strong>{% if person.phone %} · {{ person.phone }}{% endif %}</p>
+      <p class="k-who"><strong>{{ person.display_name }}</strong>{% if person.phone %} · {{ person.phone }}{% endif %}</p>
     {% else %}
       <div class="k-grid3">
         {% include "clinic/_field.html" with field=form.first_name %}
@@ -21,63 +23,106 @@
         {% include "clinic/_field.html" with field=form.phone %}
       </div>
     {% endif %}
-    <div class="k-grid3">
-      {% include "clinic/_field.html" with field=form.doctor %}
-      {% include "clinic/_field.html" with field=form.date %}
-      {% include "clinic/_field.html" with field=form.currency %}
-    </div>
-    {% if not rate %}<small class="muted">{% translate "No EUR → ALL exchange rate in Settings yet: prices from the price list are filled in euros only." %}</small>{% endif %}
+    {% if form.doctor.field.queryset %}{% include "clinic/_choices.html" with field=form.doctor %}{% endif %}
   </section>
 
   <section class="card">
-    <h2>{% translate "What was done" %}</h2>
-    <p class="muted small">{% translate "Pick from the price list or write the treatment. Tap 🦷 to choose the teeth. The price is per tooth (or per treatment without teeth)." %}</p>
+    <div class="k-head">
+      <h2><span class="k-step">2</span> {% translate "What was done" %}</h2>
+      <div class="k-seg k-seg-small" role="radiogroup" aria-label="{% translate 'Currency' %}">
+        {% for radio in form.currency %}<label class="k-seg-opt">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+      </div>
+    </div>
+    {% if quick %}
+    <div class="k-quick" aria-label="{% translate 'Most used' %}">
+      {% for id, name in quick %}<button type="button" class="k-chip" data-service="{{ id }}">{{ name }}</button>{% endfor %}
+    </div>
+    {% endif %}
+    <p class="muted small">{% translate "Tap a treatment above or write one, then tap the teeth. The price is per tooth (or per treatment without teeth)." %}</p>
     <div id="k-rows">
       {% for row in posted_rows %}{% include "clinic/_treatment_row.html" %}{% empty %}{% include "clinic/_treatment_row.html" with row=None %}{% endfor %}
     </div>
     <button type="button" class="btn" id="k-add-row">+ {% translate "Add a treatment" %}</button>
-    <p class="k-total">{% translate "Total" %}: <strong id="k-total">0</strong></p>
+    {% if not rate %}<p class="muted small">{% translate "No EUR → ALL exchange rate in Settings yet: prices from the price list are filled in euros only." %}</p>{% endif %}
   </section>
 
   <section class="card">
-    <h2>{% translate "Payment" %}</h2>
-    <div class="k-grid3">
-      {% include "clinic/_field.html" with field=form.paid %}
-      {% include "clinic/_field.html" with field=form.method %}
+    <h2><span class="k-step">3</span> {% translate "Payment" %}</h2>
+    <div class="field">
+      <label for="{{ form.paid.id_for_label }}">{{ form.paid.label|capfirst }}</label>
+      <div class="k-paid">
+        {{ form.paid }}
+        <button type="button" class="k-chip" id="k-pay-all">{% translate "All" %}</button>
+        <button type="button" class="k-chip" id="k-pay-none">{% translate "Nothing" %}</button>
+      </div>
+      {% for error in form.paid.errors %}<div class="error">{{ error }}</div>{% endfor %}
     </div>
-    <small class="muted">{% translate "If they pay less than the total, the rest shows as owed in their file." %}</small>
+    {% include "clinic/_choices.html" with field=form.method %}
+    <div class="k-owes" id="k-owes" hidden>
+      <p><strong>{% translate "Still to pay" %}: <span id="k-owes-amount"></span></strong></p>
+      <div class="field">
+        <label for="{{ form.pay_by.id_for_label }}">{{ form.pay_by.label|capfirst }}</label>
+        <div class="k-paid">
+          {{ form.pay_by }}
+          <button type="button" class="k-chip" id="k-pay-next">{% translate "At the next appointment" %}</button>
+        </div>
+      </div>
+      <small class="muted">{% translate "With a date, it is printed on the receipt and a reminder shows on that day (e.g. the next visit)." %}</small>
+    </div>
   </section>
 
   <section class="card">
-    <h2>{% translate "Next time" %}</h2>
+    <h2><span class="k-step">4</span> {% translate "Next appointment" %}</h2>
+    <div class="k-quick">
+      {% for days, label in next_options %}<button type="button" class="k-chip" data-days="{{ days }}">{{ label }}</button>{% endfor %}
+    </div>
     <div class="k-grid3">
       {% include "clinic/_field.html" with field=form.next_at %}
       {% include "clinic/_field.html" with field=form.next_what %}
-      {% include "clinic/_field.html" with field=form.remind_months %}
     </div>
-    <small class="muted">{% translate "The appointment goes into the calendar under the doctor; the reminder shows on Klinika and Today when it is due." %}</small>
+    <small class="muted">{% translate "It goes into the calendar under the doctor and is printed on the receipt." %}</small>
   </section>
 
   <section class="card">
-    <h2>{% translate "Photos and X-rays" %} <span class="muted h-sub">({% translate "optional" %})</span></h2>
-    <div class="k-grid3">
-      <div class="field">
-        <label for="k-photos">{% translate "Choose or take photos" %}</label>
-        <input type="file" id="k-photos" name="photos" multiple accept="image/*,.heic,.heif,application/pdf">
-      </div>
-      {% include "clinic/_field.html" with field=form.photo_folder %}
-    </div>
-    {% include "clinic/_field.html" with field=form.note %}
+    <h2><span class="k-step">5</span> {% translate "Reminder" %}</h2>
+    {% include "clinic/_choices.html" with field=form.remind_months %}
+    <small class="muted">{% translate "A check-up reminder: it shows in the calendar, on Klinika and on Today when it is due." %}</small>
   </section>
 
-  <div class="k-save">
+  <details class="card k-more"{% if form.note.value or form.note.errors or form.date.errors %} open{% endif %}>
+    <summary>{% translate "Photos, X-rays, date and note" %}</summary>
+    <div class="field">
+      <label for="k-photos">{% translate "Choose or take photos" %}</label>
+      <input type="file" id="k-photos" name="photos" multiple accept="image/*,.heic,.heif,application/pdf">
+    </div>
+    {% include "clinic/_choices.html" with field=form.photo_folder %}
+    <div class="k-grid3">{% include "clinic/_field.html" with field=form.date %}</div>
+    {% include "clinic/_field.html" with field=form.note %}
+  </details>
+  </div>
+
+  <aside class="k-aside card" aria-live="polite">
+    <h2>{% translate "Receipt" %}</h2>
+    <p class="k-sum-who" id="k-sum-who">{% if person %}{{ person.display_name }}{% else %}—{% endif %}</p>
+    <p class="muted small" id="k-sum-doctor"></p>
+    <ul class="k-sum-lines" id="k-sum-lines"></ul>
+    <dl class="k-sum-money">
+      <dt>{% translate "Total" %}</dt><dd id="k-total">0</dd>
+      <dt>{% translate "Paid" %}</dt><dd id="k-sum-paid">0</dd>
+      <dt class="k-sum-owes">{% translate "Still to pay" %}</dt><dd class="k-sum-owes" id="k-sum-owes">0</dd>
+    </dl>
     <button class="btn primary k-save-btn" type="submit">{% translate "Save and show the receipt" %}</button>
+  </aside>
+  </div>
+
+  <div class="k-save">
+    <button class="btn primary k-save-btn" type="submit">{% translate "Save" %} · <span id="k-save-total">0</span></button>
   </div>
 </form>
 
 <template id="k-row-tpl">{% include "clinic/_treatment_row.html" with row=None %}</template>
 <datalist id="k-services">{% for id, s in service_data.items %}<option value="{{ s.name }}"></option>{% endfor %}</datalist>
 {{ service_data|json_script:"service-data" }}
-<script src="{% static 'js/rows.js' %}"></script>
-<script src="{% static 'js/clinic.js' %}"></script>
+<script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
+<script src="{% static 'js/clinic.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
 {% endblock %}

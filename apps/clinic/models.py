@@ -40,8 +40,8 @@ class Receipt(models.Model):
     # The QR opens /r/<token>/ without a login: long and random, never guessable; never written to the history.
     token = models.CharField(max_length=40, unique=True, default=new_token, editable=False)
     public = models.BooleanField(_("QR link works"), default=True)
-    nivf = models.CharField(_("NIVF of the fiscal invoice"), max_length=60, blank=True,
-                            help_text=_("From DentalSoft or the fiscal device, if a fiscal invoice was made."))
+    nivf = models.CharField(_("NIVF of the fiscal invoice"), max_length=60, blank=True)
+    pay_by = models.DateField(_("pays the rest by"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

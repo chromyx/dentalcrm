@@ -11,7 +11,7 @@ class ServiceRowForm(forms.ModelForm):
 
     class Meta:
         model = Service
-        fields = ["category", "name_en", "name_it", "price", "standard_price", "unit", "included", "active"]
+        fields = ["category", "name_en", "name_it", "name_sq", "price", "standard_price", "unit", "included", "active"]
         widgets = {
             "price": forms.NumberInput(attrs=MONEY),
             "standard_price": forms.NumberInput(attrs=MONEY),
@@ -40,7 +40,7 @@ class ServiceForm(ServiceRowForm):
 
     class Meta(ServiceRowForm.Meta):
         fields = [
-            "category", "name_en", "name_it", "description_en", "description_it", "unit", "price", "standard_price",
+            "category", "name_en", "name_it", "name_sq", "description_en", "description_it", "unit", "price", "standard_price",
             "currency", "included", "price_list_note", "warranty_en", "warranty_it", "active", "notes", "order",
         ]
         widgets = {

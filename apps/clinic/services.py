@@ -14,6 +14,7 @@ from apps.core.models import ClinicSettings
 from apps.documents.services import store
 from apps.finance.models import Payment
 from apps.people.models import FollowUp, Person
+from apps.quotations.templatetags.money import format_money
 from apps.people.services import add_follow_up, make_patient
 from apps.visits.models import Appointment, Visit
 from apps.visits.services import appointment_saved, next_number, save_visit
@@ -33,10 +34,11 @@ def _new_receipt(visit):
 
 @transaction.atomic
 def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="",
-             photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None):
+             photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None, pay_by=None):
     """Save a finished visit and its receipt. A new patient is created when person is None.
     rows: [{"service": Service or None, "name": str, "teeth": [int], "unit_price": Decimal}].
-    next_at books the next appointment (a new visit); remind_months leaves a check-up follow-up. Returns the Receipt."""
+    next_at books the next appointment (a new visit); remind_months leaves a check-up follow-up; pay_by (when they
+    still owe) is printed on the receipt and leaves a "pay the rest" follow-up. Returns the Receipt."""
     rows = [r for r in rows if r.get("name") or r.get("service")]
     if not rows:
         raise ValidationError(_("Add at least one treatment."))
@@ -57,7 +59,7 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
     else:
         visit = Visit(person=person, number=next_number(person), status=Visit.Status.DONE, date=date, currency=currency,
                       doctor=doctor, internal_note=note, is_sample=person.is_sample)
-    save_visit(visit, rows)
+    save_visit(visit, rows, language="sq")  # treatment names in Albanian, as on the receipt
     paid = paid or Decimal("0")
     if paid < 0:
         raise ValidationError(_("The amount paid cannot be negative."))
@@ -67,6 +69,12 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
     for upload in photos:
         store(person, upload, photo_folder, visit=visit, date=date)
     receipt = _new_receipt(visit)
+    remaining = visit.total - paid_for(visit)
+    if pay_by and remaining > 0:
+        receipt.pay_by = pay_by
+        receipt.save()
+        add_follow_up(person, pay_by, rule_key=f"klinika-pay:{visit.pk}",
+                      reason=_("Pays the rest: %(amount)s") % {"amount": format_money(remaining, visit.currency)})
     if next_at:
         following = Visit(person=person, number=next_number(person), status=Visit.Status.PROJECTED, currency=currency,
                           doctor=doctor, is_sample=person.is_sample)
@@ -107,8 +115,8 @@ def today_appointments():
 
 
 def due_reminders():
-    """Check-up reminders left by Klinika that are due (today or late) and not done yet."""
-    return (FollowUp.objects.filter(rule_key__startswith="klinika:", status=FollowUp.Status.OPEN,
+    """Reminders left by Klinika (check-ups, the rest to pay) that are due (today or late) and not done yet."""
+    return (FollowUp.objects.filter(rule_key__startswith="klinika", status=FollowUp.Status.OPEN,
                                     due_on__lte=timezone.localdate()).select_related("person").order_by("due_on"))
 
 

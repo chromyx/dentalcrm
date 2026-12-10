@@ -1,6 +1,11 @@
-/* Klinika "new patient" page: picking a treatment from the price list fills its price (lek with the rate in Settings),
-   the tooth picker fills the teeth, each row shows "2 × 15.000 Lek = 30.000 Lek", the total adds up, and "paid now"
-   follows the total until someone types in it. */
+/* Klinika "new patient" page, made for quick use by a tired dentist:
+   - a most-used treatment button (or the name typed from the price list) fills the row, its price (lek with the rate
+     in Settings) and opens the tooth chart; each row shows "2 × 15.000 Lek = 30.000 Lek";
+   - the summary (and the save bar on a phone) shows patient, doctor, lines, total, paid and what is still owed;
+   - "paid now" follows the total until someone types in it; All / Nothing set it in one tap; when they owe, the
+     "pays the rest by" box appears, with a button for the next appointment's day;
+   - next-appointment buttons fill the date (10:00 unless a time is already there);
+   - the doctor last picked on this computer is picked again. */
 (function () {
   var form = document.getElementById("k-form");
   if (!form) { return; }
@@ -9,32 +14,54 @@
   var byName = {};
   Object.keys(data).forEach(function (id) { byName[data[id].name.trim().toLowerCase()] = id; });
   var rows = document.getElementById("k-rows"), tpl = document.getElementById("k-row-tpl");
-  var currency = form.querySelector("[name=currency]"), paid = form.querySelector("[name=paid]");
-  var totalOut = document.getElementById("k-total");
+  var paid = form.querySelector("[name=paid]"), payBy = form.querySelector("[name=pay_by]");
+  var nextAt = form.querySelector("[name=next_at]");
   var paidTouched = paid.value !== "";
+  var $ = function (id) { return document.getElementById(id); };
 
+  function currency() { var c = form.querySelector("[name=currency]:checked"); return c ? c.value : "ALL"; }
   function number(v) { return Number(String(v || "").replace(/\s/g, "").replace(",", ".")) || 0; }
   function money(n) {
-    var lek = currency.value === "ALL";
+    var lek = currency() === "ALL";
     var text = n.toLocaleString("de-DE", {minimumFractionDigits: lek || n % 1 === 0 ? 0 : 2, maximumFractionDigits: lek ? 0 : 2});
     return lek ? text + " Lek" : "€ " + text;
   }
   function count(row) { var t = row.querySelector(".teeth-input").value.match(/\b\d\d\b/g); return t ? t.length : 1; }
   function listPrice(id) {
     var eur = number(data[id].eur);
-    if (currency.value === "EUR") { return eur; }
+    if (currency() === "EUR") { return eur; }
     return rate ? Math.round(eur * rate) : null;
   }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isoDay(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
   function update() {
-    var total = 0;
+    var total = 0, lines = $("k-sum-lines");
+    lines.textContent = "";
     rows.querySelectorAll(".k-row").forEach(function (row) {
       var price = number(row.querySelector(".price-input").value), qty = count(row), sum = row.querySelector(".k-sum");
+      var name = row.querySelector("[name=row_name]").value.trim(), teeth = row.querySelector(".teeth-input").value.trim();
       var line = price * qty; total += line;
       sum.textContent = price ? (qty > 1 ? qty + " × " + money(price) + " = " : "") + money(line) : "";
+      if (name) {
+        var li = document.createElement("li");
+        li.textContent = name + (teeth ? " (" + teeth + ")" : "") + (price ? " · " + money(line) : "");
+        lines.appendChild(li);
+      }
     });
-    totalOut.textContent = money(total);
     if (!paidTouched) { paid.value = total ? String(Math.round(total * 100) / 100) : ""; }
+    var owes = Math.max(total - number(paid.value), 0);
+    $("k-total").textContent = money(total);
+    $("k-save-total").textContent = money(total);
+    $("k-sum-paid").textContent = money(number(paid.value));
+    $("k-sum-owes").textContent = money(owes);
+    form.classList.toggle("k-owing", owes > 0);
+    $("k-owes").hidden = !(owes > 0);
+    $("k-owes-amount").textContent = money(owes);
+    var first = form.querySelector("[name=first_name]"), last = form.querySelector("[name=last_name]");
+    if (first) { $("k-sum-who").textContent = ((first.value + " " + (last ? last.value : "")).trim()) || "—"; }
+    var doc = form.querySelector("[name=doctor]:checked");
+    $("k-sum-doctor").textContent = doc ? doc.parentNode.textContent.trim() : "";
   }
 
   function pick(row, fromTyping) {
@@ -63,19 +90,68 @@
     pick(row, false);
   }
 
-  rows.querySelectorAll(".k-row").forEach(setup);
-  document.getElementById("k-add-row").addEventListener("click", function () {
+  function addRow() {
     rows.appendChild(tpl.content.cloneNode(true));
-    var row = rows.lastElementChild; setup(row); row.querySelector("[name=row_name]").focus();
-  });
-  paid.addEventListener("input", function () { paidTouched = paid.value !== ""; });
-  currency.addEventListener("change", function () {  // prices filled from the price list follow the currency
-    rows.querySelectorAll(".k-row").forEach(function (row) {
-      var price = row.querySelector(".price-input"), id = row.querySelector("[name=row_service]").value;
-      if (id && price.dataset.auto === "1") { var p = listPrice(id); price.value = p === null ? "" : p; }
+    var row = rows.lastElementChild; setup(row); return row;
+  }
+
+  rows.querySelectorAll(".k-row").forEach(setup);
+  $("k-add-row").addEventListener("click", function () { addRow().querySelector("[name=row_name]").focus(); });
+
+  document.querySelectorAll("[data-service]").forEach(function (chip) {  // one tap: the treatment, its price, the teeth
+    chip.addEventListener("click", function () {
+      var row = Array.prototype.find.call(rows.querySelectorAll(".k-row"), function (r) {
+        return !r.querySelector("[name=row_name]").value.trim();
+      }) || addRow();
+      row.querySelector("[name=row_name]").value = data[chip.dataset.service].name;
+      pick(row, true);
+      var grid = row.querySelector(".teeth-grid");
+      if (grid.hidden) { row.querySelector(".teeth-toggle").click(); }
+      update();
+      row.scrollIntoView({block: "nearest", behavior: "smooth"});
     });
-    update();
   });
-  form.addEventListener("submit", function () { form.querySelector(".k-save-btn").disabled = true; });  // no double receipts
+
+  paid.addEventListener("input", function () { paidTouched = paid.value !== ""; update(); });
+  $("k-pay-all").addEventListener("click", function () { paidTouched = false; update(); });
+  $("k-pay-none").addEventListener("click", function () { paidTouched = true; paid.value = "0"; update(); });
+  $("k-pay-next").addEventListener("click", function () {
+    if (nextAt.value) { payBy.value = nextAt.value.slice(0, 10); } else { nextAt.focus(); }
+  });
+
+  document.querySelectorAll("[data-days]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var d = new Date(); d.setDate(d.getDate() + Number(chip.dataset.days));
+      var time = nextAt.value.length >= 16 ? nextAt.value.slice(11, 16) : "10:00";
+      nextAt.value = isoDay(d) + "T" + time;
+      nextAt.focus();
+    });
+  });
+
+  form.querySelectorAll("[name=currency]").forEach(function (radio) {
+    radio.addEventListener("change", function () {  // prices filled from the price list follow the currency
+      rows.querySelectorAll(".k-row").forEach(function (row) {
+        var price = row.querySelector(".price-input"), id = row.querySelector("[name=row_service]").value;
+        if (id && price.dataset.auto === "1") { var p = listPrice(id); price.value = p === null ? "" : p; }
+      });
+      update();
+    });
+  });
+
+  var doctors = form.querySelectorAll("[name=doctor]");
+  try {
+    var saved = localStorage.getItem("k-doctor");
+    if (saved && !form.querySelector("[name=doctor]:checked")) {
+      doctors.forEach(function (r) { if (r.value === saved) { r.checked = true; } });
+    }
+  } catch (e) { /* private mode: nothing remembered */ }
+  doctors.forEach(function (r) {
+    r.addEventListener("change", function () { try { localStorage.setItem("k-doctor", r.value); } catch (e) { /* ignore */ } update(); });
+  });
+  ["first_name", "last_name"].forEach(function (n) { var i = form.querySelector("[name=" + n + "]"); if (i) { i.addEventListener("input", update); } });
+
+  form.addEventListener("submit", function () {  // no double receipts
+    form.querySelectorAll(".k-save-btn").forEach(function (b) { b.disabled = true; });
+  });
   update();
 })();

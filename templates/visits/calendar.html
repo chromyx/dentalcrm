@@ -36,6 +36,8 @@
             {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
         {% elif item.kind == "lands" or item.kind == "departs" or item.kind == "pickup" %}
           <a class="cal-item travel" href="{% url 'finance:expense_edit' o.pk %}"><strong>{{ item.time|time:"H:i" }}</strong> {% if item.kind == "pickup" %}🚐{% else %}✈{% endif %} {{ o.person.display_name }} · {% if item.kind == "lands" %}{% translate "lands" %}{% elif item.kind == "departs" %}{% translate "flies home" %}{% else %}{% translate "pickup" %}{% endif %}{% if o.route %} · {{ o.route }}{% endif %}</a>
+        {% elif item.kind == "checkup" %}
+          <a class="cal-item call" href="{% url 'people:detail' o.person_id %}">🔔 {{ o.person.display_name }} · {{ o.reason|default:_("Check-up due") }}</a>
         {% elif item.kind == "arrives" %}
           <a class="cal-item travel" href="{% url 'visits:edit' o.pk %}">✈ {{ o.person.display_name }} · {% translate "arrives today" %}</a>
         {% else %}

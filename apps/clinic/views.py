@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 import segno
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
@@ -20,6 +22,8 @@ from apps.people.access import person_for
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 from apps.quotations.pdf import _logo_data_uri
+from apps.quotations.templatetags.money import format_money
+from apps.visits.models import Visit
 
 from . import services
 from .forms import ReceiptForm, RegisterForm, treatment_rows
@@ -48,13 +52,55 @@ def home(request):
     if not request.user.is_superuser:
         appointments = appointments.filter(visit__person__owner_only=False)
         reminders = reminders.filter(person__owner_only=False)
+    reminders = list(reminders)
+    clinic = ClinicSettings.get()
+    for f in reminders:
+        f.whatsapp = _whatsapp(f, clinic)
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic"})
 
 
+def _whatsapp(follow_up, clinic):
+    """A wa.me link with the reminder already written in Albanian: staff press Send in WhatsApp (free; nothing is sent
+    by the CRM itself). Empty without a phone number."""
+    person = follow_up.person
+    if not person.whatsapp_url:
+        return ""
+    values = {"name": person.first_name or person.display_name, "clinic": clinic.name}
+    with translation.override(PRINT_LANGUAGE):
+        if follow_up.rule_key.startswith("klinika-pay:"):
+            visit = Visit.objects.filter(pk=follow_up.rule_key.split(":")[1]).first()
+            remaining = visit.total - services.paid_for(visit) if visit else 0
+            values["amount"] = format_money(remaining, visit.currency) if visit else ""
+            text = _("Hello %(name)s, this is %(clinic)s. A reminder that %(amount)s is still to pay. Thank you!") % values
+        else:
+            text = _("Hello %(name)s, this is %(clinic)s. It is time for your check-up: write or call us to book an "
+                     "appointment. Thank you!") % values
+    return f"{person.whatsapp_url}?text={quote(text)}"
+
+
+EVERYDAY = ["otturazione carie grado 2", "otturazione carie grado 3", "devitalizzazione del dente", "pulizia dentale",
+            "pulizia dei denti", "estrazione normale", "estrazione dente del giudizio", "corona definitiva in zirconia",
+            "sbiancamento", "sbiancamento dei denti"]  # until Klinika has its own history (Italian names, as in the price list)
+
+
+def _quick_services(data, count=8):
+    """One-tap treatment buttons: the ones most used in Klinika visits, then everyday local treatments."""
+    from django.db.models import Count
+
+    from apps.visits.models import VisitItem
+
+    used = (VisitItem.objects.filter(service__active=True, visit__receipt__isnull=False).values("service")
+            .annotate(n=Count("id")).order_by("-n").values_list("service", flat=True)[:count])
+    ids = [str(pk) for pk in used if str(pk) in data]
+    everyday = {s.name_it.strip().lower(): str(s.pk) for s in Service.objects.filter(active=True)}
+    ids += [everyday[n] for n in EVERYDAY if n in everyday and everyday[n] in data and everyday[n] not in ids]
+    return [(pk, data[pk]["name"]) for pk in ids[:count]]
+
+
 def _service_data():
-    """Treatments for the quick list: name and price-list price (EUR; converted to lek on the page)."""
-    return {str(s.pk): {"name": s.tr("name", "it"), "eur": str(s.price)}
+    """Treatments for the quick list: Albanian name (else Italian) and price-list price (EUR; converted to lek on the page)."""
+    return {str(s.pk): {"name": s.tr("name", "sq"), "eur": str(s.price)}
             for s in Service.objects.filter(active=True).select_related("category").order_by("category__order", "order", "name_en")}
 
 
@@ -73,7 +119,8 @@ def register(request, person_pk=None):
                     method=data["method"], person=person, first_name=data.get("first_name", ""),
                     last_name=data.get("last_name", ""), phone=data.get("phone", ""),
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
-                    next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"])
+                    next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
+                    pay_by=data["pay_by"])
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -85,8 +132,11 @@ def register(request, person_pk=None):
             if form.errors:
                 messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
     rate = ExchangeRate.current()
+    service_data = _service_data()
     return render(request, "clinic/register.html", {
-        "form": form, "person": person, "service_data": _service_data(), "nav_active": "clinic",
+        "form": form, "person": person, "service_data": service_data, "quick": _quick_services(service_data),
+        "next_options": [(7, _("in 1 week")), (14, _("in 2 weeks")), (30, _("in 1 month")), (91, _("in 3 months"))],
+        "nav_active": "clinic",
         "rate": str(rate.all_per_eur) if rate else "", "posted_rows": _posted_rows(request.POST) if request.method == "POST" else [],
     })
 

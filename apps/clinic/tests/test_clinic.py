@@ -68,7 +68,18 @@ def test_price_list_price_when_the_price_is_left_empty(staff):
     zirconia = Service.objects.get(name_en="Zirconia crown")
     post(staff, currency="EUR", row_service=[str(zirconia.pk)], row_name=[""], row_teeth=["11"], row_price=[""])
     item = Receipt.objects.get().visit.items.get()
-    assert item.service == zirconia and item.unit_price == zirconia.price and item.name == zirconia.name_it
+    assert item.service == zirconia and item.unit_price == zirconia.price and item.name == "Kurorë zirkoni"  # Albanian
+
+
+def test_quick_list_shows_albanian_names_and_falls_back_to_italian(staff):
+    Service.objects.create(name_en="New thing", name_it="Cosa nuova", price=D("10"))
+    page = staff.get(reverse("clinic:register")).content.decode()
+    assert 'value="Kurorë zirkoni"' in page and 'value="Cosa nuova"' in page
+    assert 'value="Corona definitiva in zirconia"' not in page
+
+
+def test_the_clinics_doctors_are_there():
+    assert {"Gelda Lilo", "Eda Jemin", "Bisera Hadroviq"} <= set(Doctor.objects.values_list("name", flat=True))
 
 
 def test_existing_patient_gets_the_next_visit_and_receipt(staff, doctor):
@@ -181,11 +192,14 @@ def test_klinika_is_first_in_the_menu(staff):
 def test_doctors_list_is_for_admins(staff, client, django_user_model):
     assert staff.get(reverse("clinic:doctors")).status_code == 404
     client.force_login(django_user_model.objects.create_user("boss", password="x" * 12, is_staff=True))
-    data = {"form-TOTAL_FORMS": "2", "form-INITIAL_FORMS": "1", "form-0-id": str(Doctor.objects.get().pk),
-            "form-0-name": "Gelda Lilo", "form-0-active": "on", "form-0-order": "0",
-            "form-1-name": "Dr. Erion Kola", "form-1-active": "on", "form-1-order": "1"}
+    doctors = list(Doctor.objects.all())  # the migrations' doctors, as the page lists them
+    data = {"form-TOTAL_FORMS": str(len(doctors) + 1), "form-INITIAL_FORMS": str(len(doctors))}
+    for i, d in enumerate(doctors):
+        data.update({f"form-{i}-id": str(d.pk), f"form-{i}-name": d.name, f"form-{i}-active": "on", f"form-{i}-order": "0"})
+    n = len(doctors)
+    data.update({f"form-{n}-name": "Dr. Erion Kola", f"form-{n}-active": "on", f"form-{n}-order": "1"})
     assert client.post(reverse("clinic:doctors"), data).status_code == 302
-    assert list(Doctor.objects.values_list("name", flat=True)) == ["Gelda Lilo", "Dr. Erion Kola"]
+    assert Doctor.objects.order_by("order", "name").last().name == "Dr. Erion Kola" and Doctor.objects.count() == n + 1
 
 
 def test_lek_in_albanian():

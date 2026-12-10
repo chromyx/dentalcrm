@@ -16,11 +16,14 @@ from apps.core.money import Currency
 
 
 class Bilingual:
-    """name / description / title / body in the current language, falling back to the other one."""
+    """name / description / title / body in the current language, falling back to the other one.
+    Albanian (Klinika, 2026-12-10) uses `<field>_sq` where the model has it, else Italian, else English."""
 
     def tr(self, field, language=None):
         lang = (language or get_language() or "en")[:2]
-        first, second = (f"{field}_it", f"{field}_en") if lang == "it" else (f"{field}_en", f"{field}_it")
+        if lang == "sq" and getattr(self, f"{field}_sq", ""):
+            return getattr(self, f"{field}_sq")
+        first, second = (f"{field}_it", f"{field}_en") if lang in ("it", "sq") else (f"{field}_en", f"{field}_it")
         return getattr(self, first) or getattr(self, second)
 
 
@@ -54,6 +57,8 @@ class Service(Bilingual, ArchivableModel):
     category = models.ForeignKey(ServiceCategory, null=True, blank=True, on_delete=models.PROTECT, verbose_name=_("category"))
     name_en = models.CharField(_("name (English)"), max_length=150)
     name_it = models.CharField(_("name (Italian)"), max_length=150, blank=True)
+    name_sq = models.CharField(_("name (Albanian)"), max_length=150, blank=True,
+                               help_text=_("Shown in Klinika and on its receipts."))
     description_en = models.TextField(_("description (English)"), blank=True)
     description_it = models.TextField(_("description (Italian)"), blank=True)
     unit = models.CharField(_("unit"), max_length=10, choices=Unit.choices, default=Unit.EACH)

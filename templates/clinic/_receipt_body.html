@@ -30,13 +30,13 @@
     {% if visit.discount %}<tr><th>{% translate "Discount" %}</th><td class="num">−{% money visit.discount currency %}</td></tr>{% endif %}
     <tr class="rc-grand"><th>{% translate "Total" %}</th><td class="num">{% money total currency %}</td></tr>
     <tr><th>{% translate "Paid" %}</th><td class="num">{% money paid currency %}</td></tr>
-    {% if remaining > 0 %}<tr><th>{% translate "Still to pay" %}</th><td class="num">{% money remaining currency %}</td></tr>{% endif %}
+    {% if remaining > 0 %}<tr><th>{% translate "Still to pay" %}{% if receipt.pay_by %} <span class="rc-note">{% blocktranslate with day=receipt.pay_by|date:"d/m/Y" %}by {{ day }}{% endblocktranslate %}</span>{% endif %}</th><td class="num">{% money remaining currency %}</td></tr>{% endif %}
   </table>
   {% if next %}<p class="rc-next"><strong>{% translate "Next appointment" %}:</strong> {{ next.starts_at|date:"d/m/Y H:i" }}{% if next.what %} · {{ next.what }}{% endif %}</p>{% endif %}
   <footer class="rc-foot">
     <img class="rc-qr" src="{{ qr }}" alt="QR">
     <div class="rc-foot-text">
-      {% if receipt.nivf %}<div>NIVF: {{ receipt.nivf }}</div>{% else %}<div class="rc-note">{% translate "Not a fiscal invoice: the fiscal invoice is issued separately." %}</div>{% endif %}
+      {% if receipt.nivf %}<div>NIVF: {{ receipt.nivf }}</div>{% endif %}
       <div>{% translate "Thank you!" %}</div>
     </div>
   </footer>

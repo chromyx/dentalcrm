@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from urllib.parse import quote
 
 import pytest
 from django.urls import reverse
@@ -88,7 +89,7 @@ def test_klinika_page_lists_todays_appointments_and_due_reminders(staff, doctor)
     arta = Person.objects.create(first_name="Arta", last_name="Takimi")
     visit = Visit.objects.create(person=arta, number=1, status=Visit.Status.BOOKED, date=today, doctor=doctor)
     Appointment.objects.create(visit=visit, starts_at=at(today), what="Kurorë")
-    besa = Person.objects.create(first_name="Besa", last_name="Kujtesa")
+    besa = Person.objects.create(first_name="Besa", last_name="Kujtesa", phone="+355681112233")
     add_follow_up(besa, today - timedelta(days=1), reason="Kontroll pas 6 muajsh", rule_key="klinika:1")
     add_follow_up(besa, today, reason="Lead call, not Klinika")
     hidden = Person.objects.create(first_name="Fshehur", last_name="Pronari", owner_only=True)
@@ -96,6 +97,24 @@ def test_klinika_page_lists_todays_appointments_and_due_reminders(staff, doctor)
     page = staff.get(reverse("clinic:home")).content.decode()
     assert "Arta Takimi" in page and "Kurorë" in page and reverse("clinic:register_for", args=[arta.pk]) in page
     assert "Kontroll pas 6 muajsh" in page and "Lead call" not in page and "Pronari" not in page
+    assert "https://wa.me/355681112233?text=" + quote("Përshëndetje Besa") in page  # the message is ready in Albanian
+
+
+def test_pay_the_rest_by_a_date_prints_on_the_receipt_and_leaves_a_reminder(staff, doctor):
+    post(staff, doctor=doctor.pk, paid="4000", pay_by="2026-04-10")  # 2 × 5,000 lek, 6,000 still to pay
+    receipt = Receipt.objects.get()
+    assert receipt.pay_by == date(2026, 4, 10)
+    reminder = FollowUp.objects.get(rule_key=f"klinika-pay:{receipt.visit_id}")
+    assert reminder.due_on == date(2026, 4, 10) and "6.000" in reminder.reason
+    slip = staff.get(reverse("clinic:receipt_80mm", args=[receipt.pk])).content.decode()
+    assert "deri më 10/04/2026" in slip and "faturë tatimore" not in slip
+    page = staff.get(reverse("clinic:home")).content.decode()  # due long ago, so it is listed
+    assert quote("6.000 Lek") in page and "https://wa.me/355691234567?text=" in page
+
+
+def test_paid_in_full_needs_no_pay_by_date(staff):
+    post(staff, paid="10000", pay_by="2026-04-10")
+    assert Receipt.objects.get().pay_by is None and not FollowUp.objects.exists()
 
 
 def test_calendar_shows_one_doctors_schedule(staff, doctor):
@@ -129,3 +148,16 @@ def test_finances_balance_meta_vs_klinika(admin_client, doctor):
     assert (balance["other"]["people"], balance["other"]["received"]) == (1, D("30"))
     page = admin_client.get(reverse("finance:overview") + "?period=all").content.decode()
     assert "Meta patients" in page and "Klinika patients" in page
+
+
+def test_calendar_shows_check_ups_that_fall_due(staff, doctor):
+    other = Doctor.objects.create(name="Dr. Tjetri")
+    for name, who in (("Besa Kontrolli", doctor), ("Drita Tjeter", other)):
+        person = Person.objects.create(first_name=name)
+        visit = Visit.objects.create(person=person, number=1, status=Visit.Status.DONE, date=DAY, doctor=who)
+        add_follow_up(person, DAY + timedelta(days=1), reason="Kontroll pas 6 muajsh", rule_key=f"klinika:{visit.pk}")
+    url = reverse("visits:calendar") + "?week=" + DAY.isoformat()
+    everyone = staff.get(url).content.decode()
+    assert "Besa Kontrolli" in everyone and "Drita Tjeter" in everyone and "Kontroll pas 6 muajsh" in everyone
+    gelda = staff.get(url + f"&doctor={doctor.pk}").content.decode()
+    assert "Besa Kontrolli" in gelda and "Drita Tjeter" not in gelda

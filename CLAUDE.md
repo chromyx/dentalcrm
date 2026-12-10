@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **499 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **504 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-09)
@@ -115,6 +115,13 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-10 (Klinika after the owner tried it)** — Albanian treatment names (`Service.name_sq`, catalogue 0008/0009,
+  matched to the live list read from the owner's browser), doctors Eda Jemin + Bisera Hadroviq (clinic 0003),
+  "radiografi", no fiscal/DentalSoft lines, "pays the rest by" date with reminder (clinic 0004), check-ups and payment
+  reminders in the calendar, WhatsApp button with the Albanian message ready, next appointment and reminder split, and
+  the new-patient screen reworked (tap buttons, one-tap treatments, quick dates, live receipt panel, last doctor
+  remembered); Klinika scripts now carry the version tag so browsers fetch new ones. SMS/WhatsApp costs in
+  PLAN_KLINIKA (owner to choose). 504 tests; pushed to `develop` and `main`.
 - **2026-12-10 (Klinika K4–K5)** — Owner said "update main and finish all K": fast-forwarded `main` to the K1–K3 commit,
   then built K4 (next appointment as a booked visit with the doctor, printed on the receipt; coming back fills in that
   visit; 3/6/12-month check-up reminders as follow-ups; today's appointments and due reminders on Klinika; doctor picker
