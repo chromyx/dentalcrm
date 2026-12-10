@@ -218,3 +218,33 @@ def test_lek_in_albanian():
     assert format_money(D("384000"), "ALL", "sq") == "384.000 Lek"
     assert format_money(D("1200.5"), "EUR", "sq") == "€1.200,50"
     assert format_money(D("384000"), "ALL", "en") == "ALL 384.000"  # other languages unchanged
+
+
+def test_receipt_logo_prints_black_on_white_even_from_a_white_on_pink_logo(staff):
+    import base64
+    import io
+
+    from django.core.files.base import ContentFile
+    from PIL import Image, ImageDraw
+
+    from apps.clinic.views import thermal_logo
+    from apps.core.models import ClinicSettings
+
+    picture = Image.new("RGB", (400, 200), (188, 160, 164))  # the brand pink
+    ImageDraw.Draw(picture).rectangle((100, 50, 300, 150), fill="white")  # the white mark
+    raw = io.BytesIO()
+    picture.save(raw, "PNG")
+    clinic = ClinicSettings.get()
+    clinic.logo.save("logo.png", ContentFile(raw.getvalue()), save=True)
+    printed = Image.open(io.BytesIO(base64.b64decode(thermal_logo(clinic).split(",")[1])))
+    assert printed.mode == "1" and printed.width == 360 and printed.height in (180, 181)  # cropped to the mark
+    assert printed.getpixel((180, 90)) == 0  # the white mark prints black
+    post(staff)
+    slip = staff.get(reverse("clinic:receipt_80mm", args=[Receipt.objects.get().pk])).content.decode()
+    assert 'class="logo" src="data:image/png;base64,' in slip
+
+
+def test_receipt_without_a_logo_shows_the_clinic_name(staff):
+    post(staff)
+    slip = staff.get(reverse("clinic:receipt_80mm", args=[Receipt.objects.get().pk])).content.decode()
+    assert 'class="logo"' not in slip and 'class="name"' in slip

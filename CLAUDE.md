@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **513 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **515 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-09)
@@ -120,6 +120,8 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   that share the Albanian name, lek prices from the euro list rounded to 100 (4.922 → 4.900). 513 tests.
   First Xprinter print works (owner's photo): the right ~1 mm was cut, so the 80mm receipt is now 66mm wide; a line
   under the QR says what it opens. Clinic address/phone/NIPT print once filled in Settings → Clinic details.
+  Owner asked for the logo on the receipt: `thermal_logo()` turns the clinic logo (white on pink) into a cropped
+  black-on-white image for the thermal printer, shown instead of the name. 515 tests.
 - **2026-12-10 (automatic WhatsApp reminders)** — Owner chose WhatsApp (~$0.02 a message). Built the daily 10:00 job
   (`clinic.whatsapp_reminders`): Klinika check-up and pay-the-rest reminders sent once each through Meta's WhatsApp
   Cloud API with two Albanian templates, failures retried 3 times, "✓ sent by WhatsApp" on Klinika, Owner-only

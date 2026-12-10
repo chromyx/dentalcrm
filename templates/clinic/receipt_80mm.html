@@ -13,6 +13,7 @@
   .c { text-align: center; }
   .name { font-size: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
   .small { font-size: 10.5px; }
+  .logo { display: block; width: 44mm; max-height: 30mm; object-fit: contain; margin: 0 auto 4px; image-rendering: pixelated; }
   hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
   table { width: 100%; border-collapse: collapse; }
   td { vertical-align: top; padding: 2px 0; }
@@ -26,7 +27,7 @@
 </head>
 <body>
   <div class="c">
-    <div class="name">{{ clinic.name }}</div>
+    {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ clinic.name }}">{% else %}<div class="name">{{ clinic.name }}</div>{% endif %}
     {% if clinic.tax_id %}<div class="small">NIPT: {{ clinic.tax_id }}</div>{% endif %}
     {% if clinic.address %}<div class="small">{{ clinic.address|linebreaksbr }}</div>{% endif %}
     {% if clinic.phone %}<div class="small">Tel: {{ clinic.phone }}</div>{% endif %}

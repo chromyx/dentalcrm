@@ -185,13 +185,52 @@ def receipt(request, pk):
     return render(request, "clinic/receipt.html", {**receipt_context(request, receipt), "form": form, "nav_active": "clinic"})
 
 
+def thermal_logo(clinic, width=360):
+    """The clinic logo for the black-only thermal printer: every pixel that stands out from the logo's background
+    becomes black, the rest white (so white-on-pink prints as a black logo), cropped to the logo and made 360 px wide.
+    "" without a logo or when it cannot be read: the receipt then shows the clinic name only."""
+    import base64
+    import io
+
+    from PIL import Image, ImageChops
+
+    if not clinic.logo:
+        return ""
+    try:
+        with clinic.logo.open("rb") as f:
+            image = Image.open(io.BytesIO(f.read()))
+            image.load()
+    except Exception:  # an unreadable logo never stops a receipt
+        return ""
+    if image.mode in ("RGBA", "LA", "P"):
+        image = image.convert("RGBA")
+        flat = Image.new("RGBA", image.size, "white")
+        flat.alpha_composite(image)
+        image = flat
+    gray = image.convert("L")
+    w, h = gray.size
+    border = [gray.getpixel((x, y)) for x in range(0, w, max(w // 20, 1)) for y in (0, h - 1)]
+    background = sorted(border)[len(border) // 2]
+    mark = ImageChops.difference(gray, Image.new("L", gray.size, background)).point(lambda v: 255 if v > 40 else 0)
+    box = mark.getbbox()
+    if not box:
+        return ""
+    mark = mark.crop(box)
+    mark = mark.resize((width, max(round(mark.height * width / mark.width), 1)), Image.LANCZOS)
+    out = io.BytesIO()
+    Image.eval(mark, lambda v: 255 - v).convert("1", dither=Image.NONE).save(out, "PNG")
+    return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
+
+
 @xframe_options_sameorigin
 def receipt_80mm(request, pk):
     """The receipt for the 80mm Xprinter: Chrome prints this page (driver paper 80mm, margins None).
     The receipt page prints it from a hidden frame, so only this page may be framed, and only by the CRM itself."""
     receipt = _receipt(request, pk)
+    context = receipt_context(request, receipt)
+    context["logo"] = thermal_logo(context["clinic"])
     with translation.override(PRINT_LANGUAGE):
-        response = render(request, "clinic/receipt_80mm.html", receipt_context(request, receipt))
+        response = render(request, "clinic/receipt_80mm.html", context)
     response["Content-Security-Policy"] = CSP.format(frames="'self'")
     return response
 
