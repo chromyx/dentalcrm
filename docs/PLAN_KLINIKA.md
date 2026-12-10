@@ -65,7 +65,7 @@ printer setup at the clinic (steps below).
   chart, All / Nothing for the payment, quick dates for the next appointment, a live receipt panel on computers and the
   total on the phone's save bar, the last doctor remembered on each computer, photos/date/note folded away.
 
-**Next:** the owner sets up the WhatsApp number (steps below). Small: the calendar and Finances pages are only partly
+**Next:** nothing for reminders: the owner keeps the free WhatsApp button (decision 2026-12-10, below). Small: the calendar and Finances pages are only partly
 Albanian (whole-CRM translation pass).
 
 ### Automatic reminders by WhatsApp or SMS (checked 2026-12-10; owner chose WhatsApp)
@@ -78,7 +78,12 @@ Albanian (whole-CRM translation pass).
   Local Albanian SMS gateways may be cheaper; ask the operators (One, Vodafone) for a business offer.
 - Recommendation: WhatsApp Cloud API (cheapest, what patients use); SMS only for patients without WhatsApp.
 
-### Automatic WhatsApp reminders (built 2026-12-10, off until set up)
+### Automatic WhatsApp reminders (built 2026-12-10, switched off: owner keeps the free button)
+**Decision 2026-12-10:** the clinic's number (+355 69 876 7575) is in the WhatsApp app. Registering it for the Cloud API
+in Business settings would log the phone out of WhatsApp and lose its chats; keeping both on one number
+("coexistence") works only through a paid partner's sign-up. The owner chose to keep the free WhatsApp button only.
+The code below stays, off; to switch it on later, use a second SIM that is in no WhatsApp app (or a partner) and follow
+the steps below with that number. Nothing was created in Meta.
 **How it works:** every morning at 10:00 (`clinic.whatsapp_reminders`, `apps/clinic/whatsapp.py`) the CRM sends each
 open Klinika reminder due today (or up to 2 days late) to the patient's phone: check-ups with `kujtese_kontrolli`,
 "pay the rest" with `kujtese_pagese` (skipped when the rest was paid). One message per reminder (`WhatsAppMessage`),
