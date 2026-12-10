@@ -146,7 +146,8 @@ def appointment_status(request, pk):
 
 
 def calendar(request):
-    """The clinic's week: visits, appointments and calls / video calls. On a phone it reads day by day."""
+    """The clinic's week: visits, appointments and calls / video calls. On a phone it reads day by day.
+    ?doctor=<id> shows one doctor's schedule (Klinika, 2026-12-10)."""
     from datetime import date, timedelta
 
     from django.utils import timezone
@@ -156,7 +157,12 @@ def calendar(request):
     except ValueError:
         start = timezone.localdate()
     monday = start - timedelta(days=start.weekday())
+    from apps.clinic.models import Doctor
+
+    doctors = list(Doctor.objects.filter(active=True))
+    doctor = next((d for d in doctors if str(d.pk) == request.GET.get("doctor")), None)
     return render(request, "visits/calendar.html", {
-        "days": services.calendar_week(monday), "monday": monday, "today": timezone.localdate(),
+        "days": services.calendar_week(monday, doctor=doctor), "monday": monday, "today": timezone.localdate(),
         "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",
+        "doctors": doctors, "doctor": doctor,
     })

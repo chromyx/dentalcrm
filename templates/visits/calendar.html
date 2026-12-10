@@ -4,11 +4,21 @@
 {% block mobile_title %}{% translate "Calendar" %}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>{% translate "Calendar" %} <span class="muted h-sub">{{ monday|date:"d.m" }} – {{ days.6.date|date:"d.m.Y" }}</span></h1>
+  <h1>{% translate "Calendar" %} <span class="muted h-sub">{{ monday|date:"d.m" }} – {{ days.6.date|date:"d.m.Y" }}{% if doctor %} · {{ doctor }}{% endif %}</span></h1>
   <span class="actions">
-    <a class="btn" href="?week={{ prev|date:'Y-m-d' }}" aria-label="{% translate 'Previous week' %}">←</a>
-    <a class="btn" href="?">{% translate "This week" %}</a>
-    <a class="btn" href="?week={{ next|date:'Y-m-d' }}" aria-label="{% translate 'Next week' %}">→</a>
+    {% if doctors %}
+    <form method="get" class="stage-form">
+      <input type="hidden" name="week" value="{{ monday|date:'Y-m-d' }}">
+      <select name="doctor" aria-label="{% translate 'Doctor' %}" onchange="this.form.submit()">
+        <option value="">{% translate "Whole clinic" %}</option>
+        {% for d in doctors %}<option value="{{ d.pk }}"{% if d == doctor %} selected{% endif %}>{{ d }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn" type="submit">{% translate "Show" %}</button></noscript>
+    </form>
+    {% endif %}
+    <a class="btn" href="?week={{ prev|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Previous week' %}">←</a>
+    <a class="btn" href="?{% if doctor %}doctor={{ doctor.pk }}{% endif %}">{% translate "This week" %}</a>
+    <a class="btn" href="?week={{ next|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Next week' %}">→</a>
   </span>
 </div>
 <div class="week">

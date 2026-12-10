@@ -49,6 +49,16 @@
   </section>
 
   <section class="card">
+    <h2>{% translate "Next time" %}</h2>
+    <div class="k-grid3">
+      {% include "clinic/_field.html" with field=form.next_at %}
+      {% include "clinic/_field.html" with field=form.next_what %}
+      {% include "clinic/_field.html" with field=form.remind_months %}
+    </div>
+    <small class="muted">{% translate "The appointment goes into the calendar under the doctor; the reminder shows on Klinika and Today when it is due." %}</small>
+  </section>
+
+  <section class="card">
     <h2>{% translate "Photos and X-rays" %} <span class="muted h-sub">({% translate "optional" %})</span></h2>
     <div class="k-grid3">
       <div class="field">

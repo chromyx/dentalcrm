@@ -25,12 +25,26 @@ appointment and leave a reminder (e.g. 6 months). Model: the DentalSoft screens 
 - Our receipt numbers are a **separate series** from DentalSoft's (#0000154…), so the two are never confused.
 - Reminders show on Klinika/Today and in the patient file when due. No automatic WhatsApp/SMS (E4 still undecided).
 
-## Status (2026-12-10)
+## Status (2026-12-10, evening)
 
-**K1–K3 done ✅, on `develop`, not deployed yet.** Albanian texts for every Klinika page, the menu, the layout and the
-login page (`locale/sq/translations.py`, 0 missing there; the rest of the CRM still shows English in Albanian). Tried in
-the browser on PC and phone size: new patient → tooth chart → price from the price list in lek → total and paid → receipt
-K2026-0001 with what is still owed → 80mm page → QR page without login. 487 tests pass.
+**K1–K5 done ✅, on `develop` and `main`** (`main` updated 2026-12-10; live once Coolify redeploys). K6 is the owner's
+printer setup at the clinic (steps below).
+
+- **K1–K3:** Albanian texts for every Klinika page, the menu, the layout and the login page (`locale/sq/translations.py`,
+  0 missing there; the rest of the CRM still shows English in Albanian). Tried in the browser on PC and phone size: new
+  patient → tooth chart → price from the price list in lek → total and paid → receipt K2026-0001 with what is still owed
+  → 80mm page → QR page without login.
+- **K4:** the Klinika screen has a **"Herën tjetër"** box: next appointment (date + time + what) and a check-up reminder
+  (none / 3 / 6 / 12 months). The appointment becomes a booked visit with the doctor (shows in the calendar and is printed
+  on the receipt as "Takimi i radhës"); when the patient comes back that day, "Regjistro vizitën" fills in that booked visit
+  instead of making a new one. The reminder is a follow-up (`rule_key` `klinika:<visit>`) due that many months after the
+  visit; it shows on Today and in the patient file, and on Klinika ("Kujtesat për kontroll") once due. The Klinika page also
+  lists today's appointments. Calendar → doctor picker shows one doctor's week (only their visits and appointments).
+  Klinika visits never show as "arrives today" (local patients do not fly in).
+- **K5:** Finances → **"Bilanci: Meta dhe Klinika"**: Meta patients (have a lead from Meta, `external_id` `meta:…`),
+  Klinika patients (have a Klinika receipt and no Meta lead) and Others, each with patients, received, costs and what is
+  left for the chosen period. All advertising counts as the Meta patients' cost. A Meta patient who also gets a Klinika
+  receipt stays Meta.
 
 **Owner, before the clinic uses it:**
 1. Settings → Clinic details: fill NIPT (K31629026K), address (Rr. Ramazan Demneri) and phone (+355 68 332 6375), as on
@@ -40,8 +54,9 @@ K2026-0001 with what is still owed → 80mm page → QR page without login. 487 
 4. Buy the .al domain before printing QR receipts (see "Watch out").
 5. Xprinter setup (K6) below, then a test print.
 
-**Next:** K4 (schedule + 3/6/12-month reminders), K5 (Meta vs Albanian balance). Small follow-up: Albanian names in the
-price list (today the quick list shows the Italian names; staff can type any name).
+**Next (small follow-ups, not started):** Albanian names in the price list (today the quick list shows the Italian
+names; staff can type any name); the calendar and Finances pages are only partly Albanian (whole-CRM translation pass);
+automatic WhatsApp/SMS reminders wait for the E4 decision.
 
 ### K6 — Xprinter on the reception PC (USB)
 1. Install the Xprinter driver (CD in the box or the Xprinter website) as administrator; pick **80mm** and the USB port.

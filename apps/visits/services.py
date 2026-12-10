@@ -185,9 +185,10 @@ def travel_saved(expense):
     return expense
 
 
-def calendar_week(monday):
+def calendar_week(monday, doctor=None):
     """Everything on the clinic's calendar for the week starting on `monday`, per day: visits (all day), arrivals and
-    departures (flights, pickups), appointments and timed calls / video calls, sorted by time."""
+    departures (flights, pickups), appointments and timed calls / video calls, sorted by time.
+    With a doctor: only that doctor's visits and appointments (their schedule)."""
     from datetime import time
 
     from apps.finance.models import Expense
@@ -198,34 +199,40 @@ def calendar_week(monday):
     days = [monday + timedelta(days=i) for i in range(7)]
     sunday = days[-1]
     grid = {d: {"date": d, "visits": [], "items": []} for d in days}
-    for v in (Visit.objects.filter(date__isnull=False, date__lte=sunday).select_related("person")
-              .exclude(end_date__lt=monday).exclude(end_date__isnull=True, date__lt=monday)):
+    visits = (Visit.objects.filter(date__isnull=False, date__lte=sunday).select_related("person")
+              .exclude(end_date__lt=monday).exclude(end_date__isnull=True, date__lt=monday))
+    appointments = (Appointment.objects.exclude(status="cancelled").select_related("visit__person")
+                    .filter(starts_at__date__gte=monday, starts_at__date__lte=sunday))
+    if doctor is not None:
+        visits, appointments = visits.filter(doctor=doctor), appointments.filter(visit__doctor=doctor)
+    for v in visits:
         for d in days:
             if v.date <= d <= (v.end_date or v.date):
                 grid[d]["visits"].append(v)
-    for a in (Appointment.objects.exclude(status="cancelled").select_related("visit__person")
-              .filter(starts_at__date__gte=monday, starts_at__date__lte=sunday)):
+    for a in appointments:
         local = timezone.localtime(a.starts_at)
         grid[local.date()]["items"].append({"time": local.time(), "kind": "appointment", "obj": a})
-    for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
-              .select_related("person")):
-        grid[f.due_on]["items"].append({"time": f.time, "kind": f.kind, "obj": f})
-    travel = Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"]).select_related("person")
-    flights_in = set()
-    for e in travel:
-        moment = e.ends_at if (e.category == "flight" and e.direction == "arrival") else e.starts_at
-        if moment is None:
-            continue
-        local = timezone.localtime(moment)
-        if monday <= local.date() <= sunday:
-            kind = "pickup" if e.category == "transfer" else ("lands" if e.direction == "arrival" else "departs")
-            grid[local.date()]["items"].append({"time": local.time(), "kind": kind, "obj": e})
-            if kind == "lands":
-                flights_in.add((e.person_id, local.date()))
-    for day in grid.values():  # a visit starting today without a known flight still shows as an arrival
-        for v in day["visits"]:
-            if v.date == day["date"] and (v.person_id, v.date) not in flights_in and v.status != "done":
-                day["items"].append({"time": None, "kind": "arrives", "obj": v})
+    if doctor is None:  # calls, flights and pickups are the clinic's, not a doctor's
+        for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
+                  .select_related("person")):
+            grid[f.due_on]["items"].append({"time": f.time, "kind": f.kind, "obj": f})
+        travel = Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"]).select_related("person")
+        flights_in = set()
+        for e in travel:
+            moment = e.ends_at if (e.category == "flight" and e.direction == "arrival") else e.starts_at
+            if moment is None:
+                continue
+            local = timezone.localtime(moment)
+            if monday <= local.date() <= sunday:
+                kind = "pickup" if e.category == "transfer" else ("lands" if e.direction == "arrival" else "departs")
+                grid[local.date()]["items"].append({"time": local.time(), "kind": kind, "obj": e})
+                if kind == "lands":
+                    flights_in.add((e.person_id, local.date()))
+        for day in grid.values():  # a visit starting today without a known flight still shows as an arrival
+            for v in day["visits"]:  # (not Klinika visits, which have a doctor: local patients do not fly in)
+                if (v.date == day["date"] and (v.person_id, v.date) not in flights_in and v.status != "done"
+                        and v.doctor_id is None):
+                    day["items"].append({"time": None, "kind": "arrives", "obj": v})
     for day in grid.values():
         day["items"].sort(key=lambda i: i["time"] or time.min)
     return [grid[d] for d in days]

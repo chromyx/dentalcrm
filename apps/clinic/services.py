@@ -1,20 +1,22 @@
-"""Klinika rules: register a patient's visit in one go (patient, treatments, payment, photos, receipt)."""
+"""Klinika rules: register a patient's visit in one go (patient, treatments, payment, photos, receipt, next
+appointment, check-up reminder)."""
 
+import calendar
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Count, Max
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core.models import ClinicSettings
 from apps.documents.services import store
 from apps.finance.models import Payment
-from apps.people.models import Person
-from apps.people.services import make_patient
-from apps.visits.models import Visit
-from apps.visits.services import next_number, save_visit
+from apps.people.models import FollowUp, Person
+from apps.people.services import add_follow_up, make_patient
+from apps.visits.models import Appointment, Visit
+from apps.visits.services import appointment_saved, next_number, save_visit
 
 from .models import Receipt
 
@@ -31,9 +33,10 @@ def _new_receipt(visit):
 
 @transaction.atomic
 def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="",
-             photos=(), photo_folder="xray", note=""):
+             photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None):
     """Save a finished visit and its receipt. A new patient is created when person is None.
-    rows: [{"service": Service or None, "name": str, "teeth": [int], "unit_price": Decimal}]. Returns the Receipt."""
+    rows: [{"service": Service or None, "name": str, "teeth": [int], "unit_price": Decimal}].
+    next_at books the next appointment (a new visit); remind_months leaves a check-up follow-up. Returns the Receipt."""
     rows = [r for r in rows if r.get("name") or r.get("service")]
     if not rows:
         raise ValidationError(_("Add at least one treatment."))
@@ -44,8 +47,16 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
         make_patient(person)
     elif not hasattr(person, "patient"):
         make_patient(person)
-    visit = Visit(person=person, number=next_number(person), status=Visit.Status.DONE, date=date, currency=currency,
-                  doctor=doctor, internal_note=note, is_sample=person.is_sample)
+    visit = _booked_visit(person, date)
+    if visit:  # they came for the appointment booked last time: that visit is the one done now
+        visit.status, visit.currency, visit.doctor = Visit.Status.DONE, currency, doctor or visit.doctor
+        visit.internal_note = "\n".join(t for t in (visit.internal_note, note) if t)
+        for a in visit.appointments.filter(status=Appointment.Status.PLANNED):
+            a.status = Appointment.Status.DONE
+            a.save()
+    else:
+        visit = Visit(person=person, number=next_number(person), status=Visit.Status.DONE, date=date, currency=currency,
+                      doctor=doctor, internal_note=note, is_sample=person.is_sample)
     save_visit(visit, rows)
     paid = paid or Decimal("0")
     if paid < 0:
@@ -55,7 +66,50 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
                                is_sample=person.is_sample)
     for upload in photos:
         store(person, upload, photo_folder, visit=visit, date=date)
-    return _new_receipt(visit)
+    receipt = _new_receipt(visit)
+    if next_at:
+        following = Visit(person=person, number=next_number(person), status=Visit.Status.PROJECTED, currency=currency,
+                          doctor=doctor, is_sample=person.is_sample)
+        following.save()
+        appointment_saved(Appointment.objects.create(visit=following, starts_at=next_at, what=next_what))
+    if remind_months:
+        add_follow_up(person, months_later(date, remind_months), rule_key=f"klinika:{visit.pk}",
+                      reason=_("Check-up after %(months)s months") % {"months": remind_months})
+    return receipt
+
+
+def _booked_visit(person, date):
+    """A visit booked for that day with nothing done yet, or None."""
+    if person.pk is None:
+        return None
+    return (Visit.objects.filter(person=person, date=date, status__in=[Visit.Status.PROJECTED, Visit.Status.BOOKED],
+                                 items__isnull=True, receipt__isnull=True).order_by("number").first())
+
+
+def months_later(day, months):
+    """The same day `months` later; a day the month does not have becomes its last day (31 Aug + 6 → 28/29 Feb)."""
+    index = day.month - 1 + months
+    year, month = day.year + index // 12, index % 12 + 1
+    return day.replace(year=year, month=month, day=min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def next_appointment(person, after):
+    """The patient's next planned appointment after `after` (printed on the receipt), or None."""
+    return (Appointment.objects.filter(visit__person=person, status=Appointment.Status.PLANNED, starts_at__gt=after)
+            .order_by("starts_at").first())
+
+
+def today_appointments():
+    """Today's appointments for the Klinika page, by time (cancelled ones left out)."""
+    today = timezone.localdate()
+    return (Appointment.objects.filter(starts_at__date=today).exclude(status=Appointment.Status.CANCELLED)
+            .select_related("visit__person", "visit__doctor").annotate(n_items=Count("visit__items")).order_by("starts_at"))
+
+
+def due_reminders():
+    """Check-up reminders left by Klinika that are due (today or late) and not done yet."""
+    return (FollowUp.objects.filter(rule_key__startswith="klinika:", status=FollowUp.Status.OPEN,
+                                    due_on__lte=timezone.localdate()).select_related("person").order_by("due_on"))
 
 
 def paid_for(visit):

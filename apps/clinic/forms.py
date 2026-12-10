@@ -17,6 +17,8 @@ from .models import Doctor, Receipt
 PHOTO_FOLDERS = [("xray", gettext_lazy("X-ray")), ("before", gettext_lazy("Photo before")),
                  ("after", gettext_lazy("Photo after"))]
 METHODS = [m for m in Payment.Method.choices if m[0] != Payment.Method.FINANCING]
+REMINDERS = [("", gettext_lazy("No reminder")), (3, gettext_lazy("Check-up in 3 months")),
+             (6, gettext_lazy("Check-up in 6 months")), (12, gettext_lazy("Check-up in 12 months"))]
 
 
 class RegisterForm(forms.Form):
@@ -34,6 +36,11 @@ class RegisterForm(forms.Form):
     photo_folder = forms.ChoiceField(label=gettext_lazy("photos are"), choices=PHOTO_FOLDERS, initial="xray")
     note = forms.CharField(label=gettext_lazy("note (never printed)"), required=False,
                            widget=forms.Textarea(attrs={"rows": 2}))
+    next_at = forms.DateTimeField(label=gettext_lazy("next appointment"), required=False,
+                                  widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"))
+    next_what = forms.CharField(label=gettext_lazy("what"), max_length=200, required=False)
+    remind_months = forms.TypedChoiceField(label=gettext_lazy("reminder"), required=False, coerce=int, empty_value=None,
+                                           choices=REMINDERS)
 
     def __init__(self, *args, person=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -46,6 +53,12 @@ class RegisterForm(forms.Form):
 
     def clean_phone(self):
         return normalize_phone(self.cleaned_data["phone"], region="AL")  # local patients: 069… is Albanian; +39… still works
+
+    def clean_next_at(self):
+        value = self.cleaned_data["next_at"]
+        if value and value <= timezone.now():
+            raise ValidationError(_("The next appointment must be in the future."))
+        return value
 
 
 def treatment_rows(post):

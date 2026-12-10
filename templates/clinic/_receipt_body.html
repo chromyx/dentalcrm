@@ -32,6 +32,7 @@
     <tr><th>{% translate "Paid" %}</th><td class="num">{% money paid currency %}</td></tr>
     {% if remaining > 0 %}<tr><th>{% translate "Still to pay" %}</th><td class="num">{% money remaining currency %}</td></tr>{% endif %}
   </table>
+  {% if next %}<p class="rc-next"><strong>{% translate "Next appointment" %}:</strong> {{ next.starts_at|date:"d/m/Y H:i" }}{% if next.what %} · {{ next.what }}{% endif %}</p>{% endif %}
   <footer class="rc-foot">
     <img class="rc-qr" src="{{ qr }}" alt="QR">
     <div class="rc-foot-text">

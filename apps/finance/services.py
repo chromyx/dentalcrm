@@ -225,8 +225,37 @@ def clinic_overview(period="month", start=None, end=None):
         "margin": round(float((received - costs) * 100 / received)) if received > 0 else None,
         "by_method": _shares(by_method), "by_source": _shares(by_source), "cost_groups": _shares(cost_groups),
         "rows": rows, "owing": owing, "chart": chart, "advertising": advertising,
+        "balance": _balance(payments, expenses, advertising),
         "missing_rate": expenses.filter(amount_eur__isnull=True).count(),
     }
+
+
+def _balance(payments, expenses, advertising):
+    """Meta patients (came from a Meta lead) vs Klinika patients (local, have a Klinika receipt) vs everyone else, for
+    the period: who, what came in, what they cost and what is left. All advertising is the Meta patients' cost
+    (owner, 2026-12-09: "Meta lead vs new button"; nobody ticks anything)."""
+    from apps.clinic.models import Receipt
+    from apps.people.models import Lead
+
+    ids = {p.person_id for p in payments} | {e.person_id for e in expenses}
+    meta = set(Lead.all_objects.filter(person_id__in=ids, external_id__startswith="meta:").values_list("person_id", flat=True))
+    klinika = set(Receipt.objects.filter(visit__person_id__in=ids).values_list("visit__person_id", flat=True)) - meta
+    groups = {key: {"key": key, "label": label, "people": set(), "received": ZERO, "costs": ZERO}
+              for key, label in (("meta", _("Meta patients")), ("klinika", _("Klinika patients")), ("other", _("Others")))}
+
+    def group(person_id):
+        return groups["meta" if person_id in meta else "klinika" if person_id in klinika else "other"]
+
+    for p in payments:
+        g = group(p.person_id)
+        g["received"] += p.signed_eur
+        g["people"].add(p.person_id)
+    for e in expenses:
+        g = group(e.person_id)
+        g["costs"] += e.amount_eur or ZERO
+        g["people"].add(e.person_id)
+    groups["meta"]["costs"] += advertising
+    return [{**g, "people": len(g["people"]), "net": g["received"] - g["costs"]} for g in groups.values()]
 
 
 def _shares(amounts):

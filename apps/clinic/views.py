@@ -29,7 +29,8 @@ PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
 
 
 def home(request):
-    """Klinika: the big "new patient" button, finding a patient who has been here before, and today's receipts."""
+    """Klinika: the big "new patient" button, finding a patient who has been here before, today's appointments, due
+    check-up reminders and today's receipts."""
     q = request.GET.get("q", "").strip()
     found = []
     if len(q) >= 2:
@@ -43,7 +44,12 @@ def home(request):
     receipts = list(services.today_receipts())
     for r in receipts:
         r.remaining = r.visit.total - services.paid_for(r.visit)
-    return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "nav_active": "clinic"})
+    appointments, reminders = services.today_appointments(), services.due_reminders()
+    if not request.user.is_superuser:
+        appointments = appointments.filter(visit__person__owner_only=False)
+        reminders = reminders.filter(person__owner_only=False)
+    return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
+                                                "reminders": reminders, "nav_active": "clinic"})
 
 
 def _service_data():
@@ -66,7 +72,8 @@ def register(request, person_pk=None):
                     rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"], paid=data["paid"],
                     method=data["method"], person=person, first_name=data.get("first_name", ""),
                     last_name=data.get("last_name", ""), phone=data.get("phone", ""),
-                    photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"])
+                    photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
+                    next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"])
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -102,7 +109,8 @@ def receipt_context(request, receipt):
     url = request.build_absolute_uri(reverse("clinic:public_receipt", args=[receipt.token]))
     return {"receipt": receipt, "visit": visit, "person": visit.person, "items": list(visit.items.all()),
             "clinic": clinic, "currency": visit.currency, "total": visit.total, "paid": paid,
-            "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": PRINT_LANGUAGE}
+            "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": PRINT_LANGUAGE,
+            "next": services.next_appointment(visit.person, receipt.created_at)}
 
 
 def _receipt(request, pk):

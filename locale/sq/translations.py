@@ -148,6 +148,39 @@ SQ = {
     "Order": "Renditja",
     "order": "renditja",
     "Doctors saved.": "Doktorët u ruajtën.",
+    # Klinika K4–K5 (2026-12-10): next appointment, reminders, doctor's calendar, Meta vs Klinika balance
+    "No reminder": "Pa kujtesë",
+    "Check-up in 3 months": "Kontroll pas 3 muajsh",
+    "Check-up in 6 months": "Kontroll pas 6 muajsh",
+    "Check-up in 12 months": "Kontroll pas 12 muajsh",
+    "next appointment": "takimi i radhës",
+    "what": "për çfarë",
+    "reminder": "kujtesë",
+    "The next appointment must be in the future.": "Takimi i radhës duhet të jetë në të ardhmen.",
+    "Check-up after %(months)s months": "Kontroll pas %(months)s muajsh",
+    "Next appointment": "Takimi i radhës",
+    "Today's appointments": "Takimet e sotme",
+    "Open visit": "Hap vizitën",
+    "Register the visit": "Regjistro vizitën",
+    "Check-up reminders": "Kujtesat për kontroll",
+    "Call them to book the check-up, then press Done.": "Telefonojini për të lënë kontrollin, pastaj shtypni U krye.",
+    "Done": "U krye",
+    "overdue": "me vonesë",
+    "Next time": "Herën tjetër",
+    "The appointment goes into the calendar under the doctor; the reminder shows on Klinika and Today when it is due.":
+        "Takimi shkon në kalendar te doktori; kujtesa shfaqet te Klinika dhe Sot kur i vjen koha.",
+    "Whole clinic": "Gjithë klinika",
+    "Meta patients": "Pacientët nga Meta",
+    "Klinika patients": "Pacientët e Klinikës",
+    "Others": "Të tjerët",
+    "Balance: Meta and Klinika": "Bilanci: Meta dhe Klinika",
+    "Received": "Të ardhura",
+    "Costs": "Shpenzime",
+    "Left": "Mbetet",
+    "Meta patients came from a Meta lead and carry all the advertising. Klinika patients were registered with the "
+    "Klinika button. In EUR at each day's rate.":
+        "Pacientët nga Meta erdhën nga një lead i Meta-s dhe mbajnë gjithë reklamën. Pacientët e Klinikës u "
+        "regjistruan me butonin Klinika. Në EUR me kursin e çdo dite.",
 }
 CONTEXT = {}
 PLURALS = {}

@@ -29,6 +29,36 @@
   {% endif %}
 </section>
 
+{% if appointments %}
+<section class="card">
+  <h2>{% translate "Today's appointments" %} <span class="count">{{ appointments|length }}</span></h2>
+  {% for a in appointments %}
+    <div class="work-row">
+      <span class="fu-time">{{ a.starts_at|time:"H:i" }}</span>
+      <div class="row-main">
+        <strong>{{ a.visit.person.display_name }}</strong>
+        <span class="muted small">{% if a.visit.doctor %}{{ a.visit.doctor }}{% endif %}{% if a.visit.doctor and a.what %} · {% endif %}{{ a.what }}{% if a.status != "planned" %} · {{ a.get_status_display }}{% endif %}</span>
+      </div>
+      <div class="row-actions" style="margin-left:auto">
+        {% if a.status == "planned" %}{% if a.n_items %}
+          <a class="btn small" href="{% url 'visits:edit' a.visit_id %}">{% translate "Open visit" %}</a>
+        {% else %}
+          <a class="btn small primary" href="{% url 'clinic:register_for' a.visit.person_id %}">{% translate "Register the visit" %}</a>
+        {% endif %}{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if reminders %}
+<section class="card">
+  <h2>{% translate "Check-up reminders" %} <span class="count">{{ reminders|length }}</span></h2>
+  <p class="muted small">{% translate "Call them to book the check-up, then press Done." %}</p>
+  {% for f in reminders %}{% include "people/_fu_row.html" %}{% endfor %}
+</section>
+{% endif %}
+
 <section class="card">
   <h2>{% translate "Today" %} <span class="count">{{ receipts|length }}</span></h2>
   {% for r in receipts %}

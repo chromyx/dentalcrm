@@ -29,6 +29,19 @@
 </div>
 {% if missing_rate %}<p class="warn card small">{% blocktranslate count n=missing_rate %}{{ n }} cost in lek has no exchange rate yet and is not counted. Add the rate in Settings.{% plural %}{{ n }} costs in lek have no exchange rate yet and are not counted. Add the rate in Settings.{% endblocktranslate %}</p>{% endif %}
 
+<section class="card">
+  <h2>{% translate "Balance: Meta and Klinika" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col"></th><th class="num" scope="col">{% translate "Patients" %}</th><th class="num" scope="col">{% translate "Received" %}</th>
+      <th class="num" scope="col">{% translate "Costs" %}</th><th class="num" scope="col">{% translate "Left" %}</th></tr></thead>
+    <tbody>{% for g in balance %}
+      <tr><th scope="row">{{ g.label }}</th><td class="num">{{ g.people }}</td><td class="num">{% money g.received "EUR" %}</td>
+        <td class="num">{% money g.costs "EUR" %}</td><td class="num{% if g.net < 0 %} danger-text{% endif %}"><strong>{% money g.net "EUR" %}</strong></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <small class="muted">{% translate "Meta patients came from a Meta lead and carry all the advertising. Klinika patients were registered with the Klinika button. In EUR at each day's rate." %}</small>
+</section>
+
 <div class="fin-row fin-row-2">
   <section class="card">
     <div class="card-head"><h2>{% translate "Last 12 months" %}</h2>

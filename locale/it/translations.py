@@ -1653,6 +1653,34 @@ IT = {
     "Choose or take photos": "Scegli o scatta foto",
     "Save and show the receipt": "Salva e mostra la ricevuta",
     "Picked in Klinika and printed on receipts": "Scelti in Klinika e stampati sulle ricevute",
+    # Klinika K4–K5 (2026-12-10)
+    "No reminder": "Nessun promemoria",
+    "Check-up in 3 months": "Controllo tra 3 mesi",
+    "Check-up in 6 months": "Controllo tra 6 mesi",
+    "Check-up in 12 months": "Controllo tra 12 mesi",
+    "next appointment": "prossimo appuntamento",
+    "reminder": "promemoria",
+    "The next appointment must be in the future.": "Il prossimo appuntamento deve essere nel futuro.",
+    "Check-up after %(months)s months": "Controllo dopo %(months)s mesi",
+    "Meta patients": "Pazienti Meta",
+    "Klinika patients": "Pazienti Klinika",
+    "Others": "Altri",
+    "Next appointment": "Prossimo appuntamento",
+    "Today's appointments": "Appuntamenti di oggi",
+    "Open visit": "Apri la visita",
+    "Register the visit": "Registra la visita",
+    "Check-up reminders": "Promemoria di controllo",
+    "Call them to book the check-up, then press Done.": "Chiamali per fissare il controllo, poi premi Fatto.",
+    "Next time": "La prossima volta",
+    "The appointment goes into the calendar under the doctor; the reminder shows on Klinika and Today when it is due.":
+        "L'appuntamento va nel calendario sotto il medico; il promemoria appare in Klinika e Oggi quando scade.",
+    "Balance: Meta and Klinika": "Bilancio: Meta e Klinika",
+    "Left": "Resta",
+    "Meta patients came from a Meta lead and carry all the advertising. Klinika patients were registered with the "
+    "Klinika button. In EUR at each day's rate.":
+        "I pazienti Meta vengono da un lead Meta e portano tutta la pubblicità. I pazienti Klinika sono stati "
+        "registrati con il pulsante Klinika. In EUR al cambio di ogni giorno.",
+    "Whole clinic": "Tutta la clinica",
 }
 
 PLURALS = {
