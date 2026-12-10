@@ -78,6 +78,16 @@ def test_quick_list_shows_albanian_names_and_falls_back_to_italian(staff):
     assert 'value="Corona definitiva in zirconia"' not in page
 
 
+def test_quick_buttons_show_one_button_per_albanian_name(staff):
+    for it in ("Pulizia dentale", "Pulizia dei denti"):
+        Service.objects.get_or_create(name_it=it, defaults={"name_en": it, "price": D("50")})
+    for s in Service.objects.filter(name_it__in=["Pulizia dentale", "Pulizia dei denti"]):
+        s.name_sq, s.active = "Pastrim dhëmbësh", True
+        s.save()
+    page = staff.get(reverse("clinic:register")).content.decode()
+    assert page.count('class="k-chip" data-service') and page.count(">Pastrim dhëmbësh</button>") == 1
+
+
 def test_the_clinics_doctors_are_there():
     assert {"Gelda Lilo", "Eda Jemin", "Bisera Hadroviq"} <= set(Doctor.objects.values_list("name", flat=True))
 

@@ -30,7 +30,7 @@
   function listPrice(id) {
     var eur = number(data[id].eur);
     if (currency() === "EUR") { return eur; }
-    return rate ? Math.round(eur * rate) : null;
+    return rate ? Math.round(eur * rate / 100) * 100 : null;  // lek prices end in 00
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isoDay(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }

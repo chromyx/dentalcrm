@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **512 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **513 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-09)
@@ -115,6 +115,9 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-10 (live check after redeploy)** — Checked Klinika live in the owner's Chrome (read-only, as Staff `bergi`):
+  doctors, Albanian buttons, tooth chart, receipt panel, calendar all work. Fixed: one button for the two cleanings
+  that share the Albanian name, lek prices from the euro list rounded to 100 (4.922 → 4.900). 513 tests.
 - **2026-12-10 (automatic WhatsApp reminders)** — Owner chose WhatsApp (~$0.02 a message). Built the daily 10:00 job
   (`clinic.whatsapp_reminders`): Klinika check-up and pay-the-rest reminders sent once each through Meta's WhatsApp
   Cloud API with two Albanian templates, failures retried 3 times, "✓ sent by WhatsApp" on Klinika, Owner-only

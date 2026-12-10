@@ -94,7 +94,12 @@ def _quick_services(data, count=8):
     ids = [str(pk) for pk in used if str(pk) in data]
     everyday = {s.name_it.strip().lower(): str(s.pk) for s in Service.objects.filter(active=True)}
     ids += [everyday[n] for n in EVERYDAY if n in everyday and everyday[n] in data and everyday[n] not in ids]
-    return [(pk, data[pk]["name"]) for pk in ids[:count]]
+    quick, names = [], set()
+    for pk in ids:  # two price-list rows with the same Albanian name (two cleanings) give one button
+        if data[pk]["name"] not in names:
+            names.add(data[pk]["name"])
+            quick.append((pk, data[pk]["name"]))
+    return quick[:count]
 
 
 def _service_data():
