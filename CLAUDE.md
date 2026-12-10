@@ -118,6 +118,8 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 - **2026-12-10 (live check after redeploy)** — Checked Klinika live in the owner's Chrome (read-only, as Staff `bergi`):
   doctors, Albanian buttons, tooth chart, receipt panel, calendar all work. Fixed: one button for the two cleanings
   that share the Albanian name, lek prices from the euro list rounded to 100 (4.922 → 4.900). 513 tests.
+  First Xprinter print works (owner's photo): the right ~1 mm was cut, so the 80mm receipt is now 66mm wide; a line
+  under the QR says what it opens. Clinic address/phone/NIPT print once filled in Settings → Clinic details.
 - **2026-12-10 (automatic WhatsApp reminders)** — Owner chose WhatsApp (~$0.02 a message). Built the daily 10:00 job
   (`clinic.whatsapp_reminders`): Klinika check-up and pay-the-rest reminders sent once each through Meta's WhatsApp
   Cloud API with two Albanian templates, failures retried 3 times, "✓ sent by WhatsApp" on Klinika, Owner-only

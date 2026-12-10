@@ -1662,6 +1662,7 @@ IT = {
         "I pazienti Meta vengono da un lead Meta e portano tutta la pubblicità. I pazienti Klinika sono stati "
         "registrati con il pulsante Klinika. In EUR al cambio di ogni giorno.",
     "Whole clinic": "Tutta la clinica",
+    "Scan to see this receipt on your phone": "Inquadra per vedere questa ricevuta sul telefono",
     'access token': 'token di accesso',
     'A permanent token of a system user (Business settings → System users). Leave empty to keep the saved one.': 'Un token permanente di un utente di sistema (Impostazioni aziendali → Utenti di sistema). Lascia vuoto per tenere quello salvato.',
     'Fill in the phone number ID and the access token before switching it on.': "Inserisci l'ID del numero di telefono e il token di accesso prima di attivarlo.",

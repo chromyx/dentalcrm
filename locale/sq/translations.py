@@ -151,6 +151,7 @@ SQ = {
     "Done": "U krye",
     "overdue": "me vonesë",
     "Whole clinic": "Gjithë klinika",
+    "Scan to see this receipt on your phone": "Skanoni për ta parë faturën në telefon",
     "sent": "dërguar",
     "None yet.": "Asnjë ende.",
     'access token': 'token i hyrjes',

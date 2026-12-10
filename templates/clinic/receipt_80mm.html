@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ receipt.number }}</title>
 <style>
-  /* 80mm Xprinter: 72mm printable. Paper size comes from the printer driver; Chrome margins "None". */
+  /* 80mm Xprinter: 72mm printable, but the first print (2026-12-10) cut ~1 mm on the right, so 66mm keeps a safe edge.
+     Paper size comes from the printer driver; Chrome margins "None". */
   @page { margin: 0; }
   html, body { margin: 0; padding: 0; background: #fff; }
-  body { width: 72mm; margin: 0 auto; padding: 2mm 0 6mm; font: 12px/1.35 Arial, Helvetica, sans-serif; color: #000; }
+  body { width: 66mm; margin: 0 auto; padding: 2mm 0 6mm; font: 12px/1.35 Arial, Helvetica, sans-serif; color: #000; }
   .c { text-align: center; }
   .name { font-size: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
   .small { font-size: 10.5px; }
@@ -54,6 +55,7 @@
   {% if next %}<hr><div class="c"><strong>{% translate "Next appointment" %}</strong><br>{{ next.starts_at|date:"d/m/Y H:i" }}{% if next.what %} · {{ next.what }}{% endif %}</div>{% endif %}
   <hr>
   <img class="qr" src="{{ qr }}" alt="QR">
+  <div class="c small">{% translate "Scan to see this receipt on your phone" %}</div>
   {% if receipt.nivf %}<div class="c small">NIVF: {{ receipt.nivf }}</div>{% endif %}
   <div class="c" style="margin-top:6px"><strong>{% translate "Thank you!" %}</strong></div>
   <div class="screen"><button type="button" onclick="window.print()">🖨 {% translate "Print" %}</button></div>

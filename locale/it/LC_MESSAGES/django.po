@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 16:57+0100\n"
+"POT-Creation-Date: 2026-12-10 17:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -495,7 +495,7 @@ msgstr "Foto dopo"
 msgid "No reminder"
 msgstr "Nessun promemoria"
 
-#: apps/clinic/forms.py:22 apps/clinic/views.py:137
+#: apps/clinic/forms.py:22 apps/clinic/views.py:142
 msgid "in 3 months"
 msgstr "tra 3 mesi"
 
@@ -682,52 +682,52 @@ msgid ""
 "call us to book an appointment. Thank you!"
 msgstr "Buongiorno %(name)s, siamo %(clinic)s. È il momento del suo controllo: ci scriva o ci chiami per fissare un appuntamento. Grazie!"
 
-#: apps/clinic/views.py:126
+#: apps/clinic/views.py:131
 #, python-format
 msgid "Saved. Receipt %(number)s is ready to print."
 msgstr "Salvato. La ricevuta %(number)s è pronta da stampare."
 
-#: apps/clinic/views.py:132 apps/quotations/views.py:128
+#: apps/clinic/views.py:137 apps/quotations/views.py:128
 #: apps/visits/views.py:58
 msgid "Please check the highlighted fields. Nothing was saved."
 msgstr "Controlla i campi evidenziati. Non è stato salvato nulla."
 
-#: apps/clinic/views.py:137
+#: apps/clinic/views.py:142
 msgid "in 1 week"
 msgstr "tra 1 settimana"
 
-#: apps/clinic/views.py:137
+#: apps/clinic/views.py:142
 msgid "in 2 weeks"
 msgstr "tra 2 settimane"
 
-#: apps/clinic/views.py:137
+#: apps/clinic/views.py:142
 msgid "in 1 month"
 msgstr "tra 1 mese"
 
-#: apps/clinic/views.py:178 apps/clinic/views.py:248 apps/documents/views.py:93
+#: apps/clinic/views.py:183 apps/clinic/views.py:253 apps/documents/views.py:93
 #: apps/gcal/views.py:47 apps/marketing/views.py:59
 #: apps/quotations/views.py:173
 msgid "Saved."
 msgstr "Salvato."
 
-#: apps/clinic/views.py:230
+#: apps/clinic/views.py:235
 msgid "Doctors saved."
 msgstr "Medici salvati."
 
-#: apps/clinic/views.py:255
+#: apps/clinic/views.py:260
 msgid "Fill in the phone number ID, the access token and a phone number first."
 msgstr "Inserisci prima l'ID del numero, il token di accesso e un numero di telefono."
 
-#: apps/clinic/views.py:258
+#: apps/clinic/views.py:263
 msgid "Test"
 msgstr "Prova"
 
-#: apps/clinic/views.py:260
+#: apps/clinic/views.py:265
 #, python-format
 msgid "WhatsApp did not send it: %(error)s"
 msgstr "WhatsApp non l'ha inviato: %(error)s"
 
-#: apps/clinic/views.py:262
+#: apps/clinic/views.py:267
 #, python-format
 msgid "Sent: the message should arrive on %(phone)s in a few seconds."
 msgstr "Inviato: il messaggio dovrebbe arrivare su %(phone)s tra pochi secondi."
@@ -1623,7 +1623,7 @@ msgid "Clinic"
 msgstr "Clinica"
 
 #: apps/finance/models.py:135 templates/clinic/_receipt_body.html:16
-#: templates/clinic/receipt_80mm.html:38 templates/clinic/register.html:16
+#: templates/clinic/receipt_80mm.html:39 templates/clinic/register.html:16
 #: templates/documents/paper_files.html:132
 #: templates/finance/receipt_pdf.html:30 templates/finance/received.html:32
 #: templates/people/archived.html:18 templates/people/lead_board.html:27
@@ -2788,7 +2788,7 @@ msgid "Next visit"
 msgstr "Prossima visita"
 
 #: apps/people/views.py:89 templates/clinic/_receipt_body.html:33
-#: templates/clinic/receipt_80mm.html:52 templates/clinic/register.html:62
+#: templates/clinic/receipt_80mm.html:53 templates/clinic/register.html:62
 #: templates/clinic/register.html:112 templates/finance/_tab.html:7
 #: templates/finance/payment_form.html:9 templates/people/person_detail.html:97
 msgid "Still to pay"
@@ -4084,17 +4084,17 @@ msgstr "Ancora nessun blocco di testo."
 #: templates/clinic/_receipt_body.html:12 templates/clinic/home.html:83
 #: templates/clinic/public_receipt.html:7 templates/clinic/receipt.html:3
 #: templates/clinic/receipt.html:4 templates/clinic/receipt.html:31
-#: templates/clinic/receipt_80mm.html:35 templates/clinic/register.html:105
+#: templates/clinic/receipt_80mm.html:36 templates/clinic/register.html:105
 msgid "Receipt"
 msgstr "Ricevuta"
 
-#: templates/clinic/_receipt_body.html:14 templates/clinic/receipt_80mm.html:36
+#: templates/clinic/_receipt_body.html:14 templates/clinic/receipt_80mm.html:37
 #: templates/documents/_tab.html:18 templates/finance/receipt_pdf.html:31
 #: templates/finance/received.html:32 templates/quotations/pdf.html:137
 msgid "Date"
 msgstr "Data"
 
-#: templates/clinic/_receipt_body.html:15 templates/clinic/receipt_80mm.html:37
+#: templates/clinic/_receipt_body.html:15 templates/clinic/receipt_80mm.html:38
 #: templates/visits/calendar.html:12
 msgid "Doctor"
 msgstr "Medico"
@@ -4120,13 +4120,13 @@ msgstr "Prezzo"
 msgid "Teeth"
 msgstr "Denti"
 
-#: templates/clinic/_receipt_body.html:30 templates/clinic/receipt_80mm.html:49
+#: templates/clinic/_receipt_body.html:30 templates/clinic/receipt_80mm.html:50
 #: templates/quotations/pdf.html:175 templates/quotations/version.html:191
 #: templates/visits/pdf.html:79
 msgid "Discount"
 msgstr "Sconto"
 
-#: templates/clinic/_receipt_body.html:31 templates/clinic/receipt_80mm.html:50
+#: templates/clinic/_receipt_body.html:31 templates/clinic/receipt_80mm.html:51
 #: templates/clinic/register.html:110 templates/core/data.html:86
 #: templates/quotations/_pdf_lines.html:6 templates/quotations/pdf.html:154
 #: templates/quotations/pdf.html:177 templates/quotations/version.html:131
@@ -4135,23 +4135,23 @@ msgstr "Sconto"
 msgid "Total"
 msgstr "Totale"
 
-#: templates/clinic/_receipt_body.html:32 templates/clinic/receipt_80mm.html:51
+#: templates/clinic/_receipt_body.html:32 templates/clinic/receipt_80mm.html:52
 #: templates/clinic/register.html:111
 #: templates/documents/paper_file_review.html:90 templates/finance/_tab.html:5
 msgid "Paid"
 msgstr "Pagato"
 
-#: templates/clinic/_receipt_body.html:33 templates/clinic/receipt_80mm.html:52
+#: templates/clinic/_receipt_body.html:33 templates/clinic/receipt_80mm.html:53
 #, python-format
 msgid "by %(day)s"
 msgstr "entro il %(day)s"
 
-#: templates/clinic/_receipt_body.html:35 templates/clinic/receipt_80mm.html:54
+#: templates/clinic/_receipt_body.html:35 templates/clinic/receipt_80mm.html:55
 #: templates/clinic/register.html:75
 msgid "Next appointment"
 msgstr "Prossimo appuntamento"
 
-#: templates/clinic/_receipt_body.html:40 templates/clinic/receipt_80mm.html:58
+#: templates/clinic/_receipt_body.html:40 templates/clinic/receipt_80mm.html:60
 msgid "Thank you!"
 msgstr "Grazie!"
 
@@ -4282,7 +4282,11 @@ msgstr "Scheda del paziente"
 msgid "Change the visit"
 msgstr "Modifica la visita"
 
-#: templates/clinic/receipt_80mm.html:59
+#: templates/clinic/receipt_80mm.html:58
+msgid "Scan to see this receipt on your phone"
+msgstr "Inquadra per vedere questa ricevuta sul telefono"
+
+#: templates/clinic/receipt_80mm.html:61
 msgid "Print"
 msgstr "Stampa"
 
