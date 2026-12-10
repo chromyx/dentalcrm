@@ -185,9 +185,9 @@ def receipt(request, pk):
     return render(request, "clinic/receipt.html", {**receipt_context(request, receipt), "form": form, "nav_active": "clinic"})
 
 
-def thermal_logo(clinic, width=360):
+def thermal_logo(clinic, width=520):
     """The clinic logo for the black-only thermal printer: every pixel that stands out from the logo's background
-    becomes black, the rest white (so white-on-pink prints as a black logo), cropped to the logo and made 360 px wide.
+    becomes black, the rest white (so white-on-pink prints as a black logo), cropped to the logo and made 520 px wide (the full 66mm at the printer's 203 dpi).
     "" without a logo or when it cannot be read: the receipt then shows the clinic name only."""
     import base64
     import io
