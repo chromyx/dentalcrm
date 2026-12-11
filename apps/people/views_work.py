@@ -54,7 +54,7 @@ def today(request):
     from apps.visits.services import for_today
 
     context["visits"] = for_today()
-    if request.user.is_superuser:  # Meta, Google and backup warnings: the Owner's to fix
+    if request.user.is_owner:  # Meta, Google and backup warnings: the Owner's to fix
         from apps.marketing.models import MetaConnection
 
         context["meta"] = MetaConnection.get()

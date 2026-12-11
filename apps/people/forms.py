@@ -60,7 +60,7 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
 
     def __init__(self, *args, require_names=True, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        if user is None or not (user.is_staff or user.is_superuser):
+        if user is None or not (user.is_admin):
             self.fields.pop("international")  # a document setting for Admin; Staff's patients get Albanian documents
         else:
             self.fields["international"].label = _("preventivi in Italian and euro")

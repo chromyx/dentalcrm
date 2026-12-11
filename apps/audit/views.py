@@ -22,7 +22,7 @@ def history(request):
     """Who changed what, when: the Owner and the Admins see everything staff do (owner, 2026-12-11). Admins never see
     the Owner's own people (Older leads)."""
     logs = AuditLog.objects.select_related("content_type")
-    if not request.user.is_superuser:
+    if not request.user.is_owner:
         from apps.people.models import Lead, Person
 
         hidden = [str(pk) for pk in Person.all_objects.filter(owner_only=True).values_list("pk", flat=True)]

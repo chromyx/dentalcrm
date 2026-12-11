@@ -19,7 +19,7 @@
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
     <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}" onerror="this.replaceWith(document.createTextNode(this.alt))">{% elif clinic.name %}{{ clinic.name }}{% else %}{% include "partials/kartela_logo.html" %}{% endif %}</div>
     <ul class="nav">
-      {% for item in nav_items %}{% if item.slug != "settings" or user.is_staff %}
+      {% for item in nav_items %}{% if item.slug != "settings" or user.is_admin %}
         <li>
           <a href="{{ item.url }}" class="{% if item.slug == nav_active %}active{% endif %}"{% if item.slug == nav_active %} aria-current="page"{% endif %}>
             {% include "partials/nav_icon.html" with slug=item.slug %}<span class="nav-label">{{ item.label }}</span>

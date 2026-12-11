@@ -50,7 +50,7 @@
   {# ===== Treatments ===== #}
   <section class="card" id="treatments">
     <h2><span class="step">1</span> {% translate "Treatments" %}</h2>
-    <p class="muted small">{% translate "Pick a treatment from the price list (its prices fill in) or “Write your own” at the end of the list. Standard price → promo price: the discount is worked out by itself. Tap 🦷 to choose teeth." %}{% if user.is_staff %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
+    <p class="muted small">{% translate "Pick a treatment from the price list (its prices fill in) or “Write your own” at the end of the list. Standard price → promo price: the discount is worked out by itself. Tap 🦷 to choose teeth." %}{% if user.is_admin %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
     {% for e in lines.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
     <div id="rows" data-own="✏️ {% translate 'Write your own…' %}" data-std-word="{% translate 'standard' %}">
       {% for row in lines %}{% include "quotations/_row.html" %}{% endfor %}

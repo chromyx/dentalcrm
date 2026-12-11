@@ -549,7 +549,6 @@ SQ.update({
     'default preventiv currency': 'monedha parazgjedhur e preventivit',
     'preventiv validity (days)': 'vlefshmëria e preventivit (ditë)',
     'preventiv reference prefix': 'prefiksi i referencës së preventivit',
-    'References look like DDC1026-MF: prefix, month and year, patient initials.': 'Referencat duken si DDC1026-MF: prefiksi, muaji dhe viti, inicialet e pacientit.',
     'follow up a sent preventiv after (days)': 'ndiq një preventiv të dërguar pas (ditësh)',
     '0 = off. Otherwise a follow-up is planned automatically when a preventiv is marked as sent.': '0 = fikur. Përndryshe një ndjekje planifikohet automatikisht kur preventivi shënohet si i dërguar.',
     "suggest 'included services' above (EUR)": "sugjero 'shërbime të përfshira' mbi (EUR)",
@@ -1880,6 +1879,12 @@ SQ.update({  # 2026-12-11 evening: doctor per treatment, doctor codes, booking f
 })
 
 SQ.update({  # 2026-12-11 night: Kartela (KT1)
+    '%(count)s common treatments added, without prices: type each price and press Save.': 'U shtuan %(count)s trajtime të zakonshme, pa çmime: shkruani çdo çmim dhe shtypni Ruaj.',
+    'References look like P1026-MF: prefix, month and year, patient initials.': 'Referencat duken si P1026-MF: prefiksi, muaji dhe viti, inicialet e pacientit.',
+    'receipt number prefix': 'prefiksi i numrit të faturës',
+    'Klinika receipts are numbered like K2026-0001. A change applies to new receipts only.': 'Faturat e Klinikës numërohen si K2026-0001. Një ndryshim vlen vetëm për faturat e reja.',
+    'Start with a list of common treatments': 'Fillo me një listë trajtimesh të zakonshme',
+    'About 40 treatments in Albanian, English and Italian, without prices, plus a consent form to edit. You type your own prices.': 'Rreth 40 trajtime në shqip, anglisht dhe italisht, pa çmime, plus një formular pëlqimi për ta ndryshuar. Çmimet i shkruani ju.',
     'Help and support': 'Ndihmë dhe mbështetje',
     'No account yet? Ask your administrator.': 'Nuk keni ende llogari? Pyesni administratorin.',
     'Patients · Appointments · Payments': 'Pacientët · Takimet · Pagesat',

@@ -36,7 +36,7 @@
   {% if legacy %}
   <section class="card" id="treatments">
     <h2>{% translate "Treatments" %}</h2>
-    <p class="muted small">{% translate "Pick a treatment: the price this patient was offered on a preventiv fills in, otherwise the price-list price. Tap 🦷 to choose teeth." %}{% if user.is_staff %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
+    <p class="muted small">{% translate "Pick a treatment: the price this patient was offered on a preventiv fills in, otherwise the price-list price. Tap 🦷 to choose teeth." %}{% if user.is_admin %} <a class="btn small new-svc" href="{% url 'catalogue:services' %}" target="_blank" rel="noopener">+ {% translate "New treatment in the price list" %}</a>{% endif %}</p>
     {% for e in items.non_form_errors %}<div class="error">{{ e }}</div>{% endfor %}
     <div id="rows">
       {% for row in items %}{% include "visits/_row.html" %}{% endfor %}

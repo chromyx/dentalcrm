@@ -14,7 +14,7 @@ def staff_member_required(view):
     """Administrators only. Login itself is handled by the normal login page (middleware); others get "not found"."""
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        if not request.user.is_staff:
+        if not request.user.is_admin:
             raise Http404
         return view(request, *args, **kwargs)
     return wrapper
@@ -24,7 +24,7 @@ def owner_required(view):
     """The Owner only (backups, users, Meta, Google, history of changes, every download). Others get "not found"."""
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        if not request.user.is_superuser:
+        if not request.user.is_owner:
             raise Http404
         return view(request, *args, **kwargs)
     return wrapper

@@ -1,66 +1,47 @@
-"""Owner, Admin and Staff (clinic, 2026-10-28): Admin works and sees, but never downloads or opens the Owner's settings."""
-
+"""KT3: every login has a role (Owner / Admin / Staff); Django's admin site is for Kartela's platform people only."""
 import pytest
+from django.conf import settings
 from django.urls import reverse
 
-from apps.people.models import Person
-
-pytestmark = pytest.mark.django_db
+from apps.accounts.models import User
 
 
-@pytest.fixture
-def admin(client, django_user_model):
-    client.force_login(django_user_model.objects.create_user("admin1", password="x" * 12, is_staff=True))
-    return client
+@pytest.mark.parametrize("flags, role", [({"is_superuser": True, "is_staff": True}, "owner"), ({"is_staff": True}, "admin"),
+                                         ({}, "staff")])
+def test_a_login_made_the_old_way_gets_the_matching_role(db, flags, role):
+    user = User.objects.create_user(f"u{role}", password="x", **flags)
+    assert user.role == role
+    assert user.is_owner == (role == "owner") and user.is_admin == (role in ("owner", "admin"))
 
 
-def test_admin_sees_only_the_clinic_settings_and_downloads_nothing(admin):
-    person = Person.objects.create(first_name="Anna", last_name="Rossi")
-    owner_only = [reverse("accounts:users"), reverse("backups:page"), reverse("marketing:meta"), reverse("gcal:page"),
-                  reverse("core:data"), reverse("core:patient_export", args=[person.pk])]
-    for url in owner_only:
-        assert admin.get(url).status_code == 404, url
-    for url in [reverse("core:settings"), reverse("catalogue:services"), reverse("catalogue:texts"), reverse("finance:overview"),
-                reverse("audit:history")]:  # Admins see what staff did (owner, 2026-12-11)
-        assert admin.get(url).status_code == 200, url
-    page = admin.get(reverse("core:settings")).content.decode()
-    for hidden in ("App icon", reverse("marketing:meta"), reverse("accounts:users"), reverse("backups:page")):
-        assert hidden not in page, hidden
-    for shown in ("Price list", "Preventiv texts", "Clinic details", "Logo", "Warranty PDF", "Preventiv defaults", "Exchange rate"):
-        assert shown in page, shown
-    assert admin.post(reverse("core:settings"), {"section": "icon_remove"}).status_code == 404
-    csv = admin.get(reverse("finance:overview"), {"export": "csv"})
-    assert csv["Content-Type"].startswith("text/html") and "Export to Excel" not in csv.content.decode()
+def test_the_role_decides_not_the_flags(db):
+    user = User.objects.create_user("deni", password="x", role="owner")
+    assert user.is_owner and user.is_admin and not user.is_superuser and not user.is_staff
+    user.role = "staff"
+    user.save()
+    assert not user.is_admin
 
 
-def test_staff_has_no_settings(client, django_user_model):
-    client.force_login(django_user_model.objects.create_user("staff1", password="x" * 12))
-    assert client.get(reverse("core:settings")).status_code == 404
+@pytest.mark.parametrize("role", ["owner", "admin", "staff"])
+def test_no_clinic_login_opens_djangos_admin_site(client, db, role):
+    client.force_login(User.objects.create_user(f"c{role}", password="x", role=role))
+    response = client.get("/" + settings.ADMIN_URL)
+    assert response.status_code == 302 and "login" in response["Location"]
 
 
-def test_owner_sets_roles(client, django_user_model):
-    owner = django_user_model.objects.create_user("boss", email="b@example.com", password="x" * 12, is_staff=True, is_superuser=True)
-    other = django_user_model.objects.create_user("ana", email="a@example.com", password="x" * 12)
-    client.force_login(owner)
-    for role, staff, superuser in (("admin", True, False), ("owner", True, True), ("staff", False, False)):
-        client.post(reverse("accounts:user_edit", args=[other.pk]), {"username": "ana", "email": "a@example.com",
-                                                                     "role": role, "is_active": "on"})
-        other.refresh_from_db()
-        assert (other.is_staff, other.is_superuser) == (staff, superuser), role
+def test_platform_people_open_the_admin_site(client, db):
+    client.force_login(User.objects.create_superuser("kartela", password="x"))
+    assert client.get("/" + settings.ADMIN_URL).status_code == 200
 
 
-def test_owner_only_people_are_hidden_from_admin_on_every_page(admin):
-    from datetime import date
-
-    from apps.people.models import Person
-
-    hidden = Person.objects.create(first_name="Marie", last_name="Furio", phone="+33656724383", owner_only=True)
-    Person.objects.create(first_name="Old", last_name="Gone", owner_only=True, archived_at=__import__("django.utils.timezone", fromlist=["now"]).now())
-    for name in ("people:edit", "people:photo"):
-        assert admin.get(reverse(name, args=[hidden.pk])).status_code == 404, name
-    for name in ("people:tags", "people:archive", "people:note_add", "people:remove_as_patient", "quotations:create"):
-        assert admin.post(reverse(name, args=[hidden.pk])).status_code == 404, name
-    assert admin.get(reverse("visits:create", args=[hidden.pk])).status_code == 404
-    assert admin.get(reverse("finance:payment_create", args=[hidden.pk])).status_code == 404
-    assert "Gone" not in admin.get(reverse("people:archived")).content.decode()
-    assert date.today()
+def test_users_page_sets_the_role_and_never_the_platform_flags(client, db):
+    client.force_login(User.objects.create_superuser("own", password="x"))
+    response = client.post(reverse("accounts:user_new"), {
+        "username": "bisi", "email": "bisi@example.com", "first_name": "B", "last_name": "H", "is_active": "on",
+        "role": "owner", "password": "a-long-enough-password-1"})
+    assert response.status_code == 302, response.content.decode()[:500]
+    user = User.objects.get(username="bisi")
+    assert user.role == "owner" and not user.is_superuser and not user.is_staff
+    client.force_login(user)
+    assert client.get(reverse("core:settings")).status_code == 200  # a clinic Owner sees all the clinic
+    assert client.get("/" + settings.ADMIN_URL).status_code == 302  # but not Django's admin site

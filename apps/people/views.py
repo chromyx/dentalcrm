@@ -111,7 +111,7 @@ def lead_excel(request):
 
     from apps.marketing import lead_excel
 
-    if not request.user.is_superuser:
+    if not request.user.is_owner:
         raise Http404
     if not (request.GET.get("download") or request.GET.get("count")):  # the choices live in Settings → Data and exports
         return redirect(f"{reverse('core:data')}#leads")
@@ -144,7 +144,7 @@ def lead_excel(request):
 def lead_list(request):
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "new")
-    owner = request.user.is_superuser
+    owner = request.user.is_owner
     if status == "older" and not owner:
         status = "new"
     base = Lead.with_older if owner and status in ("older", "all") else Lead.objects  # Older: the Owner's only
@@ -239,7 +239,7 @@ def person_detail(request, pk):
     tab = OLD_TABS.get(tab, tab)
     if tab not in {key for key, _label, _step in TABS} | HIDDEN_TABS:
         tab = "overview"
-    leads = (Lead.all_objects if request.user.is_superuser else Lead.all_objects.filter(is_older=False)).filter(
+    leads = (Lead.all_objects if request.user.is_owner else Lead.all_objects.filter(is_older=False)).filter(
         person=person).select_related("source")
     notes = Note.objects.filter(person=person)
     context = {
@@ -354,7 +354,7 @@ def person_edit(request, pk):
 
 @admin_only
 def lead_convert(request, pk):
-    lead = get_object_or_404((Lead.with_older if request.user.is_superuser else Lead.objects).select_related("person"), pk=pk)
+    lead = get_object_or_404((Lead.with_older if request.user.is_owner else Lead.objects).select_related("person"), pk=pk)
     person = lead.person
     if hasattr(person, "patient"):
         messages.info(request, _("This person is already a patient."))

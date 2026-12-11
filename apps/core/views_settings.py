@@ -43,7 +43,7 @@ def settings_page(request):
 
     if request.method == "POST":
         section = request.POST.get("section")
-        if section in OWNER_SECTIONS and not request.user.is_superuser:
+        if section in OWNER_SECTIONS and not request.user.is_owner:
             raise Http404  # the app icon is the Owner's
         if section in SECTIONS:
             form_class, done = SECTIONS[section]
@@ -121,7 +121,7 @@ def setup_steps(clinic, user):
         (_("Prices in lek for local patients"), Service.objects.filter(price_lek__isnull=False).exists(), reverse("catalogue:services")),
         (_("Euro → lek exchange rate"), ExchangeRate.current() is not None, "#rate"),
     ]
-    if user.is_superuser:
+    if user.is_owner:
         steps.append((_("A login for each person at the clinic"), User.objects.filter(is_active=True).count() > 1,
                       reverse("accounts:users")))
     return {"steps": [{"label": label, "done": done, "url": url} for label, done, url in steps],

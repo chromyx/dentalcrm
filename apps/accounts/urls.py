@@ -10,7 +10,7 @@ app_name = "accounts"
 class LoginView(auth_views.LoginView):
     def get_default_redirect_url(self):
         """Staff start on Klinika (owner's decision 2026-12-09); Owner and Admin on Today."""
-        return super().get_default_redirect_url() if self.request.user.is_staff else reverse("clinic:home")
+        return super().get_default_redirect_url() if self.request.user.is_admin else reverse("clinic:home")
 
 urlpatterns = [
     path("users/", views_users.users, name="users"),

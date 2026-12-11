@@ -9,13 +9,13 @@ from .services import system_check
 
 def _require_dev_or_staff(request):
     # Login is already required by middleware. On the live server, only the Owner sees system details.
-    if not (settings.DEBUG or request.user.is_superuser):
+    if not (settings.DEBUG or request.user.is_owner):
         raise Http404
 
 
 def _require_owner(request):
     # Every download (all data, a patient's ZIP) is the Owner's, on this computer too.
-    if not request.user.is_superuser:
+    if not request.user.is_owner:
         raise Http404
 
 

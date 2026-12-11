@@ -23,7 +23,7 @@ ROLE_CHOICES = [("staff", gettext_lazy("Staff: daily work")),
 
 
 def role_of(user):
-    return "owner" if user.is_superuser else "admin" if user.is_staff else "staff"
+    return user.role
 
 
 class UserForm(forms.ModelForm):
@@ -69,8 +69,7 @@ class UserForm(forms.ModelForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         if not self.editing_self:
-            user.is_staff = self.cleaned_data["role"] in ("admin", "owner")
-            user.is_superuser = self.cleaned_data["role"] == "owner"
+            user.role = self.cleaned_data["role"]  # the clinic's role only: Django's admin site stays Kartela's
         if self.cleaned_data.get("password"):
             user.set_password(self.cleaned_data["password"])
         if commit:

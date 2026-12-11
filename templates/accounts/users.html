@@ -17,7 +17,7 @@
       <tr{% if not u.is_active %} class="muted"{% endif %}>
         <td><strong>{{ u.username }}</strong>{% if u.get_full_name %}<br><small class="muted">{{ u.get_full_name }}</small>{% endif %}{% if u.pk == request.user.pk %} <span class="pill">{% translate "you" %}</span>{% endif %}</td>
         <td>{{ u.email|default:"—" }}</td>
-        <td>{% if not u.is_active %}<span class="pill status-cancelled">{% translate "switched off" %}</span>{% elif u.is_superuser %}<span class="pill status-accepted">{% translate "Owner" %}</span>{% elif u.is_staff %}<span class="pill">{% translate "Admin" %}</span>{% else %}<span class="pill stage-contacted">{% translate "Staff" %}</span>{% endif %}</td>
+        <td>{% if not u.is_active %}<span class="pill status-cancelled">{% translate "switched off" %}</span>{% elif u.is_owner %}<span class="pill status-accepted">{% translate "Owner" %}</span>{% elif u.is_admin %}<span class="pill">{% translate "Admin" %}</span>{% else %}<span class="pill stage-contacted">{% translate "Staff" %}</span>{% endif %}</td>
         <td>{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
         <td class="num"><a class="btn small" href="{% url 'accounts:user_edit' u.pk %}">{% translate "Edit" %}</a></td>
       </tr>

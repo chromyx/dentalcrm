@@ -20,7 +20,7 @@ class Command(BaseCommand):
         if not username or not password:
             # Safe to run on every deploy: once an administrator exists (and the password was removed from the
             # environment, as it should be), there is nothing to do.
-            if User.objects.filter(is_staff=True, is_active=True).exists():
+            if User.objects.filter(role__in=("owner", "admin"), is_active=True).exists():
                 self.stdout.write("An administrator already exists; nothing to do.")
                 return
             raise CommandError("No administrator yet: set DJANGO_ADMIN_USERNAME and DJANGO_ADMIN_PASSWORD first.")
@@ -29,7 +29,7 @@ class Command(BaseCommand):
             self.stdout.write(f"Admin '{username}' already exists; nothing changed.")
             return
 
-        user = User(username=username, email=email, is_staff=True, is_superuser=True)
+        user = User(username=username, email=email, role="owner", is_staff=True, is_superuser=True)  # the clinic's Owner, and us
         try:
             validate_password(password, user)
         except ValidationError as exc:

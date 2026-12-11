@@ -7,8 +7,8 @@
   <h1>{% translate "Campaigns" %}{% if start %} <span class="muted h-sub">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}</h1>
   <span class="actions"><a class="btn" href="{% url 'marketing:spend_new' %}">+ {% translate "Spend entered by hand" %}</a></span>
 </div>
-{% if not conn.is_connected %}<p class="card warn small">{% translate "Meta is not connected yet: spend and leads from Facebook and Instagram will appear here by themselves once it is." %}{% if user.is_superuser %} <a href="{% url 'marketing:meta' %}">{% translate "Connect Meta" %}</a>{% endif %}</p>
-{% elif conn.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ conn.last_error }}{% if user.is_superuser %} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a>{% endif %}</p>{% endif %}
+{% if not conn.is_connected %}<p class="card warn small">{% translate "Meta is not connected yet: spend and leads from Facebook and Instagram will appear here by themselves once it is." %}{% if user.is_owner %} <a href="{% url 'marketing:meta' %}">{% translate "Connect Meta" %}</a>{% endif %}</p>
+{% elif conn.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ conn.last_error }}{% if user.is_owner %} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a>{% endif %}</p>{% endif %}
 
 <div class="fin-filters">
   <nav class="segmented" aria-label="{% translate 'Period' %}">

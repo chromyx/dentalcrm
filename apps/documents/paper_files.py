@@ -522,7 +522,7 @@ def reader_for(authorization):
         return None
     found = PaperReaderKey.objects.select_related("created_by").filter(key_hash=_key_hash(key.strip())).first()
     if found is None or found.expires_at <= timezone.now() or not (found.created_by.is_active
-                                                                    and found.created_by.is_superuser):
+                                                                    and found.created_by.is_owner):
         return None
     with recorder.system():
         found.last_used_at = timezone.now()

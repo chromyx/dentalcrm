@@ -6,7 +6,7 @@
 <div class="page-head">
   <h1>{% translate "Finances" %}</h1>
   <span class="actions"><a class="btn" href="{% url 'finance:costs' %}">{% translate "Clinic costs" %}</a> <a class="btn" href="{% url 'finance:doctors' %}">{% translate "Doctors" %}</a>
-    {% if user.is_superuser %}<a class="btn" href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">{% translate "Export to Excel (CSV)" %}</a>{% endif %}</span>
+    {% if user.is_owner %}<a class="btn" href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">{% translate "Export to Excel (CSV)" %}</a>{% endif %}</span>
 </div>
 
 <div class="fin-filters">

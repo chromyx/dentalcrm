@@ -24,7 +24,7 @@
   <a href="#warranty"><span class="ico">🛡</span><strong>{% translate "Warranty PDF" %}</strong><small>{% translate "At the end of every preventiv" %}</small></a>
   <a href="#preventiv"><span class="ico">📄</span><strong>{% translate "Preventiv defaults" %}</strong><small>{% translate "Validity, colours, currency" %}</small></a>
   <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
-  {% if user.is_superuser %}
+  {% if user.is_owner %}
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
   <a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>
   <a href="{% url 'clinic:whatsapp' %}"><span class="ico">💬</span><strong>WhatsApp</strong><small>{% translate "Klinika reminders sent by themselves" %}</small></a>
@@ -83,7 +83,7 @@
   </form>
 </section>
 
-{% if user.is_superuser %}<section class="card" id="icon">
+{% if user.is_owner %}<section class="card" id="icon">
   <h2>{% translate "App icon" %}</h2>
   <p class="muted">{% translate "The picture in the browser tab and on the phone's home screen when the CRM is installed. Any picture works: it is cut to a square from the centre. The stacked version of the logo looks best." %}</p>
   <p><img src="{% url 'core:app_icon' 192 %}?v={{ clinic.updated_at|date:'U' }}" alt="{% translate 'App icon' %}" width="72" height="72" style="border-radius:16px;border:1px solid var(--line)"></p>
@@ -114,7 +114,7 @@
     <p class="muted">{% translate "No rate yet. Add one before recording amounts in lek." %}</p>
   {% endif %}
   <p class="muted small">{% translate "Updated by itself every working day from the official rate of the Bank of Albania. A new rate applies from now on; amounts already recorded keep the rate they were converted with." %}</p>
-  {% if user.is_staff %}<form method="post" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="section" value="rate_update"><button class="btn small" type="submit">{% translate "Update from the Bank of Albania now" %}</button></form>{% endif %}
+  {% if user.is_admin %}<form method="post" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="section" value="rate_update"><button class="btn small" type="submit">{% translate "Update from the Bank of Albania now" %}</button></form>{% endif %}
   <details class="more"><summary>{% translate "Type a rate by hand" %}</summary>
   <form method="post" class="form">
     {% csrf_token %}<input type="hidden" name="section" value="rate">
@@ -133,7 +133,7 @@
   {% endif %}
 </section>
 
-{% if user.is_superuser %}
+{% if user.is_owner %}
 <section class="card">
   <h2>{% translate "Backups" %}</h2>
   {% include "backups/_problems.html" with status=backup_status %}

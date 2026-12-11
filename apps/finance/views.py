@@ -43,7 +43,7 @@ def overview(request):
     if not is_admin(request.user):
         return redirect("finance:mine")
     period, start, end = _period(request)
-    if request.GET.get("export") == "csv" and request.user.is_superuser:  # downloads are the Owner's
+    if request.GET.get("export") == "csv" and request.user.is_owner:  # downloads are the Owner's
         first, last = services.period_range(period, start=start, end=end)
         response = HttpResponse(services.export_csv(first, last), content_type="text/csv; charset=utf-8")
         name = f"finances-{first or 'all'}-{last or 'time'}.csv"

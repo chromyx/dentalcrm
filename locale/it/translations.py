@@ -58,8 +58,6 @@ IT = {
     "default preventiv currency": "valuta predefinita del preventivo",
     "preventiv validity (days)": "validità del preventivo (giorni)",
     "preventiv reference prefix": "prefisso del riferimento",
-    "References look like DDC1026-MF: prefix, month and year, patient initials.":
-        "I riferimenti sono come DDC1026-MF: prefisso, mese e anno, iniziali del paziente.",
     "suggest 'included services' above (EUR)": "suggerisci 'servizi inclusi' sopra (EUR)",
     "Only a suggestion when building a preventiv. Nothing is added automatically.":
         "Solo un suggerimento durante la creazione del preventivo. Nulla viene aggiunto automaticamente.",
@@ -2001,6 +1999,12 @@ IT.update({  # 2026-12-11 evening: doctor per treatment, doctor codes, booking f
 })
 
 IT.update({  # 2026-12-11 night: Kartela (KT1)
+    '%(count)s common treatments added, without prices: type each price and press Save.': '%(count)s trattamenti comuni aggiunti, senza prezzi: scrivi ogni prezzo e premi Salva.',
+    'References look like P1026-MF: prefix, month and year, patient initials.': 'I riferimenti sono come P1026-MF: prefisso, mese e anno, iniziali del paziente.',
+    'receipt number prefix': 'prefisso del numero di ricevuta',
+    'Klinika receipts are numbered like K2026-0001. A change applies to new receipts only.': 'Le ricevute di Klinika sono numerate come K2026-0001. Una modifica vale solo per le nuove ricevute.',
+    'Start with a list of common treatments': 'Inizia con un elenco di trattamenti comuni',
+    'About 40 treatments in Albanian, English and Italian, without prices, plus a consent form to edit. You type your own prices.': 'Circa 40 trattamenti in albanese, inglese e italiano, senza prezzi, più un modulo di consenso da modificare. I prezzi li scrivi tu.',
     'Help and support': 'Assistenza',
     'No account yet? Ask your administrator.': "Non hai ancora un account? Chiedi all'amministratore.",
     'Patients · Appointments · Payments': 'Pazienti · Appuntamenti · Pagamenti',

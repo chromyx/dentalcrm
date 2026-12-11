@@ -20,13 +20,22 @@
 4. **The CRM:** Phase 4, same repository and branch. Generate a **new** `DJANGO_SECRET_KEY` and a **new** `BACKUP_ENCRYPTION_KEY`, and give the backup key to the clinic owner.
 5. **Domain:** their own (`crm.theirclinic.com`), Phase 5.
 6. **First admin:** `ensure_admin` with the clinic owner's username. They then add their staff in **Settings → Users**.
+6b. **A clean start (since KT2, 2026-12-11):** a new install has **no DREAM data**: no doctors, no price list, no
+   texts, no Meta groups, no warranty PDF, no clinic name. Defaults are local: Albania (+355), lek, the
+   international part (Leads, Campaigns, Meta) off, preventiv prefix `P`, receipt prefix `K`. The clinic follows
+   **Settings → Getting started**. On an empty price list, **Start with a list of common treatments** adds ~40
+   treatments in Albanian, English and Italian **without prices**, plus an Albanian consent form to edit.
+   Never run `seed_dream` on another clinic: it is DREAM's own setup, for test copies only.
 7. **Branding in Settings** (no code changes needed):
    - clinic name, legal name, NIPT, address, contacts
    - logo and app icon
    - PDF colours
    - currency and validity
    - price list
-8. **Developer credit:** stays as yours by default. To change it per copy, set the variables `DEVELOPER_NAME`, `DEVELOPER_PHONE`, `DEVELOPER_PHONE_DISPLAY` and `DEVELOPER_EMAIL` in Coolify.
+8. **Kartela support card** (bottom right of every page, since KT1): shows "Kartela" with the support phone and
+   e-mail from the variables `DEVELOPER_PHONE`, `DEVELOPER_PHONE_DISPLAY` and `DEVELOPER_EMAIL` in Coolify.
+8b. **Roles (since KT3):** each login has a role, Owner / Admin / Staff (Settings → Users). Logins made there never
+   open Django's technical admin site: only platform people (`ensure_admin`, `createsuperuser`: us) do.
 9. **Their own integrations:** Meta and Google Calendar connected with **their** accounts, never yours.
 10. **Phase 6 checks**, then hand over the password-manager entries (admin login, backup key) to the clinic owner.
 

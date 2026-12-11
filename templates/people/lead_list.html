@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <h1>{% translate "Leads" %}</h1>
-  <span class="actions">{% if user.is_superuser %}<a class="btn" href="{% url 'core:data' %}#leads">{% translate "Excel" %}</a>{% endif %}
+  <span class="actions">{% if user.is_owner %}<a class="btn" href="{% url 'core:data' %}#leads">{% translate "Excel" %}</a>{% endif %}
   <a class="btn" href="{% url 'people:lead_board' %}">{% translate "Board" %}</a>
   <a class="btn primary" href="{% url 'people:lead_create' %}">+ {% translate "New lead" %}</a></span>
 </div>
@@ -19,7 +19,7 @@
     <option value="converted" {% if filters.status == "converted" %}selected{% endif %}>{% translate "Became patients" %}</option>
     <option value="lost" {% if filters.status == "lost" %}selected{% endif %}>{% translate "Lost" %}</option>
     <option value="old" {% if filters.status == "old" %}selected{% endif %}>{% translate "Old leads (before the CRM)" %}</option>
-    {% if user.is_superuser %}<option value="older" {% if filters.status == "older" %}selected{% endif %}>{% translate "Older leads (from your Meta files)" %}</option>{% endif %}
+    {% if user.is_owner %}<option value="older" {% if filters.status == "older" %}selected{% endif %}>{% translate "Older leads (from your Meta files)" %}</option>{% endif %}
     <option value="all" {% if filters.status == "all" %}selected{% endif %}>{% translate "All" %}</option>
   </select>
   <select name="source" aria-label="{% translate 'Source' %}">
@@ -38,13 +38,13 @@
   </select>
 </form>
 
-{% if user.is_superuser and page.object_list %}
+{% if user.is_owner and page.object_list %}
 <p class="pick-all"><label class="check-row"><input type="checkbox" id="pick-page"> {% translate "Select everyone on this page for an export" %}</label></p>
 {% endif %}
 <div class="list">
 {% for lead in page %}
   <div class="row has-meta">
-    {% if user.is_superuser %}<input type="checkbox" class="pick" value="{{ lead.person_id }}" aria-label="{% translate 'Select for an export' %}: {{ lead.person.display_name }}">{% endif %}
+    {% if user.is_owner %}<input type="checkbox" class="pick" value="{{ lead.person_id }}" aria-label="{% translate 'Select for an export' %}: {{ lead.person.display_name }}">{% endif %}
     {% include "people/_avatar.html" with person=lead.person %}
     <span class="row-main">
       <span><a class="row-cover" href="{% url 'people:detail' lead.person_id %}"><strong>{{ lead.person.display_name }}</strong></a>{% if lead.person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}{% if lead.converted_at %} <span class="pill">{% translate "Patient" %}</span>{% endif %}{% if lead.is_old %} <span class="pill">{% translate "Old" %}</span>{% endif %}{% if lead.is_older %} <span class="pill">{% translate "Older" %}</span>{% endif %}</span>
@@ -68,7 +68,7 @@
 {% endfor %}
 </div>
 {% include "partials/pager.html" %}
-{% if user.is_superuser %}
+{% if user.is_owner %}
 <div class="pick-bar" id="pick-bar" hidden>
   <span><strong id="pick-count">0</strong> {% translate "selected" %}</span>
   <button type="button" class="btn small" id="pick-clear">{% translate "Clear" %}</button>

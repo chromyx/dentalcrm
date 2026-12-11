@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404
 
 def is_admin(user):
     """Admin or Owner (Staff are neither)."""
-    return user.is_staff or user.is_superuser
+    return getattr(user, "is_admin", False)
 
 
 def admin_only(view):
@@ -31,7 +31,7 @@ ADMIN = "admin"  # tells the 403 page to say "ask an administrator"
 
 
 def can_see(user, person):
-    if person.owner_only and not user.is_superuser:
+    if person.owner_only and not user.is_owner:
         return False
     return is_admin(user) or not only_a_lead(person)
 
@@ -45,7 +45,7 @@ def only_a_lead(person):
 
 def check(request, person):
     """The person; "not found" for someone else's Owner-only person, "ask an administrator" for Staff and a lead."""
-    if person.owner_only and not request.user.is_superuser:
+    if person.owner_only and not request.user.is_owner:
         raise Http404
     if not can_see(request.user, person):
         raise PermissionDenied(ADMIN)
@@ -62,7 +62,7 @@ def person_for(request, pk, queryset=None):
 def visible_people(request, queryset, prefix=""):
     """A list of people (or of things with a person: prefix "person__") without those this user may not see."""
     user = request.user
-    if not user.is_superuser:
+    if not user.is_owner:
         queryset = queryset.filter(**{f"{prefix}owner_only": False})
     if not is_admin(user):
         from django.db.models import Exists, OuterRef

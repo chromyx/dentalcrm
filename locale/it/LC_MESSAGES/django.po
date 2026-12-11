@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 23:39+0100\n"
+"POT-Creation-Date: 2026-12-12 00:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/accounts/models.py:14 templates/accounts/users.html:20
+msgid "Owner"
+msgstr "Titolare"
+
+#: apps/accounts/models.py:15 templates/accounts/users.html:20
+msgid "Admin"
+msgstr "Amministratore"
+
+#: apps/accounts/models.py:16 templates/accounts/users.html:20
+msgid "Staff"
+msgstr "Personale"
+
+#: apps/accounts/models.py:20 apps/accounts/views_users.py:30
+msgid "role"
+msgstr "ruolo"
 
 #: apps/accounts/views_users.py:20
 msgid "Staff: daily work"
@@ -29,10 +45,6 @@ msgstr "Admin: anche listino, testi dei preventivi e impostazioni della clinica;
 #: apps/accounts/views_users.py:22
 msgid "Owner: everything, users, Meta, backups, history, downloads"
 msgstr "Titolare: tutto, utenti, Meta, backup, cronologia, download"
-
-#: apps/accounts/views_users.py:30
-msgid "role"
-msgstr "ruolo"
 
 #: apps/accounts/views_users.py:31
 msgid "starting password"
@@ -52,20 +64,20 @@ msgstr "può accedere"
 msgid "Another user already has this email."
 msgstr "Un altro utente ha già questa email."
 
-#: apps/accounts/views_users.py:82
+#: apps/accounts/views_users.py:81
 msgid "new password"
 msgstr "nuova password"
 
-#: apps/accounts/views_users.py:83
+#: apps/accounts/views_users.py:82
 msgid "At least 12 characters."
 msgstr "Almeno 12 caratteri."
 
-#: apps/accounts/views_users.py:111
+#: apps/accounts/views_users.py:110
 #, python-format
 msgid "New password set for %(name)s."
 msgstr "Nuova password impostata per %(name)s."
 
-#: apps/accounts/views_users.py:115
+#: apps/accounts/views_users.py:114
 #, python-format
 msgid "%(name)s saved."
 msgstr "%(name)s salvato."
@@ -341,7 +353,7 @@ msgid "services"
 msgstr "servizi"
 
 #: apps/catalogue/models.py:110 apps/clinic/models.py:29
-#: apps/core/models.py:171 apps/marketing/models.py:147
+#: apps/core/models.py:153 apps/marketing/models.py:147
 #: apps/people/models.py:21
 msgid "name"
 msgstr "nome"
@@ -480,7 +492,7 @@ msgstr "blocchi di testo"
 msgid "Added %(name)s."
 msgstr "Aggiunto %(name)s."
 
-#: apps/catalogue/views.py:37 apps/catalogue/views.py:58
+#: apps/catalogue/views.py:37 apps/catalogue/views.py:70
 #, python-format
 msgid "Saved %(name)s."
 msgstr "Salvato %(name)s."
@@ -489,24 +501,31 @@ msgstr "Salvato %(name)s."
 msgid "Category added."
 msgstr "Categoria aggiunta."
 
-#: apps/catalogue/views.py:68
+#: apps/catalogue/views.py:60
+#, python-format
+msgid ""
+"%(count)s common treatments added, without prices: type each price and press "
+"Save."
+msgstr "%(count)s trattamenti comuni aggiunti, senza prezzi: scrivi ogni prezzo e premi Salva."
+
+#: apps/catalogue/views.py:80
 #, python-format
 msgid "%(name)s removed from the price list. Old preventivi keep their copy."
 msgstr "%(name)s rimosso dal listino. I preventivi precedenti mantengono la loro copia."
 
-#: apps/catalogue/views.py:93
+#: apps/catalogue/views.py:105
 msgid "Package saved."
 msgstr "Pacchetto salvato."
 
-#: apps/catalogue/views.py:102
+#: apps/catalogue/views.py:114
 msgid "Package removed."
 msgstr "Pacchetto rimosso."
 
-#: apps/catalogue/views.py:117
+#: apps/catalogue/views.py:129
 msgid "Text saved."
 msgstr "Testo salvato."
 
-#: apps/catalogue/views.py:126
+#: apps/catalogue/views.py:138
 msgid "Text removed."
 msgstr "Testo rimosso."
 
@@ -598,7 +617,7 @@ msgstr "pagato ora"
 msgid "how they paid"
 msgstr "come ha pagato"
 
-#: apps/clinic/forms.py:65 apps/clinic/models.py:76
+#: apps/clinic/forms.py:65 apps/clinic/models.py:77
 msgid "pays the rest by"
 msgstr "paga il resto entro il"
 
@@ -679,44 +698,44 @@ msgstr "Parte di quanto pagato dai pazienti per i trattamenti di questo medico."
 msgid "doctors"
 msgstr "medici"
 
-#: apps/clinic/models.py:74
+#: apps/clinic/models.py:75
 msgid "QR link works"
 msgstr "Il link del QR funziona"
 
-#: apps/clinic/models.py:75
+#: apps/clinic/models.py:76
 msgid "NIVF of the fiscal invoice"
 msgstr "NIVF della fattura fiscale"
 
-#: apps/clinic/models.py:82 apps/finance/models.py:152
+#: apps/clinic/models.py:83 apps/finance/models.py:152
 #: templates/finance/_tab.html:27 templates/finance/_tab.html:49
 msgid "receipt"
 msgstr "ricevuta"
 
-#: apps/clinic/models.py:83
+#: apps/clinic/models.py:84
 msgid "receipts"
 msgstr "ricevute"
 
-#: apps/clinic/models.py:98
+#: apps/clinic/models.py:100
 msgid "automatic reminders are on"
 msgstr "promemoria automatici attivi"
 
-#: apps/clinic/models.py:99
+#: apps/clinic/models.py:101
 msgid "phone number ID"
 msgstr "ID del numero di telefono"
 
-#: apps/clinic/models.py:100
+#: apps/clinic/models.py:102
 msgid "From WhatsApp Manager → API setup (a number, not the phone number)."
 msgstr "Da WhatsApp Manager → Configurazione API (un numero, non il numero di telefono)."
 
-#: apps/clinic/models.py:102
+#: apps/clinic/models.py:104
 msgid "check-up template"
 msgstr "modello controllo"
 
-#: apps/clinic/models.py:103
+#: apps/clinic/models.py:105
 msgid "payment template"
 msgstr "modello pagamento"
 
-#: apps/clinic/models.py:104
+#: apps/clinic/models.py:106
 msgid "template language"
 msgstr "lingua del modello"
 
@@ -998,61 +1017,71 @@ msgstr "prefisso del riferimento"
 
 #: apps/core/models.py:110
 msgid ""
-"References look like DDC1026-MF: prefix, month and year, patient initials."
-msgstr "I riferimenti sono come DDC1026-MF: prefisso, mese e anno, iniziali del paziente."
+"References look like P1026-MF: prefix, month and year, patient initials."
+msgstr "I riferimenti sono come P1026-MF: prefisso, mese e anno, iniziali del paziente."
 
 #: apps/core/models.py:113
+msgid "receipt number prefix"
+msgstr "prefisso del numero di ricevuta"
+
+#: apps/core/models.py:114
+msgid ""
+"Klinika receipts are numbered like K2026-0001. A change applies to new "
+"receipts only."
+msgstr "Le ricevute di Klinika sono numerate come K2026-0001. Una modifica vale solo per le nuove ricevute."
+
+#: apps/core/models.py:117
 msgid "follow up a sent preventiv after (days)"
 msgstr "richiamare dopo l'invio del preventivo (giorni)"
 
-#: apps/core/models.py:114
+#: apps/core/models.py:118
 msgid ""
 "0 = off. Otherwise a follow-up is planned automatically when a preventiv is "
 "marked as sent."
 msgstr "0 = disattivato. Altrimenti un richiamo viene pianificato automaticamente quando un preventivo è segnato come inviato."
 
-#: apps/core/models.py:117
+#: apps/core/models.py:121
 msgid "suggest 'included services' above (EUR)"
 msgstr "suggerisci 'servizi inclusi' sopra (EUR)"
 
-#: apps/core/models.py:119
+#: apps/core/models.py:123
 msgid ""
 "Only a suggestion when building a preventiv. Nothing is added automatically."
 msgstr "Solo un suggerimento durante la creazione del preventivo. Nulla viene aggiunto automaticamente."
 
-#: apps/core/models.py:122
+#: apps/core/models.py:126
 msgid "PDF header colour"
 msgstr "colore intestazione PDF"
 
-#: apps/core/models.py:123
+#: apps/core/models.py:127
 msgid "PDF section colour"
 msgstr "colore sezioni PDF"
 
-#: apps/core/models.py:124
+#: apps/core/models.py:128
 msgid "PDF total colour"
 msgstr "colore totale PDF"
 
-#: apps/core/models.py:125
+#: apps/core/models.py:129
 msgid "show cents on PDFs"
 msgstr "mostra i centesimi nei PDF"
 
-#: apps/core/models.py:130 apps/core/models.py:131
+#: apps/core/models.py:134 apps/core/models.py:135
 msgid "clinic settings"
 msgstr "impostazioni della clinica"
 
-#: apps/core/models.py:172
+#: apps/core/models.py:154
 msgid "colour"
 msgstr "colore"
 
-#: apps/core/models.py:203
+#: apps/core/models.py:185
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:205
+#: apps/core/models.py:187
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:206 apps/finance/models.py:89 apps/finance/models.py:214
+#: apps/core/models.py:188 apps/finance/models.py:89 apps/finance/models.py:214
 #: apps/marketing/models.py:98 apps/people/forms.py:37
 #: apps/people/models.py:185 apps/people/models.py:192
 #: apps/visits/models.py:148
@@ -3774,7 +3803,7 @@ msgstr "Sì"
 msgid "Cancel"
 msgstr "Annulla"
 
-#: templates/accounts/auth_base.html:26
+#: templates/accounts/auth_base.html:27
 msgid "Patients · Appointments · Payments"
 msgstr "Pazienti · Appuntamenti · Pagamenti"
 
@@ -3930,18 +3959,6 @@ msgstr "tu"
 #: templates/accounts/users.html:20
 msgid "switched off"
 msgstr "disattivato"
-
-#: templates/accounts/users.html:20
-msgid "Owner"
-msgstr "Titolare"
-
-#: templates/accounts/users.html:20
-msgid "Admin"
-msgstr "Amministratore"
-
-#: templates/accounts/users.html:20
-msgid "Staff"
-msgstr "Personale"
 
 #: templates/accounts/users.html:22 templates/people/_note.html:6
 #: templates/people/_timeline.html:15 templates/quotations/version.html:23
@@ -4346,19 +4363,29 @@ msgstr "Solo attivi"
 msgid "No category"
 msgstr "Senza categoria"
 
-#: templates/catalogue/service_list.html:39
+#: templates/catalogue/service_list.html:40
 msgid "No services yet. Add the first one above."
 msgstr "Ancora nessun servizio. Aggiungi il primo qui sopra."
 
+#: templates/catalogue/service_list.html:42
+msgid "Start with a list of common treatments"
+msgstr "Inizia con un elenco di trattamenti comuni"
+
 #: templates/catalogue/service_list.html:43
+msgid ""
+"About 40 treatments in Albanian, English and Italian, without prices, plus a "
+"consent form to edit. You type your own prices."
+msgstr "Circa 40 trattamenti in albanese, inglese e italiano, senza prezzi, più un modulo di consenso da modificare. I prezzi li scrivi tu."
+
+#: templates/catalogue/service_list.html:49
 msgid "Categories"
 msgstr "Categorie"
 
-#: templates/catalogue/service_list.html:44 templates/clinic/whatsapp.html:48
+#: templates/catalogue/service_list.html:50 templates/clinic/whatsapp.html:48
 msgid "None yet."
 msgstr "Ancora nessuna."
 
-#: templates/catalogue/service_list.html:48
+#: templates/catalogue/service_list.html:54
 msgid "Add category"
 msgstr "Aggiungi categoria"
 
@@ -8642,9 +8669,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Validity"
 #~ msgstr "Validità"
-
-#~ msgid "Standard value of the treatment"
-#~ msgstr "Valore standard del trattamento"
 
 #~ msgid "Treatment plan"
 #~ msgstr "Piano di trattamento"

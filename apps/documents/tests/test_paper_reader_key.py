@@ -77,10 +77,10 @@ def test_wrong_old_or_missing_key_gets_nothing_and_key_cannot_approve(client, ow
 def test_key_stops_when_turned_off_or_owner_is_no_longer_owner(client, owner):
     key = make_key(client, owner)
     assert client.get(reverse("documents:reader_status"), **auth(key)).status_code == 200
-    owner.is_superuser = False
+    owner.role = "admin"
     owner.save()
     assert client.get(reverse("documents:reader_status"), **auth(key)).status_code == 404
-    owner.is_superuser = True
+    owner.role = "owner"
     owner.save()
     client.force_login(owner)
     client.post(reverse("documents:paper_reader_key"), {"action": "off"})
