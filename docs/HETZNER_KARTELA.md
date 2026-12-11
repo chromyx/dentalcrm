@@ -6,7 +6,7 @@ The plan is in [`PLAN_KARTELA.md`](PLAN_KARTELA.md). The original setup (server,
 Cloudflare R2 and backups on Backblaze B2. DREAM runs on it at `dentalcrm.2.28.204.105.sslip.io`.
 
 **Rule:** the server grows **when measurements say so** (step KT9 adds them), not before. Hosting stays a small part
-of the income: about 3–8% in every scenario of the 2026-12-11 analysis.
+of the income: about 5–8% of the income in every scenario of the 2026-12-11 analysis.
 
 ---
 
@@ -15,9 +15,15 @@ of the income: about 3–8% in every scenario of the 2026-12-11 analysis.
 1. **Check what you really pay.**
    - Hetzner Console → your project → the server: note its **type** (CPX22?).
    - Then **Billing → Invoices**: note the **monthly price**.
-   - Hetzner raised cloud prices on **1 April 2026** and again on **15 June 2026**. A server bought before a change can keep its old price.
+   - Hetzner raised cloud prices on **1 April 2026** (all servers, old ones too: CPX22 went from €5.99 to €7.99) and again on **15 June 2026** (only **new orders and rescales**: CPX22 now **€19.49** in Germany).
+   - If you pay about €8 + IPv4 + backups, you are on the **old price**. Keep it.
    - **Write the type and price at the end of this file** (section 6).
-2. **Do not resize ("Rescale") the server for now.** A rescale moves the server to **today's price list**, which can be much higher (see section 5). Resize only when step KT9's measurements show the need.
+2. **Do not resize ("Rescale") the server for now.** These move an old server to **today's price list**, which is about 2.4× higher for a CPX22:
+   - a rescale, up **or down**;
+   - moving it to a project with another currency;
+   - restoring a deleted server.
+
+   A rebuild does not. Resize only when step KT9's measurements show the need.
 3. **Two-step login on Hetzner:** Console → your account (top right) → Security → **Two-factor authentication**. Do the same on Coolify, Cloudflare, Backblaze and GitHub if anything is still missing (DEPLOY.md, "Security habits").
 4. **Hetzner backups stay on:** Server → Backups (7 daily copies, +20% of the server price). They are already on since 2026-11-20; just check.
 5. **Firewall:** Firewalls → `dentalcrm-web`.
@@ -57,7 +63,10 @@ of the income: about 3–8% in every scenario of the 2026-12-11 analysis.
 1. Console → **Networks** → Create network `kartela-private` (private addresses, free). Attach the current server.
 2. Console → **Add server**:
    - Nuremberg, Ubuntu 24.04;
-   - shared vCPU, **4 GB+ RAM** (type chosen from section 5 and the measurements);
+   - shared vCPU, 4 GB+ RAM. Type chosen from section 5:
+     - **CX33 (€8.49)** if Hetzner lets you order CX again (today "currently unavailable");
+     - otherwise **CPX22 (€19.49)**;
+     - or **CPX22 in Helsinki (€16.49)**, also in the EU, a little farther from Albania.
    - backups **on**;
    - attached to `kartela-private`;
    - **no public port** except SSH;
@@ -83,20 +92,47 @@ of the income: about 3–8% in every scenario of the 2026-12-11 analysis.
 | Database CPU > 50% at peak or memory full | Database server with **dedicated vCPU** (CCX line) and a **standby copy** on a second server |
 | ~100+ clinics | Compare with **dedicated servers** (Hetzner Robot): more power per euro. Ask Hetzner for a quote |
 
-**Estimated monthly budget** (to be replaced by real prices and measurements):
+**Example budget at today's list prices** (Germany, excl. VAT, servers + 20% backups + IPv4). The types are examples, to be replaced by the KT9 measurements:
 
-| Clinics | What | Hosting / month |
-|---|---|---|
-| 10 | 1 larger server + R2/B2 | ~€25–45 |
-| 25 | Program + database apart, WAL copy | ~€50–90 |
-| 50 | 2 program servers + database + standby copy | ~€100–180 |
-| 100 | + worker apart, dedicated vCPU or dedicated servers | ~€200–350 |
-| 250 | Small cluster, database with a copy | ~€400–800 |
+| Clinics | Example setup | Hosting / month | Income / month (≈ €60 a clinic) |
+|---|---|---|---|
+| 10 | Today's CPX22 (old price ≈ €8) + database CPX22 (€19.49) + backups | ≈ €35–40 | ≈ €600 |
+| 25 | Program CPX32 (€35.49) + database CPX32 (€35.49) + backups | ≈ €90 | ≈ €1,500 |
+| 50 | 2 × CPX32 program + LB11 (€7.49) + database CCX23 (€85.99) + standby CCX13 (€42.99) + backups | ≈ €240 | ≈ €3,000 |
+| 100 | 2 × CPX42 program (€69.49 each) + LB + worker CPX32 + database on 2 × dedicated AX42 (€99 each, €49 setup) | ≈ €430 | ≈ €6,000 |
+| 250 | 3 × CPX42 + LB + worker + database on 2 × AX102 (from €259, €129 setup) | ≈ €900 | ≈ €15,000 |
+
+**Storage** comes on top: at about 12 GB of photos per clinic a year (DREAM's figure), 250 clinics add about 3 TB a year, or roughly €60 a month on R2 + B2 after the first year, growing each year.
 
 Files (photos, X-rays) stay on **Cloudflare R2**: about $0.015 per GB a month, no download fees. Backups stay on
 **Backblaze B2**: about $6–7 per TB a month. Neither needs Hetzner.
 
-<!-- HETZNER-PRICES -->
+### Hetzner prices today (checked 2026-12-11 on hetzner.com, € a month excl. VAT)
+
+| Type | Germany | Helsinki | Note |
+|---|---|---|---|
+| CX23 / CX33 / CX43 / CX53 | 5.49 / 8.49 / 15.99 / 29.49 | same | Shown "currently unavailable" to order |
+| CPX22 / CPX32 / CPX42 | 19.49 / 35.49 / 69.49 | 16.49 / 29.99 / 58.99 | Helsinki 15% cheaper since 10 Nov 2026 |
+| CCX13 / CCX23 (dedicated vCPU) | 42.99 / 85.99 | 36.49 / 72.99 | For the database later |
+
+**Extras:**
+- **IPv4:** €0.50 a month (IPv6 free).
+- **Backups:** +20% of the server price.
+- **Snapshots:** €0.0143 per GB a month.
+- **Volumes:** €0.0572 per GB a month.
+- **Load Balancer LB11:** €7.49.
+- **Networks and firewalls:** included.
+- **Object Storage:** €6.49 a month base, 1 TB included. Not needed: R2 and B2 keep files and backups at two other companies.
+- **Dedicated servers:** AX42 €99 a month + €49 setup; AX102 from €259 + €129 setup.
+
+**Sources:**
+- <https://www.hetzner.com/cloud/regular-performance>
+- <https://www.hetzner.com/pressroom/statement-price-adjustment/>
+- <https://www.hetzner.com/pressroom/standardization-and-price-adjustment-of-our-server-products/>
+- <https://www.hetzner.com/pressroom/price-reduction-cloud-servers-in-helsinki-now-15-percent-cheaper/>
+- <https://docs.hetzner.com/cloud/billing/faq/>
+- <https://www.hetzner.com/dedicated-rootserver/matrix-ax/>
+
 
 ## 6. Write here what you found (step 1)
 

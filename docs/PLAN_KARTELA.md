@@ -21,7 +21,7 @@ approved all of it the same day. Server tasks for the owner: [`HETZNER_KARTELA.m
 |---|---|
 | 1 | **Name: Kartela.** Not "Dream Dental CRM". The trademark check and the domain are still to do (owner, see "What the owner does"). |
 | 2 | **One shared system for every clinic**, with each clinic's data in **its own PostgreSQL schema**, on its own sub-address (`emri.kartela.al`). This replaces the decision of 2026-10-26 ("one copy per clinic", [`NEW_CLINIC.md`](NEW_CLINIC.md)). A dedicated server stays available as an extra for a large clinic. |
-| 3 | **Fiscalization: we build it ourselves, later.** It is left out of the first version. Until then the fiscal invoice stays with the clinic's current fiscal system, and Kartela says so plainly. Licence costs are researched in Part 4. |
+| 3 | **Fiscalization: we build it ourselves, later.** It is left out of the first version. Until then the fiscal invoice stays with the clinic's current fiscal system, and Kartela says so plainly. **Research of 2026-12-11 (Part 4):** registering as a fiscal software producer needs a **company** (1 year old, 3 certified staff, 14M lek income a year, 4M-lek guarantee). The fastest route is a **joint venture with a certified producer**. |
 | 4 | **The owner sells Kartela personally.** To invoice clinics, the owner needs a NIPT; the accountant chooses the form (see "What the owner does"). |
 | 5 | **Prices by clinic size** (table below). Every plan has every clinical feature. Dental tourism is an add-on. Reception and assistant logins are free. |
 | 6 | **The pitch offer of 2026-12-01 is retired:** €49 → €99 a month, with a private server per clinic. Chapters 5 and 7 of the pitch video must be redone before it is shown (see Part 3). |
@@ -195,9 +195,74 @@ None of them says on its pages that it issues certified fiscal invoices.
 4. DREAM live (replacing its current fiscal invoices).
 5. Sale to other clinics as part of every plan.
 
-**What the licence costs and what it takes:** see the research section below (filled 2026-12-11).
+### What becoming a fiscal software producer takes (researched 2026-12-11)
 
-<!-- FISCAL-RESEARCH -->
+Sources (official, read in full):
+- **VKM 239/2020**, consolidated with VKM 433/2021 and 725/2023: <https://tatime.gov.al/wp-content/uploads/2026/10/Vendim-Nr-239-Dt-2020.03.20-perditesuar.pdf>
+- **Law 87/2019**, consolidated with 108/2020 and 83/2025: <https://tatime.gov.al/wp-content/uploads/2026/09/Ligj-Nr.87-2019-Per-faturen-dhe-sistemin-e-monitorimit-te-qarkullimit-i-ndryshuar.pdf>
+- The DPT page: <https://tatime.gov.al/fiskalizimi/>
+- e-Albania services 13692 / 13691 / 13378.
+
+**Who must register:**
+- Every producer and every maintainer of invoicing software registers with AKSHI and is certified by AKSHI and DPT **before** offering the software.
+- The software is certified again for **every new version**.
+- **Even software made only for the company's own use must be certified.** DREAM could not fiscalize with its own module without this either.
+- The text says "every legal entity" (*person juridik*), and e-Albania asks for a business NIPT. **In practice a company (sh.p.k.) is needed. A person selling personally cannot register.**
+
+**Conditions** (VKM 239/2020 as amended in 2023):
+
+| Condition | Requirement |
+|---|---|
+| Company age | Active for **at least 1 year**, with software development among its registered activities |
+| Staff | **At least 3 employees, employed 6+ months**: one certified for infrastructure, one for networks, one for web/mobile. 5 / 8 / 10 above 500 / 1,000 / 5,000 client businesses |
+| Income | Annual taxable income **over 14,000,000 lek** (≈ €155,000). The accountant confirms what "taxable income" counts |
+| Track record | Proof of similar software work (public-sector certificates, or private invoices + contracts) |
+| Documents | Audited financial statements (up to 3 years), not bankrupt, clean criminal record of company and administrator, staff contracts and certificates. In Albanian, notarized |
+| **Guarantee** | A bank or insurance guarantee to DPT, unconditional: **4,000,000 lek (≈ €44,000) up to 500 client businesses**; 10M up to 1,000; 40M up to 5,000; 50M above |
+| Not required | ISO 27001/9001, liability insurance, code escrow, an outside software audit |
+
+**Costs:**
+- Producer registration on e-Albania: **free**.
+- Test certificate: **free**.
+- Fiscal electronic certificate, **paid by each clinic** that issues invoices: **4,000 lek a year**.
+- **Not published** (ask a bank and a notary):
+  - the bank's yearly fee for the 4M-lek guarantee, and the cash it may block;
+  - notary and audit fees;
+  - the cost of certifying the 3 staff.
+
+**Duties once registered:**
+- Declare every client business on the tax office's platform.
+- Fix what AKSHI/DPT ask within 15 days (45 for big changes).
+- A yearly check.
+- **Serious breaches mean revocation after 60 days**, and the guarantee is paid out to the clients. Serious breaches include:
+  - uncertified versions;
+  - fewer clients declared than real;
+  - a guarantee not renewed.
+- Applications are examined within 5 working days. The real wait is the 1-year, 6-month-staff and income conditions.
+- DPT lists **55 certified producers/maintainers today**, 2 of them joint ventures (for example Vodafone, One, Asseco, Kreatx, easyPos).
+
+**What this means for Kartela:**
+
+The decision "we build it ourselves" stays as the goal, but **it needs a company that does not exist yet**:
+- the company must have 14M lek of income a year;
+- at about 5,440 ALL a month per clinic, that is **about 215 paying clinics**, or other income of the company;
+- it needs 3 certified employees;
+- it needs a 4M-lek guarantee.
+
+The realistic routes, in order:
+
+| Route | What | When |
+|---|---|---|
+| **1. Today** | The clinic keeps its current fiscal system, and Kartela says so plainly | Now (decided) |
+| **2. Joint venture (*bashkim operatorësh*)** | A notarized contract with an already certified producer. **Only one partner must meet the staff, income and track-record conditions.** Kartela is certified as the JV's software | When the first paying clinics exist; the fastest route to "our own" fiscal invoices |
+| **3. A certified provider's API** | E.g. easyPos's Cloud fiscalization API (price not published; its own products cost 7,000–15,000 lek a year). **The law allows invoices only through certified software, so whether Kartela may sit in front of another company's API needs a written answer from DPT or a lawyer** | Ask now, cheaply |
+| **4. Our own company, fully certified** | sh.p.k. + 1 year + 3 certified staff + 14M lek + guarantee | Long term |
+
+**For the owner:**
+- Ask the accountant/lawyer about route 2 (which certified producers would partner) and route 3 (DPT's answer).
+- Ask a bank for the cost of a 4M-lek guarantee.
+
+**No fiscal code is written before one route is confirmed.**
 
 ---
 
@@ -223,8 +288,13 @@ None of them says on its pages that it issues certified fiscal invoices.
 - [ ] **Domain:** buy `kartela.al` (and `kartela.com` if free) and put its DNS on Cloudflare (free), see HETZNER_KARTELA.md.
 - [ ] **NIPT:** with the accountant, register so you can invoice clinics personally (self-employed / small business). Ask:
   - VAT on the subscription;
-  - the turnover threshold;
-  - whether fiscalization registration later needs a company (sh.p.k.).
+  - the turnover threshold.
+
+  Fiscal registration **does** need a company (Part 4): ask when to open an sh.p.k.
+- [ ] **Fiscalization routes** (Part 4):
+  - a lawyer or DPT answers whether Kartela may send invoices through a certified provider's API;
+  - which certified producers would form a joint venture;
+  - what a bank charges for a 4M-lek guarantee.
 - [ ] **Legal:** a lawyer reads the terms, privacy policy and data processing agreement that Claude drafts (KT10). Albanian law 124/2024; health data.
 - [ ] **Founding clinics:** a list of 3–5 clinics to call when KT11 is done.
 - [ ] **DentalSoft export:** one real export (or screenshots of its export screen) from DREAM, for KP4.

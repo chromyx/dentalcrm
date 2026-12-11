@@ -158,7 +158,10 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
   (DentaDiary €12/24/40, doktor.al 3,000–10,000 L with a Turizëm Dentar plan, DentalSoft on request; none claims
   certified fiscalization) and Hetzner's 2026 price rises. Owner approved everything: name Kartela, schema per clinic,
   prices by size, fiscalization ours later, sells personally. Wrote `docs/PLAN_KARTELA.md` and `docs/HETZNER_KARTELA.md`;
-  ROADMAP and NEW_CLINIC updated. Docs only, no code.
+  ROADMAP and NEW_CLINIC updated. Docs only, no code. Researched after: a fiscal software producer must be a **company**
+  (1 year, 3 certified staff, 14M lek income/yr, 4M-lek guarantee; registration free) → fastest route a joint venture
+  with a certified producer (PLAN_KARTELA Part 4); Hetzner CPX22 is €19.49 for new orders/rescales (old servers keep
+  ≈€7.99: don't rescale). Gave the owner ChatGPT prompts for the Kartela logo.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split
