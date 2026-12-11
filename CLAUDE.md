@@ -110,13 +110,13 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   Albanian and Lek**. **Part 3:** the whole program in Albanian, medical history (allergies in red on the file and in
   Klinika) + treatments by tooth, doctor logins (Settings → Doctors → Login), patient import from Excel/CSV (Settings →
   Data → Import patients), Getting started checklist on Settings, switch for the international part (Clinic details).
-  Then (on `develop`, not `main`): clinical note + doctor on each visit, consent forms (Settings → Preventiv texts,
+  Then: clinical note + doctor on each visit, consent forms (Settings → Preventiv texts,
   kind Consent form; printed from Documents → Consent forms), **B7 merge** (Details → Merge with another file).
-  Waiting: owner's answer **D6 (doctors' pay rules)**; fiscal receipts once the company is registered
+  Doctors' pay (D6): **not wanted for now** (owner, 2026-12-11; don't remind). Waiting: fiscal receipts once the company is registered
   (`docs/FISCALIZATION_BRIEF.md`); treatment plans from a preventiv (B6 rest).
 
-**Next:** Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3) and tries it on the live site,
-answers D6 (doctors' pay), gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
+**Next:** Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record and merge) and tries it on the live site,
+gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
 Price list, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
 from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; merge name-variant pairs if they are the same person (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli: Details → Merge with another file, once on `main`); the clinic writes its consent texts (Settings → Preventiv texts, kind Consent form); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); Then F3 hardening + E1 integration health, B3 custom fields, B6 treatment plans.
 
@@ -137,7 +137,8 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
   note is now the **clinical note**, shown with the doctor on the Visits tab (Klinika already saved the doctor's note
   there); **consent forms** (`TextBlock.Kind.CONSENT`, Albanian title/text, English text optional for consent; PDF
   `documents:consent_pdf`, Albanian for local patients; never ticked on a preventiv); **B7 merge**
-  (`people.services.merge`, `people:merge`, Admin/Owner). 546 tests; tried in the browser. Pushed to `develop`.
+  (`people.services.merge`, `people:merge`, Admin/Owner). 546 tests; tried in the browser. Owner: no doctors' pay for
+  now (D6 dropped, no reminders); update main. Pushed to `develop` and `main`.
 - **2026-12-11 (Part 3, the product)** — Owner said "finish the plan and update main". Albanian everywhere (1,404 texts
   translated by 4 helpers, checked for placeholders; menu "Leads" now "Leadet"); medical history on Person (allergies,
   medicines, illnesses; allergies asked in Klinika for new patients and shown in red) and "Treatments by tooth" on the
