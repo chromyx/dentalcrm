@@ -166,7 +166,7 @@ class Lead(ArchivableModel, SampleDataMixin):
     is_old = models.BooleanField(_("old lead"), default=False, db_index=True,
                                  help_text=_("Arrived before the CRM started: kept apart from the daily lists."))
     is_older = models.BooleanField(_("older lead"), default=False, db_index=True,
-                                   help_text=_("From the Owner's Meta files, not a Dream Dental form: only the Owner sees it."))
+                                   help_text=_("From the Owner's Meta files, not one of the clinic's own forms: only the Owner sees it."))
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

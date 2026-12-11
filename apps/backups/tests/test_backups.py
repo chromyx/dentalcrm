@@ -205,6 +205,20 @@ class TestFailuresAndStatus:
         with pytest.raises(crypto.BackupKeyError):
             crypto.decrypt_file(storages["backups"].path(f"{run.folder}/{service.DB_FILE}"), tmp_path / "x", key="F" * 43 + "=")
 
+    def test_backups_made_before_kartela_still_open(self, tmp_path):
+        """New files start with the Kartela header; files from the DREAM-only days (old header) restore as before."""
+        plain = tmp_path / "plain.bin"
+        plain.write_bytes(b"patient data" * 1000)
+        crypto.encrypt_file(plain, tmp_path / "new.enc")
+        assert (tmp_path / "new.enc").read_bytes().startswith(b"KRTBK1")
+        old = tmp_path / "old.enc"
+        old.write_bytes(b"DDCBK1" + (tmp_path / "new.enc").read_bytes()[6:])
+        crypto.decrypt_file(old, tmp_path / "back.bin")
+        assert (tmp_path / "back.bin").read_bytes() == plain.read_bytes()
+        (tmp_path / "junk.enc").write_bytes(b"NOTOURS" * 10)
+        with pytest.raises(crypto.BackupKeyError):
+            crypto.decrypt_file(tmp_path / "junk.enc", tmp_path / "x")
+
     def test_status_problems(self):
         assert set(service.status()["problems"]) >= {"no_backup", "restore_test_old"}
         run = BackupRun.objects.create(kind="daily", status="ok", finished_at=timezone.now())

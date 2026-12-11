@@ -30,7 +30,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             # Marin: options A/B, comparison with the earlier quote, payment per visit
             marin = services.create_quotation(Person.objects.create(first_name="Marin", last_name="Radulovic", preferred_language="it"))
-            marin.title, marin.subtitle = "Controfferta Dream Dental", "4 impianti + 4 monconi + barra in titanio – due opzioni di materiale"
+            marin.title, marin.subtitle = "Controfferta", "4 impianti + 4 monconi + barra in titanio – due opzioni di materiale"
             marin.previous_quote_amount = Decimal("5045")
             marin.save()
             services.add_service_line(marin, svc("Premium titanium dental implant + abutment"), 4, visit_no=1)

@@ -13,7 +13,8 @@ from apps.core import secrets
 from . import google
 from .models import GoogleConnection, GoogleEvent
 
-CALENDAR_NAME = "Dream Dental CRM"
+CALENDAR_NAME = "Kartela"
+OLD_CALENDAR_NAMES = ("Dream Dental CRM",)  # made before the rename: a reconnect reuses it, never a second calendar
 PAST_DAYS, FUTURE_DAYS = 30, 365
 
 
@@ -42,7 +43,8 @@ def finish_connect(code, redirect_uri):
     except google.GoogleError:
         conn.account_email = ""
     calendars = google.request("GET", f"{google.API}/users/me/calendarList", token).get("items", [])
-    found = next((c for c in calendars if c.get("summary") == CALENDAR_NAME), None)
+    found = next((c for c in calendars if c.get("summary") == CALENDAR_NAME), None) or next(
+        (c for c in calendars if c.get("summary") in OLD_CALENDAR_NAMES), None)
     if found is None:
         found = google.request("POST", f"{google.API}/calendars", token,
                                body={"summary": CALENDAR_NAME, "timeZone": settings.TIME_ZONE})

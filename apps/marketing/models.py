@@ -68,7 +68,7 @@ class MetaForm(models.Model):
     status = models.CharField(max_length=20, blank=True)
     import_enabled = models.BooleanField(_("import leads"), default=True)
     is_older = models.BooleanField(_("Older leads"), default=False,
-                                   help_text=_("Not Dream Dental (e.g. the French webinars): its leads are Older, only the Owner sees them."))
+                                   help_text=_("Not one of the clinic's own forms (e.g. another business's webinars): its leads are Older, only the Owner sees them."))
     last_lead_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -140,7 +140,7 @@ ZERO = Decimal("0")
 
 
 class CampaignGroup(models.Model):
-    """A brand or line of ads, e.g. "Dream Dental Deni" and "Dream Dental IT". A lead or a campaign belongs to the first
+    """A brand or line of ads, e.g. one per Facebook page or language ("IT"). A lead or a campaign belongs to the first
     group whose word appears (as a whole word, any capitals) in its campaign, ad set, ad or form name. The rest is
     "Other campaigns". Edited in Settings → Meta."""
 
@@ -148,7 +148,7 @@ class CampaignGroup(models.Model):
     words = models.CharField(_("words"), max_length=200, help_text=_("Comma-separated, e.g. Deni or IT"))
     order = models.PositiveSmallIntegerField(default=0)
     # For ads whose spend Meta can't give the CRM: every lead of the group costs this much, and what was spent
-    # before `counted_from` is one starting amount (e.g. Dream Dental IT: €4 a lead, €1,277 spent until 26.10.2026).
+    # before `counted_from` is one starting amount (e.g. €4 a lead, plus what was spent until the CRM started).
     cost_per_lead = models.DecimalField(_("fixed cost per lead (€)"), max_digits=8, decimal_places=2, null=True, blank=True)
     spent_before = models.DecimalField(_("spent before (€)"), max_digits=10, decimal_places=2, null=True, blank=True)
     counted_from = models.DateField(_("counted from"), null=True, blank=True)

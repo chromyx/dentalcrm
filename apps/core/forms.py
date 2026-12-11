@@ -23,6 +23,10 @@ class ClinicDetailsForm(forms.ModelForm):
                   "international_part"]
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["name"].required = True  # empty only on a brand-new install, until Getting started is done
+
 
 class PreventivDefaultsForm(forms.ModelForm):
     class Meta:

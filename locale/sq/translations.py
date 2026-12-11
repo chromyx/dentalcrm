@@ -791,7 +791,7 @@ SQ.update({
     'form': 'formulari',
     'import leads': 'importo leadet',
     'Older leads': 'Leadet më të vjetra',
-    'Not Dream Dental (e.g. the French webinars): its leads are Older, only the Owner sees them.': 'Jo Dream Dental (p.sh. webinarët francezë): leadet e tij janë “Më të vjetra”, i sheh vetëm Pronari.',
+    "Not one of the clinic's own forms (e.g. another business's webinars): its leads are Older, only the Owner sees them.": 'Nuk është formular i klinikës (p.sh. webinarët e një biznesi tjetër): leadet e tij janë “Më të vjetra”, i sheh vetëm Pronari.',
     'Entered by hand': 'Futur me dorë',
     'campaign': 'fushata',
     'spend': 'shpenzimi',
@@ -903,7 +903,7 @@ SQ.update({
     'old lead': 'lead i vjetër',
     'Arrived before the CRM started: kept apart from the daily lists.': 'Erdhi para se të fillonte CRM: mbahet larg listave të përditshme.',
     'older lead': 'lead më i vjetër',
-    "From the Owner's Meta files, not a Dream Dental form: only the Owner sees it.": 'Nga skedarët e Meta-s të Pronarit, jo nga një formular i Dream Dental: e sheh vetëm Pronari.',
+    "From the Owner's Meta files, not one of the clinic's own forms: only the Owner sees it.": 'Nga skedarët e Meta-s të Pronarit, jo nga një formular i klinikës: e sheh vetëm Pronari.',
     'lead': 'lead',
     'leads': 'leadet',
     'pinned': 'i fiksuar',
@@ -1431,7 +1431,6 @@ SQ.update({
     'All advertising, past expense included': 'Gjithë reklama, përfshirë shpenzimin e kaluar',
     'in this period': 'në këtë periudhë',
     'before the CRM': 'para CRM-së',
-    'Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign name share what their group spent, so every euro is counted once. Groups are set in Settings → Meta.': 'Dream Dental IT kushton një shumë fikse prej €4 për lead. Leadet nga formularë pa emër fushate ndajnë atë që shpenzoi grupi i tyre, kështu që çdo euro llogaritet një herë. Grupet caktohen te Cilësimet → Meta.',
     'No campaigns in this period.': 'Asnjë fushatë në këtë periudhë.',
     'New payment': 'Pagesë e re',
     'Save payment': 'Ruaj pagesën',
@@ -1476,7 +1475,7 @@ SQ.update({
     'Connect': 'Lidh',
     'Connect again': 'Lidh përsëri',
     'Connect with Google': 'Lidhu me Google',
-    "You log in with the clinic's Google account. The CRM creates a calendar called “Dream Dental CRM” in it (or uses it if it exists).": 'Hyni me llogarinë Google të klinikës. CRM krijon aty një kalendar me emrin “Dream Dental CRM” (ose e përdor nëse ekziston).',
+    "You log in with the clinic's Google account. Kartela creates a calendar called “Kartela” in it (or uses the one it made before).": 'Hyni me llogarinë Google të klinikës. Kartela krijon aty një kalendar me emrin “Kartela” (ose përdor atë që krijoi më parë).',
     'Privacy and sync': 'Privatësia dhe sinkronizimi',
     'Patient names in events': 'Emrat e pacientëve në ngjarje',
     'Sync is on': 'Sinkronizimi është i ndezur',
@@ -1512,7 +1511,7 @@ SQ.update({
     'New leads are fetched every 2 minutes, ad spend every morning.': 'Leadet e reja merren çdo 2 minuta, shpenzimet e reklamave çdo mëngjes.',
     'Not connected yet. Follow docs/META.md to create the access key in Meta Business Settings, then paste it below.': 'Ende nuk është lidhur. Ndiqni docs/META.md për të krijuar çelësin e hyrjes në Meta Business Settings, pastaj ngjiteni më poshtë.',
     'Leads from Meta files (CSV)': 'Leade nga skedarët e Meta (CSV)',
-    "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. Dream Dental forms become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances.": 'Për leadet që Meta nuk i jep më: shkarkoni në Meta leadet e çdo formulari si CSV dhe shtoni skedarët këtu. Leadet që janë tashmë në CRM nuk dyfishohen dhe mbajnë etiketat e tyre; leadet prove të Meta kapërcehen. Formularët e Dream Dental bëhen leade të zakonshme (I vjetër kur janë nga para CRM-së); çdo formular tjetër bëhet Më i vjetër: këto i shihni vetëm ju dhe nuk llogariten kurrë te Fushatat apo Financat.',
+    "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. The clinic's own forms (those of a campaign group) become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances.": 'Për leadet që Meta nuk i jep më: shkarkoni në Meta leadet e çdo formulari si CSV dhe shtoni skedarët këtu. Leadet që janë tashmë në CRM nuk dyfishohen dhe mbajnë etiketat e tyre; leadet prove të Meta kapërcehen. Formularët e vetë klinikës (ata të një grupi fushatash) bëhen leade të zakonshme (I vjetër kur janë nga para CRM-së); çdo formular tjetër bëhet Më i vjetër: këto i shihni vetëm ju dhe nuk llogariten kurrë te Fushatat apo Financat.',
     'Import the files': 'Importo skedarët',
     'Change the access key': 'Ndrysho çelësin e hyrjes',
     'Check and connect': 'Kontrollo dhe lidh',
@@ -1525,7 +1524,7 @@ SQ.update({
     'Meta counts': 'Numëron Meta',
     'Too old for Meta to give': "Shumë të vjetra që Meta t'i japë",
     'In the CRM': 'Në CRM',
-    'Not Dream Dental: its leads are Older, only you see them.': 'Nuk është Dream Dental: leadet e tij janë Më i vjetër, i shihni vetëm ju.',
+    "Not one of the clinic's own forms: its leads are Older, only you see them.": 'Nuk është formular i klinikës: leadet e tij janë Më i vjetër, i shihni vetëm ju.',
     'last lead': 'leadi i fundit',
     'All forms': 'Të gjithë formularët',
     'No lead forms found on this page yet.': 'Ende nuk u gjet asnjë formular leadesh në këtë faqe.',
@@ -1878,6 +1877,12 @@ SQ.update({  # 2026-12-11 evening: doctor per treatment, doctor codes, booking f
     'A new patient? Register them in Klinika (+ New patient) and book the next appointment there.': 'Pacient i ri? Regjistrojeni te Klinika (+ Pacient i ri) dhe rezervoni atje takimin e radhës.',
     'Appointment saved.': 'Takimi u ruajt.',
     'Change prices': 'Ndrysho çmimet',
+})
+
+SQ.update({  # 2026-12-11 night: Kartela (KT1)
+    'Help and support': 'Ndihmë dhe mbështetje',
+    'No account yet? Ask your administrator.': 'Nuk keni ende llogari? Pyesni administratorin.',
+    'Patients · Appointments · Payments': 'Pacientët · Takimet · Pagesat',
 })
 
 if __name__ == "__main__":

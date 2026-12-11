@@ -4,21 +4,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
-  <meta name="theme-color" content="#bfa2a4">
+  <title>{% block title %}{% endblock %} · {% if clinic.name %}{{ clinic.name }} · {% endif %}Kartela</title>
+  <meta name="theme-color" content="#0f1d2e">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="{% url 'core:app_icon' 32 %}?v={{ clinic.updated_at|date:'U' }}">
   <link rel="apple-touch-icon" href="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
 <body class="auth" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
-{% comment %}The way in. The clinic's logo fills one side (its own background colour becomes the panel's), the form the
-other. On a phone the logo sits on top and the form comes up over it as a sheet.{% endcomment %}
+{% comment %}The way in (KT1). Kartela, the program, on a navy panel; under it the clinic's own logo on a card in the
+logo's own background colour (any clinic's logo), or its name. On a phone the panel sits on top, the form under it.{% endcomment %}
 <div class="auth-shell">
-  <aside class="auth-brand" id="auth-brand">
-    {% if clinic.logo %}<img id="auth-logo" src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}"
-      onerror="this.remove();document.getElementById('auth-word').hidden=false">{% endif %}
-    <div class="auth-word" id="auth-word"{% if clinic.logo %} hidden{% endif %}><span>DREAM</span><small>Dental clinic &amp; Aesthetic</small></div>
+  <aside class="auth-brand">
+    {% if clinic.logo or clinic.name %}<div class="auth-kartela">{% include "partials/kartela_logo.html" %}</div>{% endif %}
+    <div class="auth-clinic">
+      {% if not clinic.logo and not clinic.name %}<div class="auth-alone">{% include "partials/kartela_logo.html" %}</div>{% endif %}
+      {% if clinic.logo %}<div class="auth-logo-card" id="auth-logo-card"><img id="auth-logo" src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}"
+        onerror="this.parentNode.replaceWith(document.getElementById('auth-word'));document.getElementById('auth-word').hidden=false"></div>{% endif %}
+      <div class="auth-word" id="auth-word"{% if clinic.logo or not clinic.name %} hidden{% endif %}>{{ clinic.name }}</div>
+    </div>
+    <p class="auth-tag">{% translate "Patients · Appointments · Payments" %}</p>
   </aside>
   <main class="auth-main">
     <div class="auth-top">{% include "partials/language_switch.html" %}</div>
@@ -31,7 +36,7 @@ other. On a phone the logo sits on top and the form comes up over it as a sheet.
 {% include "partials/developer_credit.html" %}
 <script src="{% static 'js/app.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
 <script>
-  // The panel takes the exact colour of the logo's own background, so the logo has no visible edge (any clinic's logo).
+  // The logo's card takes the exact colour of the logo's own background, so the logo has no visible edge.
   (function () {
     var img = document.getElementById("auth-logo");
     if (!img) { return; }
@@ -41,12 +46,8 @@ other. On a phone the logo sits on top and the form comes up over it as a sheet.
         var x = c.getContext("2d"); x.imageSmoothingEnabled = false;
         x.drawImage(img, 0, 0, 8, 8, 0, 0, 8, 8);  // the corner at its real size: the exact colour, no blending
         var p = x.getImageData(4, 4, 1, 1).data;
-        if (p[3] > 250) {
-          var colour = "rgb(" + p[0] + "," + p[1] + "," + p[2] + ")";
-          document.getElementById("auth-brand").style.background = colour;
-          document.querySelector('meta[name="theme-color"]').content = colour;
-        }
-      } catch (e) { /* keep the default mauve */ }
+        if (p[3] > 250) { document.getElementById("auth-logo-card").style.background = "rgb(" + p[0] + "," + p[1] + "," + p[2] + ")"; }
+      } catch (e) { /* keep the white card */ }
     }
     if (img.complete) { match(); } else { img.addEventListener("load", match); }
   })();

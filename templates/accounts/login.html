@@ -3,7 +3,7 @@
 {% block title %}{% translate "Log in" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Log in" %}</h1>
-<p class="lead">{% blocktranslate with name=clinic.name %}The {{ name }} team's CRM. No account yet? Ask your administrator.{% endblocktranslate %}</p>
+<p class="lead">{% if clinic.name %}{% blocktranslate with name=clinic.name %}The {{ name }} team's CRM. No account yet? Ask your administrator.{% endblocktranslate %}{% else %}{% blocktranslate %}No account yet? Ask your administrator.{% endblocktranslate %}{% endif %}</p>
 <form method="post" class="auth-form" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="error" role="alert">{% translate "Wrong username or password." %}</div>{% endif %}

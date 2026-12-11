@@ -29,7 +29,7 @@ def png(size=(40, 20), fmt="PNG"):
 
 def test_settings_singleton_has_clinic_defaults():
     clinic = ClinicSettings.get()
-    assert clinic.name == "DREAM DENTAL CLINIC"
+    assert clinic.name == ""  # a new clinic types its own name (Getting started)
     assert clinic.default_currency == "EUR"
     assert clinic.quote_validity_days == 7
     assert clinic.quote_reference_prefix == "DDC"

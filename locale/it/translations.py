@@ -1078,7 +1078,7 @@ IT = {
     'In Google Cloud, add this exact address as an “Authorised redirect URI”:': 'In Google Cloud, aggiungi esattamente questo indirizzo come “URI di reindirizzamento autorizzato”:',
     'Connect again': 'Collega di nuovo',
     'Connect with Google': 'Collega con Google',
-    "You log in with the clinic's Google account. The CRM creates a calendar called “Dream Dental CRM” in it (or uses it if it exists).": "Accedi con l'account Google della clinica. Il CRM vi crea un calendario chiamato “Dream Dental CRM” (o lo usa se esiste).",
+    "You log in with the clinic's Google account. Kartela creates a calendar called “Kartela” in it (or uses the one it made before).": "Accedi con l'account Google della clinica. Kartela vi crea un calendario chiamato “Kartela” (o usa quello creato in precedenza).",
     'Privacy and sync': 'Privacy e sincronizzazione',
     'Patient names in events': 'Nomi dei pazienti negli eventi',
     'Sync is on': 'Sincronizzazione attiva',
@@ -1297,7 +1297,6 @@ IT = {
     "past expense": "spesa passata",
     "Counted in the costs, not in cost per lead or per patient.": "Conteggiata nei costi, non nel costo per contatto o per paziente.",
     "All advertising, past expense included": "Tutta la pubblicità, spesa passata inclusa",
-    "Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign name share what their group spent, so every euro is counted once. Groups are set in Settings → Meta.": "Dream Dental IT costa 4 € fissi per contatto. I contatti dai moduli senza nome di campagna si dividono la spesa del loro gruppo: ogni euro è contato una sola volta. I gruppi si impostano in Impostazioni → Meta.",
     "before the CRM": "prima del CRM",
     "All ads ever": "Tutta la pubblicità di sempre",
     "every campaign, from the start, past expense included": "ogni campagna, dall'inizio, spesa passata inclusa",
@@ -1379,9 +1378,9 @@ IT = {
     "Choose one or more CSV files downloaded from Meta.": "Scegli uno o più file CSV scaricati da Meta.",
     "%(added)s leads added (%(old)s Old, %(older)s Older), %(already)s were already in the CRM, %(tests)s Meta test leads skipped.": "%(added)s contatti aggiunti (%(old)s vecchi, %(older)s più vecchi), %(already)s erano già nel CRM, %(tests)s contatti di prova di Meta saltati.",
     "older lead": "contatto più vecchio",
-    "From the Owner's Meta files, not a Dream Dental form: only the Owner sees it.": "Dai file Meta del Titolare, non da un modulo Dream Dental: lo vede solo il Titolare.",
+    "From the Owner's Meta files, not one of the clinic's own forms: only the Owner sees it.": 'Dai file Meta del Titolare, non da un modulo della clinica: lo vede solo il Titolare.',
     "Leads from Meta files (CSV)": "Contatti dai file Meta (CSV)",
-    "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. Dream Dental forms become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances.": "Per i contatti che Meta non fornisce più: scarica in Meta i contatti di ogni modulo come CSV e aggiungi qui i file. I contatti già nel CRM non vengono duplicati e mantengono le loro etichette; i contatti di prova di Meta vengono saltati. I moduli Dream Dental diventano contatti normali (vecchi se di prima del CRM); ogni altro modulo diventa «più vecchio»: li vedi solo tu e non contano mai in Campagne o Finanze.",
+    "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. The clinic's own forms (those of a campaign group) become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances.": 'Per i contatti che Meta non fornisce più: scarica in Meta i contatti di ogni modulo come CSV e aggiungi qui i file. I contatti già nel CRM non vengono duplicati e mantengono le loro etichette; i contatti di prova di Meta vengono saltati. I moduli della clinica (quelli di un gruppo di campagne) diventano contatti normali (vecchi se di prima del CRM); ogni altro modulo diventa «più vecchio»: li vedi solo tu e non contano mai in Campagne o Finanze.',
     "Import the files": "Importa i file",
     "None": "Nessuna",
     "Download Excel": "Scarica Excel",
@@ -1391,11 +1390,11 @@ IT = {
     "Every table as a CSV file that opens in Excel, in one ZIP: a complete copy for safekeeping, not for daily work. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md.": "Ogni tabella come file CSV che si apre in Excel, in un unico ZIP: una copia completa da conservare, non per il lavoro quotidiano. Foto e documenti si esportano per paziente: scheda paziente → Dettagli → «Scarica tutto su questo paziente». Il significato di ogni tabella è in docs/DATA.md.",
     "Already exported": "Già esportato",
     "Older leads": "Contatti più vecchi",
-    "Not Dream Dental (e.g. the French webinars): its leads are Older, only the Owner sees them.": "Non Dream Dental (es. i webinar francesi): i suoi contatti sono «più vecchi», li vede solo il Titolare.",
+    "Not one of the clinic's own forms (e.g. another business's webinars): its leads are Older, only the Owner sees them.": "Non è un modulo della clinica (es. i webinar di un'altra attività): i suoi contatti sono «più vecchi», li vede solo il Titolare.",
     "Campaign without a name": "Campagna senza nome",
     "Order": "Ordine",
     "none ticked = all": "nessuna spunta = tutti",
-    "Not Dream Dental: its leads are Older, only you see them.": "Non Dream Dental: i suoi contatti sono «più vecchi», li vedi solo tu.",
+    "Not one of the clinic's own forms: its leads are Older, only you see them.": 'Non è un modulo della clinica: i suoi contatti sono «più vecchi», li vedi solo tu.',
     "Exported": "Esportato",
     "Export without that selection": "Esporta senza quella selezione",
     "Select everyone on this page for an export": "Seleziona tutti in questa pagina per un'esportazione",
@@ -1999,6 +1998,12 @@ IT.update({  # 2026-12-11 evening: doctor per treatment, doctor codes, booking f
     'A new patient? Register them in Klinika (+ New patient) and book the next appointment there.': 'Un nuovo paziente? Registralo in Klinika (+ Nuovo paziente) e prenota lì il prossimo appuntamento.',
     'Appointment saved.': 'Appuntamento salvato.',
     'Change prices': 'Cambia i prezzi',
+})
+
+IT.update({  # 2026-12-11 night: Kartela (KT1)
+    'Help and support': 'Assistenza',
+    'No account yet? Ask your administrator.': "Non hai ancora un account? Chiedi all'amministratore.",
+    'Patients · Appointments · Payments': 'Pazienti · Appuntamenti · Pagamenti',
 })
 
 if __name__ == "__main__":

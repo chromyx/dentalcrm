@@ -59,7 +59,7 @@
   <h2>2. {% translate "Connect" %}</h2>
   <form method="post">{% csrf_token %}<input type="hidden" name="action" value="connect">
     <button class="btn primary" type="submit">{% if conn.is_connected %}{% translate "Connect again" %}{% else %}{% translate "Connect with Google" %}{% endif %}</button></form>
-  <p class="muted small">{% translate "You log in with the clinic's Google account. The CRM creates a calendar called “Dream Dental CRM” in it (or uses it if it exists)." %}</p>
+  <p class="muted small">{% translate "You log in with the clinic's Google account. Kartela creates a calendar called “Kartela” in it (or uses the one it made before)." %}</p>
 </section>
 {% endif %}
 

@@ -56,7 +56,7 @@ def render_test_pdf() -> bytes:
       h1 { color: #0f766e; }
       td { padding: 4px 12px 4px 0; }
     </style></head><body>
-      <h1>DREAM DENTAL CLINIC</h1>
+      <h1>Kartela</h1>
       <p>PDF engine test · Prova del motore PDF</p>
       <table>
         <tr><td>Accenti</td><td>àèéìòù ÀÈÉÌÒÙ</td></tr>

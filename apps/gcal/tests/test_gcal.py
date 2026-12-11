@@ -68,9 +68,26 @@ def person():
 
 
 def test_connect_keeps_keys_encrypted_and_creates_the_calendar(connected):
-    assert connected.is_connected and connected.calendar_name == "Dream Dental CRM"
+    assert connected.is_connected and connected.calendar_name == "Kartela"
     assert connected.refresh_token == "rt-secret" and "rt-secret" not in connected.refresh_token_encrypted
     assert "client-secret" not in connected.client_secret_encrypted
+
+
+def test_reconnect_reuses_the_calendar_made_before_the_rename(fake, monkeypatch):
+    """A clinic connected before the program was called Kartela keeps its calendar: no second one is created."""
+    real = fake.request
+
+    def with_old_calendar(method, url, token=None, form=None, body=None):
+        if url.endswith("/calendarList"):
+            return {"items": [{"id": "old@group.calendar.google.com", "summary": "Dream Dental CRM"}]}
+        if url.endswith("/calendars") and method == "POST":
+            raise AssertionError("a second calendar was created")
+        return real(method, url, token, form=form, body=body)
+
+    monkeypatch.setattr(google, "request", with_old_calendar)
+    services.save_client("client-id.apps.googleusercontent.com", "client-secret")
+    conn = services.finish_connect("code", "http://localhost:8000/settings/google/callback/")
+    assert conn.calendar_id == "old@group.calendar.google.com"
 
 
 def test_sync_adds_changes_and_removes(connected, fake, person):

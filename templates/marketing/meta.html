@@ -29,7 +29,7 @@
 
 <section class="card" id="csv">
   <h2>{% translate "Leads from Meta files (CSV)" %}</h2>
-  <p class="muted small">{% translate "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. Dream Dental forms become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances." %}</p>
+  <p class="muted small">{% translate "For leads Meta no longer gives out: download each form's leads as CSV in Meta and add the files here. Leads already in the CRM are not doubled and keep their labels; Meta's test leads are skipped. The clinic's own forms (those of a campaign group) become normal leads (Old when from before the CRM); any other form becomes Older: only you see those, and they never count in Campaigns or Finances." %}</p>
   <form method="post" enctype="multipart/form-data" class="form">
     {% csrf_token %}<input type="hidden" name="action" value="csv">
     <input type="file" name="files" accept=".csv,text/csv" multiple required>
@@ -66,7 +66,7 @@
     <div class="table-wrap"><table class="table">
       <thead><tr><th>{% translate "Form" %}</th><th>{% translate "Page" %}</th><th class="num">{% translate "Meta counts" %}</th>
         <th class="num">{% translate "Too old for Meta to give" %}</th><th class="num">{% translate "In the CRM" %}</th>
-        <th title="{% translate 'Not Dream Dental: its leads are Older, only you see them.' %}">{% translate "Older" %}</th></tr></thead>
+        <th title="{% translate "Not one of the clinic's own forms: its leads are Older, only you see them." %}">{% translate "Older" %}</th></tr></thead>
       <tbody>
       {% for f in forms %}
         <tr><td><label class="check-row"><input type="checkbox" name="enabled" value="{{ f.form_id }}"{% if f.import_enabled %} checked{% endif %}> {{ f.name }}</label>
@@ -111,7 +111,7 @@
       <label>{% translate "Spent before (€)" %}<input name="group_before" value="{{ g.spent_before|default_if_none:''|stringformat:'s' }}" inputmode="decimal" placeholder="—"></label>
       <label>{% translate "Counted from" %}<input type="date" name="group_from" value="{{ g.counted_from|date:'Y-m-d' }}"></label></div>
     {% endfor %}
-    <div class="cgroup-fields"><label>{% translate "New group" %}<input name="group_name" maxlength="80" placeholder="Dream Dental …"></label>
+    <div class="cgroup-fields"><label>{% translate "New group" %}<input name="group_name" maxlength="80" placeholder="{{ clinic.name|default:'IT' }} …"></label>
       <label>{% translate "Words" %}<input name="group_words" maxlength="200" placeholder="IT"></label>
       <label>{% translate "€ per lead" %}<input name="group_cpl" inputmode="decimal" placeholder="—"></label>
       <label>{% translate "Spent before (€)" %}<input name="group_before" inputmode="decimal" placeholder="—"></label>

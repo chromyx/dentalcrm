@@ -111,7 +111,7 @@ def _page_token(conn, page_id=None):
 
 
 def _pages(conn):
-    """Every Facebook page the key can see (Dream Dental Deni, Dream Dental IT...): {id: name}."""
+    """Every Facebook page the key can see (one per brand or language): {id: name}."""
     pages = {p["id"]: p.get("name", "") for p in meta.get_all("me/accounts", conn.token, fields="id,name")}
     if conn.page_id and conn.page_id not in pages:
         pages[conn.page_id] = conn.page_name
@@ -250,7 +250,7 @@ META_COLUMNS = {"id", "created_time", "ad_id", "ad_name", "adset_id", "adset_nam
 def import_csv(files):
     """Leads from Meta's CSV downloads, for leads Meta no longer gives out. Each file is one form.
     Already in the CRM (same Meta lead): left as it is, only missing details are filled in. Meta's test leads are
-    skipped. A Dream Dental form (it matches a campaign group, e.g. IT or Deni) is a normal lead, Old when it is from
+    skipped. A form of the clinic's own (it matches a campaign group, e.g. IT) is a normal lead, Old when it is from
     before the CRM, like the leads Meta still gives. Any other form (e.g. the French webinars) is Older: the Owner's
     only, never in the daily lists, Campaigns or Finances. Returns {"added", "old", "older", "already", "tests", "skipped"}."""
     import csv
@@ -269,7 +269,7 @@ def import_csv(files):
                                              for r in rows if r.get("form_id")}:
             MetaForm.objects.get_or_create(form_id=form_id, defaults={
                 "name": (form_name or form_id)[:200], "import_enabled": False, "status": "csv",
-                "is_older": group_for(campaign, form_name, groups=groups) is None})  # not Dream Dental: Older
+                "is_older": group_for(campaign, form_name, groups=groups) is None})  # not one of the clinic's forms: Older
         for row in rows:
             if "test lead" in " ".join(v or "" for v in row.values()) or (row.get("email") or row.get("e-mail")) == "test@meta.com":
                 out["tests"] += 1
@@ -705,7 +705,7 @@ def fixed_spend(start=None, end=None):
 
 
 def past_ad_spend(start=None, end=None):
-    """Advertising spent before the CRM counted it (e.g. Dream Dental IT's €1,277), in the period."""
+    """Advertising spent before the CRM counted it (a group's starting amount), in the period."""
     return sum((r["before"] for r in fixed_spend(start, end).values()), ZERO)
 
 
@@ -809,7 +809,7 @@ def campaigns(start=None, end=None):
     current = [r for r in ordered if not r.get("past")]
     totals = {k: sum((r[k] for r in current), ZERO if k in ("spend", "received") else 0)
               for k in ("spend", "leads", "patients", "received", "impressions", "clicks", "platform_leads")}
-    totals["past"] = sum((r["spend"] for r in ordered if r.get("past")), ZERO)  # e.g. Dream Dental IT before the CRM
+    totals["past"] = sum((r["spend"] for r in ordered if r.get("past")), ZERO)  # e.g. a group's spend before the CRM
     totals["with_past"] = totals["spend"] + totals["past"]
     totals["cost_per_lead"] = (totals["spend"] / totals["leads"]).quantize(Decimal("0.01")) if totals["leads"] and totals["spend"] else None
     totals["cost_per_patient"] = (totals["spend"] / totals["patients"]).quantize(Decimal("0.01")) if totals["patients"] and totals["spend"] else None
@@ -817,7 +817,7 @@ def campaigns(start=None, end=None):
 
 
 def campaign_groups(start=None, end=None):
-    """Campaigns added up per group (Dream Dental Deni, Dream Dental IT, other), each with its campaigns under it."""
+    """Campaigns added up per group (one per brand or language, then other), each with its campaigns under it."""
     data = campaigns(start, end)
     out = {}
     for r in data["rows"]:
@@ -831,7 +831,7 @@ def campaign_groups(start=None, end=None):
         g["campaigns"].append(r)
     for g in out.values():
         fixed_cpl = next((c.get("fixed_cpl") for c in g["campaigns"] if c.get("fixed_cpl") is not None), None)
-        if fixed_cpl is not None:  # e.g. Dream Dental IT: €4 a lead
+        if fixed_cpl is not None:  # e.g. a group bought at a fixed €4 a lead
             g["cost_per_lead"] = fixed_cpl if g["leads"] else None
             g["cost_per_patient"] = (fixed_cpl * g["leads"] / g["patients"]).quantize(Decimal("0.01")) if g["patients"] else None
         else:

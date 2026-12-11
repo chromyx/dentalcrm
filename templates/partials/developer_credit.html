@@ -1,14 +1,14 @@
-{% load i18n %}{# Developer card, bottom right of every page: a small badge that flips open to show who built and supports the CRM. #}
-<aside class="dev-card" id="dev-card" aria-label="{% translate 'Developer' %}">
-  <button type="button" class="dev-front" aria-expanded="false" aria-controls="dev-back" title="{% translate 'Built and supported by' %} {{ developer.name }}">
-    <span class="dev-mono">{{ developer.initials }}</span>
+{% load i18n %}{# Kartela card, bottom right of every page: a small badge that flips open to show who supports the program. #}
+<aside class="dev-card" id="dev-card" aria-label="Kartela">
+  <button type="button" class="dev-front" aria-expanded="false" aria-controls="dev-back" title="Kartela · {% translate 'Help and support' %}">
+    {% include "partials/kartela_mark.html" with cls="dev-mono" %}
   </button>
   <div class="dev-back" id="dev-back">
     <button type="button" class="dev-close" aria-label="{% translate 'Close' %}">×</button>
-    <span class="dev-mono">{{ developer.initials }}</span>
+    <span class="dev-badge">{% include "partials/kartela_mark.html" %}</span>
     <div class="dev-info">
-      <small>{% translate "CRM built and supported by" %}</small>
-      <strong>{{ developer.name }}</strong>
+      <small>{% translate "Help and support" %}</small>
+      <strong>Kartela</strong>
       <a href="tel:{{ developer.phone }}">{{ developer.phone_display }}</a>
       <a href="mailto:{{ developer.email }}">{{ developer.email }}</a>
     </div>

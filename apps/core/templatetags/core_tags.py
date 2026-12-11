@@ -22,3 +22,16 @@ def sort_link(filters, key):
     current = filters.get("sort", "")
     sort = f"-{key}" if current == key else key
     return urlencode({k: v for k, v in {**filters, "sort": sort}.items() if v})
+
+
+@register.filter
+def app_short_name(name, limit=12):
+    """The clinic's name as short as a phone home screen shows it: whole words up to `limit` letters
+    ("BRIGHT SMILE DENTAL CLINIC" → "BRIGHT SMILE"); "Kartela" when the clinic has no name yet."""
+    words, short = (name or "").split(), ""
+    for word in words:
+        candidate = f"{short} {word}".strip()
+        if len(candidate) > limit:
+            break
+        short = candidate
+    return short or (words[0][:limit] if words else "Kartela")

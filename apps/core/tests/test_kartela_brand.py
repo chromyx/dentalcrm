@@ -1,0 +1,65 @@
+"""KT1: the program is Kartela; a clinic's own name only comes from its settings (PLAN_KARTELA_BASE rule 3)."""
+import re
+from pathlib import Path
+
+import pytest
+from django.urls import reverse
+
+from apps.core.models import ClinicSettings
+from apps.core.templatetags.core_tags import app_short_name
+
+ROOT = Path(__file__).resolve().parents[3]
+TEXT = {".py", ".html", ".js", ".css", ".txt", ".webmanifest", ".json", ".svg"}
+# The only places that may name DREAM: its own setup (seed_dream), the history of old database changes (migrations),
+# tests, and reading what DREAM made before the rename (the old Google calendar).
+ALLOWED = {"apps/gcal/services.py"}
+
+
+def test_no_dream_in_the_program():
+    found = []
+    for folder in ("apps", "config", "templates", "static", "locale"):
+        for path in (ROOT / folder).rglob("*"):
+            rel = path.relative_to(ROOT).as_posix()
+            if path.suffix not in TEXT or "/tests/" in rel or "/migrations/" in rel or "/seed_dream" in rel or rel in ALLOWED:
+                continue
+            for n, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                if re.search(r"dream", line, re.I):
+                    found.append(f"{rel}:{n}")
+    assert not found, found
+
+
+def test_new_clinic_has_no_name_and_kartela_speaks(client, db):
+    clinic = ClinicSettings.get()
+    assert clinic.name == ""
+    html = client.get(reverse("accounts:login")).content.decode()
+    assert "Kartela" in html and "<title>" in html and "· Kartela</title>" in html
+    manifest = client.get(reverse("core:manifest")).json()
+    assert manifest["name"] == "Kartela" and manifest["short_name"] == "Kartela"
+
+
+def test_the_clinic_keeps_its_name_beside_kartela(client, db):
+    clinic = ClinicSettings.get()
+    clinic.name = "BRIGHT SMILE DENTAL CLINIC"
+    clinic.save()
+    html = client.get(reverse("accounts:login")).content.decode()
+    assert "BRIGHT SMILE DENTAL CLINIC · Kartela</title>" in html and "BRIGHT SMILE DENTAL CLINIC" in html
+    manifest = client.get(reverse("core:manifest")).json()
+    assert manifest["name"] == "BRIGHT SMILE DENTAL CLINIC" and manifest["short_name"] == "BRIGHT SMILE"
+
+
+@pytest.mark.parametrize("name, short", [("", "Kartela"), ("Smile", "Smile"), ("DentalCareAlbaniaClinic", "DentalCareAl"),
+                                         ("BRIGHT SMILE DENTAL CLINIC", "BRIGHT SMILE")])
+def test_app_short_name(name, short):
+    assert app_short_name(name) == short
+
+
+def test_getting_started_asks_for_the_clinic_name(db):
+    from apps.accounts.models import User
+    from apps.core.views_settings import setup_steps
+
+    clinic = ClinicSettings.get()
+    clinic.tax_id, clinic.address, clinic.phone = "L123", "Rruga 1", "+355 4 000"
+    owner = User.objects.create_user("o", password="x", is_superuser=True, is_staff=True)
+    assert not setup_steps(clinic, owner)["steps"][0]["done"]
+    clinic.name = "Smile"
+    assert setup_steps(clinic, owner)["steps"][0]["done"]

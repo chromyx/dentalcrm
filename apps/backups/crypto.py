@@ -1,6 +1,6 @@
 """Encrypt and decrypt backup files in chunks (large photo archives never have to fit in memory).
 
-File format: b"DDCBK1" + repeated [4-byte length][Fernet token of up to 4 MB plaintext].
+File format: b"KRTBK1" (files made before Kartela: b"DDCBK1", still read) + repeated [4-byte length][Fernet token of up to 4 MB plaintext].
 Fernet = AES-128-CBC + HMAC-SHA256; a tampered or wrong-key file fails loudly instead of restoring garbage.
 """
 
@@ -10,7 +10,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
-MAGIC = b"DDCBK1"
+MAGIC = b"KRTBK1"
+OLD_MAGICS = (b"DDCBK1",)  # backups made before the program was called Kartela: restore them as before
 CHUNK = 4 * 1024 * 1024
 
 
@@ -41,8 +42,8 @@ def encrypt_file(src, dst, key=None):
 def decrypt_file(src, dst, key=None):
     f = _fernet(key)
     with open(src, "rb") as fin, open(dst, "wb") as fout:
-        if fin.read(len(MAGIC)) != MAGIC:
-            raise BackupKeyError("Not a DREAM DENTAL backup file.")
+        if fin.read(len(MAGIC)) not in (MAGIC, *OLD_MAGICS):
+            raise BackupKeyError("Not a Kartela backup file.")
         while header := fin.read(4):
             (length,) = struct.unpack(">I", header)
             try:

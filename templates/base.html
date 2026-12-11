@@ -4,20 +4,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
-  <meta name="theme-color" content="#2b2427">
+  <title>{% block title %}{% endblock %} · {% if clinic.name %}{{ clinic.name }} · {% endif %}Kartela</title>
+  <meta name="theme-color" content="#0f1d2e">
   <link rel="manifest" href="{% url 'core:manifest' %}">
   <link rel="icon" href="{% url 'core:app_icon' 32 %}?v={{ clinic.updated_at|date:'U' }}">
   <link rel="apple-touch-icon" href="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Dream Dental">
+  <meta name="apple-mobile-web-app-title" content="{{ clinic.name|app_short_name }}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
 <body data-alive="{% url 'core:alive' %}" data-spot="{% block spot %}{% endblock %}" data-remove="{% translate 'Remove' %}" data-undo="{% translate 'Undo' %}" data-together="{% translate 'Also open right now by:' %} " data-idle="{{ idle_seconds }}" data-search="{% url 'people:search' %}" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
 <div class="shell">
   {# Side menu: always shown on a computer; on a phone it opens from "More" in the bottom bar. #}
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">
-    <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}" onerror="this.replaceWith(document.createTextNode(this.alt))">{% else %}{{ clinic.name }}{% endif %}</div>
+    <div class="brand">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}" onerror="this.replaceWith(document.createTextNode(this.alt))">{% elif clinic.name %}{{ clinic.name }}{% else %}{% include "partials/kartela_logo.html" %}{% endif %}</div>
     <ul class="nav">
       {% for item in nav_items %}{% if item.slug != "settings" or user.is_staff %}
         <li>
@@ -37,12 +37,13 @@
       </div>
       {% include "partials/language_switch.html" %}
     </div>
+    {% if clinic.name or clinic.logo %}<div class="side-kartela">{% include "partials/kartela_logo.html" %}</div>{% endif %}
   </nav>
 
   <div class="main">
     <header class="topbar">
       <a class="topbar-home" href="{% url 'core:home' %}" aria-label="{% if is_admin %}{% translate 'Today' %}{% else %}Klinika{% endif %}"><img src="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}" alt=""></a>
-      <span class="title">{% block mobile_title %}{{ clinic.name }}{% endblock %}</span>
+      <span class="title">{% block mobile_title %}{{ clinic.name|default:"Kartela" }}{% endblock %}</span>
       <a class="icon-btn" href="{% url 'people:search' %}" aria-label="{% translate 'Search' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </a>

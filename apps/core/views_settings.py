@@ -115,7 +115,7 @@ def setup_steps(clinic, user):
     from apps.clinic.models import Doctor
 
     steps = [
-        (_("Clinic name, NIPT, address and phone"), bool(clinic.tax_id and clinic.address and clinic.phone), "#details"),
+        (_("Clinic name, NIPT, address and phone"), bool(clinic.name and clinic.tax_id and clinic.address and clinic.phone), "#details"),
         (_("Clinic logo"), bool(clinic.logo), "#logo"),
         (_("Doctors"), Doctor.objects.filter(active=True).exists(), reverse("clinic:doctors")),
         (_("Prices in lek for local patients"), Service.objects.filter(price_lek__isnull=False).exists(), reverse("catalogue:services")),

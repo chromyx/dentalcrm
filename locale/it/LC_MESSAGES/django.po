@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:27+0100\n"
+"POT-Creation-Date: 2026-12-11 23:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -825,43 +825,43 @@ msgid ""
 "end of every preventiv."
 msgstr "La clinica su Google Maps: recensioni e posizione. Stampato come link alla fine di ogni preventivo."
 
-#: apps/core/forms.py:45
+#: apps/core/forms.py:49
 msgid "Use a two-letter country code such as IT or AL."
 msgstr "Usa un codice paese di due lettere, come IT o AL."
 
-#: apps/core/forms.py:51
+#: apps/core/forms.py:55
 msgid "Use letters and numbers only."
 msgstr "Usa solo lettere e numeri."
 
-#: apps/core/forms.py:70
+#: apps/core/forms.py:74
 msgid "Choose a PDF file."
 msgstr "Scegli un file PDF."
 
-#: apps/core/forms.py:72
+#: apps/core/forms.py:76
 msgid "The PDF must be smaller than 10 MB."
 msgstr "Il PDF deve essere più piccolo di 10 MB."
 
-#: apps/core/forms.py:79
+#: apps/core/forms.py:83
 msgid "This file is not a readable PDF (or it is password protected)."
 msgstr "Questo file non è un PDF leggibile (o è protetto da password)."
 
-#: apps/core/forms.py:94 apps/core/forms.py:122
+#: apps/core/forms.py:98 apps/core/forms.py:126
 msgid "Choose an image file."
 msgstr "Scegli un file immagine."
 
-#: apps/core/forms.py:96
+#: apps/core/forms.py:100
 msgid "The logo must be smaller than 2 MB."
 msgstr "Il logo deve essere più piccolo di 2 MB."
 
-#: apps/core/forms.py:103 apps/core/forms.py:134 apps/core/images.py:28
+#: apps/core/forms.py:107 apps/core/forms.py:138 apps/core/images.py:28
 msgid "This file is not a readable image."
 msgstr "Questo file non è un'immagine leggibile."
 
-#: apps/core/forms.py:105 apps/core/forms.py:136
+#: apps/core/forms.py:109 apps/core/forms.py:140
 msgid "Use a PNG, JPEG or WEBP image."
 msgstr "Usa un'immagine PNG, JPEG o WEBP."
 
-#: apps/core/forms.py:124
+#: apps/core/forms.py:128
 msgid "The image must be smaller than 2 MB."
 msgstr "L'immagine deve essere più piccola di 2 MB."
 
@@ -1059,15 +1059,15 @@ msgstr "valido dal"
 msgid "note"
 msgstr "nota"
 
-#: apps/core/navigation.py:25 apps/people/models.py:338 templates/base.html:44
-#: templates/base.html:63 templates/clinic/home.html:79
+#: apps/core/navigation.py:25 apps/people/models.py:338 templates/base.html:45
+#: templates/base.html:64 templates/clinic/home.html:79
 #: templates/people/coming_up.html:6 templates/people/today.html:3
 #: templates/people/today.html:4 templates/people/today.html:7
 msgid "Today"
 msgstr "Oggi"
 
 #: apps/core/navigation.py:26 apps/marketing/lead_excel.py:245
-#: apps/marketing/models.py:124 templates/base.html:65
+#: apps/marketing/models.py:124 templates/base.html:66
 #: templates/core/data.html:20 templates/marketing/campaigns.html:26
 #: templates/marketing/campaigns.html:59 templates/people/lead_form.html:6
 #: templates/people/lead_list.html:3 templates/people/lead_list.html:4
@@ -1075,7 +1075,7 @@ msgstr "Oggi"
 msgid "Leads"
 msgstr "Contatti"
 
-#: apps/core/navigation.py:27 templates/base.html:74
+#: apps/core/navigation.py:27 templates/base.html:75
 #: templates/finance/doctors.html:41 templates/finance/my_money.html:31
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
 #: templates/people/patient_list.html:3 templates/people/patient_list.html:4
@@ -1097,7 +1097,7 @@ msgstr "Preventivi"
 msgid "Finances"
 msgstr "Finanze"
 
-#: apps/core/navigation.py:30 templates/base.html:70
+#: apps/core/navigation.py:30 templates/base.html:71
 #: templates/core/settings.html:31 templates/gcal/google.html:7
 #: templates/people/today.html:68 templates/visits/book.html:6
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
@@ -2005,23 +2005,23 @@ msgstr "nomi dei pazienti negli eventi"
 msgid "sync is on"
 msgstr "sincronizzazione attiva"
 
-#: apps/gcal/services.py:36
+#: apps/gcal/services.py:37
 msgid ""
 "Google did not give a lasting key. Remove the CRM's access in your Google "
 "account (Security → Third-party access) and connect again."
 msgstr "Google non ha dato una chiave permanente. Togli l'accesso del CRM nel tuo account Google (Sicurezza → Accesso di terze parti) e collega di nuovo."
 
-#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: apps/gcal/services.py:112 templates/people/_schedule_row.html:12
 #: templates/visits/calendar.html:40
 msgid "lands"
 msgstr "atterra"
 
-#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: apps/gcal/services.py:112 templates/people/_schedule_row.html:12
 #: templates/visits/calendar.html:40
 msgid "pickup"
 msgstr "ritiro"
 
-#: apps/gcal/services.py:110 templates/people/_schedule_row.html:12
+#: apps/gcal/services.py:112 templates/people/_schedule_row.html:12
 #: templates/visits/calendar.html:40
 msgid "flies home"
 msgstr "rientra a casa"
@@ -2270,9 +2270,9 @@ msgstr "Contatti più vecchi"
 
 #: apps/marketing/models.py:71
 msgid ""
-"Not Dream Dental (e.g. the French webinars): its leads are Older, only the "
-"Owner sees them."
-msgstr "Non Dream Dental (es. i webinar francesi): i suoi contatti sono «più vecchi», li vede solo il Titolare."
+"Not one of the clinic's own forms (e.g. another business's webinars): its "
+"leads are Older, only the Owner sees them."
+msgstr "Non è un modulo della clinica (es. i webinar di un'altra attività): i suoi contatti sono «più vecchi», li vede solo il Titolare."
 
 #: apps/marketing/models.py:86 apps/people/models.py:267
 msgid "Entered by hand"
@@ -2787,8 +2787,9 @@ msgstr "contatto più vecchio"
 
 #: apps/people/models.py:169
 msgid ""
-"From the Owner's Meta files, not a Dream Dental form: only the Owner sees it."
-msgstr "Dai file Meta del Titolare, non da un modulo Dream Dental: lo vede solo il Titolare."
+"From the Owner's Meta files, not one of the clinic's own forms: only the "
+"Owner sees it."
+msgstr "Dai file Meta del Titolare, non da un modulo della clinica: lo vede solo il Titolare."
 
 #: apps/people/models.py:174
 msgid "lead"
@@ -3047,7 +3048,7 @@ msgstr "Da pagare"
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:198 templates/base.html:79 templates/base.html:80
+#: apps/people/views.py:198 templates/base.html:80 templates/base.html:81
 #: templates/clinic/home.html:8 templates/clinic/receipt.html:18
 #: templates/clinic/register.html:3 templates/clinic/register.html:4
 #: templates/clinic/register.html:7 templates/people/patient_list.html:9
@@ -3773,6 +3774,10 @@ msgstr "Sì"
 msgid "Cancel"
 msgstr "Annulla"
 
+#: templates/accounts/auth_base.html:26
+msgid "Patients · Appointments · Payments"
+msgstr "Pazienti · Appuntamenti · Pagamenti"
+
 #: templates/accounts/locked_out.html:3 templates/accounts/locked_out.html:5
 msgid "Temporarily locked"
 msgstr "Accesso bloccato temporaneamente"
@@ -3802,6 +3807,10 @@ msgstr "Accedi"
 #, python-format
 msgid "The %(name)s team's CRM. No account yet? Ask your administrator."
 msgstr "Il CRM del team %(name)s. Non hai un account? Chiedi all'amministratore."
+
+#: templates/accounts/login.html:6
+msgid "No account yet? Ask your administrator."
+msgstr "Non hai ancora un account? Chiedi all'amministratore."
 
 #: templates/accounts/login.html:9
 msgid "Wrong username or password."
@@ -4151,7 +4160,7 @@ msgstr "Accesso come"
 msgid "Log out"
 msgstr "Esci"
 
-#: templates/base.html:46 templates/people/archived.html:9
+#: templates/base.html:47 templates/people/archived.html:9
 #: templates/people/lead_board.html:14 templates/people/lead_list.html:14
 #: templates/people/patient_list.html:13 templates/people/person_merge.html:25
 #: templates/people/person_merge.html:26 templates/people/search.html:3
@@ -4161,29 +4170,29 @@ msgstr "Esci"
 msgid "Search"
 msgstr "Cerca"
 
-#: templates/base.html:51
+#: templates/base.html:52
 msgid ""
 "Local test copy on this computer: sample data and test payments, not the "
 "live clinic's numbers."
 msgstr "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica."
 
-#: templates/base.html:60
+#: templates/base.html:61
 msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
-#: templates/base.html:72 templates/catalogue/service_list.html:15
+#: templates/base.html:73 templates/catalogue/service_list.html:15
 msgid "Add"
 msgstr "Aggiungi"
 
-#: templates/base.html:76 templates/catalogue/service_list.html:34
+#: templates/base.html:77 templates/catalogue/service_list.html:34
 msgid "More"
 msgstr "Altro"
 
-#: templates/base.html:80
+#: templates/base.html:81
 msgid "full form"
 msgstr "modulo completo"
 
-#: templates/base.html:81
+#: templates/base.html:82
 msgid "Find a person to log a contact"
 msgstr "Trova una persona per registrare un contatto"
 
@@ -6317,9 +6326,9 @@ msgstr "Collega con Google"
 
 #: templates/gcal/google.html:62
 msgid ""
-"You log in with the clinic's Google account. The CRM creates a calendar "
-"called “Dream Dental CRM” in it (or uses it if it exists)."
-msgstr "Accedi con l'account Google della clinica. Il CRM vi crea un calendario chiamato “Dream Dental CRM” (o lo usa se esiste)."
+"You log in with the clinic's Google account. Kartela creates a calendar "
+"called “Kartela” in it (or uses the one it made before)."
+msgstr "Accedi con l'account Google della clinica. Kartela vi crea un calendario chiamato “Kartela” (o usa quello creato in precedenza)."
 
 #: templates/gcal/google.html:68
 msgid "Privacy and sync"
@@ -6514,10 +6523,11 @@ msgstr "Contatti dai file Meta (CSV)"
 msgid ""
 "For leads Meta no longer gives out: download each form's leads as CSV in "
 "Meta and add the files here. Leads already in the CRM are not doubled and "
-"keep their labels; Meta's test leads are skipped. Dream Dental forms become "
-"normal leads (Old when from before the CRM); any other form becomes Older: "
-"only you see those, and they never count in Campaigns or Finances."
-msgstr "Per i contatti che Meta non fornisce più: scarica in Meta i contatti di ogni modulo come CSV e aggiungi qui i file. I contatti già nel CRM non vengono duplicati e mantengono le loro etichette; i contatti di prova di Meta vengono saltati. I moduli Dream Dental diventano contatti normali (vecchi se di prima del CRM); ogni altro modulo diventa «più vecchio»: li vedi solo tu e non contano mai in Campagne o Finanze."
+"keep their labels; Meta's test leads are skipped. The clinic's own forms "
+"(those of a campaign group) become normal leads (Old when from before the "
+"CRM); any other form becomes Older: only you see those, and they never count "
+"in Campaigns or Finances."
+msgstr "Per i contatti che Meta non fornisce più: scarica in Meta i contatti di ogni modulo come CSV e aggiungi qui i file. I contatti già nel CRM non vengono duplicati e mantengono le loro etichette; i contatti di prova di Meta vengono saltati. I moduli della clinica (quelli di un gruppo di campagne) diventano contatti normali (vecchi se di prima del CRM); ogni altro modulo diventa «più vecchio»: li vedi solo tu e non contano mai in Campagne o Finanze."
 
 #: templates/marketing/meta.html:36
 msgid "Import the files"
@@ -6571,8 +6581,9 @@ msgid "In the CRM"
 msgstr "Nel CRM"
 
 #: templates/marketing/meta.html:69
-msgid "Not Dream Dental: its leads are Older, only you see them."
-msgstr "Non Dream Dental: i suoi contatti sono «più vecchi», li vedi solo tu."
+msgid ""
+"Not one of the clinic's own forms: its leads are Older, only you see them."
+msgstr "Non è un modulo della clinica: i suoi contatti sono «più vecchi», li vedi solo tu."
 
 #: templates/marketing/meta.html:73
 msgid "last lead"
@@ -6658,17 +6669,10 @@ msgstr "Per canali diversi da Meta (Google, volantini, agenzie…), o spese di p
 msgid "Remove this spend?"
 msgstr "Togliere questa spesa?"
 
-#: templates/partials/developer_credit.html:2
-msgid "Developer"
-msgstr "Sviluppatore"
-
 #: templates/partials/developer_credit.html:3
-msgid "Built and supported by"
-msgstr "Realizzato e supportato da"
-
 #: templates/partials/developer_credit.html:10
-msgid "CRM built and supported by"
-msgstr "CRM realizzato e assistito da"
+msgid "Help and support"
+msgstr "Assistenza"
 
 #: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
 #: templates/people/log_contact.html:18 templates/people/log_contact.html:24
@@ -8091,6 +8095,12 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:118
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "Developer"
+#~ msgstr "Sviluppatore"
+
+#~ msgid "CRM built and supported by"
+#~ msgstr "CRM realizzato e assistito da"
 
 #~ msgid "Klinika's part of shared costs (%)"
 #~ msgstr "Parte di Klinika dei costi condivisi (%)"

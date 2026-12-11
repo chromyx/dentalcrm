@@ -69,7 +69,7 @@ class ClinicSettings(models.Model):
     Nothing in the app hard-codes the clinic name, logo or contacts: they all come from here.
     """
 
-    name = models.CharField(_("clinic name"), max_length=120, default="DREAM DENTAL CLINIC")
+    name = models.CharField(_("clinic name"), max_length=120, blank=True)  # empty for a new clinic: Getting started asks
     legal_name = models.CharField(_("legal / company name"), max_length=200, blank=True)
     tax_id = models.CharField(_("tax number (NIPT)"), max_length=40, blank=True)
     address = models.TextField(_("address"), blank=True)
