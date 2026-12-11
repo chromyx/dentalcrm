@@ -44,7 +44,7 @@ def _price_data(version, services_qs):
     data = {}
     for s in services_qs:
         try:
-            price, standard = services._convert(s.price, version), services._convert(s.standard_price, version)
+            price, standard = services.list_price(s, version), services.list_standard(s, version)
         except ValidationError:
             price = standard = None  # lek preventiv without an exchange rate: the user types the price
         data[str(s.pk)] = {"name": s.tr("name", version.language), "price": None if price is None else str(price),

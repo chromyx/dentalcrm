@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Clinic costs" %}{% endblock %}
+{% block mobile_title %}{% translate "Clinic costs" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:overview' %}?{{ query }}">← {% translate "Finances" %}</a></p>
+<div class="page-head">
+  <h1>{% translate "Clinic costs" %} <span class="num">{% money total "EUR" %}</span></h1>
+  <span class="actions"><a class="btn primary" href="{% url 'finance:cost_create' %}">+ {% translate "Add a cost" %}</a></span>
+</div>
+
+<div class="fin-filters">
+  <nav class="segmented" aria-label="{% translate 'Period' %}">
+    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  {% if start %}<span class="muted small">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}
+</div>
+
+<section class="card">
+  <p class="muted small">{% translate "Costs of the clinic itself, not of one patient: water, electricity, rent, implants and materials. Patients' own costs (flights, hotels, X-rays) stay on their Money tab." %}</p>
+  {% if costs %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th>
+      <th>{% translate "Belongs to" %}</th><th class="num">{% translate "Amount" %}</th><th class="num">EUR</th></tr></thead>
+    <tbody>{% for c in costs %}
+      <tr><td>{{ c.date|date:"d.m.Y" }}</td><td><a href="{% url 'finance:cost_edit' c.pk %}">{{ c.kind }}</a></td><td>{{ c.description }}</td>
+        <td>{{ c.get_part_display }}</td><td class="num">{% money c.amount c.currency %}</td>
+        <td class="num">{% if c.amount_eur is not None %}{% money c.amount_eur "EUR" %}{% else %}—{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">{% translate "No clinic costs in this period." %}</p>{% endif %}
+</section>
+
+<form method="post" class="card form">
+  {% csrf_token %}
+  <label for="klinika-share">{% translate "Klinika's part of shared costs (%)" %}</label>
+  <div class="inline-add"><input type="number" style="max-width:7em" id="klinika-share" name="klinika_share" min="0" max="100" step="1" value="{{ settings.klinika_share }}" required>
+    <button class="btn" type="submit">{% translate "Save" %}</button></div>
+  <small class="muted">{% translate "A clinic cost that belongs to both: this part counts for Klinika, the rest for Meta." %}</small>
+</form>
+{% endblock %}

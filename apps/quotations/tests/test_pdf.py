@@ -26,7 +26,7 @@ def logged_in(client, django_user_model):
 
 
 def michele(language="it"):
-    version = services.create_quotation(Person.objects.create(first_name="Michele", last_name="Fortuno", preferred_language=language))
+    version = services.create_quotation(Person.objects.create(international=True, first_name="Michele", last_name="Fortuno", preferred_language=language))
     services.add_service_line(version, Service.objects.get(name_en="Premium titanium dental implant + abutment"), 4, visit_no=1)
     services.add_service_line(version, Service.objects.get(name_en="Metal-ceramic crown"), visit_no=2,
                               teeth=services.parse_teeth("15-25 36"))
@@ -109,7 +109,7 @@ def test_long_preventiv_breaks_into_pages_without_error():
 
 
 def test_missing_optional_details_still_render():
-    person = Person.objects.create(social_handle="only.a.handle")
+    person = Person.objects.create(international=True, social_handle="only.a.handle")
     version = services.create_quotation(person)
     version.texts.all().delete()
     version.title = ""
@@ -147,7 +147,7 @@ def test_pdf_needs_login(client):
 
 
 def test_safe_filename():
-    version = services.create_quotation(Person.objects.create(first_name="José", last_name="O'Brien / Ä"))
+    version = services.create_quotation(Person.objects.create(international=True, first_name="José", last_name="O'Brien / Ä"))
     name = pdf.filename(version)
     assert name.endswith("-Jose_O_Brien_A.pdf") and "/" not in name
 
@@ -256,7 +256,7 @@ def test_first_page_follows_the_clinic_model():
 
 def test_own_treatment_shows_standard_and_promo_price():
     """Owner, 2026-11-27: an orthodontic appliance typed by hand, standard 3800 and promo 1800, needs both on the PDF row."""
-    version = services.create_quotation(Person.objects.create(first_name="Anna", last_name="Neri"))
+    version = services.create_quotation(Person.objects.create(international=True, first_name="Anna", last_name="Neri"))
     line = services.add_custom_line(version, "Apparecchio ortodontico", Decimal("1800"))
     services.update_line(line, standard_price=Decimal("3800"))
     page1 = pdf.render_html(version).split('class="rest"', 1)[0]

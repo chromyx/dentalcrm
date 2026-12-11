@@ -5,14 +5,20 @@
 {% block content %}
 <div class="page-head">
   <h1>{% translate "Finances" %}</h1>
-  {% if user.is_superuser %}<span class="actions"><a class="btn" href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">{% translate "Export to Excel (CSV)" %}</a></span>{% endif %}
+  <span class="actions"><a class="btn" href="{% url 'finance:costs' %}">{% translate "Clinic costs" %}</a>
+    {% if user.is_superuser %}<a class="btn" href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">{% translate "Export to Excel (CSV)" %}</a>{% endif %}</span>
 </div>
+
+<nav class="segmented fin-parts" aria-label="{% translate 'Patients' %}">
+  {% for key, label in parts %}<a href="?{{ tab_query }}{% if key != 'all' %}{% if tab_query %}&amp;{% endif %}part={{ key }}{% endif %}" class="{% if key == part %}active{% endif %}"{% if key == part %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
 
 <div class="fin-filters">
   <nav class="segmented" aria-label="{% translate 'Period' %}">
-    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    {% for key, label in periods %}<a href="?period={{ key }}{% if part != 'all' %}&amp;part={{ part }}{% endif %}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
   <form method="get" class="fin-dates">
+    {% if part != "all" %}<input type="hidden" name="part" value="{{ part }}">{% endif %}
     <input type="date" name="from" value="{% if period == 'custom' %}{{ start|date:'Y-m-d' }}{% endif %}" required aria-label="{% translate 'From' %}">
     <span>–</span>
     <input type="date" name="to" value="{% if period == 'custom' %}{{ end|date:'Y-m-d' }}{% endif %}" required aria-label="{% translate 'to' %}">
@@ -29,6 +35,7 @@
 </div>
 {% if missing_rate %}<p class="warn card small">{% blocktranslate count n=missing_rate %}{{ n }} cost in lek has no exchange rate yet and is not counted. Add the rate in Settings.{% plural %}{{ n }} costs in lek have no exchange rate yet and are not counted. Add the rate in Settings.{% endblocktranslate %}</p>{% endif %}
 
+{% if part == "all" %}
 <section class="card">
   <h2>{% translate "Balance: Meta and Klinika" %}</h2>
   <div class="table-wrap"><table class="table">
@@ -41,6 +48,7 @@
   </table></div>
   <small class="muted">{% translate "Meta patients are the international ones and carry all the advertising. Klinika patients are the local ones (Klinika, paper files, added by hand). In EUR at each day's rate." %}</small>
 </section>
+{% endif %}
 
 <div class="fin-row fin-row-2">
   <section class="card">
@@ -88,6 +96,7 @@
   {% endfor %}
 </div>
 
+{% if part != "klinika" %}
 <section class="card">
   <div class="card-head"><h2>{% translate "Campaigns" %}</h2><a class="small" href="{% url 'marketing:campaigns' %}?{{ query }}">{% translate "All campaign figures" %}</a></div>
   {% if campaign_groups %}
@@ -149,6 +158,7 @@
   <p class="muted small">{% translate "Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign name share what their group spent, so every euro is counted once. Groups are set in Settings → Meta." %}</p>
   {% else %}<p class="muted">{% translate "No campaigns in this period." %}</p>{% endif %}
 </section>
+{% endif %}
 
 <script>
 (function () {

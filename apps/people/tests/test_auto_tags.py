@@ -25,7 +25,7 @@ def logged_in(client, django_user_model):
 
 @pytest.fixture
 def patient():
-    person = Person.objects.create(first_name="Anna", last_name="Rossi", phone="+393331112233")
+    person = Person.objects.create(international=True, first_name="Anna", last_name="Rossi", phone="+393331112233")
     services.make_patient(person)
     return Person.objects.get(pk=person.pk)
 
@@ -91,7 +91,7 @@ def test_manual_tags_are_untouched_and_automatic_ones_cannot_be_removed_by_hand(
 def test_lists_filter_by_automatic_tag(logged_in, patient):
     other = Person.objects.create(first_name="Bruno", last_name="Verdi")
     services.make_patient(other)
-    lead_person = Person.objects.create(first_name="Carla", last_name="Neri")
+    lead_person = Person.objects.create(international=True, first_name="Carla", last_name="Neri")
     Lead.objects.create(person=lead_person)
     for p in (patient, lead_person):
         quotes.mark_sent(quote(p))

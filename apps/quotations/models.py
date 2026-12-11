@@ -63,6 +63,7 @@ class QuotationVersion(models.Model):
     class Language(models.TextChoices):
         ITALIAN = "it", "Italiano"
         ENGLISH = "en", "English"
+        ALBANIAN = "sq", "Shqip"  # local patients (owner, 2026-12-11)
 
     # CASCADE: a deleted preventiv is removed with all its versions after 6 hours (and sample data when purged).
     quotation = models.ForeignKey(Quotation, on_delete=models.CASCADE, related_name="versions")

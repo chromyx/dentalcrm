@@ -5,6 +5,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.http import next_url, open_stored, served_type
@@ -12,8 +13,8 @@ from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
 from . import pdf, services
-from .forms import ExpenseForm, PaymentForm
-from .models import Expense, Payment
+from .forms import ClinicCostForm, ExpenseForm, PaymentForm
+from .models import ClinicCost, Expense, Payment
 from apps.people.access import admin_only, check, person_for
 
 
@@ -35,6 +36,11 @@ def _period(request):
     return period, start, end
 
 
+def _part(request):
+    part = request.GET.get("part", "all")
+    return part if part in dict(services.PARTS) else "all"
+
+
 @admin_only
 def overview(request):
     """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes."""
@@ -45,7 +51,7 @@ def overview(request):
         name = f"finances-{first or 'all'}-{last or 'time'}.csv"
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
-    data = services.clinic_overview(period, start=start, end=end)
+    data = services.clinic_overview(period, start=start, end=end, part=_part(request))
     from apps.marketing import services as marketing
 
     first, last = data["start"], data["end"]
@@ -57,11 +63,16 @@ def overview(request):
                    "patients": sum(g["patients"] for g in data["campaign_groups"]),
                    "received": sum((g["received"] for g in data["campaign_groups"]), 0)}
     data["breakdowns"] = [  # three cards of the same shape: where money came from, how it came, where it went
+        (_("Received by doctor"), data["by_doctor"], _("No payments in this period."), "in") if data["part"] == "klinika" else
         (_("Where patients came from"), data["by_source"], _("No payments in this period."), "in"),
         (_("How patients paid"), data["by_method"], _("No payments in this period."), "in"),
         (_("Where the money went"), data["cost_groups"], _("No costs in this period."), "out"),
     ]
+    tabs = request.GET.copy()
+    tabs.pop("part", None)
+    tabs.pop("export", None)
     return render(request, "finance/overview.html", {**data, "period": period, "periods": services.PERIODS,
+                                                     "parts": services.PARTS, "tab_query": tabs.urlencode(),
                                                      "query": request.GET.urlencode(), "nav_active": "finance"})
 
 
@@ -74,7 +85,7 @@ def received(request):
 
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
-    payments = list(services.paid_in(first, last))
+    payments = list(services.paid_in(first, last, _part(request)))
     entered = dict(AuditLog.objects.filter(content_type=ContentType.objects.get_for_model(Payment), action=AuditLog.Action.CREATE,
                                            object_id__in=[str(p.pk) for p in payments]).values_list("object_id", "at"))
     for p in payments:
@@ -82,6 +93,56 @@ def received(request):
     return render(request, "finance/received.html", {
         "payments": payments, "total": sum((p.signed_eur for p in payments), services.ZERO), "start": first, "end": last,
         "period": period, "periods": services.PERIODS, "query": request.GET.urlencode(), "nav_active": "finance"})
+
+
+@admin_only
+def costs(request):
+    """Clinic costs (water, electricity, implants...) of the period, and Klinika's part of the shared ones."""
+    settings = ClinicSettings.get()
+    if request.method == "POST":
+        try:
+            share = int(request.POST.get("klinika_share", ""))
+        except ValueError:
+            share = -1
+        if 0 <= share <= 100:
+            settings.klinika_share = share
+            settings.save()
+            messages.success(request, _("Saved."))
+        else:
+            messages.error(request, _("Enter a whole number from 0 to 100."))
+        return redirect(f"{reverse('finance:costs')}?{request.GET.urlencode()}")
+    period, start, end = _period(request)
+    first, last = services.period_range(period, start=start, end=end)
+    items = list(services.clinic_costs_in(first, last))
+    return render(request, "finance/costs.html", {
+        "costs": items, "total": sum((c.amount_eur or services.ZERO for c in items), services.ZERO), "settings": settings,
+        "start": first, "end": last, "period": period, "periods": services.PERIODS, "query": request.GET.urlencode(),
+        "nav_active": "finance"})
+
+
+COST_KINDS = [gettext_lazy("Water"), gettext_lazy("Electricity"), gettext_lazy("Rent"), gettext_lazy("Salaries"),
+              gettext_lazy("Implants and materials"), gettext_lazy("Dental lab"), gettext_lazy("Phone and internet")]
+
+
+@admin_only
+def cost_edit(request, pk=None):
+    cost = get_object_or_404(ClinicCost.all_objects, pk=pk) if pk else ClinicCost()  # bills are in lek
+    if request.method == "POST" and pk and "archive" in request.POST:
+        if cost.is_archived:
+            cost.restore()
+            messages.success(request, _("Restored."))
+        else:
+            cost.archive()
+            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+        return redirect("finance:costs")
+    form = ClinicCostForm(request.POST or None, instance=cost)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Saved."))
+        return redirect("finance:costs")
+    used = ClinicCost.all_objects.values_list("kind", flat=True).distinct()
+    return render(request, "finance/cost_form.html", {
+        "form": form, "cost": cost, "kinds": sorted({str(k) for k in COST_KINDS} | set(used)), "nav_active": "finance"})
 
 
 def _payment_page(request, person, payment):

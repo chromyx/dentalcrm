@@ -91,6 +91,25 @@ def _convert(amount, version):
     return calc.rnd(amount * version.rate_used, "ALL")
 
 
+def _local_lek(version):
+    return version.currency == "ALL" and not version.quotation.person.international
+
+
+def list_price(service, version):
+    """The price-list price in this preventiv's currency. A local patient's lek preventiv uses the lek price list, like
+    Klinika (owner, 2026-12-11); otherwise the euro price, converted once with the frozen rate."""
+    if _local_lek(version):
+        if service.price_lek is None:
+            _convert(service.price, version)  # freezes the rate on the version (or says it is missing)
+        return service.lek_price(version.rate_used)
+    return _convert(service.price, version)
+
+
+def list_standard(service, version):
+    """The crossed-out standard price; a local lek preventiv shows one price only."""
+    return None if _local_lek(version) else _convert(service.standard_price, version)
+
+
 def ensure_draft(version):
     if version.is_locked:
         raise ValidationError(_("This version was already sent and can't change. Use “Revise” to make a new version."))
@@ -102,15 +121,19 @@ def ensure_draft(version):
 def create_quotation(person):
     clinic = ClinicSettings.get()
     quotation = Quotation.objects.create(person=person, reference=next_reference(person), is_sample=person.is_sample)
-    language = person.preferred_language or "it"
+    local = not person.international  # local patients: Albanian, lek, one price per line (owner, 2026-12-11)
+    language = "sq" if local else (person.preferred_language or "it")
     with override(language):
         title = _("Treatment quotation")
     version = QuotationVersion.objects.create(
-        quotation=quotation, language=language, currency=clinic.default_currency, title=title,
-        valid_days=clinic.quote_validity_days, show_standard_prices=True,  # the promotional layout: standard → promo
-        payment_plan=QuotationVersion.PaymentPlan.SPLIT,  # half at the first visit, half at the second (clinic's rule)
+        quotation=quotation, language=language, currency="ALL" if local else clinic.default_currency, title=title,
+        valid_days=clinic.quote_validity_days, show_standard_prices=not local,  # the promotional layout: standard → promo
+        # half at the first visit, half at the second (clinic's rule for patients who fly in)
+        payment_plan=QuotationVersion.PaymentPlan.NONE if local else QuotationVersion.PaymentPlan.SPLIT,
     )
-    for order, block in enumerate(TextBlock.objects.filter(active=True, default_on=True)):
+    # shortcut: the library texts have no Albanian version, so local preventivi start without them; add *_sq to
+    # TextBlock when the clinic writes its Albanian terms.
+    for order, block in enumerate(TextBlock.objects.filter(active=True, default_on=True) if not local else []):
         QuotationText.objects.create(version=version, source=block, title=block.tr("title", language),
                                      body=block.tr("body", language), order=order)
     return version
@@ -127,8 +150,8 @@ def add_service_line(version, service, quantity=1, option=None, visit_no=None, t
     return QuotationLine.objects.create(
         version=version, service=service, option=option, visit_no=visit_no, teeth=teeth,
         name=service.tr("name", version.language), description=service.tr("description", version.language)[:300],
-        quantity=len(teeth) or quantity, unit_price=_convert(service.price, version) or 0,
-        standard_price=_convert(service.standard_price, version), is_included=service.included, order=_next_order(version),
+        quantity=len(teeth) or quantity, unit_price=list_price(service, version) or 0,
+        standard_price=list_standard(service, version), is_included=service.included, order=_next_order(version),
     )
 
 
@@ -166,8 +189,7 @@ def update_line(line, **fields):
     for key, value in fields.items():
         setattr(line, key, value)
     if line.service_id:
-        list_price = _convert(line.service.price, line.version)
-        line.price_changed = line.unit_price != list_price
+        line.price_changed = line.unit_price != list_price(line.service, line.version)
     line.save()
     return line
 
@@ -486,9 +508,9 @@ def save_builder(version, header, option_names, lines, texts, package=None, extr
             line.description = service.tr("description", version.language)[:300]
             line.is_included = service.included
             if row.get("unit_price") is None:
-                row["unit_price"] = _convert(service.price, version)
+                row["unit_price"] = list_price(service, version)
             if row.get("standard_price") is None:
-                row["standard_price"] = _convert(service.standard_price, version)
+                row["standard_price"] = list_standard(service, version)
         if row.get("name"):
             line.name = row["name"][:200]
         line.teeth = teeth
@@ -500,7 +522,7 @@ def save_builder(version, header, option_names, lines, texts, package=None, extr
             line.unit_price = row["unit_price"]
         line.standard_price = row.get("standard_price")
         line.order = order
-        line.price_changed = bool(line.service_id) and line.unit_price != _convert(line.service.price, version)
+        line.price_changed = bool(line.service_id) and line.unit_price != list_price(line.service, version)
         line.save()
 
     if package is not None:

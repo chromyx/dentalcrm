@@ -14,11 +14,12 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import Expense, Payment, to_eur
+from .models import ClinicCost, Expense, Payment, to_eur
 
 ZERO = Decimal("0")
 PERIODS = [("month", _("This month")), ("last_month", _("Last month")), ("quarter", _("This quarter")),
            ("year", _("This year")), ("all", _("All time"))]
+PARTS = [("all", _("All")), ("klinika", _("Klinika")), ("meta", _("Meta"))]
 
 
 def summary(person):
@@ -124,9 +125,19 @@ def period_range(period, today=None, start=None, end=None):
     return first, (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
 
 
-def paid_in(start, end):
+def paid_in(start, end, part="all"):
     """Every payment counted in "Received" for the period, newest first."""
-    return _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit"), start, end).order_by("-date", "-id")
+    return _for_part(_in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit"), start, end),
+                     part).order_by("-date", "-id")
+
+
+def _for_part(qs, part, prefix="person__"):
+    """Only the local patients' rows (Klinika) or the international ones' (Meta); "all" keeps everything."""
+    return qs.filter(**{f"{prefix}international": part == "meta"}) if part in ("klinika", "meta") else qs
+
+
+def clinic_costs_in(start, end):
+    return _in(ClinicCost.objects.all(), start, end)
 
 
 def _in(qs, start, end):
@@ -143,34 +154,46 @@ def _months_back(last_day, count=12):
     return list(reversed(months))
 
 
-def clinic_overview(period="month", start=None, end=None):
-    """The Finances page: key figures for the period, a 12-month chart, breakdowns, every patient, who still owes."""
+def clinic_overview(period="month", start=None, end=None, part="all"):
+    """The Finances page: key figures for the period, a 12-month chart, breakdowns, every patient, who still owes.
+    part "klinika" counts only local patients, "meta" only international ones and all the advertising; clinic costs
+    count where they belong, a shared one split by ClinicSettings.klinika_share."""
+    from apps.core.models import ClinicSettings
+    from apps.marketing.services import ad_spend_total, past_ad_spend
+
     start, end = period_range(period, start=start, end=end)
-    payments = _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person"), start, end)
-    expenses = _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end)
-    from apps.marketing.services import ad_spend_total
+    payments = _for_part(_in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit__doctor"),
+                             start, end), part)
+    expenses = _for_part(_in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end), part)
+    share = ClinicSettings.get().klinika_share
+    clinic_costs = list(clinic_costs_in(start, end))
 
     received = sum((p.signed_eur for p in payments), ZERO)
-    advertising = ad_spend_total(start, end)
-    costs = sum((e.amount_eur or ZERO for e in expenses), ZERO) + advertising
+    advertising = ad_spend_total(start, end) if part != "klinika" else ZERO
+    costs = (sum((e.amount_eur or ZERO for e in expenses), ZERO) + advertising
+             + sum((c.share_eur(part, share) for c in clinic_costs), ZERO))
 
-    by_method = {}
+    by_method, by_doctor = {}, {}
     for p in payments:
         by_method[p.get_method_display()] = by_method.get(p.get_method_display(), ZERO) + p.signed_eur
+        doctor = str(p.visit.doctor) if p.visit_id and p.visit.doctor_id else str(_("No doctor"))
+        by_doctor[doctor] = by_doctor.get(doctor, ZERO) + p.signed_eur
     by_source = {}
     first_source = _first_sources({p.person_id for p in payments})
     for p in payments:
         label = first_source.get(p.person_id) or str(_("No lead source"))
         by_source[label] = by_source.get(label, ZERO) + p.signed_eur
-    from apps.marketing.services import past_ad_spend
 
-    past = past_ad_spend(start, end)
+    past = past_ad_spend(start, end) if part != "klinika" else ZERO
     cost_groups = {str(_("Advertising (Meta and others)")): advertising - past} if advertising - past else {}
     if past:
         cost_groups[str(_("Advertising before the CRM"))] = past
     for e in expenses:
         label = e.get_group_display()
         cost_groups[label] = cost_groups.get(label, ZERO) + (e.amount_eur or ZERO)
+    for c in clinic_costs:
+        if c.share_eur(part, share):
+            cost_groups[c.kind] = cost_groups.get(c.kind, ZERO) + c.share_eur(part, share)
 
     from apps.quotations.models import QuotationVersion
 
@@ -189,7 +212,7 @@ def clinic_overview(period="month", start=None, end=None):
     ids |= set(lead_costs)
     rows, owing, outstanding = [], [], ZERO
     # Per patient: only people who became patients (leads that never came are not listed one by one).
-    for person in Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False):
+    for person in _for_part(Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False), part, ""):
         m = money(person)
         paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
         costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO) + lead_costs.get(person.pk, ZERO)
@@ -210,9 +233,11 @@ def clinic_overview(period="month", start=None, end=None):
         last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
         chart.append({
             "month": first,
-            "received": sum((p.signed_eur for p in Payment.objects.filter(date__gte=first, date__lte=last)), ZERO),
-            "costs": sum((e.amount_eur or ZERO for e in Expense.objects.exclude(status=Expense.Status.CANCELLED)
-                          .filter(date__gte=first, date__lte=last)), ZERO) + ad_spend_total(first, last),
+            "received": sum((p.signed_eur for p in _for_part(Payment.objects.filter(date__gte=first, date__lte=last), part)), ZERO),
+            "costs": sum((e.amount_eur or ZERO for e in _for_part(Expense.objects.exclude(status=Expense.Status.CANCELLED)
+                                                                  .filter(date__gte=first, date__lte=last), part)), ZERO)
+                     + (ad_spend_total(first, last) if part != "klinika" else ZERO)
+                     + sum((c.share_eur(part, share) for c in clinic_costs_in(first, last)), ZERO),
         })
     top = max([max(c["received"], c["costs"]) for c in chart] + [Decimal("1")])
     for c in chart:
@@ -223,14 +248,14 @@ def clinic_overview(period="month", start=None, end=None):
         "start": start, "end": end,
         "received": received, "costs": costs, "net": received - costs, "outstanding": outstanding,
         "margin": round(float((received - costs) * 100 / received)) if received > 0 else None,
-        "by_method": _shares(by_method), "by_source": _shares(by_source), "cost_groups": _shares(cost_groups),
-        "rows": rows, "owing": owing, "chart": chart, "advertising": advertising,
-        "balance": _balance(payments, expenses, advertising),
-        "missing_rate": expenses.filter(amount_eur__isnull=True).count(),
+        "by_method": _shares(by_method), "by_source": _shares(by_source), "by_doctor": _shares(by_doctor),
+        "cost_groups": _shares(cost_groups), "rows": rows, "owing": owing, "chart": chart, "advertising": advertising,
+        "balance": _balance(payments, expenses, advertising, clinic_costs, share), "part": part,
+        "missing_rate": expenses.filter(amount_eur__isnull=True).count() + sum(c.amount_eur is None for c in clinic_costs),
     }
 
 
-def _balance(payments, expenses, advertising):
+def _balance(payments, expenses, advertising, clinic_costs=(), share=50):
     """Meta (international) patients vs Klinika (local) patients, for the period: who, what came in, what they cost and
     what is left. All advertising is the Meta patients' cost. The patient's Local / International mark decides
     (owner, 2026-12-11: Meta leads are international, everyone else local)."""
@@ -253,6 +278,8 @@ def _balance(payments, expenses, advertising):
         g["costs"] += e.amount_eur or ZERO
         g["people"].add(e.person_id)
     groups["meta"]["costs"] += advertising
+    for key in groups:
+        groups[key]["costs"] += sum((c.share_eur(key, share) for c in clinic_costs), ZERO)
     return [{**g, "people": len(g["people"]), "net": g["received"] - g["costs"]} for g in groups.values()]
 
 
@@ -290,6 +317,9 @@ def export_csv(start, end):
         writer.writerow([e.date.isoformat(), str(_("Cost")), safe(e.person.display_name),
                          safe(f"{e.get_category_display()} {e.description}".strip()), f"{e.amount:.2f}", e.currency,
                          f"-{e.amount_eur:.2f}" if e.amount_eur is not None else ""])
+    for c in clinic_costs_in(start, end).order_by("date", "id"):
+        writer.writerow([c.date.isoformat(), str(_("Clinic cost")), "", safe(f"{c.kind} {c.description}".strip()),
+                         f"{c.amount:.2f}", c.currency, f"-{c.amount_eur:.2f}" if c.amount_eur is not None else ""])
     from apps.marketing.models import AdSpend
 
     spends = AdSpend.objects.all()

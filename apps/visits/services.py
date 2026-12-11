@@ -26,9 +26,9 @@ def _list_price(service, currency, local=False):
     pays the price list's lek price when it has one (owner, 2026-12-11)."""
     if currency == "EUR":
         return service.price
-    if local and service.price_lek is not None:
-        return service.price_lek
     rate = ExchangeRate.current()
+    if local:
+        return service.lek_price(rate.all_per_eur if rate else None)
     return None if rate is None else calc.rnd(service.price * rate.all_per_eur, "ALL")
 
 

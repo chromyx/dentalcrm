@@ -37,7 +37,7 @@ def logged_in(client, django_user_model):
 
 @pytest.fixture
 def person():
-    return Person.objects.create(first_name="Michele", last_name="Fortuno", preferred_language="it")
+    return Person.objects.create(international=True, first_name="Michele", last_name="Fortuno", preferred_language="it")
 
 
 def michele(person, discount_percent=None):
@@ -244,7 +244,7 @@ class TestPdf:
 
 
 def test_purging_sample_data_removes_sample_visits(person):
-    sample = Person.objects.create(first_name="Sample", is_sample=True)
+    sample = Person.objects.create(international=True, first_name="Sample", is_sample=True)
     visit = Visit.objects.create(person=sample, number=1, is_sample=True)
     VisitItem.objects.create(visit=visit, name="x")
     real = Visit.objects.create(person=person, number=1)

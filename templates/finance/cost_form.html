@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if cost.pk %}{% translate "Clinic cost" %}{% else %}{% translate "New clinic cost" %}{% endif %}{% endblock %}
+{% block mobile_title %}{% if cost.pk %}{% translate "Clinic cost" %}{% else %}{% translate "New clinic cost" %}{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:costs' %}">← {% translate "Clinic costs" %}</a></p>
+<h1>{% if cost.pk %}{% translate "Clinic cost" %}{% else %}{% translate "New clinic cost" %}{% endif %}</h1>
+{% if cost.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
+
+<form method="post" class="card form">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <datalist id="cost-kinds">{% for k in kinds %}<option value="{{ k }}">{% endfor %}</datalist>
+  <button class="btn primary wide" type="submit">{% translate "Save" %}</button>
+</form>
+
+{% if cost.pk %}
+<form method="post" style="margin-top:12px"{% if not cost.is_archived %} data-confirm="{% translate "Archive this cost? Nothing is deleted and it can be restored." %}"{% endif %}>{% csrf_token %}
+  <input type="hidden" name="archive" value="1">
+  <button class="btn" type="submit">{% if cost.is_archived %}{% translate "Restore" %}{% else %}{% translate "Archive" %}{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}

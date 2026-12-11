@@ -46,7 +46,7 @@ def closing_texts(version):
         own = [t for t in texts if kind[t.pk] == k]
         if own:
             closing += own
-        else:
+        elif version.language != "sq":  # the library has no Albanian texts yet (see create_quotation)
             block = TextBlock.objects.filter(active=True, kind=k).order_by("order", "pk").first()
             if block:
                 closing.append({"title": block.tr("title", version.language), "body": block.tr("body", version.language)})
@@ -64,9 +64,10 @@ def filename(version):
 UNIT_SUFFIX = {"gram": "per gram", "session": "per session", "arch": "per arch"}
 
 
-def price_list(language, cents=True):
+def price_list(language, cents=True, lek_rate=None):
     """The whole price list for the last page of every preventiv (clinic's rule, 2026-11-18): active treatments with a
-    price, by category, in the preventiv's language. Treatments that are always included (price 0) are left out."""
+    price, by category, in the preventiv's language. Treatments that are always included (price 0) are left out.
+    In Albanian (local patients) it is the lek price list, like Klinika."""
     from apps.catalogue.models import Service
 
     from .templatetags.money import format_money
@@ -75,11 +76,17 @@ def price_list(language, cents=True):
     services = (Service.objects.filter(active=True, included=False, price__gt=0).select_related("category")
                 .order_by("category__order", "category__pk", "order", "pk"))
     for s in services:
+        price = format_money(s.price, s.currency, language, cents=cents)
+        if language == "sq":
+            lek = s.lek_price(lek_rate)
+            if lek is None:
+                continue
+            price = format_money(lek, "ALL", language, cents=False)
         key = s.category_id
         if current is None or current["key"] != key:
             current = {"key": key, "name": s.category.tr("name", language) if s.category else "", "items": []}
             groups.append(current)
-        current["items"].append({"name": s.tr("name", language), "price": format_money(s.price, s.currency, language, cents=cents),
+        current["items"].append({"name": s.tr("name", language), "price": price,
                                  "unit": s.unit if s.unit in UNIT_SUFFIX else "", "note": s.price_list_note})
     return groups
 
@@ -162,6 +169,13 @@ def _prepared_by():
     return user.get_full_name().strip()
 
 
+def _lek_rate(version):
+    from apps.core.models import ExchangeRate
+
+    rate = ExchangeRate.current()
+    return version.rate_used or (rate.all_per_eur if rate else None)
+
+
 def render_html(version, draft=False):
     clinic = ClinicSettings.get()
     language = version.language
@@ -181,7 +195,7 @@ def render_html(version, draft=False):
             "currency": version.currency, "pdf_lang": language, "cents": clinic.pdf_show_cents,
             "multi": result["options"][0]["option"] is not None,  # any option, even just one, uses the option layout
             "show_standard": version.show_standard_prices,
-            "price_list": price_list(language, cents=clinic.pdf_show_cents),
+            "price_list": price_list(language, cents=clinic.pdf_show_cents, lek_rate=_lek_rate(version)),
             "quote_blocks": quote_blocks(result, version),
             "whatsapp": re.sub(r"\D", "", clinic.phone or ""),
             "age": _age(version.quotation.person, date), "city": "", "country": _country(version.quotation.person, language),
@@ -192,7 +206,8 @@ def render_html(version, draft=False):
 
 
 def render_pdf(version, draft=False):
-    return with_warranty(HTML(string=render_html(version, draft=draft)).write_pdf())
+    pdf = HTML(string=render_html(version, draft=draft)).write_pdf()
+    return pdf if version.language == "sq" else with_warranty(pdf)  # the warranty PDF is the Italian one
 
 
 def with_warranty(pdf_bytes):

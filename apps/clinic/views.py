@@ -1,5 +1,4 @@
 from datetime import timedelta
-from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import quote
 
 import segno
@@ -149,19 +148,11 @@ def register(request, person_pk=None):
     })
 
 
-def lek_price(service, rate):
-    """What a local patient pays in lek: the price list's lek price, else the euro price at the rate, rounded to 100
-    like the Klinika page does (None without a rate)."""
-    if service.price_lek is not None:
-        return service.price_lek
-    return None if rate is None else (service.price * rate.all_per_eur / 100).quantize(Decimal("1"), ROUND_HALF_UP) * 100
-
-
 def prices(request):
     """The price list to read (D2, 2026-12-11: Staff see it, only Admin and Owner change it in Settings)."""
     rate = ExchangeRate.current()
     services_qs = Service.objects.filter(active=True).select_related("category").order_by("category__order", "order", "name_en")
-    rows = [{"category": s.category, "name": s.tr("name", "sq"), "unit": s.get_unit_display(), "lek": lek_price(s, rate),
+    rows = [{"category": s.category, "name": s.tr("name", "sq"), "unit": s.get_unit_display(), "lek": s.lek_price(rate.all_per_eur if rate else None),
              "converted": s.price_lek is None, "eur": s.price} for s in services_qs]
     return render(request, "clinic/prices.html", {"rows": rows, "rate": rate, "nav_active": "clinic"})
 

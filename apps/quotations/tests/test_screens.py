@@ -21,7 +21,7 @@ def logged_in(client, django_user_model):
 
 @pytest.fixture
 def person():
-    return Person.objects.create(first_name="Marta", last_name="Morales", preferred_language="en")
+    return Person.objects.create(international=True, first_name="Marta", last_name="Morales", preferred_language="en")
 
 
 @pytest.fixture

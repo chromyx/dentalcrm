@@ -18,7 +18,7 @@ D = Decimal
 
 @pytest.fixture
 def version():
-    version = services.create_quotation(Person.objects.create(first_name="Michele", last_name="Fortuno"))
+    version = services.create_quotation(Person.objects.create(international=True, first_name="Michele", last_name="Fortuno"))
     services.add_service_line(version, Service.objects.get(name_en="Premium titanium dental implant + abutment"), 4, visit_no=1)
     services.add_service_line(version, Service.objects.get(name_en="Metal-ceramic crown"), 11, visit_no=2)
     return version
@@ -44,7 +44,7 @@ def test_savings_ignore_extras(version):
 
 
 def test_builder_saves_extras_and_pdf_lists_them(client, django_user_model, version):
-    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True))
     url = reverse("quotations:version", args=[version.pk])
     page = client.get(url)
     data = {k: v for k, v in _form_data(page).items()}

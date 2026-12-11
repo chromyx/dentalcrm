@@ -8,7 +8,7 @@ from apps.core.images import extension as image_extension
 from apps.core.images import compact_photo, validate_image
 from apps.quotations.forms import MONEY
 
-from .models import Expense, Payment
+from .models import ClinicCost, Expense, Payment
 
 RECEIPT_MAX_MB = 15
 
@@ -81,6 +81,24 @@ class PaymentForm(forms.ModelForm):
 
     def clean_status(self):
         return self.cleaned_data.get("status") or Payment.Status.PAID
+
+    def clean(self):
+        cleaned = super().clean()
+        try:
+            self.instance.amount, self.instance.currency = cleaned.get("amount"), cleaned.get("currency")
+            if cleaned.get("amount") is not None:
+                self.instance.freeze_eur()
+        except ValidationError as exc:
+            self.add_error("currency", exc)
+        return cleaned
+
+
+class ClinicCostForm(forms.ModelForm):
+    class Meta:
+        model = ClinicCost
+        fields = ["date", "kind", "description", "amount", "currency", "part"]
+        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), "amount": forms.NumberInput(attrs=MONEY),
+                   "kind": forms.TextInput(attrs={"list": "cost-kinds", "autocomplete": "off"})}
 
     def clean(self):
         cleaned = super().clean()

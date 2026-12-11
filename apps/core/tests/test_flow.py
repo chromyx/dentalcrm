@@ -63,7 +63,7 @@ def test_the_whole_flow(client, django_user_model):
     ok = lambda r: r.status_code in (200, 302)  # noqa: E731
 
     # 1. A lead arrives (typed by hand here; Meta leads arrive the same way) and shows on Today.
-    r = client.post(reverse("people:lead_create"), {"name": "giulia.bianchi", "phone": "+39 345 765 4321",
+    r = client.post(reverse("people:lead_create"), {"name": "giulia.bianchi", "international": "on", "phone": "+39 345 765 4321",
                                                     "received_at": timezone.now().strftime("%Y-%m-%dT%H:%M"),
                                                     "campaign_name": "Implants Italia", "notes": "wants 4 implants"})
     assert r.status_code == 302

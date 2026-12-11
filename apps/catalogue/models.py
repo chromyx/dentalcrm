@@ -4,7 +4,7 @@ Prices here are only starting points: every preventiv line can be changed for th
 preventiv keeps its own copy of names and prices, so editing the list never changes old preventivs.
 """
 
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -90,6 +90,15 @@ class Service(Bilingual, ArchivableModel):
         ordering = ["category__order", "order", "name_en"]
         verbose_name = _("service")
         verbose_name_plural = _("services")
+
+    def lek_price(self, all_per_eur):
+        """What a local patient pays in lek: the lek price, else the euro price at the rate rounded to 100, like the
+        Klinika page (owner, 2026-12-10/11). None without a rate."""
+        if self.price_lek is not None:
+            return self.price_lek
+        if self.currency == "ALL":
+            return self.price
+        return None if all_per_eur is None else (self.price * all_per_eur / 100).quantize(Decimal("1"), ROUND_HALF_UP) * 100
 
     def __str__(self):
         return self.tr("name")

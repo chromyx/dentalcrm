@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator, RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -97,6 +97,9 @@ class ClinicSettings(models.Model):
         _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
     )
     quote_validity_days = models.PositiveSmallIntegerField(_("preventiv validity (days)"), default=7)
+    klinika_share = models.PositiveSmallIntegerField(
+        _("Klinika's part of shared costs (%)"), default=50, validators=[MaxValueValidator(100)],
+        help_text=_("A clinic cost that belongs to both: this part counts for Klinika, the rest for Meta."))
     quote_reference_prefix = models.CharField(
         _("preventiv reference prefix"), max_length=10, default="DDC",
         help_text=_("References look like DDC1026-MF: prefix, month and year, patient initials."),

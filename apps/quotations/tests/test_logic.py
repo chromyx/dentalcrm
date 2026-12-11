@@ -20,7 +20,7 @@ D = Decimal
 
 @pytest.fixture
 def person():
-    return Person.objects.create(first_name="Michele", last_name="Fortuno")
+    return Person.objects.create(international=True, first_name="Michele", last_name="Fortuno")
 
 
 @pytest.fixture
@@ -46,8 +46,8 @@ class TestReference:
         assert services.next_reference(person) == f"DDC{when:%m%y}-MF2"
 
     def test_accents_and_missing_names(self):
-        assert services.next_reference(Person.objects.create(first_name="Élodie", last_name="Ölçer")).endswith("-EO")
-        assert services.next_reference(Person.objects.create(social_handle="giulia_b")).endswith("-G")
+        assert services.next_reference(Person.objects.create(international=True, first_name="Élodie", last_name="Ölçer")).endswith("-EO")
+        assert services.next_reference(Person.objects.create(international=True, social_handle="giulia_b")).endswith("-G")
 
 
 class TestTeeth:
@@ -313,12 +313,12 @@ class TestLifeCycle:
 def test_purging_sample_data_removes_sample_preventivs_with_their_versions():
     from django.core.management import call_command
 
-    sample = Person.objects.create(first_name="Sample", last_name="One", is_sample=True)
+    sample = Person.objects.create(international=True, first_name="Sample", last_name="One", is_sample=True)
     version = services.create_quotation(sample)
     services.add_service_line(version, Service.objects.get(name_en="Zirconia crown"), 2)
     services.mark_sent(version)
     services.revise(version)
-    real = Person.objects.create(first_name="Real", last_name="Patient")
+    real = Person.objects.create(international=True, first_name="Real", last_name="Patient")
     real_version = services.create_quotation(real)
     call_command("purge_sample_data", "--yes")
     assert list(Quotation.all_objects.all()) == [real_version.quotation]

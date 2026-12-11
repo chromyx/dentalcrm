@@ -22,7 +22,7 @@ def logged_in(client, django_user_model):
 
 @pytest.fixture
 def person():
-    return Person.objects.create(first_name="Giulia", last_name="Bianchi", phone="+393451234567")
+    return Person.objects.create(international=True, first_name="Giulia", last_name="Bianchi", phone="+393451234567")
 
 
 def test_plan_a_video_call_and_it_shows_in_todays_schedule_by_time(logged_in, person):

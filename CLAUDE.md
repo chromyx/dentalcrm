@@ -76,10 +76,10 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-10: **515 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11: **532 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
-## Current status (2026-12-09)
+## Current status (2026-12-11)
 `main` = `develop` up to `3fb8d9f` (backup fix pushed to main 2026-12-02; owner deploys in Coolify); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
@@ -102,7 +102,16 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   calendar, Finances → "Balance: Meta and Klinika". **K1–K5 ✅ on `develop` and `main` (2026-12-10); live after the
   owner redeploys in Coolify.** K6 = Xprinter setup at the clinic. Details in `docs/PLAN_KLINIKA.md`.
 
-**Next:** Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; optionally merge name-variant pairs later (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli — B7 merge); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); open review items: owner-only check on note/follow-up edit pages, 4 Meta tests dated 2026-10-21 that fail after ~19 Jan 2027, calendar feed token in the full ZIP. Then F3 hardening + E1 integration health, B7 merge / B3 custom fields.
+- **Plan of 2026-12-11 (`docs/PLAN_2026-12-11.md`), Parts 1–2 ✅ on `develop` (not on `main`, not deployed):** every
+  patient is **Local or International** (Meta leads international, everyone else local; Admin changes it); **Staff see
+  only local patients** and only Klinika, Patients, Preventivi, Calendar; Gledis no longer "arrives"; Klinika quantity box,
+  lek price list (`Service.price_lek`), doctor required, "Ruaj dhe dil", rate warning, read-only price list; Finances tabs
+  Klinika | Meta | All, **clinic costs** (water, electricity, implants…, shared ones split by a %); **local preventivi in
+  Albanian and Lek**. Waiting: owner's answer **D6 (doctors' pay rules)**; then Part 3 (the product to sell).
+
+**Next:** Plan 2026-12-11: owner tries Parts 1–2 on `develop` (or says to update `main` and redeploys), answers D6
+(doctors' pay), gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings → Price list;
+then Part 3. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; optionally merge name-variant pairs later (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli — B7 merge); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); open review items: owner-only check on note/follow-up edit pages, 4 Meta tests dated 2026-10-21 that fail after ~19 Jan 2027, calendar feed token in the full ZIP. Then F3 hardening + E1 integration health, B7 merge / B3 custom fields.
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -115,6 +124,14 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-11 (plan for the product, Parts 1–2)** — Owner asked to separate local and international patients, quantity,
+  lek prices, a quick save, Finances by Meta/Klinika with clinic costs and doctors' split, staff without international
+  patients, and a plan for selling the CRM with fiscal receipts. Wrote `docs/PLAN_2026-12-11.md` (problems, Parts 1–3,
+  fiscalization research, questions D1–D8); owner answered (D6 doctors' pay later; D8 fiscalization ourselves once
+  registered, today's receipt stays the provisional one). Built Part 1 (Person.international, one access rule for Staff,
+  Klinika quantity, lek price list, doctor required, Ruaj dhe dil, rate warning, read-only price list) and Part 2
+  (Finances tabs, clinic costs with shared %, local preventivi in Albanian and Lek). Old tests that model Italian
+  patients now mark them international. 532 tests; pushed to `develop`.
 - **2026-12-10 (live check after redeploy)** — Checked Klinika live in the owner's Chrome (read-only, as Staff `bergi`):
   doctors, Albanian buttons, tooth chart, receipt panel, calendar all work. Fixed: one button for the two cleanings
   that share the Albanian name, lek prices from the euro list rounded to 100 (4.922 → 4.900). 513 tests.
