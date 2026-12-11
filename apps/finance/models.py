@@ -213,3 +213,31 @@ class ClinicCost(ArchivableModel, FrozenEuroMixin):
             return Decimal("0")
         percent = klinika_share if part == "klinika" else 100 - klinika_share
         return (value * percent / 100).quantize(Decimal("0.01"))
+
+
+class DoctorPayout(ArchivableModel):
+    """Money handed to a doctor: by the clinic (their share) or by another doctor (what one doctor owed another).
+    Kept in its own currency: doctors' balances are never converted (Finances → Doctors)."""
+
+    date = models.DateField(_("date"), default=timezone.localdate)
+    to_doctor = models.ForeignKey("clinic.Doctor", on_delete=models.PROTECT, related_name="payouts_received",
+                                  verbose_name=_("paid to"))
+    from_doctor = models.ForeignKey("clinic.Doctor", null=True, blank=True, on_delete=models.PROTECT,
+                                    related_name="payouts_made", verbose_name=_("paid by"),
+                                    help_text=_("Empty: the clinic paid. A doctor: one doctor paid another."))
+    amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices, default=Currency.ALL)
+    note = models.CharField(_("note"), max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "-pk"]
+        verbose_name = _("payment to a doctor")
+        verbose_name_plural = _("payments to doctors")
+
+    def clean(self):
+        if self.from_doctor_id and self.from_doctor_id == self.to_doctor_id:
+            raise ValidationError(_("A doctor cannot pay themselves."))
+
+    def __str__(self):
+        return f"{self.date:%d.%m.%Y} {self.to_doctor} {self.amount} {self.currency}"

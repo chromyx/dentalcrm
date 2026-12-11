@@ -8,7 +8,7 @@ from apps.core.images import extension as image_extension
 from apps.core.images import compact_photo, validate_image
 from apps.quotations.forms import MONEY
 
-from .models import ClinicCost, Expense, Payment
+from .models import ClinicCost, DoctorPayout, Expense, Payment
 
 RECEIPT_MAX_MB = 15
 
@@ -109,3 +109,17 @@ class ClinicCostForm(forms.ModelForm):
         except ValidationError as exc:
             self.add_error("currency", exc)
         return cleaned
+
+
+class DoctorPayoutForm(forms.ModelForm):
+    class Meta:
+        model = DoctorPayout
+        fields = ["date", "to_doctor", "from_doctor", "amount", "currency", "note"]
+        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), "amount": forms.NumberInput(attrs=MONEY)}
+
+    def __init__(self, *args, **kwargs):
+        from apps.clinic.models import Doctor
+
+        super().__init__(*args, **kwargs)
+        self.fields["to_doctor"].queryset = self.fields["from_doctor"].queryset = Doctor.objects.filter(active=True)
+        self.fields["from_doctor"].empty_label = _("The clinic")

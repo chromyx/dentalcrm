@@ -329,3 +329,97 @@ def export_csv(start, end):
         writer.writerow([s.date.isoformat(), str(_("Advertising")), "", safe(s.campaign_name), f"{s.spend:.2f}", s.currency,
                          f"-{s.spend_eur:.2f}" if s.spend_eur is not None else ""])
     return buf.getvalue()
+
+
+# ---------- Doctors' money (Finances → Doctors) ----------
+
+CENT = Decimal("0.01")
+
+
+def _add(totals, currency, amount):
+    totals[currency] = totals.get(currency, ZERO) + amount
+
+
+def _rounded(totals):
+    """{currency: amount} without zeros, rounded to the cent; currencies are never added together."""
+    return {cur: amount.quantize(CENT) for cur, amount in sorted(totals.items()) if amount.quantize(CENT)}
+
+
+def own_doctors(person_ids):
+    """{person id: doctor id} — a patient's own doctor is the doctor of their first visit that has one."""
+    from apps.visits.models import Visit
+
+    own = {}
+    for person_id, doctor_id in (Visit.objects.filter(person_id__in=person_ids, doctor__isnull=False)
+                                 .order_by("person_id", "date", "pk").values_list("person_id", "doctor_id")):
+        own.setdefault(person_id, doctor_id)
+    return own
+
+
+def doctors_money(start=None, end=None):
+    """What each doctor earned from what patients paid for their treatments, what the clinic paid them, and what one
+    doctor owes another, for the period (all time when start is None). Everything stays in its own currency.
+
+    The rules are the clinic's own numbers (Settings → Doctors): a doctor's share % of what patients paid for that
+    doctor's visits (refunds count negative, payments still expected count nothing), and the % of that share a doctor
+    owes the patient's own doctor (the doctor of the patient's first visit) when treating another doctor's patient."""
+    from apps.clinic.models import Doctor
+    from apps.core.models import ClinicSettings
+
+    from .models import DoctorPayout
+
+    referral = ClinicSettings.get().referral_pct or ZERO
+    payments = list(_in(Payment.objects.filter(status=Payment.Status.PAID, visit__doctor__isnull=False)
+                        .select_related("visit__doctor"), start, end))
+    own = own_doctors({p.person_id for p in payments})
+    doctors = {d.pk: d for d in Doctor.objects.all()}
+    rows = {pk: {"doctor": d, "patients": set(), "received": {}, "share": {}, "paid": {}, "owes": {}, "owed": {}}
+            for pk, d in doctors.items()}
+    debts = {}  # (from doctor id, to doctor id) -> {currency: amount}
+    for p in payments:
+        doctor = p.visit.doctor
+        row = rows[doctor.pk]
+        signed = -p.amount if p.kind == Payment.Kind.REFUND else p.amount
+        row["patients"].add(p.person_id)
+        _add(row["received"], p.currency, signed)
+        if doctor.share_pct is None:
+            continue
+        share = signed * doctor.share_pct / 100
+        _add(row["share"], p.currency, share)
+        owner = own.get(p.person_id)
+        if referral and owner and owner != doctor.pk:
+            _add(debts.setdefault((doctor.pk, owner), {}), p.currency, share * referral / 100)
+    for payout in _in(DoctorPayout.objects.all(), start, end):
+        if payout.from_doctor_id is None:
+            _add(rows[payout.to_doctor_id]["paid"], payout.currency, payout.amount)
+        else:  # one doctor paid another: it settles what the payer owed
+            _add(debts.setdefault((payout.from_doctor_id, payout.to_doctor_id), {}), payout.currency, -payout.amount)
+
+    net = {}  # A owes B and B owes A: only the difference is owed
+    for (a, b), amounts in debts.items():
+        for cur, amount in amounts.items():
+            key, sign = ((a, b), 1) if a < b else ((b, a), -1)
+            _add(net.setdefault(key, {}), cur, sign * amount)
+    owing = []
+    for (a, b), amounts in net.items():
+        for cur, amount in amounts.items():
+            debtor, creditor, amount = (a, b, amount) if amount > 0 else (b, a, -amount)
+            if amount.quantize(CENT):
+                owing.append({"from": doctors[debtor], "to": doctors[creditor], "amount": amount.quantize(CENT),
+                              "currency": cur})
+                _add(rows[debtor]["owes"], cur, amount)
+                _add(rows[creditor]["owed"], cur, amount)
+    result = []
+    for row in rows.values():
+        if not (row["received"] or row["paid"] or row["owes"] or row["owed"]) and not row["doctor"].active:
+            continue
+        still = dict(row["share"])
+        for cur, amount in row["paid"].items():
+            _add(still, cur, -amount)
+        result.append({"doctor": row["doctor"], "pct": row["doctor"].share_pct, "patients": len(row["patients"]),
+                       "received": _rounded(row["received"]), "share": _rounded(row["share"]),
+                       "paid": _rounded(row["paid"]), "still": _rounded(still),
+                       "owes": _rounded(row["owes"]), "owed": _rounded(row["owed"])})
+    result.sort(key=lambda r: (r["doctor"].order, r["doctor"].name))
+    return {"rows": result, "owing": sorted(owing, key=lambda o: (o["from"].name, o["to"].name, o["currency"])),
+            "referral": referral, "missing_pct": [r["doctor"] for r in result if r["pct"] is None and r["received"]]}

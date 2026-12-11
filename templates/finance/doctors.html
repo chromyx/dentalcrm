@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Doctors' money" %}{% endblock %}
+{% block mobile_title %}{% translate "Doctors' money" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:overview' %}">← {% translate "Finances" %}</a></p>
+<div class="page-head"><h1>{% translate "Doctors' money" %}</h1>
+  <span class="actions"><a class="btn" href="{% url 'clinic:doctors' %}">{% translate "Shares (%)" %}</a></span></div>
+
+{% if balance.missing_pct %}<p class="card warn">{% translate "No share set yet for:" %} {{ balance.missing_pct|join:", " }}. {% translate "Set it in Settings → Doctors; until then nothing is counted for them." %}</p>{% endif %}
+
+<section class="card">
+  <h2>{% translate "Still to pay (all time)" %}</h2>
+  <p class="muted small">{% blocktranslate with pct=balance.referral|floatformat:"-2" %}A doctor's share is their % of what patients paid for that doctor's visits. A patient's own doctor is the doctor of their first visit; a doctor who treats another doctor's patient owes that doctor {{ pct }}% of the share (Settings → Doctors).{% endblocktranslate %}</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Share" %}</th><th class="num">{% translate "Earned" %}</th>
+      <th class="num">{% translate "Paid by the clinic" %}</th><th class="num">{% translate "The clinic still owes" %}</th></tr></thead>
+    <tbody>{% for r in balance.rows %}
+      <tr><th scope="row">{{ r.doctor }}</th><td class="num">{% if r.pct is not None %}{{ r.pct|floatformat:"-2" }}%{% else %}—{% endif %}</td>
+        <td class="num">{% for cur, a in r.share.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
+        <td class="num">{% for cur, a in r.paid.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
+        <td class="num"><strong>{% for cur, a in r.still.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</strong></td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">{% translate "No doctors yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3 class="h3">{% translate "Doctor owes doctor" %}</h3>
+  {% for o in balance.owing %}
+    <p><strong>{{ o.from }}</strong> → <strong>{{ o.to }}</strong>: {% money o.amount o.currency %}</p>
+  {% empty %}<p class="muted">{% translate "No doctor owes another doctor." %}</p>{% endfor %}
+</section>
+
+<div class="fin-filters">
+  <nav class="segmented" aria-label="{% translate 'Period' %}">
+    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  {% if start %}<span class="muted small">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}
+</div>
+
+<section class="card">
+  <h2>{% translate "In this period" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Patients" %}</th><th class="num">{% translate "Patients paid" %}</th>
+      <th class="num">{% translate "Share" %}</th><th class="num">{% translate "Owes other doctors" %}</th><th class="num">{% translate "Owed by other doctors" %}</th></tr></thead>
+    <tbody>{% for r in period_money.rows %}
+      <tr><th scope="row">{{ r.doctor }}</th><td class="num">{{ r.patients }}</td>
+        <td class="num">{% for cur, a in r.received.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
+        <td class="num">{% for cur, a in r.share.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
+        <td class="num">{% for cur, a in r.owes.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
+        <td class="num">{% for cur, a in r.owed.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>{% translate "Payments to doctors" %}</h2>
+  <form method="post" class="form">
+    {% csrf_token %}<input type="hidden" name="action" value="pay">
+    {% include "partials/form_fields.html" %}
+    <button class="btn primary" type="submit">{% translate "Save payment" %}</button>
+  </form>
+  {% for p in payouts %}
+    <div class="lead-row">{{ p.date|date:"d.m.Y" }} · {% if p.from_doctor %}{{ p.from_doctor }}{% else %}{% translate "The clinic" %}{% endif %} → <strong>{{ p.to_doctor }}</strong> · {% money p.amount p.currency %}{% if p.note %} · <span class="muted">{{ p.note }}</span>{% endif %}
+      <form method="post" class="inline" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="archive"><input type="hidden" name="pk" value="{{ p.pk }}">
+        <button class="btn small" type="submit">{% translate "Archive" %}</button></form></div>
+  {% empty %}<p class="muted">{% translate "No payments to doctors in this period." %}</p>{% endfor %}
+</section>
+{% endblock %}

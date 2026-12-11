@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11: **546 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11: **552 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-11)
@@ -112,12 +112,13 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   Data → Import patients), Getting started checklist on Settings, switch for the international part (Clinic details).
   Then: clinical note + doctor on each visit, consent forms (Settings → Preventiv texts,
   kind Consent form; printed from Documents → Consent forms), **B7 merge** (Details → Merge with another file).
-  Doctors' pay (D6): **not wanted for now** (owner, 2026-12-11; don't remind). Waiting: fiscal receipts once the company is registered
+  **Doctors' money:** Finances → Doctors (share % per doctor and "% for another doctor's patient" in Settings →
+  Doctors; payouts; doctor owes doctor). Waiting: fiscal receipts once the company is registered
   (`docs/FISCALIZATION_BRIEF.md`); treatment plans from a preventiv (B6 rest).
 
-**Next:** Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record and merge) and tries it on the live site,
+**Next:** Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
-Price list, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
+Price list, sets each doctor's share % and the % for another doctor's patient in Settings → Doctors, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
 from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; merge name-variant pairs if they are the same person (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli: Details → Merge with another file, once on `main`); the clinic writes its consent texts (Settings → Preventiv texts, kind Consent form); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); Then F3 hardening + E1 integration health, B3 custom fields, B6 treatment plans.
 
 ## Working rules
@@ -131,6 +132,13 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-11 (doctors' money)** — Owner asked for the "doctor owes another doctor" logic, finished, pushed. Built
+  Finances → Doctors (`finance.services.doctors_money`, `DoctorPayout`, finance 0006; `Doctor.share_pct` clinic 0007;
+  `ClinicSettings.referral_pct` core 0016): share % of what patients paid for the doctor's visits, the patient's own
+  doctor = doctor of the first visit, referral % of the treating doctor's share owed to them, payments by the clinic or
+  doctor to doctor, debts netted, each currency apart. The numbers are left to the clinic (Settings → Doctors, all
+  empty/0 until filled). Fixed: the new % default made the history record a change on every save. 552 tests; tried
+  in the browser. Pushed to `develop` and `main`.
 - **2026-12-11 (dental record and merge)** — Owner said "continue work". Review items closed: the 4 Meta tests now use a
   lead from 5 days ago (no longer expire in Jan 2027); calendar feed link and receipt QR codes left out of the full ZIP
   (`exports.SKIP_FIELDS`); note/follow-up edit pages already use the patient access check. Built: the visit's internal

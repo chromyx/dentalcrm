@@ -13,8 +13,8 @@ from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
 from . import pdf, services
-from .forms import ClinicCostForm, ExpenseForm, PaymentForm
-from .models import ClinicCost, Expense, Payment
+from .forms import ClinicCostForm, DoctorPayoutForm, ExpenseForm, PaymentForm
+from .models import ClinicCost, DoctorPayout, Expense, Payment
 from apps.people.access import admin_only, check, person_for
 
 
@@ -264,3 +264,27 @@ def receipt(request, pk):
                             as_attachment=content_type == "application/octet-stream")
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+@admin_only
+def doctors(request):
+    """Finances → Doctors: each doctor's share of what patients paid, what the clinic paid them, what one doctor owes
+    another, and the payments to doctors."""
+    form = DoctorPayoutForm(request.POST if request.POST.get("action") == "pay" else None)
+    if request.method == "POST":
+        if request.POST.get("action") == "archive":
+            payout = get_object_or_404(DoctorPayout, pk=request.POST.get("pk"))
+            payout.archive()
+            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+            return redirect(f"{reverse('finance:doctors')}?{request.GET.urlencode()}")
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Payment to the doctor saved."))
+            return redirect(f"{reverse('finance:doctors')}?{request.GET.urlencode()}")
+    period, start, end = _period(request)
+    first, last = services.period_range(period, start=start, end=end)
+    return render(request, "finance/doctors.html", {
+        "period_money": services.doctors_money(first, last), "balance": services.doctors_money(),
+        "payouts": services._in(DoctorPayout.objects.select_related("to_doctor", "from_doctor"), first, last),
+        "form": form, "start": first, "end": last, "period": period, "periods": services.PERIODS,
+        "query": request.GET.urlencode(), "nav_active": "finance"})

@@ -8,8 +8,9 @@ class FinanceConfig(AppConfig):
     def ready(self):
         from apps.audit import recorder
 
-        from .models import ClinicCost, Expense, Payment
+        from .models import ClinicCost, DoctorPayout, Expense, Payment
 
         recorder.register(ClinicCost)
+        recorder.register(DoctorPayout)
         recorder.register(Expense)
         recorder.register(Payment)

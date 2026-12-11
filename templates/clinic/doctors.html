@@ -10,18 +10,23 @@
   {% csrf_token %}
   {{ formset.management_form }}
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Login" %}</th><th>{% translate "Active" %}</th><th>{% translate "Order" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Login" %}</th><th>{% translate "Share (%)" %}</th><th>{% translate "Active" %}</th><th>{% translate "Order" %}</th></tr></thead>
     <tbody>
     {% for f in formset %}
       <tr>
         <td>{{ f.id }}{{ f.name }}{% for e in f.name.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
         <td>{{ f.user }}</td>
+        <td style="max-width:100px">{{ f.share_pct }}{% for e in f.share_pct.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
         <td>{{ f.active }}</td>
         <td style="max-width:90px">{{ f.order }}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table></div>
+  <label class="field">{% translate "For another doctor's patient (%)" %}
+    <input type="number" name="referral_pct" min="0" max="100" step="0.01" value="{{ clinic.referral_pct|stringformat:'s' }}" style="max-width:120px">
+    <small class="muted">{% translate "Share (%): the doctor's part of what patients paid for their treatments; empty = not counted. When a doctor treats a patient whose first visit was with another doctor, this part of the treating doctor's share is owed to that doctor (0 = nothing). See Finances → Doctors." %}</small>
+    {% if referral_error %}<div class="error">{{ referral_error }}</div>{% endif %}</label>
   <button class="btn primary" type="submit">{% translate "Save" %}</button>
 </form>
 {% endblock %}

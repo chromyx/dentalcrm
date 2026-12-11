@@ -100,6 +100,11 @@ class ClinicSettings(models.Model):
     international_part = models.BooleanField(
         _("international patients (Leads, Campaigns, Meta)"), default=True,
         help_text=_("Switch off for a clinic that works only with local patients: Leads and Campaigns leave the menu."))
+    referral_pct = models.DecimalField(
+        _("for another doctor's patient (%)"), max_digits=5, decimal_places=2, default=Decimal("0.00"),
+        validators=[MaxValueValidator(100)],
+        help_text=_("When a doctor treats a patient who is another doctor's (the doctor of their first visit), this part "
+                    "of the treating doctor's share is owed to that doctor. 0 = nothing owed."))
     klinika_share = models.PositiveSmallIntegerField(
         _("Klinika's part of shared costs (%)"), default=50, validators=[MaxValueValidator(100)],
         help_text=_("A clinic cost that belongs to both: this part counts for Klinika, the rest for Meta."))

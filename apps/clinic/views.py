@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal, InvalidOperation
 from urllib.parse import quote
 
 import segno
@@ -274,21 +275,33 @@ def public_receipt(request, token):
     return response
 
 
-DoctorFormSet = modelformset_factory(Doctor, fields=["name", "user", "active", "order"], extra=2, can_delete=False)
+DoctorFormSet = modelformset_factory(Doctor, fields=["name", "user", "share_pct", "active", "order"], extra=2, can_delete=False)
 
 
 @staff_member_required
 def doctors(request):
     """Settings → Doctors: the names staff pick in Klinika. A doctor who left is switched off, never deleted."""
     formset = DoctorFormSet(request.POST or None, queryset=Doctor.objects.all())
+    clinic = ClinicSettings.get()
+    referral_error = ""
     for f in formset:
         f.fields["user"].queryset = User.objects.filter(is_active=True).order_by("username")
         f.fields["user"].required = False
-    if request.method == "POST" and formset.is_valid():
-        formset.save()
-        messages.success(request, _("Doctors saved."))
-        return redirect("clinic:doctors")
-    return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})
+    if request.method == "POST":
+        try:
+            referral = Decimal(request.POST.get("referral_pct", "0").replace(",", ".") or "0")
+            if not 0 <= referral <= 100:
+                raise InvalidOperation
+        except InvalidOperation:
+            referral_error = _("Enter a number from 0 to 100.")
+        if formset.is_valid() and not referral_error:
+            formset.save()
+            clinic.referral_pct = referral
+            clinic.save()
+            messages.success(request, _("Doctors saved."))
+            return redirect("clinic:doctors")
+    return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings", "clinic": clinic,
+                                                   "referral_error": referral_error})
 
 
 @owner_required
