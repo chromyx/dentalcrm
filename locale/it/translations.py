@@ -1768,6 +1768,9 @@ IT = {
     'Belongs to': 'Appartiene a',
     'No clinic costs in this period.': 'Nessun costo della clinica in questo periodo.',
     'Offer: prices may change.': 'Offerta: i prezzi possono cambiare.',
+    'Ask an administrator': 'Chiedi a un amministratore',
+    'This patient or page is handled by an administrator (Admin or Owner). If you need it, ask one of them.': 'Questo paziente o questa pagina è gestito da un amministratore (Admin o Titolare). Se ti serve, chiedi a uno di loro.',
+    'Back to Klinika': 'Torna a Klinika',
 }
 
 PLURALS = {

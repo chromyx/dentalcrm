@@ -44,10 +44,11 @@ def people():
 def test_staff_never_see_international_patients(staff, people):
     local, italian = people
     assert staff.get(reverse("people:detail", args=[local.pk])).status_code == 200
-    assert staff.get(reverse("people:detail", args=[italian.pk])).status_code == 404
-    assert staff.get(reverse("people:edit", args=[italian.pk])).status_code == 404
+    page = staff.get(reverse("people:detail", args=[italian.pk]))
+    assert page.status_code == 403 and "Ask an administrator" in page.content.decode()  # never a bare "not found"
+    assert staff.get(reverse("people:edit", args=[italian.pk])).status_code == 403
     visit = Visit.objects.create(person=italian, number=1, currency="EUR")
-    assert staff.get(reverse("visits:edit", args=[visit.pk])).status_code == 404  # opened by its own number too
+    assert staff.get(reverse("visits:edit", args=[visit.pk])).status_code == 403  # opened by its own number too
     listed = staff.get(reverse("people:patient_list")).content.decode()
     assert "Gledis" in listed and "Rossi" not in listed
     found = staff.get(reverse("people:search"), {"q": "Rossi"}).content.decode()
@@ -57,7 +58,7 @@ def test_staff_never_see_international_patients(staff, people):
 def test_staff_menu_and_pages_are_klinika_patients_preventivi_calendar(staff, people):
     assert staff.get(reverse("core:home"))["Location"] == reverse("clinic:home")  # no Today for Staff
     for name in ("people:lead_list", "people:lead_board", "finance:overview", "marketing:campaigns"):
-        assert staff.get(reverse(name)).status_code == 404, name
+        assert staff.get(reverse(name)).status_code == 403, name
     page = staff.get(reverse("clinic:home")).content.decode()
     assert reverse("people:lead_board") not in page and reverse("finance:overview") not in page
     assert reverse("people:patient_list") in page and reverse("visits:calendar") in page

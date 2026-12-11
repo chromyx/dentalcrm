@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 12:27+0100\n"
+"POT-Creation-Date: 2026-12-11 14:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5456,6 +5456,10 @@ msgid "Page not found"
 msgstr "Pagina non trovata"
 
 #: templates/errors/error.html:17
+msgid "Ask an administrator"
+msgstr "Chiedi a un amministratore"
+
+#: templates/errors/error.html:17
 msgid "Not allowed"
 msgstr "Non consentito"
 
@@ -5479,6 +5483,12 @@ msgstr "La pagina non esiste, oppure la scheda è stata archiviata."
 
 #: templates/errors/error.html:18
 msgid ""
+"This patient or page is handled by an administrator (Admin or Owner). If you "
+"need it, ask one of them."
+msgstr "Questo paziente o questa pagina è gestito da un amministratore (Admin o Titolare). Se ti serve, chiedi a uno di loro."
+
+#: templates/errors/error.html:18
+msgid ""
 "This page was open for a long time, so for safety nothing was saved. Go "
 "back, reload the page, and do it again."
 msgstr "Questa pagina era aperta da molto tempo, quindi per sicurezza non è stato salvato nulla. Torna indietro, ricarica la pagina e ripeti."
@@ -5486,6 +5496,10 @@ msgstr "Questa pagina era aperta da molto tempo, quindi per sicurezza non è sta
 #: templates/errors/error.html:18
 msgid "Go back and try again."
 msgstr "Torna indietro e riprova."
+
+#: templates/errors/error.html:19
+msgid "Back to Klinika"
+msgstr "Torna a Klinika"
 
 #: templates/errors/error.html:19
 msgid "Back to Today"

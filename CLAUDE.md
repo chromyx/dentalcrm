@@ -131,7 +131,9 @@ then Part 3. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K
   registered, today's receipt stays the provisional one). Built Part 1 (Person.international, one access rule for Staff,
   Klinika quantity, lek price list, doctor required, Ruaj dhe dil, rate warning, read-only price list) and Part 2
   (Finances tabs, clinic costs with shared %, local preventivi in Albanian and Lek). Old tests that model Italian
-  patients now mark them international. 532 tests; pushed to `develop`.
+  patients now mark them international. 532 tests; pushed to `develop`. Then: Staff who reach an international
+  patient or an Admin page (old link) see "Pyesni një administrator" instead of "not found" (Owner-only people stay
+  hidden); saved the owner's fiscalization brief in `docs/FISCALIZATION_BRIEF.md` (not started, waits for registration).
 - **2026-12-10 (live check after redeploy)** — Checked Klinika live in the owner's Chrome (read-only, as Staff `bergi`):
   doctors, Albanian buttons, tooth chart, receipt panel, calendar all work. Fixed: one button for the two cleanings
   that share the Albanian name, lek prices from the euro list rounded to 100 (4.922 → 4.900). 513 tests.

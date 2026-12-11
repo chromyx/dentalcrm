@@ -68,5 +68,5 @@ def test_costs_pages(client, money_in_january):
 
 def test_staff_never_see_clinic_costs(client):
     client.force_login(User.objects.create_user("reception", password="x"))
-    assert client.get(reverse("finance:costs")).status_code == 404
-    assert client.get(reverse("finance:cost_create")).status_code == 404
+    assert client.get(reverse("finance:costs")).status_code == 403
+    assert client.get(reverse("finance:cost_create")).status_code == 403

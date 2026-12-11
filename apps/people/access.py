@@ -1,10 +1,12 @@
 """Who may open a person:
 - people who came only from Older leads are the Owner's (clinic, 2026-10-28);
 - international patients are for Admin and Owner only: Staff work with local patients (owner, 2026-12-11).
-For everyone else such a person doesn't exist, on any page that opens them or something of theirs."""
+Owner-only people don't exist for anyone else. Staff who reach an international patient or an Admin page (an old link)
+get a page saying to ask an administrator (owner, 2026-12-11), never a bare "not found"."""
 
 from functools import wraps
 
+from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
@@ -15,13 +17,16 @@ def is_admin(user):
 
 
 def admin_only(view):
-    """Pages Staff never open (leads, finances, campaigns): "not found" for them."""
+    """Pages Staff never open (leads, finances, campaigns): "ask an administrator" for them."""
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not is_admin(request.user):
-            raise Http404
+            raise PermissionDenied(ADMIN)
         return view(request, *args, **kwargs)
     return wrapper
+
+
+ADMIN = "admin"  # tells the 403 page to say "ask an administrator"
 
 
 def can_see(user, person):
@@ -31,9 +36,12 @@ def can_see(user, person):
 
 
 def check(request, person):
-    """The person, or "not found" when this user may not see them."""
-    if not can_see(request.user, person):
+    """The person; "not found" for someone else's Owner-only person, "ask an administrator" for Staff and an
+    international patient."""
+    if person.owner_only and not request.user.is_superuser:
         raise Http404
+    if not can_see(request.user, person):
+        raise PermissionDenied(ADMIN)
     return person
 
 

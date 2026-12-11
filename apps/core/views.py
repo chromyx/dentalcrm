@@ -100,7 +100,9 @@ def error_400(request, exception=None):
 
 @login_not_required
 def error_403(request, exception=None):
-    return render(request, "errors/error.html", {"code": 403}, status=403)
+    from apps.people.access import ADMIN
+
+    return render(request, "errors/error.html", {"code": 403, "ask_admin": str(exception or "") == ADMIN}, status=403)
 
 
 @login_not_required

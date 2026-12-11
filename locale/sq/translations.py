@@ -321,6 +321,9 @@ SQ = {
     'Lower arch': 'Nofulla e poshtme',
     'Treatment quotation': 'Ofertë trajtimi',
     'Type': 'Lloji',
+    'Ask an administrator': 'Pyesni një administrator',
+    'This patient or page is handled by an administrator (Admin or Owner). If you need it, ask one of them.': 'Ky pacient ose kjo faqe ndiqet nga një administrator (Admin ose Pronari). Nëse ju duhet, pyesni njërin prej tyre.',
+    'Back to Klinika': 'Kthehu te Klinika',
 }
 CONTEXT = {}
 PLURALS = {

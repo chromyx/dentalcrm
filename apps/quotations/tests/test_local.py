@@ -45,4 +45,4 @@ def test_staff_make_preventivi_for_local_patients_only(client, django_user_model
     local, italian = Person.objects.create(first_name="Gledis"), Person.objects.create(first_name="Marco", international=True)
     make_patient(local)
     assert client.post(reverse("quotations:create", args=[local.pk])).status_code == 302
-    assert client.post(reverse("quotations:create", args=[italian.pk])).status_code == 404
+    assert client.post(reverse("quotations:create", args=[italian.pk])).status_code == 403
