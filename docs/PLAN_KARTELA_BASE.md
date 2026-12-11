@@ -257,5 +257,11 @@ On a copy of DREAM's newest backup:
 - Settings → Users sets only the role; Django's admin site opens only for platform people (`is_superuser`).
 - A login made the old way (createsuperuser, ensure_admin, a staff flag) gets the matching role once.
 
+**KT12 speed, measured 2026-12-12** (sample data, queries per page): Today 36, Klinika 14, Leads 16, Patients 24 + 3
+per patient on the page (`finance.services.money` per row; bounded by the page size), patient file 33, Preventivi 11,
+Calendar 16, Finances 52, Campaigns 32, Settings 21. **To fix:** sorting Patients by "Still to pay" computes the money
+of *every* patient (~3 queries each: ~4,500 with DREAM's ~1,500 patients). Needs a batched balance (one query for
+payments, one for visit prices, one for accepted preventivi) shared by the list and the sort.
+
 **KT12 (first part)** — Kartela colours through the existing tokens (navy menu and buttons, rose details), Inter,
-hidden UI kit page `/settings/ui-kit/` (Owner; developers), "/" jumps to search, no warm-grey leftovers.
+hidden UI kit page `/settings/ui-kit/` (Owner; developers), "/" jumps to search, no warm-grey leftovers; Calendar's ← This week → stay on one line on phones.

@@ -932,6 +932,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 /* Visit linked to a preventiv */
 .page-head .actions { align-items: center; }
 .page-head .actions .pill { white-space: nowrap; align-self: center; }
+.week-nav { display: inline-flex; gap: 6px; flex-wrap: nowrap; }  /* ← This week → stay together (KT12) */
 .pill.status-projected { background: #eef2f7; color: #334155; border-color: #d5dde8; }
 .visit-prev select { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); min-height: 46px; }
 .visit-share { display: grid; gap: 2px; margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--brand-soft); border: 1px solid var(--brand-tint); }

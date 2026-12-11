@@ -16,9 +16,9 @@
       <noscript><button class="btn" type="submit">{% translate "Show" %}</button></noscript>
     </form>
     {% endif %}
-    <a class="btn" href="?week={{ prev|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Previous week' %}">←</a>
+    <span class="week-nav"><a class="btn" href="?week={{ prev|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Previous week' %}">←</a>
     <a class="btn" href="?{% if doctor %}doctor={{ doctor.pk }}{% endif %}">{% translate "This week" %}</a>
-    <a class="btn" href="?week={{ next|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Next week' %}">→</a>
+    <a class="btn" href="?week={{ next|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Next week' %}">→</a></span>
   </span>
 </div>
 <div class="week">
