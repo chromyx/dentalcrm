@@ -1,5 +1,8 @@
 # Installing the CRM for another clinic (one copy per clinic)
 
+> **Replaced on 2026-12-11:** clinics now share one Kartela system, each clinic in its own database schema
+> ([`PLAN_KARTELA.md`](PLAN_KARTELA.md)). This page stays for a clinic that buys a **dedicated server** as an extra.
+
 **Decision 2026-10-26:** every clinic gets **its own copy**: its own Coolify project with its own database, Redis, storage buckets, backup bucket and backup key.
 - **Privacy:** one clinic's patient data never sits next to another's.
 - **Updates:** every copy runs the same code from `chromyx/dentalcrm` `main`.

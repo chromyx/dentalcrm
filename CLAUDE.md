@@ -128,7 +128,14 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
+- **Kartela, the product (decided 2026-12-11) ⬜:** the CRM is sold to other clinics as **Kartela** (not "Dream Dental
+  CRM"): one shared system, each clinic in its own PostgreSQL schema (django-tenants, after a spike), DREAM = first clinic;
+  prices by size; fiscalization ours, later; the owner sells personally. Plan `docs/PLAN_KARTELA.md` (Part 1 foundation
+  KT0–KT11 before any paying clinic, Part 2 improvements KP1–KP21), server steps `docs/HETZNER_KARTELA.md`.
+  `docs/NEW_CLINIC.md` (one copy per clinic) is now only for a dedicated-server extra.
+
+**Next:** Kartela: owner does HETZNER_KARTELA.md section 1 (check server type and invoice price, no rescale, 2FA),
+the trademark search and domain, the NIPT with the accountant; then says "start KT0". Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
 tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
 Price list, sets each doctor's share % and the % for another doctor's patient in Settings → Doctors, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
@@ -145,6 +152,13 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-11 (Kartela strategy)** — Owner asked for a product/SaaS/pricing analysis (no changes). Read the code for
+  multi-clinic readiness (single clinic: `pk=1` settings, global unique fields, roles on `is_superuser`/`is_staff`, ~357
+  unscoped queries, DREAM data in ~25 data migrations, one backup for all) and checked 9 competitors' own pages
+  (DentaDiary €12/24/40, doktor.al 3,000–10,000 L with a Turizëm Dentar plan, DentalSoft on request; none claims
+  certified fiscalization) and Hetzner's 2026 price rises. Owner approved everything: name Kartela, schema per clinic,
+  prices by size, fiscalization ours later, sells personally. Wrote `docs/PLAN_KARTELA.md` and `docs/HETZNER_KARTELA.md`;
+  ROADMAP and NEW_CLINIC updated. Docs only, no code.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split
