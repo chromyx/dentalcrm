@@ -135,7 +135,8 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   `docs/NEW_CLINIC.md` (one copy per clinic) is now only for a dedicated-server extra.
 
 **Next:** Kartela: owner does HETZNER_KARTELA.md section 1 (check server type and invoice price, no rescale, 2FA),
-the trademark search and domain, the NIPT with the accountant; then says "start KT0". Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
+the trademark search and domain, the NIPT with the accountant; then says "start KT0" (Stage A, the Kartela base:
+`docs/PLAN_KARTELA_BASE.md`, KT0 → KT1 → KT2 → KT3 → KT12 → KT13, on branch `kartela/base`). Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
 tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
 Price list, sets each doctor's share % and the % for another doctor's patient in Settings → Doctors, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
@@ -162,6 +163,8 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
   (1 year, 3 certified staff, 14M lek income/yr, 4M-lek guarantee; registration free) → fastest route a joint venture
   with a certified producer (PLAN_KARTELA Part 4); Hetzner CPX22 is €19.49 for new orders/rescales (old servers keep
   ≈€7.99: don't rescale). Gave the owner ChatGPT prompts for the Kartela logo.
+  Then wrote `docs/PLAN_KARTELA_BASE.md`: Stage A step by step (rebrand, clean base, roles, look and feel, new clinic
+  from zero, release to DREAM), functions unchanged.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

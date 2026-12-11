@@ -81,6 +81,10 @@ These are why Part 1 exists:
 
 ### The steps (in this order)
 
+**Two stages:**
+- **Stage A, the Kartela base** (still one clinic per install, released to DREAM): KT0 → KT1 → KT2 → KT3 → **KT12 look and feel** → **KT13 new clinic from zero + release**. Every step in detail: [`PLAN_KARTELA_BASE.md`](PLAN_KARTELA_BASE.md).
+- **Stage B, many clinics:** KT4a → KT4 → KT5 → KT8 → KT9 → KT6 → KT7 → KT11.
+
 | Step | What | Done when |
 |---|---|---|
 | **KT0 Safety net** | All tests green. Back up DREAM and test the restore. Hetzner snapshot. Git tag `dream-single-clinic`. The work happens on a branch `kartela/foundation`, and DREAM keeps running on `main` until KT11. | Tag pushed; restore test OK |

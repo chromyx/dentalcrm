@@ -1,0 +1,218 @@
+# Plan — the Kartela base app, step by step (2026-12-11)
+
+**Goal:** today's program becomes **Kartela**, a base that fits **any** dental clinic, not only DREAM.
+
+- **Everything that works today keeps working**, the same way.
+- **The look gets a little cleaner and easier.**
+- After this, new work (PLAN_KARTELA Part 2) is built on the base, for every clinic at once.
+
+This file details **Stage A** of [`PLAN_KARTELA.md`](PLAN_KARTELA.md) Part 1. Stage B is in that file.
+
+| Stage | Steps | Result |
+|---|---|---|
+| **A. Kartela base** | KT0 → KT1 → KT2 → KT3 → KT12 → KT13 | Still one clinic per install, released to DREAM: DREAM works as today, under the Kartela name, with its own logo on its documents |
+| **B. Many clinics** | KT4a → KT4 → KT5 → KT8 → KT9 → KT6 → KT7 → KT11 | One system for every clinic, each in its own schema |
+
+Stage A comes first because it is lower risk, DREAM sees the result straight away, and Stage B is easier on a clean, generic base.
+
+---
+
+## Rules for the whole of Stage A
+
+1. **Nothing is lost.**
+   - Every screen, button and rule DREAM uses today stays.
+   - Something is removed only with the owner's yes.
+   - "A little better UI/UX" means cleaner, clearer and faster, **not** different flows.
+2. **Two brands, never mixed.**
+   - **Kartela**, the *program*: the menu, login page, page titles, the phone app, the help/support line.
+   - **The clinic** (e.g. DREAM): its name, logo, colours, address and NIPT on **its** documents (preventivi, receipts, invoices, visit PDFs, consent forms).
+   - Both already exist, in Settings → Clinic details.
+3. **No DREAM-only code.** Whatever DREAM does differently becomes a **setting** for every clinic, off by default and on for DREAM. A test fails if "Dream"/"DREAM" appears in the program outside a short allowed list: DREAM's own setup command, reading old DREAM backup files, the history of old database changes.
+4. **Tests green at every step.**
+   - Today's 558 tests plus new ones.
+   - Run in Docker (`docker compose exec web pytest`) or in a cloud session with a PostgreSQL server.
+5. **DREAM's live site is untouched until the owner approves Stage A.**
+   - The work happens on a branch `kartela/base`.
+   - `main` (live) changes only at the end of KT13.
+6. Each step ends with: **tests**, **screenshots for the owner** (computer and phone), **docs updated** (CLAUDE.md, ROADMAP, this file), **commit and push**.
+
+Sizes: **S** = about one working session, **M** = 2–3, **L** = 4+.
+
+---
+
+## KT0 — Safety net (S)
+
+| # | What I do | What you do |
+|---|---|---|
+| 1 | Pull `develop`, run every test, write the number down here (the starting line) | — |
+| 2 | Tag today's `main` as `dream-single-clinic` (the way back) | — |
+| 3 | Create the branch `kartela/base` from `develop` | — |
+| 4 | — | Live site: Settings → Backups → **Back up now**, then **Test a restore now**: both green |
+| 5 | — | Hetzner: **snapshot** "before-kartela" ([`HETZNER_KARTELA.md`](HETZNER_KARTELA.md) §3) |
+
+**Done when:** tag and branch pushed, tests green, backup and snapshot taken.
+
+---
+
+## KT1 — Rebrand: the program is Kartela, the clinic keeps its own brand (M)
+
+**What changes on screen:**
+
+| Where | Today | After KT1 |
+|---|---|---|
+| **Login page** | "DREAM Dental clinic & Aesthetic" band | **Kartela** logo; under it the clinic's logo or name |
+| **Side menu / phone bar** | Clinic name | Clinic logo/name at the top (as today); a small "Kartela" at the bottom |
+| **Page titles** (browser tab) | Clinic name | "Page · Clinic · Kartela" |
+| **Phone app** (installed from the browser) | Name "Dream Dental", clinic icon | Name = the clinic's name; icon = the clinic's app icon, or Kartela's when none |
+| **Default clinic name** | "DREAM DENTAL CLINIC" | Empty: the first-day checklist asks for it |
+| **Error pages** | "DREAM DENTAL CLINIC" | The clinic's name, or "Kartela" |
+| **Google Calendar** | A calendar "Dream Dental CRM" | New connections create "Kartela". **DREAM's existing calendar is kept**: it is used by its saved id, and a reconnect also looks for the old name, so nothing is duplicated |
+| **Exports** | "Dream Dental CRM export" | "Kartela export" |
+| **Backup files** | Header "DREAM DENTAL" | New files say "KARTELA". **Old DREAM backups can still be restored** (both headers accepted; a test proves it) |
+| **Footer credit** | Developer's name | "Kartela", with the support phone/e-mail (existing `DEVELOPER_*` variables) |
+| **Texts** | About 28 EN/IT/SQ texts mention Dream Dental (Meta, Google, Older leads) | Reworded for any clinic ("your clinic's forms") |
+| **PDFs, receipts, invoices** | DREAM's name, logo, colours | **Unchanged for DREAM:** they already come from Settings. Checked page by page with before/after PDFs |
+
+**Also in KT1:**
+- **Kartela logo:** from the ChatGPT sketch the owner picks, cleaned into SVG. App icons (192, 512, Apple) made with `make_app_icons`. Until then, a plain "Kartela" word mark.
+- **The "no DREAM in the program" test** (rule 3).
+- **Docs** speak of Kartela, with DREAM as its first clinic: README, SETUP, DEPLOY, CLAUDE.md, GEMINI.md.
+- **The GitHub repository name** stays `dentalcrm` for now (renaming it means re-linking Coolify; done in Stage B).
+
+**You check:**
+- the login page and menu on a computer and a phone;
+- install the app on a phone;
+- one preventiv PDF, one Klinika receipt and one visit PDF look exactly as before.
+
+---
+
+## KT2 — Clean base: no DREAM data for a new clinic (M)
+
+### 1. The database history
+
+About 27 old data changes ("data migrations") put things into the database. They are sorted in two groups:
+
+| Kind | Examples | What happens |
+|---|---|---|
+| **Good defaults for any clinic** | Lead sources, journey stages, follow-up defaults, plain letters in names, nationality from the phone | Stay: they are the start of every clinic |
+| **DREAM's own data** | Doctors Eda/Bisera, DREAM's price list (Oct/Nov 2026) and its Albanian names, warranty text and PDF, Google Maps link, campaign groups (IT €4 a lead, €1,277 spent before), Older leads and forms, the split-payment default | On a **new, empty database they do nothing**. On DREAM's database they already ran long ago, so **DREAM keeps everything** |
+
+- **New command `seed_dream`:** rebuilds DREAM's own setup on a test copy. Used for demos and tests, never on a new clinic.
+
+### 2. A starter kit for a new clinic (part of the first-day checklist)
+
+- Journey stages, lead sources, payment methods.
+- One consent-form template in Albanian (the clinic edits it).
+- **An optional starter price list:** about 40 common treatments with Albanian / English / Italian names and **no prices**. The clinic fills the prices, or imports its own list.
+
+### 3. DREAM's habits become settings for every clinic
+
+| Setting | New clinic | DREAM |
+|---|---|---|
+| International part (Leads, Campaigns, Italian/euro preventivi) | **Off** (a local clinic does not need it; it is the Turizëm Dentar add-on) | On |
+| Interface and documents language | **Albanian**, currency **Lek** | As today (IT/EUR for international patients) |
+| Campaign groups with a fixed cost per lead / "spent before Kartela" | None | IT €4, €1,277 |
+| Warranty PDF at the end of preventivi | None (upload to turn on) | DREAM's PDF |
+| Receipt number prefix (K2026-0001) | "K" (can be changed) | "K" |
+| Preventiv reference prefix, validity, PDF colours | Neutral defaults | As today |
+
+- **80mm receipt logo:** today the conversion assumes DREAM's white logo on pink. It will handle **any** logo (light or dark background).
+- **Demo data** (`load_sample_data`, `load_pitch_demo`) becomes a "Kartela demo clinic" for sales demos, still marked SAMPLE and removable.
+
+### 4. Test
+
+- **"Fresh install":** an empty database gets every change. Then:
+  - **no DREAM name, doctor, price or campaign appears**;
+  - the starter kit is there;
+  - every page opens.
+- **"DREAM copy":** after the same changes, a copy of DREAM's data has **exactly the same** records as before.
+
+**You check:** nothing; this step is invisible for DREAM. The proof is the two tests.
+
+---
+
+## KT3 — Real roles (S–M)
+
+1. Each login gets a **role**: Owner / Admin / Staff.
+   - Doctor codes stay as they are.
+   - Today's logins are converted automatically: superuser → Owner, staff flag → Admin, others → Staff.
+2. Every permission check in the program (32 places) reads the role instead of Django's `is_superuser` / `is_staff`.
+3. Django's technical admin site opens only for **platform** people (us), not for a clinic's Owner.
+4. **Test:** every current permission test still passes, plus tests that no clinic role opens the admin site.
+
+**You check:** log in as Owner, as Admin and as reception. Each one sees exactly what it saw before.
+
+---
+
+## KT12 — Look and feel: a little cleaner, same functions (M–L)
+
+**Not in this step:** new features (Cmd+K, HTMX rebuilds, new reports). They are Part 2 steps.
+
+| # | What I do |
+|---|---|
+| 1 | **Kartela colours:** the interface takes the Kartela logo's colours (proposal: deep navy + teal) through the existing colour variables in `static/css/app.css`. The clinic's colours stay on **its documents** |
+| 2 | **One interface font:** Inter (free, OFL licence), stored with the program, no Google link. One type scale and one spacing scale. PDFs keep Carlito |
+| 3 | **One style for each building block:** buttons (main / second / danger, the same sizes), fields, tables, cards, tabs, badges, messages after saving. A hidden "UI kit" page (developers only) shows them all |
+| 4 | **Screen-by-screen pass**, with before/after screenshots on a computer (1440 px) and a phone (390 px): login, Klinika, Today, Leads, Patients, patient file (6 tabs), preventiv, visit, Calendar, Finances, Campaigns, Settings, receipts. Fixed along the way: alignment, spacing, long names, empty lists that explain what to do, tap areas of at least 44 px, readable contrast |
+| 5 | **Small conveniences that change no rules:** the cursor in the first field; one save-bar pattern everywhere (the Klinika one); clear "Saved" messages; "/" jumps to search; back links on every sub-page |
+| 6 | **Speed:** measure the slowest pages and fix needless repeated database reads. Same results, faster |
+| 7 | **Albanian texts:** the most visible screens (Klinika, menu, patient file, receipts) read by a person, not only by the machine translation; the owner marks odd words |
+
+**You check:** the before/after screenshots in one folder; then try a normal day at reception (Klinika, receipt, appointment) on the test copy. Anything you dislike goes back to how it was.
+
+---
+
+## KT13 — A new clinic from zero, then release to DREAM (S–M)
+
+### 1. New clinic from zero
+
+On a test server or an empty database, a complete first day, written down with screenshots:
+- `ensure_admin`, then the first-day checklist;
+- clinic details and logo, two doctors, starter price list with prices;
+- a new patient in Klinika, receipt;
+- preventiv PDF, visit, payment;
+- backup and restore test.
+
+**No trace of DREAM anywhere.**
+
+### 2. DREAM before/after
+
+On a copy of DREAM's newest backup:
+- record counts identical;
+- preventiv, receipt and visit PDFs the same;
+- every role sees the same pages.
+
+### 3. Release
+
+1. `kartela/base` → `develop` → `main`.
+2. You press **Redeploy** in Coolify.
+3. A 10-point check on the live site (login, Klinika, receipt print, preventiv PDF, calendar, Finances, a doctor's code, backups, phone app, Google Calendar).
+4. **The way back:** Coolify → Deployments → redeploy the previous one. The database changes of Stage A are additive, so the old version still runs on them. The backup and snapshot from KT0 are the last resort.
+5. Docs: NEW_CLINIC.md (how to install Kartela for a clinic until Stage B), CLAUDE.md, ROADMAP.
+
+**Done when:** DREAM works on the Kartela base, and a new clinic can be installed from zero with no DREAM data.
+
+---
+
+## After Stage A: how we keep building
+
+- **Stage B** (many clinics in one system) follows the steps in PLAN_KARTELA Part 1, starting with the KT4a spike.
+- **New features** (PLAN_KARTELA Part 2: reminders, odontogram, treatment plans, import, Cmd+K, reports…) are built on the base, for every clinic at once, each behind a setting when not every clinic wants it.
+- **The rules stay:**
+  - no DREAM-only code;
+  - tests green;
+  - EN/IT/SQ texts;
+  - every change in the history;
+  - money in Decimal with its currency;
+  - private files behind the login.
+
+## Status
+
+| Step | Status |
+|---|---|
+| KT0 Safety net | ⬜ waiting for the owner's "start" |
+| KT1 Rebrand | ⬜ |
+| KT2 Clean base | ⬜ |
+| KT3 Real roles | ⬜ |
+| KT12 Look and feel | ⬜ |
+| KT13 New clinic from zero + release | ⬜ |
