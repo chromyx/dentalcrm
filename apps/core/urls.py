@@ -17,5 +17,6 @@ urlpatterns = [
     path("people/<int:pk>/export/", views.patient_export, name="patient_export"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
     path("system-check/", views.system_check_page, name="system_check"),
+    path("settings/ui-kit/", views.ui_kit, name="ui_kit"),
     path("system-check/test.pdf", views.test_pdf, name="test_pdf"),
 ]

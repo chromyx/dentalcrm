@@ -210,9 +210,52 @@ On a copy of DREAM's newest backup:
 
 | Step | Status |
 |---|---|
-| KT0 Safety net | ⬜ waiting for the owner's "start" |
-| KT1 Rebrand | ⬜ |
-| KT2 Clean base | ⬜ |
-| KT3 Real roles | ⬜ |
-| KT12 Look and feel | ⬜ |
-| KT13 New clinic from zero + release | ⬜ |
+| KT0 Safety net | 🟨 2026-12-11: starting line **558 tests passed** (594 after KT1–KT3 + KT12 part 1); branch `kartela/base` pushed (from `develop` = `main` = `b2bf45e`). **Owner:** the tag could not be pushed from the cloud session (refused), so on the PC: `git fetch && git tag dream-single-clinic b2bf45e && git push origin dream-single-clinic`; live site Back up now + Test a restore now; Hetzner snapshot "before-kartela" |
+| KT1 Rebrand | ✅ 2026-12-11 (code; owner checks screens) |
+| KT2 Clean base | ✅ 2026-12-11 (code) |
+| KT3 Real roles | ✅ 2026-12-11 (code; owner logs in as Owner, Admin, reception) |
+| KT12 Look and feel | 🟨 2026-12-11: colours, Inter, logo, UI kit, "/" to search, support card in the phone menu. Still: the screen-by-screen pass with before/after screenshots, speed, Albanian read by a person |
+| KT13 New clinic from zero + release | ⬜ (the fresh-install tests of KT2 cover part 1 in code) |
+
+### What was built (2026-12-11, cloud session)
+
+**KT1 — the program is Kartela, the clinic keeps its brand**
+- Kartela monogram from the owner's logo sheet, as SVG (`templates/partials/kartela_mark.html`, `static/brand/`),
+  app icons (navy, white K, rose arm), Inter font stored with the program (`static/fonts`, OFL licence).
+- Login: Kartela on a navy panel, under it the clinic's logo on a card in the logo's own colour (or its name).
+- Page titles "Page · Clinic · Kartela"; the phone app takes the clinic's name (`app_short_name`: whole words up to
+  12 letters); a small Kartela mark at the foot of the side menu; the support card says Kartela (phone/e-mail from
+  `DEVELOPER_*`; on phones it sits in the menu, not over buttons).
+- `ClinicSettings.name` has no default: Getting started asks for it (and the details form requires it).
+- Backups: new files start with `KRTBK1`; files with the old `DDCBK1` header still restore (test).
+- Google Calendar: new connections make "Kartela"; a reconnect reuses "Dream Dental CRM" (test).
+- Export README, error pages, system check, Meta/Google texts (EN/IT/SQ) no longer name DREAM.
+- **Test** `test_no_dream_in_the_program`: "dream" may appear only in migrations, tests, `seed_dream` and the old
+  calendar name.
+
+**KT2 — a new clinic starts clean**
+- The data migrations that seeded DREAM's doctors, price list, texts, warranty PDF, Google Maps link and Meta groups
+  now do nothing (DREAM's database ran them long ago and keeps everything). `ClinicSettings.get()` no longer adds
+  the warranty PDF.
+- `python manage.py seed_dream` rebuilds DREAM's setup on an empty copy by running those migrations' own functions
+  in order, plus DREAM's settings (only while the clinic has no name). Safe twice.
+- New clinic defaults: phone country AL, currency lek, international part off, preventiv prefix `P`, neutral PDF
+  colours. DREAM keeps its own values (they are stored in its row).
+- **Starter kit** (`apps/catalogue/starter.py`): on an empty price list, "Start with a list of common treatments"
+  adds ~40 treatments in SQ/EN/IT without prices and an Albanian consent template. Admin/Owner only; safe twice.
+- `ClinicSettings.receipt_prefix` (default K, Settings → Preventiv defaults); each receipt keeps the prefix it was
+  made with (`Receipt.prefix`).
+- The 80mm logo conversion already handled any logo; a test now proves light and dark logos.
+- `load_pitch_demo` turns an empty copy into "Kartela Demo Clinic".
+- **Tests:** the suite runs as DREAM (`conftest.py` seeds once per session); `fresh_clinic` fixture gives a new
+  clinic inside a test; `test_clean_base.py` checks what the migrations alone give, that every main page opens for
+  a new clinic with no "dream" in it, the starter kit, the receipt prefix.
+
+**KT3 — real roles**
+- `User.role` (Owner / Admin / Staff), filled from today's flags by accounts 0002. `user.is_owner` /
+  `user.is_admin` everywhere a check read `is_superuser` / `is_staff` (views and templates).
+- Settings → Users sets only the role; Django's admin site opens only for platform people (`is_superuser`).
+- A login made the old way (createsuperuser, ensure_admin, a staff flag) gets the matching role once.
+
+**KT12 (first part)** — Kartela colours through the existing tokens (navy menu and buttons, rose details), Inter,
+hidden UI kit page `/settings/ui-kit/` (Owner; developers), "/" jumps to search, no warm-grey leftovers.

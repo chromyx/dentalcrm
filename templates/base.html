@@ -37,7 +37,8 @@
       </div>
       {% include "partials/language_switch.html" %}
     </div>
-    {% if clinic.name or clinic.logo %}<div class="side-kartela">{% include "partials/kartela_logo.html" %}</div>{% endif %}
+    <div class="side-kartela">{% if clinic.name or clinic.logo %}{% include "partials/kartela_logo.html" %}{% endif %}
+      <div class="side-support">{% translate "Help and support" %}: <a href="tel:{{ developer.phone }}">{{ developer.phone_display }}</a> · <a href="mailto:{{ developer.email }}">{{ developer.email }}</a></div></div>
   </nav>
 
   <div class="main">

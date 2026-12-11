@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}UI kit{% endblock %}
+{% block content %}
+{# Developers only (KT12): every building block once, in the Kartela colours. A new screen uses these, never its own. #}
+<h1>Kartela UI kit</h1>
+<p class="muted">Navy #0F1D2E carries text, the menu and main buttons; dusty rose #C4A3A3 is a detail only. Font: Inter.</p>
+
+<section class="card"><h2>Colours</h2>
+  <div class="kit-swatches">{% for name, hex in colours %}<div><span style="background:var({{ name }})"></span><code>{{ name }}</code><small class="muted">{{ hex }}</small></div>{% endfor %}</div>
+</section>
+
+<section class="card"><h2>Type</h2>
+  <h1 style="margin:0">Heading 1 · Pacientët</h1>
+  <h2>Heading 2 · Takimet</h2>
+  <p>Body text, Regular 400. <span class="muted">Muted text.</span> <span class="small">Small text.</span></p>
+  <p>{% include "partials/kartela_logo.html" %}</p>
+</section>
+
+<section class="card"><h2>Buttons</h2>
+  <p class="kit-row"><button class="btn primary">Main action</button> <button class="btn">Second action</button>
+    <button class="btn danger">Danger</button> <button class="btn small">Small</button> <a class="btn" href="#">A link as a button</a></p>
+  <p class="kit-row"><button class="btn yes">Yes</button> <button class="btn no">No</button> <button class="linkbtn">Link button</button></p>
+</section>
+
+<section class="card"><h2>Fields</h2>
+  <form class="form" onsubmit="return false">
+    <p><label for="kit-a">Text</label><input id="kit-a" placeholder="Name or phone"></p>
+    <p><label for="kit-b">Choice</label><select id="kit-b"><option>Option one</option><option>Option two</option></select></p>
+    <p><label for="kit-c">Date</label><input id="kit-c" type="date"></p>
+    <p><label for="kit-d">Note</label><textarea id="kit-d" rows="2"></textarea></p>
+  </form>
+</section>
+
+<section class="card"><h2>Pills and tags</h2>
+  <p class="kit-row"><span class="pill">Neutral</span> <span class="pill stage-new">New</span> <span class="pill stage-contacted">Contacted</span>
+    <span class="pill stage-interested">Interested</span> <span class="pill stage-booked">Booked</span> <span class="pill stage-lost">Lost</span>
+    <span class="pill danger">Danger</span> <span class="pill sample">SAMPLE</span> <span class="tag">Tag</span></p>
+</section>
+
+<section class="card"><h2>Messages</h2>
+  <ul class="messages" style="position:static"><li class="success">Saved.</li><li class="warning">Check this.</li><li class="error">Something went wrong.</li></ul>
+</section>
+
+<section class="card"><h2>Table</h2>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Patient</th><th>Treatment</th><th class="num">Price</th></tr></thead>
+    <tbody><tr><td>Arta Hoxha</td><td>Kurorë zirkoni</td><td class="num">15.000 Lek</td></tr>
+    <tr><td>Marco Rossi</td><td>Implant dentar</td><td class="num">€ 300</td></tr></tbody></table></div>
+</section>
+{% endblock %}

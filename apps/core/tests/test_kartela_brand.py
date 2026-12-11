@@ -63,3 +63,19 @@ def test_getting_started_asks_for_the_clinic_name(fresh_clinic):
     assert not setup_steps(clinic, owner)["steps"][0]["done"]
     clinic.name = "Smile"
     assert setup_steps(clinic, owner)["steps"][0]["done"]
+
+
+def test_ui_kit_is_for_the_owner_only(client, db, django_user_model):
+    client.force_login(django_user_model.objects.create_user("rec", password="x", role="staff"))
+    assert client.get(reverse("core:ui_kit")).status_code == 404
+    client.force_login(django_user_model.objects.create_user("own", password="x", role="owner"))
+    page = client.get(reverse("core:ui_kit")).content.decode()
+    assert "Kartela UI kit" in page and "--kt-navy" in page
+
+
+def test_the_interface_font_and_logo_ship_with_the_program():
+    css = (ROOT / "static" / "css" / "app.css").read_text()
+    assert "InterVariable.woff2" in css and "--kt-navy: #0f1d2e" in css and "--kt-rose: #c4a3a3" in css
+    assert (ROOT / "static" / "fonts" / "InterVariable.woff2").stat().st_size > 100_000
+    assert (ROOT / "static" / "fonts" / "Inter-LICENSE.txt").exists()
+    assert "fonts.googleapis" not in css  # stored with the program, no outside link

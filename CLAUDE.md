@@ -76,10 +76,10 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **594 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
-## Current status (2026-12-11)
+## Current status (2026-12-12)
 `main` = `develop` up to `3fb8d9f` (backup fix pushed to main 2026-12-02; owner deploys in Coolify); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
@@ -128,15 +128,25 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-- **Kartela, the product (decided 2026-12-11) ⬜:** the CRM is sold to other clinics as **Kartela** (not "Dream Dental
+- **Kartela base, Stage A (started 2026-12-11 night, branch `kartela/base`, not on `develop`/`main`) 🟨:** KT1 rebrand ✅
+  (Kartela logo/icons/Inter, login page, titles, support card, backups `KRTBK1` + old `DDCBK1` read, Google calendar
+  "Kartela" reusing the old one, no-DREAM test), KT2 clean base ✅ (DREAM seeding migrations are no-ops, `seed_dream`,
+  local defaults AL/lek/international off/prefix P, starter kit of ~40 treatments without prices + Albanian consent,
+  `receipt_prefix`, tests run as DREAM via root `conftest.py`, `fresh_clinic` fixture), KT3 roles ✅ (`User.role`,
+  `is_owner`/`is_admin`, Django admin for `is_superuser` platform people only), KT12 🟨 (navy #0F1D2E + rose #C4A3A3
+  tokens, UI kit `/settings/ui-kit/`, "/" to search). KT0: starting line 558 tests; the tag `dream-single-clinic` could
+  not be pushed from the cloud (owner pushes it from the PC, b2bf45e). Details: `docs/PLAN_KARTELA_BASE.md` → Status.
+- **Kartela, the product (decided 2026-12-11) 🟨:** the CRM is sold to other clinics as **Kartela** (not "Dream Dental
   CRM"): one shared system, each clinic in its own PostgreSQL schema (django-tenants, after a spike), DREAM = first clinic;
   prices by size; fiscalization ours, later; the owner sells personally. Plan `docs/PLAN_KARTELA.md` (Part 1 foundation
   KT0–KT11 before any paying clinic, Part 2 improvements KP1–KP21), server steps `docs/HETZNER_KARTELA.md`.
   `docs/NEW_CLINIC.md` (one copy per clinic) is now only for a dedicated-server extra.
 
-**Next:** Kartela: owner does HETZNER_KARTELA.md section 1 (check server type and invoice price, no rescale, 2FA),
-the trademark search and domain, the NIPT with the accountant; then says "start KT0" (Stage A, the Kartela base:
-`docs/PLAN_KARTELA_BASE.md`, KT0 → KT1 → KT2 → KT3 → KT12 → KT13, on branch `kartela/base`). Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
+**Next:** Kartela Stage A on `kartela/base`: owner pushes the tag from the PC (`git fetch && git tag dream-single-clinic
+b2bf45e && git push origin dream-single-clinic`), live Back up now + Test a restore now, Hetzner snapshot "before-kartela";
+then KT12 rest (screen-by-screen before/after screenshots, speed, Albanian read by a person) and KT13 (new clinic from
+zero on a test copy, DREAM before/after on a copy of its newest backup, then `kartela/base` → `develop` → `main`).
+Owner also does HETZNER_KARTELA.md section 1, the trademark search and domain, the NIPT with the accountant. Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
 tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
 Price list, sets each doctor's share % and the % for another doctor's patient in Settings → Doctors, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
@@ -153,6 +163,13 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-11/12 (night, Claude Code Cloud: Kartela base)** — Owner said "start with KT0 and up" with the Kartela
+  logo sheet (navy #0F1D2E, rose #C4A3A3, Inter). Merged the Kartela plan docs (branch festive-fermi) and worked on
+  `kartela/base` (also pushed as `claude/dreamy-volta-nvmga5`). KT0: 558 tests passed at the start; tag push refused
+  from the cloud. Built KT1 (rebrand), KT2 (clean base, `seed_dream`, starter kit, receipt prefix), KT3 (roles) and
+  the first part of KT12 (colours, UI kit, "/" search); details in PLAN_KARTELA_BASE → Status. Tests green after each
+  step; tried in the browser (login, Klinika, patients, patient file, UI kit; computer and phone). Not merged into
+  `develop`/`main`: the live site is untouched until the owner approves Stage A (plan rule 5).
 - **2026-12-11 (Kartela strategy)** — Owner asked for a product/SaaS/pricing analysis (no changes). Read the code for
   multi-clinic readiness (single clinic: `pk=1` settings, global unique fields, roles on `is_superuser`/`is_staff`, ~357
   unscoped queries, DREAM data in ~25 data migrations, one backup for all) and checked 9 competitors' own pages

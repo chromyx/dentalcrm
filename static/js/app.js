@@ -154,6 +154,15 @@
     paint();
   });
 
+  // "/" jumps to search from anywhere (not while typing), like most web programs (KT12).
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (e.key !== "/" || typing || e.ctrlKey || e.metaKey || e.altKey) { return; }
+    var box = document.querySelector("input[type=search], input[name=q]");
+    e.preventDefault();
+    if (box) { box.focus(); box.select(); } else if (document.body.dataset.search) { window.location = document.body.dataset.search; }
+  });
+
   var dev = document.getElementById("dev-card"), timer = null;
   if (dev) {
     var flip = function (open) {

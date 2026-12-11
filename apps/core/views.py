@@ -72,6 +72,14 @@ def system_check_page(request):
     )
 
 
+def ui_kit(request):
+    """Every building block of the Kartela interface on one page (KT12), to keep screens alike. Not in any menu."""
+    _require_dev_or_staff(request)
+    return render(request, "core/ui_kit.html", {"colours": [
+        ("--kt-navy", "#0F1D2E"), ("--kt-rose", "#C4A3A3"), ("--brand", "#1C3654"), ("--muted", "#4D5B6C"),
+        ("--line", "#DFE3E8"), ("--bg", "#F5F6F8"), ("--danger", "#B91C1C"), ("--ok", "#15803D")]})
+
+
 def test_pdf(request):
     _require_dev_or_staff(request)
     response = HttpResponse(system_check.render_test_pdf(), content_type="application/pdf")

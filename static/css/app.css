@@ -43,6 +43,9 @@
 .kt-word { font-weight: 600; letter-spacing: -.03em; font-size: 1em; }
 .side-kartela { padding: 10px 16px 16px; color: var(--side-muted); font-size: .9rem; }
 .side-kartela .kt-logo { opacity: .8; }
+.side-support { display: none; margin-top: 6px; font-size: .78rem; line-height: 1.5; }
+.side-support a { color: var(--side-ink); text-decoration: none; }
+@media (max-width: 899px) { .side-support { display: block; } }
 .brand .kt-logo { font-size: 1.35rem; text-transform: none; letter-spacing: 0; color: #fff; }  /* the CRM has one light design: phones in dark mode must not recolour its controls */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }  /* hidden always wins, whatever a component's own display is */
@@ -138,7 +141,7 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .table-wrap { overflow-x: auto; }
 .table td { padding: 10px 8px; border-top: 1px solid var(--line); }
 .table th { padding: 8px; text-align: left; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--line); }
-.table tbody tr:hover td { background: #fcfafa; }
+.table tbody tr:hover td { background: #f8f9fb; }
 .table th.num, .table td.num { text-align: right; }  /* headings sit right above their numbers */
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
 .facts dt { color: var(--muted); }
@@ -732,6 +735,7 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
   .glance-tile strong { font-size: 1.4rem; }
   .glance-tile span { font-size: .76rem; }
   .settings-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  body:not(.auth) .dev-card { display: none; }  /* phones: the Kartela card lives in the menu (More), never over buttons */
   .dev-card { right: 12px; bottom: calc(var(--bottom-bar) + 12px + env(safe-area-inset-bottom)); }
   .dev-front { width: 34px; height: 34px; }
   .messages { top: 60px; }
@@ -1138,3 +1142,9 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .setup-steps li.done a { color: var(--muted); text-decoration: line-through; }
 .vc-note { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--line, #ddd); font-size: .9rem; }
 .merge-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+
+/* ---------- UI kit (KT12, /settings/ui-kit/) ---------- */
+.kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.kit-swatches div { display: flex; flex-direction: column; gap: 2px; }
+.kit-swatches span { height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.kit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
