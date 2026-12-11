@@ -6,7 +6,7 @@
 <p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
 <div class="page-head">
   <h1>{% translate "Price list" %}</h1>
-  {% if is_admin %}<a class="btn" href="{% url 'catalogue:services' %}">{% translate "Change prices" %}</a>{% endif %}
+  <a class="btn" href="{% url 'catalogue:services' %}">{% translate "Change prices" %}</a>
 </div>
 <p class="muted small">{% translate "Prices for local patients in lek. Marked with * : converted from the euro price at today's rate, rounded to 100." %}</p>
 {% regroup rows by category as groups %}

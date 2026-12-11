@@ -17,9 +17,9 @@ from apps.quotations.forms import errors_text
 from apps.quotations.models import QuotationVersion
 
 from . import pdf, services
-from .forms import AppointmentForm, ItemFormSet, VisitForm, item_initial, row_data
+from .forms import AppointmentForm, BookForm, ItemFormSet, VisitForm, item_initial, row_data
 from .models import Appointment, Visit
-from apps.people.access import check, is_admin, person_for
+from apps.people.access import check, is_admin, person_for, visible_people
 
 
 def _visits_tab(person_pk):
@@ -170,8 +170,41 @@ def calendar(request):
 
     wanted = request.GET["doctor"] if "doctor" in request.GET else str(getattr(doctor_of(request.user), "pk", ""))
     doctor = next((d for d in doctors if str(d.pk) == wanted), None)  # a doctor's own login opens on their schedule
+    days = services.calendar_week(monday, doctor=doctor, local_only=not is_admin(request.user))
+    colours = {d.pk: n % 6 for n, d in enumerate(doctors)}  # each doctor keeps one colour on the calendar
+    for day in days:
+        for item in day["items"]:
+            if item["kind"] == "appointment":
+                item["colour"] = colours.get(item["obj"].visit.doctor_id)
     return render(request, "visits/calendar.html", {
-        "days": services.calendar_week(monday, doctor=doctor, local_only=not is_admin(request.user)), "monday": monday, "today": timezone.localdate(),
+        "days": days, "monday": monday, "today": timezone.localdate(),
         "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",
         "doctors": doctors, "doctor": doctor,
     })
+
+
+def book(request):
+    """Calendar → "+" on a day: find the patient, then the time, doctor and what (owner, 2026-12-11)."""
+    from datetime import date, datetime
+
+    from django.utils import timezone
+
+    try:
+        day = date.fromisoformat(request.GET.get("date", ""))
+    except ValueError:
+        day = timezone.localdate()
+    person = person_for(request, request.GET["person"]) if request.GET.get("person", "").isdigit() else None
+    if person is None:
+        from apps.people.views import _search
+
+        q = request.GET.get("q", "").strip()
+        found = visible_people(request, _search(Person.objects.filter(patient__isnull=False), q)).order_by("first_name", "last_name")[:20] if q else []
+        return render(request, "visits/book.html", {"day": day, "q": q, "found": found, "nav_active": "calendar"})
+    start = timezone.make_aware(datetime.combine(day, datetime.strptime("09:00", "%H:%M").time()))
+    form = BookForm(request.POST or None, initial={"starts_at": start, "doctor": request.GET.get("doctor") or None})
+    if request.method == "POST" and form.is_valid():
+        services.book(person, form.save(commit=False), form.cleaned_data["doctor"])
+        messages.success(request, _("Appointment saved."))
+        when = timezone.localtime(form.cleaned_data["starts_at"]).date()
+        return redirect(f"{reverse('visits:calendar')}?week={when:%Y-%m-%d}")
+    return render(request, "visits/book.html", {"day": day, "person": person, "form": form, "nav_active": "calendar"})

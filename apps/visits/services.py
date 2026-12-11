@@ -93,6 +93,8 @@ def save_visit(visit, rows, language=None):
         if row.get("unit_price") is not None:
             item.unit_price = row["unit_price"]
         item.is_included = bool(row.get("is_included"))
+        if "doctor" in row:  # pages without a doctor per row keep what Klinika saved
+            item.doctor = row["doctor"]
         item.order = order
         item.save()
     return visit
@@ -152,6 +154,17 @@ def for_today(days=14):
     return {"all": to_update + list(upcoming.order_by("date")), "to_update": to_update}
 
 
+@transaction.atomic
+def book(person, appointment, doctor=None):
+    """Calendar → "+": the appointment goes into a new visit under the doctor, like Klinika's next appointment;
+    coming that day, Klinika fills in that visit."""
+    visit = Visit.objects.create(person=person, number=next_number(person), status=Visit.Status.PROJECTED, doctor=doctor,
+                                 currency="EUR" if person.international else "ALL", is_sample=person.is_sample)
+    appointment.visit = visit
+    appointment.save()
+    return appointment_saved(appointment)
+
+
 def appointment_saved(appointment):
     """A new or moved appointment fills in the visit by itself: its dates span the appointments, and a projected
     visit with an appointment is booked."""
@@ -192,7 +205,7 @@ def calendar_week(monday, doctor=None, local_only=False):
     """Everything on the clinic's calendar for the week starting on `monday`, per day: visits (all day), arrivals and
     departures (flights, pickups), appointments, timed calls / video calls and Klinika check-ups that fall due, sorted
     by time. With a doctor: only that doctor's visits, appointments and check-ups (their schedule).
-    local_only (Staff): only local patients' things (owner, 2026-12-11)."""
+    local_only (Staff): without the calls, flights and pickups of the Admin work."""
     from datetime import time
 
     from apps.finance.models import Expense
@@ -205,12 +218,10 @@ def calendar_week(monday, doctor=None, local_only=False):
     grid = {d: {"date": d, "visits": [], "items": []} for d in days}
     visits = (Visit.objects.filter(date__isnull=False, date__lte=sunday).select_related("person")
               .exclude(end_date__lt=monday).exclude(end_date__isnull=True, date__lt=monday))
-    appointments = (Appointment.objects.exclude(status="cancelled").select_related("visit__person")
+    appointments = (Appointment.objects.exclude(status="cancelled").select_related("visit__person", "visit__doctor")
                     .filter(starts_at__date__gte=monday, starts_at__date__lte=sunday))
     if doctor is not None:
         visits, appointments = visits.filter(doctor=doctor), appointments.filter(visit__doctor=doctor)
-    if local_only:
-        visits, appointments = visits.filter(person__international=False), appointments.filter(visit__person__international=False)
     for v in visits:
         for d in days:
             if v.date <= d <= (v.end_date or v.date):
@@ -220,8 +231,6 @@ def calendar_week(monday, doctor=None, local_only=False):
         grid[local.date()]["items"].append({"time": local.time(), "kind": "appointment", "obj": a})
     checkups = FollowUp.objects.filter(status="open", rule_key__startswith="klinika", time__isnull=True,
                                        due_on__gte=monday, due_on__lte=sunday).select_related("person")
-    if local_only:
-        checkups = checkups.filter(person__international=False)
     if doctor is not None:  # a Klinika reminder belongs to the doctor of the visit that left it (klinika[-pay]:<visit>)
         mine = visits.model.objects.filter(doctor=doctor).values_list("pk", flat=True)
         checkups = checkups.filter(rule_key__in=[f"{kind}:{pk}" for pk in mine for kind in ("klinika", "klinika-pay")])

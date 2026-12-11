@@ -17,13 +17,14 @@ def admin(client, django_user_model):
 def test_admin_sees_only_the_clinic_settings_and_downloads_nothing(admin):
     person = Person.objects.create(first_name="Anna", last_name="Rossi")
     owner_only = [reverse("accounts:users"), reverse("backups:page"), reverse("marketing:meta"), reverse("gcal:page"),
-                  reverse("audit:history"), reverse("core:data"), reverse("core:patient_export", args=[person.pk])]
+                  reverse("core:data"), reverse("core:patient_export", args=[person.pk])]
     for url in owner_only:
         assert admin.get(url).status_code == 404, url
-    for url in [reverse("core:settings"), reverse("catalogue:services"), reverse("catalogue:texts"), reverse("finance:overview")]:
+    for url in [reverse("core:settings"), reverse("catalogue:services"), reverse("catalogue:texts"), reverse("finance:overview"),
+                reverse("audit:history")]:  # Admins see what staff did (owner, 2026-12-11)
         assert admin.get(url).status_code == 200, url
     page = admin.get(reverse("core:settings")).content.decode()
-    for hidden in ("App icon", reverse("marketing:meta"), reverse("accounts:users"), reverse("backups:page"), reverse("audit:history")):
+    for hidden in ("App icon", reverse("marketing:meta"), reverse("accounts:users"), reverse("backups:page")):
         assert hidden not in page, hidden
     for shown in ("Price list", "Preventiv texts", "Clinic details", "Logo", "Warranty PDF", "Preventiv defaults", "Exchange rate"):
         assert shown in page, shown

@@ -152,7 +152,7 @@ def test_pages(client, django_user_model, connected):
     html = client.get(reverse("marketing:campaigns")).content.decode()
     assert "Google – implants" in html
     finances = client.get(reverse("finance:overview")).content.decode()
-    assert "Advertising (Meta and others)" in finances
+    assert "Advertising (Meta and others)" not in finances  # Finances is everyday money; ads are on Campaigns
 
 
 def test_meta_settings_are_for_administrators_only(client, django_user_model):
@@ -262,7 +262,7 @@ def timezone_now_text():
     return timezone.now().strftime("%Y-%m-%dT%H:%M:%S+0000")
 
 
-def test_lead_cost_counts_in_the_patients_costs(connected, graph):
+def test_lead_cost_on_the_patient_and_ads_not_in_finances(connected, graph):
     from apps.finance.services import clinic_overview, summary
 
     graph.insights = [{"campaign_id": "C1", "campaign_name": "Implants Italia", "date_start": timezone_now_text()[:10],
@@ -272,12 +272,10 @@ def test_lead_cost_counts_in_the_patients_costs(connected, graph):
     person = Lead.objects.get(external_id="meta:90001").person
     from apps.people.services import make_patient
 
-    make_patient(person)  # only real patients are listed per patient in Finances
+    make_patient(person)
     groups = {g["group"]: g["totals"] for g in summary(person)}
-    assert groups["acquisition"] == {"EUR": D("40.00")}  # €80 ÷ 2 leads
-    data = clinic_overview("all")
-    row = next(r for r in data["rows"] if r["person"] == person)
-    assert row["costs"] == D("40.00") and data["costs"] == D("80.00")  # the clinic counts the spend once
+    assert groups["acquisition"] == {"EUR": D("40.00")}  # €80 ÷ 2 leads, on the patient's Money tab
+    assert clinic_overview("all")["costs"] == D("0")  # advertising is counted on Campaigns, not in Finances
 
 
 def test_names_in_decorative_letters_become_plain(connected, graph):

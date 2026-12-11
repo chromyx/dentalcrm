@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "New appointment" %}{% endblock %}
+{% block mobile_title %}{% translate "New appointment" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'visits:calendar' %}?week={{ day|date:'Y-m-d' }}">← {% translate "Calendar" %}</a></p>
+<h1>{% translate "New appointment" %}{% if person %}: {{ person.display_name }}{% endif %}</h1>
+{% if person %}
+  {% if person.allergies %}<p class="med-alert"><strong>⚠ {% translate "Allergies" %}:</strong> {{ person.allergies }}</p>{% endif %}
+  <form method="post" class="form card" style="max-width:560px">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button class="btn primary" type="submit">{% translate "Save the appointment" %}</button>
+    <a class="btn" href="?date={{ day|date:'Y-m-d' }}">{% translate "Another patient" %}</a>
+  </form>
+{% else %}
+  <form method="get" class="card filters">
+    <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">{% if request.GET.doctor %}<input type="hidden" name="doctor" value="{{ request.GET.doctor }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name or phone' %}" aria-label="{% translate 'Search' %}" autofocus>
+    <button class="btn primary" type="submit">{% translate "Search" %}</button>
+  </form>
+  {% if q %}
+  <section class="card">
+    {% for p in found %}<div class="lead-row"><a href="?date={{ day|date:'Y-m-d' }}&amp;person={{ p.pk }}{% if request.GET.doctor %}&amp;doctor={{ request.GET.doctor }}{% endif %}"><strong>{{ p.display_name }}</strong></a>{% if p.phone %} <span class="muted">· {{ p.phone }}</span>{% endif %}</div>
+    {% empty %}<p class="muted">{% translate "No patient found." %}</p>{% endfor %}
+  </section>
+  {% endif %}
+  <p class="muted small">{% translate "A new patient? Register them in Klinika (+ New patient) and book the next appointment there." %}</p>
+{% endif %}
+{% endblock %}

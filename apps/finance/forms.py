@@ -96,7 +96,7 @@ class PaymentForm(forms.ModelForm):
 class ClinicCostForm(forms.ModelForm):
     class Meta:
         model = ClinicCost
-        fields = ["date", "kind", "description", "amount", "currency", "part"]
+        fields = ["date", "kind", "description", "amount", "currency"]
         widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), "amount": forms.NumberInput(attrs=MONEY),
                    "kind": forms.TextInput(attrs={"list": "cost-kinds", "autocomplete": "off"})}
 

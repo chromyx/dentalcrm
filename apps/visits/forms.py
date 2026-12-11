@@ -122,3 +122,22 @@ class AppointmentForm(forms.ModelForm):
         fields = ["starts_at", "duration_minutes", "what", "status", "notes"]
         widgets = {"starts_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
                    "duration_minutes": forms.NumberInput(attrs={"min": 5, "step": 5})}
+
+
+class BookForm(forms.ModelForm):
+    """Calendar → "+": an appointment for a patient in one step (a new visit under the doctor)."""
+
+    doctor = forms.ModelChoiceField(label=_("doctor"), queryset=None, required=False)
+
+    class Meta:
+        model = Appointment
+        fields = ["starts_at", "duration_minutes", "what", "notes"]
+        widgets = AppointmentForm.Meta.widgets
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.clinic.models import Doctor
+
+        self.fields["doctor"].queryset = Doctor.objects.filter(active=True)
+        self.fields["doctor"].required = self.fields["doctor"].queryset.exists()
+        self.order_fields(["doctor", "starts_at", "duration_minutes", "what", "notes"])

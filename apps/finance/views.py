@@ -1,3 +1,4 @@
+import time
 from datetime import date
 
 from django.contrib import messages
@@ -15,7 +16,7 @@ from apps.people.models import Person
 from . import pdf, services
 from .forms import ClinicCostForm, DoctorPayoutForm, ExpenseForm, PaymentForm
 from .models import ClinicCost, DoctorPayout, Expense, Payment
-from apps.people.access import admin_only, check, person_for
+from apps.people.access import admin_only, check, is_admin, person_for
 
 
 def _date(text):
@@ -36,14 +37,11 @@ def _period(request):
     return period, start, end
 
 
-def _part(request):
-    part = request.GET.get("part", "all")
-    return part if part in dict(services.PARTS) else "all"
-
-
-@admin_only
 def overview(request):
-    """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes."""
+    """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes.
+    Staff open their own doctor's money instead (with the doctor's code)."""
+    if not is_admin(request.user):
+        return redirect("finance:mine")
     period, start, end = _period(request)
     if request.GET.get("export") == "csv" and request.user.is_superuser:  # downloads are the Owner's
         first, last = services.period_range(period, start=start, end=end)
@@ -51,28 +49,13 @@ def overview(request):
         name = f"finances-{first or 'all'}-{last or 'time'}.csv"
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
-    data = services.clinic_overview(period, start=start, end=end, part=_part(request))
-    from apps.marketing import services as marketing
-
-    first, last = data["start"], data["end"]
-    data["campaign_groups"] = marketing.campaign_groups(first, last)
-    spend = sum((g["spend"] for g in data["campaign_groups"]), 0)
-    past = sum((g["past"] for g in data["campaign_groups"]), 0)
-    data["ads"] = {"spend": spend, "past": past, "all": spend + past,
-                   "leads": sum(g["leads"] for g in data["campaign_groups"]),
-                   "patients": sum(g["patients"] for g in data["campaign_groups"]),
-                   "received": sum((g["received"] for g in data["campaign_groups"]), 0)}
-    data["breakdowns"] = [  # three cards of the same shape: where money came from, how it came, where it went
-        (_("Received by doctor"), data["by_doctor"], _("No payments in this period."), "in") if data["part"] == "klinika" else
-        (_("Where patients came from"), data["by_source"], _("No payments in this period."), "in"),
+    data = services.clinic_overview(period, start=start, end=end)
+    data["breakdowns"] = [  # three cards of the same shape: who did the work, how it came, where it went
+        (_("Received by doctor"), data["by_doctor"], _("No payments in this period."), "in"),
         (_("How patients paid"), data["by_method"], _("No payments in this period."), "in"),
         (_("Where the money went"), data["cost_groups"], _("No costs in this period."), "out"),
     ]
-    tabs = request.GET.copy()
-    tabs.pop("part", None)
-    tabs.pop("export", None)
     return render(request, "finance/overview.html", {**data, "period": period, "periods": services.PERIODS,
-                                                     "parts": services.PARTS, "tab_query": tabs.urlencode(),
                                                      "query": request.GET.urlencode(), "nav_active": "finance"})
 
 
@@ -85,7 +68,7 @@ def received(request):
 
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
-    payments = list(services.paid_in(first, last, _part(request)))
+    payments = list(services.paid_in(first, last))
     entered = dict(AuditLog.objects.filter(content_type=ContentType.objects.get_for_model(Payment), action=AuditLog.Action.CREATE,
                                            object_id__in=[str(p.pk) for p in payments]).values_list("object_id", "at"))
     for p in payments:
@@ -97,25 +80,12 @@ def received(request):
 
 @admin_only
 def costs(request):
-    """Clinic costs (water, electricity, implants...) of the period, and Klinika's part of the shared ones."""
-    settings = ClinicSettings.get()
-    if request.method == "POST":
-        try:
-            share = int(request.POST.get("klinika_share", ""))
-        except ValueError:
-            share = -1
-        if 0 <= share <= 100:
-            settings.klinika_share = share
-            settings.save()
-            messages.success(request, _("Saved."))
-        else:
-            messages.error(request, _("Enter a whole number from 0 to 100."))
-        return redirect(f"{reverse('finance:costs')}?{request.GET.urlencode()}")
+    """Clinic costs (water, electricity, implants...) of the period."""
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
     items = list(services.clinic_costs_in(first, last))
     return render(request, "finance/costs.html", {
-        "costs": items, "total": sum((c.amount_eur or services.ZERO for c in items), services.ZERO), "settings": settings,
+        "costs": items, "total": sum((c.amount_eur or services.ZERO for c in items), services.ZERO),
         "start": first, "end": last, "period": period, "periods": services.PERIODS, "query": request.GET.urlencode(),
         "nav_active": "finance"})
 
@@ -288,3 +258,55 @@ def doctors(request):
         "payouts": services._in(DoctorPayout.objects.select_related("to_doctor", "from_doctor"), first, last),
         "form": form, "start": first, "end": last, "period": period, "periods": services.PERIODS,
         "query": request.GET.urlencode(), "nav_active": "finance"})
+
+
+UNLOCK_MINUTES = 15  # a doctor's money stays open this long on a shared reception computer
+MAX_TRIES = 5
+
+
+def _unlocked_doctor(request):
+    from apps.clinic.models import Doctor
+
+    pk, until = request.session.get("doctor_money") or (None, 0)
+    if pk and until > time.time():
+        return Doctor.objects.filter(pk=pk, active=True).first()
+    return None
+
+
+def my_money(request):
+    """Finances for one doctor (owner, 2026-12-11): any login types the doctor's code (Settings → Doctors) and sees
+    only that doctor's work, earnings, payments and what other doctors owe them. Closes by itself after 15 minutes."""
+    from django.core.cache import cache
+
+    from apps.clinic.models import Doctor
+
+    tries_key = f"doctor-code-tries:{request.user.pk}"
+    if request.method == "POST":
+        if request.POST.get("action") == "lock":
+            request.session.pop("doctor_money", None)
+            return redirect("finance:mine")
+        tries = cache.get(tries_key, 0)
+        doctor = Doctor.by_code(request.POST.get("code")) if tries < MAX_TRIES else None
+        if doctor:
+            cache.delete(tries_key)
+            request.session["doctor_money"] = [doctor.pk, time.time() + UNLOCK_MINUTES * 60]
+            return redirect("finance:mine")
+        cache.set(tries_key, tries + 1, 15 * 60)
+        messages.error(request, _("Too many wrong codes. Try again in 15 minutes.") if tries + 1 >= MAX_TRIES
+                       else _("Wrong code."))
+        return redirect("finance:mine")
+    doctor = _unlocked_doctor(request)
+    if doctor is None:
+        return render(request, "finance/my_code.html", {"nav_active": "finance"})
+    period, start, end = _period(request)
+    first, last = services.period_range(period, start=start, end=end)
+
+    def mine(money):
+        return {"row": next((r for r in money["rows"] if r["doctor"].pk == doctor.pk), None),
+                "owing": [o for o in money["owing"] if doctor.pk in (o["from"].pk, o["to"].pk)]}
+
+    return render(request, "finance/my_money.html", {
+        "doctor": doctor, "period_money": mine(services.doctors_money(first, last)), "balance": mine(services.doctors_money()),
+        "work": services.doctor_work(doctor, first, last),
+        "payouts": services._in(DoctorPayout.objects.filter(to_doctor=doctor).select_related("from_doctor"), first, last),
+        "start": first, "end": last, "period": period, "periods": services.PERIODS, "nav_active": "finance"})

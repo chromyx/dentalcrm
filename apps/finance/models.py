@@ -180,19 +180,13 @@ class Expense(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
 
 class ClinicCost(ArchivableModel, FrozenEuroMixin):
     """A cost of the clinic itself, not of one patient: water, electricity, rent, implants and materials (owner,
-    2026-12-11). It belongs to Klinika, to Meta or to both; a shared cost is split by ClinicSettings.klinika_share."""
-
-    class Part(models.TextChoices):
-        KLINIKA = "klinika", _("Klinika")
-        META = "meta", _("Meta")
-        SHARED = "shared", _("Both (shared)")
+    2026-12-11)."""
 
     date = models.DateField(_("date"), default=timezone.localdate)
     kind = models.CharField(_("type"), max_length=60, help_text=_("e.g. Water, Electricity, Implants. Type a new one if it is missing."))
     description = models.CharField(_("description"), max_length=200, blank=True)
     amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices, default=Currency.ALL)
-    part = models.CharField(_("belongs to"), max_length=10, choices=Part.choices, default=Part.KLINIKA)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -203,16 +197,6 @@ class ClinicCost(ArchivableModel, FrozenEuroMixin):
 
     def __str__(self):
         return f"{self.kind} {self.amount} {self.currency}"
-
-    def share_eur(self, part, klinika_share):
-        """The euro value counted in a Finances tab ("all", "klinika" or "meta")."""
-        value = self.amount_eur or Decimal("0")
-        if part == "all" or self.part == part:
-            return value
-        if self.part != self.Part.SHARED:
-            return Decimal("0")
-        percent = klinika_share if part == "klinika" else 100 - klinika_share
-        return (value * percent / 100).quantize(Decimal("0.01"))
 
 
 class DoctorPayout(ArchivableModel):

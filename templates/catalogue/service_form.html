@@ -10,7 +10,7 @@
   {% include "partials/form_fields.html" %}
   <button class="btn primary" type="submit">{% translate "Save" %}</button>
 </form>
-<form method="post" action="{% url 'catalogue:service_archive' service.pk %}" data-confirm="{% translate "Remove this service from the price list? Old preventivi keep their copy." %}" data-danger>
+{% if is_admin %}<form method="post" action="{% url 'catalogue:service_archive' service.pk %}" data-confirm="{% translate "Remove this service from the price list? Old preventivi keep their copy." %}" data-danger>
   {% csrf_token %}<button class="btn" type="submit">{% translate "Remove from price list" %}</button>
-</form>
+</form>{% endif %}
 {% endblock %}

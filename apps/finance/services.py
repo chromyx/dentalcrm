@@ -19,9 +19,6 @@ from .models import ClinicCost, Expense, Payment, to_eur
 ZERO = Decimal("0")
 PERIODS = [("month", _("This month")), ("last_month", _("Last month")), ("quarter", _("This quarter")),
            ("year", _("This year")), ("all", _("All time"))]
-PARTS = [("all", _("All")), ("klinika", _("Klinika")), ("meta", _("Meta"))]
-
-
 def summary(person):
     """Cost totals per group and currency for one patient, the lead cost (from the ad spend) included:
     [{"group": "travel", "label": "Travel and stay", "totals": {"EUR": Decimal, ...}}, ...] in a fixed order."""
@@ -125,15 +122,9 @@ def period_range(period, today=None, start=None, end=None):
     return first, (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
 
 
-def paid_in(start, end, part="all"):
+def paid_in(start, end):
     """Every payment counted in "Received" for the period, newest first."""
-    return _for_part(_in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit"), start, end),
-                     part).order_by("-date", "-id")
-
-
-def _for_part(qs, part, prefix="person__"):
-    """Only the local patients' rows (Klinika) or the international ones' (Meta); "all" keeps everything."""
-    return qs.filter(**{f"{prefix}international": part == "meta"}) if part in ("klinika", "meta") else qs
+    return _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit"), start, end).order_by("-date", "-id")
 
 
 def clinic_costs_in(start, end):
@@ -154,46 +145,29 @@ def _months_back(last_day, count=12):
     return list(reversed(months))
 
 
-def clinic_overview(period="month", start=None, end=None, part="all"):
-    """The Finances page: key figures for the period, a 12-month chart, breakdowns, every patient, who still owes.
-    part "klinika" counts only local patients, "meta" only international ones and all the advertising; clinic costs
-    count where they belong, a shared one split by ClinicSettings.klinika_share."""
-    from apps.core.models import ClinicSettings
-    from apps.marketing.services import ad_spend_total, past_ad_spend
-
+def clinic_overview(period="month", start=None, end=None):
+    """The Finances page, the clinic's everyday money (owner, 2026-12-11): key figures for the period, a 12-month
+    chart, breakdowns, every patient, who still owes. Advertising and Meta patients are on Campaigns."""
     start, end = period_range(period, start=start, end=end)
-    payments = _for_part(_in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit__doctor"),
-                             start, end), part)
-    expenses = _for_part(_in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end), part)
-    share = ClinicSettings.get().klinika_share
+    payments = _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit__doctor"), start, end)
+    expenses = _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end)
     clinic_costs = list(clinic_costs_in(start, end))
 
     received = sum((p.signed_eur for p in payments), ZERO)
-    advertising = ad_spend_total(start, end) if part != "klinika" else ZERO
-    costs = (sum((e.amount_eur or ZERO for e in expenses), ZERO) + advertising
-             + sum((c.share_eur(part, share) for c in clinic_costs), ZERO))
+    costs = sum((e.amount_eur or ZERO for e in expenses), ZERO) + sum((c.amount_eur or ZERO for c in clinic_costs), ZERO)
 
     by_method, by_doctor = {}, {}
     for p in payments:
         by_method[p.get_method_display()] = by_method.get(p.get_method_display(), ZERO) + p.signed_eur
         doctor = str(p.visit.doctor) if p.visit_id and p.visit.doctor_id else str(_("No doctor"))
         by_doctor[doctor] = by_doctor.get(doctor, ZERO) + p.signed_eur
-    by_source = {}
-    first_source = _first_sources({p.person_id for p in payments})
-    for p in payments:
-        label = first_source.get(p.person_id) or str(_("No lead source"))
-        by_source[label] = by_source.get(label, ZERO) + p.signed_eur
-
-    past = past_ad_spend(start, end) if part != "klinika" else ZERO
-    cost_groups = {str(_("Advertising (Meta and others)")): advertising - past} if advertising - past else {}
-    if past:
-        cost_groups[str(_("Advertising before the CRM"))] = past
+    cost_groups = {}
     for e in expenses:
         label = e.get_group_display()
         cost_groups[label] = cost_groups.get(label, ZERO) + (e.amount_eur or ZERO)
     for c in clinic_costs:
-        if c.share_eur(part, share):
-            cost_groups[c.kind] = cost_groups.get(c.kind, ZERO) + c.share_eur(part, share)
+        if c.amount_eur:
+            cost_groups[c.kind] = cost_groups.get(c.kind, ZERO) + c.amount_eur
 
     from apps.quotations.models import QuotationVersion
 
@@ -206,16 +180,12 @@ def clinic_overview(period="month", start=None, end=None, part="all"):
 
     owing_candidates |= set(Visit.objects.values_list("person_id", flat=True))
     owing_candidates |= set(QuotationVersion.objects.filter(status=QuotationVersion.Status.ACCEPTED).values_list("quotation__person_id", flat=True))
-    from apps.marketing.services import lead_costs
-
-    lead_costs = lead_costs(start, end)  # each patient's share of the ad spend (already in the clinic's costs once)
-    ids |= set(lead_costs)
     rows, owing, outstanding = [], [], ZERO
     # Per patient: only people who became patients (leads that never came are not listed one by one).
-    for person in _for_part(Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False), part, ""):
+    for person in Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False):
         m = money(person)
         paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
-        costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO) + lead_costs.get(person.pk, ZERO)
+        costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO)
         if m["balance"] and m["balance"] > 0:
             outstanding += m["balance"]
             owing.append({"person": person, "balance": m["balance"], "price": m["price"]["total"], "paid": m["paid"]})
@@ -233,11 +203,10 @@ def clinic_overview(period="month", start=None, end=None, part="all"):
         last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
         chart.append({
             "month": first,
-            "received": sum((p.signed_eur for p in _for_part(Payment.objects.filter(date__gte=first, date__lte=last), part)), ZERO),
-            "costs": sum((e.amount_eur or ZERO for e in _for_part(Expense.objects.exclude(status=Expense.Status.CANCELLED)
-                                                                  .filter(date__gte=first, date__lte=last), part)), ZERO)
-                     + (ad_spend_total(first, last) if part != "klinika" else ZERO)
-                     + sum((c.share_eur(part, share) for c in clinic_costs_in(first, last)), ZERO),
+            "received": sum((p.signed_eur for p in Payment.objects.filter(date__gte=first, date__lte=last)), ZERO),
+            "costs": sum((e.amount_eur or ZERO for e in Expense.objects.exclude(status=Expense.Status.CANCELLED)
+                          .filter(date__gte=first, date__lte=last)), ZERO)
+                     + sum((c.amount_eur or ZERO for c in clinic_costs_in(first, last)), ZERO),
         })
     top = max([max(c["received"], c["costs"]) for c in chart] + [Decimal("1")])
     for c in chart:
@@ -248,39 +217,10 @@ def clinic_overview(period="month", start=None, end=None, part="all"):
         "start": start, "end": end,
         "received": received, "costs": costs, "net": received - costs, "outstanding": outstanding,
         "margin": round(float((received - costs) * 100 / received)) if received > 0 else None,
-        "by_method": _shares(by_method), "by_source": _shares(by_source), "by_doctor": _shares(by_doctor),
-        "cost_groups": _shares(cost_groups), "rows": rows, "owing": owing, "chart": chart, "advertising": advertising,
-        "balance": _balance(payments, expenses, advertising, clinic_costs, share), "part": part,
+        "by_method": _shares(by_method), "by_doctor": _shares(by_doctor),
+        "cost_groups": _shares(cost_groups), "rows": rows, "owing": owing, "chart": chart,
         "missing_rate": expenses.filter(amount_eur__isnull=True).count() + sum(c.amount_eur is None for c in clinic_costs),
     }
-
-
-def _balance(payments, expenses, advertising, clinic_costs=(), share=50):
-    """Meta (international) patients vs Klinika (local) patients, for the period: who, what came in, what they cost and
-    what is left. All advertising is the Meta patients' cost. The patient's Local / International mark decides
-    (owner, 2026-12-11: Meta leads are international, everyone else local)."""
-    from apps.people.models import Person
-
-    ids = {p.person_id for p in payments} | {e.person_id for e in expenses}
-    meta = set(Person.all_objects.filter(pk__in=ids, international=True).values_list("pk", flat=True))
-    groups = {key: {"key": key, "label": label, "people": set(), "received": ZERO, "costs": ZERO}
-              for key, label in (("meta", _("Meta patients")), ("klinika", _("Klinika patients")))}
-
-    def group(person_id):
-        return groups["meta" if person_id in meta else "klinika"]
-
-    for p in payments:
-        g = group(p.person_id)
-        g["received"] += p.signed_eur
-        g["people"].add(p.person_id)
-    for e in expenses:
-        g = group(e.person_id)
-        g["costs"] += e.amount_eur or ZERO
-        g["people"].add(e.person_id)
-    groups["meta"]["costs"] += advertising
-    for key in groups:
-        groups[key]["costs"] += sum((c.share_eur(key, share) for c in clinic_costs), ZERO)
-    return [{**g, "people": len(g["people"]), "net": g["received"] - g["costs"]} for g in groups.values()]
 
 
 def _shares(amounts):
@@ -288,15 +228,6 @@ def _shares(amounts):
     total = sum(amounts.values(), ZERO)
     return [(label, amount, round(float(amount * 100 / total)) if total > 0 else 0)
             for label, amount in sorted(amounts.items(), key=lambda kv: -kv[1])]
-
-
-def _first_sources(person_ids):
-    from apps.people.models import Lead
-
-    sources = {}
-    for lead in Lead.all_objects.filter(person_id__in=person_ids).select_related("source").order_by("received_at"):
-        sources.setdefault(lead.person_id, str(lead.source) if lead.source else None)
-    return sources
 
 
 def export_csv(start, end):
@@ -356,39 +287,55 @@ def own_doctors(person_ids):
     return own
 
 
+def work_split(visit):
+    """{doctor: part of the visit's money (0..1)}: each doctor gets the part their own treatments are of the visit's
+    price (owner, 2026-12-11: Eda pulls 4 teeth, Gelda does 4 fillings on the same visit, each is paid for their own
+    work). A visit without priced treatments goes to the visit's doctor; work with no doctor counts for nobody."""
+    weights = {}
+    for item in visit.items.all():
+        if item.done_by is not None:
+            weights[item.done_by] = weights.get(item.done_by, ZERO) + item.amount
+    total = sum(weights.values(), ZERO)
+    if total <= 0:
+        return {visit.doctor: Decimal(1)} if visit.doctor else {}
+    return {doctor: amount / total for doctor, amount in weights.items() if amount}
+
+
 def doctors_money(start=None, end=None):
     """What each doctor earned from what patients paid for their treatments, what the clinic paid them, and what one
     doctor owes another, for the period (all time when start is None). Everything stays in its own currency.
 
-    The rules are the clinic's own numbers (Settings → Doctors): a doctor's share % of what patients paid for that
-    doctor's visits (refunds count negative, payments still expected count nothing), and the % of that share a doctor
-    owes the patient's own doctor (the doctor of the patient's first visit) when treating another doctor's patient."""
+    The rules are the clinic's own numbers (Settings → Doctors): a doctor's share % of what patients paid for the
+    treatments that doctor did (refunds count negative, payments still expected count nothing; a payment on a visit
+    where two doctors worked is split by the price of each one's treatments, see work_split), and the % of that share
+    a doctor owes the patient's own doctor (the doctor of the patient's first visit) when treating another doctor's
+    patient."""
     from apps.clinic.models import Doctor
     from apps.core.models import ClinicSettings
 
     from .models import DoctorPayout
 
     referral = ClinicSettings.get().referral_pct or ZERO
-    payments = list(_in(Payment.objects.filter(status=Payment.Status.PAID, visit__doctor__isnull=False)
-                        .select_related("visit__doctor"), start, end))
+    payments = list(_in(Payment.objects.filter(status=Payment.Status.PAID, visit__isnull=False)
+                        .select_related("visit__doctor").prefetch_related("visit__items__doctor"), start, end))
     own = own_doctors({p.person_id for p in payments})
     doctors = {d.pk: d for d in Doctor.objects.all()}
     rows = {pk: {"doctor": d, "patients": set(), "received": {}, "share": {}, "paid": {}, "owes": {}, "owed": {}}
             for pk, d in doctors.items()}
     debts = {}  # (from doctor id, to doctor id) -> {currency: amount}
     for p in payments:
-        doctor = p.visit.doctor
-        row = rows[doctor.pk]
-        signed = -p.amount if p.kind == Payment.Kind.REFUND else p.amount
-        row["patients"].add(p.person_id)
-        _add(row["received"], p.currency, signed)
-        if doctor.share_pct is None:
-            continue
-        share = signed * doctor.share_pct / 100
-        _add(row["share"], p.currency, share)
-        owner = own.get(p.person_id)
-        if referral and owner and owner != doctor.pk:
-            _add(debts.setdefault((doctor.pk, owner), {}), p.currency, share * referral / 100)
+        for doctor, part in work_split(p.visit).items():
+            row = rows[doctor.pk]
+            signed = (-p.amount if p.kind == Payment.Kind.REFUND else p.amount) * part
+            row["patients"].add(p.person_id)
+            _add(row["received"], p.currency, signed)
+            if doctor.share_pct is None:
+                continue
+            share = signed * doctor.share_pct / 100
+            _add(row["share"], p.currency, share)
+            owner = own.get(p.person_id)
+            if referral and owner and owner != doctor.pk:
+                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, share * referral / 100)
     for payout in _in(DoctorPayout.objects.all(), start, end):
         if payout.from_doctor_id is None:
             _add(rows[payout.to_doctor_id]["paid"], payout.currency, payout.amount)
@@ -423,3 +370,16 @@ def doctors_money(start=None, end=None):
     result.sort(key=lambda r: (r["doctor"].order, r["doctor"].name))
     return {"rows": result, "owing": sorted(owing, key=lambda o: (o["from"].name, o["to"].name, o["currency"])),
             "referral": referral, "missing_pct": [r["doctor"] for r in result if r["pct"] is None and r["received"]]}
+
+
+def doctor_work(doctor, start=None, end=None):
+    """The treatments this doctor did on finished visits of the period (their own rows, and the rows of their visits
+    that name no other doctor), newest first."""
+    from django.db.models import Q
+
+    from apps.visits.models import Visit, VisitItem
+
+    items = (VisitItem.objects.filter(Q(doctor=doctor) | Q(doctor__isnull=True, visit__doctor=doctor),
+                                      visit__status=Visit.Status.DONE, visit__archived_at__isnull=True)
+             .select_related("visit__person", "visit__doctor").order_by("-visit__date", "-visit_id", "order"))
+    return items.filter(visit__date__gte=start, visit__date__lte=end) if start else items

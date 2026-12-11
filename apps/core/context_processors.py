@@ -21,7 +21,9 @@ def navigation(request):
 
 
 INTERNATIONAL_SLUGS = {"leads", "campaigns"}  # the part a local-only clinic switches off (plan 2026-12-11, D7)
-STAFF_SLUGS = {"clinic", "patients", "quotations", "calendar"}  # Staff work with local patients only (owner, 2026-12-11)
+# Staff: Klinika, patients, preventivi, the calendar, and Finances opens only a doctor's own money with their code
+# (owner, 2026-12-11).
+STAFF_SLUGS = {"clinic", "patients", "quotations", "finance", "calendar"}
 
 
 def _counts():

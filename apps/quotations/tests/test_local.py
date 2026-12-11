@@ -40,9 +40,9 @@ def test_local_preventiv_is_albanian_in_lek(prices):
     assert services.add_service_line(italian, filling).unit_price == D("60")
 
 
-def test_staff_make_preventivi_for_local_patients_only(client, django_user_model, prices):
+def test_staff_make_preventivi_for_every_patient(client, django_user_model, prices):
     client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
     local, italian = Person.objects.create(first_name="Gledis"), Person.objects.create(first_name="Marco", international=True)
     make_patient(local)
     assert client.post(reverse("quotations:create", args=[local.pk])).status_code == 302
-    assert client.post(reverse("quotations:create", args=[italian.pk])).status_code == 403
+    assert client.post(reverse("quotations:create", args=[italian.pk])).status_code == 302  # a patient is a patient

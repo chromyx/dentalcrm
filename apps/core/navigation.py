@@ -43,7 +43,7 @@ def active_slug(request):
         return match.kwargs.get("slug", "")
     if match.namespace == "quotations":
         return "quotations"
-    if match.namespace == "visits" and match.url_name == "calendar":
+    if match.namespace == "visits" and match.url_name in ("calendar", "book"):
         return "calendar"
     if match.namespace == "clinic":
         return "settings" if match.url_name == "doctors" else "clinic"

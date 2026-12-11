@@ -35,7 +35,6 @@
       <h1>{{ person.display_name }}</h1>
       <div class="hero-sub">
         {% if person.is_patient %}<span class="pill">{% translate "Patient" %}</span>{% else %}<span class="pill stage-new">{% translate "Lead" %}</span>{% endif %}
-        {% if is_admin %}<span class="pill">{% if person.international %}{% translate "International" %}{% else %}{% translate "Local" %}{% endif %}</span>{% endif %}
         {% if person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
         {% if person.social_handle and person.full_name and person.social_handle|lower != person.full_name|lower %}<span>{{ person.social_handle }}</span>{% endif %}
         {% if person.age is not None %}<span>{% blocktranslate with age=person.age %}{{ age }} years{% endblocktranslate %}</span>{% endif %}

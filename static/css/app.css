@@ -479,6 +479,12 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .cal-item.call { border-left-color: #a855f7; }
 .cal-item.travel { border-left-color: #f59e0b; }
 .cal-item.no_show, .cal-item.cancelled { opacity: .6; }
+.cal-item.doc-0 { border-left-color: #0e7490; } .cal-item.doc-1 { border-left-color: #c2410c; } .cal-item.doc-2 { border-left-color: #15803d; }
+.cal-item.doc-3 { border-left-color: #be185d; } .cal-item.doc-4 { border-left-color: #4338ca; } .cal-item.doc-5 { border-left-color: #a16207; }
+.cal-doc { display: block; color: var(--muted); font-size: .72rem; }
+.day-head { align-items: center; }
+.day-add { margin-left: auto; padding: 0 8px; border-radius: 6px; font-weight: 700; font-size: 1rem; line-height: 1.5; text-decoration: none; color: var(--brand); border: 1px solid var(--line); }
+.day-add:hover { background: var(--brand); color: #fff; }
 .pill.status-no_show { background: var(--danger-soft); color: #991b1b; }
 .appt-add { display: grid; grid-template-columns: auto 90px 1fr auto; gap: 8px; align-items: end; margin-top: 10px; }
 .appt-add label { display: flex; flex-direction: column; gap: 3px; font-size: .75rem; color: var(--muted); }
@@ -1085,6 +1091,8 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .k-row label { display: flex; flex-direction: column; gap: 4px; }
 .k-row .teeth-grid, .k-row .k-sum { grid-column: 1 / -1; }
 .k-row .k-sum:empty { display: none; }
+.k-row .k-doc { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; font-size: .9rem; }
+.k-row .k-doc select { max-width: 260px; }
 .k-remove { min-height: 42px; }
 .k-save { position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(transparent, var(--bg) 35%); }
 .k-save-btn { width: 100%; min-height: 56px; font-size: 1.15rem; font-weight: 650; }
@@ -1092,7 +1100,6 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .k-save .k-save-btn { flex: 2 1 0; }
 .k-save .k-save-exit, .k-aside .k-save-exit { flex: 1 1 0; font-size: 1rem; }
 .k-aside .k-save-exit { margin-top: 8px; min-height: 48px; }
-.k-save-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 .k-receipt { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .k-print { display: flex; flex-direction: column; gap: 8px; }
 .k-print .btn { min-height: 52px; font-size: 1.05rem; }

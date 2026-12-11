@@ -38,6 +38,20 @@
 </section>
 
 <section class="card">
+  <h2>{% translate "Patients from Meta" %} <span class="count">{{ meta_patients|length }}</span></h2>
+  <p class="muted small">{% translate "Leads from the ads who became patients in this period. On the rest of the CRM they are patients like everyone else." %}</p>
+  {% if meta_patients %}<div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Patient" %}</th><th>{% translate "Campaign" %}</th><th>{% translate "Patient since" %}</th>
+      <th class="num">{% translate "Paid" %}</th><th class="num">{% translate "Still to pay" %}</th></tr></thead>
+    <tbody>{% for r in meta_patients %}
+      <tr><td><a href="{% url 'people:detail' r.person.pk %}?tab=money">{{ r.person.display_name }}</a></td><td>{{ r.campaign }}</td>
+        <td>{{ r.since|date:"d.m.Y" }}</td><td class="num">{% money r.paid "EUR" %}</td>
+        <td class="num{% if r.balance and r.balance > 0 %} danger-text{% endif %}">{% if r.balance is not None %}{% money r.balance "EUR" %}{% else %}—{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>{% else %}<p class="muted">{% translate "No lead from the ads became a patient in this period." %}</p>{% endif %}
+</section>
+
+<section class="card">
   <h2>{% translate "Per campaign" %} <span class="count">{{ rows|length }}</span></h2>
   {% if rows %}
   <div class="table-wrap">

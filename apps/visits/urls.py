@@ -13,6 +13,7 @@ urlpatterns = [
     path("from-preventiv/<int:version_pk>/", views.plan, name="plan"),
     path("<int:visit_pk>/appointments/new/", views.appointment_edit, name="appointment_new"),
     path("appointments/<int:pk>/", views.appointment_edit, name="appointment_edit"),
+    path("appointments/book/", views.book, name="book"),
     path("appointments/<int:pk>/status/", views.appointment_status, name="appointment_status"),
     path("calendar/", views.calendar, name="calendar"),
 ]

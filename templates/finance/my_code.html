@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Finances" %}{% endblock %}
+{% block mobile_title %}{% translate "Finances" %}{% endblock %}
+{% block content %}
+<h1>{% translate "My money" %}</h1>
+<form method="post" class="form card" style="max-width:420px">
+  {% csrf_token %}
+  <p class="muted">{% translate "Type your doctor's code to see your treatments, what you earned and what you were paid. Only you see it; it closes by itself after 15 minutes." %}</p>
+  <label class="field">{% translate "Code" %}
+    <input type="password" name="code" inputmode="numeric" autocomplete="off" required autofocus maxlength="8" style="font-size:1.4rem;letter-spacing:.3em"></label>
+  <button class="btn primary" type="submit">{% translate "Open" %}</button>
+  <p class="muted small">{% translate "No code yet? The owner gives it in Settings → Doctors." %}</p>
+</form>
+{% endblock %}

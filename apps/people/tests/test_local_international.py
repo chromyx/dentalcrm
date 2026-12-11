@@ -1,5 +1,6 @@
-"""Local and international patients (owner, 2026-12-11): Staff only ever see local patients; local patients never
-"arrive"; Klinika quantity, local lek prices, the doctor and "Save and exit"."""
+"""A patient is a patient (owner, 2026-12-11, evening): Staff see every patient, leads stay with Admin; the
+"international" mark only picks Italian/euro documents and the arrival; Klinika quantity, local lek prices, the
+doctor and "Save and exit"."""
 
 from datetime import date, timedelta
 from decimal import Decimal
@@ -41,34 +42,36 @@ def people():
     return local, italian
 
 
-def test_staff_never_see_international_patients(staff, people):
+def test_staff_see_every_patient_but_not_leads(staff, people):
     local, italian = people
-    assert staff.get(reverse("people:detail", args=[local.pk])).status_code == 200
-    page = staff.get(reverse("people:detail", args=[italian.pk]))
-    assert page.status_code == 403 and "Ask an administrator" in page.content.decode()  # never a bare "not found"
-    assert staff.get(reverse("people:edit", args=[italian.pk])).status_code == 403
-    visit = Visit.objects.create(person=italian, number=1, currency="EUR")
-    assert staff.get(reverse("visits:edit", args=[visit.pk])).status_code == 403  # opened by its own number too
+    for p in (local, italian):
+        assert staff.get(reverse("people:detail", args=[p.pk])).status_code == 200
     listed = staff.get(reverse("people:patient_list")).content.decode()
-    assert "Gledis" in listed and "Rossi" not in listed
-    found = staff.get(reverse("people:search"), {"q": "Rossi"}).content.decode()
-    assert reverse("people:detail", args=[italian.pk]) not in found
+    assert "Gledis" in listed and "Rossi" in listed
+    lead = Person.objects.create(first_name="Anna", last_name="Lead", international=True)
+    Lead.objects.create(person=lead, external_id="meta:1")
+    page = staff.get(reverse("people:detail", args=[lead.pk]))
+    assert page.status_code == 403 and "Ask an administrator" in page.content.decode()  # never a bare "not found"
+    found = staff.get(reverse("people:search"), {"q": "Lead"}).content.decode()
+    assert reverse("people:detail", args=[lead.pk]) not in found
 
 
-def test_staff_menu_and_pages_are_klinika_patients_preventivi_calendar(staff, people):
+def test_staff_menu_and_pages(staff, people):
     assert staff.get(reverse("core:home"))["Location"] == reverse("clinic:home")  # no Today for Staff
-    for name in ("people:lead_list", "people:lead_board", "finance:overview", "marketing:campaigns"):
+    for name in ("people:lead_list", "people:lead_board", "marketing:campaigns", "finance:doctors"):
         assert staff.get(reverse(name)).status_code == 403, name
+    assert staff.get(reverse("finance:overview"))["Location"] == reverse("finance:mine")  # a doctor's own money
     page = staff.get(reverse("clinic:home")).content.decode()
-    assert reverse("people:lead_board") not in page and reverse("finance:overview") not in page
+    assert reverse("people:lead_board") not in page and reverse("finance:overview") in page
     assert reverse("people:patient_list") in page and reverse("visits:calendar") in page
 
 
-def test_admin_sees_everyone_and_filters_local_or_international(admin, people):
+def test_no_local_or_international_label_or_filter(admin, people):
     local, italian = people
-    assert admin.get(reverse("people:detail", args=[italian.pk])).status_code == 200
-    only = admin.get(reverse("people:patient_list"), {"where": "international"}).content.decode()
-    assert "Rossi" in only and "Gledis" not in only
+    page = admin.get(reverse("people:detail", args=[italian.pk])).content.decode()
+    assert ">International<" not in page
+    both = admin.get(reverse("people:patient_list"), {"where": "international"}).content.decode()
+    assert "Rossi" in both and "Gledis" in both
 
 
 def test_staff_cannot_make_anyone_international(staff, people):
@@ -95,8 +98,8 @@ def test_a_local_patient_with_a_visit_today_never_arrives(people):
     monday = today - timedelta(days=today.weekday())
     day = next(d for d in calendar_week(monday) if d["date"] == today)
     assert [i["obj"].person for i in day["items"] if i["kind"] == "arrives"] == [italian]
-    local_day = next(d for d in calendar_week(monday, local_only=True) if d["date"] == today)
-    assert [v.person for v in local_day["visits"]] == [local]  # Staff's calendar: local patients only
+    staff_day = next(d for d in calendar_week(monday, local_only=True) if d["date"] == today)
+    assert {v.person for v in staff_day["visits"]} == {local, italian}  # Staff's calendar: every patient
     assert refresh_journey(local) == "in_treatment" and refresh_journey(italian) == "arrived"
 
 

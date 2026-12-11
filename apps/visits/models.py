@@ -109,6 +109,10 @@ class VisitItem(models.Model):
     quantity = models.PositiveSmallIntegerField(_("quantity"), default=1, validators=[MinValueValidator(1)])
     unit_price = models.DecimalField(_("price"), max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     is_included = models.BooleanField(_("included (free)"), default=False)
+    # Who did this treatment when it is not the visit's doctor (owner, 2026-12-11: two doctors on one visit, each paid
+    # for their own work). Empty = the visit's doctor.
+    doctor = models.ForeignKey("clinic.Doctor", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+                               verbose_name=_("doctor"))
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -120,6 +124,10 @@ class VisitItem(models.Model):
     @property
     def amount(self):
         return calc.line_amount(self, self.visit.currency)
+
+    @property
+    def done_by(self):
+        return self.doctor or self.visit.doctor
 
 
 class Appointment(models.Model):

@@ -161,7 +161,7 @@ def campaigns(request):
     ever_total = sum((g["ever"] for g in ever), 0)
     return render(request, "marketing/campaigns.html", {
         **data, "start": first, "end": last, "period": period, "periods": PERIODS, "conn": MetaConnection.get(),
-        "ever": ever, "ever_total": ever_total,
+        "ever": ever, "ever_total": ever_total, "meta_patients": services.meta_patients(first, last),
         "manual": manual[:50], "spend_form": SpendForm(), "nav_active": "campaigns",
     })
 

@@ -9,6 +9,7 @@ urlpatterns = [
     path("received/", views.received, name="received"),
     path("costs/", views.costs, name="costs"),
     path("doctors/", views.doctors, name="doctors"),
+    path("my/", views.my_money, name="mine"),
     path("costs/new/", views.cost_edit, name="cost_create"),
     path("costs/<int:pk>/", views.cost_edit, name="cost_edit"),
     path("payments/new/<int:person_pk>/", views.payment_create, name="payment_create"),

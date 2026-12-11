@@ -24,15 +24,17 @@
 <div class="week">
   {% for day in days %}
     <section class="day card{% if day.date == today %} today{% endif %}{% if not day.visits and not day.items %} empty{% endif %}">
-      <h2 class="day-head">{{ day.date|date:"D" }} <span>{{ day.date|date:"d.m" }}</span></h2>
+      <h2 class="day-head">{{ day.date|date:"D" }} <span>{{ day.date|date:"d.m" }}</span>
+        {% if day.date >= today %}<a class="day-add" href="{% url 'visits:book' %}?date={{ day.date|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'New appointment' %} {{ day.date|date:'d.m' }}" title="{% translate 'New appointment' %}">+</a>{% endif %}</h2>
       {% for v in day.visits %}
         <a class="cal-visit status-{{ v.status }}" href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a>
       {% endfor %}
       {% for item in day.items %}
         {% with o=item.obj %}
         {% if item.kind == "appointment" %}
-          <a class="cal-item appt{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
+          <a class="cal-item appt{% if item.colour is not None %} doc-{{ item.colour }}{% endif %}{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
             <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %}
+            {% if o.visit.doctor and not doctor %}<small class="cal-doc">{{ o.visit.doctor }}</small>{% endif %}
             {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
         {% elif item.kind == "lands" or item.kind == "departs" or item.kind == "pickup" %}
           <a class="cal-item travel" href="{% url 'finance:expense_edit' o.pk %}"><strong>{{ item.time|time:"H:i" }}</strong> {% if item.kind == "pickup" %}🚐{% else %}✈{% endif %} {{ o.person.display_name }} · {% if item.kind == "lands" %}{% translate "lands" %}{% elif item.kind == "departs" %}{% translate "flies home" %}{% else %}{% translate "pickup" %}{% endif %}{% if o.route %} · {{ o.route }}{% endif %}</a>
@@ -49,5 +51,12 @@
     </section>
   {% endfor %}
 </div>
-<p class="muted small">{% translate "Appointments are added on each visit. Calls and video calls come from the patient's follow-ups." %}</p>
+<p class="muted small">{% translate "+ on a day books an appointment. Each doctor has their own colour. Calls and video calls come from the patient's follow-ups." %}</p>
+<script>
+  // Phones read the week day by day: open on today.
+  if (window.matchMedia("(max-width: 899px)").matches && !location.search.includes("week=")) {
+    var today = document.querySelector(".day.today");
+    if (today) today.scrollIntoView({block: "start"});
+  }
+</script>
 {% endblock %}

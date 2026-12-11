@@ -61,7 +61,10 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
     def __init__(self, *args, require_names=True, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         if user is None or not (user.is_staff or user.is_superuser):
-            self.fields.pop("international")  # Staff only ever add and see local patients
+            self.fields.pop("international")  # a document setting for Admin; Staff's patients get Albanian documents
+        else:
+            self.fields["international"].label = _("preventivi in Italian and euro")
+            self.fields["international"].help_text = _("Ticked by itself for Meta leads. Unticked: preventivi and consent forms in Albanian and lek.")
         self.fields["first_name"].required = require_names
         self.fields["last_name"].required = require_names
         self.fields["tags"].queryset = Tag.objects.all()
@@ -120,8 +123,8 @@ class LeadForm(DuplicateCheckMixin, forms.Form):
     )
     follow_up_on = forms.DateField(label=_("follow up on"), required=False, widget=forms.DateInput(attrs={"type": "date"}))
     notes = forms.CharField(label=_("notes"), required=False, widget=forms.Textarea(attrs={"rows": 3}))
-    international = forms.BooleanField(label=_("international patient"), required=False, initial=True,
-                                       help_text=_("Comes from abroad. Untick for an Albanian (local) lead."))
+    international = forms.BooleanField(label=_("preventivi in Italian and euro"), required=False, initial=True,
+                                       help_text=_("Untick for an Albanian lead: Albanian and lek."))
     confirm_duplicate = forms.BooleanField(label=_("Create anyway"), required=False)
 
     def clean_phone(self):

@@ -11,7 +11,7 @@
 
 <section class="card">
   <h2>{% translate "Still to pay (all time)" %}</h2>
-  <p class="muted small">{% blocktranslate with pct=balance.referral|floatformat:"-2" %}A doctor's share is their % of what patients paid for that doctor's visits. A patient's own doctor is the doctor of their first visit; a doctor who treats another doctor's patient owes that doctor {{ pct }}% of the share (Settings → Doctors).{% endblocktranslate %}</p>
+  <p class="muted small">{% blocktranslate with pct=balance.referral|floatformat:"-2" %}A doctor's share is their % of what patients paid for the treatments that doctor did (two doctors on one visit share it by the price of each one's treatments). A patient's own doctor is the doctor of their first visit; a doctor who treats another doctor's patient owes that doctor {{ pct }}% of the share (Settings → Doctors).{% endblocktranslate %}</p>
   <div class="table-wrap"><table class="table">
     <thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Share" %}</th><th class="num">{% translate "Earned" %}</th>
       <th class="num">{% translate "Paid by the clinic" %}</th><th class="num">{% translate "The clinic still owes" %}</th></tr></thead>

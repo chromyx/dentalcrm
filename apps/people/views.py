@@ -66,12 +66,9 @@ def patient_list(request):
     sort = request.GET.get("sort", "name")
     if sort not in PATIENT_SORTS and sort not in MONEY_SORTS:
         sort = "name"
-    where = request.GET.get("where", "") if is_admin(request.user) else ""
     qs = visible_people(request, _search(qs, q))
     if tag.isdigit():
         qs = qs.filter(tags__id=int(tag))
-    if where in ("local", "international"):
-        qs = qs.filter(international=where == "international")
     from apps.clinic.models import doctor_of
 
     my_doctor = doctor_of(request.user)
@@ -94,7 +91,7 @@ def patient_list(request):
             person.balance = money(person)["balance"]
     return render(request, "people/patient_list.html", {
         "page": page, "query_string": query_string, "tags": Tag.objects.all(),
-        "filters": {"q": q, "tag": tag, "sort": sort, "where": where, "mine": request.GET.get("mine")}, "my_doctor": my_doctor,
+        "filters": {"q": q, "tag": tag, "sort": sort, "mine": request.GET.get("mine")}, "my_doctor": my_doctor,
         "columns": [("journey", _("Journey")), ("visit", _("Next visit")), ("balance", _("Still to pay"))],
     })
 

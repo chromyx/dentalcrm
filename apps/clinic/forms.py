@@ -96,18 +96,21 @@ class RegisterForm(forms.Form):
 
 
 def posted(post):
-    """The rows as posted: (service, name, teeth, quantity, price) each; a missing quantity box counts as empty."""
+    """The rows as posted: (service, name, teeth, quantity, price, doctor) each; a missing quantity or doctor box
+    counts as empty."""
     names = post.getlist("row_name")
     qtys = post.getlist("row_qty") + [""] * len(names)
-    return zip(post.getlist("row_service"), names, post.getlist("row_teeth"), qtys, post.getlist("row_price"))
+    doctors = post.getlist("row_doctor") + [""] * len(names)
+    return zip(post.getlist("row_service"), names, post.getlist("row_teeth"), qtys, post.getlist("row_price"), doctors)
 
 
 def treatment_rows(post):
     """The treatment rows typed on the page: [{"service", "name", "teeth", "quantity", "unit_price"}], and the errors
     found. An empty quantity means the number of teeth (or 1)."""
     services = {str(s.pk): s for s in Service.objects.filter(active=True)}
+    doctors = {str(d.pk): d for d in Doctor.objects.filter(active=True)}
     rows, errors = [], []
-    for n, (service_id, name, teeth, qty, price) in enumerate(posted(post), 1):
+    for n, (service_id, name, teeth, qty, price, doctor) in enumerate(posted(post), 1):
         name, price, qty = name.strip(), price.strip().replace(" ", ""), qty.strip()
         service = services.get(service_id)
         if not (name or service or price):
@@ -135,8 +138,40 @@ def treatment_rows(post):
             errors.append(_("Row %(n)s: write the price.") % {"n": n})
             continue
         rows.append({"service": service, "name": name, "teeth": row_teeth, "quantity": int(qty) if qty else None,
-                     "unit_price": price if price != "" else None})
+                     "unit_price": price if price != "" else None, "doctor": doctors.get(doctor)})
     return rows, errors
+
+
+class DoctorForm(forms.ModelForm):
+    """Settings → Doctors row. The code is typed once and kept hashed: empty keeps the code there is."""
+
+    new_code = forms.RegexField(regex=r"^\d{4,8}$", required=False, label=gettext_lazy("code"),
+                                widget=forms.PasswordInput(attrs={"inputmode": "numeric", "autocomplete": "new-password"}),
+                                error_messages={"invalid": gettext_lazy("4 to 8 digits.")})
+
+    class Meta:
+        model = Doctor
+        fields = ["name", "share_pct", "active", "order"]
+
+    def save(self, commit=True):
+        if self.cleaned_data.get("new_code"):
+            self.instance.set_code(self.cleaned_data["new_code"])
+        return super().save(commit)
+
+
+class BaseDoctorFormSet(forms.BaseModelFormSet):
+    def clean(self):
+        """A code opens one doctor's money, so two doctors never share one."""
+        super().clean()
+        seen = set()
+        for form in self.forms:
+            code = form.cleaned_data.get("new_code") if hasattr(form, "cleaned_data") else ""
+            if not code:
+                continue
+            other = Doctor.by_code(code)
+            if code in seen or (other and other.pk != form.instance.pk):
+                form.add_error("new_code", _("Another doctor has this code. Choose a different one."))
+            seen.add(code)
 
 
 class ReceiptForm(forms.ModelForm):

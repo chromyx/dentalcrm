@@ -131,24 +131,19 @@ def test_calendar_shows_one_doctors_schedule(staff, doctor):
     assert "Gelda Patient" in gelda and "Other Patient" not in gelda
 
 
-def test_finances_balance_meta_vs_klinika(admin_client, doctor):
+def test_meta_patients_are_on_campaigns_and_patients_like_everyone(admin_client, staff, doctor):
     meta = Person.objects.create(first_name="Marco", last_name="Meta", international=True)  # as a Meta import sets it
-    Lead.objects.create(person=meta, external_id="meta:123")
+    Lead.objects.create(person=meta, external_id="meta:123", campaign_name="Impianti IT")
+    staff_page = staff.get(reverse("people:detail", args=[meta.pk]))
+    assert staff_page.status_code == 403  # still only a lead: the Admins' work
     services.register(rows=[{"name": "Impianto", "unit_price": D("100")}], doctor=doctor, date=DAY, currency="EUR",
-                      paid=D("100"), method="cash", person=meta)  # a Meta patient seen in Klinika stays Meta
-    services.register(rows=[{"name": "Mbushje", "unit_price": D("50")}], doctor=doctor, date=DAY, currency="EUR",
-                      paid=D("50"), method="cash", first_name="Arta")
-    Payment.objects.create(person=Person.objects.create(first_name="Referred"), amount=D("30"), currency="EUR", date=DAY,
-                           method="cash")
-    AdSpend.objects.create(campaign_name="Test campaign", date=DAY, spend=D("40"), spend_eur=D("40"))
-    balance = {g["key"]: g for g in clinic_overview("all")["balance"]}
-    assert (balance["meta"]["people"], balance["meta"]["received"], balance["meta"]["costs"], balance["meta"]["net"]) == (
-        1, D("100"), D("40"), D("60"))
-    # everyone who is not international is local (owner, 2026-12-11): Arta from Klinika and the patient added by hand
-    assert (balance["klinika"]["people"], balance["klinika"]["received"], balance["klinika"]["costs"]) == (2, D("80"), D("0"))
-    assert set(balance) == {"meta", "klinika"}
+                      paid=D("100"), method="cash", person=meta)
+    Lead.objects.filter(person=meta).update(converted_at=timezone.now())
+    assert staff.get(reverse("people:detail", args=[meta.pk])).status_code == 200  # a patient now, for everyone
+    page = admin_client.get(reverse("marketing:campaigns") + "?period=all").content.decode()
+    assert "Patients from Meta" in page and "Marco Meta" in page and "Impianti IT" in page
     page = admin_client.get(reverse("finance:overview") + "?period=all").content.decode()
-    assert "Meta patients" in page and "Klinika patients" in page
+    assert "Meta patients" not in page
 
 
 def test_calendar_shows_check_ups_that_fall_due(staff, doctor):
@@ -162,3 +157,14 @@ def test_calendar_shows_check_ups_that_fall_due(staff, doctor):
     assert "Besa Kontrolli" in everyone and "Drita Tjeter" in everyone and "Kontroll pas 6 muajsh" in everyone
     gelda = staff.get(url + f"&doctor={doctor.pk}").content.decode()
     assert "Besa Kontrolli" in gelda and "Drita Tjeter" not in gelda
+
+
+def test_klinika_row_says_which_doctor_did_it(staff, doctor):
+    other = Doctor.objects.get(name="Eda Jemin")
+    page = staff.get(reverse("clinic:register")).content.decode()
+    assert 'name="row_doctor"' in page
+    post(staff, row_service=["", ""], row_name=["Heqje", "Mbushje"], row_teeth=["", ""], row_qty=["4", "4"],
+         row_price=["2000", "3000"], row_doctor=["", str(other.pk)])
+    items = {i.name: i for i in Receipt.objects.get().visit.items.all()}
+    assert items["Heqje"].doctor is None and items["Heqje"].done_by == doctor
+    assert items["Mbushje"].doctor == other and items["Mbushje"].done_by == other

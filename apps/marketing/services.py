@@ -721,6 +721,28 @@ def ad_spend_total(start=None, end=None):
     return read + sum((r["before"] + r["per_lead"] for r in fixed_spend(start, end).values()), ZERO)
 
 
+def meta_patients(start=None, end=None):
+    """The patients who came from a Meta lead (owner, 2026-12-11: they live on Campaigns, Finances stays everyday
+    money): who, from which campaign, when they became a patient, what they paid and still owe. With a period, those
+    who became patients in it; newest first."""
+    from apps.finance.services import money
+
+    leads = (Lead.objects.exclude(campaign_name="", campaign_id="", form_id="").filter(converted_at__isnull=False,
+                                                                                         person__patient__isnull=False)
+             .select_related("person").order_by("-converted_at"))
+    if start:
+        leads = leads.filter(converted_at__date__gte=start, converted_at__date__lte=end)
+    rows, seen = [], set()
+    for lead in leads:
+        if lead.person_id in seen:
+            continue
+        seen.add(lead.person_id)
+        m = money(lead.person)
+        rows.append({"person": lead.person, "campaign": lead.campaign_name or lead.form_id, "since": lead.converted_at,
+                     "paid": m["paid"], "balance": m["balance"]})
+    return rows
+
+
 def campaigns(start=None, end=None):
     """One row per campaign for the period: spend, Meta's counts, leads in the CRM, patients, costs, money received."""
     from apps.finance.models import Payment

@@ -5,17 +5,17 @@
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
 <h1>{% translate "Doctors" %}</h1>
 <p class="muted">{% translate "The names staff pick in Klinika and see on the receipt. A doctor who left is switched off, never deleted." %}</p>
-<p class="muted small">{% translate "Login: give a doctor their own login (create it in Settings → Users with the Staff role, then choose it here). They open on their own calendar, Klinika chooses them by itself, and Patients can show only their patients." %}</p>
+<p class="muted small">{% translate "Code: 4 to 8 digits only this doctor knows. With it they open their own money on Finances, from any login. Type a new one to change it; empty keeps the code there is." %}</p>
 <form method="post" class="form card">
   {% csrf_token %}
   {{ formset.management_form }}
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Login" %}</th><th>{% translate "Share (%)" %}</th><th>{% translate "Active" %}</th><th>{% translate "Order" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Code" %}</th><th>{% translate "Share (%)" %}</th><th>{% translate "Active" %}</th><th>{% translate "Order" %}</th></tr></thead>
     <tbody>
     {% for f in formset %}
       <tr>
         <td>{{ f.id }}{{ f.name }}{% for e in f.name.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
-        <td>{{ f.user }}</td>
+        <td style="max-width:130px">{{ f.new_code }}{% if f.instance.code %}<small class="muted">✓ {% translate "set" %}</small>{% endif %}{% for e in f.new_code.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
         <td style="max-width:100px">{{ f.share_pct }}{% for e in f.share_pct.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
         <td>{{ f.active }}</td>
         <td style="max-width:90px">{{ f.order }}</td>

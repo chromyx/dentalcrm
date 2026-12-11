@@ -238,7 +238,7 @@ def test_receipt_logo_prints_black_on_white_even_from_a_white_on_pink_logo(staff
     clinic = ClinicSettings.get()
     clinic.logo.save("logo.png", ContentFile(raw.getvalue()), save=True)
     printed = Image.open(io.BytesIO(base64.b64decode(thermal_logo(clinic).split(",")[1])))
-    assert printed.mode == "1" and printed.width == 520 and printed.height in (260, 261)  # cropped to the mark
+    assert printed.mode == "1" and printed.width == 290 and printed.height in (145, 146)  # cropped to the mark
     assert printed.getpixel((260, 130)) == 0  # the white mark prints black
     post(staff)
     slip = staff.get(reverse("clinic:receipt_80mm", args=[Receipt.objects.get().pk])).content.decode()

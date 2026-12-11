@@ -9,16 +9,11 @@
     {% if user.is_superuser %}<a class="btn" href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">{% translate "Export to Excel (CSV)" %}</a>{% endif %}</span>
 </div>
 
-<nav class="segmented fin-parts" aria-label="{% translate 'Patients' %}">
-  {% for key, label in parts %}<a href="?{{ tab_query }}{% if key != 'all' %}{% if tab_query %}&amp;{% endif %}part={{ key }}{% endif %}" class="{% if key == part %}active{% endif %}"{% if key == part %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-</nav>
-
 <div class="fin-filters">
   <nav class="segmented" aria-label="{% translate 'Period' %}">
-    {% for key, label in periods %}<a href="?period={{ key }}{% if part != 'all' %}&amp;part={{ part }}{% endif %}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
   <form method="get" class="fin-dates">
-    {% if part != "all" %}<input type="hidden" name="part" value="{{ part }}">{% endif %}
     <input type="date" name="from" value="{% if period == 'custom' %}{{ start|date:'Y-m-d' }}{% endif %}" required aria-label="{% translate 'From' %}">
     <span>–</span>
     <input type="date" name="to" value="{% if period == 'custom' %}{{ end|date:'Y-m-d' }}{% endif %}" required aria-label="{% translate 'to' %}">
@@ -29,26 +24,11 @@
 
 <div class="kpis fin-kpis">
   <a class="kpi kpi-link" href="{% url 'finance:received' %}?{{ query }}"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong></a>
-  <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "advertising, travel and clinic costs" %}</small></div>
+  <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "travel and clinic costs" %}</small></div>
   <div class="kpi {% if net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% money net "EUR" %}</strong><small class="muted">{% if margin is not None %}{% blocktranslate %}{{ margin }}% of what came in{% endblocktranslate %}{% else %}{% translate "received minus costs" %}{% endif %}</small></div>
   <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span><strong>{% money outstanding "EUR" %}</strong><small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
 </div>
 {% if missing_rate %}<p class="warn card small">{% blocktranslate count n=missing_rate %}{{ n }} cost in lek has no exchange rate yet and is not counted. Add the rate in Settings.{% plural %}{{ n }} costs in lek have no exchange rate yet and are not counted. Add the rate in Settings.{% endblocktranslate %}</p>{% endif %}
-
-{% if part == "all" %}
-<section class="card">
-  <h2>{% translate "Balance: Meta and Klinika" %}</h2>
-  <div class="table-wrap"><table class="table">
-    <thead><tr><th scope="col"></th><th class="num" scope="col">{% translate "Patients" %}</th><th class="num" scope="col">{% translate "Received" %}</th>
-      <th class="num" scope="col">{% translate "Costs" %}</th><th class="num" scope="col">{% translate "Left" %}</th></tr></thead>
-    <tbody>{% for g in balance %}
-      <tr><th scope="row">{{ g.label }}</th><td class="num">{{ g.people }}</td><td class="num">{% money g.received "EUR" %}</td>
-        <td class="num">{% money g.costs "EUR" %}</td><td class="num{% if g.net < 0 %} danger-text{% endif %}"><strong>{% money g.net "EUR" %}</strong></td></tr>
-    {% endfor %}</tbody>
-  </table></div>
-  <small class="muted">{% translate "Meta patients are the international ones and carry all the advertising. Klinika patients are the local ones (Klinika, paper files, added by hand). In EUR at each day's rate." %}</small>
-</section>
-{% endif %}
 
 <div class="fin-row fin-row-2">
   <section class="card">
@@ -96,69 +76,6 @@
   {% endfor %}
 </div>
 
-{% if part != "klinika" %}
-<section class="card">
-  <div class="card-head"><h2>{% translate "Campaigns" %}</h2><a class="small" href="{% url 'marketing:campaigns' %}?{{ query }}">{% translate "All campaign figures" %}</a></div>
-  {% if campaign_groups %}
-  <div class="table-wrap"><table class="table camp-table">
-    <colgroup><col class="c-name"><col><col><col><col><col><col></colgroup>
-    <thead><tr>
-      <th>{% translate "Campaign" %}</th><th class="num">{% translate "Spend" %}</th><th class="num">{% translate "Leads" %}</th>
-      <th class="num">{% translate "Cost per lead" %}</th><th class="num th-pat">{% translate "Patients" %}</th>
-      <th class="num">{% translate "Cost per patient" %}</th><th class="num">{% translate "Received" %}</th>
-    </tr></thead>
-    {% for g in campaign_groups %}
-    <tbody class="camp-group">
-      <tr class="camp-head">
-        <th scope="rowgroup">{{ g.name }}</th>
-        <td class="num">{% money g.spend "EUR" %}</td>
-        <td class="num">{{ g.leads }}</td>
-        <td class="num">{% if g.cost_per_lead %}{% money g.cost_per_lead "EUR" %}{% else %}—{% endif %}</td>
-        <td class="num">{{ g.patients }}<small class="conv">{% if g.conversion %}{{ g.conversion }}%{% endif %}</small></td>
-        <td class="num">{% if g.cost_per_patient %}{% money g.cost_per_patient "EUR" %}{% else %}—{% endif %}</td>
-        <td class="num">{% money g.received "EUR" %}</td>
-      </tr>
-      {% for c in g.campaigns %}{% if not c.past %}
-      <tr class="camp-line">
-        <td>{{ c.name }}</td>
-        <td class="num">{% money c.spend "EUR" %}</td>
-        <td class="num">{{ c.leads }}</td>
-        <td class="num">{% if c.cost_per_lead %}{% money c.cost_per_lead "EUR" %}{% else %}—{% endif %}</td>
-        <td class="num">{{ c.patients }}<small class="conv"></small></td>
-        <td class="num">{% if c.cost_per_patient %}{% money c.cost_per_patient "EUR" %}{% else %}—{% endif %}</td>
-        <td class="num">{% money c.received "EUR" %}</td>
-      </tr>
-      {% endif %}{% endfor %}
-      {% for c in g.campaigns %}{% if c.past %}
-      <tr class="camp-past">
-        <td>{{ c.name }} <span class="pill">{% translate "past expense" %}</span></td>
-        <td class="num">{% money c.spend "EUR" %}</td>
-        <td colspan="5" class="muted small">{% translate "Counted in the costs, not in cost per lead or per patient." %}</td>
-      </tr>
-      {% endif %}{% endfor %}
-    </tbody>
-    {% endfor %}
-    <tfoot>
-      <tr class="camp-total">
-        <th>{% translate "All campaigns" %}</th>
-        <td class="num">{% money ads.spend "EUR" %}</td>
-        <td class="num">{{ ads.leads }}</td>
-        <td></td>
-        <td class="num">{{ ads.patients }}<small class="conv"></small></td>
-        <td></td>
-        <td class="num">{% money ads.received "EUR" %}</td>
-      </tr>
-      {% if ads.past %}<tr class="camp-total all">
-        <th>{% translate "All advertising, past expense included" %}</th>
-        <td class="num">{% money ads.all "EUR" %}</td>
-        <td colspan="5" class="muted small">{% money ads.spend "EUR" %} {% translate "in this period" %} + {% money ads.past "EUR" %} {% translate "before the CRM" %}</td>
-      </tr>{% endif %}
-    </tfoot>
-  </table></div>
-  <p class="muted small">{% translate "Dream Dental IT costs a fixed €4 a lead. Leads from forms with no campaign name share what their group spent, so every euro is counted once. Groups are set in Settings → Meta." %}</p>
-  {% else %}<p class="muted">{% translate "No campaigns in this period." %}</p>{% endif %}
-</section>
-{% endif %}
 
 <script>
 (function () {

@@ -1,6 +1,6 @@
-{% load i18n %}<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+{% load i18n %}{% if is_admin %}<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
 <nav class="tabs" aria-label="{% translate 'Price list sections' %}">
   <a href="{% url 'catalogue:services' %}" class="{% if section == 'services' %}active{% endif %}">{% translate "Price list" %}</a>
   <a href="{% url 'catalogue:packages' %}" class="{% if section == 'packages' %}active{% endif %}">{% translate "Packages" %}</a>
   <a href="{% url 'catalogue:texts' %}" class="{% if section == 'texts' %}active{% endif %}">{% translate "Text blocks" %}</a>
-</nav>
+</nav>{% else %}<p><a href="{% url 'clinic:prices' %}">← {% translate "Price list" %}</a></p>{% endif %}

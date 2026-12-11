@@ -1,7 +1,8 @@
 """Who may open a person:
 - people who came only from Older leads are the Owner's (clinic, 2026-10-28);
-- international patients are for Admin and Owner only: Staff work with local patients (owner, 2026-12-11).
-Owner-only people don't exist for anyone else. Staff who reach an international patient or an Admin page (an old link)
+- leads are for Admin and Owner; once a lead becomes a patient, everyone works with them: a patient is a patient,
+  wherever they came from (owner, 2026-12-11, replacing the local/international split of that morning).
+Owner-only people don't exist for anyone else. Staff who reach a lead or an Admin page (an old link)
 get a page saying to ask an administrator (owner, 2026-12-11), never a bare "not found"."""
 
 from functools import wraps
@@ -32,12 +33,18 @@ ADMIN = "admin"  # tells the 403 page to say "ask an administrator"
 def can_see(user, person):
     if person.owner_only and not user.is_superuser:
         return False
-    return is_admin(user) or not person.international
+    return is_admin(user) or not only_a_lead(person)
+
+
+def only_a_lead(person):
+    """A lead that has not become a patient (yet): the Admins' work."""
+    from .models import Lead
+
+    return not hasattr(person, "patient") and Lead.all_objects.filter(person=person).exists()
 
 
 def check(request, person):
-    """The person; "not found" for someone else's Owner-only person, "ask an administrator" for Staff and an
-    international patient."""
+    """The person; "not found" for someone else's Owner-only person, "ask an administrator" for Staff and a lead."""
     if person.owner_only and not request.user.is_superuser:
         raise Http404
     if not can_see(request.user, person):
@@ -58,5 +65,10 @@ def visible_people(request, queryset, prefix=""):
     if not user.is_superuser:
         queryset = queryset.filter(**{f"{prefix}owner_only": False})
     if not is_admin(user):
-        queryset = queryset.filter(**{f"{prefix}international": False})
+        from django.db.models import Exists, OuterRef
+
+        from .models import Lead
+
+        queryset = queryset.exclude(Exists(Lead.all_objects.filter(person=OuterRef(f"{prefix}pk"))),
+                                    **{f"{prefix}patient__isnull": True})
     return queryset

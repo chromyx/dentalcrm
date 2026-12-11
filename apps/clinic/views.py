@@ -21,7 +21,6 @@ from apps.catalogue.models import Service
 from apps.core.middleware import CSP
 from apps.core.models import ClinicSettings, ExchangeRate
 from apps.people.access import check, person_for, visible_people
-from apps.accounts.models import User
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 from apps.quotations.pdf import _logo_data_uri
@@ -29,7 +28,7 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import ReceiptForm, RegisterForm, WhatsAppForm, posted, treatment_rows
+from .forms import BaseDoctorFormSet, DoctorForm, ReceiptForm, RegisterForm, WhatsAppForm, posted, treatment_rows
 from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
@@ -146,13 +145,13 @@ def register(request, person_pk=None):
     return render(request, "clinic/register.html", {
         "form": form, "person": person, "service_data": service_data, "quick": _quick_services(service_data),
         "next_options": [(7, _("in 1 week")), (14, _("in 2 weeks")), (30, _("in 1 month")), (91, _("in 3 months"))],
-        "nav_active": "clinic",
+        "nav_active": "clinic", "doctors": form.fields["doctor"].queryset if "doctor" in form.fields else [],
         "rate": str(rate.all_per_eur) if rate else "", "posted_rows": _posted_rows(request.POST) if request.method == "POST" else [],
     })
 
 
 def prices(request):
-    """The price list to read (D2, 2026-12-11: Staff see it, only Admin and Owner change it in Settings)."""
+    """The price list to read in lek; "Change prices" opens the editable list for everyone (owner, 2026-12-11)."""
     rate = ExchangeRate.current()
     services_qs = Service.objects.filter(active=True).select_related("category").order_by("category__order", "order", "name_en")
     rows = [{"category": s.category, "name": s.tr("name", "sq"), "unit": s.get_unit_display(), "lek": s.lek_price(rate.all_per_eur if rate else None),
@@ -162,7 +161,7 @@ def prices(request):
 
 def _posted_rows(post):
     """After a refused save the rows come back exactly as typed."""
-    return [{"service": s, "name": n, "teeth": t, "qty": q, "price": p} for s, n, t, q, p in posted(post)]
+    return [{"service": s, "name": n, "teeth": t, "qty": q, "price": p, "doctor": d} for s, n, t, q, p, d in posted(post)]
 
 
 def _qr(url):
@@ -198,9 +197,9 @@ def receipt(request, pk):
     return render(request, "clinic/receipt.html", {**receipt_context(request, receipt), "form": form, "nav_active": "clinic"})
 
 
-def thermal_logo(clinic, width=520):
+def thermal_logo(clinic, width=290):
     """The clinic logo for the black-only thermal printer: every pixel that stands out from the logo's background
-    becomes black, the rest white (so white-on-pink prints as a black logo), cropped to the logo and made 520 px wide (the full 66mm at the printer's 203 dpi).
+    becomes black, the rest white (so white-on-pink prints as a black logo), cropped to the logo and made 290 px wide (about 36mm at the printer's 203 dpi; owner 2026-12-11: smaller).
     "" without a logo or when it cannot be read: the receipt then shows the clinic name only."""
     import base64
     import io
@@ -275,7 +274,7 @@ def public_receipt(request, token):
     return response
 
 
-DoctorFormSet = modelformset_factory(Doctor, fields=["name", "user", "share_pct", "active", "order"], extra=2, can_delete=False)
+DoctorFormSet = modelformset_factory(Doctor, form=DoctorForm, formset=BaseDoctorFormSet, extra=2, can_delete=False)
 
 
 @staff_member_required
@@ -284,9 +283,6 @@ def doctors(request):
     formset = DoctorFormSet(request.POST or None, queryset=Doctor.objects.all())
     clinic = ClinicSettings.get()
     referral_error = ""
-    for f in formset:
-        f.fields["user"].queryset = User.objects.filter(is_active=True).order_by("username")
-        f.fields["user"].required = False
     if request.method == "POST":
         try:
             referral = Decimal(request.POST.get("referral_pct", "0").replace(",", ".") or "0")

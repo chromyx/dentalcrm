@@ -7,6 +7,7 @@ learn for the rest of the CRM. What is new lives here: the doctors list and the 
 import secrets
 
 from django.conf import settings
+from django.contrib.auth.hashers import check_password, make_password
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -32,6 +33,8 @@ class Doctor(models.Model):
     share_pct = models.DecimalField(_("doctor's share (%)"), max_digits=5, decimal_places=2, null=True, blank=True,
                                     validators=[MinValueValidator(0), MaxValueValidator(100)],
                                     help_text=_("Part of what patients paid for this doctor's treatments."))
+    # The doctor's own code for their money on Finances (owner, 2026-12-11), stored hashed like a password.
+    code = models.CharField(max_length=128, blank=True, editable=False)
     active = models.BooleanField(_("active"), default=True)
     order = models.PositiveSmallIntegerField(_("order"), default=0)
 
@@ -42,6 +45,17 @@ class Doctor(models.Model):
 
     def __str__(self):
         return self.name
+
+    def set_code(self, code):
+        self.code = make_password(code) if code else ""
+
+    @classmethod
+    def by_code(cls, code):
+        """The active doctor with this code, or None."""
+        code = (code or "").strip()
+        if not code:
+            return None
+        return next((d for d in cls.objects.filter(active=True).exclude(code="") if check_password(code, d.code)), None)
 
 
 def new_token():

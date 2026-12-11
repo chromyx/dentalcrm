@@ -13,6 +13,10 @@
     <input type="text" name="row_price" class="price-input" value="{{ row.price|default:'' }}" inputmode="decimal" autocomplete="off">
   </label>
   <button type="button" class="btn small k-remove" aria-label="{% translate 'Remove' %}">×</button>
+  {% if doctors|length > 1 %}<label class="k-doc">{% translate "Done by" %}
+    <select name="row_doctor"><option value="">{% translate "The visit's doctor" %}</option>
+      {% for d in doctors %}<option value="{{ d.pk }}"{% if row.doctor == d.pk|stringformat:"s" %} selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  </label>{% endif %}
   <div class="teeth-grid" hidden></div>
   <small class="k-sum muted"></small>
 </div>

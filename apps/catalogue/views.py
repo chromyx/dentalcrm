@@ -10,9 +10,9 @@ from .forms import CategoryForm, PackageForm, PackageLineFormSet, ServiceForm, S
 from .models import Package, Service, ServiceCategory, TextBlock
 
 
-@staff_member_required
 def service_list(request):
-    """Price list: every service is one editable row; a blank row at the top adds a new one."""
+    """Price list: every service is one editable row; a blank row at the top adds a new one. Staff change prices too
+    (owner, 2026-12-11); every change is in the history."""
     show = request.GET.get("show", "active")
     services = Service.objects.select_related("category")
     if show == "active":
@@ -50,7 +50,6 @@ def service_list(request):
     })
 
 
-@staff_member_required
 def service_edit(request, pk):
     service = get_object_or_404(Service, pk=pk)
     form = ServiceForm(request.POST or None, instance=service)
