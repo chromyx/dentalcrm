@@ -86,7 +86,7 @@ class ClinicSettings(models.Model):
                                     help_text=_("Added as the last pages of every preventiv PDF."))
 
     default_phone_region = models.CharField(
-        _("default phone country"), max_length=2, default="IT",
+        _("default phone country"), max_length=2, default="AL",
         help_text=_("Used when a phone number is typed without +country code. Two letters, e.g. IT, AL."),
     )
     lead_stale_days = models.PositiveSmallIntegerField(
@@ -94,11 +94,11 @@ class ClinicSettings(models.Model):
         help_text=_("On the lead board and the Today page."),
     )
     default_currency = models.CharField(
-        _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
+        _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.ALL
     )
     quote_validity_days = models.PositiveSmallIntegerField(_("preventiv validity (days)"), default=7)
     international_part = models.BooleanField(
-        _("international patients (Leads, Campaigns, Meta)"), default=True,
+        _("international patients (Leads, Campaigns, Meta)"), default=False,
         help_text=_("Switch off for a clinic that works only with local patients: Leads and Campaigns leave the menu."))
     referral_pct = models.DecimalField(
         _("for another doctor's patient (%)"), max_digits=5, decimal_places=2, default=Decimal("0.00"),
@@ -106,8 +106,12 @@ class ClinicSettings(models.Model):
         help_text=_("When a doctor treats a patient who is another doctor's (the doctor of their first visit), this part "
                     "of the treating doctor's share is owed to that doctor. 0 = nothing owed."))
     quote_reference_prefix = models.CharField(
-        _("preventiv reference prefix"), max_length=10, default="DDC",
-        help_text=_("References look like DDC1026-MF: prefix, month and year, patient initials."),
+        _("preventiv reference prefix"), max_length=10, default="P",
+        help_text=_("References look like P1026-MF: prefix, month and year, patient initials."),
+    )
+    receipt_prefix = models.CharField(
+        _("receipt number prefix"), max_length=6, default="K", blank=True,
+        help_text=_("Klinika receipts are numbered like K2026-0001. A change applies to new receipts only."),
     )
     followup_after_quote_days = models.PositiveSmallIntegerField(
         _("follow up a sent preventiv after (days)"), default=0,
@@ -119,9 +123,9 @@ class ClinicSettings(models.Model):
         help_text=_("Only a suggestion when building a preventiv. Nothing is added automatically."),
     )
 
-    pdf_header_color = models.CharField(_("PDF header colour"), max_length=7, default="#967E80", validators=[hex_color])
-    pdf_section_color = models.CharField(_("PDF section colour"), max_length=7, default="#F4E9EC", validators=[hex_color])
-    pdf_total_color = models.CharField(_("PDF total colour"), max_length=7, default="#EDE1D8", validators=[hex_color])
+    pdf_header_color = models.CharField(_("PDF header colour"), max_length=7, default="#1C3654", validators=[hex_color])
+    pdf_section_color = models.CharField(_("PDF section colour"), max_length=7, default="#EEF2F6", validators=[hex_color])
+    pdf_total_color = models.CharField(_("PDF total colour"), max_length=7, default="#E8ECF1", validators=[hex_color])
     pdf_show_cents = models.BooleanField(_("show cents on PDFs"), default=False)
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -139,30 +143,8 @@ class ClinicSettings(models.Model):
 
     @classmethod
     def get(cls):
-        obj, created = cls.objects.get_or_create(pk=1)
-        if created:  # a new install: start with the clinic's warranty, like migration 0010 does for an existing one
-            obj.seed_warranty()
-        return obj
-
-    def seed_warranty(self):
-        """The clinic's 10-year implant warranty PDF (apps/core/seed), when none is set. A storage problem never
-        stops anything: it can be uploaded in Settings."""
-        import logging
-        from pathlib import Path
-
-        from django.core.files.base import ContentFile
-
-        seed = Path(__file__).resolve().parent / "seed" / "garanzia_implanto_10_anni_it.pdf"
-        if self.warranty_pdf or not seed.exists():
-            return
-        try:
-            from apps.audit import recorder
-
-            with recorder.system():  # automatic setup work is not a change in the History of changes
-                self.warranty_pdf.save("warranty-garanzia-implanto-10-anni.pdf", ContentFile(seed.read_bytes()), save=False)
-                self.save(update_fields=["warranty_pdf"])
-        except Exception as exc:
-            logging.getLogger(__name__).warning("Warranty PDF not stored, upload it in Settings: %s", exc)
+        """The one row. A new install starts empty (no name, no warranty PDF): Settings → Getting started fills it."""
+        return cls.objects.get_or_create(pk=1)[0]
 
 
 class Tag(models.Model):

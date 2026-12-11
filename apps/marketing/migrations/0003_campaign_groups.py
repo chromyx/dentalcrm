@@ -22,5 +22,5 @@ class Migration(migrations.Migration):
             ],
             options={"ordering": ["order", "name"]},
         ),
-        migrations.RunPython(seed, migrations.RunPython.noop),
+        migrations.RunPython(migrations.RunPython.noop, migrations.RunPython.noop)  # KT2: DREAM's own data, `seed_dream` (seed),
     ]

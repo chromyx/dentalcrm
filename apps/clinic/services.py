@@ -29,7 +29,7 @@ def _new_receipt(visit):
     ClinicSettings.objects.select_for_update().get(pk=1)
     year = visit.date.year
     seq = (Receipt.objects.filter(year=year).aggregate(m=Max("seq"))["m"] or 0) + 1
-    return Receipt.objects.create(visit=visit, year=year, seq=seq)
+    return Receipt.objects.create(visit=visit, year=year, seq=seq, prefix=ClinicSettings.get().receipt_prefix or "K")
 
 
 @transaction.atomic

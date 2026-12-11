@@ -6,6 +6,7 @@ app_name = "catalogue"
 
 urlpatterns = [
     path("", views.service_list, name="services"),
+    path("starter/", views.starter_kit, name="starter"),
     path("services/<int:pk>/", views.service_edit, name="service_edit"),
     path("services/<int:pk>/archive/", views.service_archive, name="service_archive"),
     path("packages/", views.package_list, name="packages"),

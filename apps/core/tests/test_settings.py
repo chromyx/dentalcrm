@@ -27,12 +27,12 @@ def png(size=(40, 20), fmt="PNG"):
     return buf.getvalue()
 
 
-def test_settings_singleton_has_clinic_defaults():
+def test_settings_singleton_has_clinic_defaults(fresh_clinic):
     clinic = ClinicSettings.get()
     assert clinic.name == ""  # a new clinic types its own name (Getting started)
-    assert clinic.default_currency == "EUR"
+    assert clinic.default_currency == "ALL" and clinic.default_phone_region == "AL" and not clinic.international_part
     assert clinic.quote_validity_days == 7
-    assert clinic.quote_reference_prefix == "DDC"
+    assert clinic.quote_reference_prefix == "P"
     assert clinic.included_services_threshold == Decimal("3000")
     ClinicSettings(name="Other").save()
     assert ClinicSettings.objects.count() == 1
@@ -166,10 +166,16 @@ def test_app_icon_is_cut_square_served_publicly_and_can_be_removed(logged_in, cl
     assert not ClinicSettings.get().app_icon
 
 
-def test_new_install_starts_with_the_warranty_pdf_and_no_history_entry():
-    from apps.audit.models import AuditLog
+def test_new_install_starts_without_a_warranty_pdf(fresh_clinic):
+    assert not fresh_clinic.warranty_pdf  # KT2: a new clinic uploads its own; DREAM's comes from seed_dream
 
-    ClinicSettings.objects.all().delete()
+
+def test_seed_dream_adds_the_warranty_pdf_without_a_history_entry(fresh_clinic):
+    from apps.audit.models import AuditLog
+    from apps.core.management.commands.seed_dream import seed_dream
+
     AuditLog.objects.all().delete()
-    assert ClinicSettings.get().warranty_pdf.name.endswith(".pdf")
-    assert not AuditLog.objects.filter(action=AuditLog.Action.UPDATE).exists()  # creating the settings is logged, the seeding is not
+    seed_dream()
+    clinic = ClinicSettings.get()
+    assert clinic.name == "DREAM DENTAL CLINIC" and clinic.warranty_pdf.name.endswith(".pdf")
+    assert not AuditLog.objects.exists()  # DREAM's setup is the CRM's own work, never in the History

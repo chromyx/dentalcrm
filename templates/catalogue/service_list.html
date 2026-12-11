@@ -36,7 +36,13 @@
     </form>
   {% endfor %}
 {% empty %}
-  <div class="card muted">{% translate "No services yet. Add the first one above." %}</div>
+  <div class="card empty-state">
+    <p class="muted">{% translate "No services yet. Add the first one above." %}</p>
+    {% if is_admin %}<form method="post" action="{% url 'catalogue:starter' %}">{% csrf_token %}
+      <button class="btn primary" type="submit">{% translate "Start with a list of common treatments" %}</button>
+      <p class="muted small">{% translate "About 40 treatments in Albanian, English and Italian, without prices, plus a consent form to edit. You type your own prices." %}</p>
+    </form>{% endif %}
+  </div>
 {% endfor %}
 
 <section class="card">

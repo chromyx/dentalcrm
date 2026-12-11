@@ -28,7 +28,7 @@ def test_no_dream_in_the_program():
     assert not found, found
 
 
-def test_new_clinic_has_no_name_and_kartela_speaks(client, db):
+def test_new_clinic_has_no_name_and_kartela_speaks(client, fresh_clinic):
     clinic = ClinicSettings.get()
     assert clinic.name == ""
     html = client.get(reverse("accounts:login")).content.decode()
@@ -37,7 +37,7 @@ def test_new_clinic_has_no_name_and_kartela_speaks(client, db):
     assert manifest["name"] == "Kartela" and manifest["short_name"] == "Kartela"
 
 
-def test_the_clinic_keeps_its_name_beside_kartela(client, db):
+def test_the_clinic_keeps_its_name_beside_kartela(client, fresh_clinic):
     clinic = ClinicSettings.get()
     clinic.name = "BRIGHT SMILE DENTAL CLINIC"
     clinic.save()
@@ -53,7 +53,7 @@ def test_app_short_name(name, short):
     assert app_short_name(name) == short
 
 
-def test_getting_started_asks_for_the_clinic_name(db):
+def test_getting_started_asks_for_the_clinic_name(fresh_clinic):
     from apps.accounts.models import User
     from apps.core.views_settings import setup_steps
 

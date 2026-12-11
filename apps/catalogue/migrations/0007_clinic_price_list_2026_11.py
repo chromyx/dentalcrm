@@ -67,4 +67,4 @@ def add(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [("catalogue", "0006_price_list_note_units")]
-    operations = [migrations.RunPython(add, migrations.RunPython.noop)]
+    operations = [migrations.RunPython(migrations.RunPython.noop, migrations.RunPython.noop)]  # KT2: DREAM's own data, `seed_dream` (add)

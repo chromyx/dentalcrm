@@ -32,7 +32,7 @@ class PreventivDefaultsForm(forms.ModelForm):
     class Meta:
         model = ClinicSettings
         fields = [
-            "default_phone_region", "lead_stale_days", "default_currency", "quote_validity_days", "quote_reference_prefix", "followup_after_quote_days", "included_services_threshold",
+            "default_phone_region", "lead_stale_days", "default_currency", "quote_validity_days", "quote_reference_prefix", "receipt_prefix", "followup_after_quote_days", "included_services_threshold",
             "pdf_header_color", "pdf_section_color", "pdf_total_color", "pdf_show_cents",
         ]
         widgets = {

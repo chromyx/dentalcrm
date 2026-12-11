@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from apps.audit import recorder
 from apps.catalogue.models import Service
-from apps.core.models import ExchangeRate
+from apps.core.models import ClinicSettings, ExchangeRate
 from apps.documents import services as documents
 from apps.finance.models import Expense, Payment
 from apps.marketing.models import AdSpend
@@ -93,6 +93,11 @@ class Command(BaseCommand):
         if ExchangeRate.current() is None:
             ExchangeRate.objects.create(all_per_eur=Decimal("98.50"), note="Demo rate (load_pitch_demo)")
         with recorder.system(), transaction.atomic():
+            clinic = ClinicSettings.get()
+            if not clinic.name:  # an empty copy becomes the Kartela demo clinic: a dental-tourism clinic with Italian leads
+                clinic.name, clinic.international_part = "Kartela Demo Clinic", True
+                clinic.default_currency, clinic.default_phone_region = "EUR", "IT"
+                clinic.save()
             count = self.build()
         self.stdout.write(self.style.SUCCESS(f"Demo clinic ready: {count} leads, Marco Rossi is today's new lead."))
 

@@ -9,4 +9,4 @@ def add(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [("clinic", "0001_initial")]
-    operations = [migrations.RunPython(add, migrations.RunPython.noop)]
+    operations = [migrations.RunPython(migrations.RunPython.noop, migrations.RunPython.noop)]  # KT2: DREAM's own data, `seed_dream` (add)

@@ -69,6 +69,7 @@ class Receipt(models.Model):
     visit = models.OneToOneField("visits.Visit", on_delete=models.PROTECT, related_name="receipt")
     year = models.PositiveSmallIntegerField()
     seq = models.PositiveIntegerField()
+    prefix = models.CharField(max_length=6, default="K")  # the clinic's prefix when it was made (Settings), kept for good
     # The QR opens /r/<token>/ without a login: long and random, never guessable; never written to the history.
     token = models.CharField(max_length=40, unique=True, default=new_token, editable=False)
     public = models.BooleanField(_("QR link works"), default=True)
@@ -87,8 +88,9 @@ class Receipt(models.Model):
 
     @property
     def number(self):
-        """K2026-0001: K for Klinika, a series of its own so it is never confused with DentalSoft's #0000154."""
-        return f"K{self.year}-{self.seq:04d}"
+        """K2026-0001: the clinic's prefix (K for Klinika by default), a series of its own so it is never confused with
+        the fiscal invoice's number."""
+        return f"{self.prefix}{self.year}-{self.seq:04d}"
 
 
 class WhatsAppSettings(models.Model):

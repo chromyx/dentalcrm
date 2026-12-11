@@ -223,8 +223,6 @@ def test_price_list_comes_after_the_preventiv_and_before_the_warranty():
 
     from pypdf import PdfReader
 
-    ClinicSettings.objects.all().delete()
-    ClinicSettings.get()  # a new install starts with the clinic's warranty PDF
     pages = [p.extract_text() for p in PdfReader(io.BytesIO(pdf.render_pdf(michele("it")))).pages]
     first_list = next(i for i, t in enumerate(pages) if "LISTINO PREZZI" in t)
     first_warranty = next(i for i, t in enumerate(pages) if "DRM-IMP" in t)

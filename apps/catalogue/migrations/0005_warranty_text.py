@@ -30,5 +30,5 @@ class Migration(migrations.Migration):
                                             ("note", "Clinical note"), ("other", "Other")],
                                    default="other", max_length=15, verbose_name="kind"),
         ),
-        migrations.RunPython(add, migrations.RunPython.noop),
+        migrations.RunPython(migrations.RunPython.noop, migrations.RunPython.noop)  # KT2: DREAM's own data, `seed_dream` (add),
     ]

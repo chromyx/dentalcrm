@@ -50,6 +50,18 @@ def service_list(request):
     })
 
 
+@staff_member_required
+@require_POST
+def starter_kit(request):
+    """A new clinic's starting price list: common treatments without prices, and a consent template (KT2)."""
+    from .starter import add_starter_kit
+
+    added = add_starter_kit()
+    messages.success(request, _("%(count)s common treatments added, without prices: type each price and press Save.")
+                     % {"count": added})
+    return redirect("catalogue:services")
+
+
 def service_edit(request, pk):
     service = get_object_or_404(Service, pk=pk)
     form = ServiceForm(request.POST or None, instance=service)

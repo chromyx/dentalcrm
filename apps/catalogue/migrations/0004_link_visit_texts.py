@@ -17,4 +17,4 @@ def forwards(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [("catalogue", "0003_visit_sections"), ("core", "0005_visit_sections")]
 
-    operations = [migrations.RunPython(forwards, migrations.RunPython.noop)]
+    operations = [migrations.RunPython(migrations.RunPython.noop, migrations.RunPython.noop)]  # KT2: DREAM's own data, `seed_dream` (forwards)
