@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n people_tags %}
+{% block title %}{% translate "Merge files" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' person.pk %}?tab=details#file-tabs">← {{ person.display_name }}</a></p>
+<h1>{% translate "Merge files" %}</h1>
+<p class="muted">{% translate "When the same person has two files: everything in the other file (visits, payments, preventivi, documents, notes, leads) moves into this one, empty details here are filled in from it, and the other file is archived. Nothing is deleted." %}</p>
+{% if other %}
+<div class="merge-pair">
+  {% with a=person b=other %}
+  <section class="card"><h2>{% translate "Keep" %}: {{ a.display_name }}</h2>
+    <p>{{ a.phone|phone|default:"—" }} · {{ a.email|default:"—" }} · {{ a.date_of_birth|date:"d.m.Y"|default:"—" }}</p>
+    <p class="muted small">{% translate "Visits" %}: {{ a.visits.count }} · {% translate "Payments" %}: {{ a.payments.count }} · {% translate "Documents" %}: {{ a.documents.count }}</p></section>
+  <section class="card"><h2>{% translate "Join into it" %}: {{ b.display_name }}</h2>
+    <p>{{ b.phone|phone|default:"—" }} · {{ b.email|default:"—" }} · {{ b.date_of_birth|date:"d.m.Y"|default:"—" }}</p>
+    <p class="muted small">{% translate "Visits" %}: {{ b.visits.count }} · {% translate "Payments" %}: {{ b.payments.count }} · {% translate "Documents" %}: {{ b.documents.count }}</p></section>
+  {% endwith %}
+</div>
+<form method="post" class="actions">{% csrf_token %}<input type="hidden" name="other" value="{{ other.pk }}">
+  <button class="btn primary" type="submit">{% blocktranslate with name=other.display_name %}Join {{ name }} into this file{% endblocktranslate %}</button>
+  <a class="btn" href="{% url 'people:merge' person.pk %}">{% translate "Choose another" %}</a>
+</form>
+{% else %}
+<form method="get" class="card filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone or email' %}" aria-label="{% translate 'Search' %}" autofocus>
+  <button class="btn" type="submit">{% translate "Search" %}</button>
+</form>
+{% if not q and candidates %}<p class="muted small">{% translate "Same phone or email as this file:" %}</p>{% endif %}
+{% for c in candidates %}
+  <div class="lead-row"><a href="?other={{ c.pk }}">{{ c.display_name }}</a> <span class="muted small">{{ c.phone|phone }} {{ c.email }}</span></div>
+{% empty %}{% if q %}<p class="muted">{% translate "No one found." %}</p>{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}

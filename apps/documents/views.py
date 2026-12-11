@@ -158,3 +158,27 @@ def comparison_image(request, person_pk):
     response["Content-Disposition"] = f'{disposition}; filename="before-after.jpg"'
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+def consent_pdf(request, person_pk, pk):
+    """A consent form to print and sign: the clinic's own text (Settings → Preventiv texts, kind Consent form) with the
+    patient's name. The signed copy is then uploaded to Documents → Consent forms."""
+    from django.template.loader import render_to_string
+    from django.utils import timezone, translation
+    from weasyprint import HTML
+
+    from apps.catalogue.models import TextBlock
+    from apps.quotations.pdf import _logo_data_uri
+
+    person = person_for(request, person_pk)
+    block = get_object_or_404(TextBlock, pk=pk, kind=TextBlock.Kind.CONSENT, active=True)
+    language = person.preferred_language if person.international else "sq"  # local patients sign in Albanian
+    clinic = ClinicSettings.get()
+    with translation.override(language):
+        html = render_to_string("documents/consent_pdf.html", {
+            "person": person, "clinic": clinic, "logo": _logo_data_uri(clinic), "lang": language,
+            "title": block.tr("title", language), "body": block.tr("body", language), "today": timezone.localdate()})
+    response = HttpResponse(HTML(string=html).write_pdf(), content_type="application/pdf")
+    response["Content-Disposition"] = 'inline; filename="consent.pdf"'
+    response["Cache-Control"] = "private, no-store"
+    return response

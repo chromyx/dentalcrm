@@ -1110,3 +1110,5 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .setup-steps { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
 .setup-steps li.done { color: var(--muted); }
 .setup-steps li.done a { color: var(--muted); text-decoration: line-through; }
+.vc-note { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--line, #ddd); font-size: .9rem; }
+.merge-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }

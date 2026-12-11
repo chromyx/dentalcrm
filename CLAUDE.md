@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11: **540 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11: **546 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-11)
@@ -88,7 +88,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 - **A9f Preventiv PDF in the reference form ✅** (2026-11-26): page 1 laid out like the clinic's reference preventivo (title bar, logo + WhatsApp/website links, facts box, one table by arch with full unit prices and Gratis, subtotal/discount/total), terms in the same form ending with Garanzia + patient signature, then price list and warranty PDF; font Carlito (Calibri look-alike, in the Dockerfile). Ends with a "reviews and location on Google Maps" box (Settings → Clinic details → Google Maps link; filled by migration core 0013). Not yet: Facebook/Instagram links, 19% Italian tax line, booking/transfer/assistance texts (need the clinic's rules).
 - **Also done:** B1 journey, B4 folders, B5 before/after, C1 payments, D1 calendar, D3 travel, D4 Google Calendar (one-way), E2 Meta leads (waiting on clinic's META.md steps 1–5), E3 ad spend + Campaigns, F1+F2 exports, PLAN_2026-10-28 items A–G (roles, Meta backfill + Old leads, lead Excel, €4/lead IT, follow-up rules), plus the export page and Owner-only privacy fixes of mid-November.
 - **Partly done:** C2 expenses (still: €3,000 suggestion setting; automatic expenses from travel bookings).
-- **Not started:** B2 conversion history, B3 custom fields, B6 clinical, B7 merge, B8 global search + quick actions, B9 dashboard v1 (largely covered by Today), C3 financing (needs the partner), D2 follow-up rules (check against the 2026-10-28 decisions first), E1 integration health, E4 WhatsApp (decision needed), F3 hardening, G1 E2E/mobile, G2 acceptance.
+- **Not started:** B2 conversion history, B3 custom fields, B8 global search + quick actions, B9 dashboard v1 (largely covered by Today), C3 financing (needs the partner), D2 follow-up rules (check against the 2026-10-28 decisions first), E1 integration health, E4 WhatsApp (decision needed), F3 hardening, G1 E2E/mobile, G2 acceptance.
 - **Selling to other clinics (PLAN_2026-10-28 §H) 🟨:** recorded English sales pitch "Kartela" made 2026-12-01 (`docs/PLAN_SALES_PITCH.md`, `docs/pitch/`); demo data command `load_pitch_demo`. The §H work before a second clinic (setup wizard, Meta App Review, Google verification, terms/DPA, company) is still open.
 - **Old paper files 🟨 live, all photos read (2026-12-01):** Settings → Old paper files (Owner only), plan steps 1–6 ✅, deployed. First folder (loose file #2, 495 photos): all approved (477 files approved live, 5 skipped). Second folder, uploaded 2026-12-01 as loose files **#484** (160 photos: Eda & Gelda cards, then x-ray envelopes) and **#485** (345 photos; its first 160 are new photos of the same cards as #484): all 505 photos read from a cloud session with the reader key (483 read files) and **approved by the owner with Approve all (2026-12-01)**; reader key now off (status answers 404). About 150 of them are the second photos of #484 cards (Unsure says "photographed twice"; approving joins the same patient); 4 are blurred cards with no name; most x-ray envelopes give only a name (and a date). PRIVACY.md line ✅.
   **Third folder** (2026-12-08, ~539 photos, uploaded twice by mistake as loose files **#969** and **#970**): #969 read in 4 batches
@@ -110,13 +110,15 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   Albanian and Lek**. **Part 3:** the whole program in Albanian, medical history (allergies in red on the file and in
   Klinika) + treatments by tooth, doctor logins (Settings → Doctors → Login), patient import from Excel/CSV (Settings →
   Data → Import patients), Getting started checklist on Settings, switch for the international part (Clinic details).
+  Then (on `develop`, not `main`): clinical note + doctor on each visit, consent forms (Settings → Preventiv texts,
+  kind Consent form; printed from Documents → Consent forms), **B7 merge** (Details → Merge with another file).
   Waiting: owner's answer **D6 (doctors' pay rules)**; fiscal receipts once the company is registered
-  (`docs/FISCALIZATION_BRIEF.md`); consent forms and clinical notes (B6 rest).
+  (`docs/FISCALIZATION_BRIEF.md`); treatment plans from a preventiv (B6 rest).
 
 **Next:** Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3) and tries it on the live site,
 answers D6 (doctors' pay), gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
 Price list, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
-from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; optionally merge name-variant pairs later (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli — B7 merge); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); open review items: owner-only check on note/follow-up edit pages, 4 Meta tests dated 2026-10-21 that fail after ~19 Jan 2027, calendar feed token in the full ZIP. Then F3 hardening + E1 integration health, B7 merge / B3 custom fields.
+from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; merge name-variant pairs if they are the same person (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli: Details → Merge with another file, once on `main`); the clinic writes its consent texts (Settings → Preventiv texts, kind Consent form); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); Then F3 hardening + E1 integration health, B3 custom fields, B6 treatment plans.
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -129,6 +131,13 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-11 (dental record and merge)** — Owner said "continue work". Review items closed: the 4 Meta tests now use a
+  lead from 5 days ago (no longer expire in Jan 2027); calendar feed link and receipt QR codes left out of the full ZIP
+  (`exports.SKIP_FIELDS`); note/follow-up edit pages already use the patient access check. Built: the visit's internal
+  note is now the **clinical note**, shown with the doctor on the Visits tab (Klinika already saved the doctor's note
+  there); **consent forms** (`TextBlock.Kind.CONSENT`, Albanian title/text, English text optional for consent; PDF
+  `documents:consent_pdf`, Albanian for local patients; never ticked on a preventiv); **B7 merge**
+  (`people.services.merge`, `people:merge`, Admin/Owner). 546 tests; tried in the browser. Pushed to `develop`.
 - **2026-12-11 (Part 3, the product)** — Owner said "finish the plan and update main". Albanian everywhere (1,404 texts
   translated by 4 helpers, checked for placeholders; menu "Leads" now "Leadet"); medical history on Person (allergies,
   medicines, illnesses; allergies asked in Klinika for new patients and shown in red) and "Treatments by tooth" on the

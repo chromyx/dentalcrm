@@ -353,3 +353,39 @@ def refresh_journey(person, today=None):
         profile.journey_stage = new
         profile.save()
     return new
+
+
+MERGE_FILL = ("first_name", "last_name", "phone", "phone_alt", "email", "photo", "date_of_birth", "nationality",
+              "address", "social_handle", "allergies", "medicines", "conditions")
+
+
+@transaction.atomic
+def merge(keep, drop):
+    """Join two files of the same person (B7): everything of `drop` moves to `keep`, empty fields of `keep` are filled
+    from `drop`, and `drop` is archived with merged_into = keep. Nothing is deleted; every move is in the history."""
+    if keep.pk == drop.pk:
+        raise ValidationError(_("Choose two different patients."))
+    if keep.merged_into_id or drop.merged_into_id:
+        raise ValidationError(_("One of them was already merged."))
+    for rel in Person._meta.related_objects:
+        if rel.one_to_one:
+            continue  # the patient profile: handled below
+        for obj in rel.related_model._base_manager.filter(**{rel.field.name: drop}):
+            setattr(obj, rel.field.name, keep)
+            obj.save()  # one by one, so the audit log records each move
+    profile = PatientProfile.all_objects.filter(person=drop).first()
+    if profile and not PatientProfile.all_objects.filter(person=keep).exists():
+        profile.person = keep
+        profile.save()
+    elif profile:
+        profile.archive()
+    for field in MERGE_FILL:
+        if getattr(drop, field) and not getattr(keep, field):
+            setattr(keep, field, getattr(drop, field))
+    keep.international = keep.international or drop.international
+    keep.save()
+    keep.tags.add(*drop.tags.all())
+    drop.merged_into = keep
+    drop.save()
+    drop.archive()
+    return keep

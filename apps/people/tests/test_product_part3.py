@@ -104,3 +104,69 @@ def test_switching_off_the_international_part_hides_leads(owner):
     clinic.save()
     slugs = [i.slug for i in owner.get(reverse("core:settings")).context["nav_items"]]
     assert "leads" not in slugs and "campaigns" not in slugs and "patients" in slugs
+
+
+def test_the_clinical_note_and_doctor_show_on_the_visits_tab(owner, arta):
+    Visit.objects.create(person=arta, number=1, status=Visit.Status.DONE, date=date(2026, 1, 5),
+                         doctor=Doctor.objects.create(name="Dr Test"), internal_note="Deep caries on 36, filled.")
+    page = owner.get(reverse("people:detail", args=[arta.pk]), {"tab": "visits"}).content.decode()
+    assert "Dr Test" in page and "Deep caries on 36" in page
+
+
+def test_consent_form_prints_in_albanian_for_a_local_patient(owner, arta):
+    from apps.catalogue.models import TextBlock
+
+    block = TextBlock.objects.create(kind=TextBlock.Kind.CONSENT, title_en="Implant consent", body_en="I agree.",
+                                     title_sq="Pëlqim për implant", body_sq="Unë pranoj.")
+    page = owner.get(reverse("people:detail", args=[arta.pk]), {"tab": "documents", "folder": "consent"}).content.decode()
+    assert reverse("documents:consent_pdf", args=[arta.pk, block.pk]) in page
+    response = owner.get(reverse("documents:consent_pdf", args=[arta.pk, block.pk]))
+    assert response["Content-Type"] == "application/pdf" and response.content.startswith(b"%PDF")
+    from apps.documents import views
+    assert "Unë pranoj." in _consent_html(views, arta, block)
+
+
+def _consent_html(views, person, block):
+    from unittest import mock
+
+    with mock.patch("weasyprint.HTML") as html:
+        html.return_value.write_pdf.return_value = b""
+        request = mock.Mock(user=mock.Mock(is_superuser=True, is_staff=True))
+        views.consent_pdf(request, person.pk, block.pk)
+        return html.call_args.kwargs["string"]
+
+
+def test_consent_texts_are_never_ticked_on_a_preventiv():
+    from apps.catalogue.models import TextBlock
+    from apps.quotations.services import create_quotation
+
+    TextBlock.objects.create(kind=TextBlock.Kind.CONSENT, title_en="Consent", body_en="x", default_on=True)
+    marco = Person.objects.create(first_name="Marco", international=True)
+    version = create_quotation(marco)
+    assert not version.texts.filter(source__kind=TextBlock.Kind.CONSENT).exists()
+
+
+def test_merge_moves_everything_and_archives_the_duplicate(owner, arta):
+    from decimal import Decimal
+
+    from apps.finance.models import Payment
+
+    copy = Person.objects.create(first_name="Arta", last_name="Hoxha", email="arta@example.com", conditions="Diabetes")
+    make_patient(copy)
+    Visit.objects.create(person=copy, number=1, status=Visit.Status.DONE, date=date(2025, 3, 1))
+    Payment.objects.create(person=copy, amount=Decimal("50"), currency="EUR", date=date(2025, 3, 1))
+    Note.objects.create(person=copy, text="From the paper card")
+    owner.post(reverse("people:merge", args=[arta.pk]), {"other": copy.pk})
+    arta.refresh_from_db()
+    copy = Person.all_objects.get(pk=copy.pk)
+    assert copy.merged_into == arta and copy.archived_at is not None
+    assert arta.visits.count() == 1 and arta.payments.count() == 1
+    assert Note.objects.filter(person=arta, text="From the paper card").exists()
+    assert arta.email == "arta@example.com" and arta.conditions == "Diabetes" and arta.allergies == "Penicillin"
+
+
+def test_staff_cannot_merge(client, django_user_model, arta):
+    client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
+    other = Person.objects.create(first_name="Other")
+    assert client.post(reverse("people:merge", args=[arta.pk]), {"other": other.pk}).status_code == 403
+    assert Person.objects.get(pk=other.pk).merged_into is None

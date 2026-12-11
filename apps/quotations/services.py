@@ -133,7 +133,7 @@ def create_quotation(person):
     )
     # shortcut: the library texts have no Albanian version, so local preventivi start without them; add *_sq to
     # TextBlock when the clinic writes its Albanian terms.
-    for order, block in enumerate(TextBlock.objects.filter(active=True, default_on=True) if not local else []):
+    for order, block in enumerate(TextBlock.objects.filter(active=True, default_on=True).exclude(kind=TextBlock.Kind.CONSENT) if not local else []):
         QuotationText.objects.create(version=version, source=block, title=block.tr("title", language),
                                      body=block.tr("body", language), order=order)
     return version

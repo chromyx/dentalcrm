@@ -15,7 +15,9 @@ from django.apps import apps
 from django.db import models
 from django.utils import timezone
 
-SKIP_FIELDS = {"token_encrypted", "client_secret_encrypted", "refresh_token_encrypted", "password", "sha256", "fingerprint"}
+# secrets, and links that open a page without login (calendar feed, receipt QR)
+SKIP_FIELDS = {"token_encrypted", "client_secret_encrypted", "refresh_token_encrypted", "password", "sha256", "fingerprint",
+               "feed_token", "token"}
 SKIP_MODELS = {"admin.logentry", "sessions.session", "contenttypes.contenttype", "auth.permission", "axes.accessattempt",
                "axes.accessfailurelog", "axes.accesslog", "django_celery_beat.periodictask"}
 

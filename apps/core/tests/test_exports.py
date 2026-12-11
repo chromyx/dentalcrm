@@ -66,3 +66,12 @@ def test_exports_are_for_administrators_only(client, django_user_model):
     person = Person.objects.create(first_name="X")
     assert client.get(reverse("core:data")).status_code == 404
     assert client.get(reverse("core:patient_export", args=[person.pk])).status_code == 404
+
+
+def test_links_that_open_without_login_stay_out_of_the_export():
+    from apps.clinic.models import Receipt
+    from apps.core.exports import _fields
+    from apps.gcal.models import GoogleConnection
+
+    assert "feed_token" not in [f.name for f in _fields(GoogleConnection)]
+    assert "token" not in [f.name for f in _fields(Receipt)]

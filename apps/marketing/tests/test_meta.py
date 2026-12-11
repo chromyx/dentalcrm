@@ -1,6 +1,6 @@
 """Meta (E2–E3) against a fake Graph API: connecting, importing leads once, duplicates, spend and lead cost."""
 
-from datetime import date, datetime, timezone as dt_tz
+from datetime import date, datetime, timedelta, timezone as dt_tz
 from decimal import Decimal
 
 import pytest
@@ -13,6 +13,9 @@ from apps.people.models import Lead, Note, Person
 pytestmark = pytest.mark.django_db
 D = Decimal
 TOKEN = "fake-system-user-token"
+# a lead from a few days ago: the regular sync only imports the last 90 days, so a fixed date would expire
+RECENT = datetime.now(dt_tz.utc).replace(hour=10, minute=0, second=0, microsecond=0) - timedelta(days=5)
+RECENT_META = RECENT.strftime("%Y-%m-%dT%H:%M:%S+0000")
 
 
 
@@ -177,7 +180,7 @@ def test_changing_only_the_key_keeps_the_ad_account(connected):
 
 
 def test_custom_questions_in_other_languages_are_recognised(connected, graph):
-    graph.leads = [{"id": "77", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1", "field_data": [
+    graph.leads = [{"id": "77", "created_time": RECENT_META, "form_id": "F1", "field_data": [
         {"name": "nom_complet", "values": ["Claire Dubois"]}, {"name": "numéro_whatsapp", "values": ["+33 6 12 34 56 78"]},
         {"name": "pays", "values": ["France"]}, {"name": "inbox_url", "values": ["https://example.com/inbox"]}]}]
     services.sync_leads()
@@ -188,7 +191,7 @@ def test_custom_questions_in_other_languages_are_recognised(connected, graph):
 
 
 def test_refill_fills_only_empty_fields_of_earlier_imports(connected, graph):
-    graph.leads = [{"id": "78", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1",
+    graph.leads = [{"id": "78", "created_time": RECENT_META, "form_id": "F1",
                     "field_data": [{"name": "whatsapp_number", "values": ["+39 333 111 2222"]}]}]
     services.sync_leads()
     lead = Lead.objects.get(external_id="meta:78")
@@ -202,10 +205,10 @@ def test_refill_fills_only_empty_fields_of_earlier_imports(connected, graph):
 
 
 def test_leads_without_campaign_are_grouped_by_form(connected, graph):
-    graph.leads = [{"id": "79", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1",
+    graph.leads = [{"id": "79", "created_time": RECENT_META, "form_id": "F1",
                     "field_data": [{"name": "full_name", "values": ["A B"]}]}]
     services.sync_leads()
-    names = [r["name"] for r in services.campaigns(date(2026, 10, 1), date(2026, 10, 31))["rows"]]
+    names = [r["name"] for r in services.campaigns(RECENT.date().replace(day=1), RECENT.date())["rows"]]
     assert "Form: Implants form" in names
 
 
@@ -278,7 +281,7 @@ def test_lead_cost_counts_in_the_patients_costs(connected, graph):
 
 
 def test_names_in_decorative_letters_become_plain(connected, graph):
-    graph.leads = [{"id": "78", "created_time": "2026-10-21T10:00:00+0000", "form_id": "F1", "field_data": [
+    graph.leads = [{"id": "78", "created_time": RECENT_META, "form_id": "F1", "field_data": [
         {"name": "full_name", "values": ["𝑮𝒊𝒐𝒓𝒈𝒊𝒂  𝑹𝒐𝒔𝒔𝒊"]}, {"name": "phone_number", "values": ["+39 333 111 9999"]}]}]
     services.sync_leads()
     person = Lead.objects.get(external_id="meta:78").person

@@ -33,7 +33,8 @@ class Visit(ArchivableModel, SampleDataMixin):
     discount = models.DecimalField(_("discount"), max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)],
                                    help_text=_("Fixed amount taken off the visit total."))
     notes = models.TextField(_("notes on the visit PDF"), blank=True)
-    internal_note = models.TextField(_("internal note"), blank=True, help_text=_("Never printed."))
+    internal_note = models.TextField(_("clinical note"), blank=True,  # dental record: shown on the Visits tab, never printed
+                                     help_text=_("What the doctor found and did. Never printed."))
     quotation_version = models.ForeignKey("quotations.QuotationVersion", null=True, blank=True, on_delete=models.SET_NULL,
                                           related_name="visits", verbose_name=_("from preventiv"))
     doctor = models.ForeignKey("clinic.Doctor", null=True, blank=True, on_delete=models.PROTECT, related_name="visits",

@@ -153,13 +153,16 @@ class TextBlock(Bilingual, ArchivableModel):
         WARRANTY = "warranty", _("Warranty")
         DIAGNOSTICS = "diagnostics", _("Diagnostics")
         NOTE = "note", _("Clinical note")
+        CONSENT = "consent", _("Consent form")  # printed from the patient's Documents → Consent forms, never on a preventiv
         OTHER = "other", _("Other")
 
     kind = models.CharField(_("kind"), max_length=15, choices=Kind.choices, default=Kind.OTHER)
     title_en = models.CharField(_("title (English)"), max_length=120)
     title_it = models.CharField(_("title (Italian)"), max_length=120, blank=True)
-    body_en = models.TextField(_("text (English)"))
+    body_en = models.TextField(_("text (English)"), blank=True)  # required by the form except on consent forms
     body_it = models.TextField(_("text (Italian)"), blank=True)
+    title_sq = models.CharField(_("title (Albanian)"), max_length=120, blank=True)
+    body_sq = models.TextField(_("text (Albanian)"), blank=True)
     default_on = models.BooleanField(_("ticked by default"), default=False, help_text=_("Pre-ticked on every new preventiv."))
     visit_no = models.PositiveSmallIntegerField(
         _("default text for visit"), null=True, blank=True,

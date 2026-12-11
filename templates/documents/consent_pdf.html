@@ -1,0 +1,39 @@
+{% load i18n %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #2b2b2b; line-height: 1.5; margin: 0; }
+  .head { text-align: center; margin-bottom: 10px; }
+  .head img { max-height: 22mm; max-width: 90mm; }
+  .head .clinic { font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; color: #8a7f81; }
+  .head .contacts { font-size: 7.5pt; color: #8a7f81; }
+  h1 { font-size: 15pt; text-align: center; color: {{ clinic.pdf_header_color }}; margin: 14px 0; text-transform: uppercase; }
+  .patient { border: 1px solid #ead9dd; padding: 8px 10px; margin-bottom: 14px; }
+  .body { white-space: pre-line; text-align: justify; }
+  .sign { margin-top: 28mm; display: table; width: 100%; }
+  .sign div { display: table-cell; width: 50%; padding-right: 10mm; }
+  .sign span { display: block; border-top: 1px solid #2b2b2b; padding-top: 4px; font-size: 8pt; }
+</style>
+</head>
+<body>
+<div class="head">
+  {% if logo %}<img src="{{ logo }}" alt="{{ clinic.name }}">{% else %}<div class="clinic">{{ clinic.name }}</div>{% endif %}
+  <div class="contacts">{% if clinic.address %}{{ clinic.address|linebreaksbr|striptags }}{% endif %}{% if clinic.phone %} · {{ clinic.phone }}{% endif %}{% if clinic.tax_id %} · NIPT {{ clinic.tax_id }}{% endif %}</div>
+</div>
+<h1>{{ title }}</h1>
+<div class="patient">
+  <strong>{% translate "Patient" %}:</strong> {{ person.full_name|default:person.display_name }}
+  {% if person.date_of_birth %} · {% translate "Date of birth" %}: {{ person.date_of_birth|date:"d.m.Y" }}{% endif %}
+  {% if person.phone %} · {{ person.phone }}{% endif %}<br>
+  <strong>{% translate "Date" %}:</strong> {{ today|date:"d.m.Y" }}
+</div>
+<div class="body">{{ body }}</div>
+<div class="sign">
+  <div><span>{% translate "Patient's signature" %}</span></div>
+  <div><span>{% translate "Doctor's signature" %}</span></div>
+</div>
+</body>
+</html>

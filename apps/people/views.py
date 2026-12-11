@@ -323,6 +323,10 @@ def person_detail(request, pk):
                         "has_photos": person.documents.exclude(thumbnail="").exists()})
         if folder:
             context["folder_label"] = Document.Folder(folder).label
+            if folder == Document.Folder.CONSENT:
+                from apps.catalogue.models import TextBlock
+
+                context["consent_texts"] = TextBlock.objects.filter(active=True, kind=TextBlock.Kind.CONSENT)
             context["docs"] = person.documents.filter(folder=folder)
             context["generated_docs"] = documents.generated(person).get(folder, [])
         else:
@@ -501,3 +505,32 @@ def patient_import(request):
         "rows": rows, "result": result, "columns": importer.COLUMNS, "nav_active": "settings",
         "bad": [r for r in rows or [] if r[2]], "good": sum(1 for r in rows or [] if not r[2]),
     })
+
+
+@admin_only
+def person_merge(request, pk):
+    """Join a duplicate file into this one (B7): search the other file, see both, confirm."""
+    from django.core.exceptions import ValidationError
+
+    person = person_for(request, pk)
+    q = request.GET.get("q", "").strip()
+    other = None
+    other_pk = request.POST.get("other") or request.GET.get("other")
+    if other_pk and other_pk.isdigit():
+        other = person_for(request, int(other_pk), Person.objects.filter(merged_into__isnull=True))
+    if request.method == "POST" and other:
+        try:
+            services.merge(person, other)
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+        else:
+            messages.success(request, _("%(other)s joined into this file.") % {"other": other.display_name})
+            return redirect("people:detail", pk=person.pk)
+    candidates = []
+    if q and not other:
+        candidates = visible_people(request, _search(Person.objects.filter(merged_into__isnull=True), q)).exclude(pk=person.pk)[:20]
+    elif not other:
+        candidates = visible_people(request, services.find_duplicates(person.phone, person.email, exclude_pk=person.pk)
+                                    .filter(archived_at__isnull=True))[:20]
+    return render(request, "people/person_merge.html", {
+        "person": person, "other": other, "q": q, "candidates": candidates, "nav_active": "patients"})

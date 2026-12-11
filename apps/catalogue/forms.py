@@ -81,6 +81,19 @@ PackageLineFormSet = forms.inlineformset_factory(
 class TextBlockForm(forms.ModelForm):
     class Meta:
         model = TextBlock
-        fields = ["kind", "title_en", "title_it", "body_en", "body_it", "visit_no", "default_on", "suggest_above", "active", "order"]
+        fields = ["kind", "title_en", "title_it", "title_sq", "body_en", "body_it", "body_sq", "visit_no", "default_on", "suggest_above", "active", "order"]
         widgets = {"body_en": forms.Textarea(attrs={"rows": 5}), "body_it": forms.Textarea(attrs={"rows": 5}),
+                   "body_sq": forms.Textarea(attrs={"rows": 5}),
                    "suggest_above": forms.NumberInput(attrs=MONEY)}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["body_en"].required = False  # a consent form may be written in Albanian only
+
+    def clean(self):
+        data = super().clean()
+        if not (data.get("body_en") or data.get("body_it") or data.get("body_sq")):
+            self.add_error("body_en", _("Write the text in at least one language."))
+        elif data.get("kind") != TextBlock.Kind.CONSENT and not data.get("body_en"):
+            self.add_error("body_en", _("Preventiv texts need the English text."))
+        return data

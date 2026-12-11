@@ -48,6 +48,10 @@
 
 {% if folder %}
   <h3 class="h3">{{ folder_label }}</h3>
+  {% if folder == "consent" %}
+  <p class="actions">{% for t in consent_texts %}<a class="btn small" href="{% url 'documents:consent_pdf' person.pk t.pk %}" target="_blank" rel="noopener">🖨 {{ t.title_sq|default:t.title_en }}</a>{% empty %}<span class="muted small">{% translate "No consent texts yet: an Admin writes them in Settings → Preventiv texts (kind: Consent form)." %}</span>{% endfor %}</p>
+  {% if consent_texts %}<p class="muted small">{% translate "Print it, have it signed, then upload the signed copy here." %}</p>{% endif %}
+  {% endif %}
   {% if docs %}
     <div class="thumbs">
       {% for d in docs %}

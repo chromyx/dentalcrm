@@ -66,7 +66,7 @@ class RegisterForm(forms.Form):
                              widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     photo_folder = forms.ChoiceField(label=gettext_lazy("photos are"), choices=PHOTO_FOLDERS, initial="xray",
                                      widget=forms.RadioSelect)
-    note = forms.CharField(label=gettext_lazy("note (never printed)"), required=False,
+    note = forms.CharField(label=gettext_lazy("clinical note (never printed)"), required=False,
                            widget=forms.Textarea(attrs={"rows": 2}))
     next_at = forms.DateTimeField(label=gettext_lazy("date and time"), required=False,
                                   widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"))

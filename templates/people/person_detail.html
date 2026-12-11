@@ -208,7 +208,8 @@
         <dt>{% translate "Medicines taken" %}</dt><dd>{{ person.medicines|linebreaksbr|default:"—" }}</dd>
         <dt>{% translate "Illnesses and conditions" %}</dt><dd>{{ person.conditions|linebreaksbr|default:"—" }}</dd>
       </dl>
-      <p><a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit details" %}</a></p>
+      <p><a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit details" %}</a>
+        {% if is_admin %}<a class="btn" href="{% url 'people:merge' person.pk %}">{% translate "Merge with another file" %}</a>{% endif %}</p>
       <h3 class="h3">{% translate "Lead and campaign" %}</h3>
       {% for lead in leads %}
         <div class="lead-row">
