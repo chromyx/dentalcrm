@@ -12,7 +12,7 @@ from apps.core.http import next_url
 from . import services
 from .forms import ContactEditForm, FollowUpForm, LogContactForm
 from .models import ContactEvent, FollowUp, Lead, Person
-from .access import person_for
+from .access import admin_only, check, person_for
 
 
 def _file(person, tab="overview"):
@@ -44,6 +44,7 @@ def log_contact(request, pk):
 
 def contact_edit(request, pk):
     contact = get_object_or_404(ContactEvent.objects.select_related("person"), pk=pk)
+    check(request, contact.person)
     form = ContactEditForm(request.POST or None, instance=contact)
     if request.method == "POST":
         if request.POST.get("archive"):
@@ -73,6 +74,7 @@ def follow_up_add(request, pk):
 
 def follow_up_edit(request, pk):
     follow_up = get_object_or_404(FollowUp.objects.select_related("person"), pk=pk, status=FollowUp.Status.OPEN)
+    check(request, follow_up.person)
     form = FollowUpForm(request.POST or None, instance=follow_up)
     if request.method == "POST":
         if request.POST.get("cancel"):
@@ -94,6 +96,7 @@ def journey_stage(request, pk):
     from .models import PatientProfile
 
     profile = get_object_or_404(PatientProfile, person_id=pk)
+    check(request, profile.person)
     stage = request.POST.get("journey", "")
     if stage in PatientProfile.Journey.values:
         profile.journey_stage = stage
@@ -103,6 +106,7 @@ def journey_stage(request, pk):
 
 
 @require_POST
+@admin_only
 def lead_stage(request, pk):
     """Change a lead's stage from the patient file or by dragging on the lead board."""
     lead = get_object_or_404(Lead.with_older if request.user.is_superuser else Lead.objects, pk=pk)

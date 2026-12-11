@@ -43,7 +43,7 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
         model = Person
         fields = [
             "first_name", "last_name", "phone", "phone_alt", "email", "photo", "date_of_birth",
-            "nationality", "preferred_language", "address", "social_handle", "tags",
+            "nationality", "preferred_language", "address", "social_handle", "international", "tags",
         ]
         widgets = {
             "photo": forms.FileInput(attrs={"accept": PHOTO_ACCEPT}),
@@ -54,8 +54,10 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
             "phone_alt": forms.TextInput(attrs={"inputmode": "tel", "autocomplete": "off"}),
         }
 
-    def __init__(self, *args, require_names=True, **kwargs):
+    def __init__(self, *args, require_names=True, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if user is None or not (user.is_staff or user.is_superuser):
+            self.fields.pop("international")  # Staff only ever add and see local patients
         self.fields["first_name"].required = require_names
         self.fields["last_name"].required = require_names
         self.fields["tags"].queryset = Tag.objects.all()
@@ -114,6 +116,8 @@ class LeadForm(DuplicateCheckMixin, forms.Form):
     )
     follow_up_on = forms.DateField(label=_("follow up on"), required=False, widget=forms.DateInput(attrs={"type": "date"}))
     notes = forms.CharField(label=_("notes"), required=False, widget=forms.Textarea(attrs={"rows": 3}))
+    international = forms.BooleanField(label=_("international patient"), required=False, initial=True,
+                                       help_text=_("Comes from abroad. Untick for an Albanian (local) lead."))
     confirm_duplicate = forms.BooleanField(label=_("Create anyway"), required=False)
 
     def clean_phone(self):
@@ -133,7 +137,7 @@ class LeadForm(DuplicateCheckMixin, forms.Form):
             first_name="" if looks_like_username else first,
             last_name="" if looks_like_username else last,
             social_handle=data["name"] if looks_like_username else "",
-            phone=data["phone"], email=data["email"],
+            phone=data["phone"], email=data["email"], international=data["international"],
         )
         if data["notes"].strip():
             Note.objects.create(person=person, text=data["notes"].strip())

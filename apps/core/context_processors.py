@@ -8,7 +8,15 @@ from .navigation import NAV, active_slug
 def navigation(request):
     if not getattr(request, "user", None) or not request.user.is_authenticated:
         return {}
-    return {"nav_items": NAV, "nav_active": active_slug(request), "nav_counts": SimpleLazyObject(_counts)}
+    from apps.people.access import is_admin
+
+    admin = is_admin(request.user)
+    items = NAV if admin else [item for item in NAV if item.slug in STAFF_SLUGS]
+    return {"nav_items": items, "nav_active": active_slug(request), "nav_counts": SimpleLazyObject(_counts),
+            "is_admin": admin}
+
+
+STAFF_SLUGS = {"clinic", "patients", "quotations", "calendar"}  # Staff work with local patients only (owner, 2026-12-11)
 
 
 def _counts():

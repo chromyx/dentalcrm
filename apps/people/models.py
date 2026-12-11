@@ -49,6 +49,10 @@ class Person(ArchivableModel, SampleDataMixin):
                                        help_text="Last time this person went out in a leads Excel (the Owner sees % on the avatar).")
     owner_only = models.BooleanField(default=False, db_index=True,
                                      help_text="Came only from an Older lead: Admin and Staff never see this person.")
+    # Owner, 2026-12-11: Meta leads are international; Klinika, scanned paper files and everyone else are local.
+    # Staff only ever see local people; local patients never "arrive" (they don't fly in).
+    international = models.BooleanField(_("international patient"), default=False, db_index=True,
+                                        help_text=_("Comes from abroad (e.g. from a Meta lead). Staff never see international patients."))
     preferred_language = models.CharField(
         _("preferred language"), max_length=2, choices=Language.choices, default=Language.ITALIAN,
         help_text=_("Language of this person's preventivi and documents."),

@@ -18,7 +18,7 @@ from . import totals as calc
 from .forms import (AcceptForm, BuilderForm, DeclineForm, ExtraFormSet, LineFormSet, TextFormSet, errors_text,
                     extra_initial, line_initial, text_initial)
 from .models import Quotation, QuotationVersion
-from apps.people.access import person_for
+from apps.people.access import check, person_for, visible_people
 
 
 def _builder_url(version, anchor=""):
@@ -55,7 +55,8 @@ def _price_data(version, services_qs):
 @require_POST
 def archive(request, pk):
     """Delete: the preventiv and all its versions leave every list; it can be restored for 6 hours, then it is removed."""
-    quotation = get_object_or_404(Quotation.all_objects, pk=pk)
+    quotation = get_object_or_404(Quotation.all_objects.select_related("person"), pk=pk)
+    check(request, quotation.person)
     if request.POST.get("restore"):
         quotation.restore()
         messages.success(request, _("Preventiv %(ref)s restored.") % {"ref": quotation.reference})
@@ -67,6 +68,7 @@ def archive(request, pk):
 
 def version_detail(request, pk):
     version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person", "accepted_option"), pk=pk)
+    check(request, version.quotation.person)
     forms = None
     if request.method == "POST":
         try:
@@ -214,7 +216,7 @@ def _handle_locked(request, version, action):
 
 def quotation_list(request):
     services.expire_overdue()
-    qs = Quotation.objects.select_related("person").prefetch_related("versions")
+    qs = visible_people(request, Quotation.objects.select_related("person").prefetch_related("versions"), "person__")
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     if q:
@@ -241,6 +243,7 @@ def quotation_list(request):
 def version_pdf(request, pk, name=None):
     """Sent versions: the stored PDF, exactly as it was created. Drafts: a preview marked DRAFT, never stored."""
     version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person"), pk=pk)
+    check(request, version.quotation.person)
     disposition = "attachment" if request.GET.get("download") else "inline"
     if version.is_locked:
         stored = pdf.store_pdf(version)  # versions sent before PDFs existed get theirs once, from their locked content

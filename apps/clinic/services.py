@@ -36,7 +36,7 @@ def _new_receipt(visit):
 def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="",
              photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None, pay_by=None):
     """Save a finished visit and its receipt. A new patient is created when person is None.
-    rows: [{"service": Service or None, "name": str, "teeth": [int], "unit_price": Decimal}].
+    rows: [{"service": Service or None, "name": str, "teeth": [int], "quantity": int or None, "unit_price": Decimal}].
     next_at books the next appointment (a new visit); remind_months leaves a check-up follow-up; pay_by (when they
     still owe) is printed on the receipt and leaves a "pay the rest" follow-up. Returns the Receipt."""
     rows = [r for r in rows if r.get("name") or r.get("service")]

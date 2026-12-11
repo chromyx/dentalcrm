@@ -78,7 +78,7 @@ def test_leads_that_are_not_patients_are_not_listed_per_patient(clinic):
 
 
 def test_received_opens_its_own_page_with_every_payment(client, django_user_model, clinic):
-    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True))
     html = client.get(reverse("finance:overview"), {"period": "all"}).content.decode()
     assert reverse("finance:received") + "?period=all" in html and 'id="payments"' not in html
     html = client.get(reverse("finance:received"), {"period": "all"}).content.decode()

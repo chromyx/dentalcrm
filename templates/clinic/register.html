@@ -71,6 +71,11 @@
     </div>
   </section>
 
+  <div class="k-save-row">{# saving needs only steps 1–3: everything below is optional #}
+    <button class="btn primary k-save-btn" type="submit">{% translate "Save and show the receipt" %}</button>
+    <button class="btn k-save-btn" type="submit" name="exit" value="1">{% translate "Save and exit" %}</button>
+  </div>
+
   <section class="card">
     <h2><span class="k-step">4</span> {% translate "Next appointment" %}</h2>
     <div class="k-quick">
@@ -112,11 +117,13 @@
       <dt class="k-sum-owes">{% translate "Still to pay" %}</dt><dd class="k-sum-owes" id="k-sum-owes">0</dd>
     </dl>
     <button class="btn primary k-save-btn" type="submit">{% translate "Save and show the receipt" %}</button>
+    <button class="btn k-save-btn k-save-exit" type="submit" name="exit" value="1">{% translate "Save and exit" %}</button>
   </aside>
   </div>
 
   <div class="k-save">
     <button class="btn primary k-save-btn" type="submit">{% translate "Save" %} · <span id="k-save-total">0</span></button>
+    <button class="btn k-save-btn k-save-exit" type="submit" name="exit" value="1">{% translate "Save and exit" %}</button>
   </div>
 </form>
 

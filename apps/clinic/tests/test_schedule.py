@@ -132,7 +132,7 @@ def test_calendar_shows_one_doctors_schedule(staff, doctor):
 
 
 def test_finances_balance_meta_vs_klinika(admin_client, doctor):
-    meta = Person.objects.create(first_name="Marco", last_name="Meta")
+    meta = Person.objects.create(first_name="Marco", last_name="Meta", international=True)  # as a Meta import sets it
     Lead.objects.create(person=meta, external_id="meta:123")
     services.register(rows=[{"name": "Impianto", "unit_price": D("100")}], doctor=doctor, date=DAY, currency="EUR",
                       paid=D("100"), method="cash", person=meta)  # a Meta patient seen in Klinika stays Meta
@@ -144,8 +144,9 @@ def test_finances_balance_meta_vs_klinika(admin_client, doctor):
     balance = {g["key"]: g for g in clinic_overview("all")["balance"]}
     assert (balance["meta"]["people"], balance["meta"]["received"], balance["meta"]["costs"], balance["meta"]["net"]) == (
         1, D("100"), D("40"), D("60"))
-    assert (balance["klinika"]["people"], balance["klinika"]["received"], balance["klinika"]["costs"]) == (1, D("50"), D("0"))
-    assert (balance["other"]["people"], balance["other"]["received"]) == (1, D("30"))
+    # everyone who is not international is local (owner, 2026-12-11): Arta from Klinika and the patient added by hand
+    assert (balance["klinika"]["people"], balance["klinika"]["received"], balance["klinika"]["costs"]) == (2, D("80"), D("0"))
+    assert set(balance) == {"meta", "klinika"}
     page = admin_client.get(reverse("finance:overview") + "?period=all").content.decode()
     assert "Meta patients" in page and "Klinika patients" in page
 

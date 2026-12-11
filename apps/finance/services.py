@@ -231,20 +231,18 @@ def clinic_overview(period="month", start=None, end=None):
 
 
 def _balance(payments, expenses, advertising):
-    """Meta patients (came from a Meta lead) vs Klinika patients (local, have a Klinika receipt) vs everyone else, for
-    the period: who, what came in, what they cost and what is left. All advertising is the Meta patients' cost
-    (owner, 2026-12-09: "Meta lead vs new button"; nobody ticks anything)."""
-    from apps.clinic.models import Receipt
-    from apps.people.models import Lead
+    """Meta (international) patients vs Klinika (local) patients, for the period: who, what came in, what they cost and
+    what is left. All advertising is the Meta patients' cost. The patient's Local / International mark decides
+    (owner, 2026-12-11: Meta leads are international, everyone else local)."""
+    from apps.people.models import Person
 
     ids = {p.person_id for p in payments} | {e.person_id for e in expenses}
-    meta = set(Lead.all_objects.filter(person_id__in=ids, external_id__startswith="meta:").values_list("person_id", flat=True))
-    klinika = set(Receipt.objects.filter(visit__person_id__in=ids).values_list("visit__person_id", flat=True)) - meta
+    meta = set(Person.all_objects.filter(pk__in=ids, international=True).values_list("pk", flat=True))
     groups = {key: {"key": key, "label": label, "people": set(), "received": ZERO, "costs": ZERO}
-              for key, label in (("meta", _("Meta patients")), ("klinika", _("Klinika patients")), ("other", _("Others")))}
+              for key, label in (("meta", _("Meta patients")), ("klinika", _("Klinika patients")))}
 
     def group(person_id):
-        return groups["meta" if person_id in meta else "klinika" if person_id in klinika else "other"]
+        return groups["meta" if person_id in meta else "klinika"]
 
     for p in payments:
         g = group(p.person_id)

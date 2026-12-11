@@ -35,7 +35,8 @@ def doctor():
 
 
 def post(client, url=None, **extra):
-    data = {"first_name": "Arta", "last_name": "Hoxha", "phone": "069 123 4567", "date": DAY.isoformat(),
+    data = {"doctor": Doctor.objects.get(name="Gelda Lilo").pk,  # required since 2026-12-11
+            "first_name": "Arta", "last_name": "Hoxha", "phone": "069 123 4567", "date": DAY.isoformat(),
             "currency": "ALL", "paid": "", "method": "cash", "photo_folder": "xray", "note": "",
             "row_service": [""], "row_name": ["Mbushje"], "row_teeth": ["16 26"], "row_price": ["5000"]}
     data.update(extra)
@@ -124,8 +125,8 @@ def test_numbers_start_again_each_year(staff):
 def test_photos_go_into_the_patient_documents(staff):
     buffer = io.BytesIO()
     Image.new("RGB", (40, 30), "white").save(buffer, "PNG")
-    data = {"first_name": "Arta", "date": DAY.isoformat(), "currency": "ALL", "method": "cash", "photo_folder": "xray",
-            "row_service": "", "row_name": "Rëntgen", "row_teeth": "", "row_price": "0",
+    data = {"doctor": Doctor.objects.get(name="Gelda Lilo").pk, "first_name": "Arta", "date": DAY.isoformat(),
+            "currency": "ALL", "method": "cash", "photo_folder": "xray", "row_service": "", "row_name": "Rëntgen", "row_teeth": "", "row_price": "0",
             "photos": [SimpleUploadedFile("x.png", buffer.getvalue(), content_type="image/png")]}
     assert staff.post(reverse("clinic:register"), data).status_code == 302
     doc = Document.objects.get()

@@ -14,7 +14,7 @@ from apps.people.models import Person
 from . import pdf, services
 from .forms import ExpenseForm, PaymentForm
 from .models import Expense, Payment
-from apps.people.access import person_for
+from apps.people.access import admin_only, check, person_for
 
 
 def _date(text):
@@ -35,6 +35,7 @@ def _period(request):
     return period, start, end
 
 
+@admin_only
 def overview(request):
     """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes."""
     period, start, end = _period(request)
@@ -64,6 +65,7 @@ def overview(request):
                                                      "query": request.GET.urlencode(), "nav_active": "finance"})
 
 
+@admin_only
 def received(request):
     """Received → every payment behind the figure: who paid, how, and when it was entered in the CRM."""
     from django.contrib.contenttypes.models import ContentType
@@ -104,12 +106,13 @@ def payment_create(request, person_pk):
 
 def payment_edit(request, pk):
     payment = get_object_or_404(Payment.all_objects.select_related("person"), pk=pk)
-    return _payment_page(request, payment.person, payment)
+    return _payment_page(request, check(request, payment.person), payment)
 
 
 @require_POST
 def payment_archive(request, pk):
-    payment = get_object_or_404(Payment.all_objects, pk=pk)
+    payment = get_object_or_404(Payment.all_objects.select_related("person"), pk=pk)
+    check(request, payment.person)
     if request.POST.get("restore"):
         payment.restore()
         messages.success(request, _("Restored."))
@@ -124,7 +127,8 @@ def payment_mark_paid(request, pk):
     """An amount that was to be paid at the visit has now been paid: one tap, dated today."""
     from django.utils import timezone
 
-    payment = get_object_or_404(Payment, pk=pk)
+    payment = get_object_or_404(Payment.objects.select_related("person"), pk=pk)
+    check(request, payment.person)
     if payment.status == Payment.Status.EXPECTED:
         payment.status, payment.date = Payment.Status.PAID, timezone.localdate()
         if request.POST.get("method") in Payment.Method.values:
@@ -138,6 +142,7 @@ def payment_mark_paid(request, pk):
 def payment_receipt(request, pk):
     """A payment receipt PDF in the patient's language, made from the payment each time."""
     payment = get_object_or_404(Payment.all_objects.select_related("person", "visit"), pk=pk)
+    check(request, payment.person)
     response = HttpResponse(pdf.receipt_pdf(payment), content_type="application/pdf")
     disposition = "attachment" if request.GET.get("download") else "inline"
     response["Content-Disposition"] = f'{disposition}; filename="{pdf.receipt_filename(payment)}"'
@@ -171,12 +176,13 @@ def create(request, person_pk):
 
 def edit(request, pk):
     expense = get_object_or_404(Expense.all_objects.select_related("person"), pk=pk)
-    return _page(request, expense.person, expense)
+    return _page(request, check(request, expense.person), expense)
 
 
 @require_POST
 def archive(request, pk):
-    expense = get_object_or_404(Expense.all_objects, pk=pk)
+    expense = get_object_or_404(Expense.all_objects.select_related("person"), pk=pk)
+    check(request, expense.person)
     if request.POST.get("restore"):
         expense.restore()
         messages.success(request, _("Restored."))
@@ -188,7 +194,8 @@ def archive(request, pk):
 
 @require_GET
 def receipt(request, pk):
-    expense = get_object_or_404(Expense.all_objects, pk=pk)
+    expense = get_object_or_404(Expense.all_objects.select_related("person"), pk=pk)
+    check(request, expense.person)
     if not expense.receipt:
         raise Http404
     content_type = served_type(expense.receipt.name)

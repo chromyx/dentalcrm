@@ -321,7 +321,7 @@ def journey_from_visits(person, today=None):
     done = [v for v in visits if v.status == "done"]
     here = [v for v in open_visits if v.status == "booked" and v.date and v.date <= today <= (v.end_date or v.date)]
     if here:
-        return "arrived"
+        return "arrived" if person.international else "in_treatment"  # local patients don't travel to the clinic
     if done:
         return "second_visit" if open_visits else "completed"
     if any(v.status == "booked" for v in visits):
@@ -339,7 +339,7 @@ def refresh_journey(person, today=None):
     current = profile.journey_stage
     if target is None:
         return current
-    if current in ("completed", "inactive") and target in ("visit_planned", "arrived", "second_visit"):
+    if current in ("completed", "inactive") and target in ("visit_planned", "arrived", "in_treatment", "second_visit"):
         new = "returning"  # a new visit after the treatment was finished (or after being lost)
     elif current == "returning":
         new = "completed" if target == "completed" else current

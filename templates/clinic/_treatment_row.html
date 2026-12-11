@@ -6,6 +6,9 @@
   <label class="k-teeth">{% translate "Teeth" %}
     <span class="teeth-wrap"><input type="text" name="row_teeth" class="teeth-input" value="{{ row.teeth|default:'' }}" inputmode="numeric" placeholder="16, 21"><button type="button" class="btn small teeth-toggle" aria-label="{% translate 'Pick teeth' %}">🦷</button></span>
   </label>
+  <label class="k-qty">{% translate "Quantity" %}
+    <input type="text" name="row_qty" class="qty-input" value="{{ row.qty|default:'' }}" inputmode="numeric" autocomplete="off" placeholder="1" maxlength="3">
+  </label>
   <label class="k-price">{% translate "Price" %}
     <input type="text" name="row_price" class="price-input" value="{{ row.price|default:'' }}" inputmode="decimal" autocomplete="off">
   </label>

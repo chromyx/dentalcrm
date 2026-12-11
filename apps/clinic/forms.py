@@ -52,7 +52,8 @@ class RegisterForm(forms.Form):
     last_name = forms.CharField(label=gettext_lazy("last name"), max_length=80, required=False)
     phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False)
     doctor = forms.ModelChoiceField(label=gettext_lazy("doctor"), queryset=Doctor.objects.filter(active=True),
-                                    required=False, empty_label=None, widget=forms.RadioSelect)  # tap buttons
+                                    empty_label=None, widget=forms.RadioSelect,  # tap buttons
+                                    error_messages={"required": gettext_lazy("Choose the doctor.")})
     date = forms.DateField(label=gettext_lazy("date"), initial=timezone.localdate,
                            widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     currency = forms.ChoiceField(label=gettext_lazy("currency"), choices=Currency.choices, initial=Currency.ALL,
@@ -75,6 +76,8 @@ class RegisterForm(forms.Form):
     def __init__(self, *args, person=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.person = person
+        # every visit belongs to a doctor (their schedule and earnings); a clinic with no doctors in Settings yet can still save
+        self.fields["doctor"].required = self.fields["doctor"].queryset.exists()
         if person is not None:  # an existing patient: name and phone are already in the file
             for name in ("first_name", "last_name", "phone"):
                 self.fields.pop(name)
@@ -91,13 +94,20 @@ class RegisterForm(forms.Form):
         return value
 
 
+def posted(post):
+    """The rows as posted: (service, name, teeth, quantity, price) each; a missing quantity box counts as empty."""
+    names = post.getlist("row_name")
+    qtys = post.getlist("row_qty") + [""] * len(names)
+    return zip(post.getlist("row_service"), names, post.getlist("row_teeth"), qtys, post.getlist("row_price"))
+
+
 def treatment_rows(post):
-    """The treatment rows typed on the page: [{"service", "name", "teeth", "unit_price"}], and the errors found."""
+    """The treatment rows typed on the page: [{"service", "name", "teeth", "quantity", "unit_price"}], and the errors
+    found. An empty quantity means the number of teeth (or 1)."""
     services = {str(s.pk): s for s in Service.objects.filter(active=True)}
     rows, errors = [], []
-    for n, (service_id, name, teeth, price) in enumerate(zip(post.getlist("row_service"), post.getlist("row_name"),
-                                                            post.getlist("row_teeth"), post.getlist("row_price")), 1):
-        name, price = name.strip(), price.strip().replace(" ", "")
+    for n, (service_id, name, teeth, qty, price) in enumerate(posted(post), 1):
+        name, price, qty = name.strip(), price.strip().replace(" ", ""), qty.strip()
         service = services.get(service_id)
         if not (name or service or price):
             continue  # an empty row is simply left out
@@ -108,6 +118,9 @@ def treatment_rows(post):
             row_teeth = parse_teeth(teeth)
         except ValidationError as exc:
             errors.append(_("Row %(n)s: %(error)s") % {"n": n, "error": " ".join(exc.messages)})
+            continue
+        if qty and not (qty.isdigit() and 1 <= int(qty) <= 999):
+            errors.append(_("Row %(n)s: the quantity must be a whole number from 1 to 999.") % {"n": n})
             continue
         if price:
             try:
@@ -120,7 +133,8 @@ def treatment_rows(post):
         elif not service:
             errors.append(_("Row %(n)s: write the price.") % {"n": n})
             continue
-        rows.append({"service": service, "name": name, "teeth": row_teeth, "unit_price": price if price != "" else None})
+        rows.append({"service": service, "name": name, "teeth": row_teeth, "quantity": int(qty) if qty else None,
+                     "unit_price": price if price != "" else None})
     return rows, errors
 
 

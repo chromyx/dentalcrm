@@ -16,7 +16,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def logged_in(client, django_user_model):
-    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12))
+    client.force_login(django_user_model.objects.create_user("clinic", password="x" * 12, is_staff=True))
     return client
 
 

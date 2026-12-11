@@ -16,6 +16,7 @@ from apps.quotations.forms import MONEY
 
 from . import meta, services
 from .models import AdSpend, CampaignGroup, MetaConnection, MetaForm, SyncRun
+from apps.people.access import admin_only
 
 
 class ConnectForm(forms.Form):
@@ -140,6 +141,7 @@ def _date(text):
         return None
 
 
+@admin_only
 def campaigns(request):
     """Advertising for the period: spend, leads, patients, cost per lead and per patient, money received."""
     period = request.GET.get("period", "month")
@@ -164,6 +166,7 @@ def campaigns(request):
     })
 
 
+@admin_only
 def spend_edit(request, pk=None):
     """Spend typed by hand (other channels, or before Meta was connected). Meta's own rows can't be edited here."""
     spend = get_object_or_404(AdSpend, pk=pk, source=AdSpend.Source.MANUAL) if pk else AdSpend(source=AdSpend.Source.MANUAL)
@@ -176,6 +179,7 @@ def spend_edit(request, pk=None):
 
 
 @require_POST
+@admin_only
 def spend_delete(request, pk):
     """A typing mistake in a hand-entered spend can be removed. Spend synced from Meta can't."""
     spend = get_object_or_404(AdSpend, pk=pk, source=AdSpend.Source.MANUAL)

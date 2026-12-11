@@ -19,7 +19,7 @@ from apps.quotations.models import QuotationVersion
 from . import pdf, services
 from .forms import AppointmentForm, ItemFormSet, VisitForm, item_initial, row_data
 from .models import Appointment, Visit
-from apps.people.access import person_for
+from apps.people.access import check, is_admin, person_for
 
 
 def _visits_tab(person_pk):
@@ -73,12 +73,13 @@ def create(request, person_pk):
 
 def edit(request, pk):
     visit = get_object_or_404(Visit.all_objects.select_related("person"), pk=pk)
-    return _page(request, visit.person, visit)
+    return _page(request, check(request, visit.person), visit)
 
 
 @require_POST
 def done(request, pk):
     visit = get_object_or_404(Visit, pk=pk)
+    check(request, visit.person)
     services.mark_done(visit)
     messages.success(request, _("%(visit)s marked as done.") % {"visit": visit.label})
     return redirect(_visits_tab(visit.person_id))
@@ -87,6 +88,7 @@ def done(request, pk):
 @require_POST
 def archive(request, pk):
     visit = get_object_or_404(Visit.all_objects, pk=pk)
+    check(request, visit.person)
     if request.POST.get("restore"):
         visit.restore()
         messages.success(request, _("Restored."))
@@ -99,6 +101,7 @@ def archive(request, pk):
 @require_POST
 def plan(request, version_pk):
     version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person"), pk=version_pk)
+    check(request, version.quotation.person)
     try:
         created = services.plan_from_quotation(version)
     except ValidationError as exc:
@@ -112,6 +115,7 @@ def plan(request, version_pk):
 def visit_pdf(request, pk):
     """Made fresh from the visit each time: a treatment summary once done, the planned treatments before that."""
     visit = get_object_or_404(Visit.all_objects.select_related("person"), pk=pk)
+    check(request, visit.person)
     language = request.GET.get("lang") if request.GET.get("lang") in ("it", "en") else None
     disposition = "attachment" if request.GET.get("download") else "inline"
     response = HttpResponse(pdf.render_pdf(visit, language), content_type="application/pdf")
@@ -124,6 +128,7 @@ def appointment_edit(request, visit_pk=None, pk=None):
     """Add an appointment to a visit, or change / move one (status: planned, done, no-show, cancelled)."""
     appointment = get_object_or_404(Appointment.objects.select_related("visit__person"), pk=pk) if pk else None
     visit = appointment.visit if appointment else get_object_or_404(Visit, pk=visit_pk)
+    check(request, visit.person)
     form = AppointmentForm(request.POST or None, instance=appointment or Appointment(visit=visit))
     if request.method == "POST" and form.is_valid():
         saved = form.save()
@@ -137,7 +142,8 @@ def appointment_edit(request, visit_pk=None, pk=None):
 @require_POST
 def appointment_status(request, pk):
     """One tap from the visit page or the calendar: done, no-show or cancelled."""
-    appointment = get_object_or_404(Appointment, pk=pk)
+    appointment = get_object_or_404(Appointment.objects.select_related("visit__person"), pk=pk)
+    check(request, appointment.visit.person)
     if request.POST.get("status") in Appointment.Status.values:
         appointment.status = request.POST["status"]
         appointment.save()
@@ -162,7 +168,7 @@ def calendar(request):
     doctors = list(Doctor.objects.filter(active=True))
     doctor = next((d for d in doctors if str(d.pk) == request.GET.get("doctor")), None)
     return render(request, "visits/calendar.html", {
-        "days": services.calendar_week(monday, doctor=doctor), "monday": monday, "today": timezone.localdate(),
+        "days": services.calendar_week(monday, doctor=doctor, local_only=not is_admin(request.user)), "monday": monday, "today": timezone.localdate(),
         "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",
         "doctors": doctors, "doctor": doctor,
     })

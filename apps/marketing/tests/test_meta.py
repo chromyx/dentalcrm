@@ -246,7 +246,7 @@ def test_leads_list_campaign_filter(client, django_user_model, connected, graph)
                                   "field_data": [{"name": "full_name", "values": ["Nina Form"]}]}]
     graph.leads[0]["created_time"] = graph.leads[1]["created_time"] = timezone_now_text()
     services.sync_leads()
-    client.force_login(django_user_model.objects.create_user("c", password="x" * 12))
+    client.force_login(django_user_model.objects.create_user("c", password="x" * 12, is_staff=True))
     page = client.get(reverse("people:lead_list"), {"campaign": "f:F1"}).content.decode()
     assert "Nina Form" in page and "Mario" not in page and "Form: Implants form (1)" in page
     page = client.get(reverse("people:lead_list"), {"campaign": "c:C1"}).content.decode()

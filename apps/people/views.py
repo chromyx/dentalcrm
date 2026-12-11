@@ -18,7 +18,7 @@ from apps.core.models import ClinicSettings, Tag
 from . import services
 from .forms import ConvertLeadForm, LeadForm, NoteForm, PersonForm
 from .models import FollowUp, Lead, LeadSource, Note, PatientProfile, Person
-from .access import person_for
+from .access import admin_only, check, is_admin, person_for, visible_people
 
 PAGE_SIZE = 25
 PATIENT_SORTS = {"name": ("last_name", "first_name"), "-created": ("-created_at",), "created": ("created_at",),
@@ -65,9 +65,12 @@ def patient_list(request):
     sort = request.GET.get("sort", "name")
     if sort not in PATIENT_SORTS and sort not in MONEY_SORTS:
         sort = "name"
-    qs = _search(qs, q)
+    where = request.GET.get("where", "") if is_admin(request.user) else ""
+    qs = visible_people(request, _search(qs, q))
     if tag.isdigit():
         qs = qs.filter(tags__id=int(tag))
+    if where in ("local", "international"):
+        qs = qs.filter(international=where == "international")
     qs = qs.order_by(*PATIENT_SORTS.get(sort, PATIENT_SORTS["name"])).distinct()
     if sort in MONEY_SORTS:  # every patient is needed to sort by what they owe
         people = list(qs)
@@ -85,15 +88,13 @@ def patient_list(request):
             person.balance = money(person)["balance"]
     return render(request, "people/patient_list.html", {
         "page": page, "query_string": query_string, "tags": Tag.objects.all(),
-        "filters": {"q": q, "tag": tag, "sort": sort},
+        "filters": {"q": q, "tag": tag, "sort": sort, "where": where},
         "columns": [("journey", _("Journey")), ("visit", _("Next visit")), ("balance", _("Still to pay"))],
     })
 
 
 def archived_people(request):
     """Everyone archived (patients and leads), newest first, to open or bring back."""
-    from .access import visible_people
-
     people = visible_people(request, Person.all_objects.filter(archived_at__isnull=False)).select_related("patient").order_by("-archived_at")
     q = request.GET.get("q", "").strip()
     if q:
@@ -136,6 +137,7 @@ def lead_excel(request):
     return response
 
 
+@admin_only
 def lead_list(request):
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "new")
@@ -183,7 +185,7 @@ def lead_list(request):
 
 
 def patient_create(request):
-    form = PersonForm(request.POST or None, request.FILES or None)
+    form = PersonForm(request.POST or None, request.FILES or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             person = form.save()
@@ -193,6 +195,7 @@ def patient_create(request):
     return render(request, "people/person_form.html", {"form": form, "title": _("New patient")})
 
 
+@admin_only
 def lead_create(request):
     form = LeadForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -218,9 +221,7 @@ OLD_TABS = {"notes": "overview", "lead": "details", "expenses": "money", "paymen
 
 
 def person_detail(request, pk):
-    person = get_object_or_404(Person.all_objects.select_related("patient").prefetch_related("tags"), pk=pk)
-    if person.owner_only and not request.user.is_superuser:
-        raise Http404  # someone from an Older lead: the Owner's only
+    person = person_for(request, pk, Person.all_objects.select_related("patient").prefetch_related("tags"))
     tab = request.GET.get("tab", "overview")
     tab = OLD_TABS.get(tab, tab)
     if tab not in {key for key, _label, _step in TABS} | HIDDEN_TABS:
@@ -245,7 +246,10 @@ def person_detail(request, pk):
     context["open_follow_ups"] = FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN)
     context["stale_days"] = ClinicSettings.get().lead_stale_days
     context["stages"] = Lead.Stage.choices
-    context["journeys"] = PatientProfile.Journey.choices
+    travel = {"converted", "travel_booked", "arrived"}  # stages of patients who fly in: not offered for local ones
+    context["journeys"] = [(value, label) for value, label in PatientProfile.Journey.choices
+                           if person.international or value not in travel
+                           or value == getattr(getattr(person, "patient", None), "journey_stage", None)]
     if tab == "preventivs":
         quotations = list(person.quotations.prefetch_related("versions"))
         for q in quotations:
@@ -315,7 +319,8 @@ def person_detail(request, pk):
 
 def person_edit(request, pk):
     person = person_for(request, pk)
-    form = PersonForm(request.POST or None, request.FILES or None, instance=person, require_names=person.is_patient)
+    form = PersonForm(request.POST or None, request.FILES or None, instance=person, require_names=person.is_patient,
+                      user=request.user)
     fields = [f for f in form.fields if hasattr(person, f)]
     seen = live.form_fingerprint(Person.objects.get(pk=person.pk), fields)  # what is saved right now
     if request.method == "POST":
@@ -329,6 +334,7 @@ def person_edit(request, pk):
                                                        "person": person, "seen_version": seen})
 
 
+@admin_only
 def lead_convert(request, pk):
     lead = get_object_or_404((Lead.with_older if request.user.is_superuser else Lead.objects).select_related("person"), pk=pk)
     person = lead.person
@@ -421,6 +427,7 @@ def note_add(request, pk):
 
 def note_edit(request, pk):
     note = get_object_or_404(Note.objects.select_related("person"), pk=pk)
+    check(request, note.person)
     form = NoteForm(request.POST or None, instance=note)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -432,6 +439,7 @@ def note_edit(request, pk):
 @require_POST
 def note_pin(request, pk):
     note = get_object_or_404(Note, pk=pk)
+    check(request, note.person)
     note.pinned = not note.pinned
     note.save()
     return redirect(_back_to_file(request, note.person))
@@ -440,6 +448,7 @@ def note_pin(request, pk):
 @require_POST
 def note_archive(request, pk):
     note = get_object_or_404(Note, pk=pk)
+    check(request, note.person)
     note.archive()
     messages.success(request, _("Note archived. It stays in the history."))
     return redirect(_back_to_file(request, note.person))

@@ -7,6 +7,10 @@
   <span class="big-add-plus" aria-hidden="true">+</span>
   <span><strong>{% translate "New patient" %}</strong><small>{% translate "Treatment, price, receipt, photos" %}</small></span>
 </a>
+<p><a class="btn" href="{% url 'clinic:prices' %}">{% translate "Price list" %}</a></p>
+
+{% if rate_old %}<p class="card warn small">{% if rate %}{% blocktranslate with day=rate.effective_from|date:"d.m.Y" value=rate.all_per_eur|floatformat:2 %}The euro → lek rate was last updated on {{ day }} (1 € = {{ value }} Lek). Lek prices converted from euros use it.{% endblocktranslate %}{% else %}{% translate "There is no euro → lek rate yet: euro prices can't be converted to lek." %}{% endif %}
+  {% if is_admin %}<a href="{% url 'core:settings' %}#rate">{% translate "Update it in Settings" %}</a>{% else %}{% translate "Tell an administrator." %}{% endif %}</p>{% endif %}
 
 <section class="card">
   <h2>{% translate "Been here before?" %}</h2>

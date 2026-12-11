@@ -4,6 +4,7 @@
 <label class="c-name">{{ form.name_sq.label|capfirst }}{{ form.name_sq }}</label>
 <label class="c-num">{% translate "Price €" %}{{ form.price }}</label>
 <label class="c-num">{% translate "Standard €" %}{{ form.standard_price }}</label>
+<label class="c-num" title="{% translate 'Price for local patients in Klinika. Empty: the euro price at the exchange rate.' %}">{% translate "Local Lek" %}{{ form.price_lek }}</label>
 <label class="c-unit">{{ form.unit.label|capfirst }}{{ form.unit }}</label>
 <label class="c-cat">{{ form.category.label|capfirst }}{{ form.category }}</label>
 <label class="c-check">{{ form.included }} {% translate "Included" %}</label>

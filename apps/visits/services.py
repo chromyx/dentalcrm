@@ -21,10 +21,13 @@ def next_number(person):
     return (Visit.objects.filter(person=person).aggregate(n=Max("number"))["n"] or 0) + 1
 
 
-def _list_price(service, currency):
-    """Price-list prices are in EUR; for a visit in lek they are converted with today's rate."""
+def _list_price(service, currency, local=False):
+    """Price-list prices are in EUR; for a visit in lek they are converted with today's rate. A local patient in lek
+    pays the price list's lek price when it has one (owner, 2026-12-11)."""
     if currency == "EUR":
         return service.price
+    if local and service.price_lek is not None:
+        return service.price_lek
     rate = ExchangeRate.current()
     return None if rate is None else calc.rnd(service.price * rate.all_per_eur, "ALL")
 
@@ -49,7 +52,7 @@ def price_data(person, currency, services_qs):
     for s in services_qs:
         price = own.get(s.pk)
         if price is None:
-            price = _list_price(s, currency)
+            price = _list_price(s, currency, local=not person.international)
         data[str(s.pk)] = {"name": s.tr("name", language), "price": None if price is None else str(price),
                            "included": s.included, "own": s.pk in own}
     return data
@@ -79,7 +82,7 @@ def save_visit(visit, rows, language=None):
             item.name = service.tr("name", language or visit.person.preferred_language or "it")
             if row.get("unit_price") is None:
                 own = own if own is not None else patient_prices(visit.person, visit.currency)
-                price = own.get(service.pk) or _list_price(service, visit.currency)
+                price = own.get(service.pk) or _list_price(service, visit.currency, local=not visit.person.international)
                 if price is None:
                     raise ValidationError(_("Add the EUR → ALL exchange rate in Settings, or type the price."))
                 row["unit_price"] = price
@@ -185,10 +188,11 @@ def travel_saved(expense):
     return expense
 
 
-def calendar_week(monday, doctor=None):
+def calendar_week(monday, doctor=None, local_only=False):
     """Everything on the clinic's calendar for the week starting on `monday`, per day: visits (all day), arrivals and
     departures (flights, pickups), appointments, timed calls / video calls and Klinika check-ups that fall due, sorted
-    by time. With a doctor: only that doctor's visits, appointments and check-ups (their schedule)."""
+    by time. With a doctor: only that doctor's visits, appointments and check-ups (their schedule).
+    local_only (Staff): only local patients' things (owner, 2026-12-11)."""
     from datetime import time
 
     from apps.finance.models import Expense
@@ -205,6 +209,8 @@ def calendar_week(monday, doctor=None):
                     .filter(starts_at__date__gte=monday, starts_at__date__lte=sunday))
     if doctor is not None:
         visits, appointments = visits.filter(doctor=doctor), appointments.filter(visit__doctor=doctor)
+    if local_only:
+        visits, appointments = visits.filter(person__international=False), appointments.filter(visit__person__international=False)
     for v in visits:
         for d in days:
             if v.date <= d <= (v.end_date or v.date):
@@ -214,12 +220,14 @@ def calendar_week(monday, doctor=None):
         grid[local.date()]["items"].append({"time": local.time(), "kind": "appointment", "obj": a})
     checkups = FollowUp.objects.filter(status="open", rule_key__startswith="klinika", time__isnull=True,
                                        due_on__gte=monday, due_on__lte=sunday).select_related("person")
+    if local_only:
+        checkups = checkups.filter(person__international=False)
     if doctor is not None:  # a Klinika reminder belongs to the doctor of the visit that left it (klinika[-pay]:<visit>)
         mine = visits.model.objects.filter(doctor=doctor).values_list("pk", flat=True)
         checkups = checkups.filter(rule_key__in=[f"{kind}:{pk}" for pk in mine for kind in ("klinika", "klinika-pay")])
     for f in checkups:
         grid[f.due_on]["items"].append({"time": None, "kind": "checkup", "obj": f})
-    if doctor is None:  # calls, flights and pickups are the clinic's, not a doctor's
+    if doctor is None and not local_only:  # calls, flights and pickups: the clinic's international work
         for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
                   .select_related("person")):
             grid[f.due_on]["items"].append({"time": f.time, "kind": f.kind, "obj": f})
@@ -236,9 +244,9 @@ def calendar_week(monday, doctor=None):
                 if kind == "lands":
                     flights_in.add((e.person_id, local.date()))
         for day in grid.values():  # a visit starting today without a known flight still shows as an arrival
-            for v in day["visits"]:  # (not Klinika visits, which have a doctor: local patients do not fly in)
+            for v in day["visits"]:  # (international patients only: local ones do not fly in)
                 if (v.date == day["date"] and (v.person_id, v.date) not in flights_in and v.status != "done"
-                        and v.doctor_id is None):
+                        and v.person.international):
                     day["items"].append({"time": None, "kind": "arrives", "obj": v})
     for day in grid.values():
         day["items"].sort(key=lambda i: i["time"] or time.min)

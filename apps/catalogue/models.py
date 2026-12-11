@@ -68,6 +68,10 @@ class Service(Bilingual, ArchivableModel):
         help_text=_("Optional. Shown crossed out next to the price when a preventiv shows savings."),
     )
     currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices, default=Currency.EUR)
+    # Local (Albanian) patients pay their own prices in lek (owner, 2026-12-11); empty = the euro price at the day's rate.
+    price_lek = models.DecimalField(_("price in Lek (local patients)"), max_digits=10, decimal_places=0, null=True, blank=True,
+                                    validators=[MinValueValidator(0)],
+                                    help_text=_("Used in Klinika. Empty: the euro price at the exchange rate in Settings."))
     included = models.BooleanField(
         _("included (free)"), default=False, help_text=_("Shown as INCLUDED instead of a price, e.g. 3D scan."),
     )

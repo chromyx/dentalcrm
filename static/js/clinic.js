@@ -1,6 +1,7 @@
 /* Klinika "new patient" page, made for quick use by a tired dentist:
-   - a most-used treatment button (or the name typed from the price list) fills the row, its price (lek with the rate
-     in Settings) and opens the tooth chart; each row shows "2 × 15.000 Lek = 30.000 Lek";
+   - a most-used treatment button (or the name typed from the price list) fills the row, its price (the lek price of the
+     price list, else the euro price × the rate in Settings) and opens the tooth chart; the quantity is the number of
+     teeth unless typed (8 fillings without tooth numbers); each row shows "2 × 15.000 Lek = 30.000 Lek";
    - the summary (and the save bar on a phone) shows patient, doctor, lines, total, paid and what is still owed;
    - "paid now" follows the total until someone types in it; All / Nothing set it in one tap; when they owe, the
      "pays the rest by" box appears, with a button for the next appointment's day;
@@ -26,10 +27,12 @@
     var text = n.toLocaleString("de-DE", {minimumFractionDigits: lek || n % 1 === 0 ? 0 : 2, maximumFractionDigits: lek ? 0 : 2});
     return lek ? text + " Lek" : "€ " + text;
   }
-  function count(row) { var t = row.querySelector(".teeth-input").value.match(/\b\d\d\b/g); return t ? t.length : 1; }
+  function teethCount(row) { var t = row.querySelector(".teeth-input").value.match(/\b\d\d\b/g); return t ? t.length : 1; }
+  function count(row) { return Math.floor(number(row.querySelector(".qty-input").value)) || teethCount(row); }  // typed wins
   function listPrice(id) {
     var eur = number(data[id].eur);
     if (currency() === "EUR") { return eur; }
+    if (data[id].lek !== "") { return number(data[id].lek); }  // the local price list in lek
     return rate ? Math.round(eur * rate / 100) * 100 : null;  // lek prices end in 00
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -42,10 +45,11 @@
       var price = number(row.querySelector(".price-input").value), qty = count(row), sum = row.querySelector(".k-sum");
       var name = row.querySelector("[name=row_name]").value.trim(), teeth = row.querySelector(".teeth-input").value.trim();
       var line = price * qty; total += line;
+      row.querySelector(".qty-input").placeholder = teethCount(row);
       sum.textContent = price ? (qty > 1 ? qty + " × " + money(price) + " = " : "") + money(line) : "";
       if (name) {
         var li = document.createElement("li");
-        li.textContent = name + (teeth ? " (" + teeth + ")" : "") + (price ? " · " + money(line) : "");
+        li.textContent = (qty > 1 ? qty + " × " : "") + name + (teeth ? " (" + teeth + ")" : "") + (price ? " · " + money(line) : "");
         lines.appendChild(li);
       }
     });
@@ -80,6 +84,7 @@
     row.querySelector("[name=row_name]").addEventListener("input", function () { pick(row, true); update(); });
     row.querySelector(".price-input").addEventListener("input", function () { this.dataset.auto = ""; update(); });
     row.querySelector(".teeth-input").addEventListener("input", update);
+    row.querySelector(".qty-input").addEventListener("input", update);
     row.querySelector(".teeth-grid").addEventListener("click", function () { setTimeout(update, 0); });
     row.querySelector(".k-remove").addEventListener("click", function () {
       if (rows.querySelectorAll(".k-row").length > 1) { row.remove(); } else {
@@ -150,7 +155,12 @@
   });
   ["first_name", "last_name"].forEach(function (n) { var i = form.querySelector("[name=" + n + "]"); if (i) { i.addEventListener("input", update); } });
 
-  form.addEventListener("submit", function () {  // no double receipts
+  form.addEventListener("submit", function (e) {  // no double receipts
+    if (e.submitter && e.submitter.name) {  // a disabled button is not sent: keep which one was pressed ("Ruaj dhe dil")
+      var keep = document.createElement("input");
+      keep.type = "hidden"; keep.name = e.submitter.name; keep.value = e.submitter.value;
+      form.appendChild(keep);
+    }
     form.querySelectorAll(".k-save-btn").forEach(function (b) { b.disabled = true; });
   });
   update();

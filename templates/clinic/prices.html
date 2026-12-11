@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Price list" %}{% endblock %}
+{% block mobile_title %}{% translate "Price list" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
+<div class="page-head">
+  <h1>{% translate "Price list" %}</h1>
+  {% if is_admin %}<a class="btn" href="{% url 'catalogue:services' %}">{% translate "Change prices" %}</a>{% endif %}
+</div>
+<p class="muted small">{% translate "Prices for local patients in lek. Marked with * : converted from the euro price at today's rate, rounded to 100." %}</p>
+{% regroup rows by category as groups %}
+{% for group in groups %}
+<section class="card">
+  <h2>{{ group.grouper|default:_("No category") }}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">{% translate "Treatment" %}</th><th scope="col">{% translate "unit" %}</th>
+      <th class="num" scope="col">Lek</th>{% if is_admin %}<th class="num" scope="col">€</th>{% endif %}</tr></thead>
+    <tbody>{% for r in group.list %}
+      <tr><td>{{ r.name }}</td><td class="muted">{{ r.unit }}</td>
+        <td class="num">{% if r.lek is not None %}{% money r.lek "ALL" %}{% if r.converted %} *{% endif %}{% else %}—{% endif %}</td>
+        {% if is_admin %}<td class="num">{% money r.eur "EUR" %}</td>{% endif %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% empty %}
+<p class="card muted">{% translate "No treatments in the price list yet." %}</p>
+{% endfor %}
+{% endblock %}

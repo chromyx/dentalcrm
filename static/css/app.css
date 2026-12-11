@@ -1080,20 +1080,25 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .k-sum-owes { display: none; }
 .k-owing .k-sum-owes { display: block; color: #b45309; }
 .k-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
-.k-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1.3fr) auto; gap: 6px 10px; align-items: end; padding: 10px 0; border-top: 1px solid var(--line); }
+.k-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, .8fr) minmax(0, 1.3fr) auto; gap: 6px 10px; align-items: end; padding: 10px 0; border-top: 1px solid var(--line); }
 .k-row label { display: flex; flex-direction: column; gap: 4px; }
 .k-row .teeth-grid, .k-row .k-sum { grid-column: 1 / -1; }
 .k-row .k-sum:empty { display: none; }
 .k-remove { min-height: 42px; }
 .k-save { position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(transparent, var(--bg) 35%); }
 .k-save-btn { width: 100%; min-height: 56px; font-size: 1.15rem; font-weight: 650; }
+@media (max-width: 1099px) { .k-save { display: flex; gap: 8px; } }  /* computers save from the side panel */
+.k-save .k-save-btn { flex: 2 1 0; }
+.k-save .k-save-exit, .k-aside .k-save-exit { flex: 1 1 0; font-size: 1rem; }
+.k-aside .k-save-exit { margin-top: 8px; min-height: 48px; }
+.k-save-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 .k-receipt { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .k-print { display: flex; flex-direction: column; gap: 8px; }
 .k-print .btn { min-height: 52px; font-size: 1.05rem; }
 .k-frame { position: absolute; width: 0; height: 0; border: 0; visibility: hidden; }
 @media (max-width: 899px) {
   .k-grid3 { grid-template-columns: 1fr; }
-  .k-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .k-row { grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr) auto; }
   .k-row .k-svc { grid-column: 1 / -1; }
   .k-receipt { grid-template-columns: 1fr; }
   .k-receipt > div:last-child { order: -1; }

@@ -1,3 +1,5 @@
+from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import quote
 
 import segno
@@ -6,10 +8,10 @@ from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.forms import modelformset_factory
-from django.http import Http404, HttpResponse
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from weasyprint import HTML
@@ -18,7 +20,7 @@ from apps.backups.views import owner_required, staff_member_required
 from apps.catalogue.models import Service
 from apps.core.middleware import CSP
 from apps.core.models import ClinicSettings, ExchangeRate
-from apps.people.access import person_for
+from apps.people.access import check, person_for, visible_people
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 from apps.quotations.pdf import _logo_data_uri
@@ -26,7 +28,7 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import ReceiptForm, RegisterForm, WhatsAppForm, treatment_rows
+from .forms import ReceiptForm, RegisterForm, WhatsAppForm, posted, treatment_rows
 from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
@@ -41,24 +43,22 @@ def home(request):
         words = Q()
         for word in q.split():
             words &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__contains=word)
-        found = Person.objects.filter(words, merged_into__isnull=True)
-        if not request.user.is_superuser:
-            found = found.filter(owner_only=False)
+        found = visible_people(request, Person.objects.filter(words, merged_into__isnull=True))
         found = found.order_by("last_name", "first_name")[:15]
-    receipts = list(services.today_receipts())
+    receipts = list(visible_people(request, services.today_receipts(), "visit__person__"))
     for r in receipts:
         r.remaining = r.visit.total - services.paid_for(r.visit)
-    appointments, reminders = services.today_appointments(), services.due_reminders()
-    if not request.user.is_superuser:
-        appointments = appointments.filter(visit__person__owner_only=False)
-        reminders = reminders.filter(person__owner_only=False)
-    reminders = list(reminders)
+    appointments = visible_people(request, services.today_appointments(), "visit__person__")
+    reminders = list(visible_people(request, services.due_reminders(), "person__"))
     clinic = ClinicSettings.get()
     sent = {m.follow_up_id: m for m in WhatsAppMessage.objects.filter(follow_up__in=reminders)}
     for f in reminders:
         f.wa_link, f.wa_sent = _whatsapp(f, clinic), sent.get(f.pk)
+    rate = ExchangeRate.current()  # read from the Bank of Albania every weekday: older than a week means it stopped
+    rate_old = rate is None or rate.effective_from < timezone.now() - timedelta(days=7)
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
-                                                "reminders": reminders, "nav_active": "clinic"})
+                                                "reminders": reminders, "nav_active": "clinic", "rate": rate,
+                                                "rate_old": rate_old})
 
 
 def _whatsapp(follow_up, clinic):
@@ -103,8 +103,9 @@ def _quick_services(data, count=8):
 
 
 def _service_data():
-    """Treatments for the quick list: Albanian name (else Italian) and price-list price (EUR; converted to lek on the page)."""
-    return {str(s.pk): {"name": s.tr("name", "sq"), "eur": str(s.price)}
+    """Treatments for the quick list: Albanian name (else Italian), the local lek price when the price list has one, and
+    the euro price (converted to lek on the page when there is no lek price)."""
+    return {str(s.pk): {"name": s.tr("name", "sq"), "eur": str(s.price), "lek": "" if s.price_lek is None else str(s.price_lek)}
             for s in Service.objects.filter(active=True).select_related("category").order_by("category__order", "order", "name_en")}
 
 
@@ -128,6 +129,9 @@ def register(request, person_pk=None):
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
+                if request.POST.get("exit"):  # "Ruaj dhe dil": back to Klinika, the receipt waits in today's list
+                    messages.success(request, _("Saved. Receipt %(number)s is in today's receipts.") % {"number": receipt.number})
+                    return redirect("clinic:home")
                 messages.success(request, _("Saved. Receipt %(number)s is ready to print.") % {"number": receipt.number})
                 return redirect("clinic:receipt", pk=receipt.pk)
         else:
@@ -145,10 +149,26 @@ def register(request, person_pk=None):
     })
 
 
+def lek_price(service, rate):
+    """What a local patient pays in lek: the price list's lek price, else the euro price at the rate, rounded to 100
+    like the Klinika page does (None without a rate)."""
+    if service.price_lek is not None:
+        return service.price_lek
+    return None if rate is None else (service.price * rate.all_per_eur / 100).quantize(Decimal("1"), ROUND_HALF_UP) * 100
+
+
+def prices(request):
+    """The price list to read (D2, 2026-12-11: Staff see it, only Admin and Owner change it in Settings)."""
+    rate = ExchangeRate.current()
+    services_qs = Service.objects.filter(active=True).select_related("category").order_by("category__order", "order", "name_en")
+    rows = [{"category": s.category, "name": s.tr("name", "sq"), "unit": s.get_unit_display(), "lek": lek_price(s, rate),
+             "converted": s.price_lek is None, "eur": s.price} for s in services_qs]
+    return render(request, "clinic/prices.html", {"rows": rows, "rate": rate, "nav_active": "clinic"})
+
+
 def _posted_rows(post):
     """After a refused save the rows come back exactly as typed."""
-    return [{"service": s, "name": n, "teeth": t, "price": p} for s, n, t, p in
-            zip(post.getlist("row_service"), post.getlist("row_name"), post.getlist("row_teeth"), post.getlist("row_price"))]
+    return [{"service": s, "name": n, "teeth": t, "qty": q, "price": p} for s, n, t, q, p in posted(post)]
 
 
 def _qr(url):
@@ -169,8 +189,7 @@ def receipt_context(request, receipt):
 
 def _receipt(request, pk):
     receipt = get_object_or_404(Receipt.objects.select_related("visit__person", "visit__doctor"), pk=pk)
-    if receipt.visit.person.owner_only and not request.user.is_superuser:
-        raise Http404
+    check(request, receipt.visit.person)
     return receipt
 
 

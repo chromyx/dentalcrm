@@ -7,6 +7,7 @@ app_name = "clinic"
 urlpatterns = [
     path("klinika/", views.home, name="home"),
     path("klinika/new/", views.register, name="register"),
+    path("klinika/prices/", views.prices, name="prices"),
     path("klinika/new/<int:person_pk>/", views.register, name="register_for"),
     path("klinika/receipt/<int:pk>/", views.receipt, name="receipt"),
     path("klinika/receipt/<int:pk>/80mm/", views.receipt_80mm, name="receipt_80mm"),

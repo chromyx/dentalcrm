@@ -12,6 +12,11 @@
 <form method="get" class="card filters">
   <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'Name, phone or email' %}" aria-label="{% translate 'Search' %}">
   {% include "people/_tag_filter.html" %}
+  {% if is_admin %}<select name="where" aria-label="{% translate 'Local or international' %}">
+    <option value="">{% translate "Local and international" %}</option>
+    <option value="local" {% if filters.where == "local" %}selected{% endif %}>{% translate "Local only" %}</option>
+    <option value="international" {% if filters.where == "international" %}selected{% endif %}>{% translate "International only" %}</option>
+  </select>{% endif %}
   <select name="sort" aria-label="{% translate 'Sort' %}">
     <option value="name" {% if filters.sort == "name" %}selected{% endif %}>{% translate "Name A–Z" %}</option>
     <option value="-created" {% if filters.sort == "-created" %}selected{% endif %}>{% translate "Newest first" %}</option>

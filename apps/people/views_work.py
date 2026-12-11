@@ -9,20 +9,21 @@ from django.utils import timezone
 from apps.core.models import ClinicSettings
 
 from . import services
+from .access import admin_only, is_admin, visible_people
 from .models import FollowUp, Lead, Person
 
 BOARD_STAGES = [s for s in Lead.Stage if s not in (Lead.Stage.LOST, Lead.Stage.RETURNING)]
 COMPLETED_SHOWN_DAYS = 30
 
 
+@admin_only
 def today(request):
     """Who needs attention today (spec §6 daily operations; dashboard summaries come in B9)."""
     now = timezone.now()
     today_date = timezone.localdate()
     stale_days = ClinicSettings.get().lead_stale_days
-    open_follow_ups = FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person")
-    if not request.user.is_superuser:
-        open_follow_ups = open_follow_ups.filter(person__owner_only=False)
+    open_follow_ups = visible_people(request, FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person"),
+                                     "person__")
     working = (Lead.objects.exclude(stage__in=[Lead.Stage.LOST, Lead.Stage.COMPLETED])
                .filter(converted_at__isnull=True, is_old=False).select_related("person", "source"))  # Old leads: their own list
     overdue = list(open_follow_ups.filter(due_on__lt=today_date))
@@ -66,13 +67,13 @@ def today(request):
     return render(request, "people/today.html", context)
 
 
+@admin_only
 def coming_up(request):
     """Today's Visits and Next 7 days, in full: every open visit and every planned follow-up, earliest first."""
     from apps.visits.services import for_today
 
-    follow_ups = FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person").order_by("due_on", "time")
-    if not request.user.is_superuser:
-        follow_ups = follow_ups.filter(person__owner_only=False)
+    follow_ups = visible_people(request, FollowUp.objects.filter(status=FollowUp.Status.OPEN).select_related("person")
+                                .order_by("due_on", "time"), "person__")
     return render(request, "people/coming_up.html", {"visits": for_today(days=None), "follow_ups": follow_ups,
                                                      "nav_active": "today"})
 
@@ -100,6 +101,7 @@ def _schedule(day):
     return next(d for d in calendar_week(monday) if d["date"] == day)["items"]
 
 
+@admin_only
 def lead_board(request):
     stale_days = ClinicSettings.get().lead_stale_days
     open_fu = Prefetch("person__follow_ups", queryset=FollowUp.objects.filter(status=FollowUp.Status.OPEN), to_attr="open_fu")
@@ -130,12 +132,11 @@ def search(request):
     if len(q) >= 2:
         from apps.quotations.models import Quotation
 
-        quotations = list(Quotation.objects.filter(reference__icontains=q).select_related("person")[:20])
+        quotations = list(visible_people(request, Quotation.objects.filter(reference__icontains=q), "person__")
+                          .select_related("person")[:20])
         from .views import _search
 
-        found = Person.objects.select_related("patient")
-        if not request.user.is_superuser:
-            found = found.filter(owner_only=False)
-        people = list(_search(found, q)[:30])
-        campaigns = list(Lead.objects.filter(campaign_name__icontains=q).select_related("person")[:30])
+        people = list(_search(visible_people(request, Person.objects.select_related("patient")), q)[:30])
+        if is_admin(request.user):  # campaigns are Meta's: Staff never see them
+            campaigns = list(Lead.objects.filter(campaign_name__icontains=q).select_related("person")[:30])
     return render(request, "people/search.html", {"q": q, "people": people, "campaign_leads": campaigns, "quotations": quotations})

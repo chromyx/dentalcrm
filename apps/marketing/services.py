@@ -415,9 +415,10 @@ def _import_lead(data):
     if person is None:
         first, last, _username = people.name_from_handle(full)
         person = Person.objects.create(first_name=first[:80], last_name=last[:80], social_handle=full[:120], phone=phone,
-                                       email=email[:254], nationality=nationality_from_phone(phone)[:60])
+                                       email=email[:254], nationality=nationality_from_phone(phone)[:60], international=True)
     else:
-        changed = False
+        changed = not person.international  # a Meta lead makes them international (owner, 2026-12-11)
+        person.international = True
         if phone and not person.phone:
             person.phone, changed = phone, True
         if email and not person.email:

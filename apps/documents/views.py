@@ -15,7 +15,7 @@ from apps.core.models import ClinicSettings
 
 from . import compare, services
 from .models import Document
-from apps.people.access import person_for
+from apps.people.access import check, person_for
 
 
 def _folder_url(person_pk, folder=""):
@@ -87,6 +87,7 @@ def add_link(request, person_pk):
 
 def detail(request, pk):
     doc = get_object_or_404(Document.all_objects.select_related("person", "visit"), pk=pk)
+    check(request, doc.person)
     form = DocumentForm(request.POST or None, instance=doc)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -98,7 +99,8 @@ def detail(request, pk):
 
 @require_POST
 def archive(request, pk):
-    doc = get_object_or_404(Document.all_objects, pk=pk)
+    doc = get_object_or_404(Document.all_objects.select_related("person"), pk=pk)
+    check(request, doc.person)
     if request.POST.get("restore"):
         doc.restore()
         messages.success(request, _("Restored."))
@@ -119,14 +121,16 @@ def _serve(field, content_type, filename=None, download=False):
 @require_GET
 def original(request, pk):
     """The untouched original, exactly as uploaded."""
-    doc = get_object_or_404(Document.all_objects, pk=pk)
+    doc = get_object_or_404(Document.all_objects.select_related("person"), pk=pk)
+    check(request, doc.person)
     safe_name = "".join(c for c in doc.original_filename if c.isalnum() or c in "._- ")[:120] or doc.file.name.rsplit("/", 1)[-1]
     return _serve(doc.file, doc.content_type, safe_name, download=bool(request.GET.get("download")))
 
 
 @require_GET
 def preview(request, pk):
-    doc = get_object_or_404(Document.all_objects, pk=pk)
+    doc = get_object_or_404(Document.all_objects.select_related("person"), pk=pk)
+    check(request, doc.person)
     if not doc.thumbnail:
         raise Http404
     response = _serve(doc.thumbnail, "image/jpeg")

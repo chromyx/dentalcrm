@@ -20,9 +20,12 @@ def _require_owner(request):
 
 
 def home(request):
+    from django.shortcuts import redirect
+
+    from apps.people.access import is_admin
     from apps.people.views_work import today
 
-    return today(request)
+    return today(request) if is_admin(request.user) else redirect("clinic:home")  # Staff work in Klinika
 
 
 def alive(request):
