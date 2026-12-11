@@ -103,3 +103,28 @@ def test_thermal_logo_works_for_dark_and_light_logos(fresh_clinic):
         image.save(buf, "PNG")
         fresh_clinic.logo.save("logo.png", ContentFile(buf.getvalue()), save=True)
         assert thermal_logo(fresh_clinic).startswith("data:image/png;base64,")
+
+
+def test_patient_list_queries_do_not_grow_with_patients(owner_client, django_assert_max_num_queries):
+    """KT12 speed: the money column and the "Still to pay" sort load everything in a few queries."""
+    from decimal import Decimal
+
+    from apps.finance.models import Payment
+    from apps.people.models import Person
+    from apps.people.services import make_patient
+
+    def add(n):
+        for i in range(n):
+            person = Person.objects.create(first_name=f"P{i}{n}", last_name="Test")
+            make_patient(person)
+            Payment.objects.create(person=person, amount=Decimal("10"), currency="EUR", amount_eur=Decimal("10"))
+
+    add(2)
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    with CaptureQueriesContext(connection) as few:
+        owner_client.get(reverse("people:patient_list"), {"sort": "-balance"})
+    add(12)
+    with django_assert_max_num_queries(len(few) + 2):
+        assert owner_client.get(reverse("people:patient_list"), {"sort": "-balance"}).status_code == 200

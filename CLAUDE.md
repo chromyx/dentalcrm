@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **594 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **595 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-12)
@@ -134,7 +134,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   local defaults AL/lek/international off/prefix P, starter kit of ~40 treatments without prices + Albanian consent,
   `receipt_prefix`, tests run as DREAM via root `conftest.py`, `fresh_clinic` fixture), KT3 roles ✅ (`User.role`,
   `is_owner`/`is_admin`, Django admin for `is_superuser` platform people only), KT12 🟨 (navy #0F1D2E + rose #C4A3A3
-  tokens, UI kit `/settings/ui-kit/`, "/" to search). KT0: starting line 558 tests; the tag `dream-single-clinic` could
+  tokens, UI kit `/settings/ui-kit/`, "/" to search, Patients list 18 queries whatever its size via `finance.services.with_money`). KT0: starting line 558 tests; the tag `dream-single-clinic` could
   not be pushed from the cloud (owner pushes it from the PC, b2bf45e). Details: `docs/PLAN_KARTELA_BASE.md` → Status.
 - **Kartela, the product (decided 2026-12-11) 🟨:** the CRM is sold to other clinics as **Kartela** (not "Dream Dental
   CRM"): one shared system, each clinic in its own PostgreSQL schema (django-tenants, after a spike), DREAM = first clinic;

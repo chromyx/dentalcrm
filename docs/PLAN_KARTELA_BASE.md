@@ -259,9 +259,11 @@ On a copy of DREAM's newest backup:
 
 **KT12 speed, measured 2026-12-12** (sample data, queries per page): Today 36, Klinika 14, Leads 16, Patients 24 + 3
 per patient on the page (`finance.services.money` per row; bounded by the page size), patient file 33, Preventivi 11,
-Calendar 16, Finances 52, Campaigns 32, Settings 21. **To fix:** sorting Patients by "Still to pay" computes the money
-of *every* patient (~3 queries each: ~4,500 with DREAM's ~1,500 patients). Needs a batched balance (one query for
-payments, one for visit prices, one for accepted preventivi) shared by the list and the sort.
+Calendar 16, Finances 52, Campaigns 32, Settings 21. **Fixed:** sorting Patients by "Still to pay" computed the money
+of *every* patient (~3 queries each: ~4,500 with DREAM's ~1,500 patients). `finance.services.with_money()` now loads
+payments, visits and accepted preventivi for the whole list in four queries; the list is 18 queries whatever its size
+(test `test_patient_list_queries_do_not_grow_with_patients`). Same results: `money()` is unchanged, it only reads
+what was loaded. Next to look at: Finances (52) and Today (36).
 
 **KT12 (first part)** — Kartela colours through the existing tokens (navy menu and buttons, rose details), Inter,
 hidden UI kit page `/settings/ui-kit/` (Owner; developers), "/" jumps to search, no warm-grey leftovers; Calendar's ← This week → stay on one line on phones.

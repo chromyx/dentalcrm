@@ -51,7 +51,7 @@ def _page(request, qs):
 
 def patient_list(request):
     """Patients with where they stand: journey, next visit, still to pay. Every column heading sorts."""
-    from apps.finance.services import money
+    from apps.finance.services import money, with_money
     from apps.visits.models import Visit
     from apps.visits.services import OPEN
 
@@ -76,14 +76,15 @@ def patient_list(request):
         qs = qs.filter(visits__doctor=my_doctor)
     qs = qs.order_by(*PATIENT_SORTS.get(sort, PATIENT_SORTS["name"])).distinct()
     if sort in MONEY_SORTS:  # every patient is needed to sort by what they owe
-        people = list(qs)
+        people = with_money(list(qs))
         for person in people:
             person.balance = money(person)["balance"]
         people.sort(key=lambda p: (p.balance is None, -(p.balance or 0) if sort == "-balance" else (p.balance or 0)))
         qs = people
     page, query_string = _page(request, qs)
+    rows = with_money(list(page))
     visits = {}
-    for v in Visit.objects.filter(person__in=list(page), status__in=OPEN).order_by("date", "number"):
+    for v in Visit.objects.filter(person__in=rows, status__in=OPEN).order_by("date", "number"):
         visits.setdefault(v.person_id, v)  # the first open visit: dated ones first, then projected without a date
     for person in page:
         person.next_open_visit = visits.get(person.pk)

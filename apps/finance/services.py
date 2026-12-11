@@ -45,10 +45,34 @@ def _eur(amount, currency, rate=None):
 
 # ---------- One patient ----------
 
+def _prefetched(person, name):
+    return name in getattr(person, "_prefetched_objects_cache", {})
+
+
+def with_money(people):
+    """Load what `money()` needs for many people in four queries instead of three per person (the Patients list and
+    its "Still to pay" sort, KT12 speed). Returns the same list."""
+    from django.db.models import Prefetch, prefetch_related_objects
+
+    from apps.quotations.models import QuotationVersion
+    from apps.visits.models import Visit
+
+    prefetch_related_objects(people, Prefetch("payments", queryset=Payment.objects.select_related("visit")),
+                             Prefetch("visits", queryset=Visit.objects.prefetch_related("items").select_related("quotation_version")))
+    accepted = {}
+    for version in QuotationVersion.objects.filter(quotation__person__in=people, quotation__archived_at__isnull=True,
+                                                   status=QuotationVersion.Status.ACCEPTED).select_related("quotation"):
+        accepted.setdefault(version.quotation.person_id, []).append(version)
+    for person in people:
+        person._accepted_versions = accepted.get(person.pk, [])
+    return people
+
+
 def price(person):
     """What the patient pays, in euros: their visits (done + planned) or, without visits, the accepted preventiv.
     Returns {"total", "done", "source"}; total is None when nothing is agreed yet."""
-    all_visits = list(person.visits.prefetch_related("items").select_related("quotation_version"))
+    all_visits = (list(person.visits.all()) if _prefetched(person, "visits")
+                  else list(person.visits.prefetch_related("items").select_related("quotation_version")))
     visits = [v for v in all_visits if v.items.all() or v.share is not None]
     if visits:
         total = done = ZERO
@@ -68,8 +92,11 @@ def price(person):
     from apps.quotations.models import QuotationVersion
 
     total, found = ZERO, False
-    for v in QuotationVersion.objects.filter(quotation__person=person, quotation__archived_at__isnull=True,
-                                             status=QuotationVersion.Status.ACCEPTED):
+    accepted = getattr(person, "_accepted_versions", None)
+    if accepted is None:
+        accepted = QuotationVersion.objects.filter(quotation__person=person, quotation__archived_at__isnull=True,
+                                                   status=QuotationVersion.Status.ACCEPTED)
+    for v in accepted:
         options = (v.totals or {}).get("options", [])
         chosen = next((o for o in options if o.get("option_id") == v.accepted_option_id), options[0] if options else None)
         if chosen:
@@ -80,7 +107,7 @@ def price(person):
 
 def money(person):
     """Everything for the Money tab: price, paid, balance, what's due for done visits, payments and visit status."""
-    payments = list(person.payments.select_related("visit"))
+    payments = list(person.payments.all() if _prefetched(person, "payments") else person.payments.select_related("visit"))
     paid = sum((p.signed_eur for p in payments), ZERO)
     expected = [p for p in payments if p.status == Payment.Status.EXPECTED]
     agreed = price(person)
