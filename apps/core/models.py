@@ -97,6 +97,9 @@ class ClinicSettings(models.Model):
         _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
     )
     quote_validity_days = models.PositiveSmallIntegerField(_("preventiv validity (days)"), default=7)
+    international_part = models.BooleanField(
+        _("international patients (Leads, Campaigns, Meta)"), default=True,
+        help_text=_("Switch off for a clinic that works only with local patients: Leads and Campaigns leave the menu."))
     klinika_share = models.PositiveSmallIntegerField(
         _("Klinika's part of shared costs (%)"), default=50, validators=[MaxValueValidator(100)],
         help_text=_("A clinic cost that belongs to both: this part counts for Klinika, the rest for Meta."))

@@ -16,12 +16,15 @@
     <h2><span class="k-step">1</span> {% translate "Patient" %}</h2>
     {% if person %}
       <p class="k-who"><strong>{{ person.display_name }}</strong>{% if person.phone %} · {{ person.phone }}{% endif %}</p>
+      {% if person.allergies %}<p class="med-alert"><strong>⚠ {% translate "Allergies" %}:</strong> {{ person.allergies }}</p>{% endif %}
+      {% if person.conditions %}<p class="muted small">{% translate "Illnesses and conditions" %}: {{ person.conditions }}</p>{% endif %}
     {% else %}
       <div class="k-grid3">
         {% include "clinic/_field.html" with field=form.first_name %}
         {% include "clinic/_field.html" with field=form.last_name %}
         {% include "clinic/_field.html" with field=form.phone %}
       </div>
+      {% include "clinic/_field.html" with field=form.allergies %}
     {% endif %}
     {% if form.doctor.field.queryset %}{% include "clinic/_choices.html" with field=form.doctor %}{% endif %}
   </section>

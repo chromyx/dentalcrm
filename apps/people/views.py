@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.backups.views import owner_required
 from apps.core import live
 from apps.core.http import open_stored
 from apps.core.models import ClinicSettings, Tag
@@ -71,6 +72,11 @@ def patient_list(request):
         qs = qs.filter(tags__id=int(tag))
     if where in ("local", "international"):
         qs = qs.filter(international=where == "international")
+    from apps.clinic.models import doctor_of
+
+    my_doctor = doctor_of(request.user)
+    if my_doctor and request.GET.get("mine"):
+        qs = qs.filter(visits__doctor=my_doctor)
     qs = qs.order_by(*PATIENT_SORTS.get(sort, PATIENT_SORTS["name"])).distinct()
     if sort in MONEY_SORTS:  # every patient is needed to sort by what they owe
         people = list(qs)
@@ -88,7 +94,7 @@ def patient_list(request):
             person.balance = money(person)["balance"]
     return render(request, "people/patient_list.html", {
         "page": page, "query_string": query_string, "tags": Tag.objects.all(),
-        "filters": {"q": q, "tag": tag, "sort": sort, "where": where},
+        "filters": {"q": q, "tag": tag, "sort": sort, "where": where, "mine": request.GET.get("mine")}, "my_doctor": my_doctor,
         "columns": [("journey", _("Journey")), ("visit", _("Next visit")), ("balance", _("Still to pay"))],
     })
 
@@ -220,6 +226,16 @@ OLD_TABS = {"notes": "overview", "lead": "details", "expenses": "money", "paymen
             "appointments": "visits"}  # old links keep working
 
 
+def tooth_history(visits):
+    """[(tooth, [visit items on it, oldest first])] by tooth number: the tooth chart over time (dental record)."""
+    teeth = {}
+    for visit in sorted(visits, key=lambda v: (v.date is None, v.date or 0, v.pk)):
+        for item in visit.items.all():
+            for tooth in item.teeth or []:
+                teeth.setdefault(str(tooth), []).append({"visit": visit, "name": item.name})
+    return sorted(teeth.items(), key=lambda kv: (not kv[0].isdigit(), int(kv[0]) if kv[0].isdigit() else 0, kv[0]))
+
+
 def person_detail(request, pk):
     person = person_for(request, pk, Person.all_objects.select_related("patient").prefetch_related("tags"))
     tab = request.GET.get("tab", "overview")
@@ -271,7 +287,8 @@ def person_detail(request, pk):
     if tab == "visits":
         from apps.finance.services import visit_payments
 
-        context["visits"] = list(person.visits.prefetch_related("items"))
+        context["visits"] = list(person.visits.select_related("doctor").prefetch_related("items"))
+        context["tooth_history"] = tooth_history(context["visits"])
         paid = visit_payments(person)
         for v in context["visits"]:
             v.paid_eur = paid.get(v.pk)
@@ -458,3 +475,29 @@ def _back_to_file(request, person):
     """A new or pinned note shows in the timeline (Overview); from another tab, stay on that tab."""
     tab = request.POST.get("tab", "overview")
     return f"{reverse('people:detail', args=[person.pk])}?tab={tab}#{'timeline' if tab == 'overview' else 'notes'}"
+
+
+@owner_required
+def patient_import(request):
+    """Settings → Data → Import patients: check an Excel/CSV list, then import the rows without problems."""
+    from . import importer
+
+    rows, result = None, None
+    if request.method == "POST" and request.FILES.get("file"):
+        upload = request.FILES["file"]
+        if not upload.name.lower().endswith((".xlsx", ".csv")):
+            messages.error(request, _("Choose an Excel (.xlsx) or CSV file."))
+        else:
+            try:
+                rows = importer.read(upload)
+            except Exception:  # a damaged or wrong file: say so instead of an error page
+                messages.error(request, _("This file could not be read. Save it again as .xlsx or .csv."))
+            else:
+                if request.POST.get("apply"):
+                    result = importer.import_rows(rows)
+                    messages.success(request, _("%(created)s new patients, %(updated)s completed.") % {
+                        "created": result[0], "updated": result[1]})
+    return render(request, "people/patient_import.html", {
+        "rows": rows, "result": result, "columns": importer.COLUMNS, "nav_active": "settings",
+        "bad": [r for r in rows or [] if r[2]], "good": sum(1 for r in rows or [] if not r[2]),
+    })

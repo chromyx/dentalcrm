@@ -25,7 +25,11 @@ def home(request):
     from apps.people.access import is_admin
     from apps.people.views_work import today
 
-    return today(request) if is_admin(request.user) else redirect("clinic:home")  # Staff work in Klinika
+    from apps.clinic.models import doctor_of
+
+    if is_admin(request.user):
+        return today(request)
+    return redirect("visits:calendar" if doctor_of(request.user) else "clinic:home")  # Staff work in Klinika, doctors start on their day
 
 
 def alive(request):

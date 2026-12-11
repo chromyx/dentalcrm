@@ -33,7 +33,7 @@ def _new_receipt(visit):
 
 
 @transaction.atomic
-def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="",
+def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="", allergies="",
              photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None, pay_by=None):
     """Save a finished visit and its receipt. A new patient is created when person is None.
     rows: [{"service": Service or None, "name": str, "teeth": [int], "quantity": int or None, "unit_price": Decimal}].
@@ -45,7 +45,7 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
     if person is None:
         if not (first_name or last_name):
             raise ValidationError(_("Write the patient's name."))
-        person = Person.objects.create(first_name=first_name, last_name=last_name, phone=phone)
+        person = Person.objects.create(first_name=first_name, last_name=last_name, phone=phone, allergies=allergies)
         make_patient(person)
     elif not hasattr(person, "patient"):
         make_patient(person)

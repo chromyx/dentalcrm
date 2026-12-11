@@ -166,7 +166,10 @@ def calendar(request):
     from apps.clinic.models import Doctor
 
     doctors = list(Doctor.objects.filter(active=True))
-    doctor = next((d for d in doctors if str(d.pk) == request.GET.get("doctor")), None)
+    from apps.clinic.models import doctor_of
+
+    wanted = request.GET["doctor"] if "doctor" in request.GET else str(getattr(doctor_of(request.user), "pk", ""))
+    doctor = next((d for d in doctors if str(d.pk) == wanted), None)  # a doctor's own login opens on their schedule
     return render(request, "visits/calendar.html", {
         "days": services.calendar_week(monday, doctor=doctor, local_only=not is_admin(request.user)), "monday": monday, "today": timezone.localdate(),
         "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",

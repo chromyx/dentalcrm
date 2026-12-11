@@ -20,6 +20,7 @@ from apps.catalogue.models import Service
 from apps.core.middleware import CSP
 from apps.core.models import ClinicSettings, ExchangeRate
 from apps.people.access import check, person_for, visible_people
+from apps.accounts.models import User
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 from apps.quotations.pdf import _logo_data_uri
@@ -28,7 +29,7 @@ from apps.visits.models import Visit
 
 from . import services
 from .forms import ReceiptForm, RegisterForm, WhatsAppForm, posted, treatment_rows
-from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings
+from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
 
@@ -111,7 +112,8 @@ def _service_data():
 def register(request, person_pk=None):
     """One page: who, which doctor, what was done to which teeth and the price, what they paid, photos."""
     person = person_for(request, person_pk) if person_pk else None
-    form = RegisterForm(request.POST or None, person=person)
+    mine = doctor_of(request.user)
+    form = RegisterForm(request.POST or None, person=person, initial={"doctor": mine} if mine else None)
     rows = []
     if request.method == "POST":
         rows, row_errors = treatment_rows(request.POST)
@@ -121,7 +123,7 @@ def register(request, person_pk=None):
                 receipt = services.register(
                     rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"], paid=data["paid"],
                     method=data["method"], person=person, first_name=data.get("first_name", ""),
-                    last_name=data.get("last_name", ""), phone=data.get("phone", ""),
+                    last_name=data.get("last_name", ""), phone=data.get("phone", ""), allergies=data.get("allergies", ""),
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
                     next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
                     pay_by=data["pay_by"])
@@ -272,13 +274,16 @@ def public_receipt(request, token):
     return response
 
 
-DoctorFormSet = modelformset_factory(Doctor, fields=["name", "active", "order"], extra=2, can_delete=False)
+DoctorFormSet = modelformset_factory(Doctor, fields=["name", "user", "active", "order"], extra=2, can_delete=False)
 
 
 @staff_member_required
 def doctors(request):
     """Settings → Doctors: the names staff pick in Klinika. A doctor who left is switched off, never deleted."""
     formset = DoctorFormSet(request.POST or None, queryset=Doctor.objects.all())
+    for f in formset:
+        f.fields["user"].queryset = User.objects.filter(is_active=True).order_by("username")
+        f.fields["user"].required = False
     if request.method == "POST" and formset.is_valid():
         formset.save()
         messages.success(request, _("Doctors saved."))

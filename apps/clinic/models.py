@@ -6,16 +6,27 @@ learn for the rest of the CRM. What is new lives here: the doctors list and the 
 
 import secrets
 
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import secrets as crypto
 
 
+def doctor_of(user):
+    """The active doctor this login belongs to, or None."""
+    if not getattr(user, "is_authenticated", False):
+        return None
+    return Doctor.objects.filter(user=user, active=True).first()
+
+
 class Doctor(models.Model):
-    """A name staff pick on the visit and the receipt (no logins for doctors: owner's decision 2026-12-09)."""
+    """A name staff pick on the visit and the receipt. A doctor may have their own login (plan 2026-12-11 Part 3):
+    a Staff user linked here lands on their own calendar and finds their own patients."""
 
     name = models.CharField(_("name"), max_length=80, unique=True)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                related_name="doctor", verbose_name=_("login"))
     active = models.BooleanField(_("active"), default=True)
     order = models.PositiveSmallIntegerField(_("order"), default=0)
 

@@ -12,10 +12,15 @@ def navigation(request):
 
     admin = is_admin(request.user)
     items = NAV if admin else [item for item in NAV if item.slug in STAFF_SLUGS]
+    international = ClinicSettings.get().international_part
+    if not international:
+        # shortcut: only the menu changes, old links still open; block the pages too if a clinic asks
+        items = [item for item in items if item.slug not in INTERNATIONAL_SLUGS]
     return {"nav_items": items, "nav_active": active_slug(request), "nav_counts": SimpleLazyObject(_counts),
-            "is_admin": admin}
+            "is_admin": admin, "international_part": international}
 
 
+INTERNATIONAL_SLUGS = {"leads", "campaigns"}  # the part a local-only clinic switches off (plan 2026-12-11, D7)
 STAFF_SLUGS = {"clinic", "patients", "quotations", "calendar"}  # Staff work with local patients only (owner, 2026-12-11)
 
 

@@ -44,11 +44,15 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
         fields = [
             "first_name", "last_name", "phone", "phone_alt", "email", "photo", "date_of_birth",
             "nationality", "preferred_language", "address", "social_handle", "international", "tags",
+            "allergies", "medicines", "conditions",
         ]
         widgets = {
             "photo": forms.FileInput(attrs={"accept": PHOTO_ACCEPT}),
             "date_of_birth": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "address": forms.Textarea(attrs={"rows": 2}),
+            "allergies": forms.Textarea(attrs={"rows": 2}),
+            "medicines": forms.Textarea(attrs={"rows": 2}),
+            "conditions": forms.Textarea(attrs={"rows": 2}),
             "tags": forms.CheckboxSelectMultiple,
             "phone": forms.TextInput(attrs={"inputmode": "tel", "autocomplete": "off", "placeholder": "+39 345 123 4567"}),
             "phone_alt": forms.TextInput(attrs={"inputmode": "tel", "autocomplete": "off"}),

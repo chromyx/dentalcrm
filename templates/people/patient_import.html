@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Import patients" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:data' %}">← {% translate "Data and exports" %}</a></p>
+<h1>{% translate "Import patients" %}</h1>
+<p class="muted">{% translate "From the program or spreadsheet the clinic used before. First row: the column names below (any order; missing columns are fine). A patient already here (same phone or email, else same name) is not added twice: only empty fields are filled in." %}</p>
+<p class="small"><code>{{ columns|join:" · " }}</code></p>
+<form method="post" enctype="multipart/form-data" class="form card">
+  {% csrf_token %}
+  <input type="file" name="file" accept=".xlsx,.csv" required aria-label="{% translate 'Excel or CSV file' %}">
+  <p><button class="btn" type="submit">{% translate "Check the list" %}</button>
+     <button class="btn primary" type="submit" name="apply" value="1">{% translate "Import" %}</button></p>
+  <p class="muted small">{% translate "Check the list first: nothing is saved until you press Import (choose the file again for that)." %}</p>
+</form>
+{% if rows is not None %}
+<section class="card">
+  <h2>{% blocktranslate count n=good %}{{ n }} row ready{% plural %}{{ n }} rows ready{% endblocktranslate %}{% if result %} · {% translate "imported" %}{% endif %}</h2>
+  {% if bad %}
+  <p>{% blocktranslate count n=bad|length %}{{ n }} row has a problem and is skipped:{% plural %}{{ n }} rows have a problem and are skipped:{% endblocktranslate %}</p>
+  <ul>{% for number, row, problems in bad %}<li>{% translate "Row" %} {{ number }} ({{ row.first_name }} {{ row.last_name }}): {{ problems|join:"; " }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

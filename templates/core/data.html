@@ -4,7 +4,7 @@
 {% block mobile_title %}{% translate "Data and exports" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
-<div class="page-head"><h1>{% translate "Data and exports" %}</h1></div>
+<div class="page-head"><h1>{% translate "Data and exports" %}</h1><a class="btn" href="{% url 'people:patient_import' %}">{% translate "Import patients" %}</a></div>
 
 {# Leads to Excel: who goes in the file (left), what is in it (left), and the live count with the download (right). #}
 <form method="get" action="{% url 'people:lead_excel' %}" class="export" id="leads">

@@ -19,7 +19,8 @@ class ClinicDetailsForm(forms.ModelForm):
 
     class Meta:
         model = ClinicSettings
-        fields = ["name", "legal_name", "tax_id", "address", "phone", "email", "website", "google_maps_url"]
+        fields = ["name", "legal_name", "tax_id", "address", "phone", "email", "website", "google_maps_url",
+                  "international_part"]
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
 
 

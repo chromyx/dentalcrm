@@ -1106,3 +1106,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .k-save { bottom: var(--bottom-bar); }
   .big-add { padding: 18px; }
 }
+.med-alert { margin: 8px 0 0; padding: 6px 10px; border-radius: var(--radius-sm); background: #fdecec; color: #9b1c1c; font-size: .9rem; }
+.setup-steps { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.setup-steps li.done { color: var(--muted); }
+.setup-steps li.done a { color: var(--muted); text-decoration: line-through; }

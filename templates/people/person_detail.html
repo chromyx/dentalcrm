@@ -42,6 +42,7 @@
         {% if person.phone %}<span>{{ person.phone|phone }}</span>{% endif %}
         {% if person.email %}<span>{{ person.email }}</span>{% endif %}
       </div>
+      {% if person.allergies %}<p class="med-alert"><strong>⚠ {% translate "Allergies" %}:</strong> {{ person.allergies }}</p>{% endif %}
       <div class="tags">
         {% for t in person.tags.all %}{% if t.key %}<span class="tag auto k-{{ t.key }}" title="{% translate 'Set by the CRM by itself' %}">{{ t.label }}</span>{% endif %}{% endfor %}
         {% for t in person.tags.all %}{% if not t.key %}
@@ -172,6 +173,15 @@
 
     {% elif tab == "visits" %}
       {% include "visits/_tab.html" %}
+      {% if tooth_history %}
+      <h3 class="h3">{% translate "Treatments by tooth" %}</h3>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% translate "Tooth" %}</th><th>{% translate "Treatments" %}</th></tr></thead>
+        <tbody>{% for tooth, rows in tooth_history %}
+          <tr><th scope="row">{{ tooth }}</th><td>{% for r in rows %}<a href="{% url 'visits:edit' r.visit.pk %}">{{ r.visit.date|date:"d.m.Y"|default:r.visit.get_status_display }}</a> · {{ r.name }}{% if r.visit.doctor %} ({{ r.visit.doctor }}){% endif %}{% if r.visit.status != "done" %} <span class="pill">{{ r.visit.get_status_display }}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% endif %}
 
     {% elif tab == "money" %}
       {% include "finance/_tab.html" %}
@@ -191,6 +201,12 @@
         <dt>{% translate "Nationality" %}</dt><dd>{{ person.nationality|default:"—" }}</dd>
         <dt>{% translate "Document language" %}</dt><dd>{{ person.get_preferred_language_display }}</dd>
         <dt>{% translate "Address" %}</dt><dd>{{ person.address|linebreaksbr|default:"—" }}</dd>
+      </dl>
+      <h3 class="h3">{% translate "Medical history" %}</h3>
+      <dl class="facts">
+        <dt>{% translate "Allergies" %}</dt><dd>{{ person.allergies|linebreaksbr|default:"—" }}</dd>
+        <dt>{% translate "Medicines taken" %}</dt><dd>{{ person.medicines|linebreaksbr|default:"—" }}</dd>
+        <dt>{% translate "Illnesses and conditions" %}</dt><dd>{{ person.conditions|linebreaksbr|default:"—" }}</dd>
       </dl>
       <p><a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit details" %}</a></p>
       <h3 class="h3">{% translate "Lead and campaign" %}</h3>

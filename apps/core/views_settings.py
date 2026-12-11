@@ -103,7 +103,29 @@ def settings_page(request):
         "current_rate": ExchangeRate.current(),
         "rate_history": ExchangeRate.objects.all()[:20],
         "backup_status": backup_service.status(),
+        "setup": setup_steps(clinic, request.user),
     })
+
+
+def setup_steps(clinic, user):
+    """Getting started (a new clinic, plan 2026-12-11 Part 3): what still has to be filled in, each with its link.
+    Hidden on the Settings page once everything is done."""
+    from apps.accounts.models import User
+    from apps.catalogue.models import Service
+    from apps.clinic.models import Doctor
+
+    steps = [
+        (_("Clinic name, NIPT, address and phone"), bool(clinic.tax_id and clinic.address and clinic.phone), "#details"),
+        (_("Clinic logo"), bool(clinic.logo), "#logo"),
+        (_("Doctors"), Doctor.objects.filter(active=True).exists(), reverse("clinic:doctors")),
+        (_("Prices in lek for local patients"), Service.objects.filter(price_lek__isnull=False).exists(), reverse("catalogue:services")),
+        (_("Euro → lek exchange rate"), ExchangeRate.current() is not None, "#rate"),
+    ]
+    if user.is_superuser:
+        steps.append((_("A login for each person at the clinic"), User.objects.filter(is_active=True).count() > 1,
+                      reverse("accounts:users")))
+    return {"steps": [{"label": label, "done": done, "url": url} for label, done, url in steps],
+            "left": sum(not done for _label, done, _url in steps)}
 
 
 @login_not_required

@@ -58,6 +58,11 @@ class Person(ArchivableModel, SampleDataMixin):
         help_text=_("Language of this person's preventivi and documents."),
     )
     address = models.TextField(_("address"), blank=True)
+    # Medical history (dental record, plan 2026-12-11 Part 3): shown to whoever treats the patient.
+    allergies = models.TextField(_("allergies"), blank=True, help_text=_("e.g. penicillin, latex, anaesthetic. Shown in red on the file and in Klinika."))
+    medicines = models.TextField(_("medicines taken"), blank=True)
+    conditions = models.TextField(_("illnesses and conditions"), blank=True,
+                                  help_text=_("e.g. diabetes, heart problems, blood thinners, pregnancy."))
     tags = models.ManyToManyField(Tag, blank=True, related_name="people", verbose_name=_("tags"))
     photo = models.ImageField(_("profile photo"), storage=private_storage, upload_to="people/photos/", blank=True)
     merged_into = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="+")

@@ -5,6 +5,16 @@
 {% block content %}
 <h1>{% translate "Settings" %}</h1>
 
+{% if setup.left %}
+<section class="card setup">
+  <h2>{% translate "Getting started" %} <span class="count">{{ setup.left }}</span></h2>
+  <p class="muted small">{% translate "Fill these in once, so receipts, preventivi and Klinika show the right clinic, doctors and prices. This box goes away when everything is done." %}</p>
+  <ol class="setup-steps">{% for s in setup.steps %}
+    <li class="{% if s.done %}done{% endif %}">{% if s.done %}✓{% else %}○{% endif %} <a href="{{ s.url }}">{{ s.label }}</a></li>
+  {% endfor %}</ol>
+</section>
+{% endif %}
+
 <nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
   <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments and packages" %}</small></a>
   <a href="{% url 'clinic:doctors' %}"><span class="ico">🩺</span><strong>{% translate "Doctors" %}</strong><small>{% translate "Picked in Klinika and printed on receipts" %}</small></a>

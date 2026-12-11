@@ -51,6 +51,7 @@ class RegisterForm(forms.Form):
                                  error_messages={"required": gettext_lazy("Write the patient's name.")})
     last_name = forms.CharField(label=gettext_lazy("last name"), max_length=80, required=False)
     phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False)
+    allergies = forms.CharField(label=gettext_lazy("allergies"), max_length=500, required=False)
     doctor = forms.ModelChoiceField(label=gettext_lazy("doctor"), queryset=Doctor.objects.filter(active=True),
                                     empty_label=None, widget=forms.RadioSelect,  # tap buttons
                                     error_messages={"required": gettext_lazy("Choose the doctor.")})
@@ -79,7 +80,7 @@ class RegisterForm(forms.Form):
         # every visit belongs to a doctor (their schedule and earnings); a clinic with no doctors in Settings yet can still save
         self.fields["doctor"].required = self.fields["doctor"].queryset.exists()
         if person is not None:  # an existing patient: name and phone are already in the file
-            for name in ("first_name", "last_name", "phone"):
+            for name in ("first_name", "last_name", "phone", "allergies"):
                 self.fields.pop(name)
         else:
             self.fields["first_name"].widget.attrs["autofocus"] = True
