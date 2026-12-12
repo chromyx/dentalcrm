@@ -153,6 +153,12 @@ class TestWorkScreens:
         interested_col = html.split('class="board-col" data-stage="interested"')[1].split('class="board-col"')[0]
         assert "marco.rossi_92" in interested_col and "lead-card stale" in html
 
+    def test_board_arrived_lead_is_not_chased(self, logged_in, lead):
+        services.change_stage(lead, Lead.Stage.ARRIVED)
+        html = logged_in.get(reverse("people:lead_board")).content.decode()
+        col = html.split('class="board-col" data-stage="arrived"')[1].split('class="board-col"')[0]
+        assert "marco.rossi_92" in col and "not contacted yet" not in col and "stale" not in col
+
     def test_board_shows_newest_first_and_uncontacted_on_top(self, logged_in):
         now = timezone.now()
         for name, days in (("Oldest", 5), ("Newest", 0), ("Middle", 2)):

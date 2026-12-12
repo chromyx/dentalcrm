@@ -22,15 +22,17 @@
     <div class="board-cards">
       {% for lead in leads %}
         {% with days=lead.person.days_since_contact %}
-        <article class="lead-card{% if days is None or days >= stale_days %} stale{% endif %}" draggable="true" data-url="{% url 'people:lead_stage' lead.pk %}" data-stage="{{ lead.stage }}">
+        <article class="lead-card{% if lead.stage not in landed %}{% if days is None or days >= stale_days %} stale{% endif %}{% endif %}" draggable="true" data-url="{% url 'people:lead_stage' lead.pk %}" data-stage="{{ lead.stage }}">
           <a href="{% url 'people:detail' lead.person_id %}" class="lead-card-name">{{ lead.person.display_name }}</a>
           {% if lead.converted_at %}<span class="pill">{% translate "Patient" %}</span>{% endif %}{% if lead.person.is_sample %}<span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}
           <small class="lead-age" title="{{ lead.received_at|date:'d.m.Y H:i' }}">🕑 {{ lead.received_at|ago }}</small>
           <small class="muted">{% if lead.campaign_name %}{{ lead.campaign_name }}{% elif lead.source %}{{ lead.source }}{% endif %}</small>
           {% include "people/_tags_inline.html" with person=lead.person %}
+          {% if lead.stage not in landed %}{# arrived or later: a patient at the clinic, nothing to chase #}
           <small class="{% if days is None or days >= stale_days %}danger-text{% else %}muted{% endif %}">
             {% if days is None %}{% translate "not contacted yet" %}{% elif days == 0 %}{% translate "contacted today" %}{% else %}{% blocktranslate count days=days %}{{ days }} day since contact{% plural %}{{ days }} days since contact{% endblocktranslate %}{% endif %}
           </small>
+          {% endif %}
           {% if lead.person.open_fu %}<small>{% translate "Follow-up" %} {{ lead.person.open_fu.0.due_on|date:"d.m" }}</small>{% endif %}
           <select class="card-stage" aria-label="{% translate 'Stage' %}">
             {% for value, slabel in stages %}<option value="{{ value }}" {% if value == lead.stage %}selected{% endif %}>{{ slabel }}</option>{% endfor %}
