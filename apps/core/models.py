@@ -266,6 +266,15 @@ class ManagedClinic(models.Model):
     token_encrypted = models.TextField(blank=True)
     plan = models.CharField(max_length=10, choices=[("klinika", "Klinika"), ("pro", "Pro")], blank=True)
     config_version = models.PositiveIntegerField(default=0)
+    module_overrides = models.JSONField(default=dict, blank=True)
+    monthly_price_eur = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+
+    @property
+    def requested_price(self):
+        from .plans import PRICES
+
+        return self.monthly_price_eur if self.monthly_price_eur is not None else PRICES.get(self.plan)
+
     created_at = models.DateTimeField(default=timezone.now)
     archived_at = models.DateTimeField(null=True, blank=True)
 

@@ -6,6 +6,7 @@ from functools import wraps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
+from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.http import Http404, JsonResponse
@@ -14,7 +15,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from . import control
+from . import control, plans
 from .models import ManagedClinic
 
 
@@ -107,3 +108,39 @@ def clinic_archive(request, pk):
     control.archive_clinic(clinic)
     messages.success(request, _("%(clinic)s is off the control page (its copy keeps running).") % {"clinic": clinic.name})
     return redirect("core:clinics")
+
+
+@operator_required
+def clinic_package(request, pk):
+    clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
+    salt = f"package:{pk}:{request.user.pk}"
+    context = {"clinic": clinic}
+    data = request.POST if request.method == "POST" else None
+    if data is not None and "confirm" in data:
+        try:
+            payload = signing.loads(data["confirm"], salt=salt, max_age=900)
+            plans.save_request(pk, **payload)
+        except (signing.BadSignature, ValidationError, ManagedClinic.DoesNotExist):
+            messages.error(request, _("The package changed. Review it again."))
+        else:
+            messages.success(request, _("Package request saved. No charge was made."))
+        return redirect("core:clinics")
+    if data is not None and "reset" in data:
+        data = {"plan": data.get("plan"), "version": data.get("version")}
+    form = plans.PackageForm(data, clinic=clinic)
+    if form.is_valid():
+        values = form.cleaned_data
+        if values["version"] != clinic.config_version:
+            form.add_error(None, _("The package changed. Review it again."))
+        else:
+            old = plans.effective(clinic.plan, clinic.module_overrides) if clinic.plan else set()
+            enabled = values["enabled"]
+            price = values["price"]
+            payload = {"plan": values["plan"], "version": values["version"], "overrides": values["overrides"],
+                       "price": str(price) if price is not None else None}
+            context.update(token=signing.dumps(payload, salt=salt),
+                           price=price if price is not None else plans.PRICES[values["plan"]],
+                           plan=dict(form.fields["plan"].choices)[values["plan"]].split(" · ")[0],
+                           enabled=[label for key, label in plans.MODULES.items() if key in enabled],
+                           removed=[label for key, label in plans.MODULES.items() if key in old - enabled])
+    return render(request, "core/package.html", {**context, "form": form})

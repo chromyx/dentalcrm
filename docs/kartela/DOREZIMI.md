@@ -3,8 +3,9 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit tani: Codex — P1 në shqyrtim.** Claude kontrollon pa shkrim. P2 fillon pas
-shqyrtimit, bashkimit të miratuar dhe kalimit të radhës. Shih hyrjen P1 në fund.
+**Radha e shkrimit tani mbetet te Codex në degën lokale chatgpt/p2-clinic-packages.**
+Pronari autorizoi fillimin e P2 veçmas. P1 është ende PR #2 në shqyrtim. Claude propozoi kodin në bisedë.
+Codex e përshtati dhe e provoi. Koordinoni kalimin e radhës për P2b para ndryshimeve të tjera.
 
 ---
 
@@ -71,3 +72,23 @@ Vendimet e hapura për P1: asnjë nga ana e Claude.
   Përpara aktivizimit duhen dy instalime reale prove, kontroll në telefon dhe PC, dhe verifikim i hyrjes
   me llogarinë e platformës. P2 ka përgjegjësi për zbatimin e moduleve dhe përgjigjet automatike.
 - Prova finale me bazë të re PostgreSQL dhe kodin e 1c3ce98 kaloi 637/637 (pytest, 256.81 s). Kontrolli i migrimeve nuk gjeti ndryshime. Provat e shfletuesit nuk u ekzekutuan.
+
+## P2a · Kërkesa e paketës · 12 dhjetor 2026
+
+Baza fe61e61. Claude lexoi vetëm control.py, views_control.py dhe P1.md. Codex verifikoi tipin numerik
+të ID-së dhe rendin e middleware. Para kalimit të DREAM ndiq P1.md. Asnjë publikim ose bashkim.
+
+- Operatori hap Kartela clinics → Kontrollo paketën. Klinika + Preventiva, çmimi 49 €, pa Leads → kontrollo
+  pamjen paraprake → konfirmo. Pro me çmim 0 € mbulon pilotin. Për rikthim zgjidh paketën dhe shiko
+  standardin para konfirmimit. Kërkesa e njëjtë nuk rrit versionin dy herë. Afati i pamjes është 15 minuta.
+- Propozim për varësitë te apps/core/plans.py. Preventiva dhe Leads punojnë veçmas. Meta dhe Fushatat
+  kërkojnë Leads. Zgjedhjet manuale të shfaqura në formular ruhen kur ndërron paketën, deri në rivendosje.
+- new_clinic --plan klinika ose --plan pro shkruan planin dhe versionin fillestar në konfigurim.
+  Kjo nuk krijon vetë serverin. Ndryshimi i paketës ruan vetëm kërkesën, pa tarifim ose zbatim në klinikë.
+- Skedarët e tjerë janë core/{models,views_control,urls,control}.py, templates/core/{clinics,package}.html,
+  katalogët sq/it dhe testet. Migrimi core 0022 shton dy fusha. Para kthimit te 0021 ruaj çmimet dhe
+  zgjedhjet e moduleve që të mos humbasin. Kthimi nuk ndryshon pagesat klinike.
+- Kaluan 24 prova të paketave, panelit, sigurisë dhe krijimit të klinikës dhe 4 prova Chromium
+  te e2e/test_kartela.py (390 dhe 1280 px). Raportimi i klinikës u simulua. Pa ndryshime migrimi të pambuluara.
+- P2b për Claude pas kalimit të radhës. Zbatimi real, riprovimi pa dublikatë, bllokimi i URL-ve, raporteve,
+  integrimeve dhe detyrave në radhë, pezullimi dhe rikthimi i dy instalimeve të izoluara mbeten të hapura.

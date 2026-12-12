@@ -9266,3 +9266,45 @@ msgstr "Plani i raportuar"
 
 msgid "Last successful backup"
 msgstr "Kopja e fundit e suksesshme"
+
+msgid "%(child)s requires %(parent)s."
+msgstr "%(child)s kërkon %(parent)s."
+
+msgid "Analytics"
+msgstr "Analiza"
+
+msgid "Confirm request"
+msgstr "Konfirmo kërkesën"
+
+msgid "Disabled"
+msgstr "Çaktivizuar"
+
+msgid "Enabled"
+msgstr "Aktivizuar"
+
+msgid "Invalid package."
+msgstr "Paketa nuk është e vlefshme."
+
+msgid "Manual monthly price in EUR"
+msgstr "Çmimi mujor i dakordësuar në euro"
+
+msgid "Package request saved. No charge was made."
+msgstr "Kërkesa për paketën u ruajt. Nuk u krye asnjë pagesë."
+
+msgid "Plan default"
+msgstr "Sipas paketës"
+
+msgid "Preview plan defaults"
+msgstr "Shiko paketën standarde"
+
+msgid "Review package"
+msgstr "Kontrollo paketën"
+
+msgid "The package changed. Review it again."
+msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
+
+msgid "This records a request only. Access and billing stay unchanged."
+msgstr "Ruhet vetëm kërkesa. Aksesi dhe faturimi mbeten të pandryshuar."
+
+msgid "Will be hidden"
+msgstr "Do të fshihen nga pamja"

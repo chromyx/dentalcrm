@@ -1,0 +1,27 @@
+{% load i18n static %}<!doctype html>
+{% get_current_language as lang %}
+<html lang="{{ lang }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% translate "Review package" %} · Kartela</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head><body><main style="max-width:680px;margin:auto;padding:16px">
+<a href="{% url 'core:clinics' %}">← {% translate "Kartela clinics" %}</a>
+<h1>{{ clinic.name }}</h1>
+<p>{% translate "This records a request only. Access and billing stay unchanged." %}</p>
+{% if token %}
+<section class="card">
+<h2>{{ plan }} · €{{ price }}</h2>
+<p>{% translate "Enabled" %} · Klinika{% if enabled %}, {{ enabled|join:", " }}{% endif %}</p>
+{% if removed %}<p><strong>{% translate "Will be hidden" %}</strong> · {{ removed|join:", " }}</p>{% endif %}
+<form method="post">{% csrf_token %}
+<button class="btn primary" name="confirm" value="{{ token }}">{% translate "Confirm request" %}</button>
+<a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Cancel" %}</a>
+</form></section>
+{% else %}
+<form method="post" class="card form">{% csrf_token %}
+{{ form.as_p }}
+<button class="btn primary" type="submit">{% translate "Review package" %}</button>
+<button class="btn" name="reset" value="1" formnovalidate>{% translate "Preview plan defaults" %}</button>
+</form>
+{% endif %}
+</main></body></html>

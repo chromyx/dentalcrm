@@ -16,6 +16,7 @@
   <h2 style="margin-top:0">{{ clinic.name }} <small class="muted"><a href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a></small></h2>
   <p>{% translate "Requested plan" %} · {{ clinic.get_plan_display|default:"—" }} v{{ clinic.config_version }}
     · {% if st.applied %}{% translate "Applied" %}{% else %}{% translate "Pending confirmation" %}{% endif %}</p>
+  <p>€{{ clinic.requested_price|default_if_none:"—" }} · <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a></p>
   {% if st.error %}
     <p style="color:var(--danger);font-weight:600">{% translate "No answer from this copy" %}: {{ st.error }}</p>
   {% else %}

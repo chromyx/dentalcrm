@@ -107,7 +107,8 @@ def fetch(clinic):
         result = decorate(_call(clinic, "/kartela/status/"))
         result["applied"] = bool(clinic.plan and clinic.config_version
                                  and result.get("plan") == clinic.plan
-                                 and result.get("config_version") == clinic.config_version)
+                                 and result.get("config_version") == clinic.config_version
+                                 and result.get("module_overrides", {}) == clinic.module_overrides)
         return result
     except ControlError as exc:
         return {"error": str(exc)}
@@ -186,5 +187,5 @@ class PlatformBoundary:
             raise Http404
         if name in {"core:home", "clinic:home"} and request.method == "GET":
             return redirect("core:clinics")
-        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until"}:
+        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package"}:
             raise Http404

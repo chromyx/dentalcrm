@@ -9730,3 +9730,45 @@ msgstr "Piano segnalato"
 
 msgid "Last successful backup"
 msgstr "Ultimo backup riuscito"
+
+msgid "%(child)s requires %(parent)s."
+msgstr "%(child)s richiede %(parent)s."
+
+msgid "Analytics"
+msgstr "Analisi"
+
+msgid "Confirm request"
+msgstr "Conferma richiesta"
+
+msgid "Disabled"
+msgstr "Disattivato"
+
+msgid "Enabled"
+msgstr "Attivato"
+
+msgid "Invalid package."
+msgstr "Pacchetto non valido."
+
+msgid "Manual monthly price in EUR"
+msgstr "Prezzo mensile concordato in euro"
+
+msgid "Package request saved. No charge was made."
+msgstr "Richiesta salvata. Nessun addebito effettuato."
+
+msgid "Plan default"
+msgstr "Come da piano"
+
+msgid "Preview plan defaults"
+msgstr "Anteprima del piano standard"
+
+msgid "Review package"
+msgstr "Verifica pacchetto"
+
+msgid "The package changed. Review it again."
+msgstr "Il pacchetto è cambiato. Verificalo di nuovo."
+
+msgid "This records a request only. Access and billing stay unchanged."
+msgstr "Si registra solo la richiesta. Accesso e fatturazione restano invariati."
+
+msgid "Will be hidden"
+msgstr "Verranno nascosti"
