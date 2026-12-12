@@ -163,6 +163,15 @@
     if (box) { box.focus(); box.select(); } else if (document.body.dataset.search) { window.location = document.body.dataset.search; }
   });
 
+  // The cursor in the first empty field of a page's one form (KT12). Computers only: on phones it would pop up the
+  // keyboard over the page. Pages with several forms (the patient file) are left alone.
+  var forms = document.querySelectorAll("main form[method=post]:not(.filters):not(.inline)");
+  if (forms.length === 1 && !document.querySelector("[autofocus]") && window.matchMedia("(min-width: 900px) and (pointer: fine)").matches) {
+    var first = Array.prototype.find.call(forms[0].querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select"),
+      function (f) { return !f.disabled && !f.readOnly && f.offsetParent !== null; });
+    if (first && !first.value) { first.focus(); }
+  }
+
   var dev = document.getElementById("dev-card"), timer = null;
   if (dev) {
     var flip = function (open) {

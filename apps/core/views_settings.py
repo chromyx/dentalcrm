@@ -173,7 +173,8 @@ def app_icon(request, size):
             img.save(buf, "PNG", optimize=True)
         data = buf.getvalue()
     else:
-        with open(finders.find("icons/icon-512.png" if size > 192 else "icons/icon-192.png"), "rb") as f:
+        name = "icon-512.png" if size > 192 else "icon-192.png" if size > 32 else "icon-32.png"  # 32: wider gap
+        with open(finders.find("icons/" + name), "rb") as f:
             data = f.read()
     response = HttpResponse(data, content_type="image/png")
     response["Cache-Control"] = "public, max-age=3600"

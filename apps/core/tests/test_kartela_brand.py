@@ -79,3 +79,17 @@ def test_the_interface_font_and_logo_ship_with_the_program():
     assert (ROOT / "static" / "fonts" / "InterVariable.woff2").stat().st_size > 100_000
     assert (ROOT / "static" / "fonts" / "Inter-LICENSE.txt").exists()
     assert "fonts.googleapis" not in css  # stored with the program, no outside link
+
+
+def test_brand_marks_and_the_small_tab_icon(client, fresh_clinic):
+    """Owner 2026-12-12: coloured, navy-only and all-white marks; the browser tab gets the 32 px icon drawn with a wider
+    gap between arm and stem (rounded corners, so its corners are see-through)."""
+    import io
+
+    from PIL import Image
+
+    for name in ("kartela-mark", "kartela-mark-white", "kartela-mark-navy", "kartela-mark-all-white"):
+        assert (ROOT / "static" / "brand" / f"{name}.svg").exists()
+    assert "#C4A3A3" not in (ROOT / "static" / "brand" / "kartela-mark-navy.svg").read_text()
+    with Image.open(io.BytesIO(client.get(reverse("core:app_icon", args=[32])).content)) as img:
+        assert img.size == (32, 32) and img.convert("RGBA").getpixel((0, 0))[3] == 0
