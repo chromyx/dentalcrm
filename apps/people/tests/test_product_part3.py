@@ -77,6 +77,29 @@ def test_import_twice_creates_each_patient_once(owner, arta):
     assert Note.objects.filter(person=arta, text="Came from DentalSoft").count() == 1
 
 
+def test_import_brings_the_old_balance_once(owner, arta):
+    from decimal import Decimal
+
+    from apps.finance.services import price
+    from apps.people.importer import BALANCE, money
+
+    assert [money(v) for v in ("12.000", "12 000,50", "-3.500", 2500.5, "", "1,5")] == [
+        Decimal("12000.00"), Decimal("12000.50"), Decimal("-3500.00"), Decimal("2500.50"), None, Decimal("1.50")]
+    csv = ("first name,last name,phone,balance,currency\n"
+           "Arta,Hoxha,+355691112233,12.000,Lek\n"
+           "Dea,Lika,0691234568,-3.500,\n"
+           "Ben,Ura,0691234569,abc,\n").encode()
+    for _ in range(2):
+        response = owner.post(reverse("people:patient_import"), {"file": SimpleUploadedFile("l.csv", csv), "apply": "1"})
+        assert len(response.context["bad"]) == 1  # "abc" is not an amount
+    item = VisitItem.objects.get(visit__person=arta, name=BALANCE)
+    assert item.unit_price == Decimal("12000.00") and item.visit.currency == "ALL" and item.visit.status == Visit.Status.DONE
+    assert price(arta)["total"] is not None
+    dea = Person.objects.get(first_name="Dea")
+    assert not VisitItem.objects.filter(visit__person=dea).exists()
+    assert Note.objects.filter(person=dea, text__contains="3500.00 ALL paguar paraprakisht").count() == 1
+
+
 def test_check_only_saves_nothing(owner):
     owner.post(reverse("people:patient_import"), {"file": SimpleUploadedFile("l.csv", b"first name,last name\nDea,Lika\n")})
     assert not Person.objects.filter(first_name="Dea").exists()
