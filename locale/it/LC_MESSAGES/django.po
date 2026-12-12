@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 16:19+0100\n"
+"POT-Creation-Date: 2026-12-12 16:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -411,7 +411,7 @@ msgstr "Nota clinica"
 msgid "Consent form"
 msgstr "Modulo di consenso"
 
-#: apps/catalogue/models.py:157 apps/clinic/forms.py:171
+#: apps/catalogue/models.py:157 apps/clinic/forms.py:176
 #: apps/documents/models.py:29 apps/documents/models.py:115
 #: apps/finance/models.py:77 apps/finance/models.py:121
 #: apps/people/models.py:263 templates/visits/day.html:30
@@ -649,58 +649,58 @@ msgstr "controllo"
 msgid "The next appointment must be in the future."
 msgstr "Il prossimo appuntamento deve essere nel futuro."
 
-#: apps/clinic/forms.py:145
+#: apps/clinic/forms.py:150
 #, python-format
 msgid "Row %(n)s: write the treatment."
 msgstr "Riga %(n)s: scrivi il trattamento."
 
-#: apps/clinic/forms.py:150
+#: apps/clinic/forms.py:155
 #, python-format
 msgid "Row %(n)s: %(error)s"
 msgstr "Riga %(n)s: %(error)s"
 
-#: apps/clinic/forms.py:153
+#: apps/clinic/forms.py:158
 #, python-format
 msgid "Row %(n)s: the quantity must be a whole number from 1 to 999."
 msgstr "Riga %(n)s: la quantità deve essere un numero intero da 1 a 999."
 
-#: apps/clinic/forms.py:161
+#: apps/clinic/forms.py:166
 #, python-format
 msgid "Row %(n)s: the price must be a number."
 msgstr "Riga %(n)s: il prezzo deve essere un numero."
 
-#: apps/clinic/forms.py:164
+#: apps/clinic/forms.py:169
 #, python-format
 msgid "Row %(n)s: write the price."
 msgstr "Riga %(n)s: scrivi il prezzo."
 
-#: apps/clinic/forms.py:171
+#: apps/clinic/forms.py:176
 msgid "Taxi"
 msgstr "Taxi"
 
-#: apps/clinic/forms.py:171
+#: apps/clinic/forms.py:176
 msgid "Food"
 msgstr "Vitto"
 
-#: apps/clinic/forms.py:171 apps/finance/models.py:118
+#: apps/clinic/forms.py:176 apps/finance/models.py:118
 #: templates/finance/_tab.html:36
 msgid "Hotel"
 msgstr "Hotel"
 
-#: apps/clinic/forms.py:190
+#: apps/clinic/forms.py:195
 #, python-format
 msgid "Other cost %(n)s: write what it is and its price."
 msgstr "Altra spesa %(n)s: scrivi cosa è e il prezzo."
 
-#: apps/clinic/forms.py:200
+#: apps/clinic/forms.py:205
 msgid "code"
 msgstr "codice"
 
-#: apps/clinic/forms.py:202
+#: apps/clinic/forms.py:207
 msgid "4 to 8 digits."
 msgstr "Da 4 a 8 cifre."
 
-#: apps/clinic/forms.py:225
+#: apps/clinic/forms.py:230
 msgid "Another doctor has this code. Choose a different one."
 msgstr "Un altro medico ha questo codice. Scegline un altro."
 
@@ -778,20 +778,29 @@ msgid "Add at least one treatment."
 msgstr "Aggiungi almeno un trattamento."
 
 #: apps/clinic/services.py:68
+msgid "Lek amounts are whole numbers: write the final total without decimals."
+msgstr "Gli importi in lek sono interi: scrivi il totale finale senza decimali."
+
+#: apps/clinic/services.py:70
 #, python-format
 msgid "The final total cannot be more than the total (%(total)s)."
 msgstr "Il totale finale non può superare il totale (%(total)s)."
 
-#: apps/clinic/services.py:74
+#: apps/clinic/services.py:76
 msgid "The amount paid cannot be negative."
 msgstr "L'importo pagato non può essere negativo."
 
-#: apps/clinic/services.py:86
+#: apps/clinic/services.py:78
+#, python-format
+msgid "The amount paid is more than the total (%(total)s)."
+msgstr "L'importo pagato supera il totale (%(total)s)."
+
+#: apps/clinic/services.py:91
 #, python-format
 msgid "Pays the rest: %(amount)s"
 msgstr "Paga il resto: %(amount)s"
 
-#: apps/clinic/services.py:94
+#: apps/clinic/services.py:99
 #, python-format
 msgid "Check-up after %(months)s months"
 msgstr "Controllo dopo %(months)s mesi"
@@ -4030,7 +4039,7 @@ msgstr "Aggiunto a %(visit)s."
 msgid "Visits planned: %(list)s."
 msgstr "Visite pianificate: %(list)s."
 
-#: apps/visits/views.py:160 apps/visits/views.py:256
+#: apps/visits/views.py:160 apps/visits/views.py:261
 msgid "Appointment saved."
 msgstr "Appuntamento salvato."
 
@@ -8672,18 +8681,23 @@ msgstr "Settimana successiva"
 msgid "Day view"
 msgstr "Vista del giorno"
 
+#: templates/visits/calendar.html:37 templates/visits/day.html:23
+#, python-format
+msgid "patient of %(name)s"
+msgstr "paziente di %(name)s"
+
 #: templates/visits/calendar.html:42
 msgid "Check-up due"
 msgstr "Controllo in scadenza"
 
-#: templates/visits/calendar.html:54
+#: templates/visits/calendar.html:55
 msgid ""
 "+ on a day books an appointment. Drag an appointment onto another day to "
 "move it (same time). Tap a day for one column per doctor and to print it. "
 "Each doctor has their own colour."
 msgstr "+ su un giorno prenota un appuntamento. Trascina un appuntamento su un altro giorno per spostarlo (stessa ora). Tocca un giorno per una colonna per medico e per stamparlo. Ogni medico ha il suo colore."
 
-#: templates/visits/calendar.html:70
+#: templates/visits/calendar.html:71
 msgid "Not moved."
 msgstr "Non spostato."
 

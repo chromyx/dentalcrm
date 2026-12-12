@@ -2082,6 +2082,12 @@ SQ.update({  # 2026-12-12: Klinika other costs and final total
     'Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total.': 'Taksi, ushqim, hotel ose çdo gjë tjetër që pacienti paguan me këtë vizitë. Shtohet te totali.',
 })
 
+SQ.update({  # 2026-12-12: review fixes, whose patient on the calendar
+    'Lek amounts are whole numbers: write the final total without decimals.': 'Shumat në lekë janë numra të plotë: shkruani totalin përfundimtar pa presje dhjetore.',
+    'The amount paid is more than the total (%(total)s).': 'Shuma e paguar është më e madhe se totali (%(total)s).',
+    'patient of %(name)s': 'pacient i %(name)s',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

@@ -2202,6 +2202,12 @@ IT.update({  # 2026-12-12: Klinika other costs and final total
     'Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total.': 'Taxi, vitto, hotel o altro che il paziente paga con questa visita. Si aggiunge al totale.',
 })
 
+IT.update({  # 2026-12-12: review fixes, whose patient on the calendar
+    'Lek amounts are whole numbers: write the final total without decimals.': 'Gli importi in lek sono interi: scrivi il totale finale senza decimali.',
+    'The amount paid is more than the total (%(total)s).': "L'importo pagato supera il totale (%(total)s).",
+    'patient of %(name)s': 'paziente di %(name)s',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

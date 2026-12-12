@@ -64,6 +64,8 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
                       doctor=doctor, internal_note=note, is_sample=person.is_sample)
     save_visit(visit, [*rows, *extras], language="sq")  # treatment names in Albanian, as on the receipt
     if final_total is not None:
+        if currency == "ALL" and final_total != final_total.to_integral_value():
+            raise ValidationError(_("Lek amounts are whole numbers: write the final total without decimals."))
         if final_total > visit.subtotal:
             raise ValidationError(_("The final total cannot be more than the total (%(total)s).")
                                   % {"total": format_money(visit.subtotal, currency, "sq")})
@@ -72,6 +74,9 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
     paid = paid or Decimal("0")
     if paid < 0:
         raise ValidationError(_("The amount paid cannot be negative."))
+    if paid > visit.total:  # more than the visit costs would overstate the cash and the doctors' earnings
+        raise ValidationError(_("The amount paid is more than the total (%(total)s).")
+                              % {"total": format_money(visit.total, currency, "sq")})
     if paid:
         Payment.objects.create(person=person, visit=visit, amount=paid, currency=currency, date=date, method=method,
                                is_sample=person.is_sample)

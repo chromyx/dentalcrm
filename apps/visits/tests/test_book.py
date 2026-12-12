@@ -62,3 +62,21 @@ def test_drag_moves_an_appointment_and_the_day_view_has_a_column_per_doctor(clie
 
     page = client.get(reverse("visits:calendar"), {"day": "1", "week": later.isoformat()}).content.decode()
     assert "Gelda Lilo" in page and "Arta Zhvendosja" in page and "window.print()" in page
+
+
+def test_calendar_says_whose_patient_it_is(client, django_user_model):
+    """Owner, 2026-12-12: Eda's patient booked with Gelda shows "patient of Eda Jemin" under the appointment."""
+    from datetime import datetime
+
+    client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
+    arta = Person.objects.create(first_name="Arta", last_name="Kujt")
+    make_patient(arta)
+    eda, gelda = Doctor.objects.get(name="Eda Jemin"), Doctor.objects.get(name="Gelda Lilo")
+    day = timezone.localdate() + timedelta(days=7)
+    Visit.objects.create(person=arta, number=1, status=Visit.Status.DONE, date=day - timedelta(days=30), doctor=eda)
+    visit = Visit.objects.create(person=arta, number=2, status=Visit.Status.BOOKED, date=day, doctor=gelda)
+    Appointment.objects.create(visit=visit, starts_at=timezone.make_aware(datetime.combine(day, datetime.min.time()).replace(hour=9)))
+    week = client.get(reverse("visits:calendar"), {"week": day.isoformat()}).content.decode()
+    assert "patient of Eda Jemin" in week and 'class="cal-key"' in week
+    day_view = client.get(reverse("visits:calendar"), {"day": "1", "week": day.isoformat()}).content.decode()
+    assert "patient of Eda Jemin" in day_view

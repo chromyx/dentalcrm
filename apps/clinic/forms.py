@@ -121,6 +121,11 @@ class RegisterForm(forms.Form):
         return value
 
 
+def money_ok(amount):
+    """A price the database keeps exactly: a number from 0, below 100 million, at most 2 decimals."""
+    return amount.is_finite() and 0 <= amount < 10 ** 8 and amount == amount.quantize(Decimal("0.01"))
+
+
 def posted(post):
     """The rows as posted: (service, name, teeth, quantity, price, doctor) each; a missing quantity or doctor box
     counts as empty."""
@@ -157,7 +162,7 @@ def treatment_rows(post):
                 price = Decimal(price.replace(",", "."))
             except InvalidOperation:
                 price = Decimal("-1")
-            if price < 0:
+            if not money_ok(price):
                 errors.append(_("Row %(n)s: the price must be a number.") % {"n": n})
                 continue
         elif not service:
@@ -186,7 +191,7 @@ def extra_rows(post):
             amount = Decimal(price)
         except InvalidOperation:
             amount = Decimal("-1")
-        if not name or not amount.is_finite() or amount < 0 or amount >= 10 ** 8:
+        if not name or not money_ok(amount):
             errors.append(_("Other cost %(n)s: write what it is and its price.") % {"n": n})
             continue
         rows.append({"service": None, "name": name, "teeth": [], "quantity": 1, "unit_price": amount,

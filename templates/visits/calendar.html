@@ -34,7 +34,7 @@
         {% if item.kind == "appointment" %}
           <a draggable="true" data-move="{% url 'visits:appointment_move' o.pk %}" class="cal-item appt{% if item.colour is not None %} doc-{{ item.colour }}{% endif %}{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
             <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %}
-            {% if o.visit.doctor and not doctor %}<small class="cal-doc">{{ o.visit.doctor }}</small>{% endif %}
+            {% if o.visit.doctor and not doctor or item.own_doctor %}<small class="cal-doc">{% if not doctor %}{{ o.visit.doctor|default:"" }}{% endif %}{% if item.own_doctor %}{% if o.visit.doctor and not doctor %} · {% endif %}{% blocktranslate with name=item.own_doctor %}patient of {{ name }}{% endblocktranslate %}{% endif %}</small>{% endif %}
             {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
         {% elif item.kind == "lands" or item.kind == "departs" or item.kind == "pickup" %}
           <a class="cal-item travel" href="{% url 'finance:expense_edit' o.pk %}"><strong>{{ item.time|time:"H:i" }}</strong> {% if item.kind == "pickup" %}🚐{% else %}✈{% endif %} {{ o.person.display_name }} · {% if item.kind == "lands" %}{% translate "lands" %}{% elif item.kind == "departs" %}{% translate "flies home" %}{% else %}{% translate "pickup" %}{% endif %}{% if o.route %} · {{ o.route }}{% endif %}</a>
@@ -51,6 +51,7 @@
     </section>
   {% endfor %}
 </div>
+{% if key %}<p class="cal-key">{% for d, colour in key %}<span class="cal-item appt doc-{{ colour }}">{{ d }}</span>{% endfor %}</p>{% endif %}
 <p class="muted small">{% translate "+ on a day books an appointment. Drag an appointment onto another day to move it (same time). Tap a day for one column per doctor and to print it. Each doctor has their own colour." %}</p>
 <script>
   // Drag an appointment onto another day: same time, new day.

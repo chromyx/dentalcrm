@@ -20,7 +20,7 @@
       <h2 class="h3"><span class="cal-item appt doc-{{ c.colour }}">{{ c.doctor }}</span></h2>
       {% for item in c.items %}{% with o=item.obj %}
         <a class="cal-item appt doc-{{ c.colour }}{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
-          <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %} <small class="muted">{{ o.duration_minutes }}′</small>
+          <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %} <small class="muted">{{ o.duration_minutes }}′</small>{% if item.own_doctor %}<small class="cal-doc">{% blocktranslate with name=item.own_doctor %}patient of {{ name }}{% endblocktranslate %}</small>{% endif %}
           {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
       {% endwith %}{% empty %}<p class="muted small">—</p>{% endfor %}
     </section>

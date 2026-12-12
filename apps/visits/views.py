@@ -203,6 +203,7 @@ def calendar(request):
         start = timezone.localdate()
     monday = start - timedelta(days=start.weekday())
     from apps.clinic.models import Doctor
+    from apps.finance.services import own_doctors
 
     doctors = list(Doctor.objects.filter(active=True))
     from apps.clinic.models import doctor_of
@@ -211,10 +212,14 @@ def calendar(request):
     doctor = next((d for d in doctors if str(d.pk) == wanted), None)  # a doctor's own login opens on their schedule
     days = services.calendar_week(monday, doctor=doctor, local_only=not is_admin(request.user))
     colours = {d.pk: n % 6 for n, d in enumerate(doctors)}  # each doctor keeps one colour on the calendar
-    for day in days:
-        for item in day["items"]:
-            if item["kind"] == "appointment":
-                item["colour"] = colours.get(item["obj"].visit.doctor_id)
+    appointments = [i for day in days for i in day["items"] if i["kind"] == "appointment"]
+    own = own_doctors({i["obj"].visit.person_id for i in appointments})
+    own_names = Doctor.objects.in_bulk(set(own.values()))
+    for item in appointments:
+        visit = item["obj"].visit
+        item["colour"] = colours.get(visit.doctor_id)
+        if own.get(visit.person_id) not in (None, visit.doctor_id):  # owner, 2026-12-12: whose patient it is
+            item["own_doctor"] = own_names[own[visit.person_id]]
     if "day" in request.GET:  # one day, one column per doctor (for the reception desk, and to print)
         one = next(d for d in days if d["date"] == start)
         columns = [{"doctor": d, "colour": colours[d.pk], "items": [i for i in one["items"] if i["kind"] == "appointment"
@@ -228,7 +233,7 @@ def calendar(request):
     return render(request, "visits/calendar.html", {
         "days": days, "monday": monday, "today": timezone.localdate(),
         "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",
-        "doctors": doctors, "doctor": doctor,
+        "doctors": doctors, "doctor": doctor, "key": [(d, colours[d.pk]) for d in doctors] if len(doctors) > 1 else [],
     })
 
 

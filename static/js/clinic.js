@@ -66,14 +66,16 @@
       total += price;
       if (name || price) { line(name, "", money(price)); }
     });
-    var sub = total, typed = finalTotal.value.trim() !== "", discount = typed ? sub - number(finalTotal.value) : 0;
-    if (typed && discount >= 0) { total = sub - discount; } else { discount = 0; }
+    total = Math.round(total * 100) / 100;  // cents, so 0.10 + 0.20 is 0.30
+    var sub = total, wanted = number(finalTotal.value), typed = finalTotal.value.trim() !== "" && wanted >= 0;
+    var discount = typed ? Math.round((sub - wanted) * 100) / 100 : 0;
+    if (typed && discount >= 0) { total = wanted; } else { discount = 0; }
     form.classList.toggle("k-discounted", discount > 0);
     $("k-sum-sub").textContent = money(sub);
     $("k-sum-disc").textContent = "−" + money(discount);
-    $("k-discount").textContent = discount > 0 ? "−" + money(discount) : (typed && number(finalTotal.value) > sub ? "> " + money(sub) : "");
+    $("k-discount").textContent = discount > 0 ? "−" + money(discount) : (typed && wanted > sub ? "> " + money(sub) : "");
     if (!paidTouched) { paid.value = total ? String(Math.round(total * 100) / 100) : ""; }
-    var owes = Math.max(total - number(paid.value), 0);
+    var owes = Math.max(Math.round((total - number(paid.value)) * 100) / 100, 0);
     $("k-total").textContent = money(total);
     $("k-save-total").textContent = money(total);
     $("k-sum-paid").textContent = money(number(paid.value));
@@ -171,6 +173,7 @@
 
   form.querySelectorAll("[name=currency]").forEach(function (radio) {
     radio.addEventListener("change", function () {  // prices filled from the price list follow the currency
+      finalTotal.value = "";  // a final total typed in the other currency would be a wrong discount
       rows.querySelectorAll(".k-row").forEach(function (row) {
         var price = row.querySelector(".price-input"), id = row.querySelector("[name=row_service]").value;
         if (id && price.dataset.auto === "1") { var p = listPrice(id); price.value = p === null ? "" : p; }

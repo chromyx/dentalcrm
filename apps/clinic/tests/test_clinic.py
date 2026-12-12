@@ -268,3 +268,23 @@ def test_final_total_above_the_total_and_half_typed_costs_are_refused(staff):
     post(staff, final_total="99999")
     post(staff, extra_name=["Taksi"], extra_price=[""])
     assert not Receipt.objects.exists()
+
+
+@pytest.mark.parametrize("extra", [
+    {"paid": "10001"},  # more than the 10.000 Lek visit
+    {"final_total": "9999.50"},  # Lek have no decimals
+    {"final_total": "9000", "paid": "9500"},  # more than the discounted total
+    {"extra_name": ["Taksi"], "extra_price": ["2000.555"]},  # three decimals would be rounded by the database
+    {"row_price": ["nan"]},
+])
+def test_amounts_that_would_be_saved_wrong_are_refused(staff, extra):
+    post(staff, **extra)
+    assert not Receipt.objects.exists() and not Payment.objects.exists()
+
+
+def test_a_paid_visit_with_a_taxi_pays_the_doctor_only_for_the_treatment(staff, doctor):
+    from apps.finance.services import doctors_money
+
+    post(staff, paid="12000", extra_name=["Taksi"], extra_price=["2000"])  # 10.000 Lek filling + 2.000 Lek taxi
+    row = next(r for r in doctors_money()["rows"] if r["doctor"] == doctor)
+    assert row["received"] == {"ALL": D("10000")}

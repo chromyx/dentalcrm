@@ -482,6 +482,8 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .cal-item.doc-0 { border-left-color: #0e7490; } .cal-item.doc-1 { border-left-color: #c2410c; } .cal-item.doc-2 { border-left-color: #15803d; }
 .cal-item.doc-3 { border-left-color: #be185d; } .cal-item.doc-4 { border-left-color: #4338ca; } .cal-item.doc-5 { border-left-color: #a16207; }
 .cal-doc { display: block; color: var(--muted); font-size: .72rem; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 4px; }
+.cal-key .cal-item { margin: 0; padding: 2px 8px; font-size: .82rem; }
 .day-head { align-items: center; }
 .day-add { margin-left: auto; padding: 0 8px; border-radius: 6px; font-weight: 700; font-size: 1rem; line-height: 1.5; text-decoration: none; color: var(--brand); border: 1px solid var(--line); }
 .day-add:hover { background: var(--brand); color: #fff; }

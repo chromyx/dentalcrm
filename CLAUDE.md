@@ -165,6 +165,11 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   flex: now name left, amount right, subtotal/discount/total. Patient file: "+ Video call" button removed (log contact
   and notes stay). Owner: e-mail alerts later; IBAN, bank and e-mail address when the domain arrives (OWNER_LIST B).
   `docs/CHATGPT.md`: how ChatGPT Pro re-checks the work and cleans the website on its own branch. EN/IT/SQ texts.
+  Then ChatGPT's review of 7560d2f (7 points, all checked and fixed): paid above the total refused; prices with more
+  than 2 decimals (and "nan") refused (`clinic.forms.money_ok`); Lek final total must be whole; the page rounds to
+  cents, ignores a negative final total and clears it on a currency switch (typed prices stay as typed, like before).
+  Calendar: "patient of <doctor>" under an appointment when the patient's own doctor (first visit) is another one,
+  week and day view, plus a colour key of the doctors at the bottom. 605 tests.
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from
