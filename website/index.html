@@ -34,7 +34,7 @@ p{margin:0}
 .lead{font-size:clamp(18px,1.6vw,20px);color:var(--muted);max-width:36em}
 
 /* header */
-header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);}
 header .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:600;font-size:23px;letter-spacing:-.03em}
 .brand svg{width:34px;height:29px;color:var(--navy)}
@@ -43,20 +43,18 @@ nav a{text-decoration:none;color:var(--muted);font-size:15px;font-weight:500}
 nav a:hover{color:var(--navy)}
 @media(max-width:760px){nav{display:none}header .btn{margin-left:auto}}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;border:0;
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;
   background:var(--navy);color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--navy-2)}
 .btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-.btn.line{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
-.btn.line:hover{background:#fff}
-.btn.rose{background:var(--rose);color:var(--navy)}
-.btn.rose:hover{background:#d3b6b6}
+.btn.line{background:transparent;color:var(--navy);padding-inline:8px;gap:10px}
+.btn.line::after{content:"↓"} .btn.line:hover{text-decoration:underline}
 header .btn{min-height:44px;padding:0 16px;font-size:15px}
 
 /* hero */
-.hero{background:var(--bg);padding-block:clamp(40px,6vw,84px) clamp(48px,7vw,96px)}
+.hero{background:radial-gradient(ellipse at 82% 48%,#f3e9e9,transparent 54%),linear-gradient(white,#f8f9fb);padding-block:clamp(48px,8vw,104px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:center}
-.hero h1{margin-bottom:22px}
+.hero h1{letter-spacing:-.055em;text-wrap:balance;margin-bottom:22px}
 .hero .lead{margin-bottom:30px}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
 .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px;padding:0;list-style:none;color:var(--soft);font-size:15px}
@@ -66,7 +64,7 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px}
 
 /* product mock-up */
 .shot{position:relative;padding-bottom:40px}
-.win{background:#fff;border-radius:16px;box-shadow:0 1px 0 var(--line),0 24px 60px -20px rgba(15,29,46,.35);overflow:hidden;border:1px solid var(--line)}
+.win{background:#fff;border-radius:16px;box-shadow:0 20px 52px -22px rgba(15,29,46,.24);overflow:hidden;border:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;background:#EEF0F3;border-bottom:1px solid var(--line)}
 .bar i{width:10px;height:10px;border-radius:50%;background:#D3D7DE}
 .bar span{margin-left:12px;font-size:12px;color:var(--soft);background:#fff;border-radius:6px;padding:2px 12px}
@@ -111,7 +109,7 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px}
 .feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px}
 @media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.feats{grid-template-columns:minmax(0,1fr)}}
-.feat{display:grid;gap:10px;padding-top:22px;border-top:2px solid var(--navy)}
+.feat{display:grid;gap:10px;align-content:start}
 .feat svg{width:30px;height:30px;stroke:var(--navy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .feat svg .r{stroke:var(--rose-d)}
 .feat p{color:var(--muted);font-size:16px}
@@ -131,9 +129,9 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px}
   .steps li::before{position:absolute;left:0;top:-4px;margin:0}.steps li::after{top:44px;bottom:-26px;left:21px;right:auto;width:2px;height:auto}}
 
 /* price */
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:980px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:100%}
 @media(max-width:720px){.plans{grid-template-columns:minmax(0,1fr)}}
-.plan{border-radius:20px;padding:clamp(24px,3vw,36px);background:#fff;border:1px solid var(--line);display:grid;gap:16px;align-content:start}
+.plan{border-radius:20px;padding:clamp(24px,3vw,36px);background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:20px}
 .plan.main{background:var(--navy);color:#fff;border-color:var(--navy)}
 .plan .amt{font-size:clamp(44px,5vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1}
 .plan .amt small{font-size:17px;font-weight:500;color:var(--soft);letter-spacing:0}
@@ -142,10 +140,35 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px}
 .plan.main ul{color:#DDE3EA}
 .plan li{display:flex;gap:10px}
 .plan li::before{content:"";flex:none;width:16px;height:9px;margin-top:6px;border-left:2.5px solid var(--rose);border-bottom:2.5px solid var(--rose);transform:rotate(-45deg)}
-.plan.main .tag{justify-self:start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--rose);color:var(--navy)}
-.offer{margin-top:28px;display:flex;gap:14px;align-items:flex-start;max-width:980px;padding:18px 22px;border-radius:14px;background:var(--rose-l);color:#5E4545;font-size:16px}
+.plan.main .tag{align-self:flex-start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--rose);color:var(--navy)}
+.offer{margin-top:28px;display:flex;gap:14px;align-items:flex-start;max-width:100%;padding:18px 22px;border-radius:14px;background:var(--rose-l);color:#5E4545;font-size:16px}
 .offer b{color:var(--navy)}
 
+#cmimi .plan{background:var(--bg);border:0}
+#cmimi .main{background:var(--navy)}
+.plan .btn{margin-top:auto}
+.main .btn{background:white;color:var(--navy)}
+.main .btn:hover{background:var(--rose-l)}
+.plan .btn::after,.actions .btn:first-child::after{content:"→";margin-left:12px;font-size:20px}
+.plan ul{margin-bottom:12px}
+@media(min-width:721px){.plan:not(.main){padding-top:calc(clamp(24px,3vw,36px) + 48px)}}
+@media(max-width:560px){
+  .hero .wrap{gap:32px}
+  .hero h1{font-size:clamp(34px,10vw,46px)}
+  .hero .lead{font-size:17px;margin-bottom:24px}
+  .actions{display:grid;gap:4px}
+  .facts{margin:14px 0 0;gap:6px 14px;font-size:14px}
+  .shot{padding:0}
+  .sample{font-size:12px}
+  .head{gap:14px}
+  .feats{gap:30px}
+  .feat{grid-template-columns:32px 1fr;gap:6px 14px}
+  .feat p{grid-column:2}
+  .contact{overflow-wrap:anywhere}
+}
+#choice{display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:600}
+#choice[hidden]{display:none}
+#choice button{background:none;border:0;cursor:pointer;color:inherit;font:inherit;min-width:44px;min-height:44px}
 /* demo */
 .demo{background:var(--bg)}
 .demo .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
@@ -202,7 +225,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
       </ul>
     </div>
 
-    <div class="shot" aria-label="Pamje e ekranit Klinika">
+    <div class="shot" role="img" aria-label="Pamje e ekranit Klinika">
       <div class="win">
         <div class="bar"><i></i><i></i><i></i><span>Kartela · Klinika</span></div>
         <div class="app">
@@ -283,11 +306,13 @@ footer .brand svg{color:#fff;width:28px;height:24px}
         <h3>Kartela Klinika</h3>
         <div class="amt">€39 <small>/ muaj, pa TVSH</small></div>
         <ul><li>Pacientët, kartela dentare, takimet</li><li>Faturat dhe paratë e doktorëve</li><li>Serveri, kopjet rezervë dhe përditësimet</li></ul>
+        <a class="btn" href="#demo">Kërkoni një demo</a>
       </div>
       <div class="plan">
         <h3>Kartela + Pacientë nga jashtë</h3>
         <div class="amt">€79 <small>/ muaj, pa TVSH</small></div>
         <ul><li>Gjithçka e Klinikës</li><li>Leadet nga Facebook dhe Instagram</li><li>Preventiva në italisht dhe euro, udhëtimet</li></ul>
+        <a class="btn" href="#demo">Kërkoni një demo</a>
       </div>
     </div>
     <p class="offer"><span><b>Ofertë për 10 klinikat e para:</b> konfigurimi falas dhe i njëjti çmim për 2 vjet. Pagesa vjetore: 2 muaj falas.</span></p>
@@ -305,6 +330,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
       </div>
     </div>
     <form id="demo-form">
+      <div id="choice" hidden><span></span><button type="button" aria-label="Hiq planin">×</button></div>
       <label for="f-name">Emri juaj<input id="f-name" name="name" required autocomplete="name"></label>
       <label for="f-clinic">Klinika dhe qyteti<input id="f-clinic" name="clinic" required></label>
       <label for="f-phone">Telefoni<input id="f-phone" name="phone" type="tel" autocomplete="tel"></label>
@@ -353,17 +379,31 @@ footer .brand svg{color:#fff;width:28px;height:24px}
 
   const mail = document.getElementById('mail'), num = document.getElementById('wa-num');
   const company = document.getElementById('company');
-  const parts = [K.company, K.nipt && 'NIPT ' + K.nipt, K.address].filter(Boolean);
+  const parts = [K.company, K.nipt && 'NIPT ' + K.nipt, K.address, "pa TVSH"].filter(Boolean);
   if (parts.length) { company.textContent = parts.join(' · '); company.hidden = false; }
   mail.textContent = K.email;
   mail.href = 'mailto:' + K.email + '?subject=' + encodeURIComponent('Demo Kartela');
   num.textContent = '+' + K.whatsapp;
   num.href = 'https://wa.me/' + K.whatsapp;
 
+  const choice = document.getElementById('choice');
+  const selected = choice.querySelector('span');
+  function selectPlan(plan) {
+    selected.textContent = plan;
+    choice.hidden = !plan;
+  }
+  document.querySelectorAll('a[href="#demo"]').forEach(link => {
+    const plan = link.closest('.plan');
+    link.addEventListener('click', () => selectPlan(plan ? plan.querySelector('h3').textContent : ''));
+  });
+  choice.querySelector('button').addEventListener('click', () => {
+    selectPlan('');
+    document.getElementById('f-name').focus();
+  });
   document.getElementById('demo-form').addEventListener('submit', e => {
     e.preventDefault();
     const v = id => document.getElementById(id).value.trim();
-    const text = 'Përshëndetje, dua një demo të Kartelës.\nEmri: ' + v('f-name') + '\nKlinika: ' + v('f-clinic') +
+    const text = 'Përshëndetje, dua një demo të Kartelës.' + (selected.textContent ? '\nPlani: ' + selected.textContent : '') + '\nEmri: ' + v('f-name') + '\nKlinika: ' + v('f-clinic') +
       (v('f-phone') ? '\nTelefoni: ' + v('f-phone') : '');
     const url = 'https://wa.me/' + K.whatsapp + '?text=' + encodeURIComponent(text);
     const link = document.getElementById('wa-link');
