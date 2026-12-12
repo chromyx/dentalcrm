@@ -40,7 +40,19 @@ def post(client, url=None, **extra):
             "currency": "ALL", "paid": "", "method": "cash", "photo_folder": "xray", "note": "",
             "row_service": [""], "row_name": ["Mbushje"], "row_teeth": ["16 26"], "row_price": ["5000"]}
     data.update(extra)
-    return client.post(url or reverse("clinic:register"), data)
+    if url is None:  # Klinika v2: the new patient first (name only is enough), then the visit
+        response = client.post(reverse("clinic:register"), {**{k: v for k, v in data.items() if k in PATIENT}, "action": "visit"})
+        if response.status_code != 302:
+            return response
+        url = response["Location"]
+    response = client.post(url, {**{k: v for k, v in data.items() if k not in PATIENT | PRICE}, "action": data.get("action", "pay")})
+    if response.status_code != 302 or "/price/" not in response["Location"]:
+        return response
+    return client.post(response["Location"], {"way": "items", **{k: v for k, v in data.items() if k in PRICE}, "action": "pay"})
+
+
+PATIENT = {"first_name", "last_name", "phone", "allergies"}
+PRICE = {"paid", "method", "pay_by", "final_total", "extra_name", "extra_price", "free", "way", "agreed_total"}
 
 
 def test_new_patient_saves_patient_visit_payment_and_receipt(staff, doctor):
@@ -65,16 +77,27 @@ def test_receipt_page_shows_what_is_still_owed_in_albanian(staff, doctor):
     assert "10.000 Lek" in page and "3.000 Lek" in page and "Gelda Lilo" in page
 
 
-def test_price_list_price_when_the_price_is_left_empty(staff):
+def test_an_empty_price_waits_and_the_price_list_is_only_a_suggestion(staff):
+    """Klinika v2: no price is never turned into the price list's price; "Calculate the total" shows it in grey."""
     zirconia = Service.objects.get(name_en="Zirconia crown")
-    post(staff, currency="EUR", row_service=[str(zirconia.pk)], row_name=[""], row_teeth=["11"], row_price=[""])
-    item = Receipt.objects.get().visit.items.get()
-    assert item.service == zirconia and item.unit_price == zirconia.price and item.name == "Kurorë zirkoni"  # Albanian
+    response = post(staff, currency="EUR", row_service=[str(zirconia.pk)], row_name=[""], row_teeth=["11"], row_price=[""])
+    visit = Visit.objects.get()
+    item = visit.items.get()
+    assert "Write a price for every treatment" in response.content.decode()  # the price step refused to confirm
+    assert item.service == zirconia and item.unit_price is None and item.name == "Kurorë zirkoni"  # Albanian
+    assert visit.pricing == Visit.Pricing.AWAITING and not Receipt.objects.exists() and not Payment.objects.exists()
+    page = staff.get(reverse("clinic:price", args=[visit.pk])).content.decode()
+    assert f'placeholder="{zirconia.price}"' in page
+
+
+def visit_page(client):
+    person = services.new_patient(first_name="Arta")
+    return client.get(reverse("clinic:register_for", args=[person.pk])).content.decode()
 
 
 def test_quick_list_shows_albanian_names_and_falls_back_to_italian(staff):
     Service.objects.create(name_en="New thing", name_it="Cosa nuova", price=D("10"))
-    page = staff.get(reverse("clinic:register")).content.decode()
+    page = visit_page(staff)
     assert 'value="Kurorë zirkoni"' in page and 'value="Cosa nuova"' in page
     assert 'value="Corona definitiva in zirconia"' not in page
 
@@ -85,7 +108,7 @@ def test_quick_buttons_show_one_button_per_albanian_name(staff):
     for s in Service.objects.filter(name_it__in=["Pulizia dentale", "Pulizia dei denti"]):
         s.name_sq, s.active = "Pastrim dhëmbësh", True
         s.save()
-    page = staff.get(reverse("clinic:register")).content.decode()
+    page = visit_page(staff)
     assert page.count('class="k-chip" data-service') and page.count(">Pastrim dhëmbësh</button>") == 1
 
 
@@ -106,13 +129,12 @@ def test_existing_patient_gets_the_next_visit_and_receipt(staff, doctor):
     ({"first_name": ""}, "Write the patient&#x27;s name."),
     ({"row_name": [""], "row_teeth": [""], "row_price": [""]}, "at least one treatment"),
     ({"row_price": ["abc"]}, "must be a number"),
-    ({"row_price": [""]}, "write the price"),
     ({"row_teeth": ["99-11"]}, "Row 1"),
 ])
 def test_nothing_is_saved_when_something_is_missing(staff, extra, message):
     response = post(staff, **extra)
     assert response.status_code == 200 and message in response.content.decode()
-    assert not Person.objects.exists() and not Receipt.objects.exists()
+    assert not Visit.objects.exists() and not Receipt.objects.exists()  # the patient (name only) may already be saved
 
 
 def test_numbers_start_again_each_year(staff):
@@ -125,10 +147,9 @@ def test_numbers_start_again_each_year(staff):
 def test_photos_go_into_the_patient_documents(staff):
     buffer = io.BytesIO()
     Image.new("RGB", (40, 30), "white").save(buffer, "PNG")
-    data = {"doctor": Doctor.objects.get(name="Gelda Lilo").pk, "first_name": "Arta", "date": DAY.isoformat(),
-            "currency": "ALL", "method": "cash", "photo_folder": "xray", "row_service": "", "row_name": "Rëntgen", "row_teeth": "", "row_price": "0",
-            "photos": [SimpleUploadedFile("x.png", buffer.getvalue(), content_type="image/png")]}
-    assert staff.post(reverse("clinic:register"), data).status_code == 302
+    response = post(staff, row_name=["Rëntgen"], row_teeth=[""], row_price=["0"],
+                    photos=[SimpleUploadedFile("x.png", buffer.getvalue(), content_type="image/png")])
+    assert response.status_code == 302
     doc = Document.objects.get()
     assert doc.folder == "xray" and doc.visit == Receipt.objects.get().visit
 

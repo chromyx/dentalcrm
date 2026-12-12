@@ -1,5 +1,6 @@
-"""Klinika rules: register a patient's visit in one go (patient, treatments, payment, photos, receipt, next
-appointment, check-up reminder)."""
+"""Klinika rules (v2, 2026-12-12: work recorded now, priced later): the patient (name only is enough), the visit
+(treatments, teeth, doctors, photos, next appointment, check-up), then "Calculate the total" with the payment and the
+receipt. `register` still does all of it in one go for demo data."""
 
 import calendar
 from decimal import Decimal
@@ -32,25 +33,25 @@ def _new_receipt(visit):
     return Receipt.objects.create(visit=visit, year=year, seq=seq)
 
 
+def new_patient(*, first_name, last_name="", phone="", allergies=""):
+    """A new patient: only the name is needed, the rest can be filled in later (Klinika v2)."""
+    if not (first_name or last_name):
+        raise ValidationError(_("Write the patient's name."))
+    person = Person.objects.create(first_name=first_name, last_name=last_name, phone=phone, allergies=allergies)
+    make_patient(person)
+    return person
+
+
 @transaction.atomic
-def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="", allergies="",
-             photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None, pay_by=None,
-             extras=(), final_total=None):
-    """Save a finished visit and its receipt. A new patient is created when person is None.
-    rows: [{"service": Service or None, "name": str, "teeth": [int], "quantity": int or None, "unit_price": Decimal}].
-    next_at books the next appointment (a new visit); remind_months leaves a check-up follow-up; pay_by (when they
-    still owe) is printed on the receipt and leaves a "pay the rest" follow-up. extras: other costs (taxi, food,
-    hotel…) as rows with is_extra. final_total, lower than the total, leaves the difference as the visit's discount
-    (5.500 → 4.999: discount 501). Returns the Receipt."""
+def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folder="xray", note="", next_at=None,
+                 next_what="", remind_months=None, confirm=False, fill_prices=False):
+    """Klinika v2: save what was done (treatments, teeth, doctors, note, photos, next appointment, check-up); prices
+    are optional and a missing one stays missing. With confirm and every treatment priced, the total is confirmed at
+    once (receipt included); otherwise the visit waits for "Calculate the total". No payment here. Returns the visit."""
     rows = [r for r in rows if r.get("name") or r.get("service")]
     if not rows:
         raise ValidationError(_("Add at least one treatment."))
-    if person is None:
-        if not (first_name or last_name):
-            raise ValidationError(_("Write the patient's name."))
-        person = Person.objects.create(first_name=first_name, last_name=last_name, phone=phone, allergies=allergies)
-        make_patient(person)
-    elif not hasattr(person, "patient"):
+    if not hasattr(person, "patient"):
         make_patient(person)
     visit = _booked_visit(person, date)
     if visit:  # they came for the appointment booked last time: that visit is the one done now
@@ -62,33 +63,12 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
     else:
         visit = Visit(person=person, number=next_number(person), status=Visit.Status.DONE, date=date, currency=currency,
                       doctor=doctor, internal_note=note, is_sample=person.is_sample)
-    save_visit(visit, [*rows, *extras], language="sq")  # treatment names in Albanian, as on the receipt
-    if final_total is not None:
-        if currency == "ALL" and final_total != final_total.to_integral_value():
-            raise ValidationError(_("Lek amounts are whole numbers: write the final total without decimals."))
-        if final_total > visit.subtotal:
-            raise ValidationError(_("The final total cannot be more than the total (%(total)s).")
-                                  % {"total": format_money(visit.subtotal, currency, "sq")})
-        visit.discount = visit.subtotal - final_total
-        visit.save()
-    paid = paid or Decimal("0")
-    if paid < 0:
-        raise ValidationError(_("The amount paid cannot be negative."))
-    if paid > visit.total:  # more than the visit costs would overstate the cash and the doctors' earnings
-        raise ValidationError(_("The amount paid is more than the total (%(total)s).")
-                              % {"total": format_money(visit.total, currency, "sq")})
-    if paid:
-        Payment.objects.create(person=person, visit=visit, amount=paid, currency=currency, date=date, method=method,
-                               is_sample=person.is_sample)
+    visit.pricing = Visit.Pricing.AWAITING
+    save_visit(visit, rows, language="sq", fill_prices=fill_prices)  # treatment names in Albanian, as on the receipt
+    if confirm and not visit.missing_prices:
+        _confirm(visit)
     for upload in photos:
         store(person, upload, photo_folder, visit=visit, date=date)
-    receipt = _new_receipt(visit)
-    remaining = visit.total - paid_for(visit)
-    if pay_by and remaining > 0:
-        receipt.pay_by = pay_by
-        receipt.save()
-        add_follow_up(person, pay_by, rule_key=f"klinika-pay:{visit.pk}",
-                      reason=_("Pays the rest: %(amount)s") % {"amount": format_money(remaining, visit.currency)})
     if next_at:
         following = Visit(person=person, number=next_number(person), status=Visit.Status.PROJECTED, currency=currency,
                           doctor=doctor, is_sample=person.is_sample)
@@ -97,7 +77,108 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
     if remind_months:
         add_follow_up(person, months_later(date, remind_months), rule_key=f"klinika:{visit.pk}",
                       reason=_("Check-up after %(months)s months") % {"months": remind_months})
+    return visit
+
+
+def _confirm(visit):
+    """Total confirmed: the visit counts as money from now on, and gets its receipt (once)."""
+    visit.pricing = visit.pricing if visit.pricing == Visit.Pricing.FREE else Visit.Pricing.CONFIRMED
+    visit.priced_at = visit.priced_at or timezone.now()
+    visit.save()
+    return Receipt.objects.filter(visit=visit).first() or _new_receipt(visit)
+
+
+def _whole(amount, currency, what):
+    if amount is not None and currency == "ALL" and amount != amount.to_integral_value():
+        raise ValidationError(_("Lek amounts are whole numbers: write %(what)s without decimals.") % {"what": what})
+
+
+@transaction.atomic
+def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=None, final_total=None, free=False,
+                  paid=None, method=Payment.Method.CASH, pay_by=None, date=None, reprice=True):
+    """Calculate the total and take a payment (Klinika v2). prices {item pk: price} for each treatment, or one
+    agreed_total for all of them (shares {doctor: amount} when several doctors worked); extras replace the other costs
+    (taxi, food, hotel…); final_total lower than the total leaves the difference as the discount; free asks nothing.
+    The total is confirmed and the receipt made once. reprice=False only takes a payment on a confirmed visit.
+    The visit row is locked, so two clicks never pay twice. Returns the Receipt."""
+    from apps.visits.models import VisitDoctorShare, VisitItem
+
+    visit = Visit.objects.select_for_update().get(pk=visit.pk)
+    currency, first_time = visit.currency, not visit.is_priced
+    if reprice:
+        if free:
+            visit.pricing, visit.agreed_total, visit.discount = Visit.Pricing.FREE, None, 0
+        else:
+            _whole(agreed_total, currency, _("the total"))
+            visit.pricing, visit.agreed_total, visit.discount = Visit.Pricing.CONFIRMED, agreed_total, 0
+            for item in visit.items.all():
+                if item.pk in (prices or {}) and not item.is_extra and item.unit_price != prices[item.pk]:
+                    _whole(prices[item.pk], currency, _("the price"))
+                    item.unit_price = prices[item.pk]
+                    item.save()
+            if extras is not None:
+                for item in visit.items.filter(is_extra=True):
+                    item.delete()
+                for n, row in enumerate(extras):
+                    _whole(row["unit_price"], currency, _("the price"))
+                    VisitItem.objects.create(visit=visit, name=row["name"][:200], quantity=1, unit_price=row["unit_price"],
+                                             is_extra=True, order=100 + n)
+            visit.save()
+            if visit.missing_prices:
+                raise ValidationError(_("Write a price for every treatment, or one total for the whole visit."))
+            visit.doctor_shares.all().delete()
+            workers = {i.done_by for i in visit.items.all() if not i.is_extra and i.done_by is not None}
+            if agreed_total is not None and len(workers) > 1:
+                shares = {d: a for d, a in (shares or {}).items() if a}
+                if set(shares) - workers or sum(shares.values(), Decimal("0")) != agreed_total:
+                    raise ValidationError(_("Share the agreed total between the doctors: the parts must add up to %(total)s.")
+                                          % {"total": format_money(agreed_total, currency, "sq")})
+                for doctor, amount in shares.items():
+                    VisitDoctorShare.objects.create(visit=visit, doctor=doctor, amount=amount)
+            if final_total is not None:
+                _whole(final_total, currency, _("the final total"))
+                if final_total > visit.subtotal:
+                    raise ValidationError(_("The final total cannot be more than the total (%(total)s).")
+                                          % {"total": format_money(visit.subtotal, currency, "sq")})
+                visit.discount = visit.subtotal - final_total
+    elif not visit.is_priced:
+        raise ValidationError(_("Confirm the total first."))
+    receipt = _confirm(visit)
+    paid = paid or Decimal("0")
+    _whole(paid, currency, _("the amount paid"))
+    remaining = visit.total - paid_for(visit)
+    if paid < 0:
+        raise ValidationError(_("The amount paid cannot be negative."))
+    if paid > remaining:  # more than the visit costs would overstate the cash and the doctors' earnings
+        raise ValidationError(_("The amount paid is more than what is left to pay (%(total)s).")
+                              % {"total": format_money(max(remaining, Decimal("0")), currency, "sq")})
+    if paid:
+        Payment.objects.create(person=visit.person, visit=visit, amount=paid, currency=currency, method=method,
+                               date=date or (visit.date if first_time else timezone.localdate()),
+                               is_sample=visit.person.is_sample)
+        remaining -= paid
+    if pay_by and remaining > 0:
+        receipt.pay_by = pay_by
+        receipt.save()
+        add_follow_up(visit.person, pay_by, rule_key=f"klinika-pay:{visit.pk}",
+                      reason=_("Pays the rest: %(amount)s") % {"amount": format_money(remaining, currency)})
     return receipt
+
+
+@transaction.atomic
+def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="",
+             allergies="", photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None,
+             pay_by=None, extras=(), final_total=None):
+    """Everything in one go (sample and demo data, and pages that already know every price): the patient (new when
+    person is None), the visit with prices from the price list where none is typed, the total, the payment and the
+    receipt. Returns the Receipt."""
+    if person is None:
+        person = new_patient(first_name=first_name, last_name=last_name, phone=phone, allergies=allergies)
+    visit = record_visit(person, rows=rows, doctor=doctor, date=date, currency=currency, photos=photos,
+                         photo_folder=photo_folder, note=note, next_at=next_at, next_what=next_what,
+                         remind_months=remind_months, fill_prices=True)
+    return price_and_pay(visit, extras=list(extras), final_total=final_total, paid=paid, method=method, pay_by=pay_by,
+                         date=date)
 
 
 def _booked_visit(person, date):

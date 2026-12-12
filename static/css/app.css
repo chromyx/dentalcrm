@@ -1162,3 +1162,18 @@ ul.k-sum-lines { display: block; list-style: none; padding: 0; margin: 14px 0 0;
 .page-help summary::-webkit-details-marker { display: none; }
 .page-help p { position: absolute; right: 0; top: 34px; width: min(320px, 80vw); margin: 0; padding: 12px;
   background: var(--card, #fff); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+
+/* Klinika v2 (2026-12-12): new patient with the name only, and "Calculate the total" */
+.k-patient { max-width: 640px; }
+.k-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.k-actions .k-save-btn { flex: 1 1 220px; }
+.p-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 160px); gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.p-name { min-width: 0; overflow-wrap: anywhere; }
+.p-name small { display: block; color: var(--muted); font-size: .8rem; }
+#p-fill { margin: 10px 0 6px; }
+.v-money { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 6px; font-size: .9rem; }
+.pill.money-awaiting { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.pill.money-unpaid { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
+.pill.money-partial { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+.pill.money-paid { background: var(--ok-soft); color: var(--ok); border-color: #86efac; }
+.pill.money-free { background: var(--brand-soft); color: var(--ink-2); border-color: var(--brand-tint); }

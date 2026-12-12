@@ -2221,6 +2221,43 @@ IT.update({  # 2026-12-12: Klinika v2 step 1, pricing later
     'total confirmed': 'totale confermato',
 })
 
+IT.update({  # 2026-12-12: Klinika v2 steps 2-3
+    'A price for each treatment': 'Un prezzo per ogni trattamento',
+    'One total for the visit': 'Un totale per la visita',
+    'Free: the patient pays nothing for this visit': 'Gratis: il paziente non paga nulla per questa visita',
+    'Write the agreed total.': 'Scrivi il totale concordato.',
+    'Lek amounts are whole numbers: write %(what)s without decimals.': 'Gli importi in lek sono interi: scrivi %(what)s senza decimali.',
+    'the total': 'il totale',
+    'the price': 'il prezzo',
+    'Write a price for every treatment, or one total for the whole visit.': 'Scrivi un prezzo per ogni trattamento, oppure un totale per tutta la visita.',
+    'Share the agreed total between the doctors: the parts must add up to %(total)s.': 'Dividi il totale concordato tra i medici: le parti devono fare %(total)s.',
+    'the final total': 'il totale finale',
+    'Confirm the total first.': 'Conferma prima il totale.',
+    'the amount paid': "l'importo pagato",
+    'The amount paid is more than what is left to pay (%(total)s).': "L'importo pagato supera quanto resta da pagare (%(total)s).",
+    'Saved. %(name)s is in Patients; the rest can be filled in later.': 'Salvato. %(name)s è tra i Pazienti; il resto si può completare dopo.',
+    'Saved. The visit waits for its price: Calculate the total when it is known.': 'Salvato. La visita attende il prezzo: Calcola il totale quando è noto.',
+    'A price must be a number from 0, with at most 2 decimals.': 'Un prezzo deve essere un numero da 0, con al massimo 2 decimali.',
+    'Calculate the total': 'Calcola il totale',
+    'Only the name is needed. Phone and the rest can be added later.': 'Basta il nome. Telefono e il resto si possono aggiungere dopo.',
+    'Save and start the visit': 'Salva e inizia la visita',
+    'Save the patient': 'Salva il paziente',
+    'Fill in from the price list': 'Compila dal listino',
+    "The grey numbers are the price list's: nothing is filled in unless you choose it. The price is per tooth (or per treatment without teeth).": 'I numeri grigi sono del listino: non si compila nulla se non lo scegli. Il prezzo è per dente (o per trattamento senza denti).',
+    "Several doctors worked on this visit: write how much of the agreed total is each one's work. The parts must add up to the agreed total.": 'Più medici hanno lavorato in questa visita: scrivi quanto del totale concordato è lavoro di ciascuno. Le parti devono fare il totale concordato.',
+    'The total is confirmed. Only an administrator can change it; you can take a payment.': 'Il totale è confermato. Solo un amministratore può cambiarlo; puoi registrare un pagamento.',
+    'Paid so far': 'Pagato finora',
+    'Confirm and take payment': 'Conferma e incassa',
+    'Take payment': 'Incassa',
+    'Confirm the total, payment later': 'Conferma il totale, pagamento dopo',
+    'Payment later': 'Pagamento dopo',
+    "Tap a treatment above or write one, then tap the teeth. The price can wait: write it now if you know it (per tooth, or per treatment without teeth), or later from the patient's file.": 'Tocca un trattamento qui sopra o scrivilo, poi tocca i denti. Il prezzo può aspettare: scrivilo ora se lo sai (per dente, o per trattamento senza denti), oppure dopo dalla scheda del paziente.',
+    'Total so far': 'Totale finora',
+    'Without a price': 'Senza prezzo',
+    'Save and take payment': 'Salva e incassa',
+    'Save the visit': 'Salva la visita',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

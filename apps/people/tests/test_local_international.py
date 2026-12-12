@@ -105,21 +105,26 @@ def test_a_local_patient_with_a_visit_today_never_arrives(people):
 
 def test_klinika_quantity_without_teeth_and_save_and_exit(staff):
     doctor = Doctor.objects.get(name="Gelda Lilo")
-    data = {"doctor": doctor.pk, "first_name": "Arta", "date": "2026-03-10", "currency": "ALL", "paid": "", "method": "cash",
-            "photo_folder": "xray", "row_service": [""], "row_name": ["Mbushje"], "row_teeth": [""], "row_qty": ["8"],
-            "row_price": ["4000"], "exit": "1"}
-    response = staff.post(reverse("clinic:register"), data)
-    assert response["Location"] == reverse("clinic:home")  # "Ruaj dhe dil": no receipt page
-    item = Receipt.objects.get().visit.items.get()
+    from apps.clinic.services import new_patient
+
+    url = reverse("clinic:register_for", args=[new_patient(first_name="Arta").pk])
+    data = {"doctor": doctor.pk, "date": "2026-03-10", "currency": "ALL", "photo_folder": "xray", "row_service": [""],
+            "row_name": ["Mbushje"], "row_teeth": [""], "row_qty": ["8"], "row_price": ["4000"], "action": "save"}
+    response = staff.post(url, data)
+    receipt = Receipt.objects.get()  # "Save the visit" with every price: the total is confirmed at once
+    assert response["Location"] == reverse("clinic:receipt", args=[receipt.pk])
+    item = receipt.visit.items.get()
     assert (item.quantity, item.unit_price, item.amount) == (8, D("4000"), D("32000"))
-    page = staff.post(reverse("clinic:register"), {**data, "row_qty": ["0"]}).content.decode()
+    page = staff.post(url, {**data, "row_qty": ["0"]}).content.decode()
     assert "the quantity must be a whole number" in page and Receipt.objects.count() == 1
 
 
 def test_klinika_needs_the_doctor(staff):
-    data = {"first_name": "Arta", "date": "2026-03-10", "currency": "ALL", "method": "cash", "photo_folder": "xray",
+    from apps.clinic.services import new_patient
+
+    data = {"date": "2026-03-10", "currency": "ALL", "photo_folder": "xray",
             "row_service": [""], "row_name": ["Mbushje"], "row_teeth": ["16"], "row_price": ["4000"]}
-    page = staff.post(reverse("clinic:register"), data).content.decode()
+    page = staff.post(reverse("clinic:register_for", args=[new_patient(first_name="Arta").pk]), data).content.decode()
     assert "Choose the doctor." in page and not Receipt.objects.exists()
 
 

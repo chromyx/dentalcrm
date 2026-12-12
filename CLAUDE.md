@@ -186,7 +186,16 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   `VisitItem.unit_price` may be empty (None ≠ 0), `VisitDoctorShare` (an agreed total shared between doctors), visits
   0007 (every old visit confirmed, zero totals too); `finance.services.visit_money` / `paid_on`; awaiting visits never
   count in `price(person)`; `save_visit(fill_prices=False)` keeps a missing price empty; `work_split` handles agreed
-  totals. Nothing on screen changed yet. **Next: step 2** (Klinika: name only, visit without prices, two buttons).
+  totals. **Steps 2–3 ✅:** Klinika → New patient (`clinic:register`, name only; Save the patient / Save and start the
+  visit) → the visit (`clinic:register_for` = `views.visit_new`: prices optional, the price list only a grey
+  suggestion, typed prices cleared on a currency switch; Save the visit = awaiting, or confirmed + receipt when every
+  row has a price; Save and take payment) → **Calculate the total** (`clinic:price`, `services.price_and_pay`: a price
+  per treatment or one agreed total with each doctor's part, other costs, final total → discount, free, payment now /
+  part / later with a date; receipt made once; a confirmed total changed only by Admin/Owner, Staff take payments;
+  the visit row is locked so two clicks never pay twice). Klinika home lists "Awaiting pricing". `services.register`
+  still does it all in one go for demo data. Tests: `apps/clinic/tests/test_klinika_v2.py`, e2e updated (4 passed).
+  **Next: step 4** (patient file: visits newest first with money status, summary in lek and euro apart), then 5
+  (pay outstanding visits with allocation) and 6 (Finances → Doctors with agreed totals); then Detyrimet once approved.
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from

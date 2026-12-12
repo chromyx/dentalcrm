@@ -70,12 +70,25 @@ class LabMailboxForm(forms.ModelForm):
         return super().save(commit)
 
 
-class RegisterForm(forms.Form):
+class PatientForm(forms.Form):
+    """Klinika v2 → new patient: only the name is needed; everything else can be added later."""
+
     first_name = forms.CharField(label=gettext_lazy("first name"), max_length=80,
-                                 error_messages={"required": gettext_lazy("Write the patient's name.")})
+                                 error_messages={"required": gettext_lazy("Write the patient's name.")},
+                                 widget=forms.TextInput(attrs={"autofocus": True, "autocomplete": "off"}))
     last_name = forms.CharField(label=gettext_lazy("last name"), max_length=80, required=False)
-    phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False)
+    phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False,
+                            widget=forms.TextInput(attrs={"inputmode": "tel"}))
     allergies = forms.CharField(label=gettext_lazy("allergies"), max_length=500, required=False)
+
+    def clean_phone(self):
+        return normalize_phone(self.cleaned_data["phone"], region="AL")  # local patients: 069… is Albanian; +39… still works
+
+
+class RegisterForm(forms.Form):
+    """Klinika v2 → the visit: what was done, by whom, photos, next appointment, check-up. Prices are on the rows and
+    optional; the payment is on "Calculate the total"."""
+
     doctor = forms.ModelChoiceField(label=gettext_lazy("doctor"), queryset=Doctor.objects.filter(active=True),
                                     empty_label=None, widget=forms.RadioSelect,  # tap buttons
                                     error_messages={"required": gettext_lazy("Choose the doctor.")})
@@ -83,13 +96,6 @@ class RegisterForm(forms.Form):
                            widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     currency = forms.ChoiceField(label=gettext_lazy("currency"), choices=Currency.choices, initial=Currency.ALL,
                                  widget=forms.RadioSelect)
-    final_total = forms.DecimalField(label=gettext_lazy("final total"), min_value=0, max_digits=10, decimal_places=2,
-                                     required=False, help_text=gettext_lazy("Optional. Write a lower total: the difference is printed as a discount."))
-    paid = forms.DecimalField(label=gettext_lazy("paid now"), min_value=0, max_digits=10, decimal_places=2, required=False)
-    method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
-                               widget=forms.RadioSelect)
-    pay_by = forms.DateField(label=gettext_lazy("pays the rest by"), required=False,
-                             widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     photo_folder = forms.ChoiceField(label=gettext_lazy("photos are"), choices=PHOTO_FOLDERS, initial="xray",
                                      widget=forms.RadioSelect)
     note = forms.CharField(label=gettext_lazy("clinical note (never printed)"), required=False,
@@ -105,14 +111,6 @@ class RegisterForm(forms.Form):
         self.person = person
         # every visit belongs to a doctor (their schedule and earnings); a clinic with no doctors in Settings yet can still save
         self.fields["doctor"].required = self.fields["doctor"].queryset.exists()
-        if person is not None:  # an existing patient: name and phone are already in the file
-            for name in ("first_name", "last_name", "phone", "allergies"):
-                self.fields.pop(name)
-        else:
-            self.fields["first_name"].widget.attrs["autofocus"] = True
-
-    def clean_phone(self):
-        return normalize_phone(self.cleaned_data["phone"], region="AL")  # local patients: 069… is Albanian; +39… still works
 
     def clean_next_at(self):
         value = self.cleaned_data["next_at"]
@@ -121,9 +119,62 @@ class RegisterForm(forms.Form):
         return value
 
 
+class PriceForm(forms.Form):
+    """Klinika v2 → Calculate the total: one price per treatment or one agreed total, the final total (the rest is the
+    discount), free, and the payment (now, part, or later with a date)."""
+
+    way = forms.ChoiceField(label=gettext_lazy("price"), widget=forms.RadioSelect, initial="items",
+                            choices=[("items", gettext_lazy("A price for each treatment")),
+                                     ("agreed", gettext_lazy("One total for the visit"))])
+    agreed_total = forms.DecimalField(label=gettext_lazy("agreed total"), min_value=0, max_digits=10, decimal_places=2,
+                                      required=False, widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}))
+    final_total = forms.DecimalField(label=gettext_lazy("final total"), min_value=0, max_digits=10, decimal_places=2,
+                                     required=False, widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
+                                     help_text=gettext_lazy("Optional. Write a lower total: the difference is printed as a discount."))
+    free = forms.BooleanField(label=gettext_lazy("Free: the patient pays nothing for this visit"), required=False)
+    paid = forms.DecimalField(label=gettext_lazy("paid now"), min_value=0, max_digits=10, decimal_places=2, required=False,
+                              widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}))
+    method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
+                               widget=forms.RadioSelect)
+    pay_by = forms.DateField(label=gettext_lazy("pays the rest by"), required=False,
+                             widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+
+    def clean(self):
+        data = super().clean()
+        if data.get("way") == "agreed" and not data.get("free") and data.get("agreed_total") is None:
+            self.add_error("agreed_total", _("Write the agreed total."))
+        return data
+
+
 def money_ok(amount):
     """A price the database keeps exactly: a number from 0, below 100 million, at most 2 decimals."""
     return amount.is_finite() and 0 <= amount < 10 ** 8 and amount == amount.quantize(Decimal("0.01"))
+
+
+def _amount(text):
+    text = (text or "").strip().replace(" ", "").replace(",", ".")
+    if not text:
+        return None
+    try:
+        amount = Decimal(text)
+    except InvalidOperation:
+        return False
+    return amount if money_ok(amount) else False
+
+
+def posted_amounts(post, prefix, keys):
+    """{key: amount or None} from the boxes named <prefix><key> (a price per treatment, a doctor's share), and the keys
+    whose box holds something that is not a price."""
+    amounts, wrong = {}, []
+    for key in keys:
+        if f"{prefix}{key}" not in post:  # no box on the page: nothing to change
+            continue
+        value = _amount(post.get(f"{prefix}{key}"))
+        if value is False:
+            wrong.append(key)
+        else:
+            amounts[key] = value
+    return amounts, wrong
 
 
 def posted(post):
@@ -137,7 +188,7 @@ def posted(post):
 
 def treatment_rows(post):
     """The treatment rows typed on the page: [{"service", "name", "teeth", "quantity", "unit_price"}], and the errors
-    found. An empty quantity means the number of teeth (or 1)."""
+    found. An empty quantity means the number of teeth (or 1); an empty price stays None (priced later)."""
     services = {str(s.pk): s for s in Service.objects.filter(active=True)}
     doctors = {str(d.pk): d for d in Doctor.objects.filter(active=True)}
     rows, errors = [], []
@@ -165,9 +216,7 @@ def treatment_rows(post):
             if not money_ok(price):
                 errors.append(_("Row %(n)s: the price must be a number.") % {"n": n})
                 continue
-        elif not service:
-            errors.append(_("Row %(n)s: write the price.") % {"n": n})
-            continue
+        # no price is fine (Klinika v2): the visit waits for "Calculate the total"
         rows.append({"service": service, "name": name, "teeth": row_teeth, "quantity": int(qty) if qty else None,
                      "unit_price": price if price != "" else None, "doctor": doctors.get(doctor)})
     return rows, errors

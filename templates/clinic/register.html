@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% block title %}{% if person %}{% translate "New visit" %}{% else %}{% translate "New patient" %}{% endif %}{% endblock %}
-{% block mobile_title %}{% if person %}{% translate "New visit" %}{% else %}{% translate "New patient" %}{% endif %}{% endblock %}
+{% block title %}{% translate "New visit" %}{% endblock %}
+{% block mobile_title %}{% translate "New visit" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
-<h1>{% if person %}{% translate "New visit" %}: {{ person.display_name }}{% else %}{% translate "New patient" %}{% endif %}</h1>
+<h1>{% translate "New visit" %}: {{ person.display_name }}</h1>
 
 <form method="post" enctype="multipart/form-data" class="form k-form" id="k-form" data-rate="{{ rate }}">
   {% csrf_token %}
@@ -14,18 +14,9 @@
 
   <section class="card">
     <h2><span class="k-step">1</span> {% translate "Patient" %}</h2>
-    {% if person %}
       <p class="k-who"><strong>{{ person.display_name }}</strong>{% if person.phone %} · {{ person.phone }}{% endif %}</p>
       {% if person.allergies %}<p class="med-alert"><strong>⚠ {% translate "Allergies" %}:</strong> {{ person.allergies }}</p>{% endif %}
       {% if person.conditions %}<p class="muted small">{% translate "Illnesses and conditions" %}: {{ person.conditions }}</p>{% endif %}
-    {% else %}
-      <div class="k-grid3">
-        {% include "clinic/_field.html" with field=form.first_name %}
-        {% include "clinic/_field.html" with field=form.last_name %}
-        {% include "clinic/_field.html" with field=form.phone %}
-      </div>
-      {% include "clinic/_field.html" with field=form.allergies %}
-    {% endif %}
     {% if form.doctor.field.queryset %}{% include "clinic/_choices.html" with field=form.doctor %}{% endif %}
   </section>
 
@@ -41,7 +32,7 @@
       {% for id, name in quick %}<button type="button" class="k-chip" data-service="{{ id }}">{{ name }}</button>{% endfor %}
     </div>
     {% endif %}
-    <p class="muted small">{% translate "Tap a treatment above or write one, then tap the teeth. The price is per tooth (or per treatment without teeth)." %}</p>
+    <p class="muted small">{% translate "Tap a treatment above or write one, then tap the teeth. The price can wait: write it now if you know it (per tooth, or per treatment without teeth), or later from the patient's file." %}</p>
     <div id="k-rows">
       {% for row in posted_rows %}{% include "clinic/_treatment_row.html" %}{% empty %}{% include "clinic/_treatment_row.html" with row=None %}{% endfor %}
     </div>
@@ -50,47 +41,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="k-step">3</span> {% translate "Other costs" %}</h2>
-    <div class="k-quick">
-      {% for name in extras %}<button type="button" class="k-chip" data-extra="{{ name }}">+ {{ name }}</button>{% endfor %}
-    </div>
-    <p class="muted small">{% translate "Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total." %}</p>
-    <div id="k-extras">{% for name, price in posted_extras %}{% include "clinic/_extra_row.html" %}{% endfor %}</div>
-  </section>
-
-  <section class="card">
-    <h2><span class="k-step">4</span> {% translate "Payment" %}</h2>
-    <div class="field">
-      <label for="{{ form.final_total.id_for_label }}">{{ form.final_total.label|capfirst }}</label>
-      <div class="k-paid">{{ form.final_total }}<span class="k-discount" id="k-discount"></span></div>
-      <small class="muted">{{ form.final_total.help_text }}</small>
-      {% for error in form.final_total.errors %}<div class="error">{{ error }}</div>{% endfor %}
-    </div>
-    <div class="field">
-      <label for="{{ form.paid.id_for_label }}">{{ form.paid.label|capfirst }}</label>
-      <div class="k-paid">
-        {{ form.paid }}
-        <button type="button" class="k-chip" id="k-pay-all">{% translate "All" %}</button>
-        <button type="button" class="k-chip" id="k-pay-none">{% translate "Nothing" %}</button>
-      </div>
-      {% for error in form.paid.errors %}<div class="error">{{ error }}</div>{% endfor %}
-    </div>
-    {% include "clinic/_choices.html" with field=form.method %}
-    <div class="k-owes" id="k-owes" hidden>
-      <p><strong>{% translate "Still to pay" %}: <span id="k-owes-amount"></span></strong></p>
-      <div class="field">
-        <label for="{{ form.pay_by.id_for_label }}">{{ form.pay_by.label|capfirst }}</label>
-        <div class="k-paid">
-          {{ form.pay_by }}
-          <button type="button" class="k-chip" id="k-pay-next">{% translate "At the next appointment" %}</button>
-        </div>
-      </div>
-      <small class="muted">{% translate "With a date, it is printed on the receipt and a reminder shows on that day (e.g. the next visit)." %}</small>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2><span class="k-step">5</span> {% translate "Next appointment" %}</h2>
+    <h2><span class="k-step">3</span> {% translate "Next appointment" %}</h2>
     <div class="k-quick">
       {% for days, label in next_options %}<button type="button" class="k-chip" data-days="{{ days }}">{{ label }}</button>{% endfor %}
     </div>
@@ -102,7 +53,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="k-step">6</span> {% translate "Reminder" %}</h2>
+    <h2><span class="k-step">4</span> {% translate "Reminder" %}</h2>
     {% include "clinic/_choices.html" with field=form.remind_months %}
     <small class="muted">{% translate "A check-up reminder: it shows in the calendar, on Klinika and on Today when it is due." %}</small>
   </section>
@@ -121,29 +72,25 @@
 
   <aside class="k-aside card" aria-live="polite">
     <p class="k-sum-label">{% translate "Receipt" %}</p>
-    <p class="k-sum-who" id="k-sum-who">{% if person %}{{ person.display_name }}{% else %}—{% endif %}</p>
+    <p class="k-sum-who" id="k-sum-who">{{ person.display_name }}</p>
     <p class="k-sum-doctor" id="k-sum-doctor"></p>
     <ul class="k-sum-lines" id="k-sum-lines"></ul>
     <dl class="k-sum-money">
-      <dt class="k-sum-disc">{% translate "Subtotal" %}</dt><dd class="k-sum-disc" id="k-sum-sub">0</dd>
-      <dt class="k-sum-disc">{% translate "Discount" %}</dt><dd class="k-sum-disc" id="k-sum-disc">0</dd>
-      <dt class="k-sum-grand">{% translate "Total" %}</dt><dd class="k-sum-grand" id="k-total">0</dd>
-      <dt>{% translate "Paid" %}</dt><dd id="k-sum-paid">0</dd>
-      <dt class="k-sum-owes">{% translate "Still to pay" %}</dt><dd class="k-sum-owes" id="k-sum-owes">0</dd>
+      <dt class="k-sum-grand">{% translate "Total so far" %}</dt><dd class="k-sum-grand" id="k-total">0</dd>
+      <dt class="k-sum-owes">{% translate "Without a price" %}</dt><dd class="k-sum-owes" id="k-unpriced">0</dd>
     </dl>
-    <button class="btn primary k-save-btn" type="submit">{% translate "Save and show the receipt" %}</button>
-    <button class="btn k-save-btn k-save-exit" type="submit" name="exit" value="1">{% translate "Save and exit" %}</button>
+    <button class="btn primary k-save-btn" type="submit" name="action" value="pay">{% translate "Save and take payment" %}</button>
+    <button class="btn k-save-btn k-save-exit" type="submit" name="action" value="save">{% translate "Save the visit" %}</button>
   </aside>
   </div>
 
   <div class="k-save">
-    <button class="btn primary k-save-btn" type="submit">{% translate "Save" %} · <span id="k-save-total">0</span></button>
-    <button class="btn k-save-btn k-save-exit" type="submit" name="exit" value="1">{% translate "Save and exit" %}</button>
+    <button class="btn primary k-save-btn" type="submit" name="action" value="pay">{% translate "Take payment" %} · <span id="k-save-total">0</span></button>
+    <button class="btn k-save-btn k-save-exit" type="submit" name="action" value="save">{% translate "Save the visit" %}</button>
   </div>
 </form>
 
 <template id="k-row-tpl">{% include "clinic/_treatment_row.html" with row=None %}</template>
-<template id="k-extra-tpl">{% include "clinic/_extra_row.html" with name="" price="" %}</template>
 <datalist id="k-services">{% for id, s in service_data.items %}<option value="{{ s.name }}"></option>{% endfor %}</datalist>
 {{ service_data|json_script:"service-data" }}
 <script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>

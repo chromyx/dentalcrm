@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block title %}{% translate "Calculate the total" %}{% endblock %}
+{% block mobile_title %}{% translate "Calculate the total" %}{% endblock %}
+{% block content %}
+{% with person=visit.person cur=visit.currency %}
+<p><a href="{% url 'people:detail' person.pk %}?tab=visits">← {{ person.display_name }}</a></p>
+<h1>{% translate "Calculate the total" %}</h1>
+<p class="muted">{{ visit.date|date:"d.m.Y" }}{% if visit.doctor %} · {{ visit.doctor }}{% endif %} · {{ visit.get_pricing_display }}</p>
+
+<form method="post" class="form k-form" id="p-form" data-currency="{{ cur }}" data-paid="{{ vm.paid }}" data-total="{{ vm.total|default_if_none:0 }}">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  <div class="k-layout">
+  <div class="k-main">
+
+  {% if can_price %}
+  <section class="card">
+    <h2><span class="k-step">1</span> {% translate "Treatments" %}</h2>
+    {% include "clinic/_choices.html" with field=form.way %}
+    <div id="p-items">
+      {% for r in rows %}
+      <div class="p-row">
+        <span class="p-name">{% if r.item.quantity > 1 %}{{ r.item.quantity }} × {% endif %}{{ r.item.name }}{% if r.item.teeth %}<small>{% translate "Teeth" %}: {{ r.item.teeth|join:", " }}</small>{% endif %}{% if r.item.done_by %}<small>{{ r.item.done_by }}</small>{% endif %}</span>
+        <input type="text" name="price_{{ r.item.pk }}" class="price-input" value="{{ r.value }}" inputmode="decimal" autocomplete="off"
+               data-qty="{{ r.item.quantity }}" data-name="{{ r.item.name }}" placeholder="{{ r.suggested|default_if_none:'' }}" aria-label="{% translate 'Price' %} · {{ r.item.name }}">
+      </div>
+      {% endfor %}
+      <button type="button" class="btn small" id="p-fill">{% translate "Fill in from the price list" %}</button>
+      <small class="muted">{% translate "The grey numbers are the price list's: nothing is filled in unless you choose it. The price is per tooth (or per treatment without teeth)." %}</small>
+    </div>
+    <div id="p-agreed">
+      {% include "clinic/_field.html" with field=form.agreed_total %}
+      {% if workers|length > 1 %}
+      <p class="muted small">{% translate "Several doctors worked on this visit: write how much of the agreed total is each one's work. The parts must add up to the agreed total." %}</p>
+      <div class="k-grid3">{% for d, value in workers %}
+        <div class="field"><label for="share-{{ d.pk }}">{{ d }}</label><input id="share-{{ d.pk }}" type="text" name="share_{{ d.pk }}" value="{{ value|default_if_none:'' }}" inputmode="decimal" autocomplete="off"></div>
+      {% endfor %}</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="k-step">2</span> {% translate "Other costs" %}</h2>
+    <div class="k-quick">
+      {% for name in extras %}<button type="button" class="k-chip" data-extra="{{ name }}">+ {{ name }}</button>{% endfor %}
+    </div>
+    <p class="muted small">{% translate "Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total." %}</p>
+    <div id="k-extras">{% for name, price in posted_extras %}{% include "clinic/_extra_row.html" %}{% endfor %}</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="k-step">3</span> {% translate "Total" %}</h2>
+    <div class="field">
+      <label for="{{ form.final_total.id_for_label }}">{{ form.final_total.label|capfirst }}</label>
+      <div class="k-paid">{{ form.final_total }}<span class="k-discount" id="k-discount"></span></div>
+      <small class="muted">{{ form.final_total.help_text }}</small>
+      {% for error in form.final_total.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+    <label class="check-row">{{ form.free }} <span>{{ form.free.label }}</span></label>
+  </section>
+  {% else %}
+  <section class="card">
+    <h2>{% translate "Total" %}: {% money vm.total cur %}</h2>
+    <p class="muted small">{% translate "The total is confirmed. Only an administrator can change it; you can take a payment." %}</p>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2><span class="k-step">{% if can_price %}4{% else %}1{% endif %}</span> {% translate "Payment" %}</h2>
+    {% if vm.paid %}<p class="muted">{% translate "Paid so far" %}: {% money vm.paid cur %}</p>{% endif %}
+    <div class="field">
+      <label for="{{ form.paid.id_for_label }}">{{ form.paid.label|capfirst }}</label>
+      <div class="k-paid">
+        {{ form.paid }}
+        <button type="button" class="k-chip" id="k-pay-all">{% translate "All" %}</button>
+        <button type="button" class="k-chip" id="k-pay-none">{% translate "Nothing" %}</button>
+      </div>
+      {% for error in form.paid.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+    {% include "clinic/_choices.html" with field=form.method %}
+    <div class="k-owes" id="k-owes" hidden>
+      <p><strong>{% translate "Still to pay" %}: <span id="k-owes-amount"></span></strong></p>
+      {% include "clinic/_field.html" with field=form.pay_by %}
+      <small class="muted">{% translate "With a date, it is printed on the receipt and a reminder shows on that day (e.g. the next visit)." %}</small>
+    </div>
+  </section>
+  </div>
+
+  <aside class="k-aside card" aria-live="polite">
+    <p class="k-sum-label">{% translate "Receipt" %}</p>
+    <p class="k-sum-who">{{ person.display_name }}</p>
+    <p class="k-sum-doctor">{{ visit.date|date:"d.m.Y" }}{% if visit.doctor %} · {{ visit.doctor }}{% endif %}</p>
+    <ul class="k-sum-lines" id="k-sum-lines"></ul>
+    <dl class="k-sum-money">
+      <dt class="k-sum-disc">{% translate "Subtotal" %}</dt><dd class="k-sum-disc" id="k-sum-sub">0</dd>
+      <dt class="k-sum-disc">{% translate "Discount" %}</dt><dd class="k-sum-disc" id="k-sum-disc">0</dd>
+      <dt class="k-sum-grand">{% translate "Total" %}</dt><dd class="k-sum-grand" id="k-total">0</dd>
+      <dt>{% translate "Paid" %}</dt><dd id="k-sum-paid">0</dd>
+      <dt class="k-sum-owes">{% translate "Still to pay" %}</dt><dd class="k-sum-owes" id="k-sum-owes">0</dd>
+    </dl>
+    <button class="btn primary k-save-btn" type="submit" name="action" value="pay">{% if can_price %}{% translate "Confirm and take payment" %}{% else %}{% translate "Take payment" %}{% endif %}</button>
+    {% if can_price %}<button class="btn k-save-btn k-save-exit" type="submit" name="action" value="confirm">{% translate "Confirm the total, payment later" %}</button>{% endif %}
+  </aside>
+  </div>
+
+  <div class="k-save">
+    <button class="btn primary k-save-btn" type="submit" name="action" value="pay">{% translate "Take payment" %} · <span id="k-save-total">0</span></button>
+    {% if can_price %}<button class="btn k-save-btn k-save-exit" type="submit" name="action" value="confirm">{% translate "Payment later" %}</button>{% endif %}
+  </div>
+</form>
+<template id="k-extra-tpl">{% include "clinic/_extra_row.html" with name="" price="" %}</template>
+<script src="{% static 'js/price.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
+{% endwith %}
+{% endblock %}

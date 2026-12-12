@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "New patient" %}{% endblock %}
+{% block mobile_title %}{% translate "New patient" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
+<h1>{% translate "New patient" %}</h1>
+<form method="post" class="form card k-patient">
+  {% csrf_token %}
+  <p class="muted small">{% translate "Only the name is needed. Phone and the rest can be added later." %}</p>
+  {% include "clinic/_field.html" with field=form.first_name %}
+  <div class="k-grid3">
+    {% include "clinic/_field.html" with field=form.last_name %}
+    {% include "clinic/_field.html" with field=form.phone %}
+  </div>
+  {% include "clinic/_field.html" with field=form.allergies %}
+  <div class="k-actions">
+    <button class="btn primary k-save-btn" type="submit" name="action" value="visit">{% translate "Save and start the visit" %}</button>
+    <button class="btn k-save-btn" type="submit" name="action" value="save">{% translate "Save the patient" %}</button>
+  </div>
+</form>
+{% endblock %}

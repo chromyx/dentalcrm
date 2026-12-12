@@ -27,8 +27,8 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, ReceiptForm, RegisterForm, WhatsAppForm,
-                    extra_rows, posted, posted_extras, treatment_rows)
+from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, PatientForm, PriceForm, ReceiptForm,
+                    RegisterForm, WhatsAppForm, extra_rows, posted, posted_amounts, posted_extras, treatment_rows)
 from .models import Doctor, LabMailbox, LabMessage, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
@@ -49,6 +49,8 @@ def home(request):
     for r in receipts:
         r.remaining = r.visit.total - services.paid_for(r.visit)
     appointments = visible_people(request, services.today_appointments(), "visit__person__")
+    awaiting = visible_people(request, Visit.objects.filter(pricing=Visit.Pricing.AWAITING, archived_at__isnull=True)
+                              .select_related("person", "doctor").prefetch_related("items").order_by("-date", "-pk"), "person__")[:20]
     reminders = list(visible_people(request, services.due_reminders(), "person__"))
     clinic = ClinicSettings.get()
     sent = {m.follow_up_id: m for m in WhatsAppMessage.objects.filter(follow_up__in=reminders)}
@@ -59,7 +61,7 @@ def home(request):
     lab = LabMessage.objects.filter(received_at__gte=timezone.now() - timedelta(days=3)).select_related("person")
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
-                                                "rate_old": rate_old, "lab": lab})
+                                                "rate_old": rate_old, "lab": lab, "awaiting": awaiting})
 
 
 def _whatsapp(follow_up, clinic):
@@ -110,34 +112,47 @@ def _service_data():
             for s in Service.objects.filter(active=True).select_related("category").order_by("category__order", "order", "name_en")}
 
 
-def register(request, person_pk=None):
-    """One page: who, which doctor, what was done to which teeth and the price, what they paid, photos."""
-    person = person_for(request, person_pk) if person_pk else None
+def register(request):
+    """Klinika → New patient: the name is enough. "Save and start the visit" goes straight on to the visit."""
+    form = PatientForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        person = services.new_patient(**form.cleaned_data)
+        if request.POST.get("action") == "visit":
+            return redirect("clinic:register_for", person_pk=person.pk)
+        messages.success(request, _("Saved. %(name)s is in Patients; the rest can be filled in later.")
+                         % {"name": person.display_name})
+        return redirect("people:detail", pk=person.pk)
+    return render(request, "clinic/patient_new.html", {"form": form, "nav_active": "clinic"})
+
+
+def visit_new(request, person_pk):
+    """Klinika → the visit: who did what to which teeth, prices only if known, photos, next appointment, check-up.
+    "Save the visit" keeps it waiting for its price (or confirms it when every treatment has one); "Save and take
+    payment" goes on to Calculate the total."""
+    person = person_for(request, person_pk)
     mine = doctor_of(request.user)
     form = RegisterForm(request.POST or None, person=person, initial={"doctor": mine} if mine else None)
-    rows = []
     if request.method == "POST":
         rows, row_errors = treatment_rows(request.POST)
-        extras, extra_errors = extra_rows(request.POST)
-        row_errors += extra_errors
         if form.is_valid() and not row_errors:
             data = form.cleaned_data
+            pay = request.POST.get("action") == "pay"
             try:
-                receipt = services.register(
-                    rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"], paid=data["paid"],
-                    method=data["method"], person=person, first_name=data.get("first_name", ""),
-                    last_name=data.get("last_name", ""), phone=data.get("phone", ""), allergies=data.get("allergies", ""),
+                visit = services.record_visit(
+                    person, rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"],
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
                     next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
-                    pay_by=data["pay_by"], extras=extras, final_total=data["final_total"])
+                    confirm=not pay)
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
-                if request.POST.get("exit"):  # "Ruaj dhe dil": back to Klinika, the receipt waits in today's list
-                    messages.success(request, _("Saved. Receipt %(number)s is in today's receipts.") % {"number": receipt.number})
-                    return redirect("clinic:home")
-                messages.success(request, _("Saved. Receipt %(number)s is ready to print.") % {"number": receipt.number})
-                return redirect("clinic:receipt", pk=receipt.pk)
+                if pay:
+                    return redirect("clinic:price", pk=visit.pk)
+                if visit.is_priced:
+                    messages.success(request, _("Saved. Receipt %(number)s is ready to print.") % {"number": visit.receipt.number})
+                    return redirect("clinic:receipt", pk=visit.receipt.pk)
+                messages.success(request, _("Saved. The visit waits for its price: Calculate the total when it is known."))
+                return redirect("people:detail", pk=person.pk)
         else:
             for error in row_errors:
                 messages.error(request, error)
@@ -148,10 +163,61 @@ def register(request, person_pk=None):
     return render(request, "clinic/register.html", {
         "form": form, "person": person, "service_data": service_data, "quick": _quick_services(service_data),
         "next_options": [(7, _("in 1 week")), (14, _("in 2 weeks")), (30, _("in 1 month")), (91, _("in 3 months"))],
-        "nav_active": "clinic", "doctors": form.fields["doctor"].queryset if "doctor" in form.fields else [],
+        "nav_active": "clinic", "doctors": form.fields["doctor"].queryset,
         "rate": str(rate.all_per_eur) if rate else "", "posted_rows": _posted_rows(request.POST) if request.method == "POST" else [],
-        "extras": EXTRAS, "posted_extras": posted_extras(request.POST),
     })
+
+
+def price(request, pk):
+    """Calculate the total (Klinika v2): a price for each treatment or one total for the visit, other costs, the final
+    total (the rest is the discount) or free, then the payment: all, part, or later with a date. A confirmed total is
+    changed only by an administrator; everyone can take a payment."""
+    from apps.finance.services import visit_money
+    from apps.people.access import is_admin
+    from apps.visits.services import _list_price
+
+    visit = get_object_or_404(Visit.objects.select_related("person", "doctor"), pk=pk)
+    check(request, visit.person)
+    can_price = not visit.is_priced or is_admin(request.user)
+    items = [i for i in visit.items.all() if not i.is_extra]
+    workers = sorted({i.done_by for i in items if i.done_by is not None}, key=lambda d: (d.order, d.name))
+    initial = {"way": "agreed" if visit.agreed_total is not None else "items", "agreed_total": visit.agreed_total,
+               "free": visit.pricing == Visit.Pricing.FREE,
+               "final_total": visit.total if visit.discount else None}
+    form = PriceForm(request.POST or None, initial=initial)
+    if request.method == "POST":
+        prices, wrong = posted_amounts(request.POST, "price_", [i.pk for i in items])
+        shares, wrong_shares = posted_amounts(request.POST, "share_", [d.pk for d in workers])
+        extras, extra_errors = extra_rows(request.POST)
+        errors = extra_errors + ([_("A price must be a number from 0, with at most 2 decimals.")] if wrong or wrong_shares else [])
+        if form.is_valid() and not errors:
+            data, agreed = form.cleaned_data, form.cleaned_data["way"] == "agreed"
+            take = request.POST.get("action") == "pay"
+            try:
+                receipt = services.price_and_pay(
+                    visit, reprice=can_price, free=data["free"], prices={} if agreed else prices,
+                    agreed_total=data["agreed_total"] if agreed else None,
+                    shares={d: shares.get(d.pk) for d in workers}, extras=extras, final_total=data["final_total"],
+                    paid=data["paid"] if take else None, method=data["method"], pay_by=data["pay_by"])
+            except ValidationError as exc:
+                messages.error(request, errors_text(exc))
+            else:
+                messages.success(request, _("Saved. Receipt %(number)s is ready to print.") % {"number": receipt.number})
+                return redirect("clinic:receipt", pk=receipt.pk)
+        else:
+            for error in errors:
+                messages.error(request, error)
+            if form.errors:
+                messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
+    local = not visit.person.international
+    rows = [{"item": i, "suggested": _list_price(i.service, visit.currency, local=local) if i.service else None,
+             "value": request.POST.get(f"price_{i.pk}", "" if i.unit_price is None else i.unit_price)} for i in items]
+    extra_items = [(i.name, i.unit_price) for i in visit.items.all() if i.is_extra]
+    return render(request, "clinic/price.html", {
+        "visit": visit, "form": form, "rows": rows, "workers": [(d, request.POST.get(f"share_{d.pk}", next(
+            (s.amount for s in visit.doctor_shares.all() if s.doctor_id == d.pk), ""))) for d in workers],
+        "extras": EXTRAS, "posted_extras": posted_extras(request.POST) if request.method == "POST" else extra_items,
+        "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic"})
 
 
 def prices(request):
@@ -173,12 +239,29 @@ def _qr(url):
     return segno.make(url, error="m").svg_data_uri(scale=4, border=1)
 
 
+def receipt_lines(visit):
+    """The receipt's lines: each treatment with its price, or, with one agreed total for the visit, the treatments on
+    one line at that total; the other costs (taxi, hotel…) after them."""
+    items = list(visit.items.all())
+    if visit.agreed_total is None:
+        return items
+    from types import SimpleNamespace
+
+    from apps.quotations import totals as calc
+
+    treatments = [i for i in items if not i.is_extra]
+    agreed = calc.rnd(visit.agreed_total, visit.currency)
+    one = SimpleNamespace(name=" + ".join(i.name for i in treatments), quantity=1, unit_price=agreed, amount=agreed,
+                          teeth=sorted({t for i in treatments for t in i.teeth}))
+    return [one, *(i for i in items if i.is_extra)]
+
+
 def receipt_context(request, receipt):
     visit = receipt.visit
     clinic = ClinicSettings.get()
     paid = services.paid_for(visit)
     url = request.build_absolute_uri(reverse("clinic:public_receipt", args=[receipt.token]))
-    return {"receipt": receipt, "visit": visit, "person": visit.person, "items": list(visit.items.all()),
+    return {"receipt": receipt, "visit": visit, "person": visit.person, "items": receipt_lines(visit),
             "clinic": clinic, "currency": visit.currency, "total": visit.total, "paid": paid,
             "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": PRINT_LANGUAGE,
             "next": services.next_appointment(visit.person, receipt.created_at)}

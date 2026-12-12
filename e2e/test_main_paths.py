@@ -33,15 +33,21 @@ def test_klinika_new_patient_to_receipt_and_patient_file(owner, live_server, siz
     from apps.clinic.models import Doctor
 
     Doctor.objects.create(name="Dr. Prova")  # browser tests start from an empty database (no seeded doctors)
-    owner.goto(live_server.url + reverse("clinic:register"))
+    owner.goto(live_server.url + reverse("clinic:register"))  # Klinika v2: the patient (name only is enough) ...
     owner.fill("[name=first_name]", "Arta")
     owner.fill("[name=last_name]", "Provë")
-    owner.locator("label.k-seg-opt:has(input[name=doctor])").first.click()
+    fits(owner, size)
+    owner.locator("button[value=visit]").click()
+    owner.wait_for_url(re.compile(r"/klinika/new/\d+/"))
+    owner.locator("label.k-seg-opt:has(input[name=doctor])").first.click()  # ... the visit ...
     owner.locator("[name=row_name]").first.fill("Mbushje")
     owner.locator("[name=row_price]").first.fill("3000")
-    owner.fill("[name=paid]", "3000")
     fits(owner, size)
-    owner.locator("#k-form button.k-save-btn:not([name=exit]):visible").first.click()
+    owner.locator("#k-form button.k-save-btn[value=pay]:visible").first.click()
+    owner.wait_for_url(re.compile(r"/klinika/visit/\d+/price/"))  # ... then the total and the payment
+    assert owner.input_value("[name=paid]") == "3000"  # paid now follows what is left
+    fits(owner, size)
+    owner.locator("#p-form button.k-save-btn[value=pay]:visible").first.click()
     owner.wait_for_url(re.compile(r"/klinika/receipt/\d+/"))
     assert "3,000" in owner.content() or "3.000" in owner.content()
     fits(owner, size)

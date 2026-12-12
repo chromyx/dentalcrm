@@ -33,6 +33,22 @@
   {% endif %}
 </section>
 
+{% if awaiting %}
+<section class="card">
+  <h2>{% translate "Awaiting pricing" %} <span class="count">{{ awaiting|length }}</span></h2>
+  {% for v in awaiting %}
+    <div class="work-row">
+      <div class="row-main">
+        <strong>{{ v.person.display_name }}</strong>
+        <span class="muted small">{{ v.date|date:"d.m" }}{% if v.doctor %} · {{ v.doctor }}{% endif %} · {% for i in v.items.all %}{{ i.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+      </div>
+      <div class="row-actions" style="margin-left:auto">
+        <a class="btn small primary" href="{% url 'clinic:price' v.pk %}">{% translate "Calculate the total" %}</a>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
 {% if lab %}
 <section class="card">
   <h2>{% translate "New from the lab" %} <span class="count">{{ lab|length }}</span></h2>

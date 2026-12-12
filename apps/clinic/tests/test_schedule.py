@@ -49,7 +49,7 @@ def test_next_appointment_books_a_visit_with_the_doctor_and_prints_on_the_receip
 def test_an_appointment_in_the_past_is_refused_and_nothing_is_saved(staff):
     typed, _when = in_days(-1)
     response = post(staff, next_at=typed)
-    assert response.status_code == 200 and not Receipt.objects.exists() and not Person.objects.exists()
+    assert response.status_code == 200 and not Receipt.objects.exists() and not Visit.objects.exists()
 
 
 def test_check_up_reminder_is_due_months_later(staff):
@@ -161,8 +161,8 @@ def test_calendar_shows_check_ups_that_fall_due(staff, doctor):
 
 def test_klinika_row_says_which_doctor_did_it(staff, doctor):
     other = Doctor.objects.get(name="Eda Jemin")
-    page = staff.get(reverse("clinic:register")).content.decode()
-    assert 'name="row_doctor"' in page
+    person = services.new_patient(first_name="Besa")
+    assert 'name="row_doctor"' in staff.get(reverse("clinic:register_for", args=[person.pk])).content.decode()
     post(staff, row_service=["", ""], row_name=["Heqje", "Mbushje"], row_teeth=["", ""], row_qty=["4", "4"],
          row_price=["2000", "3000"], row_doctor=["", str(other.pk)])
     items = {i.name: i for i in Receipt.objects.get().visit.items.all()}

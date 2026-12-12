@@ -2101,6 +2101,43 @@ SQ.update({  # 2026-12-12: Klinika v2 step 1, pricing later
     'total confirmed': 'totali u konfirmua',
 })
 
+SQ.update({  # 2026-12-12: Klinika v2 steps 2-3
+    'A price for each treatment': 'Çmim për çdo trajtim',
+    'One total for the visit': 'Një total për vizitën',
+    'Free: the patient pays nothing for this visit': 'Falas: pacienti nuk paguan asgjë për këtë vizitë',
+    'Write the agreed total.': 'Shkruani totalin e rënë dakord.',
+    'Lek amounts are whole numbers: write %(what)s without decimals.': 'Shumat në lekë janë numra të plotë: shkruani %(what)s pa presje dhjetore.',
+    'the total': 'totalin',
+    'the price': 'çmimin',
+    'Write a price for every treatment, or one total for the whole visit.': 'Shkruani një çmim për çdo trajtim, ose një total për gjithë vizitën.',
+    'Share the agreed total between the doctors: the parts must add up to %(total)s.': 'Ndani totalin e rënë dakord mes doktorëve: pjesët duhet të bëjnë bashkë %(total)s.',
+    'the final total': 'totalin përfundimtar',
+    'Confirm the total first.': 'Konfirmoni më parë totalin.',
+    'the amount paid': 'shumën e paguar',
+    'The amount paid is more than what is left to pay (%(total)s).': "Shuma e paguar është më e madhe se ç'mbetet për t'u paguar (%(total)s).",
+    'Saved. %(name)s is in Patients; the rest can be filled in later.': 'U ruajt. %(name)s është te Pacientët; pjesa tjetër plotësohet më vonë.',
+    'Saved. The visit waits for its price: Calculate the total when it is known.': 'U ruajt. Vizita pret çmimin: Llogarit totalin kur të dihet.',
+    'A price must be a number from 0, with at most 2 decimals.': 'Çmimi duhet të jetë numër nga 0, me jo më shumë se 2 shifra pas presjes.',
+    'Calculate the total': 'Llogarit totalin',
+    'Only the name is needed. Phone and the rest can be added later.': 'Mjafton emri. Telefoni dhe të tjerat shtohen më vonë.',
+    'Save and start the visit': 'Ruaj dhe fillo vizitën',
+    'Save the patient': 'Ruaj pacientin',
+    'Fill in from the price list': 'Plotëso nga lista e çmimeve',
+    "The grey numbers are the price list's: nothing is filled in unless you choose it. The price is per tooth (or per treatment without teeth).": 'Numrat gri janë të listës së çmimeve: nuk plotësohet asgjë nëse nuk e zgjidhni. Çmimi është për dhëmb (ose për trajtim pa dhëmbë).',
+    "Several doctors worked on this visit: write how much of the agreed total is each one's work. The parts must add up to the agreed total.": 'Në këtë vizitë punuan disa doktorë: shkruani sa nga totali i rënë dakord është puna e secilit. Pjesët duhet të bëjnë bashkë totalin e rënë dakord.',
+    'The total is confirmed. Only an administrator can change it; you can take a payment.': 'Totali është i konfirmuar. Vetëm një administrator mund ta ndryshojë; ju mund të merrni pagesë.',
+    'Paid so far': 'Paguar deri tani',
+    'Confirm and take payment': 'Konfirmo dhe merr pagesën',
+    'Take payment': 'Merr pagesë',
+    'Confirm the total, payment later': 'Konfirmo totalin, pagesa më vonë',
+    'Payment later': 'Pagesa më vonë',
+    "Tap a treatment above or write one, then tap the teeth. The price can wait: write it now if you know it (per tooth, or per treatment without teeth), or later from the patient's file.": 'Prekni një trajtim më lart ose shkruajeni, pastaj prekni dhëmbët. Çmimi mund të presë: shkruajeni tani nëse e dini (për dhëmb, ose për trajtim pa dhëmbë), ose më vonë nga kartela e pacientit.',
+    'Total so far': 'Totali deri tani',
+    'Without a price': 'Pa çmim',
+    'Save and take payment': 'Ruaj dhe merr pagesën',
+    'Save the visit': 'Ruaj vizitën',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

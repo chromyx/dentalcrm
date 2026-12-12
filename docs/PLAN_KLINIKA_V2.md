@@ -1,4 +1,4 @@
-# Klinika v2 — punë sot, çmimi më vonë (PROPOZIM, pret aprovimin e pronarit)
+# Klinika v2 — punë sot, çmimi më vonë (APROVUAR nga pronari 2026-12-12: të 5 propozimet)
 
 Kërkesa (2026-12-12, nga ChatGPT Pro, e sjellë nga pronari): të ndahet **regjistrimi klinik** nga **llogaritja e
 parave**. Doktori shënon sot çfarë bëri, totali dhe pagesa vijnë më vonë nga kartela e pacientit.
@@ -70,9 +70,9 @@ parave**. Doktori shënon sot çfarë bëri, totali dhe pagesa vijnë më vonë 
 
 ## 6. Hapat (secili me teste, i dorëzuar veç e veç)
 
-1. Modeli + migrimi + gjendja financiare (pa ndryshim në ekran); testet e të dhënave të vjetra.
-2. Klinika: pacient vetëm me emër, vizitë pa çmime, dy butonat.
-3. Ekrani "Llogarit totalin" (A/B, shpenzime, zbritje, pagesë e plotë/pjesërisht/më vonë, fatura).
+1. ✅ 2026-12-12 Modeli + migrimi + gjendja financiare (pa ndryshim në ekran); testet e të dhënave të vjetra.
+2. ✅ 2026-12-12 Klinika: pacient vetëm me emër, vizitë pa çmime, dy butonat.
+3. ✅ 2026-12-12 Ekrani "Llogarit totalin" (A/B, shpenzime, zbritje, pagesë e plotë/pjesërisht/më vonë, fatura).
 4. Kartela e pacientit: vizitat, shiriti i parave në lekë dhe euro veç e veç.
 5. "Paguaj borxhin" me shpërndarje te vizitat.
 6. Ndarja e totalit të rënë dakord mes doktorëve + Financat → Doktorët.
