@@ -63,8 +63,9 @@ The playbook (week 0 → end of the month) is `docs/PILOT.md`. What could be bui
 | # | What | Size | Done |
 |---|---|---|---|
 | 5.0 | **Clinic addresses** `<name>.kartela.al`: `new_clinic` uses it when no `--domain` is given | ¼ | ✅ 2026-12-12 — `KARTELA_DOMAIN` in `apps/core/management/commands/new_clinic.py` |
-| 5.1 | **Terms of use + data processing agreement**, Albanian draft from what Kartela really does (a lawyer reads it once) | 1 | |
-| 5.2 | **Paid-until without Coolify:** the date set from a page only the developer opens, no Redeploy (`PAID_UNTIL` stays as fallback) | ½ | |
-| 5.3 | **All clinics on one page** for the developer: each copy's health, usage and paid-until | 1 | |
+| 5.1 | **Terms of use + data processing agreement**, Albanian draft from what Kartela really does (a lawyer reads it once) | 1 | ✅ 2026-12-13 — `docs/legal/KUSHTET_E_PERDORIMIT.md` (terms: price, payment, pause, data are the clinic's, backups, support, liability, leaving) and `docs/legal/MARREVESHJA_PER_PERPUNIMIN.md` (DPA, law 124/2024 + GDPR art. 28: data, security measures as built, sub-processors, 48 h breach notice). [BRACKETS] to fill; a lawyer reads them once |
+| 5.2 | **Paid-until without Coolify:** the date set from a page only the developer opens, no Redeploy (`PAID_UNTIL` stays as fallback) | ½ | ✅ 2026-12-13 — `core.Subscription` (core 0020) read by `apps/core/control.paid_until` → `subscription.status`; every copy answers `core:control_status` (GET) and `core:control_paid_until` (POST) only with `Authorization: Bearer <KARTELA_CONTROL_KEY>` (`views_control._keyed`, else 404; open when paused); `new_clinic` writes the key |
+| 5.3 | **All clinics on one page** for the developer: each copy's health, usage and paid-until | 1 | ✅ 2026-12-13 — Settings → **Kartela clinics** (`core:clinics`, Owner, only with `KARTELA_OPERATOR=true` = DREAM's copy): `core.ManagedClinic` (address + key encrypted), `control.overview` asks every copy at once (8 s each): red connections, last 4 weeks, last login, open notes, paid-until with "Set the date" (`core:clinic_paid_until`). No patient data travels. Tests `apps/core/tests/test_control.py` |
+| 5.4 | **Website on the server until kartela.al** | ¼ | ✅ 2026-12-13 — `website/Dockerfile` + `website/nginx.conf` (Coolify, Base Directory `/website`), company/NIPT/address in the footer from `window.KARTELA`; steps and the move to kartela.al in `docs/DOMAIN_AND_WEBSITE.md` |
 
 **In all: about 20–25 sessions.** At ~3 sessions a week that is mid-February 2027 for Stages 1–3.

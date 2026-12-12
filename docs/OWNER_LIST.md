@@ -18,22 +18,27 @@ charge, adding a clinic, what is left in order).
 - [ ] Read the Albanian screens, note odd words; Albanian names in the price list.
 - [ ] Give Admin to whoever works with Italian leads.
 - [ ] Settings → Backups: press "Test a restore now" once and check it says OK.
-- [ ] A11: the domain: buy `kartela.al`, Cloudflare DNS, DREAM moves to **dream.kartela.al** keeping the old address
-      for printed QR codes (KARTELA_RUNDOWN §2–3a).
+- [ ] A11: the domain: `kartela.al` asked from AKEP (2026-12-13), then Cloudflare DNS, DREAM moves to
+      **dream.kartela.al** keeping the old address for printed QR codes (`DOMAIN_AND_WEBSITE.md` C).
 - [ ] Send Claude one DentalSoft export (for the balances import) and the lab's e-mail address (lab mailbox).
 
 ## B. Company and paperwork (start now; weeks)
 
-- [ ] Company (shpk) with a NIPT and a bank account.
-- [ ] Accountant: VAT on Kartela's invoices to clinics; dental care VAT-exempt?
-- [ ] Terms of use + data processing agreement (law 124/2024): a lawyer reads Claude's draft once.
+- [x] Company (shpk) with a NIPT and a bank account (2026-12-13).
+- [x] Accountant found (2026-12-13). Still ask: VAT on Kartela's invoices to clinics; dental care VAT-exempt?
+- [ ] `kartela.al`: AKEP e-mailed (2026-12-13); when it arrives, `DOMAIN_AND_WEBSITE.md` C (one evening).
+- [ ] Terms of use + data processing agreement (law 124/2024): drafts ready in `docs/legal/` (2026-12-13): fill the
+      [BRACKETS], a lawyer reads them once, DREAM signs first.
 - [ ] Name check "Kartela" (trademark, domain such as kartela.al).
 - [ ] Price decided (see HOW_TO_SELL.md).
 - [ ] Meta App Review / Google verification only if other clinics need Meta leads or Google Calendar.
-- [ ] **Invoices to clinics** (fiscal, like C): Kartela only knows the paid-until date. Each month: send the invoice,
-      and when paid set `PAID_UNTIL` (YYYY-MM-DD) in that clinic's Coolify and Redeploy. Without it a copy never pauses.
-- [ ] **Website** (`website/index.html`, 3.5): check the prices (€39 / €79 written there now), then put it online for
-      free on Cloudflare Pages (drag the `website` folder) with the domain; the demo button opens WhatsApp.
+- [ ] **Control page** (`DOMAIN_AND_WEBSITE.md` B, 10 min): `KARTELA_CONTROL_KEY` + `KARTELA_OPERATOR=true` on DREAM,
+      Redeploy, Settings → Kartela clinics → add DREAM.
+- [ ] **Invoices to clinics** (fiscal, like C): your accountant. When one is paid: Settings → Kartela clinics → that
+      clinic → Set the date (no Redeploy). Without a date a copy never pauses.
+- [ ] **Website** (owner confirmed it 2026-12-13): company/NIPT/address in `window.KARTELA` (or send them to Claude),
+      check the prices (€39 / €79), then Coolify → new resource, `DOMAIN_AND_WEBSITE.md` A →
+      `https://kartela.2.28.204.105.sslip.io`; moves to kartela.al in part C.
 - [ ] **Demo site** (3.4): a cheap copy made with `new_clinic demo --demo` (NEW_CLINIC.md), then `load_local_demo`.
 - [ ] **Health e-mails** (2.2): `EMAIL_URL` in Coolify for DREAM (Gmail app password), then Settings → System check.
 - [ ] **Pilot** (Stage 4, `docs/PILOT.md`): choose the clinic (D3); in its Coolify set `DEVELOPER_EMAIL` and `EMAIL_URL`

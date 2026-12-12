@@ -2030,6 +2030,41 @@ SQ.update({  # 2026-12-12: Stage 4 pilot support (note to Kartela, usage, what's
     'handled': 'zgjidhur',
 })
 
+SQ.update({  # 2026-12-13: 5.2/5.3 Kartela's control page
+    'paid until': 'paguar deri më',
+    'Kartela subscription': 'abonimi Kartela',
+    'clinic': 'klinika',
+    'e.g. https://smile.kartela.al': 'p.sh. https://smile.kartela.al',
+    'Clinic added.': 'Klinika u shtua.',
+    "Write the clinic's name, its address (https://…) and its control key.": 'Shkruani emrin e klinikës, adresën e saj (https://…) dhe çelësin e kontrollit.',
+    'Choose a date.': 'Zgjidhni një datë.',
+    '%(clinic)s did not take the date: %(reason)s': '%(clinic)s nuk e mori datën: %(reason)s',
+    '%(clinic)s is now paid until %(date)s.': '%(clinic)s tani është paguar deri më %(date)s.',
+    '%(clinic)s is off the control page (its copy keeps running).': '%(clinic)s u hoq nga faqja e kontrollit (kopja e saj vazhdon të punojë).',
+    'Kartela clinics': 'Klinikat e Kartelës',
+    "Every clinic's copy, asked right now: its connections, the last 4 weeks of work and the date it is paid until. A new date works at once, with no Redeploy. After the date the clinic has %(n)s days of grace, then its copy can only be read.": 'Kopja e çdo klinike, e pyetur tani: lidhjet, 4 javët e fundit të punës dhe data deri kur është paguar. Një datë e re vlen menjëherë, pa Redeploy. Pas datës klinika ka %(n)s ditë kohë shtesë, pastaj kopja e saj mund vetëm të lexohet.',
+    'No answer from this copy': 'Kjo kopje nuk përgjigjet',
+    'version': 'versioni',
+    'Last 4 weeks: %(p)s new files, %(v)s visits done, %(r)s receipts, %(l)s logins.': '4 javët e fundit: %(p)s kartela të reja, %(v)s vizita të kryera, %(r)s fatura, %(l)s hyrje.',
+    'Last login %(when)s.': 'Hyrja e fundit %(when)s.',
+    'Nobody has logged in yet.': 'Askush nuk ka hyrë ende.',
+    'Paid until %(d)s': 'Paguar deri më %(d)s',
+    'No paid-until date: never paused': 'Pa datë pagese: nuk ndalet kurrë',
+    'renewal due': 'duhet rinovuar',
+    'grace until %(d)s': 'kohë shtesë deri më %(d)s',
+    'paused': 'e ndalur',
+    'Paid until': 'Paguar deri më',
+    'Set the date': 'Vendos datën',
+    'Remove from this page': 'Hiqe nga kjo faqe',
+    "No clinic yet. Add the first one below (DREAM's own copy too, with its own key).": 'Ende asnjë klinikë. Shtoni të parën më poshtë (edhe kopjen e DREAM, me çelësin e vet).',
+    'Add a clinic': 'Shto një klinikë',
+    "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic writes it into clinics/<name>.env). It is stored encrypted and never shown again.": 'Çelësi i kontrollit është KARTELA_CONTROL_KEY në cilësimet e asaj klinike (new_clinic e shkruan në clinics/<emri>.env). Ruhet i koduar dhe nuk shfaqet më.',
+    'Control key': 'Çelësi i kontrollit',
+    "Every clinic's copy: health, usage, paid until": 'Kopja e çdo klinike: gjendja, përdorimi, paguar deri më',
+})
+
+PLURALS.update({'%(n)s open note to Kartela.': ('%(n)s shënim i hapur për Kartelën.', '%(n)s shënime të hapura për Kartelën.')})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

@@ -61,6 +61,10 @@ MIDDLEWARE = [
 # 3.6 Billing: the date this clinic's copy is paid until (empty = never paused), then a grace period.
 PAID_UNTIL = date.fromisoformat(env("PAID_UNTIL")) if env("PAID_UNTIL", default="") else None  # YYYY-MM-DD
 PAID_GRACE_DAYS = env.int("PAID_GRACE_DAYS", default=14)
+# 5.2/5.3: Kartela's control page reads this copy's status and sets its paid-until date with this key (no Redeploy).
+# Empty = no control from outside. KARTELA_OPERATOR=true only on the copy that holds the control page (DREAM's).
+KARTELA_CONTROL_KEY = env("KARTELA_CONTROL_KEY", default="")
+KARTELA_OPERATOR = env.bool("KARTELA_OPERATOR", default=False)
 
 # The admin lives at a non-obvious address set per server (spec §21); "admin/" only on this PC.
 ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")

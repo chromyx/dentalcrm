@@ -86,7 +86,7 @@ tested on DREAM first. Until then DREAM has no `PAID_UNTIL` and never pauses.
 | 5. Agreement | Clinic signs | **Terms of use + data processing agreement** (they own their data; you process it for them; EU servers; backups; what happens when they leave). Price, start date, monthly or yearly. | Signed paper/PDF |
 | 6. First invoice | You (company) | Setup fee (free for the first 10) + first month or year, paid in advance. | Invoice sent |
 | 7. Paid | Clinic | Bank transfer to the company account. | Money in |
-| 8. Switch on | You | Coolify → that clinic → `PAID_UNTIL` = last day paid (e.g. `2027-02-28`) → Redeploy. | Copy runs until that date |
+| 8. Switch on | You | DREAM's CRM → Settings → **Kartela clinics** → that clinic → Paid until = last day paid (e.g. `28.02.2027`) → Set the date (no Redeploy; `DOMAIN_AND_WEBSITE.md` B). | Copy runs until that date |
 | 9. Every month | You | Section 5. | |
 
 **The clinic needs from you:** the agreement, the invoice, the Owner login, the **backup key** (in their password
@@ -115,7 +115,8 @@ patient list (Excel, or an export of their old program), who uses which login.
   or an invoicing program does this; it is not inside Kartela (decision 2026-12-12). Ask the accountant about VAT on
   software sold to clinics.
 - **The 1st of each month:** send the invoices for the coming month (or year). Due within 14 days.
-- **When a payment arrives:** that clinic's Coolify → `PAID_UNTIL` → the last day now paid → Redeploy (2 minutes).
+- **When a payment arrives:** Settings → Kartela clinics (on DREAM's copy) → that clinic → the last day now paid →
+  Set the date (1 minute, no Redeploy). `PAID_UNTIL` in Coolify still works as a fallback.
 
 ### What the clinic sees if they do not pay (example: paid until 31 March)
 | Date | What happens |
@@ -124,7 +125,7 @@ patient list (Excel, or an export of their old program), who uses which login.
 | 24–31 March | The clinic's Owner sees "The Kartela subscription runs until 31.03: please renew it" on every page |
 | 1–14 April (grace) | Owner and Admins see on every page: "on 14.04 this copy will be paused" |
 | from 15 April | **Paused:** they can read and download everything, but not save. "Note to Kartela" still works. |
-| They pay | You move `PAID_UNTIL`, Redeploy: everything works again at once |
+| They pay | You set the new date on Kartela clinics: everything works again at once |
 | They leave | They download everything (Settings → Data and exports); after the period in the agreement you delete the copy, its buckets and backups |
 
 ### What one clinic costs you
@@ -171,7 +172,7 @@ Your real cost is support time: answer on WhatsApp within the working day.
 |---|---|
 | Every day | WhatsApp/e-mail: notes from clinics; health e-mails at 08:00 if something is red |
 | Every Friday (first 3 months of a clinic) | Settings → Usage and Notes to Kartela on their copy; fix list to Claude |
-| 1st of the month | Invoices out; check who paid last month; move `PAID_UNTIL` for those who paid |
+| 1st of the month | Invoices out; check who paid last month; on Kartela clinics, set the new date for those who paid |
 | After each update | DREAM first, others the next day; one line in What's new |
 | Every month | Backblaze/Hetzner/Cloudflare bills; one restore test per clinic (System check shows it) |
 
@@ -190,11 +191,11 @@ Your real cost is support time: answer on WhatsApp within the working day.
 7. **Second server "kartela-1"** when the first outside clinic says yes.
 8. Then: the first outside clinic through the protocol in section 4.
 
-### Claude — `PLAN_TO_SELL.md` Stage 5
-- 5.1 Draft the terms of use + data processing agreement (Albanian, from what Kartela really does).
-- 5.2 Paid-until without Coolify: you set the date from a page only you can open, no Redeploy.
-- 5.3 One overview of all clinics for you: each copy's health, usage and paid-until on one page.
-- 5.4 After the pilot: the weekly fixes from DREAM's notes (4.6).
+### Claude — `PLAN_TO_SELL.md` Stage 5 (5.1–5.4 ✅ 2026-12-13)
+- ✅ Terms of use + data processing agreement drafts: `docs/legal/`.
+- ✅ Paid-until and all clinics on one page: Settings → Kartela clinics (`DOMAIN_AND_WEBSITE.md` B).
+- ✅ Website ready for the server until kartela.al (`DOMAIN_AND_WEBSITE.md` A).
+- Next: the weekly fixes from DREAM's notes (4.6), the design pass, and the docs switch to kartela.al when it is live.
 
 ---
 
@@ -212,4 +213,4 @@ Your real cost is support time: answer on WhatsApp within the working day.
 | **Cloudflare R2** | Where each clinic's photos and documents are stored (private) |
 | **Backblaze B2** | Where each clinic's encrypted nightly backups are stored (another company, on purpose) |
 | **Backup key** | The password that opens a clinic's backups. The clinic keeps it; lose it and the backups are useless |
-| **`PAID_UNTIL`** | The date a clinic has paid until; after it plus 14 days, the copy becomes read-only |
+| **Paid until** | The date a clinic has paid until (Settings → Kartela clinics; `PAID_UNTIL` in Coolify as a fallback); after it plus 14 days, the copy becomes read-only |

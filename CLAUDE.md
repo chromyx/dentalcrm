@@ -129,7 +129,14 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   save pair (side panel on computers, bottom bar on phones).
 
 **Business rundown for the owner: `docs/KARTELA_RUNDOWN.md`** (DREAM = pilot and customer no. 1 at dream.kartela.al,
-clinics at `<name>.kartela.al`, monthly invoice + `PAID_UNTIL`). **Next:** Stage 5 of `docs/PLAN_TO_SELL.md` (5.1 terms + DPA draft first); Stages 1–4 are built (**3.7 videos wait for the owner's voice choice**; 4.6 weekly fixes wait for a pilot clinic, playbook `docs/PILOT.md`). With no pilot yet, Claude takes the owner's notes (Settings → Notes to Kartela) or the design pass (Kartela look in the app). The owner's
+clinics at `<name>.kartela.al`, monthly invoice + paid-until date). **Stage 5 ✅ (2026-12-13):** terms + DPA drafts
+(`docs/legal/`), Settings → **Kartela clinics** (`core:clinics`, only with `KARTELA_OPERATOR=true`; each copy answers
+with its `KARTELA_CONTROL_KEY`), website container (`website/Dockerfile`). **The owner has a company (NIPT), bank
+account and accountant; `kartela.al` asked from AKEP.** Until the domain: website at `kartela.2.28.204.105.sslip.io`,
+then the move in `docs/DOMAIN_AND_WEBSITE.md` C. **Next:** the owner's parts A + B of `DOMAIN_AND_WEBSITE.md`; Claude:
+the company name/NIPT into the website footer and the [BRACKETS] of `docs/legal/` when the owner sends them, 4.6
+weekly fixes from DREAM's notes (Settings → Notes to Kartela), the design pass (Kartela look in the app); 3.7 videos wait
+for the owner's voice choice. The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
@@ -149,6 +156,16 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
    these files.
 
 ## Session log
+- **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
+  confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
+  agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from
+  outside without a Redeploy (`core.Subscription`, core 0020; `apps/core/control.py`; `core:control_status` /
+  `core:control_paid_until` answer only with `Authorization: Bearer <KARTELA_CONTROL_KEY>`, still open on a paused copy;
+  `PAID_UNTIL` stays as fallback; `new_clinic` writes the key); **5.3** Settings → Kartela clinics on the operator's copy
+  (`KARTELA_OPERATOR=true`, Owner only, `core.ManagedClinic` with the key encrypted; all copies asked at once; no patient
+  data travels); **5.4** `website/Dockerfile` + `nginx.conf` for Coolify, footer shows company/NIPT/address once filled.
+  `docs/DOMAIN_AND_WEBSITE.md`: A website today, B control page, C the kartela.al move, D company. EN/IT/SQ texts;
+  595 tests (`apps/core/tests/test_control.py`). Cloud session: PostgreSQL 16 + gettext installed locally to run tests.
 - **2026-12-12** — Owner redeployed and asked: no share % for doctors (removed: `Doctor.share_pct` clinic 0009,
   `ClinicSettings.referral_pct` core 0018); the "% for the patient's own doctor" is now on each patient
   (`Person.referral_pct`, people 0016, Details → Edit): a doctor who works on another doctor's patient owes that % of

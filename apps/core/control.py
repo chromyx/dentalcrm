@@ -1,0 +1,148 @@
+"""5.2 and 5.3 of PLAN_TO_SELL: Kartela's control page.
+
+Every clinic's copy answers two calls, only with `Authorization: Bearer <KARTELA_CONTROL_KEY>` (anything else: "not
+found"): its status (health, usage, paid-until) and "set the paid-until date". The copy that holds the control page
+(KARTELA_OPERATOR on, DREAM's) keeps each clinic's address and key and shows all of them on one page, where the
+paid-until date is set with no Redeploy. PAID_UNTIL in the hosting variables stays as the fallback.
+"""
+
+import hmac
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone
+
+TIMEOUT = 8  # seconds per clinic; the page waits for the slowest one
+
+
+# ---- every copy -------------------------------------------------------------------------------------------------
+
+def paid_until():
+    """The date this copy is paid until: the one set from the control page, else PAID_UNTIL, else None."""
+    from .models import Subscription
+
+    stored = Subscription.objects.filter(pk=1).values_list("paid_until", flat=True).first()
+    return stored or getattr(settings, "PAID_UNTIL", None)
+
+
+def set_paid_until(value):
+    """Store the date (a date or None = back to PAID_UNTIL). Recorded in the History of changes as "system"."""
+    from .models import Subscription
+
+    with transaction.atomic():
+        row = Subscription.objects.select_for_update().filter(pk=1).first() or Subscription()
+        row.paid_until = value
+        row.save()
+    return paid_until()
+
+
+def authorised(header):
+    key = settings.KARTELA_CONTROL_KEY
+    if not key or not header or not header.startswith("Bearer "):
+        return False
+    return hmac.compare_digest(header[7:].strip().encode(), key.encode())
+
+
+def copy_status(today=None):
+    """What the control page shows about this copy. No patient data: counts, dates and connection results only."""
+    from django.contrib.auth import get_user_model
+
+    from .models import ClinicSettings, Feedback
+    from .services.pilot import weekly_usage
+    from .services.system_check import check_connections
+    from .subscription import status
+
+    state, state_date = status(today)
+    paid = paid_until()
+    last = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login").first()
+    return {
+        "clinic": ClinicSettings.get().name,
+        "version": os.environ.get("SOURCE_COMMIT", "")[:7],  # Coolify sets SOURCE_COMMIT on each deploy
+        "paid_until": paid.isoformat() if paid else None,
+        "billing": state,
+        "billing_date": state_date.isoformat() if state_date else None,
+        "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in check_connections()],
+        "weeks": [{**w, "week": w["week"].isoformat()} for w in weekly_usage(weeks=4, today=today)],
+        "last_login": last.last_login.isoformat() if last else None,
+        "open_notes": Feedback.objects.filter(done_at=None).count(),
+    }
+
+
+# ---- the operator's copy: the control page ----------------------------------------------------------------------
+
+class ControlError(Exception):
+    pass
+
+
+def _call(clinic, path, data=None):
+    from .secrets import decrypt
+
+    url = clinic.url.rstrip("/") + path
+    body = urllib.parse.urlencode(data).encode() if data is not None else None
+    request = urllib.request.Request(url, data=body, method="POST" if data is not None else "GET", headers={
+        "Authorization": f"Bearer {decrypt(clinic.token_encrypted)}", "Accept": "application/json",
+        "User-Agent": "Kartela-control"})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return json.loads(response.read().decode())
+    except urllib.error.HTTPError as exc:
+        raise ControlError("wrong key or address" if exc.code == 404 else f"HTTP {exc.code}") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ControlError(f"no answer ({getattr(exc, 'reason', exc)})") from exc
+    except ValueError as exc:
+        raise ControlError("not a Kartela copy (no JSON)") from exc
+
+
+def fetch(clinic):
+    """One clinic's status, or {"error": ...}, with what the page shows worked out: the last 4 weeks added up, the
+    names of red connections, dates as dates."""
+    try:
+        status = _call(clinic, "/kartela/status/")
+    except ControlError as exc:
+        return {"error": str(exc)}
+    weeks = status.get("weeks") or []
+    status["totals"] = {k: sum(w.get(k, 0) for w in weeks) for k in ("patients", "visits", "receipts", "payments", "logins")}
+    status["red"] = [c["name"] for c in status.get("checks") or [] if not c.get("ok")]
+    for key in ("paid_until", "billing_date"):
+        status[key] = date.fromisoformat(status[key]) if status.get(key) else None
+    if status.get("last_login"):
+        from datetime import datetime
+
+        status["last_login"] = datetime.fromisoformat(status["last_login"])
+    return status
+
+
+def overview():
+    """[(clinic, status)] for every clinic on the control page, asked all at once."""
+    from .models import ManagedClinic
+
+    clinics = list(ManagedClinic.objects.filter(archived_at=None))
+    if not clinics:
+        return []
+    with ThreadPoolExecutor(max_workers=min(8, len(clinics))) as pool:
+        return list(zip(clinics, pool.map(fetch, clinics)))
+
+
+def push_paid_until(clinic, value):
+    """Set a clinic's paid-until date (a date, or None to clear it). Returns the date the clinic now reports."""
+    answer = _call(clinic, "/kartela/paid-until/", {"paid_until": value.isoformat() if value else ""})
+    return date.fromisoformat(answer["paid_until"]) if answer.get("paid_until") else None
+
+
+def add_clinic(name, url, key):
+    from .models import ManagedClinic
+    from .secrets import encrypt
+
+    return ManagedClinic.objects.create(name=name.strip(), url=url.strip().rstrip("/"), token_encrypted=encrypt(key.strip()))
+
+
+def archive_clinic(clinic):
+    clinic.archived_at = timezone.now()
+    clinic.save(update_fields=["archived_at"])

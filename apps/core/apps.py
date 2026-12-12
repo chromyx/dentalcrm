@@ -8,8 +8,10 @@ class CoreConfig(AppConfig):
     def ready(self):
         from apps.audit import recorder
 
-        from .models import ClinicSettings, ExchangeRate, Feedback
+        from .models import ClinicSettings, ExchangeRate, Feedback, ManagedClinic, Subscription
 
         recorder.register(ClinicSettings)
         recorder.register(ExchangeRate)
         recorder.register(Feedback)
+        recorder.register(Subscription)
+        recorder.register(ManagedClinic)

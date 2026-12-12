@@ -18,7 +18,7 @@ Setting up a copy: `NEW_CLINIC.md`. What Claude builds: `PLAN_TO_SELL.md`.
 ## Week 0 — before the first day (about 1 hour)
 
 1. `manage.py new_clinic <name> --domain … --owner …` and the checklist it writes (`NEW_CLINIC.md`).
-2. In Coolify for that copy: `DEVELOPER_EMAIL` (where notes arrive), `EMAIL_URL`, no `PAID_UNTIL` during the free month.
+2. In Coolify for that copy: `DEVELOPER_EMAIL` (where notes arrive), `EMAIL_URL`, no paid-until date during the free month (add the copy to Settings → Kartela clinics).
 3. Settings → Getting started: clinic details, logo, doctors (each with a code), lek price list, users
    (reception = Staff, owner of the clinic = Admin or Owner).
 4. Their patients: send them the empty Excel list (or take their DentalSoft export), **Check the list**, fix the rows
@@ -43,7 +43,7 @@ Setting up a copy: `NEW_CLINIC.md`. What Claude builds: `PLAN_TO_SELL.md`.
 ## End of the month — the decision
 
 - Usage is steady (receipts most working days, reception and doctors log in) → sign the terms + data processing
-  agreement, set `PAID_UNTIL`, first invoice (`OWNER_LIST.md` B).
+  agreement (`docs/legal/`), first invoice, then its date on Settings → Kartela clinics (`OWNER_LIST.md` B).
 - Usage is low → ask what stops them; one more free fortnight only with a clear fix list.
 - They stop → they download everything (Settings → Data and exports), then the copy is removed.
 

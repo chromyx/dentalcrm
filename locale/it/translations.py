@@ -2151,6 +2151,40 @@ IT.update({  # 2026-12-12: Stage 4 pilot support (note to Kartela, usage, what's
     'handled': 'gestita',
 })
 
+IT.update({  # 2026-12-13: 5.2/5.3 Kartela's control page
+    'paid until': 'pagato fino al',
+    'Kartela subscription': 'abbonamento Kartela',
+    'clinic': 'clinica',
+    'e.g. https://smile.kartela.al': 'es. https://smile.kartela.al',
+    'Clinic added.': 'Clinica aggiunta.',
+    "Write the clinic's name, its address (https://…) and its control key.": 'Scrivi il nome della clinica, il suo indirizzo (https://…) e la sua chiave di controllo.',
+    'Choose a date.': 'Scegli una data.',
+    '%(clinic)s did not take the date: %(reason)s': '%(clinic)s non ha preso la data: %(reason)s',
+    '%(clinic)s is now paid until %(date)s.': '%(clinic)s ora è pagata fino al %(date)s.',
+    '%(clinic)s is off the control page (its copy keeps running).': '%(clinic)s è stata tolta dalla pagina di controllo (la sua copia continua a funzionare).',
+    'Kartela clinics': 'Cliniche Kartela',
+    "Every clinic's copy, asked right now: its connections, the last 4 weeks of work and the date it is paid until. A new date works at once, with no Redeploy. After the date the clinic has %(n)s days of grace, then its copy can only be read.": 'La copia di ogni clinica, interrogata adesso: i collegamenti, le ultime 4 settimane di lavoro e la data fino a cui è pagata. Una nuova data vale subito, senza Redeploy. Dopo la data la clinica ha %(n)s giorni di tolleranza, poi la sua copia si può solo leggere.',
+    'No answer from this copy': 'Nessuna risposta da questa copia',
+    'version': 'versione',
+    'Last 4 weeks: %(p)s new files, %(v)s visits done, %(r)s receipts, %(l)s logins.': 'Ultime 4 settimane: %(p)s nuove cartelle, %(v)s visite fatte, %(r)s ricevute, %(l)s accessi.',
+    'Last login %(when)s.': 'Ultimo accesso %(when)s.',
+    'Nobody has logged in yet.': 'Nessuno è ancora entrato.',
+    'Paid until %(d)s': 'Pagato fino al %(d)s',
+    'No paid-until date: never paused': 'Nessuna data di pagamento: mai in pausa',
+    'renewal due': 'rinnovo in scadenza',
+    'grace until %(d)s': 'tolleranza fino al %(d)s',
+    'paused': 'in pausa',
+    'Paid until': 'Pagato fino al',
+    'Set the date': 'Imposta la data',
+    'Remove from this page': 'Togli da questa pagina',
+    "No clinic yet. Add the first one below (DREAM's own copy too, with its own key).": 'Ancora nessuna clinica. Aggiungi la prima qui sotto (anche la copia di DREAM, con la sua chiave).',
+    'Add a clinic': 'Aggiungi una clinica',
+    "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic writes it into clinics/<name>.env). It is stored encrypted and never shown again.": 'La chiave di controllo è KARTELA_CONTROL_KEY nelle impostazioni di quella clinica (new_clinic la scrive in clinics/<nome>.env). Viene salvata cifrata e non viene più mostrata.',
+    'Control key': 'Chiave di controllo',
+    "Every clinic's copy: health, usage, paid until": 'La copia di ogni clinica: stato, utilizzo, pagato fino al',
+})
+PLURALS.update({'%(n)s open note to Kartela.': ('%(n)s nota aperta a Kartela.', '%(n)s note aperte a Kartela.')})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

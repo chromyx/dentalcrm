@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Kartela clinics" %}{% endblock %}
+{% block mobile_title %}{% translate "Kartela clinics" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Kartela clinics" %}</h1>
+<p class="muted">{% blocktranslate with n=grace_days %}Every clinic's copy, asked right now: its connections, the last 4 weeks of work and the date it is paid until. A new date works at once, with no Redeploy. After the date the clinic has {{ n }} days of grace, then its copy can only be read.{% endblocktranslate %}</p>
+
+{% for clinic, st in rows %}
+<section class="card">
+  <h2 style="margin-top:0">{{ clinic.name }} <small class="muted"><a href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a></small></h2>
+  {% if st.error %}
+    <p style="color:var(--danger);font-weight:600">{% translate "No answer from this copy" %}: {{ st.error }}</p>
+  {% else %}
+    <p>
+      {% if st.red %}<strong style="color:var(--danger)">{% translate "Not working" %}: {{ st.red|join:", " }}</strong>
+      {% else %}<strong style="color:var(--ok)">{% translate "Everything is running." %}</strong>{% endif %}
+      {% if st.version %}<small class="muted"> · {% translate "version" %} {{ st.version }}</small>{% endif %}
+    </p>
+    <p class="small">{% blocktranslate with p=st.totals.patients v=st.totals.visits r=st.totals.receipts l=st.totals.logins %}Last 4 weeks: {{ p }} new files, {{ v }} visits done, {{ r }} receipts, {{ l }} logins.{% endblocktranslate %}
+      {% if st.last_login %}{% blocktranslate with when=st.last_login|date:"d.m.Y H:i" %}Last login {{ when }}.{% endblocktranslate %}{% else %}{% translate "Nobody has logged in yet." %}{% endif %}
+      {% if st.open_notes %}{% blocktranslate count n=st.open_notes %}{{ n }} open note to Kartela.{% plural %}{{ n }} open notes to Kartela.{% endblocktranslate %}{% endif %}
+    </p>
+    <p>
+      {% if st.paid_until %}{% blocktranslate with d=st.paid_until|date:"d.m.Y" %}Paid until {{ d }}{% endblocktranslate %}{% else %}{% translate "No paid-until date: never paused" %}{% endif %}
+      {% if st.billing == "due" %}<span class="pill">{% translate "renewal due" %}</span>
+      {% elif st.billing == "overdue" %}<span class="pill" style="background:#fef3c7;color:#92400e">{% blocktranslate with d=st.billing_date|date:"d.m.Y" %}grace until {{ d }}{% endblocktranslate %}</span>
+      {% elif st.billing == "paused" %}<span class="pill" style="background:#fee2e2;color:#991b1b">{% translate "paused" %}</span>{% endif %}
+    </p>
+  {% endif %}
+  <form method="post" action="{% url 'core:clinic_paid_until' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+    {% csrf_token %}
+    <div class="field" style="margin:0"><label for="paid-{{ clinic.pk }}">{% translate "Paid until" %}</label>
+      <input id="paid-{{ clinic.pk }}" type="date" name="paid_until" value="{{ st.paid_until|date:'Y-m-d' }}"></div>
+    <button class="btn primary" type="submit">{% translate "Set the date" %}</button>
+  </form>
+  <form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" style="margin-top:10px">
+    {% csrf_token %}
+    <button class="btn small" type="submit">{% translate "Remove from this page" %}</button>
+  </form>
+</section>
+{% empty %}
+<p class="card muted">{% translate "No clinic yet. Add the first one below (DREAM's own copy too, with its own key)." %}</p>
+{% endfor %}
+
+<section class="card">
+  <h2 style="margin-top:0">{% translate "Add a clinic" %}</h2>
+  <p class="muted small">{% translate "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic writes it into clinics/<name>.env). It is stored encrypted and never shown again." %}</p>
+  <form method="post" class="form">
+    {% csrf_token %}
+    <div class="field"><label for="c-name">{% translate "Clinic" %}</label><input id="c-name" name="name" maxlength="100" required></div>
+    <div class="field"><label for="c-url">{% translate "Address" %}</label><input id="c-url" name="url" type="url" placeholder="https://smile.kartela.al" required></div>
+    <div class="field"><label for="c-key">{% translate "Control key" %}</label><input id="c-key" name="key" type="password" autocomplete="off" required></div>
+    <button class="btn primary" type="submit">{% translate "Add" %}</button>
+  </form>
+</section>
+{% endblock %}

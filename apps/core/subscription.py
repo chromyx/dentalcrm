@@ -1,4 +1,5 @@
-"""3.6 Billing, the technical part: each clinic's copy knows until when it is paid (PAID_UNTIL in Coolify).
+"""3.6 Billing, the technical part: each clinic's copy knows until when it is paid (set from Kartela's control page,
+apps/core/control.py, or PAID_UNTIL in Coolify).
 
 - 7 days before: the Owner sees a reminder;
 - after the date: everyone with Admin sees a warning for GRACE_DAYS;
@@ -18,7 +19,9 @@ REMIND_DAYS = 7
 
 def status(today=None):
     """None, "due", "overdue" or "paused", and the date it applies to."""
-    paid_until = getattr(settings, "PAID_UNTIL", None)
+    from .control import paid_until as stored
+
+    paid_until = stored()  # 5.2: the date set from Kartela's control page, else PAID_UNTIL
     if not paid_until:
         return None, None
     today = today or timezone.localdate()
@@ -32,7 +35,8 @@ def status(today=None):
     return None, None
 
 
-OPEN_WHEN_PAUSED = {"accounts", "set_language", "alive", "feedback"}  # logging in and out, language, keep-alive, a note to Kartela
+# logging in and out, language, keep-alive, a note to Kartela, and Kartela's control calls (to un-pause it)
+OPEN_WHEN_PAUSED = {"accounts", "set_language", "alive", "feedback", "control_paid_until"}
 
 
 class PausedMiddleware:

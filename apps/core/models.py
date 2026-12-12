@@ -237,3 +237,38 @@ class Feedback(models.Model):
 
     def __str__(self):
         return f"{self.created_at:%d.%m.%Y} {self.text[:40]}"
+
+
+class Subscription(models.Model):
+    """5.2: the paid-until date set from Kartela's control page, so no Redeploy is needed. Empty = PAID_UNTIL from the
+    hosting variables (or never paused). One row (pk 1)."""
+
+    paid_until = models.DateField(_("paid until"), null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Kartela subscription")
+
+    def __str__(self):
+        return f"paid until {self.paid_until or '-'}"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+
+class ManagedClinic(models.Model):
+    """5.3: one clinic's copy on Kartela's control page (only on the copy with KARTELA_OPERATOR on). The control key
+    is the KARTELA_CONTROL_KEY of that copy, stored encrypted (apps.core.secrets)."""
+
+    name = models.CharField(_("clinic"), max_length=100)
+    url = models.URLField(_("address"), help_text=_("e.g. https://smile.kartela.al"))
+    token_encrypted = models.TextField(blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    archived_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name

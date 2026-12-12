@@ -13,7 +13,9 @@ def test_new_clinic_writes_keys_and_checklist_once(tmp_path, capsys):
     assert len(env["DJANGO_SECRET_KEY"]) >= 50 and env["DJANGO_ADMIN_USERNAME"] == "arben"
     out = capsys.readouterr().out
     assert env["DJANGO_SECRET_KEY"] not in out and env["BACKUP_ENCRYPTION_KEY"] not in out
-    assert "smile-dent-backups" in (tmp_path / "smile-dent.md").read_text()
+    assert len(env["KARTELA_CONTROL_KEY"]) >= 40 and env["KARTELA_CONTROL_KEY"] not in out  # 5.2/5.3 control page
+    checklist = (tmp_path / "smile-dent.md").read_text()
+    assert "smile-dent-backups" in checklist and "Kartela clinics" in checklist
     call_command("new_clinic", "demo", domain="demo.kartela.al", demo=True, folder=str(tmp_path))
     assert "DEMO_SITE=true" in (tmp_path / "demo.env").read_text()
     call_command("new_clinic", "Dream", folder=str(tmp_path))  # no domain: <short name>.kartela.al
