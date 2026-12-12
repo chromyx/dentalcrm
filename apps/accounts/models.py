@@ -17,7 +17,7 @@ class User(AbstractUser):
 
     # What the person may do at the clinic (KT3). Django's own is_staff / is_superuser are kept for platform people
     # (Kartela's support): only they open Django's technical admin site.
-    role = models.CharField(_("role"), max_length=10, choices=Role.choices, default=Role.STAFF)
+    role = models.CharField(_("role"), max_length=10, choices=Role.choices, default=Role.STAFF, db_default=Role.STAFF)
 
     class Meta:
         db_table = "accounts_user"

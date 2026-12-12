@@ -192,6 +192,53 @@ On a copy of DREAM's newest backup:
 
 **Done when:** DREAM works on the Kartela base, and a new clinic can be installed from zero with no DREAM data.
 
+### Release checklist (KT13 part 3, prepared 2026-12-12) — nothing is merged or deployed without the owner's yes
+
+**A. Before (you, about 20 minutes)**
+
+- [ ] 1. The way back, as a tag. In PowerShell in the project folder (`main` today is `b2bf45e` or the board fix
+  `dbd9686`, whichever is live):
+  `git fetch` → `git tag dream-single-clinic origin/main` → `git push origin dream-single-clinic`
+- [ ] 2. Live site → Settings → Backups → **Back up now**, then **Test a restore now**: both green.
+- [ ] 3. Hetzner → the server → Snapshots → **Take snapshot** named `before-kartela` ([`HETZNER_KARTELA.md`](HETZNER_KARTELA.md) §3).
+- [ ] 4. Look at the before/after screenshots (PDF from 2026-12-12) and the new icons; say **yes** or what to change.
+- [ ] 5. Decide one Albanian word: today **Receipt** (the 80mm Klinika slip) and **Invoice** (the A4 copy) both say
+  "Fatura". The slip is not a fiscal invoice; "Dëftesë pagese" for the slip avoids confusion with the fiscal
+  "Faturë". Keep both as "Fatura", or change the slip?
+
+**B. DREAM's real data once more (me, with you on the PC)**
+
+- [ ] 6. Download the newest backup (Settings → Backups), restore it into a **test copy** on the PC, run `migrate`
+  with `kartela/base`, then the same check as part 2: record counts, the preventiv / receipt / visit PDFs, each role's
+  pages. Any difference → stop and fix first.
+
+**C. Release (me, only after your yes in the chat)**
+
+- [ ] 7. All tests green on `kartela/base`; merge `kartela/base` → `develop` → `main`; push.
+- [ ] 8. You: Coolify → the CRM → **Redeploy**; wait for the green "Running".
+
+**D. 10-point check on the live site (you, 15 minutes; I follow along)**
+
+- [ ] 1. Login page: Kartela on the left, DREAM's logo under it; log in.
+- [ ] 2. Klinika: a test walk-in patient → Save and show the receipt → **print on the Xprinter** (logo, K-number, QR).
+- [ ] 3. A preventiv PDF in Italian and euro: looks as before (logo, table, terms, price list, warranty PDF).
+- [ ] 4. Calendar: today's appointments, doctor colours, + to book.
+- [ ] 5. Finances: the month's numbers match yesterday's.
+- [ ] 6. A doctor's code at reception opens their own money.
+- [ ] 7. Settings → Backups → **Back up now**: green.
+- [ ] 8. Phone: the app icon is the Kartela K (an installed app may keep the old icon until it is removed and added again).
+- [ ] 9. Google Calendar: a new appointment appears in the same calendar as before ("Dream Dental CRM").
+- [ ] 10. Settings → History: your test steps are there; Settings → Users: you are **Owner**, reception is **Staff**.
+
+Then archive the test patient (Details → Archive).
+
+**E. The way back, if something is wrong**
+
+1. Coolify → Deployments → the previous deployment → **Redeploy** (1–2 minutes). Stage A's database changes only
+   **add** columns, and each new column has a default inside the database (test `test_way_back.py`), so the old version
+   keeps working on the new database: receipts, logins and everything else.
+2. Only if the data itself is damaged: restore the backup from step A2, or the Hetzner snapshot from A3.
+
 ---
 
 ## After Stage A: how we keep building
@@ -214,8 +261,8 @@ On a copy of DREAM's newest backup:
 | KT1 Rebrand | ✅ 2026-12-11 (code; owner checks screens) |
 | KT2 Clean base | ✅ 2026-12-11 (code) |
 | KT3 Real roles | ✅ 2026-12-11 (code; owner logs in as Owner, Admin, reception) |
-| KT12 Look and feel | 🟨 2026-12-11/12: colours, Inter, logo, UI kit, "/" to search, support card in the phone menu, speed (Patients, Finances, Today), before/after screenshots of 11 screens (computer + phone, sent to the owner as a PDF). Still: the owner looks at the screenshots; Albanian read by a person |
-| KT13 New clinic from zero + release | 🟨 2026-12-12: **1 ✅** new clinic from zero on an empty database; **2 ✅ on a copy made by today's live code** (not yet on DREAM's real newest backup: needs the owner's PC or the server); **3 ⬜** release waits for the owner's yes |
+| KT12 Look and feel | ✅ code 2026-12-12: colours, Inter, logo, UI kit, "/" to search, support card in the phone menu, speed (Patients, Finances, Today), before/after screenshots of 11 screens (PDF to the owner); last small things: cursor in the first field (computers), back links everywhere, brand README + one-colour marks + a sharper 32 px tab icon; Albanian of menu, Klinika and receipt read through (one open word: Receipt/Invoice both "Fatura", checklist A5). Owner: looks at the screenshots, marks odd words |
+| KT13 New clinic from zero + release | 🟨 2026-12-12: **1 ✅** new clinic from zero on an empty database; **2 ✅ on a copy made by today's live code** (not yet on DREAM's real newest backup: needs the owner's PC or the server); **3 ⬜** checklist ready (below, "Release checklist"); the release waits for the owner's yes. Found and fixed before it: the new columns had no database default, so going back to the old version would have broken receipts |
 
 ### What was built (2026-12-11, cloud session)
 

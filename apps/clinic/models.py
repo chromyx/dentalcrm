@@ -69,7 +69,7 @@ class Receipt(models.Model):
     visit = models.OneToOneField("visits.Visit", on_delete=models.PROTECT, related_name="receipt")
     year = models.PositiveSmallIntegerField()
     seq = models.PositiveIntegerField()
-    prefix = models.CharField(max_length=6, default="K")  # the clinic's prefix when it was made (Settings), kept for good
+    prefix = models.CharField(max_length=6, default="K", db_default="K")  # the clinic's prefix when it was made (Settings), kept for good
     # The QR opens /r/<token>/ without a login: long and random, never guessable; never written to the history.
     token = models.CharField(max_length=40, unique=True, default=new_token, editable=False)
     public = models.BooleanField(_("QR link works"), default=True)

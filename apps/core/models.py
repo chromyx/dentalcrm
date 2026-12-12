@@ -110,7 +110,7 @@ class ClinicSettings(models.Model):
         help_text=_("References look like P1026-MF: prefix, month and year, patient initials."),
     )
     receipt_prefix = models.CharField(
-        _("receipt number prefix"), max_length=6, default="K", blank=True,
+        _("receipt number prefix"), max_length=6, default="K", db_default="K", blank=True,
         help_text=_("Klinika receipts are numbered like K2026-0001. A change applies to new receipts only."),
     )
     followup_after_quote_days = models.PositiveSmallIntegerField(
