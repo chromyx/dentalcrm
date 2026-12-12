@@ -1,0 +1,18 @@
+"""3.1: new_clinic makes new keys and a filled-in checklist, never prints a secret, never overwrites."""
+
+import pytest
+from cryptography.fernet import Fernet
+from django.core.management import CommandError, call_command
+
+
+def test_new_clinic_writes_keys_and_checklist_once(tmp_path, capsys):
+    call_command("new_clinic", "Smile Dent", domain="crm.smile.al", owner="arben", folder=str(tmp_path))
+    env = dict(line.split("=", 1) for line in (tmp_path / "smile-dent.env").read_text().splitlines())
+    Fernet(env["BACKUP_ENCRYPTION_KEY"].encode())  # a valid backup key
+    assert env["DJANGO_ALLOWED_HOSTS"] == "crm.smile.al" and env["PRIVATE_STORAGE_BUCKET"] == "smile-dent-private"
+    assert len(env["DJANGO_SECRET_KEY"]) >= 50 and env["DJANGO_ADMIN_USERNAME"] == "arben"
+    out = capsys.readouterr().out
+    assert env["DJANGO_SECRET_KEY"] not in out and env["BACKUP_ENCRYPTION_KEY"] not in out
+    assert "smile-dent-backups" in (tmp_path / "smile-dent.md").read_text()
+    with pytest.raises(CommandError):  # the keys may already be in use: never overwritten
+        call_command("new_clinic", "smile-dent", domain="crm.smile.al", folder=str(tmp_path))

@@ -210,7 +210,7 @@
       </dl>
       <p><a class="btn" href="{% url 'people:edit' person.pk %}">{% translate "Edit details" %}</a>
         {% if is_admin %}<a class="btn" href="{% url 'people:merge' person.pk %}">{% translate "Merge with another file" %}</a>{% endif %}</p>
-      <h3 class="h3">{% translate "Lead and campaign" %}</h3>
+      {% if international_part or leads %}<h3 class="h3">{% translate "Lead and campaign" %}</h3>
       {% for lead in leads %}
         <div class="lead-row">
           <strong>{{ lead.received_at|date:"d.m.Y H:i" }}</strong> · {{ lead.source|default:"—" }} · {{ lead.get_stage_display }}
@@ -224,7 +224,7 @@
         </div>
       {% empty %}
         <p class="muted">{% translate "Added directly as a patient." %}</p>
-      {% endfor %}
+      {% endfor %}{% endif %}
       <p style="margin-top:12px"><a href="?tab=history#file-tabs">{% translate "Full history of changes" %} →</a></p>
       {% if user.is_superuser %}<p><a class="btn" href="{% url 'core:patient_export' person.pk %}">{% translate "Download everything about this patient (ZIP)" %}</a></p>{% endif %}
 

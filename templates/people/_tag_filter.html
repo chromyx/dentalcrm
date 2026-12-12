@@ -2,7 +2,7 @@
 <select name="tag" aria-label="{% translate 'Tag' %}">
   <option value="">{% translate "All tags" %}</option>
   <optgroup label="{% translate 'Set automatically' %}">
-    {% for t in tags %}{% if t.key %}<option value="{{ t.pk }}" {% if t.pk|stringformat:"s" == filters.tag %}selected{% endif %}>{{ t.label }}</option>{% endif %}{% endfor %}
+    {% for t in tags %}{% if t.key %}{% if international_part or t.key != "flight_booked" and t.key != "hotel_booked" %}<option value="{{ t.pk }}" {% if t.pk|stringformat:"s" == filters.tag %}selected{% endif %}>{{ t.label }}</option>{% endif %}{% endif %}{% endfor %}
   </optgroup>
   <optgroup label="{% translate 'Your tags' %}">
     {% for t in tags %}{% if not t.key %}<option value="{{ t.pk }}" {% if t.pk|stringformat:"s" == filters.tag %}selected{% endif %}>{{ t.name }}</option>{% endif %}{% endfor %}

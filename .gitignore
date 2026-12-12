@@ -22,3 +22,6 @@ celerybeat-schedule*
 
 # Old paper files: downloaded batches (patient photos) unzipped for reading; never tracked
 /paper_batches/
+
+# New clinics: keys made by `manage.py new_clinic` (password manager, never git)
+/clinics/

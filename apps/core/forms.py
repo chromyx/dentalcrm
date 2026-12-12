@@ -37,6 +37,11 @@ class PreventivDefaultsForm(forms.ModelForm):
             "pdf_total_color": forms.TextInput(attrs={"type": "color"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.international_part:
+            del self.fields["lead_stale_days"]  # leads are part of the international side (3.2)
+
     def clean_default_phone_region(self):
         import phonenumbers
 

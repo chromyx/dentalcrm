@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 13:20+0100\n"
+"POT-Creation-Date: 2026-12-12 14:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -848,43 +848,43 @@ msgid ""
 "end of every preventiv."
 msgstr "La clinica su Google Maps: recensioni e posizione. Stampato come link alla fine di ogni preventivo."
 
-#: apps/core/forms.py:45
+#: apps/core/forms.py:50
 msgid "Use a two-letter country code such as IT or AL."
 msgstr "Usa un codice paese di due lettere, come IT o AL."
 
-#: apps/core/forms.py:51
+#: apps/core/forms.py:56
 msgid "Use letters and numbers only."
 msgstr "Usa solo lettere e numeri."
 
-#: apps/core/forms.py:70
+#: apps/core/forms.py:75
 msgid "Choose a PDF file."
 msgstr "Scegli un file PDF."
 
-#: apps/core/forms.py:72
+#: apps/core/forms.py:77
 msgid "The PDF must be smaller than 10 MB."
 msgstr "Il PDF deve essere più piccolo di 10 MB."
 
-#: apps/core/forms.py:79
+#: apps/core/forms.py:84
 msgid "This file is not a readable PDF (or it is password protected)."
 msgstr "Questo file non è un PDF leggibile (o è protetto da password)."
 
-#: apps/core/forms.py:94 apps/core/forms.py:122
+#: apps/core/forms.py:99 apps/core/forms.py:127
 msgid "Choose an image file."
 msgstr "Scegli un file immagine."
 
-#: apps/core/forms.py:96
+#: apps/core/forms.py:101
 msgid "The logo must be smaller than 2 MB."
 msgstr "Il logo deve essere più piccolo di 2 MB."
 
-#: apps/core/forms.py:103 apps/core/forms.py:134 apps/core/images.py:28
+#: apps/core/forms.py:108 apps/core/forms.py:139 apps/core/images.py:28
 msgid "This file is not a readable image."
 msgstr "Questo file non è un'immagine leggibile."
 
-#: apps/core/forms.py:105 apps/core/forms.py:136
+#: apps/core/forms.py:110 apps/core/forms.py:141
 msgid "Use a PNG, JPEG or WEBP image."
 msgstr "Usa un'immagine PNG, JPEG o WEBP."
 
-#: apps/core/forms.py:124
+#: apps/core/forms.py:129
 msgid "The image must be smaller than 2 MB."
 msgstr "L'immagine deve essere più piccola di 2 MB."
 
@@ -1072,7 +1072,7 @@ msgid "note"
 msgstr "nota"
 
 #: apps/core/navigation.py:25 apps/people/models.py:346 templates/base.html:44
-#: templates/base.html:63 templates/clinic/home.html:85
+#: templates/base.html:64 templates/clinic/home.html:85
 #: templates/people/coming_up.html:6 templates/people/today.html:3
 #: templates/people/today.html:4 templates/people/today.html:7
 #: templates/visits/day.html:10
@@ -1080,7 +1080,7 @@ msgid "Today"
 msgstr "Oggi"
 
 #: apps/core/navigation.py:26 apps/marketing/lead_excel.py:245
-#: apps/marketing/models.py:124 templates/base.html:65
+#: apps/marketing/models.py:124 templates/base.html:66
 #: templates/core/data.html:20 templates/marketing/campaigns.html:26
 #: templates/marketing/campaigns.html:59 templates/people/lead_form.html:6
 #: templates/people/lead_list.html:3 templates/people/lead_list.html:4
@@ -1088,7 +1088,7 @@ msgstr "Oggi"
 msgid "Leads"
 msgstr "Contatti"
 
-#: apps/core/navigation.py:27 templates/base.html:74
+#: apps/core/navigation.py:27 templates/base.html:75
 #: templates/finance/doctors.html:39 templates/finance/my_money.html:31
 #: templates/finance/statement_pdf.html:38
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
@@ -1111,7 +1111,7 @@ msgstr "Preventivi"
 msgid "Finances"
 msgstr "Finanze"
 
-#: apps/core/navigation.py:30 templates/base.html:70
+#: apps/core/navigation.py:30 templates/base.html:71
 #: templates/core/settings.html:33 templates/gcal/google.html:7
 #: templates/people/today.html:68 templates/visits/book.html:6
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
@@ -1135,6 +1135,67 @@ msgstr "Campagne"
 #: templates/gcal/google.html:6 templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Impostazioni"
+
+#: apps/core/navigation.py:70
+msgid ""
+"Klinika is for patients who walk in. Press “+ New patient”, choose the "
+"doctor, tap the treatments, write what they paid and Save: the receipt "
+"prints at once. A patient who came before: search the name, then “New visit "
+"for this patient”."
+msgstr "Klinika è per i pazienti che entrano in clinica. Premi “+ Nuovo paziente”, scegli il medico, tocca i trattamenti, scrivi quanto hanno pagato e Salva: la ricevuta si stampa subito. Un paziente già venuto: cerca il nome, poi “Nuova visita per questo paziente”."
+
+#: apps/core/navigation.py:73
+msgid ""
+"Today shows what needs you today: the day's schedule, follow-ups that are "
+"due and preventivi waiting for an answer. Red tiles need attention first."
+msgstr "Oggi mostra ciò che serve oggi: il programma del giorno, i richiami in scadenza e i preventivi in attesa di risposta. I riquadri rossi vanno guardati per primi."
+
+#: apps/core/navigation.py:75
+msgid ""
+"Leads are people who asked for information and are not patients yet. Call or "
+"write, then log the contact; drag a card to change its stage. “Make patient” "
+"keeps everything."
+msgstr "I lead sono persone che hanno chiesto informazioni e non sono ancora pazienti. Chiama o scrivi, poi registra il contatto; trascina una scheda per cambiarne la fase. “Rendi paziente” conserva tutto."
+
+#: apps/core/navigation.py:77
+msgid ""
+"Every patient file has six tabs: Overview, Preventivi, Visits, Money, "
+"Documents and Details. Notes on the right are always visible. Search by name "
+"or phone."
+msgstr "Ogni scheda paziente ha sei schede: Riepilogo, Preventivi, Visite, Soldi, Documenti e Dati. Le note a destra sono sempre visibili. Cerca per nome o telefono."
+
+#: apps/core/navigation.py:79
+msgid ""
+"A preventiv is built from the price list: add treatments and teeth, a "
+"discount if any, then Save. “Save and mark as sent” locks it and keeps the "
+"PDF; a change later makes a new version and keeps the old one."
+msgstr "Un preventivo si costruisce dal listino: aggiungi trattamenti e denti, un eventuale sconto, poi Salva. “Salva e segna come inviato” lo blocca e conserva il PDF; una modifica successiva crea una nuova versione e tiene la vecchia."
+
+#: apps/core/navigation.py:81
+msgid ""
+"Finances shows the money of a period: what patients paid, what they still "
+"owe and the clinic's costs. Doctors shows what each doctor earned and was "
+"paid."
+msgstr "Finanze mostra i soldi di un periodo: quanto hanno pagato i pazienti, quanto devono ancora e i costi della clinica. Medici mostra quanto ha guadagnato e ricevuto ogni medico."
+
+#: apps/core/navigation.py:83
+msgid ""
+"The week's visits and appointments. “+” on a day books one; drag an "
+"appointment to another day to move it; click a day's title to see one column "
+"per doctor and print it."
+msgstr "Le visite e gli appuntamenti della settimana. “+” su un giorno ne prenota uno; trascina un appuntamento su un altro giorno per spostarlo; clicca il titolo di un giorno per vedere una colonna per medico e stamparla."
+
+#: apps/core/navigation.py:85
+msgid ""
+"Meta campaigns: how many leads each brought, what they cost and how many "
+"became patients."
+msgstr "Campagne Meta: quanti lead ha portato ognuna, quanto sono costati e quanti sono diventati pazienti."
+
+#: apps/core/navigation.py:86
+msgid ""
+"Clinic details, doctors, price list, users and backups. Start with “Getting "
+"started”: it lists what is still missing."
+msgstr "Dati della clinica, medici, listino, utenti e backup. Inizia da “Per iniziare”: elenca ciò che manca ancora."
 
 #: apps/core/views.py:97
 msgid "The login page had been open too long. Please log in again."
@@ -3105,7 +3166,7 @@ msgstr "Da pagare"
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:198 templates/base.html:79 templates/base.html:80
+#: apps/people/views.py:198 templates/base.html:80 templates/base.html:81
 #: templates/clinic/home.html:8 templates/clinic/receipt.html:18
 #: templates/clinic/register.html:3 templates/clinic/register.html:4
 #: templates/clinic/register.html:7 templates/people/patient_list.html:9
@@ -4243,23 +4304,27 @@ msgid ""
 "live clinic's numbers."
 msgstr "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica."
 
-#: templates/base.html:60
+#: templates/base.html:53
+msgid "Help"
+msgstr "Aiuto"
+
+#: templates/base.html:61
 msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
-#: templates/base.html:72 templates/catalogue/service_list.html:15
+#: templates/base.html:73 templates/catalogue/service_list.html:15
 msgid "Add"
 msgstr "Aggiungi"
 
-#: templates/base.html:76 templates/catalogue/service_list.html:34
+#: templates/base.html:77 templates/catalogue/service_list.html:34
 msgid "More"
 msgstr "Altro"
 
-#: templates/base.html:80
+#: templates/base.html:81
 msgid "full form"
 msgstr "modulo completo"
 
-#: templates/base.html:81
+#: templates/base.html:82
 msgid "Find a person to log a contact"
 msgstr "Trova una persona per registrare un contatto"
 

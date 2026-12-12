@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 13:20+0100\n"
+"POT-Creation-Date: 2026-12-12 14:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -848,43 +848,43 @@ msgid ""
 "end of every preventiv."
 msgstr "Klinika në Google Maps: vlerësimet dhe vendndodhja. Printohet si lidhje në fund të çdo preventivi."
 
-#: apps/core/forms.py:45
+#: apps/core/forms.py:50
 msgid "Use a two-letter country code such as IT or AL."
 msgstr "Përdorni një kod shteti me dy shkronja, si IT ose AL."
 
-#: apps/core/forms.py:51
+#: apps/core/forms.py:56
 msgid "Use letters and numbers only."
 msgstr "Përdorni vetëm shkronja dhe numra."
 
-#: apps/core/forms.py:70
+#: apps/core/forms.py:75
 msgid "Choose a PDF file."
 msgstr "Zgjidhni një skedar PDF."
 
-#: apps/core/forms.py:72
+#: apps/core/forms.py:77
 msgid "The PDF must be smaller than 10 MB."
 msgstr "PDF-ja duhet të jetë më e vogël se 10 MB."
 
-#: apps/core/forms.py:79
+#: apps/core/forms.py:84
 msgid "This file is not a readable PDF (or it is password protected)."
 msgstr "Ky skedar nuk është PDF e lexueshme (ose është i mbrojtur me fjalëkalim)."
 
-#: apps/core/forms.py:94 apps/core/forms.py:122
+#: apps/core/forms.py:99 apps/core/forms.py:127
 msgid "Choose an image file."
 msgstr "Zgjidhni një skedar figure."
 
-#: apps/core/forms.py:96
+#: apps/core/forms.py:101
 msgid "The logo must be smaller than 2 MB."
 msgstr "Logoja duhet të jetë më e vogël se 2 MB."
 
-#: apps/core/forms.py:103 apps/core/forms.py:134 apps/core/images.py:28
+#: apps/core/forms.py:108 apps/core/forms.py:139 apps/core/images.py:28
 msgid "This file is not a readable image."
 msgstr "Ky skedar nuk është figurë e lexueshme."
 
-#: apps/core/forms.py:105 apps/core/forms.py:136
+#: apps/core/forms.py:110 apps/core/forms.py:141
 msgid "Use a PNG, JPEG or WEBP image."
 msgstr "Përdorni një figurë PNG, JPEG ose WEBP."
 
-#: apps/core/forms.py:124
+#: apps/core/forms.py:129
 msgid "The image must be smaller than 2 MB."
 msgstr "Figura duhet të jetë më e vogël se 2 MB."
 
@@ -1072,7 +1072,7 @@ msgid "note"
 msgstr "shënim"
 
 #: apps/core/navigation.py:25 apps/people/models.py:346 templates/base.html:44
-#: templates/base.html:63 templates/clinic/home.html:85
+#: templates/base.html:64 templates/clinic/home.html:85
 #: templates/people/coming_up.html:6 templates/people/today.html:3
 #: templates/people/today.html:4 templates/people/today.html:7
 #: templates/visits/day.html:10
@@ -1080,7 +1080,7 @@ msgid "Today"
 msgstr "Sot"
 
 #: apps/core/navigation.py:26 apps/marketing/lead_excel.py:245
-#: apps/marketing/models.py:124 templates/base.html:65
+#: apps/marketing/models.py:124 templates/base.html:66
 #: templates/core/data.html:20 templates/marketing/campaigns.html:26
 #: templates/marketing/campaigns.html:59 templates/people/lead_form.html:6
 #: templates/people/lead_list.html:3 templates/people/lead_list.html:4
@@ -1088,7 +1088,7 @@ msgstr "Sot"
 msgid "Leads"
 msgstr "Leadet"
 
-#: apps/core/navigation.py:27 templates/base.html:74
+#: apps/core/navigation.py:27 templates/base.html:75
 #: templates/finance/doctors.html:39 templates/finance/my_money.html:31
 #: templates/finance/statement_pdf.html:38
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
@@ -1111,7 +1111,7 @@ msgstr "Preventivat"
 msgid "Finances"
 msgstr "Financat"
 
-#: apps/core/navigation.py:30 templates/base.html:70
+#: apps/core/navigation.py:30 templates/base.html:71
 #: templates/core/settings.html:33 templates/gcal/google.html:7
 #: templates/people/today.html:68 templates/visits/book.html:6
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
@@ -1135,6 +1135,67 @@ msgstr "Fushatat"
 #: templates/gcal/google.html:6 templates/marketing/meta.html:6
 msgid "Settings"
 msgstr "Cilësimet"
+
+#: apps/core/navigation.py:70
+msgid ""
+"Klinika is for patients who walk in. Press “+ New patient”, choose the "
+"doctor, tap the treatments, write what they paid and Save: the receipt "
+"prints at once. A patient who came before: search the name, then “New visit "
+"for this patient”."
+msgstr "Klinika është për pacientët që vijnë në klinikë. Shtypni “+ Pacient i ri”, zgjidhni doktorin, prekni trajtimet, shkruani sa pagoi dhe Ruaj: fatura printohet menjëherë. Një pacient që ka ardhur më parë: kërkoni emrin, pastaj “Vizitë e re për këtë pacient”."
+
+#: apps/core/navigation.py:73
+msgid ""
+"Today shows what needs you today: the day's schedule, follow-ups that are "
+"due and preventivi waiting for an answer. Red tiles need attention first."
+msgstr "Sot tregon çfarë ju duhet sot: programi i ditës, ndjekjet që duhen bërë dhe preventivat që presin përgjigje. Kutitë e kuqe kërkojnë vëmendje të parat."
+
+#: apps/core/navigation.py:75
+msgid ""
+"Leads are people who asked for information and are not patients yet. Call or "
+"write, then log the contact; drag a card to change its stage. “Make patient” "
+"keeps everything."
+msgstr "Leadet janë njerëz që kërkuan informacion dhe nuk janë ende pacientë. Telefononi ose shkruani, pastaj regjistroni kontaktin; tërhiqni një kartë për t'i ndryshuar fazën. “Bëje pacient” ruan gjithçka."
+
+#: apps/core/navigation.py:77
+msgid ""
+"Every patient file has six tabs: Overview, Preventivi, Visits, Money, "
+"Documents and Details. Notes on the right are always visible. Search by name "
+"or phone."
+msgstr "Çdo kartelë pacienti ka gjashtë skeda: Përmbledhje, Preventivat, Vizitat, Paratë, Dokumentet dhe Detajet. Shënimet djathtas shihen gjithmonë. Kërkoni me emër ose telefon."
+
+#: apps/core/navigation.py:79
+msgid ""
+"A preventiv is built from the price list: add treatments and teeth, a "
+"discount if any, then Save. “Save and mark as sent” locks it and keeps the "
+"PDF; a change later makes a new version and keeps the old one."
+msgstr "Një preventiv ndërtohet nga lista e çmimeve: shtoni trajtimet dhe dhëmbët, një zbritje nëse ka, pastaj Ruaj. “Ruaj dhe shëno si të dërguar” e kyç dhe ruan PDF-në; një ndryshim më vonë bën një version të ri dhe mban të vjetrin."
+
+#: apps/core/navigation.py:81
+msgid ""
+"Finances shows the money of a period: what patients paid, what they still "
+"owe and the clinic's costs. Doctors shows what each doctor earned and was "
+"paid."
+msgstr "Financat tregon paratë e një periudhe: sa paguan pacientët, sa u kanë mbetur dhe shpenzimet e klinikës. Doktorët tregon sa fitoi dhe sa mori çdo doktor."
+
+#: apps/core/navigation.py:83
+msgid ""
+"The week's visits and appointments. “+” on a day books one; drag an "
+"appointment to another day to move it; click a day's title to see one column "
+"per doctor and print it."
+msgstr "Vizitat dhe takimet e javës. “+” në një ditë rezervon një takim; tërhiqni një takim në një ditë tjetër për ta zhvendosur; klikoni titullin e një dite për të parë një kolonë për çdo doktor dhe për ta printuar."
+
+#: apps/core/navigation.py:85
+msgid ""
+"Meta campaigns: how many leads each brought, what they cost and how many "
+"became patients."
+msgstr "Fushatat Meta: sa leade solli secila, sa kushtuan dhe sa u bënë pacientë."
+
+#: apps/core/navigation.py:86
+msgid ""
+"Clinic details, doctors, price list, users and backups. Start with “Getting "
+"started”: it lists what is still missing."
+msgstr "Të dhënat e klinikës, doktorët, lista e çmimeve, përdoruesit dhe kopjet rezervë. Filloni me “Për të filluar”: tregon çfarë mungon ende."
 
 #: apps/core/views.py:97
 msgid "The login page had been open too long. Please log in again."
@@ -3105,7 +3166,7 @@ msgstr "Mbetet për t'u paguar"
 msgid "Patient created."
 msgstr "Pacienti u krijua."
 
-#: apps/people/views.py:198 templates/base.html:79 templates/base.html:80
+#: apps/people/views.py:198 templates/base.html:80 templates/base.html:81
 #: templates/clinic/home.html:8 templates/clinic/receipt.html:18
 #: templates/clinic/register.html:3 templates/clinic/register.html:4
 #: templates/clinic/register.html:7 templates/people/patient_list.html:9
@@ -4243,23 +4304,27 @@ msgid ""
 "live clinic's numbers."
 msgstr "Kopje prove në këtë kompjuter: të dhëna shembull dhe pagesa prove, jo shifrat e vërteta të klinikës."
 
-#: templates/base.html:60
+#: templates/base.html:53
+msgid "Help"
+msgstr "Ndihmë"
+
+#: templates/base.html:61
 msgid "Quick navigation"
 msgstr "Lëvizje e shpejtë"
 
-#: templates/base.html:72 templates/catalogue/service_list.html:15
+#: templates/base.html:73 templates/catalogue/service_list.html:15
 msgid "Add"
 msgstr "Shto"
 
-#: templates/base.html:76 templates/catalogue/service_list.html:34
+#: templates/base.html:77 templates/catalogue/service_list.html:34
 msgid "More"
 msgstr "Më shumë"
 
-#: templates/base.html:80
+#: templates/base.html:81
 msgid "full form"
 msgstr "formular i plotë"
 
-#: templates/base.html:81
+#: templates/base.html:82
 msgid "Find a person to log a contact"
 msgstr "Gjej një person për të shënuar një kontakt"
 

@@ -50,6 +50,7 @@
     <main class="content">
       {% if is_local %}<div class="local-strip" role="note">{% translate "Local test copy on this computer: sample data and test payments, not the live clinic's numbers." %}</div>{% endif %}
       <div class="live-banner" id="live-banner" role="status" hidden></div>
+      {% if page_help %}<details class="page-help no-print"><summary aria-label="{% translate 'Help' %}">?</summary><p>{{ page_help }}</p></details>{% endif %}
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </main>

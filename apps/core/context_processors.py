@@ -2,7 +2,7 @@ from django.conf import settings
 from django.utils.functional import SimpleLazyObject
 
 from .models import ClinicSettings
-from .navigation import NAV, active_slug
+from .navigation import HELP, NAV, active_slug
 
 
 def navigation(request):
@@ -16,8 +16,9 @@ def navigation(request):
     if not international:
         # shortcut: only the menu changes, old links still open; block the pages too if a clinic asks
         items = [item for item in items if item.slug not in INTERNATIONAL_SLUGS]
-    return {"nav_items": items, "nav_active": active_slug(request), "nav_counts": SimpleLazyObject(_counts),
-            "is_admin": admin, "international_part": international}
+    slug = active_slug(request)
+    return {"nav_items": items, "nav_active": slug, "nav_counts": SimpleLazyObject(_counts),
+            "is_admin": admin, "international_part": international, "page_help": HELP.get(slug)}
 
 
 INTERNATIONAL_SLUGS = {"leads", "campaigns"}  # the part a local-only clinic switches off (plan 2026-12-11, D7)

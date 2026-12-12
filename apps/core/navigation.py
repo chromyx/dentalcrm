@@ -63,3 +63,26 @@ def active_slug(request):
         if not item.planned_step and item.url_name == match.view_name:
             return item.slug
     return ""
+
+
+# 3.3: the "?" at the top of every page, one short help per menu section (in the user's language).
+HELP = {
+    "clinic": _("Klinika is for patients who walk in. Press “+ New patient”, choose the doctor, tap the treatments, write "
+                "what they paid and Save: the receipt prints at once. A patient who came before: search the name, then "
+                "“New visit for this patient”."),
+    "dashboard": _("Today shows what needs you today: the day's schedule, follow-ups that are due and preventivi waiting "
+                   "for an answer. Red tiles need attention first."),
+    "leads": _("Leads are people who asked for information and are not patients yet. Call or write, then log the "
+               "contact; drag a card to change its stage. “Make patient” keeps everything."),
+    "patients": _("Every patient file has six tabs: Overview, Preventivi, Visits, Money, Documents and Details. Notes on "
+                  "the right are always visible. Search by name or phone."),
+    "quotations": _("A preventiv is built from the price list: add treatments and teeth, a discount if any, then Save. "
+                    "“Save and mark as sent” locks it and keeps the PDF; a change later makes a new version and keeps the old one."),
+    "finance": _("Finances shows the money of a period: what patients paid, what they still owe and the clinic's costs. "
+                 "Doctors shows what each doctor earned and was paid."),
+    "calendar": _("The week's visits and appointments. “+” on a day books one; drag an appointment to another day to "
+                  "move it; click a day's title to see one column per doctor and print it."),
+    "campaigns": _("Meta campaigns: how many leads each brought, what they cost and how many became patients."),
+    "settings": _("Clinic details, doctors, price list, users and backups. Start with “Getting started”: it lists what is "
+                  "still missing."),
+}

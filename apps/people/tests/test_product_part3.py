@@ -201,3 +201,27 @@ def test_staff_cannot_merge(client, django_user_model, arta):
     other = Person.objects.create(first_name="Other")
     assert client.post(reverse("people:merge", args=[arta.pk]), {"other": other.pk}).status_code == 403
     assert Person.objects.get(pk=other.pk).merged_into is None
+
+
+def test_a_local_only_clinic_sees_no_leads_flights_or_meta(owner, arta):
+    clinic = ClinicSettings.get()
+    clinic.international_part = False
+    clinic.save()
+    today = owner.get(reverse("core:home")).content.decode()
+    assert 'id="newleads"' not in today and "No answer, nothing planned" not in today
+    assert "Flight booked" not in owner.get(reverse("people:patient_list")).content.decode()
+    assert "category=flight" not in owner.get(reverse("people:detail", args=[arta.pk]) + "?tab=money").content.decode()
+    assert "Lead and campaign" not in owner.get(reverse("people:detail", args=[arta.pk]) + "?tab=details").content.decode()
+    settings_page = owner.get(reverse("core:settings")).content.decode()
+    assert reverse("marketing:meta") not in settings_page
+
+
+def test_every_menu_page_has_a_short_help_in_albanian(owner):
+    from apps.core.navigation import HELP
+
+    owner.post(reverse("set_language"), {"language": "sq"})
+    for name in ("clinic:home", "people:patient_list", "quotations:list", "visits:calendar", "core:settings"):
+        page = owner.get(reverse(name)).content.decode()
+        assert 'class="page-help' in page, name
+    assert "Pacient i ri" in owner.get(reverse("clinic:home")).content.decode()
+    assert set(HELP) >= {"clinic", "dashboard", "patients", "quotations", "finance", "calendar", "settings"}

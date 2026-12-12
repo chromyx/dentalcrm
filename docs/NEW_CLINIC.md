@@ -10,6 +10,14 @@
 | **Own Hetzner server** (recommended for a clinic paying you) | Default; strongest separation | ≈ €6–9 / month |
 | Another Coolify **project** on an existing server | Small clinics, if the server has room (8 GB RAM for 2–3 clinics) | Shared server cost |
 
+## Start here: one command
+```
+docker compose exec web python manage.py new_clinic <short-name> --domain crm.theirclinic.al --owner <login> --name "Their Clinic"
+```
+It writes `clinics/<short-name>.env` (every Coolify variable, with **new** keys made for this clinic; only the values
+Hetzner, Cloudflare and Backblaze give are left as FILL-IN) and `clinics/<short-name>.md` (the checklist below with
+their names filled in). `clinics/` is never committed; move the keys into the password manager.
+
 ## Checklist (about an hour)
 1. **Server:** Phases 1–2 of [DEPLOY.md](DEPLOY.md). Or, on an existing server, a **new Coolify project** named after the clinic.
 2. **Storage:** a new R2 bucket (`<clinic>-private`) and a new B2 bucket (`<clinic>-backups`), each with **its own keys**. Never reuse another clinic's.

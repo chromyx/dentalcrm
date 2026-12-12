@@ -173,7 +173,8 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   pushed to `develop` and `main`. 2.1 ✅ security pass: Django 5.2.20 and small updates; scripts read the CSRF token
   from `<body data-csrf>` (the cookie is HttpOnly: calendar drag and the keep-alive ping were failing); lab mail only
   from a checked sender; lab bill size limit. 2.2 ✅ System check shows every connection's last result; 08:00 e-mail to
-  the Owner when one is red (needs `EMAIL_URL` in Coolify).
+  the Owner when one is red (needs `EMAIL_URL` in Coolify). 3.1 ✅ `manage.py new_clinic` (keys + checklist in
+  git-ignored `clinics/`); 3.2 ✅ a local-only clinic sees no leads, flights, Meta; 3.3 ✅ "?" help on every page.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

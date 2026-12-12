@@ -2087,6 +2087,19 @@ IT.update({  # 2026-12-12: 2.2 health page
     'The last result of every job that talks to another service. Only what is set up is shown. When something is red, the Owner gets an e-mail at 08:00 (once a day, if e-mail is set up: EMAIL_URL).': "L'ultimo risultato di ogni lavoro che parla con un altro servizio. Si vede solo ciò che è configurato. Quando qualcosa è rosso, il Proprietario riceve un'e-mail alle 08:00 (una volta al giorno, se l'e-mail è configurata: EMAIL_URL).",
 })
 
+IT.update({  # 2026-12-12: 3.3 help on every page
+    'Klinika is for patients who walk in. Press “+ New patient”, choose the doctor, tap the treatments, write what they paid and Save: the receipt prints at once. A patient who came before: search the name, then “New visit for this patient”.': 'Klinika è per i pazienti che entrano in clinica. Premi “+ Nuovo paziente”, scegli il medico, tocca i trattamenti, scrivi quanto hanno pagato e Salva: la ricevuta si stampa subito. Un paziente già venuto: cerca il nome, poi “Nuova visita per questo paziente”.',
+    "Today shows what needs you today: the day's schedule, follow-ups that are due and preventivi waiting for an answer. Red tiles need attention first.": 'Oggi mostra ciò che serve oggi: il programma del giorno, i richiami in scadenza e i preventivi in attesa di risposta. I riquadri rossi vanno guardati per primi.',
+    'Leads are people who asked for information and are not patients yet. Call or write, then log the contact; drag a card to change its stage. “Make patient” keeps everything.': 'I lead sono persone che hanno chiesto informazioni e non sono ancora pazienti. Chiama o scrivi, poi registra il contatto; trascina una scheda per cambiarne la fase. “Rendi paziente” conserva tutto.',
+    'Every patient file has six tabs: Overview, Preventivi, Visits, Money, Documents and Details. Notes on the right are always visible. Search by name or phone.': 'Ogni scheda paziente ha sei schede: Riepilogo, Preventivi, Visite, Soldi, Documenti e Dati. Le note a destra sono sempre visibili. Cerca per nome o telefono.',
+    'A preventiv is built from the price list: add treatments and teeth, a discount if any, then Save. “Save and mark as sent” locks it and keeps the PDF; a change later makes a new version and keeps the old one.': 'Un preventivo si costruisce dal listino: aggiungi trattamenti e denti, un eventuale sconto, poi Salva. “Salva e segna come inviato” lo blocca e conserva il PDF; una modifica successiva crea una nuova versione e tiene la vecchia.',
+    "Finances shows the money of a period: what patients paid, what they still owe and the clinic's costs. Doctors shows what each doctor earned and was paid.": 'Finanze mostra i soldi di un periodo: quanto hanno pagato i pazienti, quanto devono ancora e i costi della clinica. Medici mostra quanto ha guadagnato e ricevuto ogni medico.',
+    "The week's visits and appointments. “+” on a day books one; drag an appointment to another day to move it; click a day's title to see one column per doctor and print it.": 'Le visite e gli appuntamenti della settimana. “+” su un giorno ne prenota uno; trascina un appuntamento su un altro giorno per spostarlo; clicca il titolo di un giorno per vedere una colonna per medico e stamparla.',
+    'Meta campaigns: how many leads each brought, what they cost and how many became patients.': 'Campagne Meta: quanti lead ha portato ognuna, quanto sono costati e quanti sono diventati pazienti.',
+    'Clinic details, doctors, price list, users and backups. Start with “Getting started”: it lists what is still missing.': 'Dati della clinica, medici, listino, utenti e backup. Inizia da “Per iniziare”: elenca ciò che manca ancora.',
+    'Help': 'Aiuto',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

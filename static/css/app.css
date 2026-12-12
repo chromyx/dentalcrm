@@ -1131,3 +1131,11 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .day-cols { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .cal-item { break-inside: avoid; }
 }
+
+/* 3.3 the "?" help at the top right of every page */
+.page-help { float: right; position: relative; z-index: 5; margin: 0 0 8px 8px; }
+.page-help summary { list-style: none; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; display: grid;
+  place-items: center; font-weight: 700; border: 1px solid var(--line); background: var(--card, #fff); }
+.page-help summary::-webkit-details-marker { display: none; }
+.page-help p { position: absolute; right: 0; top: 34px; width: min(320px, 80vw); margin: 0; padding: 12px;
+  background: var(--card, #fff); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }

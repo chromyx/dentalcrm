@@ -1966,6 +1966,19 @@ SQ.update({  # 2026-12-12: 2.2 health page
     'The last result of every job that talks to another service. Only what is set up is shown. When something is red, the Owner gets an e-mail at 08:00 (once a day, if e-mail is set up: EMAIL_URL).': 'Rezultati i fundit i çdo pune që lidhet me një shërbim tjetër. Shfaqet vetëm ajo që është konfiguruar. Kur diçka është e kuqe, Pronari merr një e-mail në 08:00 (një herë në ditë, nëse e-maili është konfiguruar: EMAIL_URL).',
 })
 
+SQ.update({  # 2026-12-12: 3.3 help on every page
+    'Klinika is for patients who walk in. Press “+ New patient”, choose the doctor, tap the treatments, write what they paid and Save: the receipt prints at once. A patient who came before: search the name, then “New visit for this patient”.': 'Klinika është për pacientët që vijnë në klinikë. Shtypni “+ Pacient i ri”, zgjidhni doktorin, prekni trajtimet, shkruani sa pagoi dhe Ruaj: fatura printohet menjëherë. Një pacient që ka ardhur më parë: kërkoni emrin, pastaj “Vizitë e re për këtë pacient”.',
+    "Today shows what needs you today: the day's schedule, follow-ups that are due and preventivi waiting for an answer. Red tiles need attention first.": 'Sot tregon çfarë ju duhet sot: programi i ditës, ndjekjet që duhen bërë dhe preventivat që presin përgjigje. Kutitë e kuqe kërkojnë vëmendje të parat.',
+    'Leads are people who asked for information and are not patients yet. Call or write, then log the contact; drag a card to change its stage. “Make patient” keeps everything.': "Leadet janë njerëz që kërkuan informacion dhe nuk janë ende pacientë. Telefononi ose shkruani, pastaj regjistroni kontaktin; tërhiqni një kartë për t'i ndryshuar fazën. “Bëje pacient” ruan gjithçka.",
+    'Every patient file has six tabs: Overview, Preventivi, Visits, Money, Documents and Details. Notes on the right are always visible. Search by name or phone.': 'Çdo kartelë pacienti ka gjashtë skeda: Përmbledhje, Preventivat, Vizitat, Paratë, Dokumentet dhe Detajet. Shënimet djathtas shihen gjithmonë. Kërkoni me emër ose telefon.',
+    'A preventiv is built from the price list: add treatments and teeth, a discount if any, then Save. “Save and mark as sent” locks it and keeps the PDF; a change later makes a new version and keeps the old one.': 'Një preventiv ndërtohet nga lista e çmimeve: shtoni trajtimet dhe dhëmbët, një zbritje nëse ka, pastaj Ruaj. “Ruaj dhe shëno si të dërguar” e kyç dhe ruan PDF-në; një ndryshim më vonë bën një version të ri dhe mban të vjetrin.',
+    "Finances shows the money of a period: what patients paid, what they still owe and the clinic's costs. Doctors shows what each doctor earned and was paid.": 'Financat tregon paratë e një periudhe: sa paguan pacientët, sa u kanë mbetur dhe shpenzimet e klinikës. Doktorët tregon sa fitoi dhe sa mori çdo doktor.',
+    "The week's visits and appointments. “+” on a day books one; drag an appointment to another day to move it; click a day's title to see one column per doctor and print it.": 'Vizitat dhe takimet e javës. “+” në një ditë rezervon një takim; tërhiqni një takim në një ditë tjetër për ta zhvendosur; klikoni titullin e një dite për të parë një kolonë për çdo doktor dhe për ta printuar.',
+    'Meta campaigns: how many leads each brought, what they cost and how many became patients.': 'Fushatat Meta: sa leade solli secila, sa kushtuan dhe sa u bënë pacientë.',
+    'Clinic details, doctors, price list, users and backups. Start with “Getting started”: it lists what is still missing.': 'Të dhënat e klinikës, doktorët, lista e çmimeve, përdoruesit dhe kopjet rezervë. Filloni me “Për të filluar”: tregon çfarë mungon ende.',
+    'Help': 'Ndihmë',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

@@ -36,9 +36,9 @@ Session log line in `CLAUDE.md`, push at once. The next seat does `git pull` and
 
 | # | What | Size | Done |
 |---|---|---|---|
-| 3.1 | **New clinic in one hour:** a script that makes a new copy (`NEW_CLINIC.md` made automatic: keys, buckets, first admin) | 1–2 | |
-| 3.2 | **Clinic without the international part:** check every screen with it switched off | 1 | |
-| 3.3 | **Help inside the program:** a short Albanian "?" on each page | 1 | |
+| 3.1 | **New clinic in one hour:** a script that makes a new copy (`NEW_CLINIC.md` made automatic: keys, buckets, first admin) | 1–2 | ✅ 2026-12-12 — `manage.py new_clinic <name> --domain … --owner …` (`apps/core/management/commands/new_clinic.py`) writes `clinics/<name>.env` (new secret and backup keys, bucket names, FILL-IN for what Hetzner/Cloudflare/Backblaze give) and `clinics/<name>.md` (checklist with names); `clinics/` is git-ignored. Buckets and Coolify are still made by hand (their accounts) |
+| 3.2 | **Clinic without the international part:** check every screen with it switched off | 1 | ✅ 2026-12-12 — with Clinic details → international part off: no leads on Today, no Flight/Hotel filter or buttons, no Meta card, no lead setting, no Lead and campaign on Details (unless the patient came as a lead) |
+| 3.3 | **Help inside the program:** a short Albanian "?" on each page | 1 | ✅ 2026-12-12 — `core.navigation.HELP` (one text per menu section, EN/IT/SQ naming the real buttons), shown by `page_help` in `base.html` (`.page-help` in `app.css`) |
 | 3.4 | **Demo site** with made-up Albanian patients (local version of `load_pitch_demo`), reset every night | ½ | |
 | 3.5 | **Kartela website**: what it does, price, "ask for a demo" form | 1 | |
 | 3.6 | **Billing:** monthly invoice to each clinic, reminder, the copy paused after a grace period | 1 | |
