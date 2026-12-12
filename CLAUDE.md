@@ -128,7 +128,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **3.7 Albanian pitch video**: scripts first, then still frames for the owner before any render). The owner's
+**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (Stages 1–3 built; **3.7 videos wait for the owner's voice choice**; next is Stage 4, pilot support). The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
@@ -177,7 +177,8 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   git-ignored `clinics/`); 3.2 ✅ a local-only clinic sees no leads, flights, Meta; 3.3 ✅ "?" help on every page.
   2.3 ✅ browser tests in `e2e/` (`docker compose --profile e2e run --rm e2e`, 4 passed); 2.4 ✅ ACCEPTANCE.md mapped to
   tests. 3.4 ✅ `load_local_demo` + nightly reset on a DEMO_SITE copy; 3.5 ✅ `website/index.html`; 3.6 ✅ PAID_UNTIL,
-  reminder, grace, pause (invoices are the owner's).
+  reminder, grace, pause (invoices are the owner's). 3.7 🟨 Albanian pitch + 5 how-to scripts in `docs/pitch/`; the
+  owner chooses the voice, then still frames, then render.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

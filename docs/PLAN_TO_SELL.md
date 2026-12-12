@@ -42,7 +42,7 @@ Session log line in `CLAUDE.md`, push at once. The next seat does `git pull` and
 | 3.4 | **Demo site** with made-up Albanian patients (local version of `load_pitch_demo`), reset every night | ½ | ✅ 2026-12-12 — `manage.py load_local_demo [--reset]` (24 Albanian walk-in patients through `clinic.services.register`, all SAMPLE); `DEMO_SITE=true` schedules `core.demo_reset` at 03:00; `DEMO_PASSWORD` makes the login `demo` (Admin); `new_clinic --demo` prepares the copy |
 | 3.5 | **Kartela website**: what it does, price, "ask for a demo" form | 1 | ✅ 2026-12-12 — `website/index.html`, one static Albanian page (own Kartela look, not DREAM's), the form opens WhatsApp with the message written; prices and contacts at the top of the file. Hosting: OWNER_LIST B |
 | 3.6 | **Billing:** monthly invoice to each clinic, reminder, the copy paused after a grace period | 1 | ✅ 2026-12-12 (technical part) — `apps/core/subscription.py`: `PAID_UNTIL` + `PAID_GRACE_DAYS` (14) in Coolify; reminder to the Owner 7 days before, warning in the grace period, then `PausedMiddleware` refuses every save except login/logout (reading and exports stay open). The invoices themselves are fiscal: the owner's (OWNER_LIST B) |
-| 3.7 | **Pitch video in Albanian** (today's is in English) + 5 short how-to videos | 1 | |
+| 3.7 | **Pitch video in Albanian** (today's is in English) + 5 short how-to videos | 1 || 🟨 2026-12-12 — scripts done: `docs/pitch/SCRIPT_SQ.md` (3½-min pitch for local clinics) and `docs/pitch/HOWTO_SQ.md` (5 how-tos), Albanian labels checked against the program. **Waiting on the owner:** who speaks (Kokoro has no Albanian voice), then still frames to approve, then the render |
 
 ## Stage 4 — Pilot support
 
