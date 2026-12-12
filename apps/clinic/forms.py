@@ -14,7 +14,7 @@ from apps.quotations.services import parse_teeth
 
 from apps.core import secrets as crypto
 
-from .models import Doctor, Receipt, WhatsAppSettings
+from .models import Doctor, Receipt, LabMailbox, WhatsAppSettings
 
 PHOTO_FOLDERS = [("xray", gettext_lazy("X-ray")), ("before", gettext_lazy("Photo before")),
                  ("after", gettext_lazy("Photo after"))]
@@ -43,6 +43,30 @@ class WhatsAppForm(forms.ModelForm):
     def save(self, commit=True):
         if self.cleaned_data.get("token"):
             self.instance.token_encrypted = crypto.encrypt(self.cleaned_data["token"].strip())
+        return super().save(commit)
+
+
+class LabMailboxForm(forms.ModelForm):
+    """Settings → Lab mailbox (1.5). Like WhatsApp: the password is never shown again, an empty box keeps it."""
+
+    password = forms.CharField(label=gettext_lazy("app password"), required=False, widget=forms.PasswordInput,
+                               help_text=gettext_lazy("Gmail: Google account → Security → App passwords. "
+                                                      "Leave empty to keep the saved one."))
+
+    class Meta:
+        model = LabMailbox
+        fields = ["active", "host", "username", "senders"]
+
+    def clean(self):
+        data = super().clean()
+        if data.get("active") and not (data.get("username") and data.get("senders")
+                                       and (data.get("password") or self.instance.password_encrypted)):
+            raise forms.ValidationError(_("Fill in the address, the app password and the lab's addresses first."))
+        return data
+
+    def save(self, commit=True):
+        if self.cleaned_data.get("password"):
+            self.instance.password_encrypted = crypto.encrypt(self.cleaned_data["password"].strip())
         return super().save(commit)
 
 

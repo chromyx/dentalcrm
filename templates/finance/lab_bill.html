@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Lab bill" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:costs' %}">← {% translate "Clinic costs" %}</a></p>
+<h1>{% translate "Lab bill" %}</h1>
+<form method="post" enctype="multipart/form-data" class="form card">
+  {% csrf_token %}
+  <p class="muted small">{% translate "The lab's monthly bill as a PDF. The CRM reads its lines; you check each one, then save them as clinic costs. Nothing is saved before you press Save." %}</p>
+  <input type="file" name="pdf" accept="application/pdf" required>
+  <button class="btn" type="submit">{% translate "Read the bill" %}</button>
+</form>
+{% if pending %}
+<form method="post" class="form card">
+  {% csrf_token %}<input type="hidden" name="action" value="save">
+  <h2>{% translate "Check the lines" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Work" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+    <tbody>{% for r in lines %}
+      <tr><td><input type="date" name="date" value="{{ r.date }}"></td><td><input name="description" value="{{ r.description }}" style="width:100%"></td>
+        <td class="num"><input name="amount" value="{{ r.amount }}" inputmode="decimal" style="max-width:120px"></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <p>{% translate "Sum of the lines read" %}: <strong>{{ sum }}</strong>{% if total is not None %} · {% translate "Bill total" %}: <strong>{{ total }}</strong>
+    {% if total != sum %}<span class="error">{% translate "The lines don't add up to the bill's total: check them." %}</span>{% else %}✓{% endif %}{% endif %}</p>
+  <div class="qb-head">
+    <label>{% translate "Bill date" %}<input type="date" name="bill_date" required></label>
+    <label>{% translate "Type" %}<input name="kind" value="{% translate 'Dental lab' %}"></label>
+    <label>{% translate "Currency" %}<select name="currency"><option value="ALL">Lek</option><option value="EUR">EUR</option></select></label>
+  </div>
+  <label class="qb-check"><input type="checkbox" name="one_cost"> {% translate "One cost for the whole bill (instead of one per line)" %}</label>
+  <p><button class="btn primary" type="submit">{% translate "Save as clinic costs" %}</button></p>
+</form>
+{% endif %}
+{% endblock %}

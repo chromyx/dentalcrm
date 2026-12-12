@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Lab mailbox" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Lab mailbox" %}</h1>
+<p class="muted">{% translate "Every 5 minutes the CRM reads this mailbox. An e-mail from the lab whose subject names the patient (name and surname, a phone helps) is filed in Documents → X-rays and scans; links (WeTransfer, portals) are saved as links. No patient with that name: a new file is opened. Two with the same name: nothing is guessed, it waits on Klinika. 3D files (STL, DICOM) are not stored yet: open the lab's e-mail for them." %}</p>
+{% if box.ready %}<p class="good-text"><strong>✓ {% translate "The lab mailbox is read." %}</strong>{% if box.last_checked %} {% translate "Last checked" %} {{ box.last_checked|date:"d.m.Y H:i" }}{% endif %}</p>
+{% else %}<p><strong>{% translate "Off." %}</strong> {% translate "Steps: docs/PLAN_LAB_EMAIL.md." %}</p>{% endif %}
+{% if box.last_error %}<div class="error">{% translate "Last error" %}: {{ box.last_error }}</div>{% endif %}
+
+<form method="post" class="form card">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  {% for field in form %}
+    <div class="field">
+      {% if field.name == "active" %}<label>{{ field }} {{ field.label|capfirst }}</label>
+      {% else %}<label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if field.name == "password" and box.password_encrypted %} <span class="muted">({% translate "saved" %})</span>{% endif %}</label>{{ field }}{% endif %}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn primary" type="submit">{% translate "Save" %}</button>
+</form>
+
+<section class="card">
+  <h2>{% translate "Last e-mails from the lab" %}</h2>
+  {% for m in recent %}{% include "clinic/_lab_row.html" %}{% empty %}<p class="muted">{% translate "None yet." %}</p>{% endfor %}
+</section>
+{% endblock %}

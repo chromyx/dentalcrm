@@ -8,8 +8,9 @@ class ClinicConfig(AppConfig):
     def ready(self):
         from apps.audit import recorder
 
-        from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings
+        from .models import Doctor, LabMailbox, LabMessage, Receipt, WhatsAppMessage, WhatsAppSettings
 
         recorder.register(Doctor, exclude=("code",))  # a short code's hash is easy to reverse: never in the history
-        for model in (Receipt, WhatsAppSettings, WhatsAppMessage):
+        recorder.register(LabMailbox, exclude=("password_encrypted",))
+        for model in (Receipt, WhatsAppSettings, WhatsAppMessage, LabMessage):
             recorder.register(model)

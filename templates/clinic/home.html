@@ -33,6 +33,12 @@
   {% endif %}
 </section>
 
+{% if lab %}
+<section class="card">
+  <h2>{% translate "New from the lab" %} <span class="count">{{ lab|length }}</span></h2>
+  {% for m in lab %}{% include "clinic/_lab_row.html" %}{% endfor %}
+</section>
+{% endif %}
 {% if appointments %}
 <section class="card">
   <h2>{% translate "Today's appointments" %} <span class="count">{{ appointments|length }}</span></h2>

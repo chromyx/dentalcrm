@@ -6,7 +6,7 @@
 <p><a href="{% url 'finance:overview' %}?{{ query }}">← {% translate "Finances" %}</a></p>
 <div class="page-head">
   <h1>{% translate "Clinic costs" %} <span class="num">{% money total "EUR" %}</span></h1>
-  <span class="actions"><a class="btn primary" href="{% url 'finance:cost_create' %}">+ {% translate "Add a cost" %}</a></span>
+  <span class="actions"><a class="btn" href="{% url 'finance:lab_bill' %}">{% translate "Upload lab bill" %}</a> <a class="btn primary" href="{% url 'finance:cost_create' %}">+ {% translate "Add a cost" %}</a></span>
 </div>
 
 <div class="fin-filters">
@@ -23,7 +23,7 @@
     <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th>
       <th class="num">{% translate "Amount" %}</th><th class="num">EUR</th></tr></thead>
     <tbody>{% for c in costs %}
-      <tr><td>{{ c.date|date:"d.m.Y" }}</td><td><a href="{% url 'finance:cost_edit' c.pk %}">{{ c.kind }}</a></td><td>{{ c.description }}</td>
+      <tr><td>{{ c.date|date:"d.m.Y" }}</td><td><a href="{% url 'finance:cost_edit' c.pk %}">{{ c.kind }}</a></td><td>{{ c.description }}{% if c.document %} <a href="{% url 'finance:cost_document' c.pk %}" target="_blank" rel="noopener">📄</a>{% endif %}</td>
         <td class="num">{% money c.amount c.currency %}</td>
         <td class="num">{% if c.amount_eur is not None %}{% money c.amount_eur "EUR" %}{% else %}—{% endif %}</td></tr>
     {% endfor %}</tbody>

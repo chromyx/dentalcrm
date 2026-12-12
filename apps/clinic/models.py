@@ -134,3 +134,56 @@ class WhatsAppMessage(models.Model):
 
     def __str__(self):
         return f"{self.template} → {self.phone}"
+
+
+class LabMailbox(models.Model):
+    """1.5 (PLAN_LAB_EMAIL.md): the mailbox only the dental lab writes to. Every 5 minutes the CRM reads it (IMAP) and
+    files each scan or cephalometry on the patient named in the subject. Only one row; off until set up."""
+
+    active = models.BooleanField(_("read the lab mailbox"), default=False)
+    host = models.CharField(_("IMAP server"), max_length=120, default="imap.gmail.com")
+    username = models.CharField(_("e-mail address"), max_length=200, blank=True)
+    password_encrypted = models.TextField(blank=True)
+    senders = models.CharField(_("the lab's addresses"), max_length=500, blank=True,
+                               help_text=_("Only mail from these addresses is used, separated by commas."))
+    last_error = models.CharField(max_length=300, blank=True)
+    last_checked = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return "Lab mailbox"
+
+    @classmethod
+    def get(cls):
+        obj, _created = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def password(self):
+        return crypto.decrypt(self.password_encrypted) if self.password_encrypted else ""
+
+    @property
+    def ready(self):
+        return bool(self.active and self.host and self.username and self.password_encrypted and self.senders)
+
+    def allowed(self, address):
+        return address.strip().lower() in {s.strip().lower() for s in self.senders.split(",") if s.strip()}
+
+
+class LabMessage(models.Model):
+    """One e-mail from the lab, handled once (its Message-ID), so reading the mailbox twice never files twice."""
+
+    message_id = models.CharField(max_length=300, unique=True)
+    subject = models.CharField(max_length=300, blank=True)
+    person = models.ForeignKey("people.Person", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    new_file = models.BooleanField(default=False, help_text="No patient had this name: a new file was opened.")
+    files = models.PositiveSmallIntegerField(default=0)
+    links = models.PositiveSmallIntegerField(default=0)
+    skipped = models.CharField(max_length=300, blank=True,
+                               help_text="Files Documents cannot keep yet (3D scans: STL, DICOM…): open the lab's e-mail.")
+    received_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-received_at"]
+
+    def __str__(self):
+        return self.subject

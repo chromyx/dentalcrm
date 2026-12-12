@@ -14,5 +14,6 @@ urlpatterns = [
     path("klinika/receipt/<int:pk>/a4.pdf", views.invoice_pdf, name="invoice_pdf"),
     path("settings/doctors/", views.doctors, name="doctors"),
     path("settings/whatsapp/", views.whatsapp_settings, name="whatsapp"),
+    path("settings/lab/", views.lab_settings, name="lab"),
     path("r/<str:token>/", views.public_receipt, name="public_receipt"),  # what the QR opens: short, so the QR stays small
 ]

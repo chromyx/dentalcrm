@@ -187,6 +187,7 @@ class ClinicCost(ArchivableModel, FrozenEuroMixin):
     description = models.CharField(_("description"), max_length=200, blank=True)
     amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices, default=Currency.ALL)
+    document = models.FileField(_("bill"), storage=private_storage, upload_to="lab-bills/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

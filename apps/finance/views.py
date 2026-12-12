@@ -1,3 +1,4 @@
+from decimal import Decimal, InvalidOperation
 import time
 from datetime import date
 
@@ -88,6 +89,66 @@ def costs(request):
         "costs": items, "total": sum((c.amount_eur or services.ZERO for c in items), services.ZERO),
         "start": first, "end": last, "period": period, "periods": services.PERIODS, "query": request.GET.urlencode(),
         "nav_active": "finance"})
+
+
+@admin_only
+def lab_bill(request):
+    """Finances → Clinic costs → Upload lab bill (1.5): read the PDF, check every line, then save as clinic costs."""
+    from datetime import date
+
+    from . import lab_bill as bill
+
+    if request.method == "POST" and request.FILES.get("pdf"):
+        data = request.FILES["pdf"].read()
+        if not data.startswith(b"%PDF-"):
+            messages.error(request, _("Upload the lab's bill as a PDF."))
+            return redirect("finance:lab_bill")
+        lines, total = bill.parse(bill.read_pdf(data))
+        request.session["lab_bill"] = {"path": bill.keep_pdf(data), "lines": [
+            {**r, "date": r["date"].isoformat() if r["date"] else "", "amount": str(r["amount"])} for r in lines],
+            "total": str(total) if total is not None else ""}
+        if not lines:
+            messages.warning(request, _("No lines could be read (a scanned bill?): type them below."))
+        return redirect("finance:lab_bill")
+    pending = request.session.get("lab_bill")
+    if request.method == "POST" and pending and request.POST.get("action") == "save":
+        rows = []
+        for when, text, value in zip(request.POST.getlist("date"), request.POST.getlist("description"),
+                                     request.POST.getlist("amount")):
+            try:
+                money_value = Decimal(value.replace(",", ".")) if value.strip() else None
+                day = date.fromisoformat(when) if when else None
+            except (InvalidOperation, ValueError):
+                messages.error(request, _("Check the amounts and dates. Nothing was saved."))
+                return redirect("finance:lab_bill")
+            if money_value:
+                rows.append({"date": day, "description": text.strip(), "amount": money_value})
+        if not rows:
+            messages.error(request, _("No line with an amount. Nothing was saved."))
+            return redirect("finance:lab_bill")
+        try:
+            bill_date = date.fromisoformat(request.POST.get("bill_date", ""))
+        except ValueError:
+            bill_date = date.today()
+        made = bill.save(rows, request.POST.get("currency", "ALL"), request.POST.get("kind") or _("Dental lab"),
+                         pending["path"], bill_date, one_cost=bool(request.POST.get("one_cost")))
+        request.session.pop("lab_bill", None)
+        messages.success(request, _("%(n)s clinic costs saved from the lab bill.") % {"n": len(made)})
+        return redirect("finance:costs")
+    lines = (pending or {}).get("lines", [])
+    return render(request, "finance/lab_bill.html", {
+        "pending": pending, "lines": lines + [{}] * 3, "sum": sum((Decimal(r["amount"]) for r in lines), Decimal(0)),
+        "total": Decimal(pending["total"]) if pending and pending["total"] else None, "nav_active": "finance"})
+
+
+@admin_only
+def cost_document(request, pk):
+    cost = get_object_or_404(ClinicCost.all_objects, pk=pk)
+    if not cost.document:
+        raise Http404
+    response = FileResponse(open_stored(cost.document), content_type="application/pdf")
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 COST_KINDS = [gettext_lazy("Water"), gettext_lazy("Electricity"), gettext_lazy("Rent"), gettext_lazy("Salaries"),

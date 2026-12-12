@@ -27,8 +27,9 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import BaseDoctorFormSet, DoctorForm, ReceiptForm, RegisterForm, WhatsAppForm, posted, treatment_rows
-from .models import Doctor, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
+from .forms import (BaseDoctorFormSet, DoctorForm, LabMailboxForm, ReceiptForm, RegisterForm, WhatsAppForm, posted,
+                    treatment_rows)
+from .models import Doctor, LabMailbox, LabMessage, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
 
@@ -55,9 +56,10 @@ def home(request):
         f.wa_link, f.wa_sent = _whatsapp(f, clinic), sent.get(f.pk)
     rate = ExchangeRate.current()  # read from the Bank of Albania every weekday: older than a week means it stopped
     rate_old = rate is None or rate.effective_from < timezone.now() - timedelta(days=7)
+    lab = LabMessage.objects.filter(received_at__gte=timezone.now() - timedelta(days=3)).select_related("person")
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
-                                                "rate_old": rate_old})
+                                                "rate_old": rate_old, "lab": lab})
 
 
 def _whatsapp(follow_up, clinic):
@@ -285,6 +287,19 @@ def doctors(request):
         messages.success(request, _("Doctors saved."))
         return redirect("clinic:doctors")
     return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})
+
+
+@owner_required
+def lab_settings(request):
+    """Settings → Lab mailbox (Owner only, 1.5): the mailbox the lab writes to, and the last e-mails filed."""
+    box = LabMailbox.get()
+    form = LabMailboxForm(request.POST or None, instance=box)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Saved."))
+        return redirect("clinic:lab")
+    return render(request, "clinic/lab.html", {"form": form, "box": box, "nav_active": "settings",
+                                               "recent": LabMessage.objects.select_related("person")[:30]})
 
 
 @owner_required

@@ -1905,6 +1905,57 @@ SQ.update({  # 2026-12-12: 1.3 treatment plan
     'left': 'mbeten',
 })
 
+SQ.update({  # 2026-12-12: 1.4 calendar
+    'Day view': 'Pamja e ditës',
+    '+ on a day books an appointment. Drag an appointment onto another day to move it (same time). Tap a day for one column per doctor and to print it. Each doctor has their own colour.': '+ në një ditë cakton një takim. Tërhiqni një takim në një ditë tjetër për ta zhvendosur (në të njëjtën orë). Prekni një ditë për një kolonë për çdo mjek dhe për ta printuar. Çdo mjek ka ngjyrën e vet.',
+    'Not moved.': 'Nuk u zhvendos.',
+    'Previous day': 'Dita e mëparshme',
+    'Next day': 'Dita tjetër',
+    'Week': 'Java',
+})
+
+SQ.update({  # 2026-12-12: 1.5 lab mailbox and lab bill
+    'app password': 'fjalëkalimi i aplikacionit',
+    'Gmail: Google account → Security → App passwords. Leave empty to keep the saved one.': 'Gmail: llogaria Google → Siguria → Fjalëkalimet e aplikacioneve. Lëreni bosh për të mbajtur atë të ruajtur.',
+    "Fill in the address, the app password and the lab's addresses first.": 'Plotësoni fillimisht adresën, fjalëkalimin e aplikacionit dhe adresat e laboratorit.',
+    'read the lab mailbox': 'lexo kutinë e postës së laboratorit',
+    'IMAP server': 'serveri IMAP',
+    'e-mail address': 'adresa e-mail',
+    "the lab's addresses": 'adresat e laboratorit',
+    'Only mail from these addresses is used, separated by commas.': 'Përdoret vetëm posta nga këto adresa, të ndara me presje.',
+    'bill': 'fatura',
+    "Upload the lab's bill as a PDF.": 'Ngarkoni faturën e laboratorit si PDF.',
+    'No lines could be read (a scanned bill?): type them below.': 'Nuk u lexua asnjë rresht (faturë e skanuar?): shkruajini më poshtë.',
+    'Check the amounts and dates. Nothing was saved.': 'Kontrolloni shumat dhe datat. Nuk u ruajt asgjë.',
+    'No line with an amount. Nothing was saved.': 'Asnjë rresht me shumë. Nuk u ruajt asgjë.',
+    '%(n)s clinic costs saved from the lab bill.': '%(n)s shpenzime të klinikës u ruajtën nga fatura e laboratorit.',
+    'new file: check the details': 'kartelë e re: kontrolloni të dhënat',
+    'not filed: more than one patient or no name': 'nuk u ruajt: më shumë se një pacient ose pa emër',
+    'links': 'lidhje',
+    "Not stored (open the lab's e-mail)": 'Nuk u ruajtën (hapni e-mailin e laboratorit)',
+    'New from the lab': 'E re nga laboratori',
+    'Lab mailbox': 'Posta e laboratorit',
+    "Every 5 minutes the CRM reads this mailbox. An e-mail from the lab whose subject names the patient (name and surname, a phone helps) is filed in Documents → X-rays and scans; links (WeTransfer, portals) are saved as links. No patient with that name: a new file is opened. Two with the same name: nothing is guessed, it waits on Klinika. 3D files (STL, DICOM) are not stored yet: open the lab's e-mail for them.": 'Çdo 5 minuta CRM-ja lexon këtë kuti poste. Një e-mail nga laboratori, subjekti i të cilit përmend pacientin (emër dhe mbiemër, një telefon ndihmon), ruhet te Dokumentet → Radiografi dhe skanime; lidhjet (WeTransfer, portale) ruhen si lidhje. Asnjë pacient me atë emër: hapet një kartelë e re. Dy me të njëjtin emër: nuk hamendësohet asgjë, pret te Klinika. Skedarët 3D (STL, DICOM) nuk ruhen ende: hapini nga e-maili i laboratorit.',
+    'The lab mailbox is read.': 'Posta e laboratorit po lexohet.',
+    'Last checked': 'Kontrolli i fundit',
+    'Off.': 'Joaktive.',
+    'Steps: docs/PLAN_LAB_EMAIL.md.': 'Hapat: docs/PLAN_LAB_EMAIL.md.',
+    'Last e-mails from the lab': 'E-mailet e fundit nga laboratori',
+    'Scans from the lab filed on the patient': 'Skanimet e laboratorit te pacienti',
+    'Upload lab bill': 'Ngarko faturën e laboratorit',
+    'Lab bill': 'Fatura e laboratorit',
+    "The lab's monthly bill as a PDF. The CRM reads its lines; you check each one, then save them as clinic costs. Nothing is saved before you press Save.": 'Fatura mujore e laboratorit si PDF. CRM-ja lexon rreshtat; ju i kontrolloni një nga një, pastaj i ruani si shpenzime të klinikës. Asgjë nuk ruhet para se të shtypni Ruaj.',
+    'Read the bill': 'Lexo faturën',
+    'Check the lines': 'Kontrolloni rreshtat',
+    'Work': 'Puna',
+    'Sum of the lines read': 'Shuma e rreshtave të lexuar',
+    'Bill total': 'Totali i faturës',
+    "The lines don't add up to the bill's total: check them.": 'Rreshtat nuk japin totalin e faturës: kontrollojini.',
+    'Bill date': 'Data e faturës',
+    'One cost for the whole bill (instead of one per line)': 'Një shpenzim për gjithë faturën (në vend të një për rresht)',
+    'Save as clinic costs': 'Ruaj si shpenzime të klinikës',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

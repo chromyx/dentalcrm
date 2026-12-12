@@ -8,3 +8,11 @@ def whatsapp_reminders():
     from .whatsapp import send_due_reminders
 
     return send_due_reminders()
+
+
+@shared_task(name="clinic.lab_mailbox")
+def lab_mailbox():
+    """1.5: file the lab's scans on the patients (off until Settings → Lab mailbox is filled)."""
+    from .lab import read_mailbox
+
+    return read_mailbox()

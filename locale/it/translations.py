@@ -2026,6 +2026,57 @@ IT.update({  # 2026-12-12: 1.3 treatment plan
     'left': 'restano',
 })
 
+IT.update({  # 2026-12-12: 1.4 calendar
+    'Day view': 'Vista del giorno',
+    '+ on a day books an appointment. Drag an appointment onto another day to move it (same time). Tap a day for one column per doctor and to print it. Each doctor has their own colour.': '+ su un giorno prenota un appuntamento. Trascina un appuntamento su un altro giorno per spostarlo (stessa ora). Tocca un giorno per una colonna per medico e per stamparlo. Ogni medico ha il suo colore.',
+    'Not moved.': 'Non spostato.',
+    'Previous day': 'Giorno precedente',
+    'Next day': 'Giorno successivo',
+    'Week': 'Settimana',
+})
+
+IT.update({  # 2026-12-12: 1.5 lab mailbox and lab bill
+    'app password': 'password per app',
+    'Gmail: Google account → Security → App passwords. Leave empty to keep the saved one.': 'Gmail: account Google → Sicurezza → Password per le app. Lascia vuoto per tenere quella salvata.',
+    "Fill in the address, the app password and the lab's addresses first.": "Compila prima l'indirizzo, la password per app e gli indirizzi del laboratorio.",
+    'read the lab mailbox': 'leggi la casella del laboratorio',
+    'IMAP server': 'server IMAP',
+    'e-mail address': 'indirizzo e-mail',
+    "the lab's addresses": 'indirizzi del laboratorio',
+    'Only mail from these addresses is used, separated by commas.': 'Si usa solo la posta da questi indirizzi, separati da virgole.',
+    'bill': 'fattura',
+    "Upload the lab's bill as a PDF.": 'Carica la fattura del laboratorio in PDF.',
+    'No lines could be read (a scanned bill?): type them below.': 'Nessuna riga leggibile (una fattura scansionata?): scrivile qui sotto.',
+    'Check the amounts and dates. Nothing was saved.': 'Controlla importi e date. Non è stato salvato nulla.',
+    'No line with an amount. Nothing was saved.': 'Nessuna riga con un importo. Non è stato salvato nulla.',
+    '%(n)s clinic costs saved from the lab bill.': '%(n)s costi della clinica salvati dalla fattura del laboratorio.',
+    'new file: check the details': 'nuova scheda: controlla i dati',
+    'not filed: more than one patient or no name': 'non archiviato: più pazienti o nessun nome',
+    'links': 'link',
+    "Not stored (open the lab's e-mail)": "Non salvati (apri l'e-mail del laboratorio)",
+    'New from the lab': 'Nuovo dal laboratorio',
+    'Lab mailbox': 'Casella del laboratorio',
+    "Every 5 minutes the CRM reads this mailbox. An e-mail from the lab whose subject names the patient (name and surname, a phone helps) is filed in Documents → X-rays and scans; links (WeTransfer, portals) are saved as links. No patient with that name: a new file is opened. Two with the same name: nothing is guessed, it waits on Klinika. 3D files (STL, DICOM) are not stored yet: open the lab's e-mail for them.": "Ogni 5 minuti il CRM legge questa casella. Un'e-mail del laboratorio il cui oggetto nomina il paziente (nome e cognome, un telefono aiuta) viene archiviata in Documenti → Radiografie e scansioni; i link (WeTransfer, portali) vengono salvati come link. Nessun paziente con quel nome: si apre una nuova scheda. Due con lo stesso nome: nessuna supposizione, resta in attesa su Klinika. I file 3D (STL, DICOM) non sono ancora salvati: aprili dall'e-mail del laboratorio.",
+    'The lab mailbox is read.': 'La casella del laboratorio viene letta.',
+    'Last checked': 'Ultimo controllo',
+    'Off.': 'Spento.',
+    'Steps: docs/PLAN_LAB_EMAIL.md.': 'Passi: docs/PLAN_LAB_EMAIL.md.',
+    'Last e-mails from the lab': 'Ultime e-mail dal laboratorio',
+    'Scans from the lab filed on the patient': 'Scansioni del laboratorio sul paziente',
+    'Upload lab bill': 'Carica fattura del laboratorio',
+    'Lab bill': 'Fattura del laboratorio',
+    "The lab's monthly bill as a PDF. The CRM reads its lines; you check each one, then save them as clinic costs. Nothing is saved before you press Save.": 'La fattura mensile del laboratorio in PDF. Il CRM legge le righe; tu le controlli una per una, poi le salvi come costi della clinica. Non si salva nulla prima di premere Salva.',
+    'Read the bill': 'Leggi la fattura',
+    'Check the lines': 'Controlla le righe',
+    'Work': 'Lavoro',
+    'Sum of the lines read': 'Somma delle righe lette',
+    'Bill total': 'Totale fattura',
+    "The lines don't add up to the bill's total: check them.": 'Le righe non danno il totale della fattura: controllale.',
+    'Bill date': 'Data fattura',
+    'One cost for the whole bill (instead of one per line)': 'Un solo costo per tutta la fattura (invece di uno per riga)',
+    'Save as clinic costs': 'Salva come costi della clinica',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

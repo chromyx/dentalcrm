@@ -167,6 +167,7 @@ CELERY_BEAT_SCHEDULE = {
     "exchange-rate": {"task": "core.exchange_rate", "schedule": crontab(hour="13,18", minute=10, day_of_week="mon-fri")},
     "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
     "whatsapp-reminders": {"task": "clinic.whatsapp_reminders", "schedule": crontab(hour=10, minute=0)},  # off until set up
+    "lab-mailbox": {"task": "clinic.lab_mailbox", "schedule": crontab(minute="*/5")},  # off until set up
 }
 
 # Who built and supports this CRM: shown at the bottom of every page (and reused when installing it for another clinic).
