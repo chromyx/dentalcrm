@@ -23,8 +23,8 @@
 </div>
 <div class="week">
   {% for day in days %}
-    <section class="day card{% if day.date == today %} today{% endif %}{% if not day.visits and not day.items %} empty{% endif %}">
-      <h2 class="day-head">{{ day.date|date:"D" }} <span>{{ day.date|date:"d.m" }}</span>
+    <section class="day card{% if day.date == today %} today{% endif %}{% if not day.visits and not day.items %} empty{% endif %}" data-date="{{ day.date|date:'Y-m-d' }}">
+      <h2 class="day-head"><a href="?day=1&amp;week={{ day.date|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" title="{% translate 'Day view' %}">{{ day.date|date:"D" }} <span>{{ day.date|date:"d.m" }}</span></a>
         {% if day.date >= today %}<a class="day-add" href="{% url 'visits:book' %}?date={{ day.date|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'New appointment' %} {{ day.date|date:'d.m' }}" title="{% translate 'New appointment' %}">+</a>{% endif %}</h2>
       {% for v in day.visits %}
         <a class="cal-visit status-{{ v.status }}" href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a>
@@ -32,7 +32,7 @@
       {% for item in day.items %}
         {% with o=item.obj %}
         {% if item.kind == "appointment" %}
-          <a class="cal-item appt{% if item.colour is not None %} doc-{{ item.colour }}{% endif %}{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
+          <a draggable="true" data-move="{% url 'visits:appointment_move' o.pk %}" class="cal-item appt{% if item.colour is not None %} doc-{{ item.colour }}{% endif %}{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
             <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %}
             {% if o.visit.doctor and not doctor %}<small class="cal-doc">{{ o.visit.doctor }}</small>{% endif %}
             {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
@@ -51,8 +51,25 @@
     </section>
   {% endfor %}
 </div>
-<p class="muted small">{% translate "+ on a day books an appointment. Each doctor has their own colour. Calls and video calls come from the patient's follow-ups." %}</p>
+<p class="muted small">{% translate "+ on a day books an appointment. Drag an appointment onto another day to move it (same time). Tap a day for one column per doctor and to print it. Each doctor has their own colour." %}</p>
 <script>
+  // Drag an appointment onto another day: same time, new day.
+  var csrf = (document.cookie.match(/(?:^|; )(?:ddc_csrf|csrftoken)=([^;]+)/) || [])[1] || "";
+  document.querySelectorAll("[data-move]").forEach(function (a) {
+    a.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", a.dataset.move); });
+  });
+  document.querySelectorAll(".day[data-date]").forEach(function (day) {
+    day.addEventListener("dragover", function (e) { e.preventDefault(); day.classList.add("drop"); });
+    day.addEventListener("dragleave", function () { day.classList.remove("drop"); });
+    day.addEventListener("drop", function (e) {
+      e.preventDefault();
+      var url = e.dataTransfer.getData("text/plain");
+      if (!url) return;
+      var body = new FormData(); body.append("date", day.dataset.date);
+      fetch(url, {method: "POST", body: body, credentials: "same-origin", headers: {"X-CSRFToken": csrf}})
+        .then(function (r) { if (r.ok) location.reload(); else alert("{% translate 'Not moved.' %}"); });
+    });
+  });
   // Phones read the week day by day: open on today.
   if (window.matchMedia("(max-width: 899px)").matches && !location.search.includes("week=")) {
     var today = document.querySelector(".day.today");

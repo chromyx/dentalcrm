@@ -164,6 +164,21 @@ def appointment_edit(request, visit_pk=None, pk=None):
 
 
 @require_POST
+def appointment_move(request, pk):
+    """Calendar → drag an appointment onto another day (same time)."""
+    from datetime import date
+
+    appointment = get_object_or_404(Appointment.objects.select_related("visit__person"), pk=pk)
+    check(request, appointment.visit.person)
+    try:
+        day = date.fromisoformat(request.POST.get("date", ""))
+    except ValueError:
+        return HttpResponse(status=400)
+    services.move_appointment(appointment, day)
+    return HttpResponse(status=204)
+
+
+@require_POST
 def appointment_status(request, pk):
     """One tap from the visit page or the calendar: done, no-show or cancelled."""
     appointment = get_object_or_404(Appointment.objects.select_related("visit__person"), pk=pk)
@@ -200,6 +215,16 @@ def calendar(request):
         for item in day["items"]:
             if item["kind"] == "appointment":
                 item["colour"] = colours.get(item["obj"].visit.doctor_id)
+    if "day" in request.GET:  # one day, one column per doctor (for the reception desk, and to print)
+        one = next(d for d in days if d["date"] == start)
+        columns = [{"doctor": d, "colour": colours[d.pk], "items": [i for i in one["items"] if i["kind"] == "appointment"
+                                                                     and i["obj"].visit.doctor_id == d.pk]}
+                   for d in ([doctor] if doctor else doctors)]
+        rest = [i for i in one["items"] if i["kind"] != "appointment" or i["obj"].visit.doctor_id not in colours
+                or (doctor and i["obj"].visit.doctor_id != doctor.pk)]
+        return render(request, "visits/day.html", {
+            "day": one, "columns": columns, "rest": rest, "doctor": doctor, "today": timezone.localdate(),
+            "prev": start - timedelta(days=1), "next": start + timedelta(days=1), "nav_active": "calendar"})
     return render(request, "visits/calendar.html", {
         "days": days, "monday": monday, "today": timezone.localdate(),
         "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",

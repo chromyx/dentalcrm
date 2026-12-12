@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Calendar" %} · {{ day.date|date:"d.m.Y" }}{% endblock %}
+{% block mobile_title %}{{ day.date|date:"D d.m" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ day.date|date:"l d.m.Y" }}{% if doctor %} <span class="muted h-sub">{{ doctor }}</span>{% endif %}</h1>
+  <span class="actions no-print">
+    <a class="btn" href="?day=1&amp;week={{ prev|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Previous day' %}">←</a>
+    <a class="btn" href="?day=1{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}">{% translate "Today" %}</a>
+    <a class="btn" href="?day=1&amp;week={{ next|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'Next day' %}">→</a>
+    <a class="btn" href="?week={{ day.date|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}">{% translate "Week" %}</a>
+    <a class="btn" href="{% url 'visits:book' %}?date={{ day.date|date:'Y-m-d' }}">+ {% translate "New appointment" %}</a>
+    <button class="btn" type="button" onclick="window.print()">🖨 {% translate "Print" %}</button>
+  </span>
+</div>
+<div class="day-cols">
+  {% for c in columns %}
+    <section class="card day-col">
+      <h2 class="h3"><span class="cal-item appt doc-{{ c.colour }}">{{ c.doctor }}</span></h2>
+      {% for item in c.items %}{% with o=item.obj %}
+        <a class="cal-item appt doc-{{ c.colour }}{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
+          <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %} <small class="muted">{{ o.duration_minutes }}′</small>
+          {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
+      {% endwith %}{% empty %}<p class="muted small">—</p>{% endfor %}
+    </section>
+  {% endfor %}
+  {% if rest or day.visits %}
+    <section class="card day-col">
+      <h2 class="h3">{% translate "Other" %}</h2>
+      {% for v in day.visits %}<a class="cal-visit status-{{ v.status }}" href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a>{% endfor %}
+      {% for item in rest %}{% with o=item.obj %}
+        <div class="cal-item call">{% if item.time %}<strong>{{ item.time|time:"H:i" }}</strong> {% endif %}{% if item.kind == "appointment" %}{{ o.visit.person.display_name }}{% else %}{{ o.person.display_name }}{% endif %}{% if o.what %} · {{ o.what }}{% elif o.reason %} · {{ o.reason }}{% endif %}</div>
+      {% endwith %}{% endfor %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

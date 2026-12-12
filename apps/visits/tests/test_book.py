@@ -31,3 +31,27 @@ def test_staff_book_an_appointment_from_the_calendar(client, django_user_model):
         "Kontroll", doctor, Visit.Status.BOOKED, day)
     week = client.get(reverse("visits:calendar"), {"week": day.isoformat()}).content.decode()
     assert "Arta Termini" in week and "doc-" in week and reverse("visits:book") in week
+
+
+def test_drag_moves_an_appointment_and_the_day_view_has_a_column_per_doctor(client, django_user_model):
+    from datetime import datetime
+
+    client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
+    arta = Person.objects.create(first_name="Arta", last_name="Zhvendosja")
+    make_patient(arta)
+    gelda = Doctor.objects.get(name="Gelda Lilo")
+    day = timezone.localdate() + timedelta(days=7)
+    visit = Visit.objects.create(person=arta, number=1, status=Visit.Status.BOOKED, date=day, doctor=gelda)
+    appt = Appointment.objects.create(visit=visit, starts_at=timezone.make_aware(datetime.combine(day, datetime.min.time()).replace(hour=11, minute=30)), what="Kontroll")
+    week = client.get(reverse("visits:calendar"), {"week": day.isoformat()}).content.decode()
+    assert reverse("visits:appointment_move", args=[appt.pk]) in week
+
+    later = day + timedelta(days=2)
+    assert client.post(reverse("visits:appointment_move", args=[appt.pk]), {"date": later.isoformat()}).status_code == 204
+    appt.refresh_from_db()
+    moved = timezone.localtime(appt.starts_at)
+    assert (moved.date(), moved.hour, moved.minute) == (later, 11, 30)
+    assert client.post(reverse("visits:appointment_move", args=[appt.pk]), {"date": "x"}).status_code == 400
+
+    page = client.get(reverse("visits:calendar"), {"day": "1", "week": later.isoformat()}).content.decode()
+    assert "Gelda Lilo" in page and "Arta Zhvendosja" in page and "window.print()" in page

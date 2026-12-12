@@ -214,6 +214,17 @@ def book(person, appointment, doctor=None):
     return appointment_saved(appointment)
 
 
+@transaction.atomic
+def move_appointment(appointment, day):
+    """Calendar: an appointment dragged to another day keeps its time; the visit's dates follow."""
+    from datetime import datetime
+
+    local = timezone.localtime(appointment.starts_at)
+    appointment.starts_at = timezone.make_aware(datetime.combine(day, local.time()))
+    appointment.save()
+    return appointment_saved(appointment)
+
+
 def appointment_saved(appointment):
     """A new or moved appointment fills in the visit by itself: its dates span the appointments, and a projected
     visit with an appointment is booked."""
