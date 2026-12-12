@@ -27,8 +27,8 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import (BaseDoctorFormSet, DoctorForm, LabMailboxForm, ReceiptForm, RegisterForm, WhatsAppForm, posted,
-                    treatment_rows)
+from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, ReceiptForm, RegisterForm, WhatsAppForm,
+                    extra_rows, posted, posted_extras, treatment_rows)
 from .models import Doctor, LabMailbox, LabMessage, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
@@ -118,6 +118,8 @@ def register(request, person_pk=None):
     rows = []
     if request.method == "POST":
         rows, row_errors = treatment_rows(request.POST)
+        extras, extra_errors = extra_rows(request.POST)
+        row_errors += extra_errors
         if form.is_valid() and not row_errors:
             data = form.cleaned_data
             try:
@@ -127,7 +129,7 @@ def register(request, person_pk=None):
                     last_name=data.get("last_name", ""), phone=data.get("phone", ""), allergies=data.get("allergies", ""),
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
                     next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
-                    pay_by=data["pay_by"])
+                    pay_by=data["pay_by"], extras=extras, final_total=data["final_total"])
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -148,6 +150,7 @@ def register(request, person_pk=None):
         "next_options": [(7, _("in 1 week")), (14, _("in 2 weeks")), (30, _("in 1 month")), (91, _("in 3 months"))],
         "nav_active": "clinic", "doctors": form.fields["doctor"].queryset if "doctor" in form.fields else [],
         "rate": str(rate.all_per_eur) if rate else "", "posted_rows": _posted_rows(request.POST) if request.method == "POST" else [],
+        "extras": EXTRAS, "posted_extras": posted_extras(request.POST),
     })
 
 

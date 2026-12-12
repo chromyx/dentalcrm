@@ -2069,6 +2069,19 @@ SQ.update({  # 2026-12-13: the operator's own copy on Kartela clinics
     'No other clinic yet: add the first one below.': 'Ende asnjë klinikë tjetër: shtoni të parën më poshtë.',
 })
 
+SQ.update({  # 2026-12-12: Klinika other costs and final total
+    'final total': 'totali përfundimtar',
+    'Optional. Write a lower total: the difference is printed as a discount.': 'Opsionale. Shkruani një total më të ulët: diferenca shtypet si zbritje.',
+    'Taxi': 'Taksi',
+    'Food': 'Ushqim',
+    'Other cost %(n)s: write what it is and its price.': 'Shpenzimi tjetër %(n)s: shkruani çfarë është dhe çmimin.',
+    'The final total cannot be more than the total (%(total)s).': 'Totali përfundimtar nuk mund të jetë më i madh se totali (%(total)s).',
+    'other cost': 'shpenzim tjetër',
+    'Other cost': 'Shpenzim tjetër',
+    'Other costs': 'Shpenzime të tjera',
+    'Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total.': 'Taksi, ushqim, hotel ose çdo gjë tjetër që pacienti paguan me këtë vizitë. Shtohet te totali.',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

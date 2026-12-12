@@ -83,6 +83,8 @@ class RegisterForm(forms.Form):
                            widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     currency = forms.ChoiceField(label=gettext_lazy("currency"), choices=Currency.choices, initial=Currency.ALL,
                                  widget=forms.RadioSelect)
+    final_total = forms.DecimalField(label=gettext_lazy("final total"), min_value=0, max_digits=10, decimal_places=2,
+                                     required=False, help_text=gettext_lazy("Optional. Write a lower total: the difference is printed as a discount."))
     paid = forms.DecimalField(label=gettext_lazy("paid now"), min_value=0, max_digits=10, decimal_places=2, required=False)
     method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
                                widget=forms.RadioSelect)
@@ -163,6 +165,32 @@ def treatment_rows(post):
             continue
         rows.append({"service": service, "name": name, "teeth": row_teeth, "quantity": int(qty) if qty else None,
                      "unit_price": price if price != "" else None, "doctor": doctors.get(doctor)})
+    return rows, errors
+
+
+EXTRAS = [gettext_lazy("Taxi"), gettext_lazy("Food"), gettext_lazy("Hotel"), gettext_lazy("Other")]
+
+
+def posted_extras(post):
+    return list(zip(post.getlist("extra_name"), post.getlist("extra_price")))
+
+
+def extra_rows(post):
+    """The other costs (taxi, food, hotel…) typed before the payment: rows counted in the total, never a doctor's work."""
+    rows, errors = [], []
+    for n, (name, price) in enumerate(posted_extras(post), 1):
+        name, price = name.strip(), price.strip().replace(" ", "").replace(",", ".")
+        if not (name or price):
+            continue
+        try:
+            amount = Decimal(price)
+        except InvalidOperation:
+            amount = Decimal("-1")
+        if not name or not amount.is_finite() or amount < 0 or amount >= 10 ** 8:
+            errors.append(_("Other cost %(n)s: write what it is and its price.") % {"n": n})
+            continue
+        rows.append({"service": None, "name": name, "teeth": [], "quantity": 1, "unit_price": amount,
+                     "is_extra": True, "doctor": None})
     return rows, errors
 
 

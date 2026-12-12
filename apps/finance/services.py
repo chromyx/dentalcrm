@@ -290,15 +290,18 @@ def own_doctors(person_ids):
 def work_split(visit):
     """{doctor: part of the visit's money (0..1)}: each doctor gets the part their own treatments are of the visit's
     price (owner, 2026-12-11: Eda pulls 4 teeth, Gelda does 4 fillings on the same visit, each is paid for their own
-    work). A visit without priced treatments goes to the visit's doctor; work with no doctor counts for nobody."""
-    weights = {}
+    work). A visit without priced treatments goes to the visit's doctor; work with no doctor counts for nobody; the
+    part paid for other costs (taxi, hotel…, owner 2026-12-12) stays with the clinic."""
+    weights, extras = {}, ZERO
     for item in visit.items.all():
-        if item.done_by is not None:
+        if item.is_extra:
+            extras += item.amount
+        elif item.done_by is not None:
             weights[item.done_by] = weights.get(item.done_by, ZERO) + item.amount
     total = sum(weights.values(), ZERO)
     if total <= 0:
-        return {visit.doctor: Decimal(1)} if visit.doctor else {}
-    return {doctor: amount / total for doctor, amount in weights.items() if amount}
+        return {visit.doctor: Decimal(1)} if visit.doctor and not extras else {}
+    return {doctor: amount / (total + extras) for doctor, amount in weights.items() if amount}
 
 
 def doctors_money(start=None, end=None):
@@ -371,7 +374,7 @@ def doctor_work(doctor, start=None, end=None):
     from apps.visits.models import Visit, VisitItem
 
     items = (VisitItem.objects.filter(Q(doctor=doctor) | Q(doctor__isnull=True, visit__doctor=doctor),
-                                      visit__status=Visit.Status.DONE, visit__archived_at__isnull=True)
+                                      is_extra=False, visit__status=Visit.Status.DONE, visit__archived_at__isnull=True)
              .select_related("visit__person", "visit__doctor").order_by("-visit__date", "-visit_id", "order"))
     return items.filter(visit__date__gte=start, visit__date__lte=end) if start else items
 

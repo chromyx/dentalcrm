@@ -34,11 +34,14 @@ def _new_receipt(visit):
 
 @transaction.atomic
 def register(*, rows, doctor, date, currency, paid, method, person=None, first_name="", last_name="", phone="", allergies="",
-             photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None, pay_by=None):
+             photos=(), photo_folder="xray", note="", next_at=None, next_what="", remind_months=None, pay_by=None,
+             extras=(), final_total=None):
     """Save a finished visit and its receipt. A new patient is created when person is None.
     rows: [{"service": Service or None, "name": str, "teeth": [int], "quantity": int or None, "unit_price": Decimal}].
     next_at books the next appointment (a new visit); remind_months leaves a check-up follow-up; pay_by (when they
-    still owe) is printed on the receipt and leaves a "pay the rest" follow-up. Returns the Receipt."""
+    still owe) is printed on the receipt and leaves a "pay the rest" follow-up. extras: other costs (taxi, food,
+    hotel…) as rows with is_extra. final_total, lower than the total, leaves the difference as the visit's discount
+    (5.500 → 4.999: discount 501). Returns the Receipt."""
     rows = [r for r in rows if r.get("name") or r.get("service")]
     if not rows:
         raise ValidationError(_("Add at least one treatment."))
@@ -59,7 +62,13 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
     else:
         visit = Visit(person=person, number=next_number(person), status=Visit.Status.DONE, date=date, currency=currency,
                       doctor=doctor, internal_note=note, is_sample=person.is_sample)
-    save_visit(visit, rows, language="sq")  # treatment names in Albanian, as on the receipt
+    save_visit(visit, [*rows, *extras], language="sq")  # treatment names in Albanian, as on the receipt
+    if final_total is not None:
+        if final_total > visit.subtotal:
+            raise ValidationError(_("The final total cannot be more than the total (%(total)s).")
+                                  % {"total": format_money(visit.subtotal, currency, "sq")})
+        visit.discount = visit.subtotal - final_total
+        visit.save()
     paid = paid or Decimal("0")
     if paid < 0:
         raise ValidationError(_("The amount paid cannot be negative."))

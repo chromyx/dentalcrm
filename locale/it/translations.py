@@ -2189,6 +2189,19 @@ IT.update({  # 2026-12-13: the operator's own copy on Kartela clinics
     'No other clinic yet: add the first one below.': "Ancora nessun'altra clinica: aggiungi la prima qui sotto.",
 })
 
+IT.update({  # 2026-12-12: Klinika other costs and final total
+    'final total': 'totale finale',
+    'Optional. Write a lower total: the difference is printed as a discount.': 'Facoltativo. Scrivi un totale più basso: la differenza viene stampata come sconto.',
+    'Taxi': 'Taxi',
+    'Food': 'Vitto',
+    'Other cost %(n)s: write what it is and its price.': 'Altra spesa %(n)s: scrivi cosa è e il prezzo.',
+    'The final total cannot be more than the total (%(total)s).': 'Il totale finale non può superare il totale (%(total)s).',
+    'other cost': 'altra spesa',
+    'Other cost': 'Altra spesa',
+    'Other costs': 'Altre spese',
+    'Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total.': 'Taxi, vitto, hotel o altro che il paziente paga con questa visita. Si aggiunge al totale.',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

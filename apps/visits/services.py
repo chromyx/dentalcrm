@@ -95,6 +95,8 @@ def save_visit(visit, rows, language=None):
         item.is_included = bool(row.get("is_included"))
         if "doctor" in row:  # pages without a doctor per row keep what Klinika saved
             item.doctor = row["doctor"]
+        if "is_extra" in row:
+            item.is_extra = row["is_extra"]
         item.order = order
         item.save()
     return visit

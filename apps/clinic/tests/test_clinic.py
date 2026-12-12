@@ -249,3 +249,22 @@ def test_receipt_without_a_logo_shows_the_clinic_name(staff):
     post(staff)
     slip = staff.get(reverse("clinic:receipt_80mm", args=[Receipt.objects.get().pk])).content.decode()
     assert 'class="logo"' not in slip and 'class="name"' in slip
+
+
+def test_other_costs_and_final_total_make_a_discount(staff, doctor):
+    """Owner, 2026-12-12: taxi/hotel before Pagesa count in the total; 15.500 written as 14.999 leaves 501 off."""
+    from apps.finance.services import doctor_work, work_split
+
+    post(staff, paid="14999", extra_name=["Taksi", "Hotel"], extra_price=["2000", "3 500"], final_total="14999")
+    visit = Receipt.objects.get().visit
+    extras = list(visit.items.filter(is_extra=True).values_list("name", "unit_price"))
+    assert extras == [("Taksi", D("2000")), ("Hotel", D("3500"))]
+    assert (visit.subtotal, visit.discount, visit.total) == (D("15500"), D("501"), D("14999"))
+    assert work_split(visit) == {doctor: D("10000") / D("15500")}  # the taxi and hotel money stays with the clinic
+    assert [i.name for i in doctor_work(doctor)] == ["Mbushje"]
+
+
+def test_final_total_above_the_total_and_half_typed_costs_are_refused(staff):
+    post(staff, final_total="99999")
+    post(staff, extra_name=["Taksi"], extra_price=[""])
+    assert not Receipt.objects.exists()

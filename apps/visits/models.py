@@ -113,6 +113,8 @@ class VisitItem(models.Model):
     # for their own work). Empty = the visit's doctor.
     doctor = models.ForeignKey("clinic.Doctor", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
                                verbose_name=_("doctor"))
+    # Taxi, food, hotel… charged with the visit (owner, 2026-12-12): in the total, never a doctor's work.
+    is_extra = models.BooleanField(_("other cost"), default=False)
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:

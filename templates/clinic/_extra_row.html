@@ -1,0 +1,5 @@
+{% load i18n %}<div class="k-extra">
+  <input type="text" name="extra_name" value="{{ name }}" maxlength="200" autocomplete="off" aria-label="{% translate 'Other cost' %}">
+  <input type="text" name="extra_price" class="price-input" value="{{ price }}" inputmode="decimal" autocomplete="off" placeholder="{% translate 'Price' %}" aria-label="{% translate 'Price' %}">
+  <button type="button" class="btn small k-remove" aria-label="{% translate 'Remove' %}">×</button>
+</div>

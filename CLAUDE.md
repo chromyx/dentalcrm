@@ -157,6 +157,14 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
    these files.
 
 ## Session log
+- **2026-12-12 (owner's Klinika notes)** — Klinika: new step **3 Other costs** before Pagesa (Taxi / Food / Hotel /
+  Other buttons, own price; `VisitItem.is_extra`, visits 0006; `clinic.forms.extra_rows`): counted in the total and
+  printed on the receipt, but never a doctor's work (`finance.services.work_split` leaves their part with the clinic,
+  `doctor_work` skips them). Pagesa has **Final total**: a lower number becomes the visit's discount (5.500 → 4.999 =
+  −501 on the receipt; higher is refused). The receipt panel on the right was messy because `.form ul` made its lines
+  flex: now name left, amount right, subtotal/discount/total. Patient file: "+ Video call" button removed (log contact
+  and notes stay). Owner: e-mail alerts later; IBAN, bank and e-mail address when the domain arrives (OWNER_LIST B).
+  `docs/CHATGPT.md`: how ChatGPT Pro re-checks the work and cleans the website on its own branch. EN/IT/SQ texts.
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from

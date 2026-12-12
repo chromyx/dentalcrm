@@ -50,7 +50,22 @@
   </section>
 
   <section class="card">
-    <h2><span class="k-step">3</span> {% translate "Payment" %}</h2>
+    <h2><span class="k-step">3</span> {% translate "Other costs" %}</h2>
+    <div class="k-quick">
+      {% for name in extras %}<button type="button" class="k-chip" data-extra="{{ name }}">+ {{ name }}</button>{% endfor %}
+    </div>
+    <p class="muted small">{% translate "Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total." %}</p>
+    <div id="k-extras">{% for name, price in posted_extras %}{% include "clinic/_extra_row.html" %}{% endfor %}</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="k-step">4</span> {% translate "Payment" %}</h2>
+    <div class="field">
+      <label for="{{ form.final_total.id_for_label }}">{{ form.final_total.label|capfirst }}</label>
+      <div class="k-paid">{{ form.final_total }}<span class="k-discount" id="k-discount"></span></div>
+      <small class="muted">{{ form.final_total.help_text }}</small>
+      {% for error in form.final_total.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
     <div class="field">
       <label for="{{ form.paid.id_for_label }}">{{ form.paid.label|capfirst }}</label>
       <div class="k-paid">
@@ -75,7 +90,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="k-step">4</span> {% translate "Next appointment" %}</h2>
+    <h2><span class="k-step">5</span> {% translate "Next appointment" %}</h2>
     <div class="k-quick">
       {% for days, label in next_options %}<button type="button" class="k-chip" data-days="{{ days }}">{{ label }}</button>{% endfor %}
     </div>
@@ -87,7 +102,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="k-step">5</span> {% translate "Reminder" %}</h2>
+    <h2><span class="k-step">6</span> {% translate "Reminder" %}</h2>
     {% include "clinic/_choices.html" with field=form.remind_months %}
     <small class="muted">{% translate "A check-up reminder: it shows in the calendar, on Klinika and on Today when it is due." %}</small>
   </section>
@@ -105,12 +120,14 @@
   </div>
 
   <aside class="k-aside card" aria-live="polite">
-    <h2>{% translate "Receipt" %}</h2>
+    <p class="k-sum-label">{% translate "Receipt" %}</p>
     <p class="k-sum-who" id="k-sum-who">{% if person %}{{ person.display_name }}{% else %}—{% endif %}</p>
-    <p class="muted small" id="k-sum-doctor"></p>
+    <p class="k-sum-doctor" id="k-sum-doctor"></p>
     <ul class="k-sum-lines" id="k-sum-lines"></ul>
     <dl class="k-sum-money">
-      <dt>{% translate "Total" %}</dt><dd id="k-total">0</dd>
+      <dt class="k-sum-disc">{% translate "Subtotal" %}</dt><dd class="k-sum-disc" id="k-sum-sub">0</dd>
+      <dt class="k-sum-disc">{% translate "Discount" %}</dt><dd class="k-sum-disc" id="k-sum-disc">0</dd>
+      <dt class="k-sum-grand">{% translate "Total" %}</dt><dd class="k-sum-grand" id="k-total">0</dd>
       <dt>{% translate "Paid" %}</dt><dd id="k-sum-paid">0</dd>
       <dt class="k-sum-owes">{% translate "Still to pay" %}</dt><dd class="k-sum-owes" id="k-sum-owes">0</dd>
     </dl>
@@ -126,6 +143,7 @@
 </form>
 
 <template id="k-row-tpl">{% include "clinic/_treatment_row.html" with row=None %}</template>
+<template id="k-extra-tpl">{% include "clinic/_extra_row.html" with name="" price="" %}</template>
 <datalist id="k-services">{% for id, s in service_data.items %}<option value="{{ s.name }}"></option>{% endfor %}</datalist>
 {{ service_data|json_script:"service-data" }}
 <script src="{% static 'js/rows.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>

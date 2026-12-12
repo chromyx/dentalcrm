@@ -115,7 +115,6 @@
     {% empty %}<span class="muted">{% translate "none planned" %}</span>{% endfor %}
     <span class="hero-follow-actions">
       <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}">+ {% translate "Follow-up" %}</a>
-      <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}?kind=video">+ {% translate "Video call" %}</a>
       <a class="btn small" href="{% url 'people:log_contact' person.pk %}">{% translate "Log contact" %}</a>
     </span>
   </div>

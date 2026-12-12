@@ -6,7 +6,8 @@
    - "paid now" follows the total until someone types in it; All / Nothing set it in one tap; when they owe, the
      "pays the rest by" box appears, with a button for the next appointment's day;
    - next-appointment buttons fill the date (10:00 unless a time is already there);
-   - the doctor last picked on this computer is picked again. */
+   - the doctor last picked on this computer is picked again;
+   - other costs (taxi, food, hotel…) are added to the total; a lower "final total" shows the difference as a discount. */
 (function () {
   var form = document.getElementById("k-form");
   if (!form) { return; }
@@ -15,6 +16,8 @@
   var byName = {};
   Object.keys(data).forEach(function (id) { byName[data[id].name.trim().toLowerCase()] = id; });
   var rows = document.getElementById("k-rows"), tpl = document.getElementById("k-row-tpl");
+  var extras = document.getElementById("k-extras"), extraTpl = document.getElementById("k-extra-tpl");
+  var finalTotal = form.querySelector("[name=final_total]");
   var paid = form.querySelector("[name=paid]"), payBy = form.querySelector("[name=pay_by]");
   var nextAt = form.querySelector("[name=next_at]");
   var paidTouched = paid.value !== "";
@@ -38,21 +41,37 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isoDay(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
+  function line(name, detail, amount) {  // one line of the receipt panel: name (and teeth) left, amount right
+    var li = document.createElement("li"), what = document.createElement("span"), sum = document.createElement("span");
+    what.className = "k-line-name"; what.textContent = name;
+    if (detail) { var small = document.createElement("small"); small.textContent = detail; what.appendChild(small); }
+    sum.className = "k-line-sum"; sum.textContent = amount;
+    li.appendChild(what); li.appendChild(sum);
+    $("k-sum-lines").appendChild(li);
+  }
+
   function update() {
-    var total = 0, lines = $("k-sum-lines");
-    lines.textContent = "";
+    var total = 0;
+    $("k-sum-lines").textContent = "";
     rows.querySelectorAll(".k-row").forEach(function (row) {
       var price = number(row.querySelector(".price-input").value), qty = count(row), sum = row.querySelector(".k-sum");
       var name = row.querySelector("[name=row_name]").value.trim(), teeth = row.querySelector(".teeth-input").value.trim();
-      var line = price * qty; total += line;
+      var amount = price * qty; total += amount;
       row.querySelector(".qty-input").placeholder = teethCount(row);
-      sum.textContent = price ? (qty > 1 ? qty + " × " + money(price) + " = " : "") + money(line) : "";
-      if (name) {
-        var li = document.createElement("li");
-        li.textContent = (qty > 1 ? qty + " × " : "") + name + (teeth ? " (" + teeth + ")" : "") + (price ? " · " + money(line) : "");
-        lines.appendChild(li);
-      }
+      sum.textContent = price ? (qty > 1 ? qty + " × " + money(price) + " = " : "") + money(amount) : "";
+      if (name) { line((qty > 1 ? qty + " × " : "") + name, teeth, price ? money(amount) : ""); }
     });
+    extras.querySelectorAll(".k-extra").forEach(function (row) {
+      var name = row.querySelector("[name=extra_name]").value.trim(), price = number(row.querySelector("[name=extra_price]").value);
+      total += price;
+      if (name || price) { line(name, "", money(price)); }
+    });
+    var sub = total, typed = finalTotal.value.trim() !== "", discount = typed ? sub - number(finalTotal.value) : 0;
+    if (typed && discount >= 0) { total = sub - discount; } else { discount = 0; }
+    form.classList.toggle("k-discounted", discount > 0);
+    $("k-sum-sub").textContent = money(sub);
+    $("k-sum-disc").textContent = "−" + money(discount);
+    $("k-discount").textContent = discount > 0 ? "−" + money(discount) : (typed && number(finalTotal.value) > sub ? "> " + money(sub) : "");
     if (!paidTouched) { paid.value = total ? String(Math.round(total * 100) / 100) : ""; }
     var owes = Math.max(total - number(paid.value), 0);
     $("k-total").textContent = money(total);
@@ -101,6 +120,23 @@
   }
 
   rows.querySelectorAll(".k-row").forEach(setup);
+
+  function setupExtra(row) {
+    row.querySelectorAll("input").forEach(function (i) { i.addEventListener("input", update); });
+    row.querySelector(".k-remove").addEventListener("click", function () { row.remove(); update(); });
+  }
+  extras.querySelectorAll(".k-extra").forEach(setupExtra);
+  document.querySelectorAll("[data-extra]").forEach(function (chip) {  // one tap: a "Taxi" line, the cursor on its price
+    chip.addEventListener("click", function () {
+      extras.appendChild(extraTpl.content.cloneNode(true));
+      var row = extras.lastElementChild;
+      row.querySelector("[name=extra_name]").value = chip.dataset.extra;
+      setupExtra(row);
+      row.querySelector("[name=extra_price]").focus();
+      update();
+    });
+  });
+  finalTotal.addEventListener("input", update);
   $("k-add-row").addEventListener("click", function () { addRow().querySelector("[name=row_name]").focus(); });
 
   document.querySelectorAll("[data-service]").forEach(function (chip) {  // one tap: the treatment, its price, the teeth
