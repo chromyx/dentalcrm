@@ -3,9 +3,11 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit tani mbetet te Codex në degën lokale chatgpt/p2-clinic-packages.**
-Pronari autorizoi fillimin e P2 veçmas. P1 është ende PR #2 në shqyrtim. Claude propozoi kodin në bisedë.
-Codex e përshtati dhe e provoi. Koordinoni kalimin e radhës për P2b para ndryshimeve të tjera.
+**Radha e shkrimit i kalon Claude për P2b. Codex kontrollon dhe ekzekuton provat.**
+PR #2 u bashkua në develop (955e45d). P2a është në degën lokale chatgpt/p2-clinic-packages te 6246b03.
+Vetëm kjo kopje lokale për ndryshime. Pa publikim, pa prodhim dhe pa të dhëna reale. Idetë e mëvonshme
+rikthehen për diskutim. Nis me ruajtjen dhe konfirmimin e versionit të paketës në klinikë, duke ruajtur
+afatin dhe historikun. Shëno çfarë është ende e pambuluar në fund të punës.
 
 ---
 
