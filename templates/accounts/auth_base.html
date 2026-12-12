@@ -17,12 +17,13 @@ On a phone the Kartela band sits on top and the form comes up over it as a sheet
 <div class="auth-shell">
   <aside class="auth-brand">
     <div class="auth-k">{% include "partials/kartela_mark.html" %}<span>kartela</span></div>
-    <p class="auth-tag">{% translate "The program of the dental clinic" %}</p>
   </aside>
   <main class="auth-main">
     <div class="auth-top">{% include "partials/language_switch.html" %}</div>
     <div class="auth-box">
-      <div class="auth-clinic">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="" onerror="this.remove()">{% endif %}<span>{{ clinic.name }}</span></div>
+      {# The clinic using Kartela: its own logo at its own proportions, or its name when it has none. #}
+      <div class="auth-clinic">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}"
+        onerror="this.hidden=true;this.nextElementSibling.hidden=false">{% endif %}<span class="auth-clinic-name"{% if clinic.logo %} hidden{% endif %}>{{ clinic.name }}</span></div>
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </div>

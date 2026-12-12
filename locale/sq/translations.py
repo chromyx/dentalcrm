@@ -2089,8 +2089,6 @@ SQ.update({  # 2026-12-12: review fixes, whose patient on the calendar
 })
 
 SQ.update({  # 2026-12-12: the program wears Kartela, the clinic is its account
-    'The program of the dental clinic': 'Programi i klinikës dentare',
-    "No account yet? Ask your clinic's administrator.": 'Nuk keni llogari? Pyesni administratorin e klinikës.',
     'Kartela help': 'Ndihmë nga Kartela',
 })
 

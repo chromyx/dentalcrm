@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 16:50+0100\n"
+"POT-Creation-Date: 2026-12-12 16:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4052,10 +4052,6 @@ msgstr "Po"
 msgid "Cancel"
 msgstr "Anulo"
 
-#: templates/accounts/auth_base.html:21
-msgid "The program of the dental clinic"
-msgstr "Programi i klinikës dentare"
-
 #: templates/accounts/locked_out.html:3 templates/accounts/locked_out.html:5
 msgid "Temporarily locked"
 msgstr "E bllokuar përkohësisht"
@@ -4077,37 +4073,33 @@ msgid ""
 msgstr "Nëse e keni harruar fjalëkalimin, një administrator mund ta rivendosë me komandën te docs/SETUP.md."
 
 #: templates/accounts/login.html:3 templates/accounts/login.html:5
-#: templates/accounts/login.html:19
+#: templates/accounts/login.html:18
 msgid "Log in"
 msgstr "Hyr"
 
-#: templates/accounts/login.html:6
-msgid "No account yet? Ask your clinic's administrator."
-msgstr "Nuk keni llogari? Pyesni administratorin e klinikës."
-
-#: templates/accounts/login.html:9
+#: templates/accounts/login.html:8
 msgid "Wrong username or password."
 msgstr "Emri i përdoruesit ose fjalëkalimi është i gabuar."
 
-#: templates/accounts/login.html:10
+#: templates/accounts/login.html:9
 msgid "Username"
 msgstr "Emri i përdoruesit"
 
-#: templates/accounts/login.html:12
+#: templates/accounts/login.html:11
 msgid "Password"
 msgstr "Fjalëkalimi"
 
-#: templates/accounts/login.html:15 templates/finance/overview.html:20
+#: templates/accounts/login.html:14 templates/finance/overview.html:20
 #: templates/finance/received.html:19 templates/marketing/campaigns.html:20
 #: templates/visits/calendar.html:16
 msgid "Show"
 msgstr "Shfaq"
 
-#: templates/accounts/login.html:15
+#: templates/accounts/login.html:14
 msgid "Hide"
 msgstr "Fshih"
 
-#: templates/accounts/login.html:17
+#: templates/accounts/login.html:16
 msgid "Caps Lock is on."
 msgstr "Caps Lock është i ndezur."
 
@@ -8800,6 +8792,12 @@ msgstr "Shto takim"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
+
+#~ msgid "The program of the dental clinic"
+#~ msgstr "Programi i klinikës dentare"
+
+#~ msgid "No account yet? Ask your clinic's administrator."
+#~ msgstr "Nuk keni llogari? Pyesni administratorin e klinikës."
 
 #~ msgid "Developer"
 #~ msgstr "Zhvilluesi"
