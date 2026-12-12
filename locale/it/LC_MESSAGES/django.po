@@ -9776,8 +9776,8 @@ msgstr "Verranno nascosti"
 msgid "Kartela package"
 msgstr "Pacchetto Kartela"
 
-msgid "Received by the clinic, not enforced yet"
-msgstr "Ricevuto dalla clinica, non ancora applicato"
+msgid "Received by the clinic. Access may change immediately."
+msgstr "Pacchetto ricevuto dalla clinica. Gli accessi possono cambiare subito."
 
 msgid "Send the package"
 msgstr "Invia il pacchetto"
@@ -9790,5 +9790,15 @@ msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s non ha confermato il pacchetto, resta in attesa: %(reason)s"
 
 #, python-format
-msgid "%(clinic)s received package v%(version)s. Modules are not switched yet."
-msgstr "%(clinic)s ha ricevuto il pacchetto v%(version)s. I moduli non sono ancora cambiati."
+msgid "%(clinic)s received package v%(version)s. Access may change immediately."
+msgstr "%(clinic)s ha ricevuto il pacchetto v%(version)s. Gli accessi possono cambiare subito."
+
+msgid "Not in this clinic's plan"
+msgstr "Non incluso nel piano della clinica"
+
+msgid ""
+"This part is not in your Kartela plan. Nothing was deleted: it comes back as "
+"it was when the plan includes it again."
+msgstr ""
+"Questa parte non è inclusa nel vostro piano Kartela. Non è stato cancellato "
+"nulla: torna com'era quando il piano la include di nuovo."

@@ -15,7 +15,7 @@
 <section class="card">
   <h2 style="margin-top:0">{{ clinic.name }} <small class="muted"><a href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a></small></h2>
   <p>{% translate "Requested plan" %} · {{ clinic.get_plan_display|default:"—" }} v{{ clinic.config_version }}
-    · {% if clinic.package_pending or not st.applied %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic, not enforced yet" %}{% endif %}</p>
+    · {% if clinic.package_pending or not st.applied %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %}</p>
   {% if clinic.plan %}<form method="post" action="{% url 'core:clinic_package_sync' clinic.pk %}">{% csrf_token %}
     <button class="btn small" type="submit">{% if clinic.package_pending %}{% translate "Send the package" %}{% else %}{% translate "Send again" %}{% endif %}</button></form>{% endif %}
   <p>€{{ clinic.requested_price|default_if_none:"—" }} · <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a></p>

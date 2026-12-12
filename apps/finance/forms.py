@@ -11,6 +11,8 @@ from apps.quotations.forms import MONEY
 from .models import ClinicCost, DoctorPayout, Expense, Payment
 
 RECEIPT_MAX_MB = 15
+CATEGORY_MODULES = {Expense.Category.FLIGHT: "travel", Expense.Category.HOTEL: "travel",
+                    Expense.Category.TRANSFER: "travel", Expense.Category.LEAD: "leads"}
 
 
 class ExpenseForm(forms.ModelForm):
@@ -31,6 +33,12 @@ class ExpenseForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["visit"].queryset = person.visits.all()
         self.fields["visit"].required = False
+        # P2c: no new travel (flight, hotel, transfer) or advertising rows while that module is off; a saved row keeps its own
+        from apps.core import modules
+
+        saved = Expense.all_objects.filter(pk=self.instance.pk).values_list("category", flat=True).first()
+        off = {c for c, module in CATEGORY_MODULES.items() if not modules.on(module)} - {saved}
+        self.fields["category"].choices = [c for c in self.fields["category"].choices if c[0] not in off]
         self._old_receipt = Expense.all_objects.filter(pk=self.instance.pk).values_list("receipt", flat=True).first() if self.instance.pk else ""
 
     def clean(self):

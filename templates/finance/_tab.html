@@ -32,7 +32,7 @@
 <h3 class="h3">{% translate "Costs" %}</h3>
 <div class="actions">
   <a class="btn" href="{% url 'finance:expense_create' person.pk %}">+ {% translate "Cost" %}</a>
-  {% if international_part %}<a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=flight">+ {% translate "Flight" %}</a>
+  {% if international_part and modules.travel %}<a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=flight">+ {% translate "Flight" %}</a>
   <a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=hotel">+ {% translate "Hotel" %}</a>{% endif %}
 </div>
 {% if expense_summary %}

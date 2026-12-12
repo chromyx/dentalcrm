@@ -49,6 +49,10 @@ def check(request, person):
         raise Http404
     if not can_see(request.user, person):
         raise PermissionDenied(ADMIN)
+    from apps.core import modules
+
+    if not modules.on("leads") and only_a_lead(person):
+        raise PermissionDenied(modules.MODULE)  # P2c: kept, not shown, while Leads is off in the plan
     return person
 
 
@@ -64,7 +68,9 @@ def visible_people(request, queryset, prefix=""):
     user = request.user
     if not user.is_superuser:
         queryset = queryset.filter(**{f"{prefix}owner_only": False})
-    if not is_admin(user):
+    from apps.core import modules
+
+    if not is_admin(user) or not modules.on("leads"):  # P2c: nobody sees lead-only people while Leads is off
         from django.db.models import Exists, OuterRef
 
         from .models import Lead

@@ -69,7 +69,8 @@ def copy_status(today=None):
         "plan": package["plan"],
         "config_version": package["config_version"],
         "module_overrides": package["module_overrides"],
-        "package_enforced": False,  # receipt only until module gating is built
+        "package_enforced": False,  # not fully: P2c blocks pages, menu, tabs and jobs; gaps in docs/kartela/DOREZIMI.md
+        "enforcement": "partial",
         "last_backup": backup.isoformat() if backup else None,
         "billing": state,
         "billing_date": state_date.isoformat() if state_date else None,

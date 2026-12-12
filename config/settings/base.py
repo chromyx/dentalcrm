@@ -57,6 +57,8 @@ MIDDLEWARE = [
     "apps.core.middleware.SecurityHeadersMiddleware",
     "apps.core.control.PlatformBoundary",
     "apps.core.subscription.PausedMiddleware",
+    # P2c: pages of a module that is off in this clinic's plan answer "not in this clinic's plan" (apps/core/modules.py)
+    "apps.core.modules.ModuleMiddleware",
 ]
 
 # 3.6 Billing: the date this clinic's copy is paid until (empty = never paused), then a grace period.

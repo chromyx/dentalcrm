@@ -16,12 +16,18 @@ def navigation(request):
     if not international:
         # shortcut: only the menu changes, old links still open; block the pages too if a clinic asks
         items = [item for item in items if item.slug not in INTERNATIONAL_SLUGS]
+    from . import modules as plan_modules
+    from .plans import MODULES
+
+    enabled = plan_modules.enabled()  # P2c: the plan's modules; their pages are blocked by modules.ModuleMiddleware
+    items = [item for item in items if item.slug not in plan_modules.NAV or plan_modules.NAV[item.slug] in enabled]
     from .subscription import status
 
     slug = active_slug(request)
     billing, billing_date = status()
     return {"nav_items": items, "nav_active": slug, "nav_counts": SimpleLazyObject(_counts),
             "is_admin": admin, "international_part": international, "page_help": HELP.get(slug),
+            "modules": {name: name in enabled for name in MODULES},
             "billing": billing if (billing != "due" or request.user.is_superuser) and (admin or billing == "paused") else None,
             "billing_date": billing_date}
 

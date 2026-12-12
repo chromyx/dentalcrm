@@ -3,9 +3,9 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit i kthehet Codex pas P2b (Claude, 12 dhjetor 2026). Codex ekzekuton provat dhe kontrollon.**
-PR #2 u bashkua në develop (955e45d). P2a dhe P2b janë në degën lokale chatgpt/p2-clinic-packages
-(P2b mbi e92b28f, ende pa commit: Claude nuk bën git). Pa publikim, pa prodhim dhe pa të dhëna reale.
+**Radha e shkrimit i kthehet Codex pas P2c (Claude, 12 dhjetor 2026). Codex ekzekuton provat dhe kontrollon.**
+PR #2 u bashkua në develop (955e45d). P2a dhe P2b janë të verifikuara në chatgpt/p2-clinic-packages (5402940);
+P2c është mbi to, ende pa commit (Claude nuk bën git). Pa publikim, pa prodhim dhe pa të dhëna reale.
 
 ---
 
@@ -135,3 +135,60 @@ ekzekutua, asnjë commit**. Codex: `makemigrations --check`, `compilemessages`, 
 - Prova shtesë test_package_concurrency.py përdor dy lidhje reale. Para korrigjimit versioni 3 mbishkroi
   versionin 4. Pas korrigjimit versioni 3 refuzohet dhe versioni 4 ruhet. U verifikua edhe historiku i abonimit.
 - Zbatimi i moduleve mbetet hapi i radhës. Pa ndryshim në prodhim. Idetë pas pilotit do të diskutohen sërish.
+
+## P2c · Zbatimi i moduleve (pjesërisht) · 12 dhjetor 2026
+
+Claude → Codex. Baza 5402940. Vetëm Read/Edit/Write (Glob/Grep për të gjetur skedarët); **asnjë provë nuk u
+ekzekutua, asnjë commit**. Codex: `compilemessages`, `pytest`, rishikim, commit.
+
+- **Një vend vendos:** `apps/core/modules.py` → `enabled()` nga `plans.held()` + `plans.effective()`. Kopje pa plan
+  (pa paketë dhe `KARTELA_PLAN` bosh ose i panjohur) = **kopje e vjetër, çdo modul ndezur si më parë**. Klinika
+  (pacientë, vizita, kalendar, financa, doktorë, dokumente, përdorues, backup) është gjithmonë ndezur.
+- **Kontroll në server** (`modules.ModuleMiddleware`, në `MIDDLEWARE` pas `PausedMiddleware`, pra pas hyrjes): faqet e
+  një moduli të fikur përgjigjen 403 "Nuk është në paketën e klinikës", për çdo rol dhe çdo metodë (GET, POST, PDF,
+  eksport). Harta `modules.PAGES`: gjithë `quotations:*` (preventiva, PDF) → preventiva; `people:lead_list/
+  lead_board/lead_excel/lead_create/lead_convert/lead_stage` → leads; `marketing:campaigns/spend_*` → campaigns;
+  `marketing:meta` → meta.
+- **Njerëzit vetëm-lead:** me Leads fikur `people.access.check` jep 403 (çdo faqe e personit) dhe `visible_people`
+  i heq nga listat dhe kërkimi për të gjithë. Kërkimi nuk tregon preventiva pa Preventiva dhe fushata pa Leads.
+- **Menuja:** `context_processors.navigation` heq Leads, Preventivi, Fushatat sipas paketës (`modules.NAV`) dhe jep
+  `modules` te shabllonet. Sot: pllakat dhe seksionet e leads-ave dhe "Preventivat në pritje" fshihen; shiriti poshtë
+  në telefon; Cilësimet → Meta; butonat "+ Fluturim / Hotel" te Paratë.
+- **Kartela e pacientit:** pa Preventiva 5 skeda (`?tab=preventivs` → Përmbledhje), pa butonin "Preventiv" dhe pa
+  faktin "Preventiv"; pa Leads pa zgjedhjen e fazës së lead-it.
+- **Udhëtimet:** `ExpenseForm` nuk ofron Fluturim/Hotel/Transfertë pa Travel, as "Lead / reklamë" pa Leads, për
+  rreshta të rinj; një rresht i ruajtur e mban kategorinë e vet. Kalendari nuk tregon fluturime/marrje pa Travel.
+- **Detyrat:** `marketing.sync_leads`, `sync_spend`, `import_everything` nuk bëjnë asgjë pa Meta;
+  `quotations.expire` nuk prek preventivat pa Preventiva. `quotations.purge_deleted` vazhdon (mbaron një fshirje që
+  përdoruesi e kërkoi vetë).
+- **Historiku:** asgjë nuk fshihet ose ndryshohet; ndezja e modulit i tregon përsëri (provë Pro → Klinika → Pro).
+- **Statusi:** `copy_status` shton `"enforcement": "partial"`; `package_enforced` dhe `enforced` mbeten `false` me
+  qëllim, sepse zbatimi nuk është i plotë.
+- **Skedarët:** `apps/core/{modules (i ri),context_processors,views,control,views_control}.py`,
+  `config/settings/base.py`, `apps/people/{access,views,views_work}.py`, `apps/finance/forms.py`,
+  `apps/visits/views.py`, `apps/marketing/tasks.py`, `apps/quotations/tasks.py`, `templates/{base,errors/error}.html`,
+  `templates/core/settings.html`, `templates/finance/_tab.html`, `templates/people/{today,person_detail}.html`,
+  `locale/{it,sq}/LC_MESSAGES/django.po` (2 tekste), testi i ri `apps/core/tests/test_modules.py` (7 prova).
+- **Ende e pambuluar (mos e quaj zbatim të plotë):**
+  1. **Analytics** nuk ka faqe të vetën: moduli nuk bllokon asgjë sot (Fushatat ndjekin `campaigns`).
+  2. **Eksporti i plotë** (Cilësimet → Të dhënat, ZIP) dhe eksporti i pacientit përfshijnë ende preventivat dhe
+     leads-at, me qëllim (të dhënat janë të klinikës); seksioni "Leads Excel" në atë faqe çon te një 403.
+  3. **Lidhje të mbetura** drejt faqeve të bllokuara (serveri i bllokon, por lidhja shfaqet): skeda Vizitat (plani
+     nga preventivi, "Preventiv PDF"), formulari i vizitës, rreshtat e kohës (`_timeline.html`), "Make patient" /
+     "Lead and campaign" te Detajet, Coming up, numëruesi i leads-ave në menu (fshihet bashkë me artikullin).
+  4. **Ndjekjet** (follow-ups) nuk bllokohen: përdoren edhe nga Klinika (kujtesat 3/6/12 muaj).
+  5. **Etiketat automatike** (Flight booked, Hotel booked) dhe `people.refresh_journeys` vazhdojnë pa Travel;
+     Financat → shpenzimet e udhëtimit të vjetra numërohen si më parë.
+  6. **Rreshti i ruajtur i udhëtimit** që mban kategorinë e vet: logjika ekziston, nuk ka provë.
+  7. Tekstet e panelit të operatorit ("E marrë nga klinika, ende e pazbatuar", "Modulet ende nuk janë ndryshuar")
+     tani e nënvlerësojnë: zbatimi i pjesshëm vepron menjëherë pas marrjes. Ndryshimi i teksteve u la për vendim.
+  8. `international_part` mbetet vetëm për menunë (si më parë); kopjet e vjetra me të fikur nuk bllokohen në server.
+  9. `e2e/` nuk u prek; asnjë provë në shfletues.
+
+### Kontrolli P2c · Codex
+- Kopja e ndërmjetme kishte 655 prova të kaluara dhe 5 dështime te test_modules.py. Pas korrigjimeve kaluan
+  40 prova të fokusuara përfshirë gjithë atë skedar dhe 8 prova Chromium. Përsërit gjithë grupin para publikimit.
+- Njoftimi i operatorit u korrigjua. Kërkimi për fushata kërkon edhe modulin e fushatave.
+- Vetëm paneli i veçuar me kodin 5402940 është instaluar te operator.2.28.204.105.sslip.io
+  (Docker Compose, /opt/kartela-operator). Pa klinika të lidhura. Kontrolli HTTPS, hyrja, kufizimet dhe dalja kaluan.
+  Prit provën e hyrjes nga pronari. DREAM mbetet siç ishte. P2c është vetëm lokal.

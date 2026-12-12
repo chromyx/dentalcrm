@@ -9312,8 +9312,8 @@ msgstr "Do të fshihen nga pamja"
 msgid "Kartela package"
 msgstr "Paketa e Kartelës"
 
-msgid "Received by the clinic, not enforced yet"
-msgstr "E marrë nga klinika, ende e pazbatuar"
+msgid "Received by the clinic. Access may change immediately."
+msgstr "Paketa u mor nga klinika. Aksesi mund të ndryshojë menjëherë."
 
 msgid "Send the package"
 msgstr "Dërgo paketën"
@@ -9326,5 +9326,15 @@ msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s nuk e konfirmoi paketën, mbetet në pritje: %(reason)s"
 
 #, python-format
-msgid "%(clinic)s received package v%(version)s. Modules are not switched yet."
-msgstr "%(clinic)s mori paketën v%(version)s. Modulet ende nuk janë ndryshuar."
+msgid "%(clinic)s received package v%(version)s. Access may change immediately."
+msgstr "%(clinic)s mori paketën v%(version)s. Aksesi mund të ndryshojë menjëherë."
+
+msgid "Not in this clinic's plan"
+msgstr "Nuk është në paketën e klinikës"
+
+msgid ""
+"This part is not in your Kartela plan. Nothing was deleted: it comes back as "
+"it was when the plan includes it again."
+msgstr ""
+"Kjo pjesë nuk është në paketën tuaj Kartela. Nuk u fshi asgjë: kthehet siç "
+"ishte kur paketa e përfshin përsëri."

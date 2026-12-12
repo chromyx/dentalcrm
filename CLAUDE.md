@@ -165,6 +165,12 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+- **2026-12-12 (P2c, Claude, pen back to Codex)** — Module access, in part: `apps/core/modules.py` (`enabled()` from
+  `plans.held` + `plans.effective`; no plan = legacy copy, everything on) with `ModuleMiddleware` (pages of a module
+  that is off answer 403 "Not in this clinic's plan": preventivi + PDFs, leads + Excel, campaigns, Meta), lead-only
+  people hidden and blocked while Leads is off, menu/Today/patient tabs/travel categories/calendar travel/search
+  follow the plan, Meta and expire jobs do nothing while off. Nothing deleted. Tests
+  `apps/core/tests/test_modules.py`; nothing run or committed. Gaps listed in `docs/kartela/DOREZIMI.md` P2c.
 - **2026-12-12 (P2b, Claude, pen back to Codex)** — The clinic's copy receives a versioned package
   (`core.ClinicPackage`, core 0023; `core:control_package` with the key; newer stored, same = "unchanged", older or
   different = 409, invalid = 400; paid-until untouched) and the operator sends it with "Send the package"

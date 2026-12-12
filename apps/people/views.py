@@ -235,9 +235,13 @@ def tooth_history(visits):
 
 def person_detail(request, pk):
     person = person_for(request, pk, Person.all_objects.select_related("patient").prefetch_related("tags"))
+    from apps.core import modules
+
+    quotes_on = modules.on("preventiva")  # P2c: without Preventiva the file has five tabs; the preventivi are kept
+    tabs = [t for t in TABS if quotes_on or t[0] != "preventivs"]
     tab = request.GET.get("tab", "overview")
     tab = OLD_TABS.get(tab, tab)
-    if tab not in {key for key, _label, _step in TABS} | HIDDEN_TABS:
+    if tab not in {key for key, _label, _step in tabs} | HIDDEN_TABS:
         tab = "overview"
     leads = (Lead.all_objects if request.user.is_superuser else Lead.all_objects.filter(is_older=False)).filter(
         person=person).select_related("source")
@@ -246,7 +250,7 @@ def person_detail(request, pk):
         "person": person,
         "nav_active": "patients" if person.is_patient else "leads",
         "tab": tab,
-        "tabs": TABS,
+        "tabs": tabs,
         "leads": leads,
         "open_lead": next((lead for lead in leads if not lead.converted_at and not lead.is_archived), None),
         "notes_count": notes.count(),
@@ -275,7 +279,7 @@ def person_detail(request, pk):
     from apps.visits import services as visit_services
 
     context["summary_next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
-    last_quote = person.quotations.prefetch_related("versions").first()
+    last_quote = person.quotations.prefetch_related("versions").first() if quotes_on else None
     context["summary_quote"] = max(last_quote.versions.all(), key=lambda v: v.version_no) if last_quote else None
     if person.is_patient or tab == "visits":
         from datetime import date as _date

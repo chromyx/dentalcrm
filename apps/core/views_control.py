@@ -52,7 +52,7 @@ def control_paid_until(request):
 @_keyed
 @require_POST
 def control_package(request):
-    """P2b: receive the operator's package. Receipt only: "enforced" stays false until module gating is built."""
+    """P2b: receive the operator's package. "enforced" stays false: P2c (apps/core/modules.py) enforces it only in part."""
     try:
         status, held = plans.receive(plans.parse(request.POST))
     except ValidationError:
@@ -136,7 +136,7 @@ def clinic_package_sync(request, pk):
         messages.error(request, _("%(clinic)s did not confirm the package, it stays pending: %(reason)s") % {
             "clinic": name, "reason": exc})
     else:
-        messages.success(request, _("%(clinic)s received package v%(version)s. Modules are not switched yet.") % {
+        messages.success(request, _("%(clinic)s received package v%(version)s. Access may change immediately.") % {
             "clinic": clinic.name, "version": clinic.acknowledged_version})
     return redirect("core:clinics")
 

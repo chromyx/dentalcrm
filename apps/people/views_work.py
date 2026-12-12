@@ -133,11 +133,14 @@ def search(request):
     if len(q) >= 2:
         from apps.quotations.models import Quotation
 
+        from apps.core import modules
+
+        on = modules.enabled()  # P2c: no preventiv or campaign results while that module is off
         quotations = list(visible_people(request, Quotation.objects.filter(reference__icontains=q), "person__")
-                          .select_related("person")[:20])
+                          .select_related("person")[:20]) if "preventiva" in on else []
         from .views import _search
 
         people = list(_search(visible_people(request, Person.objects.select_related("patient")), q)[:30])
-        if is_admin(request.user):  # campaigns are Meta's: Staff never see them
+        if is_admin(request.user) and {"leads", "campaigns"} <= on:  # campaigns are Meta's: Staff never see them
             campaigns = list(Lead.objects.filter(campaign_name__icontains=q).select_related("person")[:30])
     return render(request, "people/search.html", {"q": q, "people": people, "campaign_leads": campaigns, "quotations": quotations})
