@@ -1,8 +1,19 @@
 {% load i18n money %}
 <div class="actions">
-  <a class="btn primary" href="{% url 'visits:create' person.pk %}">+ {% translate "New visit" %}</a>
+  <a class="btn primary" href="{% url 'clinic:register_for' person.pk %}">+ {% translate "New visit" %}</a>
+  <a class="btn" href="{% url 'visits:create' person.pk %}">+ {% translate "Visit from a preventiv" %}</a>
 </div>
-<p class="muted small">{% translate "Every visit is linked to a preventiv: visit 1 is paid the first half of its promotional price, visit 2 the second half." %}</p>
+{% if visit_summary.currencies or visit_summary.awaiting %}
+<div class="card v-summary">
+  {% for cur, m in visit_summary.currencies %}
+    <div class="v-sum-row"><span class="v-sum-cur">{{ cur }}</span>
+      <span>{% translate "Total confirmed" %} <strong>{% money m.total cur %}</strong></span>
+      <span>{% translate "Paid" %} <strong>{% money m.paid cur %}</strong></span>
+      <span class="{% if m.remaining %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.remaining cur %}</strong></span></div>
+  {% endfor %}
+  {% if visit_summary.awaiting %}<div class="v-sum-row"><span class="pill money-awaiting">{% blocktranslate count n=visit_summary.awaiting %}{{ n }} visit awaiting pricing{% plural %}{{ n }} visits awaiting pricing{% endblocktranslate %}</span></div>{% endif %}
+</div>
+{% endif %}
 {% if plan %}
 <section class="card">
   <h2>{% translate "Treatment plan" %} <span class="count">{% if plan.left %}{{ plan.left }} {% translate "to do" %}{% else %}✓{% endif %}</span></h2>
@@ -21,9 +32,11 @@
     <div class="vc-head">
       <div><a href="{% url 'visits:edit' v.pk %}" class="vc-title">{{ v.label }}</a> <span class="pill status-{{ v.status }}">{{ v.get_status_display }}</span>
         <div class="vc-date">{% if v.date %}{{ v.date|date:"D d.m.Y" }}{% if v.end_date and v.end_date != v.date %} – {{ v.end_date|date:"D d.m.Y" }}{% endif %}{% else %}<span class="muted">{% translate "no date yet" %}</span>{% endif %}</div></div>
-      <div class="vc-money"><strong>{% money v.amount v.amount_currency %}</strong>
-        {% if v.amount %}<div class="paidbar" title="{% translate 'paid' %} {% money v.paid_eur|default:0 'EUR' %}"><span style="width: {{ v.paid_pct }}%"></span></div>
-        <small>{% if v.paid_eur %}{% translate "paid" %} {% money v.paid_eur "EUR" %}{% else %}{% translate "nothing paid yet" %}{% endif %}</small>{% endif %}</div>
+      <div class="vc-money">{% with m=v.money cur=v.amount_currency %}
+        {% if m.status != "none" %}<span class="pill money-{{ m.status }}">{% if m.status == "awaiting" %}{% translate "Awaiting pricing" %}{% elif m.status == "free" %}{% translate "Free" %}{% elif m.status == "paid" %}{% translate "Paid" %}{% elif m.status == "partial" %}{% translate "Partly paid" %}{% else %}{% translate "Unpaid" %}{% endif %}</span>{% endif %}
+        {% if m.total is not None %}<strong>{% money m.total cur %}</strong>
+          {% if m.total %}<small>{% translate "paid" %} {% money m.paid cur %}{% if m.remaining %} · {% translate "left" %} {% money m.remaining cur %}{% endif %}</small>{% endif %}{% endif %}
+      {% endwith %}</div>
     </div>
     <div class="muted small">{% if v.items.all %}{% for i in v.items.all %}{% if i.quantity > 1 %}{{ i.quantity }} × {% endif %}{{ i.name }}{% if i.teeth %} ({{ i.teeth|join:", " }}){% endif %}{% if i.doctor_id and i.doctor_id != v.doctor_id %} — {{ i.doctor }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
       {% elif v.quotation_version %}{% if v.number == 1 %}{% translate "First half of" %}{% elif v.number == 2 %}{% translate "Second half of" %}{% else %}{% translate "Linked to" %}{% endif %} <a href="{% url 'quotations:version' v.quotation_version.pk %}">{{ v.quotation_version.display_ref }}</a>
@@ -34,7 +47,10 @@
       <a class="btn small" href="{% url 'visits:edit' v.pk %}">{% translate "Edit" %}</a>
       {% if v.quotation_version and not v.items.all %}<a class="btn small" href="{% url 'quotations:pdf' v.quotation_version.pk %}" target="_blank" rel="noopener">{% translate "Preventiv PDF" %}</a>
       {% else %}<a class="btn small" href="{% url 'visits:pdf' v.pk %}" target="_blank" rel="noopener">PDF</a>{% endif %}
-      <a class="btn small" href="{% url 'finance:payment_create' person.pk %}?visit={{ v.pk }}">+ {% translate "Payment" %}</a>
+      {% if v.money.status == "awaiting" %}<a class="btn small primary" href="{% url 'clinic:price' v.pk %}">{% translate "Calculate the total" %}</a>
+      {% elif v.has_items and v.money.remaining %}<a class="btn small primary" href="{% url 'clinic:price' v.pk %}">{% translate "Take payment" %}</a>
+      {% elif not v.has_items %}<a class="btn small" href="{% url 'finance:payment_create' person.pk %}?visit={{ v.pk }}">+ {% translate "Payment" %}</a>{% endif %}
+      {% if v.receipt %}<a class="btn small" href="{% url 'clinic:receipt' v.receipt.pk %}">{% translate "Receipt" %}</a>{% endif %}
     </div>
   </div>
 {% empty %}<p class="muted">{% translate "No visits yet." %}</p>{% endfor %}

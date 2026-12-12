@@ -194,8 +194,13 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   part / later with a date; receipt made once; a confirmed total changed only by Admin/Owner, Staff take payments;
   the visit row is locked so two clicks never pay twice). Klinika home lists "Awaiting pricing". `services.register`
   still does it all in one go for demo data. Tests: `apps/clinic/tests/test_klinika_v2.py`, e2e updated (4 passed).
-  **Next: step 4** (patient file: visits newest first with money status, summary in lek and euro apart), then 5
-  (pay outstanding visits with allocation) and 6 (Finances → Doctors with agreed totals); then Detyrimet once approved.
+  **Step 4 ✅:** patient file → Visits: newest first (planned on top), each visit's money status (Awaiting pricing /
+  Unpaid / Partly paid / Paid / Free) with total, paid, left in its own currency, buttons Calculate the total / Take
+  payment / Receipt, "+ New visit" opens Klinika's visit (old full form = "Visit from a preventiv"); a strip on top
+  per currency (never mixed) + "N visits awaiting pricing" (`finance.services.visits_summary`). Note: the file's hero
+  "Still to pay" and the Money tab still convert to euros (old `finance.services.money`), to align in step 5.
+  **Next: step 5** (pay several outstanding visits at once with allocation; hero/Money tab per currency), then 6
+  (Finances → Doctors check with agreed totals; `work_split` already handles them); then Detyrimet once approved.
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from

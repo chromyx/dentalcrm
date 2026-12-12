@@ -1177,3 +1177,9 @@ ul.k-sum-lines { display: block; list-style: none; padding: 0; margin: 14px 0 0;
 .pill.money-partial { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
 .pill.money-paid { background: var(--ok-soft); color: var(--ok); border-color: #86efac; }
 .pill.money-free { background: var(--brand-soft); color: var(--ink-2); border-color: var(--brand-tint); }
+.v-summary { display: grid; gap: 8px; padding: 12px 16px; }
+.v-sum-row { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-size: .92rem; color: var(--muted); }
+.v-sum-row strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.v-sum-row .danger-text strong { color: var(--danger); }
+.v-sum-cur { font-weight: 700; color: var(--ink); min-width: 2.6em; }
+.vc-money .pill { margin-right: 6px; }

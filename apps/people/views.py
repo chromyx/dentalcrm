@@ -282,17 +282,21 @@ def person_detail(request, pk):
 
         context["summary_money"] = patient_money(person)
     if tab == "visits":
-        from apps.finance.services import visit_payments
+        from datetime import date as _date
 
-        context["visits"] = list(person.visits.select_related("doctor").prefetch_related("items"))
+        from apps.finance.services import visit_money, visits_summary
+
+        visits = list(person.visits.select_related("doctor", "quotation_version", "receipt")
+                      .prefetch_related("items__doctor", "payments"))
+        visits.sort(key=lambda v: (v.date or _date.max, v.number), reverse=True)  # newest first, planned ones on top
+        for v in visits:
+            v.money = visit_money(v)
+        context["visits"] = visits
+        context["visit_summary"] = visits_summary(visits)
         context["tooth_history"] = tooth_history(context["visits"])
         from apps.visits.services import treatment_plan
 
         context["plan"] = treatment_plan(person)
-        paid = visit_payments(person)
-        for v in context["visits"]:
-            v.paid_eur = paid.get(v.pk)
-            v.paid_pct = min(int((v.paid_eur or 0) * 100 / v.amount), 100) if v.amount else 0
     if tab in ("money", "overview"):
         from apps.finance.services import summary
 

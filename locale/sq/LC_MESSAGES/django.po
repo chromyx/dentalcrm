@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 17:36+0100\n"
+"POT-Creation-Date: 2026-12-12 17:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -384,7 +384,7 @@ msgstr "Shërbime të përfshira"
 #: apps/catalogue/models.py:150 apps/finance/models.py:65
 #: templates/clinic/price.html:70 templates/finance/_tab.html:13
 #: templates/people/person_detail.html:70 templates/quotations/pdf.html:208
-#: templates/visits/_tab.html:37
+#: templates/visits/_tab.html:52
 msgid "Payment"
 msgstr "Pagesa"
 
@@ -1782,7 +1782,7 @@ msgstr "“%(name)s” nuk është foto ose PDF që mund të ruhet."
 msgid "Choose a folder."
 msgstr "Zgjidhni një dosje."
 
-#: apps/documents/services.py:102 templates/visits/_tab.html:35
+#: apps/documents/services.py:102 templates/visits/_tab.html:48
 #: templates/visits/visit_form.html:13
 msgid "Preventiv PDF"
 msgstr "PDF e preventivit"
@@ -1823,7 +1823,7 @@ msgid "This link was already saved."
 msgstr "Kjo lidhje ishte ruajtur tashmë."
 
 #: apps/documents/views.py:106 apps/finance/views.py:169
-#: apps/finance/views.py:215 apps/finance/views.py:285 apps/people/views.py:411
+#: apps/finance/views.py:215 apps/finance/views.py:285 apps/people/views.py:415
 #: apps/visits/views.py:102
 msgid "Restored."
 msgstr "U rikthye."
@@ -2164,20 +2164,20 @@ msgstr "Këtë vit"
 msgid "All time"
 msgstr "Gjithë kohën"
 
-#: apps/finance/services.py:187
+#: apps/finance/services.py:199
 msgid "No doctor"
 msgstr "Pa doktor"
 
-#: apps/finance/services.py:273 templates/finance/_tab.html:34
+#: apps/finance/services.py:285 templates/finance/_tab.html:34
 msgid "Cost"
 msgstr "Kosto"
 
-#: apps/finance/services.py:277 templates/finance/cost_form.html:3
+#: apps/finance/services.py:289 templates/finance/cost_form.html:3
 #: templates/finance/cost_form.html:4 templates/finance/cost_form.html:7
 msgid "Clinic cost"
 msgstr "Shpenzim i klinikës"
 
-#: apps/finance/services.py:285
+#: apps/finance/services.py:297
 msgid "Advertising"
 msgstr "Reklama"
 
@@ -3291,7 +3291,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Ky numër telefoni ka numër të gabuar shifrash. Kontrolloni kodin e shtetit."
 
-#: apps/people/services.py:80 apps/people/views.py:363
+#: apps/people/services.py:80 apps/people/views.py:367
 msgid "This person is already a patient."
 msgstr "Ky person është tashmë pacient."
 
@@ -3346,7 +3346,7 @@ msgid "Journey"
 msgstr "Ecuria"
 
 #: apps/people/views.py:95 templates/people/person_detail.html:96
-#: templates/visits/_tab.html:14
+#: templates/visits/_tab.html:25
 msgid "Next visit"
 msgstr "Vizita e radhës"
 
@@ -3354,7 +3354,7 @@ msgstr "Vizita e radhës"
 #: templates/clinic/price.html:83 templates/clinic/price.html:100
 #: templates/clinic/receipt_80mm.html:54 templates/finance/_tab.html:7
 #: templates/finance/payment_form.html:9 templates/marketing/campaigns.html:45
-#: templates/people/person_detail.html:98
+#: templates/people/person_detail.html:98 templates/visits/_tab.html:12
 msgid "Still to pay"
 msgstr "Mbetet për t'u paguar"
 
@@ -3396,57 +3396,57 @@ msgstr "Dokumentet"
 msgid "Details"
 msgstr "Detajet"
 
-#: apps/people/views.py:352
+#: apps/people/views.py:356
 msgid "Changes saved."
 msgstr "Ndryshimet u ruajtën."
 
-#: apps/people/views.py:354
+#: apps/people/views.py:358
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Ndrysho %(name)s"
 
-#: apps/people/views.py:370
+#: apps/people/views.py:374
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s tani është pacient."
 
-#: apps/people/views.py:398
+#: apps/people/views.py:402
 #, python-format
 msgid "%(name)s is a lead again."
 msgstr "%(name)s është sërish lead."
 
-#: apps/people/views.py:418
+#: apps/people/views.py:422
 #, python-format
 msgid ""
 "%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
 msgstr "%(name)s u arkivua. Nuk u fshi asgjë: Pacientët → Të arkivuar e rikthen."
 
-#: apps/people/views.py:443 apps/people/views.py:455
+#: apps/people/views.py:447 apps/people/views.py:459
 msgid "Note saved."
 msgstr "Shënimi u ruajt."
 
-#: apps/people/views.py:445
+#: apps/people/views.py:449
 msgid "The note was empty, nothing saved."
 msgstr "Shënimi ishte bosh, nuk u ruajt asgjë."
 
-#: apps/people/views.py:474
+#: apps/people/views.py:478
 msgid "Note archived. It stays in the history."
 msgstr "Shënimi u arkivua. Mbetet në histori."
 
-#: apps/people/views.py:493
+#: apps/people/views.py:497
 msgid "Choose an Excel (.xlsx) or CSV file."
 msgstr "Zgjidhni një skedar Excel (.xlsx) ose CSV."
 
-#: apps/people/views.py:498
+#: apps/people/views.py:502
 msgid "This file could not be read. Save it again as .xlsx or .csv."
 msgstr "Ky skedar nuk u lexua dot. Ruajeni përsëri si .xlsx ose .csv."
 
-#: apps/people/views.py:502
+#: apps/people/views.py:506
 #, python-format
 msgid "%(created)s new patients, %(updated)s completed."
 msgstr "%(created)s pacientë të rinj, %(updated)s të plotësuar."
 
-#: apps/people/views.py:543
+#: apps/people/views.py:547
 #, python-format
 msgid "%(other)s joined into this file."
 msgstr "%(other)s u bashkua në këtë kartelë."
@@ -3954,15 +3954,17 @@ msgid "Pick a treatment from the price list."
 msgstr "Zgjidhni një trajtim nga lista e çmimeve."
 
 #: apps/visits/models.py:22 templates/clinic/home.html:38
+#: templates/visits/_tab.html:36
 msgid "Awaiting pricing"
 msgstr "Pret çmimin"
 
-#: apps/visits/models.py:23
+#: apps/visits/models.py:23 templates/visits/_tab.html:10
 msgid "Total confirmed"
 msgstr "Totali i konfirmuar"
 
 #: apps/visits/models.py:24 templates/finance/my_money.html:43
 #: templates/finance/statement_pdf.html:61 templates/quotations/pdf.html:165
+#: templates/visits/_tab.html:36
 msgid "Free"
 msgstr "Falas"
 
@@ -4295,7 +4297,7 @@ msgstr "Stafi"
 
 #: templates/accounts/users.html:22 templates/people/_note.html:6
 #: templates/people/_timeline.html:15 templates/quotations/version.html:23
-#: templates/visits/_tab.html:34
+#: templates/visits/_tab.html:47
 msgid "Edit"
 msgstr "Ndrysho"
 
@@ -4803,7 +4805,7 @@ msgstr "Nuk u ruajtën (hapni e-mailin e laboratorit)"
 #: templates/clinic/price.html:91 templates/clinic/public_receipt.html:7
 #: templates/clinic/receipt.html:3 templates/clinic/receipt.html:4
 #: templates/clinic/receipt.html:32 templates/clinic/receipt_80mm.html:37
-#: templates/clinic/register.html:74
+#: templates/clinic/register.html:74 templates/visits/_tab.html:53
 msgid "Receipt"
 msgstr "Fatura"
 
@@ -4858,7 +4860,8 @@ msgstr "Totali"
 #: templates/clinic/_receipt_body.html:32 templates/clinic/price.html:99
 #: templates/clinic/receipt_80mm.html:53
 #: templates/documents/paper_file_review.html:90 templates/finance/_tab.html:5
-#: templates/marketing/campaigns.html:45
+#: templates/marketing/campaigns.html:45 templates/visits/_tab.html:11
+#: templates/visits/_tab.html:36
 msgid "Paid"
 msgstr "Paguar"
 
@@ -4981,6 +4984,7 @@ msgstr "Nuk u gjet askush. Përdorni butonin e madh për ta shtuar."
 
 #: templates/clinic/home.html:46 templates/clinic/price.html:3
 #: templates/clinic/price.html:4 templates/clinic/price.html:8
+#: templates/visits/_tab.html:50
 msgid "Calculate the total"
 msgstr "Llogarit totalin"
 
@@ -5157,6 +5161,7 @@ msgstr "Konfirmo dhe merr pagesën"
 
 #: templates/clinic/price.html:102 templates/clinic/price.html:108
 #: templates/clinic/receipt.html:21 templates/clinic/register.html:88
+#: templates/visits/_tab.html:51
 msgid "Take payment"
 msgstr "Merr pagesë"
 
@@ -7903,7 +7908,7 @@ msgstr "Kush detyrohet më shumë i pari"
 msgid "Sort by this column; click again to reverse"
 msgstr "Rendit sipas kësaj kolone; klikoni përsëri për ta kthyer mbrapsht"
 
-#: templates/people/patient_list.html:46 templates/visits/_tab.html:23
+#: templates/people/patient_list.html:46 templates/visits/_tab.html:34
 msgid "no date yet"
 msgstr "ende pa datë"
 
@@ -7911,8 +7916,7 @@ msgstr "ende pa datë"
 msgid "in advance"
 msgstr "paradhënie"
 
-#: templates/people/patient_list.html:47 templates/visits/_tab.html:25
-#: templates/visits/_tab.html:26
+#: templates/people/patient_list.html:47 templates/visits/_tab.html:38
 msgid "paid"
 msgstr "paguar"
 
@@ -8706,57 +8710,66 @@ msgstr "Ndryshimet në këtë preventiv ende nuk janë ruajtur."
 msgid "Leave"
 msgstr "Dil"
 
-#: templates/visits/_tab.html:5
-msgid ""
-"Every visit is linked to a preventiv: visit 1 is paid the first half of its "
-"promotional price, visit 2 the second half."
-msgstr "Çdo vizitë lidhet me një preventiv: në vizitën 1 paguhet gjysma e parë e çmimit të tij promocional, në vizitën 2 gjysma e dytë."
+#: templates/visits/_tab.html:4
+msgid "Visit from a preventiv"
+msgstr "Vizitë nga një preventiv"
 
-#: templates/visits/_tab.html:8
+#: templates/visits/_tab.html:14
+#, python-format
+msgid "%(n)s visit awaiting pricing"
+msgid_plural "%(n)s visits awaiting pricing"
+msgstr[0] "%(n)s vizitë pret çmimin"
+msgstr[1] "%(n)s vizita presin çmimin"
+
+#: templates/visits/_tab.html:19
 msgid "Treatment plan"
 msgstr "Plani i trajtimit"
 
-#: templates/visits/_tab.html:8
+#: templates/visits/_tab.html:19
 msgid "to do"
 msgstr "për t'u bërë"
 
-#: templates/visits/_tab.html:9
+#: templates/visits/_tab.html:20
 msgid "From the accepted preventiv"
 msgstr "Nga preventivi i pranuar"
 
-#: templates/visits/_tab.html:9
+#: templates/visits/_tab.html:20
 msgid "A treatment is ticked when a finished visit holds it on its teeth."
 msgstr "Një trajtim shënohet kur një vizitë e përfunduar e ka atë në dhëmbët e tij."
 
-#: templates/visits/_tab.html:13
+#: templates/visits/_tab.html:24 templates/visits/_tab.html:38
 msgid "left"
 msgstr "mbeten"
 
-#: templates/visits/_tab.html:26
-msgid "nothing paid yet"
-msgstr "ende asgjë e paguar"
+#: templates/visits/_tab.html:36
+msgid "Partly paid"
+msgstr "Paguar pjesërisht"
 
-#: templates/visits/_tab.html:29
+#: templates/visits/_tab.html:36
+msgid "Unpaid"
+msgstr "Pa paguar"
+
+#: templates/visits/_tab.html:42
 msgid "First half of"
 msgstr "Gjysma e parë e"
 
-#: templates/visits/_tab.html:29
+#: templates/visits/_tab.html:42
 msgid "Second half of"
 msgstr "Gjysma e dytë e"
 
-#: templates/visits/_tab.html:29
+#: templates/visits/_tab.html:42
 msgid "Linked to"
 msgstr "Lidhur me"
 
-#: templates/visits/_tab.html:30
+#: templates/visits/_tab.html:43
 msgid "No preventiv linked yet: open the visit and choose one."
 msgstr "Ende asnjë preventiv i lidhur: hapni vizitën dhe zgjidhni një."
 
-#: templates/visits/_tab.html:33 templates/visits/visit_form.html:117
+#: templates/visits/_tab.html:46 templates/visits/visit_form.html:117
 msgid "Mark done"
 msgstr "Shëno si të kryer"
 
-#: templates/visits/_tab.html:40
+#: templates/visits/_tab.html:56
 msgid "No visits yet."
 msgstr "Ende asnjë vizitë."
 
@@ -8940,6 +8953,16 @@ msgstr "Shto takim"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
+
+#~ msgid ""
+#~ "Every visit is linked to a preventiv: visit 1 is paid the first half of "
+#~ "its promotional price, visit 2 the second half."
+#~ msgstr ""
+#~ "Çdo vizitë lidhet me një preventiv: në vizitën 1 paguhet gjysma e parë e "
+#~ "çmimit të tij promocional, në vizitën 2 gjysma e dytë."
+
+#~ msgid "nothing paid yet"
+#~ msgstr "ende asgjë e paguar"
 
 #, python-format
 #~ msgid "Row %(n)s: write the price."

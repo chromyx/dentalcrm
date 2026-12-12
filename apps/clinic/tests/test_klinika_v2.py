@@ -143,3 +143,16 @@ def test_only_an_administrator_changes_a_confirmed_total(staff, client, gelda, d
     price(client, visit, **{f"price_{item.pk}": "15000"})
     visit.refresh_from_db()
     assert visit.total == D("30000")
+
+
+def test_the_patient_file_shows_each_visit_s_money_newest_first_and_currencies_apart(staff, gelda):
+    new_visit(staff, gelda, row_price=["20000"])  # 40.000 Lek, confirmed
+    person = Person.objects.get()
+    staff.post(reverse("clinic:register_for", args=[person.pk]), {
+        "doctor": gelda.pk, "date": "2026-03-12", "currency": "EUR", "photo_folder": "xray", "action": "save",
+        "row_service": [""], "row_name": ["Pastrim"], "row_teeth": [""], "row_price": [""]})  # waits for its price
+    page = staff.get(reverse("people:detail", args=[person.pk]), {"tab": "visits"}).content.decode()
+    assert "1 visit awaiting pricing" in page and "40.000" in page and "Unpaid" in page
+    assert page.index("Pastrim") < page.index("Kurorë")  # newest first
+    assert reverse("clinic:price", args=[Visit.objects.get(currency="EUR").pk]) in page
+    assert "EUR" not in page.split('class="card v-summary"')[1].split("</div>\n</div>")[0].split("awaiting")[0]  # euro waits: no euro money yet

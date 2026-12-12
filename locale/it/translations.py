@@ -2258,6 +2258,13 @@ IT.update({  # 2026-12-12: Klinika v2 steps 2-3
     'Save the visit': 'Salva la visita',
 })
 
+IT.update({  # 2026-12-12: Klinika v2 step 4, the patient's visits
+    'Visit from a preventiv': 'Visita da un preventivo',
+    'Partly paid': 'Pagato in parte',
+    'Unpaid': 'Non pagato',
+})
+PLURALS.update({'%(n)s visit awaiting pricing': ('%(n)s visita in attesa del prezzo', '%(n)s visite in attesa del prezzo')})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

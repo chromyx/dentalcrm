@@ -94,34 +94,46 @@ def money(person):
 
 
 def paid_on(visit):
-    """Paid at this visit, in the visit's currency (refunds taken off)."""
-    total = ZERO
+    """Paid at this visit, in the currency it is priced in (refunds taken off)."""
+    total, currency = ZERO, visit.amount_currency
     for p in visit.payments.all():
-        if p.status == Payment.Status.PAID and p.currency == visit.currency:
+        if p.status == Payment.Status.PAID and p.currency == currency:
             total += -p.amount if p.kind == Payment.Kind.REFUND else p.amount
     return total
 
 
 def visit_money(visit):
     """The money side of one visit, in its own currency (Klinika v2): status awaiting | free | unpaid | partial | paid,
-    total, paid and what is left. A visit awaiting pricing has no total and owes nothing yet."""
+    or none (an appointment with nothing to pay on it yet), total, paid and what is left. A visit awaiting pricing has
+    no total and owes nothing yet. A visit planned from a preventiv is worth its share of it."""
     paid = paid_on(visit)
     if not visit.is_priced:
         return {"status": "awaiting", "total": None, "paid": paid, "remaining": None}
     if visit.pricing == visit.Pricing.FREE:
         return {"status": "free", "total": ZERO, "paid": paid, "remaining": ZERO}
-    total = visit.total
+    if not visit.has_items and visit.share is None:
+        return {"status": "none", "total": None, "paid": paid, "remaining": None}
+    total = visit.amount
     remaining = max(total - paid, ZERO)
     return {"status": "paid" if not remaining else ("partial" if paid > 0 else "unpaid"),
             "total": total, "paid": paid, "remaining": remaining}
 
 
-def visit_payments(person):
-    """{visit id: paid euros} for the paid / still due line on each visit."""
-    paid = {}
-    for p in person.payments.exclude(visit=None):
-        paid[p.visit_id] = paid.get(p.visit_id, ZERO) + p.signed_eur
-    return paid
+def visits_summary(visits):
+    """The strip on top of the patient's visits: per currency (never mixed) the confirmed totals, paid and left, and how
+    many visits still wait for their price. Visits awaiting pricing never count as money."""
+    per, awaiting = {}, 0
+    for v in visits:
+        m = v.money
+        if m["status"] == "awaiting":
+            awaiting += 1
+        if m["total"] is None:
+            continue
+        row = per.setdefault(v.amount_currency, {"total": ZERO, "paid": ZERO, "remaining": ZERO})
+        row["total"] += m["total"]
+        row["paid"] += m["paid"]
+        row["remaining"] += m["remaining"]
+    return {"currencies": sorted(per.items()), "awaiting": awaiting}
 
 
 # ---------- The clinic ----------
