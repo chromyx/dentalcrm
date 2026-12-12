@@ -2016,6 +2016,16 @@ IT.update({  # 2026-12-12: doctor per row on the visit page, doctor's statement 
     'Balance (all time)': 'Saldo (sempre)',
 })
 
+IT.update({  # 2026-12-12: 1.3 treatment plan
+    'Nothing left to do for this treatment.': 'Non resta nulla da fare per questo trattamento.',
+    'Added to %(visit)s.': 'Aggiunto a %(visit)s.',
+    'Treatment plan': 'Piano di cura',
+    'to do': 'da fare',
+    'From the accepted preventiv': 'Dal preventivo accettato',
+    'A treatment is ticked when a finished visit holds it on its teeth.': 'Un trattamento è spuntato quando una visita conclusa lo contiene sui suoi denti.',
+    'left': 'restano',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

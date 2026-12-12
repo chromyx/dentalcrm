@@ -286,3 +286,27 @@ def test_one_doctor_clinic_keeps_what_klinika_saved(logged_in, person):
     logged_in.post(reverse("visits:edit", args=[visit.pk]), {**_edit_post(visit, item), "v-doctor": eda.pk})
     item.refresh_from_db()
     assert item.doctor == eda
+
+
+def test_treatment_plan_ticks_what_finished_visits_did_and_adds_the_rest_to_the_next_visit(logged_in, person):
+    version = michele(person)
+    version.status = version.Status.ACCEPTED
+    version.save()
+    done = Visit.objects.create(person=person, number=1, status=Visit.Status.DONE, date=date(2026, 11, 8))
+    VisitItem.objects.create(visit=done, service=svc(IMPLANT), name="Impianto", quantity=4, unit_price=D("300"))
+    VisitItem.objects.create(visit=done, service=svc(METAL), name="Corona", teeth=[15, 14], unit_price=D("90"))
+    plan = services.treatment_plan(person)
+    implant, metal = plan["rows"]
+    assert implant["done"] and not metal["done"] and 15 not in metal["left_teeth"] and 36 in metal["left_teeth"]
+    page = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "visits"}).content.decode()
+    assert "Treatment plan" in page and reverse("visits:plan_line", args=[metal["line"].pk]) in page
+
+    logged_in.post(reverse("visits:plan_line", args=[metal["line"].pk]))
+    nxt = Visit.objects.get(person=person, status=Visit.Status.PROJECTED)
+    item = nxt.items.get()
+    assert item.service == svc(METAL) and item.teeth == metal["left_teeth"] and item.quantity == len(metal["left_teeth"])
+    nxt.status = Visit.Status.DONE
+    nxt.save()
+    assert services.treatment_plan(person)["left"] == 0
+    logged_in.post(reverse("visits:plan_line", args=[metal["line"].pk]))  # nothing left: no new row
+    assert VisitItem.objects.filter(visit__person=person).count() == 3

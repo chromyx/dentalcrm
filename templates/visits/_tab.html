@@ -3,6 +3,19 @@
   <a class="btn primary" href="{% url 'visits:create' person.pk %}">+ {% translate "New visit" %}</a>
 </div>
 <p class="muted small">{% translate "Every visit is linked to a preventiv: visit 1 is paid the first half of its promotional price, visit 2 the second half." %}</p>
+{% if plan %}
+<section class="card">
+  <h2>{% translate "Treatment plan" %} <span class="count">{% if plan.left %}{{ plan.left }} {% translate "to do" %}{% else %}✓{% endif %}</span></h2>
+  <p class="muted small">{% translate "From the accepted preventiv" %} <a href="{% url 'quotations:version' plan.version.pk %}">{{ plan.version.display_ref }}</a>. {% translate "A treatment is ticked when a finished visit holds it on its teeth." %}</p>
+  {% for r in plan.rows %}
+    <div class="lead-row">
+      {% if r.done %}✓{% else %}○{% endif %} {{ r.line.quantity }} × {{ r.line.name }}{% if r.line.teeth %} <span class="muted">({{ r.line.teeth|join:", " }})</span>{% endif %}
+      {% if not r.done %}<span class="muted small">· {% translate "left" %}: {% if r.left_teeth %}{{ r.left_teeth|join:", " }}{% else %}{{ r.left }}{% endif %}</span>
+        <form method="post" action="{% url 'visits:plan_line' r.line.pk %}" style="display:inline">{% csrf_token %}<button class="btn small" type="submit">+ {% translate "Next visit" %}</button></form>{% endif %}
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
 {% for v in visits %}
   <div class="visit-card status-{{ v.status }}">
     <div class="vc-head">

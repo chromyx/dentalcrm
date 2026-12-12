@@ -1895,6 +1895,16 @@ SQ.update({  # 2026-12-12: doctor per row on the visit page, doctor's statement 
     'Balance (all time)': 'Bilanci (gjithë kohën)',
 })
 
+SQ.update({  # 2026-12-12: 1.3 treatment plan
+    'Nothing left to do for this treatment.': 'Nuk ka mbetur asgjë për këtë trajtim.',
+    'Added to %(visit)s.': 'U shtua te %(visit)s.',
+    'Treatment plan': 'Plani i trajtimit',
+    'to do': "për t'u bërë",
+    'From the accepted preventiv': 'Nga preventivi i pranuar',
+    'A treatment is ticked when a finished visit holds it on its teeth.': 'Një trajtim shënohet kur një vizitë e përfunduar e ka atë në dhëmbët e tij.',
+    'left': 'mbeten',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

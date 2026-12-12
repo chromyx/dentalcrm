@@ -17,7 +17,7 @@ Session log line in `CLAUDE.md`, push at once. The next seat does `git pull` and
 |---|---|---|---|---|
 | 1.1 | **"Done by" on the Visit edit page** (until now only in Klinika) | Doctors' money right for every visit | ½ | ✅ 2026-12-12 — `visits/forms.py` ItemRowForm.doctor + VisitForm.doctor, `templates/visits/_row.html` |
 | 1.2 | **Doctor's monthly statement** (PDF: treatments, paid, owed, payouts) | Doctors trust the numbers | 1 | ✅ 2026-12-12 — `finance.services.doctor_statement`, `finance/pdf.statement_pdf`, URLs `finance:doctor_pdf` (Admin), `finance:mine_pdf` (after the code) |
-| 1.3 | **Treatment plans from an accepted preventiv** (B6): the plan becomes visits step by step, ticked when done | Last piece of the dental record | 1–2 | |
+| 1.3 | **Treatment plans from an accepted preventiv** (B6): the plan becomes visits step by step, ticked when done | Last piece of the dental record | 1–2 | ✅ 2026-12-12 — `visits.services.treatment_plan` / `plan_line_to_visit`, URL `visits:plan_line`, "Treatment plan" card on the Visits tab (`templates/visits/_tab.html`) |
 | 1.4 | **Calendar:** drag to move, one column per doctor for a day, print the day | Reception uses it all day | 1 | |
 | 1.5 | **Lab mailbox** (`PLAN_LAB_EMAIL.md`): scans open a patient file; the monthly lab bill becomes clinic costs | Owner's ask 2026-12-12 | 2 | |
 | 1.6 | **C2 rest:** travel bookings become expenses by themselves; the €3,000 "included services" setting | Finances complete | ½ | |

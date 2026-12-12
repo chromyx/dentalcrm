@@ -132,6 +132,55 @@ def plan_from_quotation(version):
     return created
 
 
+def treatment_plan(person):
+    """B6: the treatments of the patient's newest accepted preventiv (the chosen option), each with what is left to do.
+    A line is done when finished visits hold the same treatment on its teeth (lines without teeth: as many times as
+    its quantity). None when there is no accepted preventiv."""
+    version = (QuotationVersion.objects.filter(quotation__person=person, quotation__archived_at__isnull=True,
+                                               status=QuotationVersion.Status.ACCEPTED).order_by("-created_at").first())
+    if version is None:
+        return None
+    try:
+        chosen = _chosen(version)
+    except ValidationError:
+        return None
+    done = {}  # service id -> teeth done, times done
+    for item in VisitItem.objects.filter(visit__person=person, visit__status=Visit.Status.DONE,
+                                         visit__archived_at__isnull=True, service__isnull=False):
+        teeth, count = done.setdefault(item.service_id, (set(), [0]))
+        teeth.update(str(t) for t in item.teeth or [])
+        count[0] += item.quantity
+    rows = []
+    for line in chosen["lines"]:
+        teeth, count = done.get(line.service_id, (set(), [0]))
+        if line.teeth:
+            left_teeth = [t for t in line.teeth if str(t) not in teeth]
+            left = len(left_teeth)
+        else:  # shortcut: two lines of the same treatment without teeth share one count
+            left_teeth, left = [], max(line.quantity - count[0], 0)
+        rows.append({"line": line, "left": left, "left_teeth": left_teeth, "done": left == 0})
+    return {"version": version, "rows": rows, "left": sum(1 for r in rows if not r["done"])}
+
+
+@transaction.atomic
+def plan_line_to_visit(person, line):
+    """Treatment plan → "+ Next visit": what is left of the line goes onto the patient's next open visit that has its
+    own treatment rows (a visit priced as half of a preventiv is left alone); a new projected visit if there is none."""
+    plan = treatment_plan(person)
+    row = next((r for r in (plan or {}).get("rows", []) if r["line"].pk == line.pk), None)
+    if row is None or row["done"]:
+        raise ValidationError(_("Nothing left to do for this treatment."))
+    visit = (Visit.objects.filter(person=person, status__in=OPEN, quotation_version__isnull=True)
+             .order_by("date", "number").first())
+    if visit is None:
+        visit = Visit.objects.create(person=person, number=next_number(person), status=Visit.Status.PROJECTED,
+                                     currency=line.version.currency, is_sample=person.is_sample)
+    order = (visit.items.aggregate(m=Max("order"))["m"] or 0) + 1
+    VisitItem.objects.create(visit=visit, service=line.service, name=line.name, teeth=row["left_teeth"],
+                             quantity=row["left"], unit_price=line.unit_price, is_included=line.is_included, order=order)
+    return visit
+
+
 def mark_done(visit):
     visit.status = Visit.Status.DONE
     visit.done_at = timezone.now()

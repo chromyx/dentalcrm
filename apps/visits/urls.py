@@ -11,6 +11,7 @@ urlpatterns = [
     path("<int:pk>/archive/", views.archive, name="archive"),
     path("<int:pk>/pdf/", views.visit_pdf, name="pdf"),
     path("from-preventiv/<int:version_pk>/", views.plan, name="plan"),
+    path("plan-line/<int:line_pk>/", views.plan_line, name="plan_line"),
     path("<int:visit_pk>/appointments/new/", views.appointment_edit, name="appointment_new"),
     path("appointments/<int:pk>/", views.appointment_edit, name="appointment_edit"),
     path("appointments/book/", views.book, name="book"),

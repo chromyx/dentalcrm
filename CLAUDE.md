@@ -128,7 +128,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **1.3 treatment plans**). The owner's
+**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **1.4 calendar**). The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
@@ -163,6 +163,9 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   `finance:mine_pdf` after the doctor's code).
   Then: hand-over rule 9 (tick + code location in PLAN_TO_SELL, Session log, push at once) so the owner's second
   Claude seat can continue; **Next** now points to PLAN_TO_SELL / OWNER_LIST (the old long Next list moved there).
+  Owner: "continue until 1.7". 1.3 ✅ treatment plan: the newest accepted preventiv's chosen lines on the Visits tab,
+  ticked from finished visits (same treatment on its teeth, or its quantity), "+ Next visit" puts what is left on the
+  next open visit without a preventiv price (or a new projected one).
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

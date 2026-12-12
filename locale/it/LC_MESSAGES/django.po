@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 11:53+0100\n"
+"POT-Creation-Date: 2026-12-12 12:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -383,7 +383,7 @@ msgstr "Servizi inclusi"
 #: apps/catalogue/models.py:150 apps/finance/models.py:65
 #: templates/clinic/register.html:53 templates/finance/_tab.html:13
 #: templates/people/person_detail.html:70 templates/quotations/pdf.html:208
-#: templates/visits/_tab.html:24
+#: templates/visits/_tab.html:37
 msgid "Payment"
 msgstr "Pagamento"
 
@@ -1481,7 +1481,7 @@ msgstr "“%(name)s” non è una foto o un PDF che si può salvare."
 msgid "Choose a folder."
 msgstr "Scegli una cartella."
 
-#: apps/documents/services.py:102 templates/visits/_tab.html:22
+#: apps/documents/services.py:102 templates/visits/_tab.html:35
 #: templates/visits/visit_form.html:13
 msgid "Preventiv PDF"
 msgstr "PDF del preventivo"
@@ -1522,7 +1522,7 @@ msgid "This link was already saved."
 msgstr "Questo link era già salvato."
 
 #: apps/documents/views.py:106 apps/finance/views.py:103
-#: apps/finance/views.py:149 apps/finance/views.py:219 apps/people/views.py:408
+#: apps/finance/views.py:149 apps/finance/views.py:219 apps/people/views.py:411
 #: apps/visits/views.py:102
 msgid "Restored."
 msgstr "Ripristinato."
@@ -2967,7 +2967,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:360
+#: apps/people/services.py:80 apps/people/views.py:363
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -3022,6 +3022,7 @@ msgid "Journey"
 msgstr "Percorso"
 
 #: apps/people/views.py:95 templates/people/person_detail.html:96
+#: templates/visits/_tab.html:14
 msgid "Next visit"
 msgstr "Prossima visita"
 
@@ -3071,57 +3072,57 @@ msgstr "Documenti"
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:349
+#: apps/people/views.py:352
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:351
+#: apps/people/views.py:354
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:367
+#: apps/people/views.py:370
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:395
+#: apps/people/views.py:398
 #, python-format
 msgid "%(name)s is a lead again."
 msgstr "%(name)s è di nuovo un contatto."
 
-#: apps/people/views.py:415
+#: apps/people/views.py:418
 #, python-format
 msgid ""
 "%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
 msgstr "%(name)s archiviato. Non è stato cancellato nulla: Pazienti → Archiviati lo riporta indietro."
 
-#: apps/people/views.py:440 apps/people/views.py:452
+#: apps/people/views.py:443 apps/people/views.py:455
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:442
+#: apps/people/views.py:445
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:471
+#: apps/people/views.py:474
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
-#: apps/people/views.py:490
+#: apps/people/views.py:493
 msgid "Choose an Excel (.xlsx) or CSV file."
 msgstr "Scegli un file Excel (.xlsx) o CSV."
 
-#: apps/people/views.py:495
+#: apps/people/views.py:498
 msgid "This file could not be read. Save it again as .xlsx or .csv."
 msgstr "Impossibile leggere questo file. Salvalo di nuovo come .xlsx o .csv."
 
-#: apps/people/views.py:499
+#: apps/people/views.py:502
 #, python-format
 msgid "%(created)s new patients, %(updated)s completed."
 msgstr "%(created)s nuovi pazienti, %(updated)s completati."
 
-#: apps/people/views.py:524
+#: apps/people/views.py:527
 #, python-format
 msgid "%(other)s joined into this file."
 msgstr "%(other)s unito a questa scheda."
@@ -3741,6 +3742,10 @@ msgid ""
 "Visit 1 and visit 2 already exist: link them to this preventiv on each visit."
 msgstr "Le visite 1 e 2 esistono già: collegale a questo preventivo da ciascuna visita."
 
+#: apps/visits/services.py:172
+msgid "Nothing left to do for this treatment."
+msgstr "Non resta nulla da fare per questo trattamento."
+
 #: apps/visits/views.py:63
 msgid "Visit saved."
 msgstr "Visita salvata."
@@ -3754,12 +3759,17 @@ msgstr "%(visit)s segnata come fatta."
 msgid "Visit archived. Nothing was deleted; it can be restored."
 msgstr "Visita archiviata. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/visits/views.py:118
+#: apps/visits/views.py:121
+#, python-format
+msgid "Added to %(visit)s."
+msgstr "Aggiunto a %(visit)s."
+
+#: apps/visits/views.py:134
 #, python-format
 msgid "Visits planned: %(list)s."
 msgstr "Visite pianificate: %(list)s."
 
-#: apps/visits/views.py:144 apps/visits/views.py:215
+#: apps/visits/views.py:160 apps/visits/views.py:231
 msgid "Appointment saved."
 msgstr "Appuntamento salvato."
 
@@ -3934,7 +3944,7 @@ msgstr "Personale"
 
 #: templates/accounts/users.html:22 templates/people/_note.html:6
 #: templates/people/_timeline.html:15 templates/quotations/version.html:23
-#: templates/visits/_tab.html:21
+#: templates/visits/_tab.html:34
 msgid "Edit"
 msgstr "Modifica"
 
@@ -7065,7 +7075,7 @@ msgstr "Prima chi deve di più"
 msgid "Sort by this column; click again to reverse"
 msgstr "Ordina per questa colonna; clicca di nuovo per invertire"
 
-#: templates/people/patient_list.html:46 templates/visits/_tab.html:10
+#: templates/people/patient_list.html:46 templates/visits/_tab.html:23
 msgid "no date yet"
 msgstr "ancora senza data"
 
@@ -7073,8 +7083,8 @@ msgstr "ancora senza data"
 msgid "in advance"
 msgstr "in anticipo"
 
-#: templates/people/patient_list.html:47 templates/visits/_tab.html:12
-#: templates/visits/_tab.html:13
+#: templates/people/patient_list.html:47 templates/visits/_tab.html:25
+#: templates/visits/_tab.html:26
 msgid "paid"
 msgstr "pagato"
 
@@ -7889,31 +7899,51 @@ msgid ""
 "promotional price, visit 2 the second half."
 msgstr "Ogni visita è collegata a un preventivo: la visita 1 si paga con la prima metà del prezzo promozionale, la visita 2 con la seconda metà."
 
+#: templates/visits/_tab.html:8
+msgid "Treatment plan"
+msgstr "Piano di cura"
+
+#: templates/visits/_tab.html:8
+msgid "to do"
+msgstr "da fare"
+
+#: templates/visits/_tab.html:9
+msgid "From the accepted preventiv"
+msgstr "Dal preventivo accettato"
+
+#: templates/visits/_tab.html:9
+msgid "A treatment is ticked when a finished visit holds it on its teeth."
+msgstr "Un trattamento è spuntato quando una visita conclusa lo contiene sui suoi denti."
+
 #: templates/visits/_tab.html:13
+msgid "left"
+msgstr "restano"
+
+#: templates/visits/_tab.html:26
 msgid "nothing paid yet"
 msgstr "ancora nulla pagato"
 
-#: templates/visits/_tab.html:16
+#: templates/visits/_tab.html:29
 msgid "First half of"
 msgstr "Prima metà di"
 
-#: templates/visits/_tab.html:16
+#: templates/visits/_tab.html:29
 msgid "Second half of"
 msgstr "Seconda metà di"
 
-#: templates/visits/_tab.html:16
+#: templates/visits/_tab.html:29
 msgid "Linked to"
 msgstr "Collegata a"
 
-#: templates/visits/_tab.html:17
+#: templates/visits/_tab.html:30
 msgid "No preventiv linked yet: open the visit and choose one."
 msgstr "Nessun preventivo collegato: apri la visita e scegline uno."
 
-#: templates/visits/_tab.html:20 templates/visits/visit_form.html:117
+#: templates/visits/_tab.html:33 templates/visits/visit_form.html:117
 msgid "Mark done"
 msgstr "Segna come fatta"
 
-#: templates/visits/_tab.html:27
+#: templates/visits/_tab.html:40
 msgid "No visits yet."
 msgstr "Ancora nessuna visita."
 
@@ -8675,9 +8705,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "Standard value of the treatment"
 #~ msgstr "Valore standard del trattamento"
-
-#~ msgid "Treatment plan"
-#~ msgstr "Piano di trattamento"
 
 #~ msgid "Final total"
 #~ msgstr "Totale finale"

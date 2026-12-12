@@ -286,6 +286,9 @@ def person_detail(request, pk):
 
         context["visits"] = list(person.visits.select_related("doctor").prefetch_related("items"))
         context["tooth_history"] = tooth_history(context["visits"])
+        from apps.visits.services import treatment_plan
+
+        context["plan"] = treatment_plan(person)
         paid = visit_payments(person)
         for v in context["visits"]:
             v.paid_eur = paid.get(v.pk)

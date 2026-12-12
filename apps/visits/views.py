@@ -107,6 +107,22 @@ def archive(request, pk):
 
 
 @require_POST
+def plan_line(request, line_pk):
+    """Treatment plan → "+ Next visit" (B6)."""
+    from apps.quotations.models import QuotationLine
+
+    line = get_object_or_404(QuotationLine.objects.select_related("version__quotation__person"), pk=line_pk)
+    person = check(request, line.version.quotation.person)
+    try:
+        visit = services.plan_line_to_visit(person, line)
+    except ValidationError as exc:
+        messages.error(request, errors_text(exc))
+    else:
+        messages.success(request, _("Added to %(visit)s.") % {"visit": visit.label})
+    return redirect(_visits_tab(person.pk))
+
+
+@require_POST
 def plan(request, version_pk):
     version = get_object_or_404(QuotationVersion.objects.select_related("quotation__person"), pk=version_pk)
     check(request, version.quotation.person)
