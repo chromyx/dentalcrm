@@ -2145,6 +2145,18 @@ SQ.update({  # 2026-12-12: Klinika v2 step 4, the patient's visits
 })
 PLURALS.update({'%(n)s visit awaiting pricing': ('%(n)s vizitë pret çmimin', '%(n)s vizita presin çmimin')})
 
+SQ.update({  # 2026-12-12: K0, pay what is owed
+    "each doctor's part": 'pjesën e çdo doktori',
+    '%(visit)s: the amount is more than what is left to pay (%(left)s).': "%(visit)s: shuma është më e madhe se ç'mbetet për t'u paguar (%(left)s).",
+    'Write how much goes to at least one visit.': 'Shkruani sa shkon të paktën te një vizitë.',
+    'Pay what is owed': 'Paguaj borxhin',
+    'Amount received': 'Shuma e marrë',
+    'It is shared from the oldest visit on; change any line before saving.': 'Ndahet nga vizita më e vjetër; mund ta ndryshoni çdo rresht para se të ruani.',
+    'of': 'nga',
+    'Nothing is owed.': 'Nuk ka borxh.',
+    'Save the payment': 'Ruaj pagesën',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

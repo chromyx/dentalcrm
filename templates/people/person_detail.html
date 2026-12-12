@@ -96,7 +96,7 @@
     <div class="fact"><span>{% translate "Next visit" %}</span>
       {% if summary_next_visit %}<a href="{% url 'visits:edit' summary_next_visit.pk %}">{{ summary_next_visit.label }}{% if summary_next_visit.date %} · {{ summary_next_visit.date|date:"d.m" }}{% endif %}</a>{% else %}<em>—</em>{% endif %}</div>
     <div class="fact"><span>{% if summary_money.credit %}{% translate "Paid in advance" %}{% else %}{% translate "Still to pay" %}{% endif %}</span>
-      <a href="?tab=money#file-tabs" class="{% if summary_money.balance and summary_money.balance > 0 %}owed{% endif %}">{% if summary_money.credit %}{% money summary_money.credit "EUR" %}{% elif summary_money.balance is not None %}{% money summary_money.balance "EUR" %}{% else %}—{% endif %}</a></div>
+      <a href="?tab=visits#file-tabs" class="{% if visit_summary.owes or summary_money.balance and summary_money.balance > 0 and not visit_summary.currencies %}owed{% endif %}">{% if summary_money.credit %}{% money summary_money.credit "EUR" %}{% elif visit_summary.currencies %}{% for cur, m in visit_summary.currencies %}{% money m.remaining cur %}{% if not forloop.last %} · {% endif %}{% endfor %}{% elif summary_money.balance is not None %}{% money summary_money.balance "EUR" %}{% else %}—{% endif %}</a></div>
     <div class="fact"><span>{% translate "Preventiv" %}</span>
       {% if summary_quote %}<a href="{% url 'quotations:version' summary_quote.pk %}">{{ summary_quote.display_ref }}</a> <span class="pill status-{{ summary_quote.status }}">{{ summary_quote.get_status_display }}</span>{% else %}<em>—</em>{% endif %}</div>
   </div>

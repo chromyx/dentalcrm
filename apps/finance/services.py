@@ -133,7 +133,7 @@ def visits_summary(visits):
         row["total"] += m["total"]
         row["paid"] += m["paid"]
         row["remaining"] += m["remaining"]
-    return {"currencies": sorted(per.items()), "awaiting": awaiting}
+    return {"currencies": sorted(per.items()), "awaiting": awaiting, "owes": any(r["remaining"] for r in per.values())}
 
 
 # ---------- The clinic ----------
@@ -308,6 +308,28 @@ def _add(totals, currency, amount):
     totals[currency] = totals.get(currency, ZERO) + amount
 
 
+def split_amount(amount, parts, currency):
+    """{doctor: amount} for one payment shared by parts (0..1 each, from work_split): whole lek and euro cents only,
+    nothing lost or made up. Each doctor gets their part rounded down; the units left go one by one to the largest
+    remainders (ties: the doctor first in the list of doctors). A refund of the same amount gives back the same parts.
+    What the parts leave (taxi, hotel… when they add up to less than 1) stays with the clinic."""
+    from decimal import ROUND_DOWN, ROUND_HALF_UP
+
+    step = Decimal("1") if currency == "ALL" else CENT
+    sign, amount = (-1 if amount < 0 else 1), abs(amount)
+    order = sorted(parts, key=lambda d: (getattr(d, "order", 0), getattr(d, "name", ""), getattr(d, "pk", 0)))
+    target = (amount * sum(parts.values(), ZERO)).quantize(step, rounding=ROUND_HALF_UP)
+    exact = {d: amount * parts[d] for d in order}
+    shares = {d: exact[d].quantize(step, rounding=ROUND_DOWN) for d in order}
+    left = target - sum(shares.values(), ZERO)
+    for d in sorted(order, key=lambda d: exact[d] - shares[d], reverse=True):  # stable: ties keep the doctors' order
+        if left < step:
+            break
+        shares[d] += step
+        left -= step
+    return {d: sign * a for d, a in shares.items()}
+
+
 def _rounded(totals):
     """{currency: amount} without zeros, rounded to the cent; currencies are never added together."""
     return {cur: amount.quantize(CENT) for cur, amount in sorted(totals.items()) if amount.quantize(CENT)}
@@ -366,15 +388,17 @@ def doctors_money(start=None, end=None):
     rows = {pk: {"doctor": d, "patients": set(), "received": {}, "paid": {}, "owes": {}, "owed": {}}
             for pk, d in doctors.items()}
     debts = {}  # (from doctor id, to doctor id) -> {currency: amount}
+    from apps.quotations.totals import rnd
+
     for p in payments:
-        for doctor, part in work_split(p.visit).items():
+        paid = -p.amount if p.kind == Payment.Kind.REFUND else p.amount
+        for doctor, signed in split_amount(paid, work_split(p.visit), p.currency).items():
             row = rows[doctor.pk]
-            signed = (-p.amount if p.kind == Payment.Kind.REFUND else p.amount) * part
             row["patients"].add(p.person_id)
             _add(row["received"], p.currency, signed)
             owner, pct = own.get(p.person_id), p.person.referral_pct
-            if pct and owner and owner != doctor.pk:
-                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, signed * pct / 100)
+            if pct and owner and owner != doctor.pk:  # whole lek / cents, like every other amount
+                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, rnd(signed * pct / 100, p.currency))
     for payout in _in(DoctorPayout.objects.all(), start, end):
         if payout.from_doctor_id is None:
             _add(rows[payout.to_doctor_id]["paid"], payout.currency, payout.amount)

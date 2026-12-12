@@ -277,13 +277,10 @@ def person_detail(request, pk):
     context["summary_next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
     last_quote = person.quotations.prefetch_related("versions").first()
     context["summary_quote"] = max(last_quote.versions.all(), key=lambda v: v.version_no) if last_quote else None
-    if person.is_patient:
-        from apps.finance.services import money as patient_money
-
-        context["summary_money"] = patient_money(person)
-    if tab == "visits":
+    if person.is_patient or tab == "visits":
         from datetime import date as _date
 
+        from apps.finance.services import money as patient_money
         from apps.finance.services import visit_money, visits_summary
 
         visits = list(person.visits.select_related("doctor", "quotation_version", "receipt")
@@ -291,8 +288,11 @@ def person_detail(request, pk):
         visits.sort(key=lambda v: (v.date or _date.max, v.number), reverse=True)  # newest first, planned ones on top
         for v in visits:
             v.money = visit_money(v)
+        context["visit_summary"] = visits_summary(visits)  # the header's "still to pay": each currency apart
+        if person.is_patient:
+            context["summary_money"] = patient_money(person)
+    if tab == "visits":
         context["visits"] = visits
-        context["visit_summary"] = visits_summary(visits)
         context["tooth_history"] = tooth_history(context["visits"])
         from apps.visits.services import treatment_plan
 

@@ -151,6 +151,13 @@ def money_ok(amount):
     return amount.is_finite() and 0 <= amount < 10 ** 8 and amount == amount.quantize(Decimal("0.01"))
 
 
+class PayDebtsForm(forms.Form):
+    method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
+                               widget=forms.RadioSelect)
+    date = forms.DateField(label=gettext_lazy("paid on"), initial=timezone.localdate, required=False,  # empty = today
+                           widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+
+
 def _amount(text):
     text = (text or "").strip().replace(" ", "").replace(",", ".")
     if not text:

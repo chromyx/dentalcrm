@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block title %}{% translate "Pay what is owed" %}{% endblock %}
+{% block mobile_title %}{% translate "Pay what is owed" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' person.pk %}?tab=visits">← {{ person.display_name }}</a></p>
+<h1>{% translate "Pay what is owed" %}</h1>
+<form method="post" class="form card" id="d-form">
+  {% csrf_token %}<input type="hidden" name="request_key" value="{{ request_key }}">
+  {% for cur, visits in currencies %}
+  <section class="d-cur" data-currency="{{ cur }}">
+    <div class="field">
+      <label for="d-total-{{ cur }}">{% translate "Amount received" %} ({{ cur }})</label>
+      <input type="text" id="d-total-{{ cur }}" class="d-total" inputmode="decimal" autocomplete="off">
+      <small class="muted">{% translate "It is shared from the oldest visit on; change any line before saving." %}</small>
+    </div>
+    {% for v in visits %}
+    <div class="p-row">
+      <span class="p-name">{{ v.label }} · {{ v.date|date:"d.m.Y" }}<small>{% translate "left" %} {% money v.money.remaining cur %} {% translate "of" %} {% money v.money.total cur %}</small></span>
+      <input type="text" name="pay_{{ v.pk }}" class="d-line" data-left="{{ v.money.remaining }}" value="{{ v.posted }}" inputmode="decimal" autocomplete="off" aria-label="{{ v.label }}">
+    </div>
+    {% endfor %}
+  </section>
+  {% empty %}<p class="muted">{% translate "Nothing is owed." %}</p>{% endfor %}
+  {% include "clinic/_choices.html" with field=form.method %}
+  {% include "clinic/_field.html" with field=form.date %}
+  <button class="btn primary k-save-btn" type="submit">{% translate "Save the payment" %}</button>
+</form>
+<script>
+  // The amount received is shared oldest visit first, never more than a visit has left; lines stay editable.
+  document.querySelectorAll(".d-cur").forEach(function (cur) {
+    cur.querySelector(".d-total").addEventListener("input", function () {
+      var left = Number(this.value.replace(/\s/g, "").replace(",", ".")) || 0;
+      cur.querySelectorAll(".d-line").forEach(function (line) {
+        var take = Math.min(left, Number(line.dataset.left));
+        line.value = take > 0 ? String(Math.round(take * 100) / 100) : "";
+        left = Math.round((left - Math.max(take, 0)) * 100) / 100;
+      });
+    });
+  });
+  document.getElementById("d-form").addEventListener("submit", function () {
+    this.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; });
+  });
+</script>
+{% endblock %}

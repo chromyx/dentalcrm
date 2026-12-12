@@ -86,6 +86,8 @@ class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
     method = models.CharField(_("how they paid"), max_length=10, choices=Method.choices, default=Method.CASH)
     visit = models.ForeignKey("visits.Visit", null=True, blank=True, on_delete=models.SET_NULL, related_name="payments",
                               verbose_name=_("visit"))
+    # One press of "pay" (K04): the page sends the same key again when the answer was lost, so it is saved once.
+    request_key = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
     note = models.CharField(_("note"), max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -1,3 +1,4 @@
+import uuid
 from datetime import timedelta
 from urllib.parse import quote
 
@@ -27,7 +28,7 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, PatientForm, PriceForm, ReceiptForm,
+from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
                     RegisterForm, WhatsAppForm, extra_rows, posted, posted_amounts, posted_extras, treatment_rows)
 from .models import Doctor, LabMailbox, LabMessage, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
 
@@ -198,7 +199,8 @@ def price(request, pk):
                     visit, reprice=can_price, free=data["free"], prices={} if agreed else prices,
                     agreed_total=data["agreed_total"] if agreed else None,
                     shares={d: shares.get(d.pk) for d in workers}, extras=extras, final_total=data["final_total"],
-                    paid=data["paid"] if take else None, method=data["method"], pay_by=data["pay_by"])
+                    paid=data["paid"] if take else None, method=data["method"], pay_by=data["pay_by"],
+                    request_key=request.POST.get("request_key", "")[:60] or None)
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -217,7 +219,44 @@ def price(request, pk):
         "visit": visit, "form": form, "rows": rows, "workers": [(d, request.POST.get(f"share_{d.pk}", next(
             (s.amount for s in visit.doctor_shares.all() if s.doctor_id == d.pk), ""))) for d in workers],
         "extras": EXTRAS, "posted_extras": posted_extras(request.POST) if request.method == "POST" else extra_items,
-        "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic"})
+        "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic", "request_key": uuid.uuid4().hex})
+
+
+def pay_debts(request, person_pk):
+    """One payment shared between the visits that still owe (K06): each visit's line is filled oldest first from the
+    amount received, and can be changed; all lines are saved together or none."""
+    from decimal import Decimal
+
+    from apps.finance.services import visit_money
+
+    person = person_for(request, person_pk)
+    visits = []
+    for v in person.visits.filter(archived_at__isnull=True).select_related("quotation_version").prefetch_related(
+            "items", "payments").order_by("date", "number"):
+        v.money = visit_money(v)
+        if v.money["remaining"]:
+            v.posted = request.POST.get(f"pay_{v.pk}", "")  # a refused save shows the lines as typed
+            visits.append(v)
+    form = PayDebtsForm(request.POST or None)
+    if request.method == "POST":
+        amounts, wrong = posted_amounts(request.POST, "pay_", [v.pk for v in visits])
+        if form.is_valid() and not wrong:
+            try:
+                services.pay_visits(person, {v: amounts.get(v.pk) or Decimal("0") for v in visits},
+                                    method=form.cleaned_data["method"], date=form.cleaned_data["date"],
+                                    request_key=request.POST.get("request_key", "")[:40] or None)
+            except ValidationError as exc:
+                messages.error(request, errors_text(exc))
+            else:
+                messages.success(request, _("Payment saved."))
+                return redirect(reverse("people:detail", args=[person.pk]) + "?tab=visits")
+        else:
+            messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
+    currencies = {}
+    for v in visits:
+        currencies.setdefault(v.amount_currency, []).append(v)
+    return render(request, "clinic/pay_debts.html", {"person": person, "form": form, "currencies": sorted(currencies.items()),
+                                                     "request_key": uuid.uuid4().hex, "nav_active": "patients"})
 
 
 def prices(request):

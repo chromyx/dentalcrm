@@ -95,16 +95,19 @@ def _whole(amount, currency, what):
 
 @transaction.atomic
 def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=None, final_total=None, free=False,
-                  paid=None, method=Payment.Method.CASH, pay_by=None, date=None, reprice=True):
+                  paid=None, method=Payment.Method.CASH, pay_by=None, date=None, reprice=True, request_key=None):
     """Calculate the total and take a payment (Klinika v2). prices {item pk: price} for each treatment, or one
     agreed_total for all of them (shares {doctor: amount} when several doctors worked); extras replace the other costs
     (taxi, food, hotel…); final_total lower than the total leaves the difference as the discount; free asks nothing.
     The total is confirmed and the receipt made once. reprice=False only takes a payment on a confirmed visit.
-    The visit row is locked, so two clicks never pay twice. Returns the Receipt."""
+    The payment is dated the day it is taken (date, else today), never the day of the work. The visit row is locked
+    and request_key (sent again when an answer was lost) saves one press once. Returns the Receipt."""
     from apps.visits.models import VisitDoctorShare, VisitItem
 
     visit = Visit.objects.select_for_update().get(pk=visit.pk)
-    currency, first_time = visit.currency, not visit.is_priced
+    if request_key and Payment.objects.filter(request_key=request_key).exists():
+        return Receipt.objects.get(visit=visit)  # the same press again: already saved
+    currency = visit.currency
     if reprice:
         if free:
             visit.pricing, visit.agreed_total, visit.discount = Visit.Pricing.FREE, None, 0
@@ -134,6 +137,7 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
                     raise ValidationError(_("Share the agreed total between the doctors: the parts must add up to %(total)s.")
                                           % {"total": format_money(agreed_total, currency, "sq")})
                 for doctor, amount in shares.items():
+                    _whole(amount, currency, _("each doctor's part"))
                     VisitDoctorShare.objects.create(visit=visit, doctor=doctor, amount=amount)
             if final_total is not None:
                 _whole(final_total, currency, _("the final total"))
@@ -154,7 +158,7 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
                               % {"total": format_money(max(remaining, Decimal("0")), currency, "sq")})
     if paid:
         Payment.objects.create(person=visit.person, visit=visit, amount=paid, currency=currency, method=method,
-                               date=date or (visit.date if first_time else timezone.localdate()),
+                               date=date or timezone.localdate(), request_key=request_key or None,
                                is_sample=visit.person.is_sample)
         remaining -= paid
     if pay_by and remaining > 0:
@@ -163,6 +167,34 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
         add_follow_up(visit.person, pay_by, rule_key=f"klinika-pay:{visit.pk}",
                       reason=_("Pays the rest: %(amount)s") % {"amount": format_money(remaining, currency)})
     return receipt
+
+
+@transaction.atomic
+def pay_visits(person, amounts, *, method=Payment.Method.CASH, date=None, request_key=None):
+    """One payment shared between the patient's visits that still owe (K06): amounts {visit: amount}. All or nothing:
+    a line over what is left on its visit saves no line. Each visit gets its own Payment (same key + visit), so the
+    visit, the patient's balance and the doctors' money all read it. Sent again with the same key: saved once."""
+    from apps.finance.services import visit_money
+
+    if request_key and Payment.objects.filter(request_key__startswith=f"{request_key}:").exists():
+        return []
+    visits = {v.pk: v for v in Visit.objects.select_for_update().filter(person=person, pk__in=[v.pk for v in amounts])}
+    made = []
+    for visit_ref, amount in sorted(amounts.items(), key=lambda kv: kv[0].pk):
+        if not amount:
+            continue
+        visit = visits[visit_ref.pk]
+        money, currency = visit_money(visit), visit.amount_currency
+        _whole(amount, currency, _("the amount paid"))
+        if amount < 0 or money["remaining"] is None or amount > money["remaining"]:
+            raise ValidationError(_("%(visit)s: the amount is more than what is left to pay (%(left)s).") % {
+                "visit": visit.label, "left": format_money(money["remaining"] or Decimal("0"), currency, "sq")})
+        made.append(Payment.objects.create(person=person, visit=visit, amount=amount, currency=currency, method=method,
+                                           date=date or timezone.localdate(), is_sample=person.is_sample,
+                                           request_key=f"{request_key}:{visit.pk}" if request_key else None))
+    if not made:
+        raise ValidationError(_("Write how much goes to at least one visit."))
+    return made
 
 
 @transaction.atomic

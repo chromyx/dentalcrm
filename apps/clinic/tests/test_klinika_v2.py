@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.clinic import services
 from apps.clinic.models import Doctor, Receipt
@@ -80,7 +81,7 @@ def test_pricing_later_with_other_costs_a_final_total_and_a_partial_payment(staf
     visit.refresh_from_db()
     assert (visit.subtotal, visit.discount, visit.total) == (D("42000"), D("2000"), D("40000"))
     assert visit_money(visit) == {"status": "partial", "total": D("40000"), "paid": D("10000"), "remaining": D("30000")}
-    assert receipt.pay_by == date(2026, 3, 20) and Payment.objects.get().date == DAY
+    assert receipt.pay_by == date(2026, 3, 20) and Payment.objects.get().date == timezone.localdate()  # paid today, worked on DAY (A1)
     # the rest, later: staff take a payment, the confirmed total stays as it is
     response = price(staff, visit, **{f"price_{item.pk}": "1"}, paid="30000")
     visit.refresh_from_db()

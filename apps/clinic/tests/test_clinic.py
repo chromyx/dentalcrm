@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
 from apps.audit.models import AuditLog
@@ -67,7 +68,7 @@ def test_new_patient_saves_patient_visit_payment_and_receipt(staff, doctor):
     assert (item.name, item.teeth, item.quantity, item.unit_price) == ("Mbushje", [16, 26], 2, D("5000"))
     assert visit.total == D("10000")  # the price is per tooth
     payment = Payment.objects.get()
-    assert (payment.amount, payment.currency, payment.visit, payment.date) == (D("7000"), "ALL", visit, DAY)
+    assert (payment.amount, payment.currency, payment.visit, payment.date) == (D("7000"), "ALL", visit, timezone.localdate())  # the day it is paid (A1)
     assert receipt.number == "K2026-0001" and services.paid_for(visit) == D("7000")
 
 

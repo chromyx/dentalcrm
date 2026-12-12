@@ -11,6 +11,7 @@
       <span>{% translate "Paid" %} <strong>{% money m.paid cur %}</strong></span>
       <span class="{% if m.remaining %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.remaining cur %}</strong></span></div>
   {% endfor %}
+  {% if visit_summary.owes %}<div class="v-sum-row"><a class="btn small primary" href="{% url 'clinic:pay_debts' person.pk %}">{% translate "Pay what is owed" %}</a></div>{% endif %}
   {% if visit_summary.awaiting %}<div class="v-sum-row"><span class="pill money-awaiting">{% blocktranslate count n=visit_summary.awaiting %}{{ n }} visit awaiting pricing{% plural %}{{ n }} visits awaiting pricing{% endblocktranslate %}</span></div>{% endif %}
 </div>
 {% endif %}

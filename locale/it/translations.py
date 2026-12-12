@@ -2265,6 +2265,18 @@ IT.update({  # 2026-12-12: Klinika v2 step 4, the patient's visits
 })
 PLURALS.update({'%(n)s visit awaiting pricing': ('%(n)s visita in attesa del prezzo', '%(n)s visite in attesa del prezzo')})
 
+IT.update({  # 2026-12-12: K0, pay what is owed
+    "each doctor's part": 'la parte di ogni medico',
+    '%(visit)s: the amount is more than what is left to pay (%(left)s).': "%(visit)s: l'importo supera quanto resta da pagare (%(left)s).",
+    'Write how much goes to at least one visit.': 'Scrivi quanto va ad almeno una visita.',
+    'Pay what is owed': 'Paga il dovuto',
+    'Amount received': 'Importo ricevuto',
+    'It is shared from the oldest visit on; change any line before saving.': 'Si divide a partire dalla visita più vecchia; puoi cambiare ogni riga prima di salvare.',
+    'of': 'di',
+    'Nothing is owed.': 'Nulla da pagare.',
+    'Save the payment': 'Salva il pagamento',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:
