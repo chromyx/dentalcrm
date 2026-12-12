@@ -36,7 +36,7 @@ def status(today=None):
 
 
 # logging in and out, language, keep-alive, a note to Kartela, and Kartela's control calls (to un-pause it)
-OPEN_WHEN_PAUSED = {"accounts", "set_language", "alive", "feedback", "control_paid_until"}
+OPEN_WHEN_PAUSED = {"accounts", "set_language", "alive", "feedback", "control_paid_until", "control_package"}
 
 
 class PausedMiddleware:

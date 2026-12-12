@@ -9772,3 +9772,23 @@ msgstr "Si registra solo la richiesta. Accesso e fatturazione restano invariati.
 
 msgid "Will be hidden"
 msgstr "Verranno nascosti"
+
+msgid "Kartela package"
+msgstr "Pacchetto Kartela"
+
+msgid "Received by the clinic, not enforced yet"
+msgstr "Ricevuto dalla clinica, non ancora applicato"
+
+msgid "Send the package"
+msgstr "Invia il pacchetto"
+
+msgid "Send again"
+msgstr "Invia di nuovo"
+
+#, python-format
+msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
+msgstr "%(clinic)s non ha confermato il pacchetto, resta in attesa: %(reason)s"
+
+#, python-format
+msgid "%(clinic)s received package v%(version)s. Modules are not switched yet."
+msgstr "%(clinic)s ha ricevuto il pacchetto v%(version)s. I moduli non sono ancora cambiati."

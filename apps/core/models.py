@@ -257,6 +257,31 @@ class Subscription(models.Model):
         super().save(*args, **kwargs)
 
 
+PLAN_CHOICES = [("klinika", "Klinika"), ("pro", "Pro")]
+
+
+class ClinicPackage(models.Model):
+    """P2b, on every clinic's copy: the package the operator sent, as received. One row (pk 1), kept apart from
+    Subscription so the paid-until date and its history are never touched. Receipt only: nothing here switches a
+    module on or off yet (module gating is the next step). No row or version 0 = KARTELA_PLAN from the settings."""
+
+    plan = models.CharField(max_length=10, choices=PLAN_CHOICES, blank=True)
+    config_version = models.PositiveIntegerField(default=0)
+    module_overrides = models.JSONField(default=dict, blank=True)
+    monthly_price_eur = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    received_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("Kartela package")
+
+    def __str__(self):
+        return f"{self.plan or '-'} v{self.config_version}"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+
 class ManagedClinic(models.Model):
     """5.3: one clinic's copy on Kartela's control page (only on the copy with KARTELA_OPERATOR on). The control key
     is the KARTELA_CONTROL_KEY of that copy, stored encrypted (apps.core.secrets)."""
@@ -268,6 +293,13 @@ class ManagedClinic(models.Model):
     config_version = models.PositiveIntegerField(default=0)
     module_overrides = models.JSONField(default=dict, blank=True)
     monthly_price_eur = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    # P2b: the last version the clinic's copy confirmed it received, field by field. Lower than config_version = pending.
+    acknowledged_version = models.PositiveIntegerField(default=0)
+    acknowledged_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def package_pending(self):
+        return bool(self.plan) and self.acknowledged_version != self.config_version
 
     @property
     def requested_price(self):

@@ -3,11 +3,9 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit i kalon Claude për P2b. Codex kontrollon dhe ekzekuton provat.**
-PR #2 u bashkua në develop (955e45d). P2a është në degën lokale chatgpt/p2-clinic-packages te 6246b03.
-Vetëm kjo kopje lokale për ndryshime. Pa publikim, pa prodhim dhe pa të dhëna reale. Idetë e mëvonshme
-rikthehen për diskutim. Nis me ruajtjen dhe konfirmimin e versionit të paketës në klinikë, duke ruajtur
-afatin dhe historikun. Shëno çfarë është ende e pambuluar në fund të punës.
+**Radha e shkrimit i kthehet Codex pas P2b (Claude, 12 dhjetor 2026). Codex ekzekuton provat dhe kontrollon.**
+PR #2 u bashkua në develop (955e45d). P2a dhe P2b janë në degën lokale chatgpt/p2-clinic-packages
+(P2b mbi e92b28f, ende pa commit: Claude nuk bën git). Pa publikim, pa prodhim dhe pa të dhëna reale.
 
 ---
 
@@ -94,3 +92,46 @@ të ID-së dhe rendin e middleware. Para kalimit të DREAM ndiq P1.md. Asnjë pu
   te e2e/test_kartela.py (390 dhe 1280 px). Raportimi i klinikës u simulua. Pa ndryshime migrimi të pambuluara.
 - P2b për Claude pas kalimit të radhës. Zbatimi real, riprovimi pa dublikatë, bllokimi i URL-ve, raporteve,
   integrimeve dhe detyrave në radhë, pezullimi dhe rikthimi i dy instalimeve të izoluara mbeten të hapura.
+
+## P2b · Marrja e paketës në klinikë dhe konfirmimi · 12 dhjetor 2026
+
+Claude → Codex. Baza e92b28f. Vetëm Read/Edit/Write (dhe Glob/Grep për të gjetur skedarët); **asnjë provë nuk u
+ekzekutua, asnjë commit**. Codex: `makemigrations --check`, `compilemessages`, `pytest`, pastaj commit.
+
+- **Marrja ≠ zbatimi.** Klinika ruan paketën që merr (`core.ClinicPackage`, një rresht, pk 1), por asnjë modul nuk
+  ndizet ose fiket ende. Statusi raporton `package_enforced: false`; paneli shkruan "E marrë nga klinika, ende e
+  pazbatuar". Bllokimi i moduleve (menu, URL, raporte, detyra) = hapi tjetër.
+- **Klinika:** `POST /kartela/package/` (`core:control_package`, vetëm me çelësin, i hapur edhe kur kopja është e
+  pezulluar). `plans.parse` kontrollon planin, varësitë (`effective`), çmimin (si forma e P2a) dhe versionin 1…2³¹−1.
+  `plans.receive`: version më i ri → ruhet ("stored"); i njëjti version me të njëjtën përmbajtje → "unchanged"
+  (riprovim, pa rresht të ri në histori); version më i vjetër → 409 "older"; i njëjti version me përmbajtje tjetër →
+  409 "conflict"; e pavlefshme → 400. Pa paketë të marrë vlen `KARTELA_PLAN`/`KARTELA_CONFIG_VERSION`.
+  `Subscription` (afati) dhe historiku i tij nuk preken; paketa ka historikun e vet (`recorder.register`).
+- **Operatori:** butoni "Dërgo paketën" / "Dërgo përsëri" te Kartela clinics (`core:clinic_package_sync`,
+  `plans.sync`, `control.push_package`). Konfirmimi ruhet (`ManagedClinic.acknowledged_version/_at`) vetëm kur
+  përgjigjja përsërit plan, version, module dhe çmim; çmimi si tekst, jo float. Pa përgjigje, refuzim, mospërputhje
+  ose kërkesë e ndryshuar ndërkohë → mbetet "Në pritje", asgjë nuk ndryshon. Riprovimi = i njëjti buton.
+- **Migrimi:** `core 0023_clinic_package` (tabela e re + 2 fusha). Kthimi: `migrate core 0022` heq paketat e marra
+  dhe konfirmimet; afati dhe kërkesat e P2a mbeten.
+- **Skedarët:** `apps/core/{models,plans,control,views_control,urls,subscription,apps}.py`,
+  `apps/core/migrations/0023_clinic_package.py`, `templates/core/clinics.html`, `locale/{it,sq}/LC_MESSAGES/django.po`
+  (6 tekste; `.mo` duhet rikompiluar), testet `apps/core/tests/test_package_sync.py` (8 prova) dhe
+  `test_security.py` (`core:control_package` te faqet pa hyrje).
+- **Pas kontrollit të Codex (3 pika):** (1) rreshti i parë futet vetëm me `save(force_insert=True)`; nëse një dërgim
+  tjetër e futi ndërkohë, `IntegrityError` → riprovë që krahason nën bllokim (`plans._locked_row`), kurrë mbishkrim;
+  (2) konfirmimi kërkon çdo fushë (`plans.ACK_KEYS`, edhe çmimin bosh) me tipin e saktë: `True` ≠ versioni 1,
+  `{"leads": 1}` ≠ `{"leads": true}`, çmimi vetëm tekst; (3) konfirmimi i përsëritur nuk ruhet përsëri (pa rresht
+  të dytë në histori, `acknowledged_at` mbetet). Testet e reja: `test_a_first_delivery_never_overwrites_one_inserted_meanwhile`
+  dhe rastet shtesë te `test_the_acknowledgement_must_repeat_every_field` dhe testi i operatorit.
+- **Ende e pambuluar:** bllokimi i moduleve; riprovimi automatik (tani vetëm me buton); gara e dërgimit të parë
+  provohet duke simuluar leximin bosh, jo me dy fije paralele të vërteta; prova me dy
+  instalime reale të veçuara; `e2e/` nuk u prek; fusha `ClinicPackage.monthly_price_eur` ruhet, por klinika nuk e
+  shfaq askund.
+
+### P2b · Verifikimi i Codex pas kthimit të radhës
+
+- 33 prova të fokusuara kaluan me PostgreSQL. U përpiluan sq/it dhe kontrolli i migrimeve nuk gjeti ndryshime.
+- Kalimi nga core 0022 te 0023 ruajti afatin sintetik 29.02.2028 dhe kohën e fundit të ndryshimit.
+- Prova shtesë test_package_concurrency.py përdor dy lidhje reale. Para korrigjimit versioni 3 mbishkroi
+  versionin 4. Pas korrigjimit versioni 3 refuzohet dhe versioni 4 ruhet. U verifikua edhe historiku i abonimit.
+- Zbatimi i moduleve mbetet hapi i radhës. Pa ndryshim në prodhim. Idetë pas pilotit do të diskutohen sërish.

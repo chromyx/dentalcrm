@@ -49,6 +49,7 @@ def copy_status(today=None):
     from django.contrib.auth import get_user_model
 
     from .models import ClinicSettings, Feedback
+    from .plans import held
     from .services.pilot import weekly_usage
     from .services.system_check import check_connections
     from .subscription import status
@@ -60,12 +61,15 @@ def copy_status(today=None):
     state, state_date = status(today)
     paid = paid_until()
     last = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login").first()
+    package = held()  # the package received (P2b), else the one in the settings
     return {
         "clinic": ClinicSettings.get().name,
         "version": os.environ.get("SOURCE_COMMIT", "")[:7],  # Coolify sets SOURCE_COMMIT on each deploy
         "paid_until": paid.isoformat() if paid else None,
-        "plan": settings.KARTELA_PLAN,
-        "config_version": settings.KARTELA_CONFIG_VERSION,
+        "plan": package["plan"],
+        "config_version": package["config_version"],
+        "module_overrides": package["module_overrides"],
+        "package_enforced": False,  # receipt only until module gating is built
         "last_backup": backup.isoformat() if backup else None,
         "billing": state,
         "billing_date": state_date.isoformat() if state_date else None,
@@ -94,7 +98,9 @@ def _call(clinic, path, data=None):
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             return json.loads(response.read().decode())
     except urllib.error.HTTPError as exc:
-        raise ControlError("wrong key or address" if exc.code == 404 else f"HTTP {exc.code}") from exc
+        reason = {404: "wrong key or address", 400: "the copy refused it as invalid",
+                  409: "the copy holds a newer or different package"}.get(exc.code, f"HTTP {exc.code}")
+        raise ControlError(reason) from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise ControlError(f"no answer ({getattr(exc, 'reason', exc)})") from exc
     except ValueError as exc:
@@ -147,6 +153,15 @@ def push_paid_until(clinic, value):
     return date.fromisoformat(answer["paid_until"]) if answer.get("paid_until") else None
 
 
+def push_package(clinic, package):
+    """P2b: send a package to the clinic's copy. Returns its answer (checked by plans.acknowledges)."""
+    price = package["monthly_price_eur"]
+    return _call(clinic, "/kartela/package/", {
+        "plan": package["plan"], "config_version": package["config_version"],
+        "module_overrides": json.dumps(package["module_overrides"], sort_keys=True),
+        "monthly_price_eur": "" if price is None else str(price)})
+
+
 def add_clinic(name, url, key, plan=""):
     from .models import ManagedClinic
     from .secrets import encrypt
@@ -187,5 +202,6 @@ class PlatformBoundary:
             raise Http404
         if name in {"core:home", "clinic:home"} and request.method == "GET":
             return redirect("core:clinics")
-        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package"}:
+        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package",
+                        "core:clinic_package_sync"}:
             raise Http404

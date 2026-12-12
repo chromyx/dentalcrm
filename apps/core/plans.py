@@ -1,9 +1,13 @@
-"""P2a. Commercial terms requested by an operator, independent of clinic billing dates."""
+"""P2a. Commercial terms requested by an operator, independent of clinic billing dates.
+P2b. The clinic's copy receives a versioned package (receipt only) and the operator records a matching acknowledgement.
+Receipt is not enforcement: no module is switched on or off here; module gating is the next step."""
+import json
 from decimal import Decimal
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .models import ManagedClinic
@@ -70,4 +74,148 @@ def save_request(pk, plan, overrides, price, version):
     clinic.plan, clinic.module_overrides, clinic.monthly_price_eur = plan, overrides, price
     clinic.config_version += 1
     clinic.save(update_fields=["plan", "module_overrides", "monthly_price_eur", "config_version"])
+    return clinic
+
+
+# ---- P2b, every clinic's copy: receive the package -------------------------------------------------------------
+
+MAX_VERSION = 2**31 - 1  # PositiveIntegerField
+
+
+class Refused(Exception):
+    """An older version, or a different package under a version already held. `held` is what this copy keeps."""
+
+    def __init__(self, reason, held):
+        super().__init__(reason)
+        self.reason, self.held = reason, held
+
+
+def held():
+    """The package this copy holds: the one received, else KARTELA_PLAN / KARTELA_CONFIG_VERSION from the settings."""
+    from .models import ClinicPackage
+
+    return _package(ClinicPackage.objects.filter(pk=1).first())
+
+
+def _package(row):
+    from django.conf import settings
+
+    if row and row.config_version:
+        return {"plan": row.plan, "config_version": row.config_version,
+                "module_overrides": row.module_overrides, "monthly_price_eur": row.monthly_price_eur}
+    return {"plan": settings.KARTELA_PLAN, "config_version": settings.KARTELA_CONFIG_VERSION,
+            "module_overrides": {}, "monthly_price_eur": None}
+
+
+def as_json(package):
+    price = package["monthly_price_eur"]
+    return {**package, "monthly_price_eur": str(price) if price is not None else None}
+
+
+def parse(data):
+    """The package in the operator's POST, checked like the operator's own form. Raises ValidationError."""
+    try:
+        version = int(data.get("config_version", ""))
+        overrides = json.loads(data.get("module_overrides") or "{}")
+    except (TypeError, ValueError):
+        raise ValidationError(_("Invalid package."))
+    if not 1 <= version <= MAX_VERSION:
+        raise ValidationError(_("Invalid package."))
+    plan = data.get("plan", "")
+    effective(plan, overrides)
+    price = PackageForm.base_fields["price"].clean(data.get("monthly_price_eur", ""))
+    return {"plan": plan, "config_version": version, "module_overrides": overrides, "monthly_price_eur": price}
+
+
+def _same(a, b):
+    return (a["plan"], a["module_overrides"], a["monthly_price_eur"]) == (b["plan"], b["module_overrides"], b["monthly_price_eur"])
+
+
+def receive(package):
+    """("stored" | "unchanged", what this copy now holds). A newer version is stored; the same version with the same
+    content answers "unchanged" (a retry); an older version or a different content under the same version is Refused.
+    Subscription (paid-until) is never touched."""
+    try:
+        return _receive(package)
+    except IntegrityError:  # another first delivery inserted the row meanwhile: compare again, now under its lock
+        return _receive(package)
+
+
+def _locked_row():
+    from .models import ClinicPackage
+
+    return ClinicPackage.objects.select_for_update().filter(pk=1).first()
+
+
+@transaction.atomic
+def _receive(package):
+    from .models import ClinicPackage
+
+    row = _locked_row()
+    now = _package(row)
+    if package["config_version"] < now["config_version"]:
+        raise Refused("older", now)
+    if package["config_version"] == now["config_version"]:
+        if _same(package, now):
+            return "unchanged", now
+        raise Refused("conflict", now)
+    new = row is None
+    row = row or ClinicPackage()
+    row.plan, row.config_version = package["plan"], package["config_version"]
+    row.module_overrides, row.monthly_price_eur = package["module_overrides"], package["monthly_price_eur"]
+    row.received_at = timezone.now()
+    # a new row is only ever inserted: a plain save() with pk 1 would UPDATE a row another delivery just inserted
+    row.save(force_insert=new)
+    return "stored", _package(ClinicPackage.objects.get(pk=1))
+
+
+# ---- P2b, the operator's copy: send and record the acknowledgement ---------------------------------------------
+
+def requested(clinic):
+    return {"plan": clinic.plan, "config_version": clinic.config_version,
+            "module_overrides": clinic.module_overrides, "monthly_price_eur": clinic.monthly_price_eur}
+
+
+def acknowledges(answer, sent):
+    """True only when the clinic's answer has every field, each of the exact type, and repeats the package sent.
+    Strict types because Python equality is loose: True == 1 and {"leads": 1} == {"leads": True}."""
+    if not isinstance(answer, dict) or not ACK_KEYS <= answer.keys() or answer["status"] not in ("stored", "unchanged"):
+        return False
+    plan, version, overrides, price = (answer[k] for k in ("plan", "config_version", "module_overrides",
+                                                            "monthly_price_eur"))
+    if (type(plan) is not str or type(version) is not int or type(overrides) is not dict
+            or any(type(v) is not bool for v in overrides.values())
+            or not (price is None or type(price) is str)):  # prices travel as text, never as float
+        return False
+    try:
+        price = Decimal(price) if price is not None else None
+        return (plan, version, overrides, price) == (sent["plan"], sent["config_version"], sent["module_overrides"],
+                                                     sent["monthly_price_eur"])
+    except ArithmeticError:  # "abc", sNaN
+        return False
+
+
+ACK_KEYS = {"status", "plan", "config_version", "module_overrides", "monthly_price_eur"}
+
+
+def sync(pk):
+    """Send the requested package to the clinic's copy (also the retry: the clinic answers "unchanged"). The
+    acknowledgement is recorded only when it matches; no answer, a refusal or a mismatch raises ControlError and the
+    package stays pending."""
+    from . import control
+
+    clinic = ManagedClinic.objects.get(pk=pk, archived_at=None)
+    if not clinic.plan:
+        raise control.ControlError("no package requested")
+    sent = requested(clinic)
+    if not acknowledges(control.push_package(clinic, sent), sent):
+        raise control.ControlError("the answer does not match the package sent")
+    with transaction.atomic():
+        clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
+        if requested(clinic) != sent:
+            raise control.ControlError("the package changed meanwhile, send it again")
+        if clinic.acknowledged_version == sent["config_version"]:
+            return clinic  # a repeated acknowledgement: nothing new, no second entry in the history
+        clinic.acknowledged_version, clinic.acknowledged_at = sent["config_version"], timezone.now()
+        clinic.save(update_fields=["acknowledged_version", "acknowledged_at"])
     return clinic

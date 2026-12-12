@@ -13,7 +13,7 @@ PUBLIC = {"accounts:login", "core:health", "core:manifest", "set_language", "cor
           # what a Klinika receipt's QR opens: its long random link is the key (owner, 2026-12-09; test_clinic)
           "clinic:public_receipt",
           # Kartela's control calls: KARTELA_CONTROL_KEY as a Bearer key, "not found" without it (test_control)
-          "core:control_status", "core:control_paid_until"}
+          "core:control_status", "core:control_paid_until", "core:control_package"}
 DUMMY = {"pk": 1, "person_pk": 1, "version_pk": 1, "line_pk": 1, "visit_pk": 1, "size": 192, "slug": "patients", "token": "x", "name": "x.pdf"}
 
 

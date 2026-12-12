@@ -9308,3 +9308,23 @@ msgstr "Ruhet vetëm kërkesa. Aksesi dhe faturimi mbeten të pandryshuar."
 
 msgid "Will be hidden"
 msgstr "Do të fshihen nga pamja"
+
+msgid "Kartela package"
+msgstr "Paketa e Kartelës"
+
+msgid "Received by the clinic, not enforced yet"
+msgstr "E marrë nga klinika, ende e pazbatuar"
+
+msgid "Send the package"
+msgstr "Dërgo paketën"
+
+msgid "Send again"
+msgstr "Dërgo përsëri"
+
+#, python-format
+msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
+msgstr "%(clinic)s nuk e konfirmoi paketën, mbetet në pritje: %(reason)s"
+
+#, python-format
+msgid "%(clinic)s received package v%(version)s. Modules are not switched yet."
+msgstr "%(clinic)s mori paketën v%(version)s. Modulet ende nuk janë ndryshuar."

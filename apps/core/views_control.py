@@ -49,6 +49,19 @@ def control_paid_until(request):
     return JsonResponse({"paid_until": now.isoformat() if now else None})
 
 
+@_keyed
+@require_POST
+def control_package(request):
+    """P2b: receive the operator's package. Receipt only: "enforced" stays false until module gating is built."""
+    try:
+        status, held = plans.receive(plans.parse(request.POST))
+    except ValidationError:
+        return JsonResponse({"error": "invalid package"}, status=400)
+    except plans.Refused as exc:
+        return JsonResponse({"error": exc.reason, **plans.as_json(exc.held)}, status=409)
+    return JsonResponse({"status": status, "enforced": False, **plans.as_json(held)})
+
+
 def operator_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -107,6 +120,24 @@ def clinic_archive(request, pk):
     clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
     control.archive_clinic(clinic)
     messages.success(request, _("%(clinic)s is off the control page (its copy keeps running).") % {"clinic": clinic.name})
+    return redirect("core:clinics")
+
+
+@operator_required
+@require_POST
+def clinic_package_sync(request, pk):
+    """P2b: send (or send again) the requested package; acknowledged only on a matching answer."""
+    try:
+        clinic = plans.sync(pk)
+    except ManagedClinic.DoesNotExist:
+        raise Http404
+    except control.ControlError as exc:
+        name = ManagedClinic.objects.filter(pk=pk).values_list("name", flat=True).first()
+        messages.error(request, _("%(clinic)s did not confirm the package, it stays pending: %(reason)s") % {
+            "clinic": name, "reason": exc})
+    else:
+        messages.success(request, _("%(clinic)s received package v%(version)s. Modules are not switched yet.") % {
+            "clinic": clinic.name, "version": clinic.acknowledged_version})
     return redirect("core:clinics")
 
 

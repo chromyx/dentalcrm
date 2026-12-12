@@ -165,6 +165,13 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+- **2026-12-12 (P2b, Claude, pen back to Codex)** — The clinic's copy receives a versioned package
+  (`core.ClinicPackage`, core 0023; `core:control_package` with the key; newer stored, same = "unchanged", older or
+  different = 409, invalid = 400; paid-until untouched) and the operator sends it with "Send the package"
+  (`core:clinic_package_sync`, `plans.sync`), recording `ManagedClinic.acknowledged_version` only on an answer that
+  matches field by field; offline stays pending. Receipt only, no module gating yet. Tests
+  `apps/core/tests/test_package_sync.py` and `test_package_concurrency.py`. Codex verified 33 focused tests. Details in
+  `docs/kartela/DOREZIMI.md` P2b.
 - **2026-12-12 (owner's Klinika notes)** — Klinika: new step **3 Other costs** before Pagesa (Taxi / Food / Hotel /
   Other buttons, own price; `VisitItem.is_extra`, visits 0006; `clinic.forms.extra_rows`): counted in the total and
   printed on the receipt, but never a doctor's work (`finance.services.work_split` leaves their part with the clinic,
