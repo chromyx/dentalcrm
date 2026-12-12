@@ -177,6 +177,11 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   "Kartela", help card "Kartela help" (WhatsApp). Receipts and PDFs keep the clinic's own look. Font: Inter when the
   device has it, else the system font (Inter files not added). ChatGPT's Klinika v2 brief (record work now, price
   later) answered with a proposal in `docs/PLAN_KLINIKA_V2.md`: **waits for the owner's answers, nothing built.**
+  Owner then **accepted the 5 Klinika v2 proposals** (build next, steps 1–6 of `PLAN_KLINIKA_V2.md`). Login polished
+  (Kartela centred, the K symbol as the first letter of "Kartela", the clinic's own logo centred above the form, no
+  tagline/divider/extra text; checked at 390 and 1280). Merged ChatGPT's website PR #1 (`chatgpt/website`, only
+  `website/index.html`; 605 tests). Doctors' obligations ("Detyrimet") proposed in `docs/PLAN_DETYRIMET.md`:
+  **waits for the owner's answers**, built after Klinika v2 steps 1–3.
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from
