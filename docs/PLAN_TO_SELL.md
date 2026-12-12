@@ -8,12 +8,15 @@ A "session" = one working session with Claude (about half a day). Tick a line wh
 
 **Rule:** DREAM uses every part for real first; only what works at DREAM gets sold.
 
+**Hand-over (two Claude seats):** after each step, tick it here with the date and where it lives in the code, add a
+Session log line in `CLAUDE.md`, push at once. The next seat does `git pull` and takes the first unticked step.
+
 ## Stage 1 — Finish the daily work
 
 | # | What | Why | Size | Done |
 |---|---|---|---|---|
-| 1.1 | **"Done by" on the Visit edit page** (until now only in Klinika) | Doctors' money right for every visit | ½ | ✅ 2026-12-12 (also the visit's own doctor) |
-| 1.2 | **Doctor's monthly statement** (PDF: treatments, paid, owed, payouts) | Doctors trust the numbers | 1 | ✅ 2026-12-12 (Finances → Doctors → Statement PDF; the doctor's own page after the code) |
+| 1.1 | **"Done by" on the Visit edit page** (until now only in Klinika) | Doctors' money right for every visit | ½ | ✅ 2026-12-12 — `visits/forms.py` ItemRowForm.doctor + VisitForm.doctor, `templates/visits/_row.html` |
+| 1.2 | **Doctor's monthly statement** (PDF: treatments, paid, owed, payouts) | Doctors trust the numbers | 1 | ✅ 2026-12-12 — `finance.services.doctor_statement`, `finance/pdf.statement_pdf`, URLs `finance:doctor_pdf` (Admin), `finance:mine_pdf` (after the code) |
 | 1.3 | **Treatment plans from an accepted preventiv** (B6): the plan becomes visits step by step, ticked when done | Last piece of the dental record | 1–2 | |
 | 1.4 | **Calendar:** drag to move, one column per doctor for a day, print the day | Reception uses it all day | 1 | |
 | 1.5 | **Lab mailbox** (`PLAN_LAB_EMAIL.md`): scans open a patient file; the monthly lab bill becomes clinic costs | Owner's ask 2026-12-12 | 2 | |

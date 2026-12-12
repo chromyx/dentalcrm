@@ -13,7 +13,10 @@ Claude's build work is in `docs/PLAN_TO_SELL.md`; this file is the owner's side.
 - [x] Paper files: all approved or skipped, same-person pairs merged (2026-12-12).
 - [ ] Tomin Prençi → Edit details → Second phone +355 69 283 2350.
 - [ ] Extra dated payments from the paper cards (list in CLAUDE.md, session 2026-12-08/09).
-- [ ] Read the Albanian screens, note odd words.
+- [ ] Read the Albanian screens, note odd words; Albanian names in the price list.
+- [ ] Give Admin to whoever works with Italian leads.
+- [ ] Settings → Backups: press "Test a restore now" once and check it says OK.
+- [ ] A11: the .al domain on the CRM.
 - [ ] Send Claude one DentalSoft export (for the balances import) and the lab's e-mail address (lab mailbox).
 
 ## B. Company and paperwork (start now; weeks)

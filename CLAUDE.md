@@ -128,14 +128,9 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Claude's build list is `docs/PLAN_TO_SELL.md` (1.1 and 1.2 ✅; next 1.3 treatment plans). The owner's own
-jobs, the company and **fiscal receipts (the owner's own project, never on Claude's list, decision 2026-12-12)** are in
-`docs/OWNER_LIST.md`; how to sell: `docs/HOW_TO_SELL.md`.
-Owner presses Redeploy, sets each doctor's code in Settings → Doctors,
-tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
-gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
-Price list, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
-from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: all approved or skipped (2026-12-12); owner adds the extra dated payments by hand; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; the clinic writes its consent texts (Settings → Preventiv texts, kind Consent form); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); Then F3 hardening + E1 integration health, B3 custom fields, B6 treatment plans.
+**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **1.3 treatment plans**). The owner's
+jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
+`docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -145,7 +140,12 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 5. **Every change audited:** register models with `apps.audit.recorder.register(Model)` in the app's `ready()`. **Never** use `queryset.update()` or `bulk_create()` on audited models (they bypass the log). Work the CRM does by itself runs inside `with recorder.system():` and stays out of the history (decision 2026-10-28). No secrets in audit entries.
 6. **Archive, don't delete**; sample data is labelled and removable; business rules live in `services.py`, inside transactions; views stay thin.
 7. **Secrets** only from `.env` / hosting variables; never commit `.env`, never print secrets.
-8. Every new string in EN and IT (see SETUP.md "Translations").
+8. Every new string in EN and IT (see SETUP.md "Translations"), and SQ.
+9. **Hand-over after every built step** (owner, 2026-12-12: two Claude seats work on this repo, one at a time):
+   tick the step in `docs/PLAN_TO_SELL.md` with the date and where it lives in the code (files, URL names), add a
+   Session log line here, fix **Next**, then commit and push to `develop` (and `main` when tests are green) **right
+   away**, before starting the next step. The other seat starts with `git pull` and must find everything it needs in
+   these files.
 
 ## Session log
 - **2026-12-12** — Owner redeployed and asked: no share % for doctors (removed: `Doctor.share_pct` clinic 0009,
@@ -161,6 +161,8 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
   Built 1.1 (the visit page sets the visit's doctor and "Done by" per treatment; no box with one doctor, so Klinika's
   doctor stays) and 1.2 (doctor's statement PDF: `finance.services.doctor_statement`, `finance:doctor_pdf` for Admin,
   `finance:mine_pdf` after the doctor's code).
+  Then: hand-over rule 9 (tick + code location in PLAN_TO_SELL, Session log, push at once) so the owner's second
+  Claude seat can continue; **Next** now points to PLAN_TO_SELL / OWNER_LIST (the old long Next list moved there).
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split
