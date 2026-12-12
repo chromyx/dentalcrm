@@ -179,6 +179,11 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   tests. 3.4 ✅ `load_local_demo` + nightly reset on a DEMO_SITE copy; 3.5 ✅ `website/index.html`; 3.6 ✅ PAID_UNTIL,
   reminder, grace, pause (invoices are the owner's). 3.7 🟨 Albanian pitch + 5 how-to scripts in `docs/pitch/`; the
   owner chooses the voice, then still frames, then render.
+  Later (second seat): **website restyled in the Kartela brand** — the logo from the design artifact "Kartela – logo"
+  saved as `docs/brand/kartela-mark.svg`, `kartela-icon.svg` and `KARTELA.md` (navy #0F1D2E, dusty rose #C4A3A3,
+  Inter); `website/index.html` rebuilt in that look (K mark in the header, favicon, Klinika screen + receipt mock-up as
+  the hero, same texts, prices and WhatsApp form; checked at 1280 and 390 px, no errors). The CRM itself still wears
+  the clinic's look; the Kartela look in the app is for the design pass.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split
