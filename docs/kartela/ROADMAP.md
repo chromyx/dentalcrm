@@ -2,6 +2,8 @@
 
 **Objektivi i përbashkët** — Një produkt i vetëm për klinikat dentare. Pronari i platformës hap dhe administron klinika të izoluara nga paneli. Çdo klinikë zgjedh si punon dhe si paguan doktorët. Të gjitha shumat mund të verifikohen nga pacienti deri te arka dhe likuidimi. DREAM është klienti pilot 001. Në dorëzim pronarit i mbeten prova e pranimit, pilotimi dhe marketingu.
 
+[Hap 18 idetë me kërkim dhe filtra](Idete.html) në shfletues nga kopja lokale.
+
 ## Si punojmë
 
 - Baza e planifikimit është përfundimi i gjashtë hapave të Klinika V2. Vetëm prova e shënuar në regjistrin e dorëzimit e bën një hap të verifikuar.
