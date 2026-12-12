@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Dream Dental">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
-<body data-alive="{% url 'core:alive' %}" data-spot="{% block spot %}{% endblock %}" data-remove="{% translate 'Remove' %}" data-undo="{% translate 'Undo' %}" data-together="{% translate 'Also open right now by:' %} " data-idle="{{ idle_seconds }}" data-search="{% url 'people:search' %}" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
+<body data-alive="{% url 'core:alive' %}" data-csrf="{{ csrf_token }}" data-spot="{% block spot %}{% endblock %}" data-remove="{% translate 'Remove' %}" data-undo="{% translate 'Undo' %}" data-together="{% translate 'Also open right now by:' %} " data-idle="{{ idle_seconds }}" data-search="{% url 'people:search' %}" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
 <div class="shell">
   {# Side menu: always shown on a computer; on a phone it opens from "More" in the bottom bar. #}
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main menu' %}">

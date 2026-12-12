@@ -48,6 +48,13 @@ def find_patient(subject):
     return (found[0], False) if len(found) == 1 else (None, len(found) > 1)
 
 
+def verified(msg):
+    """A "From" line can be faked: trust it only when the mail server checked the sender (Gmail writes
+    "Authentication-Results: ... dkim=pass / spf=pass ... dmarc=pass")."""
+    results = " ".join(msg.get_all("Authentication-Results") or []).lower()
+    return "dmarc=pass" in results or ("dkim=pass" in results and "spf=pass" in results)
+
+
 @transaction.atomic
 def file_message(raw):
     """Handle one e-mail (bytes). Returns the LabMessage, or None when it was handled before or is not from the lab."""
@@ -60,7 +67,7 @@ def file_message(raw):
     message_id = (msg.get("Message-ID") or "").strip()[:300]
     if not message_id or LabMessage.objects.filter(message_id=message_id).exists():
         return None
-    if not LabMailbox.get().allowed(parseaddr(msg.get("From", ""))[1]):
+    if not LabMailbox.get().allowed(parseaddr(msg.get("From", ""))[1]) or not verified(msg):
         return None
     subject = _text(msg.get("Subject"))[:300]
     person, several = find_patient(subject)

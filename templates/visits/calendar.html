@@ -54,7 +54,7 @@
 <p class="muted small">{% translate "+ on a day books an appointment. Drag an appointment onto another day to move it (same time). Tap a day for one column per doctor and to print it. Each doctor has their own colour." %}</p>
 <script>
   // Drag an appointment onto another day: same time, new day.
-  var csrf = (document.cookie.match(/(?:^|; )(?:ddc_csrf|csrftoken)=([^;]+)/) || [])[1] || "";
+  var csrf = document.body.dataset.csrf;  // the CSRF cookie is HttpOnly: the page carries the token
   document.querySelectorAll("[data-move]").forEach(function (a) {
     a.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", a.dataset.move); });
   });

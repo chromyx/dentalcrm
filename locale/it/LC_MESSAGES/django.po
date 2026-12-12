@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 12:14+0100\n"
+"POT-Creation-Date: 2026-12-12 12:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -747,7 +747,7 @@ msgstr "indirizzi del laboratorio"
 msgid "Only mail from these addresses is used, separated by commas."
 msgstr "Si usa solo la posta da questi indirizzi, separati da virgole."
 
-#: apps/clinic/services.py:44 apps/quotations/services.py:291
+#: apps/clinic/services.py:44 apps/quotations/services.py:298
 msgid "Add at least one treatment."
 msgstr "Aggiungi almeno un trattamento."
 
@@ -807,7 +807,7 @@ msgid "in 1 month"
 msgstr "tra 1 mese"
 
 #: apps/clinic/views.py:196 apps/clinic/views.py:299 apps/clinic/views.py:318
-#: apps/documents/views.py:94 apps/finance/views.py:172 apps/gcal/views.py:47
+#: apps/documents/views.py:94 apps/finance/views.py:177 apps/gcal/views.py:47
 #: apps/marketing/views.py:60 apps/quotations/views.py:175
 msgid "Saved."
 msgstr "Salvato."
@@ -1557,8 +1557,8 @@ msgstr "Link salvato."
 msgid "This link was already saved."
 msgstr "Questo link era già salvato."
 
-#: apps/documents/views.py:106 apps/finance/views.py:164
-#: apps/finance/views.py:210 apps/finance/views.py:280 apps/people/views.py:411
+#: apps/documents/views.py:106 apps/finance/views.py:169
+#: apps/finance/views.py:215 apps/finance/views.py:285 apps/people/views.py:411
 #: apps/visits/views.py:102
 msgid "Restored."
 msgstr "Ripristinato."
@@ -1656,7 +1656,7 @@ msgstr "Il file deve essere più piccolo di %(mb)s MB."
 msgid "The clinic"
 msgstr "La clinica"
 
-#: apps/finance/models.py:33 apps/quotations/services.py:183
+#: apps/finance/models.py:33 apps/quotations/services.py:185
 msgid "Add the EUR → ALL exchange rate in Settings first."
 msgstr "Aggiungi prima il tasso di cambio EUR → ALL nelle Impostazioni."
 
@@ -1940,89 +1940,94 @@ msgstr "Dove sono andati i soldi"
 msgid "No costs in this period."
 msgstr "Nessun costo in questo periodo."
 
-#: apps/finance/views.py:104
+#: apps/finance/views.py:105
+#, python-format
+msgid "The file is larger than %(mb)s MB."
+msgstr "Il file supera %(mb)s MB."
+
+#: apps/finance/views.py:109
 msgid "Upload the lab's bill as a PDF."
 msgstr "Carica la fattura del laboratorio in PDF."
 
-#: apps/finance/views.py:111
+#: apps/finance/views.py:116
 msgid "No lines could be read (a scanned bill?): type them below."
 msgstr "Nessuna riga leggibile (una fattura scansionata?): scrivile qui sotto."
 
-#: apps/finance/views.py:122
+#: apps/finance/views.py:127
 msgid "Check the amounts and dates. Nothing was saved."
 msgstr "Controlla importi e date. Non è stato salvato nulla."
 
-#: apps/finance/views.py:127
+#: apps/finance/views.py:132
 msgid "No line with an amount. Nothing was saved."
 msgstr "Nessuna riga con un importo. Non è stato salvato nulla."
 
-#: apps/finance/views.py:133 apps/finance/views.py:155
+#: apps/finance/views.py:138 apps/finance/views.py:160
 #: templates/finance/lab_bill.html:28
 msgid "Dental lab"
 msgstr "Laboratorio odontotecnico"
 
-#: apps/finance/views.py:136
+#: apps/finance/views.py:141
 #, python-format
 msgid "%(n)s clinic costs saved from the lab bill."
 msgstr "%(n)s costi della clinica salvati dalla fattura del laboratorio."
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Water"
 msgstr "Acqua"
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Electricity"
 msgstr "Elettricità"
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Rent"
 msgstr "Affitto"
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Salaries"
 msgstr "Stipendi"
 
-#: apps/finance/views.py:155
+#: apps/finance/views.py:160
 msgid "Implants and materials"
 msgstr "Impianti e materiali"
 
-#: apps/finance/views.py:155
+#: apps/finance/views.py:160
 msgid "Phone and internet"
 msgstr "Telefono e internet"
 
-#: apps/finance/views.py:167 apps/finance/views.py:309
+#: apps/finance/views.py:172 apps/finance/views.py:314
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:183
+#: apps/finance/views.py:188
 msgid "Payment saved."
 msgstr "Pagamento salvato."
 
-#: apps/finance/views.py:213
+#: apps/finance/views.py:218
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:229
+#: apps/finance/views.py:234
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:255
+#: apps/finance/views.py:260
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:283
+#: apps/finance/views.py:288
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:313
+#: apps/finance/views.py:318
 msgid "Payment to the doctor saved."
 msgstr "Pagamento al medico salvato."
 
-#: apps/finance/views.py:356
+#: apps/finance/views.py:361
 msgid "Too many wrong codes. Try again in 15 minutes."
 msgstr "Troppi codici sbagliati. Riprova tra 15 minuti."
 
-#: apps/finance/views.py:357
+#: apps/finance/views.py:362
 msgid "Wrong code."
 msgstr "Codice sbagliato."
 
@@ -3517,66 +3522,66 @@ msgstr "Arcata inferiore"
 msgid "Extra costs"
 msgstr "Costi aggiuntivi"
 
-#: apps/quotations/services.py:60
+#: apps/quotations/services.py:62
 #, python-format
 msgid "“%(token)s” is not a tooth range."
 msgstr "“%(token)s” non è un intervallo di denti."
 
-#: apps/quotations/services.py:64
+#: apps/quotations/services.py:66
 msgid "A range must stay on one arch (upper 11–28 or lower 31–48)."
 msgstr "Un intervallo deve restare su un'arcata (superiore 11–28 o inferiore 31–48)."
 
-#: apps/quotations/services.py:70
+#: apps/quotations/services.py:72
 #, python-format
 msgid "“%(token)s” is not a tooth number (11–48)."
 msgstr "“%(token)s” non è un numero di dente (11–48)."
 
-#: apps/quotations/services.py:88
+#: apps/quotations/services.py:90
 msgid ""
 "Add the EUR → ALL exchange rate in Settings before making a preventiv in lek."
 msgstr "Aggiungi il tasso di cambio EUR → ALL nelle Impostazioni prima di fare un preventivo in lek."
 
-#: apps/quotations/services.py:115
+#: apps/quotations/services.py:117
 msgid ""
 "This version was already sent and can't change. Use “Revise” to make a new "
 "version."
 msgstr "Questa versione è già stata inviata e non può cambiare. Usa “Rivedi” per creare una nuova versione."
 
-#: apps/quotations/services.py:127 apps/quotations/services.py:228
-#: apps/quotations/services.py:231 templates/quotations/pdf.html:121
+#: apps/quotations/services.py:129 apps/quotations/services.py:230
+#: apps/quotations/services.py:233 templates/quotations/pdf.html:121
 msgid "Treatment quotation"
 msgstr "Preventivo odontoiatrico"
 
-#: apps/quotations/services.py:293
+#: apps/quotations/services.py:300
 msgid "Every option needs at least one treatment."
 msgstr "Ogni opzione deve avere almeno un trattamento."
 
-#: apps/quotations/services.py:295
+#: apps/quotations/services.py:302
 msgid "The payment plan amounts must add up to the total."
 msgstr "Gli importi del piano di pagamento devono corrispondere al totale."
 
-#: apps/quotations/services.py:326
+#: apps/quotations/services.py:333
 #, python-format
 msgid "Preventiv %(ref)s sent: any questions?"
 msgstr "Preventivo %(ref)s inviato: ci sono domande?"
 
-#: apps/quotations/services.py:341
+#: apps/quotations/services.py:348
 msgid "Only the newest version can be revised."
 msgstr "Si può rivedere solo la versione più recente."
 
-#: apps/quotations/services.py:343
+#: apps/quotations/services.py:350
 msgid "This version is still a draft; edit it directly."
 msgstr "Questa versione è ancora una bozza; modificala direttamente."
 
-#: apps/quotations/services.py:382
+#: apps/quotations/services.py:389
 msgid "Only a sent preventiv can be accepted."
 msgstr "Si può accettare solo un preventivo inviato."
 
-#: apps/quotations/services.py:384 apps/quotations/views.py:206
+#: apps/quotations/services.py:391 apps/quotations/views.py:206
 msgid "Choose which option the patient accepted."
 msgstr "Scegli quale opzione ha accettato il paziente."
 
-#: apps/quotations/services.py:395
+#: apps/quotations/services.py:402
 msgid "Only a sent preventiv can be declined."
 msgstr "Si può rifiutare solo un preventivo inviato."
 

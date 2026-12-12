@@ -19,9 +19,11 @@ pytestmark = pytest.mark.django_db
 PDF = HTML(string="<p>Skanim</p>").write_pdf()
 
 
-def mail(subject, sender="lab@example.com", message_id="<1@lab>"):
+def mail(subject, sender="lab@example.com", message_id="<1@lab>", checked=True):
     msg = EmailMessage()
     msg["From"], msg["Subject"], msg["Message-ID"] = sender, subject, message_id
+    if checked:
+        msg["Authentication-Results"] = "mx.google.com; dkim=pass header.i=@example.com; spf=pass; dmarc=pass (p=NONE)"
     msg.set_content("Scan online: https://we.tl/t-abc123 .")
     msg.add_attachment(PDF, maintype="application", subtype="pdf", filename="ceph.pdf")
     msg.add_attachment(b"solid scan", maintype="application", subtype="octet-stream", filename="upper.stl")
@@ -44,6 +46,7 @@ def test_lab_mail_is_filed_on_the_patient_once(box):
     assert Document.objects.filter(person=arta, folder=Document.Folder.XRAY).count() == 2  # the PDF and the link
     assert file_message(mail("Skanimi Arta")) is None  # the same e-mail twice: once
     assert file_message(mail("Skanimi Arta", sender="someone@else.com", message_id="<2@lab>")) is None
+    assert file_message(mail("Skanimi Arta", message_id="<5@lab>", checked=False)) is None  # a faked "From"
 
 
 def test_unknown_name_opens_a_new_file_and_two_matches_wait(box):

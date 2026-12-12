@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 12:14+0100\n"
+"POT-Creation-Date: 2026-12-12 12:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -747,7 +747,7 @@ msgstr "adresat e laboratorit"
 msgid "Only mail from these addresses is used, separated by commas."
 msgstr "Përdoret vetëm posta nga këto adresa, të ndara me presje."
 
-#: apps/clinic/services.py:44 apps/quotations/services.py:291
+#: apps/clinic/services.py:44 apps/quotations/services.py:298
 msgid "Add at least one treatment."
 msgstr "Shtoni të paktën një trajtim."
 
@@ -807,7 +807,7 @@ msgid "in 1 month"
 msgstr "pas 1 muaji"
 
 #: apps/clinic/views.py:196 apps/clinic/views.py:299 apps/clinic/views.py:318
-#: apps/documents/views.py:94 apps/finance/views.py:172 apps/gcal/views.py:47
+#: apps/documents/views.py:94 apps/finance/views.py:177 apps/gcal/views.py:47
 #: apps/marketing/views.py:60 apps/quotations/views.py:175
 msgid "Saved."
 msgstr "U ruajt."
@@ -1557,8 +1557,8 @@ msgstr "Lidhja u ruajt."
 msgid "This link was already saved."
 msgstr "Kjo lidhje ishte ruajtur tashmë."
 
-#: apps/documents/views.py:106 apps/finance/views.py:164
-#: apps/finance/views.py:210 apps/finance/views.py:280 apps/people/views.py:411
+#: apps/documents/views.py:106 apps/finance/views.py:169
+#: apps/finance/views.py:215 apps/finance/views.py:285 apps/people/views.py:411
 #: apps/visits/views.py:102
 msgid "Restored."
 msgstr "U rikthye."
@@ -1656,7 +1656,7 @@ msgstr "Skedari duhet të jetë më i vogël se %(mb)s MB."
 msgid "The clinic"
 msgstr "Klinika"
 
-#: apps/finance/models.py:33 apps/quotations/services.py:183
+#: apps/finance/models.py:33 apps/quotations/services.py:185
 msgid "Add the EUR → ALL exchange rate in Settings first."
 msgstr "Shtoni më parë kursin EUR → ALL te Cilësimet."
 
@@ -1940,89 +1940,94 @@ msgstr "Ku shkuan paratë"
 msgid "No costs in this period."
 msgstr "Asnjë kosto në këtë periudhë."
 
-#: apps/finance/views.py:104
+#: apps/finance/views.py:105
+#, python-format
+msgid "The file is larger than %(mb)s MB."
+msgstr "Skedari është më i madh se %(mb)s MB."
+
+#: apps/finance/views.py:109
 msgid "Upload the lab's bill as a PDF."
 msgstr "Ngarkoni faturën e laboratorit si PDF."
 
-#: apps/finance/views.py:111
+#: apps/finance/views.py:116
 msgid "No lines could be read (a scanned bill?): type them below."
 msgstr "Nuk u lexua asnjë rresht (faturë e skanuar?): shkruajini më poshtë."
 
-#: apps/finance/views.py:122
+#: apps/finance/views.py:127
 msgid "Check the amounts and dates. Nothing was saved."
 msgstr "Kontrolloni shumat dhe datat. Nuk u ruajt asgjë."
 
-#: apps/finance/views.py:127
+#: apps/finance/views.py:132
 msgid "No line with an amount. Nothing was saved."
 msgstr "Asnjë rresht me shumë. Nuk u ruajt asgjë."
 
-#: apps/finance/views.py:133 apps/finance/views.py:155
+#: apps/finance/views.py:138 apps/finance/views.py:160
 #: templates/finance/lab_bill.html:28
 msgid "Dental lab"
 msgstr "Laboratori dentar"
 
-#: apps/finance/views.py:136
+#: apps/finance/views.py:141
 #, python-format
 msgid "%(n)s clinic costs saved from the lab bill."
 msgstr "%(n)s shpenzime të klinikës u ruajtën nga fatura e laboratorit."
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Water"
 msgstr "Ujë"
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Electricity"
 msgstr "Drita"
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Rent"
 msgstr "Qira"
 
-#: apps/finance/views.py:154
+#: apps/finance/views.py:159
 msgid "Salaries"
 msgstr "Paga"
 
-#: apps/finance/views.py:155
+#: apps/finance/views.py:160
 msgid "Implants and materials"
 msgstr "Implante dhe materiale"
 
-#: apps/finance/views.py:155
+#: apps/finance/views.py:160
 msgid "Phone and internet"
 msgstr "Telefon dhe internet"
 
-#: apps/finance/views.py:167 apps/finance/views.py:309
+#: apps/finance/views.py:172 apps/finance/views.py:314
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "U arkivua. Nuk u fshi asgjë; mund të rikthehet."
 
-#: apps/finance/views.py:183
+#: apps/finance/views.py:188
 msgid "Payment saved."
 msgstr "Pagesa u ruajt."
 
-#: apps/finance/views.py:213
+#: apps/finance/views.py:218
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagesa u arkivua. Nuk u fshi asgjë; mund të rikthehet."
 
-#: apps/finance/views.py:229
+#: apps/finance/views.py:234
 msgid "Marked as paid."
 msgstr "U shënua si e paguar."
 
-#: apps/finance/views.py:255
+#: apps/finance/views.py:260
 msgid "Expense saved."
 msgstr "Shpenzimi u ruajt."
 
-#: apps/finance/views.py:283
+#: apps/finance/views.py:288
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Shpenzimi u arkivua. Nuk u fshi asgjë; mund të rikthehet."
 
-#: apps/finance/views.py:313
+#: apps/finance/views.py:318
 msgid "Payment to the doctor saved."
 msgstr "Pagesa për mjekun u ruajt."
 
-#: apps/finance/views.py:356
+#: apps/finance/views.py:361
 msgid "Too many wrong codes. Try again in 15 minutes."
 msgstr "Shumë kode të gabuara. Provoni përsëri pas 15 minutash."
 
-#: apps/finance/views.py:357
+#: apps/finance/views.py:362
 msgid "Wrong code."
 msgstr "Kod i gabuar."
 
@@ -3517,66 +3522,66 @@ msgstr "Nofulla e poshtme"
 msgid "Extra costs"
 msgstr "Shpenzime shtesë"
 
-#: apps/quotations/services.py:60
+#: apps/quotations/services.py:62
 #, python-format
 msgid "“%(token)s” is not a tooth range."
 msgstr "“%(token)s” nuk është varg dhëmbësh."
 
-#: apps/quotations/services.py:64
+#: apps/quotations/services.py:66
 msgid "A range must stay on one arch (upper 11–28 or lower 31–48)."
 msgstr "Një varg duhet të mbetet në një nofull (e sipërme 11–28 ose e poshtme 31–48)."
 
-#: apps/quotations/services.py:70
+#: apps/quotations/services.py:72
 #, python-format
 msgid "“%(token)s” is not a tooth number (11–48)."
 msgstr "“%(token)s” nuk është numër dhëmbi (11–48)."
 
-#: apps/quotations/services.py:88
+#: apps/quotations/services.py:90
 msgid ""
 "Add the EUR → ALL exchange rate in Settings before making a preventiv in lek."
 msgstr "Shtoni kursin EUR → ALL te Cilësimet para se të bëni një preventiv në lek."
 
-#: apps/quotations/services.py:115
+#: apps/quotations/services.py:117
 msgid ""
 "This version was already sent and can't change. Use “Revise” to make a new "
 "version."
 msgstr "Ky version është dërguar tashmë dhe nuk mund të ndryshojë. Përdorni “Rishiko” për të bërë një version të ri."
 
-#: apps/quotations/services.py:127 apps/quotations/services.py:228
-#: apps/quotations/services.py:231 templates/quotations/pdf.html:121
+#: apps/quotations/services.py:129 apps/quotations/services.py:230
+#: apps/quotations/services.py:233 templates/quotations/pdf.html:121
 msgid "Treatment quotation"
 msgstr "Ofertë trajtimi"
 
-#: apps/quotations/services.py:293
+#: apps/quotations/services.py:300
 msgid "Every option needs at least one treatment."
 msgstr "Çdo opsion ka nevojë për të paktën një trajtim."
 
-#: apps/quotations/services.py:295
+#: apps/quotations/services.py:302
 msgid "The payment plan amounts must add up to the total."
 msgstr "Shumat e planit të pagesave duhet të japin totalin."
 
-#: apps/quotations/services.py:326
+#: apps/quotations/services.py:333
 #, python-format
 msgid "Preventiv %(ref)s sent: any questions?"
 msgstr "Preventivi %(ref)s u dërgua: ka pyetje?"
 
-#: apps/quotations/services.py:341
+#: apps/quotations/services.py:348
 msgid "Only the newest version can be revised."
 msgstr "Vetëm versioni më i ri mund të rishikohet."
 
-#: apps/quotations/services.py:343
+#: apps/quotations/services.py:350
 msgid "This version is still a draft; edit it directly."
 msgstr "Ky version është ende draft; ndryshojeni drejtpërdrejt."
 
-#: apps/quotations/services.py:382
+#: apps/quotations/services.py:389
 msgid "Only a sent preventiv can be accepted."
 msgstr "Vetëm një preventiv i dërguar mund të pranohet."
 
-#: apps/quotations/services.py:384 apps/quotations/views.py:206
+#: apps/quotations/services.py:391 apps/quotations/views.py:206
 msgid "Choose which option the patient accepted."
 msgstr "Zgjidhni cilin opsion pranoi pacienti."
 
-#: apps/quotations/services.py:395
+#: apps/quotations/services.py:402
 msgid "Only a sent preventiv can be declined."
 msgstr "Vetëm një preventiv i dërguar mund të refuzohet."
 

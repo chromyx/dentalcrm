@@ -2077,6 +2077,10 @@ IT.update({  # 2026-12-12: 1.5 lab mailbox and lab bill
     'Save as clinic costs': 'Salva come costi della clinica',
 })
 
+IT.update({  # 2026-12-12: 2.1 hardening
+    'The file is larger than %(mb)s MB.': 'Il file supera %(mb)s MB.',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

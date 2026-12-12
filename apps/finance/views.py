@@ -99,6 +99,11 @@ def lab_bill(request):
     from . import lab_bill as bill
 
     if request.method == "POST" and request.FILES.get("pdf"):
+        from apps.documents.services import MAX_MB
+
+        if request.FILES["pdf"].size > MAX_MB * 1024 * 1024:
+            messages.error(request, _("The file is larger than %(mb)s MB.") % {"mb": MAX_MB})
+            return redirect("finance:lab_bill")
         data = request.FILES["pdf"].read()
         if not data.startswith(b"%PDF-"):
             messages.error(request, _("Upload the lab's bill as a PDF."))

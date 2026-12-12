@@ -111,7 +111,7 @@
   // preventiv open. After 30 minutes with no use the page reloads, which shows the login screen (the session ended).
   if (L.alive) {
     var lastUse = Date.now(), idle = (Number(L.idle) || 1800) * 1000, banner = document.getElementById("live-banner");
-    var csrf = (document.cookie.match(/(?:^|; )(?:ddc_csrf|csrftoken)=([^;]+)/) || [])[1] || (document.querySelector("[name=csrfmiddlewaretoken]") || {}).value;
+    var csrf = L.csrf;  // the CSRF cookie is HttpOnly: the page carries the token
     ["click", "keydown", "input", "scroll", "touchstart"].forEach(function (name) {
       document.addEventListener(name, function () { lastUse = Date.now(); }, {passive: true, capture: true});
     });

@@ -1956,6 +1956,10 @@ SQ.update({  # 2026-12-12: 1.5 lab mailbox and lab bill
     'Save as clinic costs': 'Ruaj si shpenzime të klinikës',
 })
 
+SQ.update({  # 2026-12-12: 2.1 hardening
+    'The file is larger than %(mb)s MB.': 'Skedari është më i madh se %(mb)s MB.',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

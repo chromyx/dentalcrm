@@ -1,5 +1,6 @@
 """Calendar → "+": book an appointment from the calendar (owner, 2026-12-11)."""
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -47,7 +48,13 @@ def test_drag_moves_an_appointment_and_the_day_view_has_a_column_per_doctor(clie
     assert reverse("visits:appointment_move", args=[appt.pk]) in week
 
     later = day + timedelta(days=2)
-    assert client.post(reverse("visits:appointment_move", args=[appt.pk]), {"date": later.isoformat()}).status_code == 204
+    client.handler.enforce_csrf_checks = True  # as in a real browser: the script must send the page's token
+    token = re.search(r'data-csrf="([^"]+)"', week).group(1)
+    url = reverse("visits:appointment_move", args=[appt.pk])
+    assert client.post(url, {"date": later.isoformat()}).status_code == 403
+    assert client.post(url, {"date": later.isoformat()}, headers={"X-CSRFToken": token}).status_code == 204
+    assert client.post(reverse("core:alive"), {"spot": ""}, headers={"X-CSRFToken": token}).status_code == 200  # keep-alive
+    client.handler.enforce_csrf_checks = False
     appt.refresh_from_db()
     moved = timezone.localtime(appt.starts_at)
     assert (moved.date(), moved.hour, moved.minute) == (later, 11, 30)

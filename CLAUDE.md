@@ -128,7 +128,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **2.1 F3 hardening**, Stage 2). The owner's
+**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **2.2 health page**, Stage 2). The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
@@ -169,7 +169,10 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   day (same time), day view with one column per doctor, print. 1.5 ✅ lab mailbox (off until Settings → Lab mailbox is
   filled: the lab's address, a Gmail app password) and lab bill upload → check screen → clinic costs. 1.6 ✅ the
   €3,000 setting now suggests the Included-services text on a preventiv (travel bookings already are expense rows, D3).
-  1.7 ✅ patient import takes **balance** + **currency** columns (old debt = one finished visit, once). Stage 1 done.
+  1.7 ✅ patient import takes **balance** + **currency** columns (old debt = one finished visit, once). Stage 1 done,
+  pushed to `develop` and `main`. 2.1 ✅ security pass: Django 5.2.20 and small updates; scripts read the CSRF token
+  from `<body data-csrf>` (the cookie is HttpOnly: calendar drag and the keep-alive ping were failing); lab mail only
+  from a checked sender; lab bill size limit.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split
