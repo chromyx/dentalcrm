@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from apps.catalogue.models import Service
@@ -24,12 +25,19 @@ class VisitForm(forms.ModelForm):
 
     class Meta:
         model = Visit
-        fields = ["number", "status", "date", "end_date", "quotation_version", "currency", "discount", "notes", "internal_note"]
+        fields = ["number", "status", "date", "end_date", "doctor", "quotation_version", "currency", "discount", "notes",
+                  "internal_note"]
 
     def __init__(self, *args, person=None, legacy=False, **kwargs):
+        from apps.clinic.models import Doctor
         from apps.quotations.models import QuotationVersion
 
         super().__init__(*args, **kwargs)
+        doctors = Doctor.objects.filter(Q(active=True) | Q(pk=self.instance.doctor_id))
+        if doctors.exists():
+            self.fields["doctor"].queryset = doctors
+        else:  # a clinic without a doctor list: no box
+            del self.fields["doctor"]
         self.legacy = legacy  # a visit made before 2026-10-26, with its own treatment rows
         versions = QuotationVersion.objects.filter(quotation__person=person, quotation__archived_at__isnull=True,
                                                    status__in=["sent", "accepted"]).select_related("quotation").order_by("-created_at")
@@ -74,10 +82,17 @@ class ItemRowForm(forms.Form):
     quantity = forms.IntegerField(label=_("qty"), min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "qty-input", "min": 1}))
     unit_price = forms.DecimalField(label=_("price"), min_value=0, decimal_places=2, required=False, widget=forms.NumberInput(attrs={**MONEY, "class": "price-input"}))
     is_included = forms.BooleanField(label=_("included"), required=False)
+    doctor = forms.ModelChoiceField(label=_("done by"), queryset=None, required=False,
+                                    empty_label=_("The visit's doctor"))
 
-    def __init__(self, *args, services_qs=None, **kwargs):
+    def __init__(self, *args, services_qs=None, doctors_qs=None, **kwargs):
+        from apps.clinic.models import Doctor
+
         super().__init__(*args, **kwargs)
         self.fields["service"].queryset = services_qs if services_qs is not None else Service.objects.filter(active=True)
+        self.fields["doctor"].queryset = doctors_qs if doctors_qs is not None else Doctor.objects.filter(active=True)
+        if self.fields["doctor"].queryset.count() < 2:  # one doctor: no box, and what Klinika saved stays
+            del self.fields["doctor"]
 
     def clean(self):
         cleaned = super().clean()
@@ -101,7 +116,7 @@ def item_initial(visit):
     if visit.pk is None:
         return []
     return [{"id": i.pk, "service": i.service_id, "name": i.name, "teeth": format_teeth(i.teeth), "quantity": i.quantity,
-             "unit_price": i.unit_price, "is_included": i.is_included} for i in visit.items.all()]
+             "unit_price": i.unit_price, "is_included": i.is_included, "doctor": i.doctor_id} for i in visit.items.all()]
 
 
 def row_data(formset):

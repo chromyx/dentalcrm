@@ -1,0 +1,40 @@
+# Owner's list — what only the owner does (since 2026-12-12)
+
+Claude's build work is in `docs/PLAN_TO_SELL.md`; this file is the owner's side. How to sell: `docs/HOW_TO_SELL.md`.
+
+## A. DREAM uses what exists (this week)
+
+- [x] Redeploy in Coolify after each push.
+- [ ] Settings → Doctors: a code (4–8 digits) for each doctor.
+- [ ] Settings → Clinic details: NIPT, address, phone, website.
+- [ ] Settings → Price list: lek prices; tidy Sbiancamento €90/€120, the two cleanings, the crown with an English name.
+- [ ] Xprinter at reception: print one receipt (smaller logo).
+- [ ] Consent form texts (Settings → Preventiv texts, kind "Consent form").
+- [x] Paper files: all approved or skipped, same-person pairs merged (2026-12-12).
+- [ ] Tomin Prençi → Edit details → Second phone +355 69 283 2350.
+- [ ] Extra dated payments from the paper cards (list in CLAUDE.md, session 2026-12-08/09).
+- [ ] Read the Albanian screens, note odd words.
+- [ ] Send Claude one DentalSoft export (for the balances import) and the lab's e-mail address (lab mailbox).
+
+## B. Company and paperwork (start now; weeks)
+
+- [ ] Company (shpk) with a NIPT and a bank account.
+- [ ] Accountant: VAT on Kartela's invoices to clinics; dental care VAT-exempt?
+- [ ] Terms of use + data processing agreement (law 124/2024): a lawyer reads Claude's draft once.
+- [ ] Name check "Kartela" (trademark, domain such as kartela.al).
+- [ ] Price decided (see HOW_TO_SELL.md).
+- [ ] Meta App Review / Google verification only if other clinics need Meta leads or Google Calendar.
+
+## C. Fiscal receipts — the owner's own project
+
+Decision 2026-12-12: fiscalization is the owner's own project, outside Claude's build list. Background notes the
+owner wrote earlier: `docs/FISCALIZATION_BRIEF.md` and `PLAN_2026-12-11.md` §6.2 (producer registration on e-Albania,
+the clinic's certificate, NSLF/NIVF, the tax office QR). Until it is ready, the CRM's receipt stays the provisional one.
+
+## D. Decisions still open
+
+1. Price and what is included (setup, support, hosting).
+2. The name: Kartela or another.
+3. Which 1–2 clinics pilot it.
+4. Automatic WhatsApp reminders (needs a second number) or the free button only.
+5. Hosting per clinic: own server (≈ €6–9/month each) or several clinics on one server.

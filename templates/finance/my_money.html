@@ -5,6 +5,7 @@
 {% block content %}
 <div class="page-head"><h1>{% translate "My money" %}: {{ doctor }}</h1>
   <form method="post" class="actions">{% csrf_token %}<input type="hidden" name="action" value="lock">
+    <a class="btn" href="{% url 'finance:mine_pdf' %}?{{ query }}" target="_blank" rel="noopener">{% translate "Statement PDF" %}</a>
     <button class="btn" type="submit">🔒 {% translate "Close" %}</button></form></div>
 
 <div class="kpis">

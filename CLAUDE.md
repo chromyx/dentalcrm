@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-12: **559 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-12: **562 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-11)
@@ -128,7 +128,9 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** the whole road to selling is `docs/PLAN_TO_SELL.md` (Stages 0–7); start with its Stage 0 and Stage 1.1.
+**Next:** Claude's build list is `docs/PLAN_TO_SELL.md` (1.1 and 1.2 ✅; next 1.3 treatment plans). The owner's own
+jobs, the company and **fiscal receipts (the owner's own project, never on Claude's list, decision 2026-12-12)** are in
+`docs/OWNER_LIST.md`; how to sell: `docs/HOW_TO_SELL.md`.
 Owner presses Redeploy, sets each doctor's code in Settings → Doctors,
 tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
@@ -154,7 +156,11 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
   done (1,472 approved, 15 skipped: #970 duplicate, 3 no-name envelopes, 1 card photographed twice; 0 waiting/read);
   merged Qazim←Qerim Demolli, Tomin Prençi←Preçi, Dhimis←Drinias Babamusta, Myslime←Shpëtime Dedolli,
   Suela←Xhuvane Xhabrahimi. Merge now keeps the other file's phone as the second phone (Tomin's +355 69 283 2350 to be
-  typed by hand on the live file, merged before the fix).
+  typed by hand on the live file, merged before the fix). Then the owner asked to keep fiscalization off Claude's list:
+  `PLAN_TO_SELL.md` is now only Claude's build list, the owner's side is `OWNER_LIST.md`, plus `HOW_TO_SELL.md`.
+  Built 1.1 (the visit page sets the visit's doctor and "Done by" per treatment; no box with one doctor, so Klinika's
+  doctor stays) and 1.2 (doctor's statement PDF: `finance.services.doctor_statement`, `finance:doctor_pdf` for Admin,
+  `finance:mine_pdf` after the doctor's code).
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

@@ -29,6 +29,7 @@
       <label>{{ form.status.label|capfirst }}{{ form.status }}</label>
       <label>{{ form.date.label|capfirst }}{{ form.date }}{{ form.date.errors }}</label>
       <label>{{ form.end_date.label|capfirst }}{{ form.end_date }}{{ form.end_date.errors }}</label>
+      {% if form.doctor %}<label>{{ form.doctor.label|capfirst }}{{ form.doctor }}</label>{% endif %}
     </div>
     <p class="muted small">{% translate "Projected: expected, no date fixed yet. Booked: the date is agreed. Done: the patient came." %}</p>
   </section>

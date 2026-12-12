@@ -374,3 +374,19 @@ def doctor_work(doctor, start=None, end=None):
                                       visit__status=Visit.Status.DONE, visit__archived_at__isnull=True)
              .select_related("visit__person", "visit__doctor").order_by("-visit__date", "-visit_id", "order"))
     return items.filter(visit__date__gte=start, visit__date__lte=end) if start else items
+
+
+def doctor_statement(doctor, start=None, end=None):
+    """One doctor's money for a period (their page after the code, and the monthly statement PDF): what patients paid
+    for their work in the period, the balance of all time, what doctors owe each other, their treatments and the
+    payments to them."""
+    from .models import DoctorPayout
+
+    def mine(money):
+        return {"row": next((r for r in money["rows"] if r["doctor"].pk == doctor.pk), None),
+                "owing": [o for o in money["owing"] if doctor.pk in (o["from"].pk, o["to"].pk)]}
+
+    return {"doctor": doctor, "period_money": mine(doctors_money(start, end)), "balance": mine(doctors_money()),
+            "work": doctor_work(doctor, start, end),
+            "payouts": _in(DoctorPayout.objects.filter(to_doctor=doctor).select_related("from_doctor"), start, end),
+            "start": start, "end": end}

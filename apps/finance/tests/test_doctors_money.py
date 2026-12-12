@@ -8,7 +8,7 @@ import pytest
 from django.urls import reverse
 
 from apps.clinic.models import Doctor
-from apps.core.models import ExchangeRate
+from apps.core.models import ClinicSettings, ExchangeRate
 from apps.finance.models import DoctorPayout, Payment
 from apps.finance.services import doctors_money
 from apps.people.models import Person
@@ -174,3 +174,33 @@ def test_settings_set_a_code_never_shown_and_unique(client, django_user_model, c
     assert save({}).status_code == 302 and Doctor.by_code("4321") == eda  # empty keeps the code
     from apps.audit.models import AuditLog
     assert not any("code" in log.changes for log in AuditLog.objects.all())  # never in the history
+
+
+def test_statement_pdf_for_the_owner_and_for_the_doctor_after_the_code(client, django_user_model, clinic):
+    from apps.finance import pdf
+    from apps.finance.services import doctor_statement
+    from apps.visits.models import VisitItem
+
+    eda, bisera = clinic
+    eda.set_code("1234")
+    eda.save()
+    arta = Person.objects.create(first_name="Arta", last_name="Pasqyra")
+    v = visit(arta, eda, date(2026, 3, 5))
+    VisitItem.objects.create(visit=v, name="Heqje", unit_price=D("3000"))
+    pay(arta, v, "3000")
+    html_text = pdf.render_to_string("finance/statement_pdf.html", {
+        **doctor_statement(eda, date(2026, 3, 1), date(2026, 3, 31)), "clinic": ClinicSettings.get(), "logo": None,
+        "printed_on": date(2026, 4, 1)})
+    assert "Eda T" in html_text and "Heqje" in html_text and "Arta Pasqyra" in html_text
+    assert pdf.statement_filename(eda, date(2026, 3, 1)) == "Statement-Eda_T-2026-03.pdf"
+
+    reception = django_user_model.objects.create_user("reception", password="x" * 12)
+    client.force_login(reception)
+    assert client.get(reverse("finance:doctor_pdf", args=[eda.pk])).status_code == 403
+    assert client.get(reverse("finance:mine_pdf"))["Location"] == reverse("finance:mine")  # code first
+    client.post(reverse("finance:mine"), {"code": "1234"})
+    response = client.get(reverse("finance:mine_pdf"), {"from": "2026-03-01", "to": "2026-03-31"})
+    assert response["Content-Type"] == "application/pdf" and response.content.startswith(b"%PDF")
+
+    client.force_login(django_user_model.objects.create_user("boss", password="x" * 12, is_staff=True))
+    assert client.get(reverse("finance:doctor_pdf", args=[bisera.pk])).content.startswith(b"%PDF")

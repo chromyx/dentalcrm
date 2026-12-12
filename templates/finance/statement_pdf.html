@@ -1,0 +1,65 @@
+{% load i18n money %}<!doctype html>
+<html lang="{{ pdf_lang }}">
+<head>
+<meta charset="utf-8">
+<title>{% translate "Doctor's statement" %} · {{ doctor }}</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm 14mm;
+    @bottom-right { content: counter(page) " / " counter(pages); font-family: "DejaVu Sans", sans-serif; font-size: 7pt; color: #9a9a9a; } }
+  :root { --head: {{ clinic.pdf_header_color }}; --section: {{ clinic.pdf_section_color }}; --total: {{ clinic.pdf_total_color }}; --ink: #2b2b2b; --line: #ead9dd; --muted: #8a7f81; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: var(--ink); margin: 0; line-height: 1.4; }
+  .head { text-align: center; margin-bottom: 10px; }
+  .head img { max-height: 22mm; max-width: 80mm; }
+  .head .clinic { font-size: 9pt; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  h1 { color: var(--head); font-size: 16pt; margin: 10px 0 2px; text-transform: uppercase; }
+  .sub { color: var(--muted); }
+  h2 { background: var(--section); color: var(--head); font-size: 9pt; padding: 6px 8px; margin: 14px 0 0; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 5px 6px; border: 1px solid var(--line); vertical-align: top; text-align: left; font-size: 7.5pt; }
+  th { background: #f9f5f4; }
+  tr { break-inside: avoid; }
+  .r { text-align: right; }
+  .kpi td { font-size: 9pt; }
+  .kpi td.amt { text-align: right; font-weight: bold; width: 40%; }
+  .kpi tr.grand td { background: var(--total); font-weight: bold; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="head">
+  {% if logo %}<img src="{{ logo }}" alt="">{% else %}<div class="clinic">{{ clinic.name }}</div>{% endif %}
+</div>
+<h1>{% translate "Doctor's statement" %}</h1>
+<div><strong>{{ doctor }}</strong> · <span class="sub">{% if start %}{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}{% else %}{% translate "All time" %}{% endif %} · {% translate "Printed on" %} {{ printed_on|date:"d.m.Y" }}</span></div>
+
+<h2>{% translate "In this period" %}</h2>
+<table class="kpi">
+  {% with r=period_money.row %}
+  <tr><td>{% translate "Patients" %}</td><td class="amt">{{ r.patients|default:0 }}</td></tr>
+  <tr><td>{% translate "Patients paid for your work" %}</td><td class="amt">{% for cur, a in r.received.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td></tr>
+  {% endwith %}
+  {% for p in payouts %}{% if forloop.first %}<tr><td colspan="2"><strong>{% translate "Payments to me" %}</strong></td></tr>{% endif %}
+  <tr><td>{{ p.date|date:"d.m.Y" }} · {% if p.from_doctor %}{{ p.from_doctor }}{% else %}{% translate "The clinic" %}{% endif %}{% if p.note %} · {{ p.note }}{% endif %}</td><td class="amt">{% money p.amount p.currency %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>{% translate "Balance (all time)" %}</h2>
+<table class="kpi">
+  {% with r=balance.row %}
+  <tr><td>{% translate "Earned (all time)" %}</td><td class="amt">{% for cur, a in r.received.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td></tr>
+  <tr><td>{% translate "Paid to you" %}</td><td class="amt">{% for cur, a in r.paid.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td></tr>
+  <tr class="grand"><td>{% translate "The clinic still owes you" %}</td><td class="amt">{% for cur, a in r.still.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td></tr>
+  {% endwith %}
+  {% for o in balance.owing %}<tr><td>{{ o.from }} → {{ o.to }} <span class="muted">({% translate "for another doctor's patient" %})</span></td><td class="amt">{% money o.amount o.currency %}</td></tr>{% endfor %}
+</table>
+
+<h2>{% translate "My treatments" %} ({{ work|length }})</h2>
+<table>
+  <tr><th>{% translate "Date" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Treatment" %}</th><th>{% translate "Teeth" %}</th><th class="r">{% translate "Price" %}</th></tr>
+  {% for i in work %}
+  <tr><td>{{ i.visit.date|date:"d.m.Y" }}</td><td>{{ i.visit.person.display_name }}</td><td>{{ i.quantity }} × {{ i.name }}</td>
+    <td>{{ i.teeth|join:", " }}</td><td class="r">{% if i.is_included %}{% translate "Free" %}{% else %}{% money i.amount i.visit.currency %}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">{% translate "No treatments in this period." %}</td></tr>{% endfor %}
+</table>
+</body>
+</html>

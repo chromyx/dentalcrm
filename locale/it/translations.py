@@ -2009,6 +2009,13 @@ IT.update({  # 2026-12-12: no share %, the % for the patient's own doctor on eac
     "A doctor earns what patients paid for the treatments that doctor did (two doctors on one visit share a payment by the price of each one's treatments). A patient's own doctor is the doctor of their first visit; a doctor who works on another doctor's patient owes that doctor the %% set on the patient (Details → Edit).": 'Un medico guadagna quanto i pazienti hanno pagato per i trattamenti che ha fatto (due medici nella stessa visita dividono un pagamento in base al prezzo dei trattamenti di ciascuno). Il medico di un paziente è quello della sua prima visita; un medico che lavora sul paziente di un altro medico gli deve la %% impostata sul paziente (Dettagli → Modifica).',
 })
 
+IT.update({  # 2026-12-12: doctor per row on the visit page, doctor's statement PDF
+    'done by': 'eseguito da',
+    'Statement PDF': 'Estratto PDF',
+    "Doctor's statement": 'Estratto del medico',
+    'Balance (all time)': 'Saldo (sempre)',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

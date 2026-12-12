@@ -301,12 +301,31 @@ def my_money(request):
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
 
-    def mine(money):
-        return {"row": next((r for r in money["rows"] if r["doctor"].pk == doctor.pk), None),
-                "owing": [o for o in money["owing"] if doctor.pk in (o["from"].pk, o["to"].pk)]}
-
     return render(request, "finance/my_money.html", {
-        "doctor": doctor, "period_money": mine(services.doctors_money(first, last)), "balance": mine(services.doctors_money()),
-        "work": services.doctor_work(doctor, first, last),
-        "payouts": services._in(DoctorPayout.objects.filter(to_doctor=doctor).select_related("from_doctor"), first, last),
-        "start": first, "end": last, "period": period, "periods": services.PERIODS, "nav_active": "finance"})
+        **services.doctor_statement(doctor, first, last), "period": period, "periods": services.PERIODS,
+        "query": request.GET.urlencode(), "nav_active": "finance"})
+
+
+def _statement_response(request, doctor):
+    period, start, end = _period(request)
+    first, last = services.period_range(period, start=start, end=end)
+    response = HttpResponse(pdf.statement_pdf(services.doctor_statement(doctor, first, last)), content_type="application/pdf")
+    response["Content-Disposition"] = f'inline; filename="{pdf.statement_filename(doctor, first)}"'
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@admin_only
+def doctor_statement(request, pk):
+    """Finances → Doctors → PDF: one doctor's statement for the period on the page."""
+    from apps.clinic.models import Doctor
+
+    return _statement_response(request, get_object_or_404(Doctor, pk=pk))
+
+
+def my_statement(request):
+    """The same PDF for the doctor whose code is open on this computer."""
+    doctor = _unlocked_doctor(request)
+    if doctor is None:
+        return redirect("finance:mine")
+    return _statement_response(request, doctor)

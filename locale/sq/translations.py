@@ -1888,6 +1888,13 @@ SQ.update({  # 2026-12-12: no share %, the % for the patient's own doctor on eac
     "A doctor earns what patients paid for the treatments that doctor did (two doctors on one visit share a payment by the price of each one's treatments). A patient's own doctor is the doctor of their first visit; a doctor who works on another doctor's patient owes that doctor the %% set on the patient (Details → Edit).": 'Një mjek fiton atë që pacientët paguan për trajtimet që bëri ai mjek (dy mjekë në një vizitë e ndajnë një pagesë sipas çmimit të trajtimeve të secilit). Mjeku i pacientit është mjeku i vizitës së tij të parë; një mjek që punon me pacientin e një mjeku tjetër i detyrohet atij %% të vendosur te pacienti (Të dhënat → Ndrysho).',
 })
 
+SQ.update({  # 2026-12-12: doctor per row on the visit page, doctor's statement PDF
+    'done by': 'bërë nga',
+    'Statement PDF': 'Pasqyra PDF',
+    "Doctor's statement": 'Pasqyra e mjekut',
+    'Balance (all time)': 'Bilanci (gjithë kohën)',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

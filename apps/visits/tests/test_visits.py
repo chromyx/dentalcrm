@@ -250,3 +250,39 @@ def test_purging_sample_data_removes_sample_visits(person):
     real = Visit.objects.create(person=person, number=1)
     call_command("purge_sample_data", "--yes")
     assert list(Visit.all_objects.all()) == [real] and not VisitItem.objects.exists()
+
+
+def _edit_post(visit, item, **row):
+    return {"v-number": 1, "v-status": "done", "v-date": "2026-11-08", "v-currency": "ALL", "v-discount": "0",
+            "items-TOTAL_FORMS": 1, "items-INITIAL_FORMS": 1, "items-MIN_NUM_FORMS": 0, "items-MAX_NUM_FORMS": 1000,
+            "items-0-id": item.pk, "items-0-name": item.name, "items-0-unit_price": "5000", "items-0-quantity": "1", **row}
+
+
+def test_visit_page_sets_the_doctor_of_the_visit_and_of_each_treatment(logged_in, person):
+    from apps.clinic.models import Doctor
+
+    eda, gelda = Doctor.objects.create(name="Eda T"), Doctor.objects.create(name="Gelda T")
+    visit = Visit.objects.create(person=person, number=1, date=date(2026, 11, 8), doctor=eda, currency="ALL")
+    item = VisitItem.objects.create(visit=visit, name="Mbushje", unit_price=D("5000"))
+    page = logged_in.get(reverse("visits:edit", args=[visit.pk])).content.decode()
+    assert "Done by" in page and "Gelda T" in page
+    logged_in.post(reverse("visits:edit", args=[visit.pk]),
+                   {**_edit_post(visit, item, **{"items-0-doctor": gelda.pk}), "v-doctor": eda.pk})
+    item.refresh_from_db()
+    visit.refresh_from_db()
+    assert item.doctor == gelda and item.done_by == gelda and visit.doctor == eda
+
+
+def test_one_doctor_clinic_keeps_what_klinika_saved(logged_in, person):
+    from apps.clinic.models import Doctor
+
+    for other in Doctor.objects.all():  # the doctors the migrations add
+        other.active = False
+        other.save()
+    eda = Doctor.objects.create(name="Eda T")
+    visit = Visit.objects.create(person=person, number=1, date=date(2026, 11, 8), doctor=eda, currency="ALL")
+    item = VisitItem.objects.create(visit=visit, name="Mbushje", unit_price=D("5000"), doctor=eda)
+    assert "Done by" not in logged_in.get(reverse("visits:edit", args=[visit.pk])).content.decode()
+    logged_in.post(reverse("visits:edit", args=[visit.pk]), {**_edit_post(visit, item), "v-doctor": eda.pk})
+    item.refresh_from_db()
+    assert item.doctor == eda

@@ -37,12 +37,13 @@
   <h2>{% translate "In this period" %}</h2>
   <div class="table-wrap"><table class="table">
     <thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Patients" %}</th><th class="num">{% translate "Patients paid" %}</th>
-      <th class="num">{% translate "Owes other doctors" %}</th><th class="num">{% translate "Owed by other doctors" %}</th></tr></thead>
+      <th class="num">{% translate "Owes other doctors" %}</th><th class="num">{% translate "Owed by other doctors" %}</th><th></th></tr></thead>
     <tbody>{% for r in period_money.rows %}
       <tr><th scope="row">{{ r.doctor }}</th><td class="num">{{ r.patients }}</td>
         <td class="num">{% for cur, a in r.received.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
         <td class="num">{% for cur, a in r.owes.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
-        <td class="num">{% for cur, a in r.owed.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td></tr>
+        <td class="num">{% for cur, a in r.owed.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
+        <td><a class="btn small" href="{% url 'finance:doctor_pdf' r.doctor.pk %}?{{ query }}" target="_blank" rel="noopener">{% translate "Statement PDF" %}</a></td></tr>
     {% endfor %}</tbody>
   </table></div>
 </section>

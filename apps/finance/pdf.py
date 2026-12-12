@@ -17,6 +17,21 @@ def receipt_filename(payment):
     return f"{payment.number}{'-' + name if name else ''}.pdf"
 
 
+def statement_filename(doctor, start):
+    name = unicodedata.normalize("NFKD", doctor.name).encode("ascii", "ignore").decode()
+    name = re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_")[:40]
+    return f"Statement-{name}{start:-%Y-%m}.pdf" if start else f"Statement-{name}.pdf"
+
+
+def statement_pdf(statement):
+    """A doctor's statement for a period (Finances → Doctors → PDF), in the language of the screen."""
+    clinic = ClinicSettings.get()
+    html = render_to_string("finance/statement_pdf.html", {
+        **statement, "clinic": clinic, "logo": _logo_data_uri(clinic), "pdf_lang": translation.get_language(),
+        "printed_on": timezone.localdate()})
+    return HTML(string=html).write_pdf()
+
+
 def receipt_pdf(payment, language=None):
     clinic = ClinicSettings.get()
     language = language or payment.person.preferred_language or "it"

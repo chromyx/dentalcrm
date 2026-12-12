@@ -31,13 +31,21 @@ def _services_for(visit):
     return Service.objects.filter(Q(active=True) | Q(pk__in=used)).select_related("category")
 
 
+def _doctors_for(visit):
+    from apps.clinic.models import Doctor
+
+    used = visit.items.exclude(doctor=None).values_list("doctor_id", flat=True) if visit.pk else []
+    return Doctor.objects.filter(Q(active=True) | Q(pk__in=used))
+
+
 def _page(request, person, visit):
     """One page for the whole visit: date, status and treatments, saved with one button."""
     services_qs = _services_for(visit)
+    doctors_qs = _doctors_for(visit)
     legacy = bool(visit.pk) and visit.items.exists()  # made before 2026-10-26: keeps its treatment rows
     form = VisitForm(request.POST or None, instance=visit, prefix="v", person=person, legacy=legacy)
     items = ItemFormSet(request.POST or None if legacy else None, prefix="items", initial=item_initial(visit),
-                        form_kwargs={"services_qs": services_qs})
+                        form_kwargs={"services_qs": services_qs, "doctors_qs": doctors_qs})
     seen = live.fingerprint(Visit.all_objects.filter(pk=visit.pk).values_list("updated_at", flat=True).first()) if visit.pk else ""
     if request.method == "POST" and seen and live.changed_since(request, seen):
         messages.error(request, live.conflict_message(visit))
@@ -58,7 +66,7 @@ def _page(request, person, visit):
             messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
     return render(request, "visits/visit_form.html", {
         "person": person, "visit": visit, "form": form, "items": items, "appointment_form": AppointmentForm(), "seen_version": seen,
-        "legacy": legacy, "has_preventivi": form.fields["quotation_version"].queryset.exists(),
+        "legacy": legacy, "two_doctors": doctors_qs.count() > 1, "has_preventivi": form.fields["quotation_version"].queryset.exists(),
         "price_data": services.price_data(person, form["currency"].value() or visit.currency, services_qs),
         "nav_active": "patients" if person.is_patient else "leads",
     })

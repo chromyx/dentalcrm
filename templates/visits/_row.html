@@ -10,6 +10,7 @@
   <label class="r-num">{% translate "Qty" %}{{ row.quantity }}</label>
   <label class="r-num">{% translate "Price" %}{{ row.unit_price }}</label>
   <label class="qb-check r-chk">{{ row.is_included }} {% translate "Included" %}</label>
+  {% if two_doctors %}<label class="r-full">{% translate "Done by" %}{{ row.doctor }}</label>{% endif %}
   <div class="teeth-grid" hidden></div>
   {% for e in row.non_field_errors %}<div class="error r-full">{{ e }}</div>{% endfor %}
   {% for field in row %}{% for e in field.errors %}<div class="error r-full">{{ field.label|capfirst }}: {{ e }}</div>{% endfor %}{% endfor %}
