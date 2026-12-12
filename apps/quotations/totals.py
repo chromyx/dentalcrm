@@ -22,7 +22,9 @@ def rnd(amount, currency):
 
 
 def line_amount(line, currency):
-    return ZERO if line.is_included else rnd(line.unit_price * line.quantity, currency)
+    if line.is_included or line.unit_price is None:  # no price yet (Klinika v2) adds nothing; the visit says it waits
+        return ZERO
+    return rnd(line.unit_price * line.quantity, currency)
 
 
 def line_standard(line, currency):

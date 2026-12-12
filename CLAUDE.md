@@ -182,6 +182,11 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   tagline/divider/extra text; checked at 390 and 1280). Merged ChatGPT's website PR #1 (`chatgpt/website`, only
   `website/index.html`; 605 tests). Doctors' obligations ("Detyrimet") proposed in `docs/PLAN_DETYRIMET.md`:
   **waits for the owner's answers**, built after Klinika v2 steps 1–3.
+  **Klinika v2 step 1 ✅:** `Visit.pricing` (awaiting / confirmed / free), `Visit.agreed_total`, `Visit.priced_at`,
+  `VisitItem.unit_price` may be empty (None ≠ 0), `VisitDoctorShare` (an agreed total shared between doctors), visits
+  0007 (every old visit confirmed, zero totals too); `finance.services.visit_money` / `paid_on`; awaiting visits never
+  count in `price(person)`; `save_visit(fill_prices=False)` keeps a missing price empty; `work_split` handles agreed
+  totals. Nothing on screen changed yet. **Next: step 2** (Klinika: name only, visit without prices, two buttons).
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from

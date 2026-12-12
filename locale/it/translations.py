@@ -2212,6 +2212,15 @@ IT.update({  # 2026-12-12: the program wears Kartela, the clinic is its account
     'Kartela help': 'Assistenza Kartela',
 })
 
+IT.update({  # 2026-12-12: Klinika v2 step 1, pricing later
+    'Awaiting pricing': 'In attesa del prezzo',
+    'Total confirmed': 'Totale confermato',
+    'pricing': 'prezzo',
+    'agreed total': 'totale concordato',
+    'One price for all the treatments of the visit, instead of a price per treatment.': 'Un solo prezzo per tutti i trattamenti della visita, invece di un prezzo per trattamento.',
+    'total confirmed': 'totale confermato',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

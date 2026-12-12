@@ -54,6 +54,8 @@ def price(person):
         total = done = ZERO
         counted = set()
         for v in visits:
+            if not v.is_priced:  # work recorded, no total yet: never money owed or paid
+                continue
             if v.items.all():  # a visit made before 2026-10-26: its own rows
                 value = _eur(v.total, v.currency) or ZERO
                 total += value
@@ -89,6 +91,29 @@ def money(person):
     credit = -balance if balance is not None and balance < 0 else None  # paid more than the price so far
     return {"price": agreed, "paid": paid, "balance": balance, "credit": credit, "due_now": due_now, "payments": payments,
             "expected": expected, "expected_total": sum((p.amount_eur or ZERO for p in expected), ZERO)}
+
+
+def paid_on(visit):
+    """Paid at this visit, in the visit's currency (refunds taken off)."""
+    total = ZERO
+    for p in visit.payments.all():
+        if p.status == Payment.Status.PAID and p.currency == visit.currency:
+            total += -p.amount if p.kind == Payment.Kind.REFUND else p.amount
+    return total
+
+
+def visit_money(visit):
+    """The money side of one visit, in its own currency (Klinika v2): status awaiting | free | unpaid | partial | paid,
+    total, paid and what is left. A visit awaiting pricing has no total and owes nothing yet."""
+    paid = paid_on(visit)
+    if not visit.is_priced:
+        return {"status": "awaiting", "total": None, "paid": paid, "remaining": None}
+    if visit.pricing == visit.Pricing.FREE:
+        return {"status": "free", "total": ZERO, "paid": paid, "remaining": ZERO}
+    total = visit.total
+    remaining = max(total - paid, ZERO)
+    return {"status": "paid" if not remaining else ("partial" if paid > 0 else "unpaid"),
+            "total": total, "paid": paid, "remaining": remaining}
 
 
 def visit_payments(person):
@@ -296,8 +321,14 @@ def work_split(visit):
     for item in visit.items.all():
         if item.is_extra:
             extras += item.amount
-        elif item.done_by is not None:
+        elif item.done_by is not None and visit.agreed_total is None:
             weights[item.done_by] = weights.get(item.done_by, ZERO) + item.amount
+    if visit.agreed_total is not None:  # one price for all the treatments: one doctor takes it, several share it as set
+        workers = {i.done_by for i in visit.items.all() if not i.is_extra and i.done_by is not None} or {visit.doctor} - {None}
+        if len(workers) == 1:
+            weights = {workers.pop(): visit.agreed_total}
+        else:
+            weights = {s.doctor: s.amount for s in visit.doctor_shares.all()}
     total = sum(weights.values(), ZERO)
     if total <= 0:
         return {visit.doctor: Decimal(1)} if visit.doctor and not extras else {}

@@ -146,10 +146,9 @@ def due_reminders():
 
 def paid_for(visit):
     """Paid at this visit, in the visit's currency (refunds taken off)."""
-    total = Decimal("0")
-    for p in visit.payments.filter(status=Payment.Status.PAID, currency=visit.currency):
-        total += -p.amount if p.kind == Payment.Kind.REFUND else p.amount
-    return total
+    from apps.finance.services import paid_on
+
+    return paid_on(visit)
 
 
 def today_receipts():

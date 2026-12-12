@@ -59,9 +59,10 @@ def price_data(person, currency, services_qs):
 
 
 @transaction.atomic
-def save_visit(visit, rows, language=None):
+def save_visit(visit, rows, language=None, fill_prices=True):
     """Save the visit and its treatment rows together.
-    rows: [{"id", "service", "name", "teeth", "quantity", "unit_price", "is_included", "delete"}]."""
+    rows: [{"id", "service", "name", "teeth", "quantity", "unit_price", "is_included", "delete"}].
+    fill_prices=False (Klinika v2) keeps a row without a price empty instead of taking the price list's."""
     if visit.status == Visit.Status.DONE and visit.done_at is None:
         visit.done_at = timezone.now()
     elif visit.status != Visit.Status.DONE:
@@ -80,7 +81,7 @@ def save_visit(visit, rows, language=None):
         if service is not None and item.service_id != service.pk:  # new row, or the treatment was changed
             item.service = service
             item.name = service.tr("name", language or visit.person.preferred_language or "it")
-            if row.get("unit_price") is None:
+            if row.get("unit_price") is None and fill_prices:
                 own = own if own is not None else patient_prices(visit.person, visit.currency)
                 price = own.get(service.pk) or _list_price(service, visit.currency, local=not visit.person.international)
                 if price is None:
@@ -90,7 +91,7 @@ def save_visit(visit, rows, language=None):
             item.name = row["name"][:200]
         item.teeth = teeth
         item.quantity = row.get("quantity") or len(teeth) or 1
-        if row.get("unit_price") is not None:
+        if row.get("unit_price") is not None or (not fill_prices and "unit_price" in row):
             item.unit_price = row["unit_price"]
         item.is_included = bool(row.get("is_included"))
         if "doctor" in row:  # pages without a doctor per row keep what Klinika saved

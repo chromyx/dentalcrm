@@ -2092,6 +2092,15 @@ SQ.update({  # 2026-12-12: the program wears Kartela, the clinic is its account
     'Kartela help': 'Ndihmë nga Kartela',
 })
 
+SQ.update({  # 2026-12-12: Klinika v2 step 1, pricing later
+    'Awaiting pricing': 'Pret çmimin',
+    'Total confirmed': 'Totali i konfirmuar',
+    'pricing': 'çmimi',
+    'agreed total': 'totali i rënë dakord',
+    'One price for all the treatments of the visit, instead of a price per treatment.': 'Një çmim për të gjitha trajtimet e vizitës, në vend të një çmimi për çdo trajtim.',
+    'total confirmed': 'totali u konfirmua',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

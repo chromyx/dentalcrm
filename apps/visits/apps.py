@@ -8,9 +8,9 @@ class VisitsConfig(AppConfig):
     def ready(self):
         from apps.audit import recorder
 
-        from .models import Appointment, Visit, VisitItem
+        from .models import Appointment, Visit, VisitDoctorShare, VisitItem
 
-        for model in (Visit, VisitItem, Appointment):
+        for model in (Visit, VisitItem, Appointment, VisitDoctorShare):
             recorder.register(model)
 
         from . import signals  # noqa: F401

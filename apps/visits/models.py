@@ -18,6 +18,11 @@ from apps.quotations import totals as calc
 
 
 class Visit(ArchivableModel, SampleDataMixin):
+    class Pricing(models.TextChoices):  # the money side, apart from the clinical status (Klinika v2, 2026-12-12)
+        AWAITING = "awaiting", _("Awaiting pricing")
+        CONFIRMED = "confirmed", _("Total confirmed")
+        FREE = "free", _("Free")
+
     class Status(models.TextChoices):
         PROJECTED = "projected", pgettext_lazy("visit status", "Projected")
         BOOKED = "booked", pgettext_lazy("visit status", "Booked")
@@ -39,6 +44,12 @@ class Visit(ArchivableModel, SampleDataMixin):
                                           related_name="visits", verbose_name=_("from preventiv"))
     doctor = models.ForeignKey("clinic.Doctor", null=True, blank=True, on_delete=models.PROTECT, related_name="visits",
                                verbose_name=_("doctor"))
+    # Work recorded today, priced later: a visit awaiting pricing never counts as money (owed, paid, free or earned).
+    pricing = models.CharField(_("pricing"), max_length=10, choices=Pricing.choices, default=Pricing.CONFIRMED, db_index=True)
+    agreed_total = models.DecimalField(_("agreed total"), max_digits=10, decimal_places=2, null=True, blank=True,
+                                       validators=[MinValueValidator(0)],
+                                       help_text=_("One price for all the treatments of the visit, instead of a price per treatment."))
+    priced_at = models.DateTimeField(_("total confirmed"), null=True, blank=True)
     done_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -91,12 +102,29 @@ class Visit(ArchivableModel, SampleDataMixin):
 
     @property
     def subtotal(self):
+        """Treatments (each priced, or the agreed total for all of them) plus the other costs (taxi, hotel…)."""
+        if self.agreed_total is not None:
+            extras = sum((item.amount for item in self.items.all() if item.is_extra), calc.ZERO)
+            return calc.rnd(self.agreed_total, self.currency) + extras
         return sum((item.amount for item in self.items.all()), calc.ZERO)
 
     @property
     def total(self):
+        if self.pricing == self.Pricing.FREE:
+            return calc.ZERO
         subtotal = self.subtotal
         return subtotal - min(calc.rnd(self.discount, self.currency), subtotal)
+
+    @property
+    def is_priced(self):
+        return self.pricing != self.Pricing.AWAITING
+
+    @property
+    def missing_prices(self):
+        """Treatment rows still without a price (none count when the visit has an agreed total)."""
+        if self.agreed_total is not None:
+            return []
+        return [i for i in self.items.all() if i.unit_price is None and not i.is_included]
 
 
 class VisitItem(models.Model):
@@ -107,7 +135,9 @@ class VisitItem(models.Model):
     name = models.CharField(_("treatment"), max_length=200)
     teeth = models.JSONField(_("teeth"), default=list, blank=True)
     quantity = models.PositiveSmallIntegerField(_("quantity"), default=1, validators=[MinValueValidator(1)])
-    unit_price = models.DecimalField(_("price"), max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    # None = no price yet (never the same as 0, which is a free treatment)
+    unit_price = models.DecimalField(_("price"), max_digits=10, decimal_places=2, null=True, blank=True, default=None,
+                                     validators=[MinValueValidator(0)])
     is_included = models.BooleanField(_("included (free)"), default=False)
     # Who did this treatment when it is not the visit's doctor (owner, 2026-12-11: two doctors on one visit, each paid
     # for their own work). Empty = the visit's doctor.
@@ -130,6 +160,21 @@ class VisitItem(models.Model):
     @property
     def done_by(self):
         return self.doctor or self.visit.doctor
+
+
+class VisitDoctorShare(models.Model):
+    """How an agreed visit total is shared between the doctors who worked on it (only then: priced treatments share
+    by their own prices). The parts add up to the agreed total; taxi, hotel… are never a doctor's."""
+
+    visit = models.ForeignKey(Visit, on_delete=models.CASCADE, related_name="doctor_shares")
+    doctor = models.ForeignKey("clinic.Doctor", on_delete=models.PROTECT, related_name="+", verbose_name=_("doctor"))
+    amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["visit", "doctor"], name="one_share_per_doctor")]
+
+    def __str__(self):
+        return f"{self.visit} {self.doctor} {self.amount}"
 
 
 class Appointment(models.Model):
