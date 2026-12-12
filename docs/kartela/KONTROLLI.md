@@ -36,3 +36,11 @@
 **Kontrolle pozitive** — Prova e funksioneve ndau 12 000 Lek në 6 000 dhe 4 000 për doktorët dhe la 2 000 për taksinë. Ndarja 60/40 për 100 EUR dha 60 dhe 40. Këto dy raste nuk vërtetojnë të gjithë zinxhirin deri te fatura ose arka.
 
 **Provat pas korrigjimeve** — Për secilën pikë duhen lidhja e commit-it, testi që dështonte para korrigjimit dhe rezultati pas tij. Kontrollo përsëri kodin para ndërhyrjes. Mos zbato verbërisht gjetje nga kopja në punë.
+
+## Verifikimi K0 gjatë P1 · 2026-12-12
+
+Prova A2/K04 me dy lidhje PostgreSQL në të njëjtën kohë kaloi te 2c5cd25.
+Dy thirrje të price_and_pay me të njëjtin çelës për 3 000 ALL nga 10 000 ALL dhanë një pagesë,
+të njëjtën dëftesë dhe 7 000 ALL të mbetura. Prova është në nivel shërbimi.
+Testet ekzistuese të A1, A3, A4, A8 dhe K06 kaluan në grupin prej 20 testesh me panelin.
+A5–A7 mbeten te L2, L1 dhe N1. Krahasimi K08 me kopje reale mbetet i hapur.

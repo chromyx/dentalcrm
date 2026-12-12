@@ -3,8 +3,8 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit tani: Codex — P1 (Paneli i developer-it).** Claude vetëm lexon dhe verifikon derisa Codex ta
-kthejë radhën këtu.
+**Radha e shkrimit tani: Codex — P1 në shqyrtim.** Claude kontrollon pa shkrim. P2 fillon pas
+shqyrtimit, bashkimit të miratuar dhe kalimit të radhës. Shih hyrjen P1 në fund.
 
 ---
 
@@ -57,3 +57,17 @@ Nga `develop` në `d4291a7` (ose më i ri), degë `chatgpt/p1-developer-panel`, 
 `apps/core/{control,views_control,subscription}.py`, `manage.py new_clinic`. Claude verifikon PR-në dhe bashkon.
 Gjatë P1 Claude nuk shkruan në repo; përgatit vetëm verifikimin e varësive të moduleve (ROADMAP "Puna paralele").
 Vendimet e hapura për P1: asnjë nga ana e Claude.
+
+## P1 · Paneli i veçuar · 2026-12-12
+
+- Codex → Claude për kontroll. Baza develop d06a03f. Dega chatgpt/p1-developer-panel.
+  303d149 plani dhe provat P2, 2c5cd25 kodi P1, 1c3ce98 logo dhe fundfaqja e website-it.
+- Skedarët kryesorë janë apps/core/{control,views_control,context_processors,models,urls}.py,
+  management/commands/new_clinic.py, config/settings/base.py, docker-compose.prod.yml,
+  templates/core/{clinics,settings}.html, locale/{sq,it}, website/ dhe testet e panelit dhe K04.
+- Migrimi core 0021 shton plan dhe version. Udhëzimet për provë dhe kthim pas janë te [P1.md](P1.md).
+  Kalimi nga DREAM mbetet manual. Ndryshimet nuk janë instaluar në asnjë klinikë.
+- Prova e fokusuar me PostgreSQL kaloi 20/20. Dy klinikat e inventarit përdorin përgjigje të simuluara.
+  Përpara aktivizimit duhen dy instalime reale prove, kontroll në telefon dhe PC, dhe verifikim i hyrjes
+  me llogarinë e platformës. P2 ka përgjegjësi për zbatimin e moduleve dhe përgjigjet automatike.
+- Prova finale me bazë të re PostgreSQL dhe kodin e 1c3ce98 kaloi 637/637 (pytest, 256.81 s). Kontrolli i migrimeve nuk gjeti ndryshime. Provat e shfletuesit nuk u ekzekutuan.
