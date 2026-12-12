@@ -515,7 +515,7 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .mark-paid { display: inline-flex; gap: 6px; align-items: center; margin-left: 6px; }
 .mark-paid select { font: inherit; font-size: .85rem; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 /* Today: the day at a glance */
-.glance { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.glance { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 16px; }  /* 4 or 5 tiles: Leads only with the international part */
 .glance-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; }
 .glance-tile strong { font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .glance-tile span { font-size: .82rem; color: var(--muted); font-weight: 500; }

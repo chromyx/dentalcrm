@@ -214,8 +214,8 @@ On a copy of DREAM's newest backup:
 | KT1 Rebrand | ✅ 2026-12-11 (code; owner checks screens) |
 | KT2 Clean base | ✅ 2026-12-11 (code) |
 | KT3 Real roles | ✅ 2026-12-11 (code; owner logs in as Owner, Admin, reception) |
-| KT12 Look and feel | 🟨 2026-12-11: colours, Inter, logo, UI kit, "/" to search, support card in the phone menu. Still: the screen-by-screen pass with before/after screenshots, speed, Albanian read by a person |
-| KT13 New clinic from zero + release | ⬜ (the fresh-install tests of KT2 cover part 1 in code) |
+| KT12 Look and feel | 🟨 2026-12-11/12: colours, Inter, logo, UI kit, "/" to search, support card in the phone menu, speed (Patients, Finances, Today), before/after screenshots of 11 screens (computer + phone, sent to the owner as a PDF). Still: the owner looks at the screenshots; Albanian read by a person |
+| KT13 New clinic from zero + release | 🟨 2026-12-12: **1 ✅** new clinic from zero on an empty database; **2 ✅ on a copy made by today's live code** (not yet on DREAM's real newest backup: needs the owner's PC or the server); **3 ⬜** release waits for the owner's yes |
 
 ### What was built (2026-12-11, cloud session)
 
@@ -263,7 +263,30 @@ Calendar 16, Finances 52, Campaigns 32, Settings 21. **Fixed:** sorting Patients
 of *every* patient (~3 queries each: ~4,500 with DREAM's ~1,500 patients). `finance.services.with_money()` now loads
 payments, visits and accepted preventivi for the whole list in four queries; the list is 18 queries whatever its size
 (test `test_patient_list_queries_do_not_grow_with_patients`). Same results: `money()` is unchanged, it only reads
-what was loaded. Next to look at: Finances (52) and Today (36).
+what was loaded. **2026-12-12:** Finances 52 → 19 (patients' money with `with_money`, the 12-month chart in 3
+queries instead of 36), Today 36 → 31 (today's and tomorrow's schedule from one calendar week; the calendar reads
+only the week's flights). Test `apps/core/tests/test_speed.py`: Finances and Today ask the same number of questions
+with 2 or 12 busy patients, and the chart still puts each payment and cost in its month.
+
+**KT13 part 1, new clinic from zero (2026-12-12, cloud session).** Empty database, `migrate`, `ensure_admin`, then a
+script filled the real forms like a person: clinic details ("Klinika Dentare Shëndeti", NIPT, address, phone), logo,
+rate 100 lek/€, two doctors with codes and shares, the starter price list (40 treatments) and prices on 10, a Klinika
+patient (two treatments by two doctors, 4,000 of 6,000 lek paid, next appointment, 6-month check-up) → receipt
+K2026-0001, a preventiv in Albanian and lek (P1226-ED) sent and accepted, a payment, Backup now ✅ and Test a restore
+now ✅. 24 pages, the login page and 5 PDFs (preventiv, A4 invoice, payment receipt, 2 visit PDFs) opened: **no
+"dream" anywhere**; documents carry the new clinic's name, logo, NIPT and address. Found and fixed: a clinic without
+the international part still saw the "New leads" tile and the two lead cards on Today and the Meta card in Settings;
+now hidden when Settings → Clinic details → international part is off (DREAM: on, unchanged; test
+`test_a_clinic_without_leads_sees_no_lead_cards`).
+
+**KT13 part 2, DREAM before/after (2026-12-12, on a copy made by today's live code).** A database built by `develop`
+(its migrations seed DREAM as on the live site), sample data, a Klinika patient with receipt, two preventivi (Italian
+in euro, accepted; local in lek): counted every table and kept the text of every document; then upgraded to
+`kartela/base` (7 new migrations) and did the same. **Counts identical** (54 tables; the only extra row is the
+check's own login in the history); **preventivi, visit PDF, A4 invoice and 80mm receipt identical**; DREAM keeps IT
+phones, euro, the international part, prefix DDC, receipts K; its superuser became Owner. **Each role** (Owner, Admin,
+Staff) opened 28 pages with both versions: same answers. Still to do on DREAM's real newest backup (owner's PC:
+restore the backup into a test copy, then `migrate` on `kartela/base`) before the release.
 
 **KT12 (first part)** — Kartela colours through the existing tokens (navy menu and buttons, rose details), Inter,
 hidden UI kit page `/settings/ui-kit/` (Owner; developers), "/" jumps to search, no warm-grey leftovers; Calendar's ← This week → stay on one line on phones.

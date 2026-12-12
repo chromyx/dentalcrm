@@ -128,3 +128,20 @@ def test_patient_list_queries_do_not_grow_with_patients(owner_client, django_ass
     add(12)
     with django_assert_max_num_queries(len(few) + 2):
         assert owner_client.get(reverse("people:patient_list"), {"sort": "-balance"}).status_code == 200
+
+
+def test_a_clinic_without_leads_sees_no_lead_cards(owner_client):
+    """International part off (a new clinic's default): Today and Settings show nothing about leads or Meta."""
+    from apps.core.models import ClinicSettings
+
+    clinic = ClinicSettings.get()
+    clinic.international_part = True
+    clinic.save()
+    html = owner_client.get(reverse("core:home")).content.decode()
+    assert 'id="newleads"' in html and "No answer, nothing planned" in html
+    assert reverse("marketing:meta") in owner_client.get(reverse("core:settings")).content.decode()
+    clinic.international_part = False
+    clinic.save()
+    html = owner_client.get(reverse("core:home")).content.decode()
+    assert 'id="newleads"' not in html and "No answer, nothing planned" not in html and "Follow-ups" in html
+    assert reverse("marketing:meta") not in owner_client.get(reverse("core:settings")).content.decode()

@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **595 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **599 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-12)
@@ -134,7 +134,10 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   local defaults AL/lek/international off/prefix P, starter kit of ~40 treatments without prices + Albanian consent,
   `receipt_prefix`, tests run as DREAM via root `conftest.py`, `fresh_clinic` fixture), KT3 roles ✅ (`User.role`,
   `is_owner`/`is_admin`, Django admin for `is_superuser` platform people only), KT12 🟨 (navy #0F1D2E + rose #C4A3A3
-  tokens, UI kit `/settings/ui-kit/`, "/" to search, Patients list 18 queries whatever its size via `finance.services.with_money`). KT0: starting line 558 tests; the tag `dream-single-clinic` could
+  tokens, UI kit `/settings/ui-kit/`, "/" to search, Patients list 18 queries whatever its size via `finance.services.with_money`). 2026-12-12: Finances 52 → 19 queries, Today 36 → 31; before/after screenshots of 11 screens
+  (PDF sent to the owner); KT13 part 1 ✅ (new clinic from zero on an empty database: forms, Klinika, receipt, preventiv,
+  payment, backup + restore, no "dream" anywhere; lead cards and Meta hidden when the international part is off) and
+  part 2 ✅ on a copy made by today's live code (counts, PDFs, receipts and each role's pages identical after the upgrade). KT0: starting line 558 tests; the tag `dream-single-clinic` could
   not be pushed from the cloud (owner pushes it from the PC, b2bf45e). Details: `docs/PLAN_KARTELA_BASE.md` → Status.
 - **Kartela, the product (decided 2026-12-11) 🟨:** the CRM is sold to other clinics as **Kartela** (not "Dream Dental
   CRM"): one shared system, each clinic in its own PostgreSQL schema (django-tenants, after a spike), DREAM = first clinic;
@@ -144,8 +147,9 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 **Next:** Kartela Stage A on `kartela/base`: owner pushes the tag from the PC (`git fetch && git tag dream-single-clinic
 b2bf45e && git push origin dream-single-clinic`), live Back up now + Test a restore now, Hetzner snapshot "before-kartela";
-then KT12 rest (screen-by-screen before/after screenshots, speed, Albanian read by a person) and KT13 (new clinic from
-zero on a test copy, DREAM before/after on a copy of its newest backup, then `kartela/base` → `develop` → `main`).
+owner looks at the before/after PDF and says yes or what to change; a person reads the Albanian; KT13 part 2 once more on
+DREAM's real newest backup (owner's PC: restore it into a test copy, `migrate` on `kartela/base`, compare), then with the
+owner's yes `kartela/base` → `develop` → `main` and Redeploy.
 Owner also does HETZNER_KARTELA.md section 1, the trademark search and domain, the NIPT with the accountant. Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
 tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
@@ -163,6 +167,14 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-12 (Claude Code Cloud: Kartela KT12 + KT13)** — Owner said "continue". Speed: Finances 52 → 19 queries
+  (patients' money loaded at once, 12-month chart in 3 queries), Today 36 → 31 (one calendar week read, only that
+  week's flights); `test_speed.py`. Before/after screenshots of 11 screens, computer and phone (`develop` on :8001 vs
+  `kartela/base` on :8000), sent as one PDF. KT13 part 1: a new clinic from zero on an empty database, every form filled
+  by a script through the real pages, receipt, preventiv, payment, backup + restore: all fine, no "dream" anywhere;
+  fixed: lead tile/cards on Today and the Meta card in Settings now hidden without the international part. KT13 part 2
+  on a copy built by `develop` then upgraded: counts, documents and each role's pages identical. 599 tests. Pushed to
+  `kartela/base` and `claude/dreamy-volta-nvmga5`; `develop`/`main` untouched.
 - **2026-12-11/12 (night, Claude Code Cloud: Kartela base)** — Owner said "start with KT0 and up" with the Kartela
   logo sheet (navy #0F1D2E, rose #C4A3A3, Inter). Merged the Kartela plan docs (branch festive-fermi) and worked on
   `kartela/base` (also pushed as `claude/dreamy-volta-nvmga5`). KT0: 558 tests passed at the start; tag push refused

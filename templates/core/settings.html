@@ -26,7 +26,7 @@
   <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
   {% if user.is_owner %}
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
-  <a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>
+  {% if international_part %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
   <a href="{% url 'clinic:whatsapp' %}"><span class="ico">💬</span><strong>WhatsApp</strong><small>{% translate "Klinika reminders sent by themselves" %}</small></a>
   <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>{% translate "Calendar" %}</strong><small>{% translate "Visits and calls on your phone" %}</small></a>
   <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
