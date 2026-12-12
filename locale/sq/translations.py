@@ -1960,6 +1960,12 @@ SQ.update({  # 2026-12-12: 2.1 hardening
     'The file is larger than %(mb)s MB.': 'Skedari është më i madh se %(mb)s MB.',
 })
 
+SQ.update({  # 2026-12-12: 2.2 health page
+    'Backups, Meta, Google, WhatsApp, lab: working or not': 'Kopjet, Meta, Google, WhatsApp, laboratori: punojnë apo jo',
+    'Connections': 'Lidhjet',
+    'The last result of every job that talks to another service. Only what is set up is shown. When something is red, the Owner gets an e-mail at 08:00 (once a day, if e-mail is set up: EMAIL_URL).': 'Rezultati i fundit i çdo pune që lidhet me një shërbim tjetër. Shfaqet vetëm ajo që është konfiguruar. Kur diçka është e kuqe, Pronari merr një e-mail në 08:00 (një herë në ditë, nëse e-maili është konfiguruar: EMAIL_URL).',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

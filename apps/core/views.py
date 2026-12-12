@@ -65,10 +65,12 @@ def manifest(request):
 def system_check_page(request):
     _require_dev_or_staff(request)
     results = system_check.run_all()
+    connections = system_check.check_connections()
     return render(
         request,
         "core/system_check.html",
-        {"results": results, "all_ok": all(r.ok for r in results)},
+        {"results": results, "connections": connections, "all_ok": all(r.ok for r in results + connections),
+         "nav_active": "settings"},
     )
 
 

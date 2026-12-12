@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 12:50+0100\n"
+"POT-Creation-Date: 2026-12-12 13:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1112,7 +1112,7 @@ msgid "Finances"
 msgstr "Financat"
 
 #: apps/core/navigation.py:30 templates/base.html:70
-#: templates/core/settings.html:32 templates/gcal/google.html:7
+#: templates/core/settings.html:33 templates/gcal/google.html:7
 #: templates/people/today.html:68 templates/visits/book.html:6
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
 #: templates/visits/calendar.html:7 templates/visits/day.html:3
@@ -1136,7 +1136,7 @@ msgstr "Fushatat"
 msgid "Settings"
 msgstr "Cilësimet"
 
-#: apps/core/views.py:95
+#: apps/core/views.py:97
 msgid "The login page had been open too long. Please log in again."
 msgstr "Faqja e hyrjes ishte e hapur shumë gjatë. Ju lutem hyni përsëri."
 
@@ -1196,7 +1196,7 @@ msgstr "Kursi i ri i këmbimit u ruajt. Shumat e mëparshme mbajnë kursin që p
 msgid "Clinic name, NIPT, address and phone"
 msgstr "Emri i klinikës, NIPT, adresa dhe telefoni"
 
-#: apps/core/views_settings.py:119 templates/core/settings.html:55
+#: apps/core/views_settings.py:119 templates/core/settings.html:56
 msgid "Clinic logo"
 msgstr "Logoja e klinikës"
 
@@ -3934,7 +3934,7 @@ msgstr "Shto një person"
 
 #: templates/accounts/user_form.html:4 templates/accounts/user_form.html:6
 #: templates/accounts/users.html:3 templates/accounts/users.html:4
-#: templates/accounts/users.html:8 templates/core/settings.html:35
+#: templates/accounts/users.html:8 templates/core/settings.html:36
 msgid "Users"
 msgstr "Përdoruesit"
 
@@ -4017,7 +4017,7 @@ msgid "Edit"
 msgstr "Ndrysho"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:38
+#: templates/audit/history.html:7 templates/core/settings.html:39
 msgid "History of changes"
 msgstr "Historiku i ndryshimeve"
 
@@ -4111,13 +4111,13 @@ msgstr "Asnjë provë rikthimi javën e fundit."
 msgid "The last restore test failed."
 msgstr "Prova e fundit e rikthimit dështoi."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:142
+#: templates/backups/_problems.html:13 templates/core/settings.html:143
 msgid "Open Backups"
 msgstr "Hap Kopjet rezervë"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:36
-#: templates/core/settings.html:139
+#: templates/backups/backups.html:7 templates/core/settings.html:37
+#: templates/core/settings.html:140
 msgid "Backups"
 msgstr "Kopjet rezervë"
 
@@ -4188,7 +4188,7 @@ msgid ""
 msgstr "Si të rikthehen të dhënat pas një katastrofe dhe ku duhet ruajtur çelësi i enkriptimit: docs/BACKUPS.md."
 
 #: templates/base.html:16 templates/catalogue/package_form.html:20
-#: templates/clinic/_treatment_row.html:15 templates/core/settings.html:75
+#: templates/clinic/_treatment_row.html:15 templates/core/settings.html:76
 #: templates/marketing/spend_form.html:16
 #: templates/quotations/_extra_row.html:5 templates/quotations/_row.html:16
 #: templates/quotations/version.html:114 templates/visits/_row.html:5
@@ -4709,7 +4709,7 @@ msgid "Invoice"
 msgstr "Fatura"
 
 #: templates/clinic/lab.html:3 templates/clinic/lab.html:6
-#: templates/core/settings.html:31
+#: templates/core/settings.html:32
 msgid "Lab mailbox"
 msgstr "Posta e laboratorit"
 
@@ -4923,7 +4923,7 @@ msgid "Last messages"
 msgstr "Mesazhet e fundit"
 
 #: templates/core/data.html:3 templates/core/data.html:4
-#: templates/core/data.html:7 templates/core/settings.html:33
+#: templates/core/data.html:7 templates/core/settings.html:34
 #: templates/people/patient_import.html:5
 msgid "Data and exports"
 msgstr "Të dhënat dhe eksportet"
@@ -5084,7 +5084,7 @@ msgstr "Tekstet e preventivit"
 msgid "English and Italian, used on every PDF"
 msgstr "Anglisht dhe italisht, në çdo PDF"
 
-#: templates/core/settings.html:22 templates/core/settings.html:43
+#: templates/core/settings.html:22 templates/core/settings.html:44
 msgid "Clinic details"
 msgstr "Të dhënat e klinikës"
 
@@ -5092,7 +5092,7 @@ msgstr "Të dhënat e klinikës"
 msgid "Name, address, contacts"
 msgstr "Emri, adresa, kontaktet"
 
-#: templates/core/settings.html:23 templates/core/settings.html:53
+#: templates/core/settings.html:23 templates/core/settings.html:54
 msgid "Logo"
 msgstr "Logoja"
 
@@ -5100,7 +5100,7 @@ msgstr "Logoja"
 msgid "On the menu and every PDF"
 msgstr "Në menu dhe në çdo PDF"
 
-#: templates/core/settings.html:24 templates/core/settings.html:70
+#: templates/core/settings.html:24 templates/core/settings.html:71
 msgid "Warranty PDF"
 msgstr "PDF e garancisë"
 
@@ -5108,7 +5108,7 @@ msgstr "PDF e garancisë"
 msgid "At the end of every preventiv"
 msgstr "Në fund të çdo preventivi"
 
-#: templates/core/settings.html:25 templates/core/settings.html:101
+#: templates/core/settings.html:25 templates/core/settings.html:102
 msgid "Preventiv defaults"
 msgstr "Parazgjedhjet e preventivit"
 
@@ -5120,8 +5120,8 @@ msgstr "Vlefshmëria, ngjyrat, monedha"
 msgid "Exchange rate"
 msgstr "Kursi i këmbimit"
 
-#: templates/core/settings.html:28 templates/core/settings.html:88
-#: templates/core/settings.html:90
+#: templates/core/settings.html:28 templates/core/settings.html:89
+#: templates/core/settings.html:91
 msgid "App icon"
 msgstr "Ikona e aplikacionit"
 
@@ -5137,168 +5137,172 @@ msgstr "Leadet dhe shpenzimet për reklama"
 msgid "Klinika reminders sent by themselves"
 msgstr "Kujtesat e Klinikës dërgohen vetë"
 
+#: templates/core/settings.html:31 templates/core/system_check.html:3
+#: templates/core/system_check.html:4 templates/core/system_check.html:6
+msgid "System check"
+msgstr "Kontrolli i sistemit"
+
 #: templates/core/settings.html:31
+msgid "Backups, Meta, Google, WhatsApp, lab: working or not"
+msgstr "Kopjet, Meta, Google, WhatsApp, laboratori: punojnë apo jo"
+
+#: templates/core/settings.html:32
 msgid "Scans from the lab filed on the patient"
 msgstr "Skanimet e laboratorit te pacienti"
 
-#: templates/core/settings.html:32
+#: templates/core/settings.html:33
 msgid "Visits and calls on your phone"
 msgstr "Vizitat dhe telefonatat në telefonin tuaj"
 
-#: templates/core/settings.html:33
+#: templates/core/settings.html:34
 msgid "Everything as Excel files"
 msgstr "Gjithçka si skedarë Excel"
 
-#: templates/core/settings.html:34 templates/documents/paper_file_review.html:6
+#: templates/core/settings.html:35 templates/documents/paper_file_review.html:6
 #: templates/documents/paper_files.html:3
 #: templates/documents/paper_files.html:4
 #: templates/documents/paper_files.html:7
 msgid "Old paper files"
 msgstr "Kartelat e vjetra të letrës"
 
-#: templates/core/settings.html:34
+#: templates/core/settings.html:35
 msgid "Upload, read and approve paper cards"
 msgstr "Ngarko, lexo dhe mirato kartelat e letrës"
 
-#: templates/core/settings.html:35
+#: templates/core/settings.html:36
 msgid "Who can log in, and their role"
 msgstr "Kush mund të hyjë dhe roli i tij"
 
-#: templates/core/settings.html:36
+#: templates/core/settings.html:37
 msgid "Every night, tested weekly"
 msgstr "Çdo natë, e provuar çdo javë"
 
-#: templates/core/settings.html:38
+#: templates/core/settings.html:39
 msgid "Who changed what, when"
 msgstr "Kush ndryshoi çfarë dhe kur"
 
-#: templates/core/settings.html:44
+#: templates/core/settings.html:45
 msgid "Used on preventivi, PDFs and across the CRM."
 msgstr "Përdoren në preventivat, PDF-të dhe në gjithë CRM-në."
 
-#: templates/core/settings.html:48
+#: templates/core/settings.html:49
 msgid "Save details"
 msgstr "Ruaj të dhënat"
 
-#: templates/core/settings.html:57
+#: templates/core/settings.html:58
 msgid "Remove logo"
 msgstr "Hiq logon"
 
-#: templates/core/settings.html:59
+#: templates/core/settings.html:60
 msgid "No logo yet. Preventivi show the clinic name instead."
 msgstr "Ende pa logo. Preventivat shfaqin emrin e klinikës."
 
-#: templates/core/settings.html:64
+#: templates/core/settings.html:65
 msgid "PNG, JPEG or WEBP, up to 2 MB."
 msgstr "PNG, JPEG ose WEBP, deri në 2 MB."
 
-#: templates/core/settings.html:65
+#: templates/core/settings.html:66
 msgid "Upload logo"
 msgstr "Ngarko logon"
 
-#: templates/core/settings.html:71
+#: templates/core/settings.html:72
 msgid "Added as the last pages of every preventiv PDF, after everything else."
 msgstr "Shtohet si faqet e fundit të çdo PDF-je preventivi, pas gjithçkaje tjetër."
 
-#: templates/core/settings.html:73
+#: templates/core/settings.html:74
 msgid "Open the warranty PDF"
 msgstr "Hap PDF-në e garancisë"
 
-#: templates/core/settings.html:74
+#: templates/core/settings.html:75
 msgid "Remove the warranty PDF? New preventiv PDFs end without it."
 msgstr "Ta heq PDF-në e garancisë? PDF-të e reja të preventivave mbarojnë pa të."
 
-#: templates/core/settings.html:77
+#: templates/core/settings.html:78
 msgid "No warranty PDF yet: preventiv PDFs end with the warranty text only."
 msgstr "Ende nuk ka PDF garancie: PDF-të e preventivave mbarojnë vetëm me tekstin e garancisë."
 
-#: templates/core/settings.html:82
+#: templates/core/settings.html:83
 msgid "PDF, up to 10 MB."
 msgstr "PDF, deri në 10 MB."
 
-#: templates/core/settings.html:83
+#: templates/core/settings.html:84
 msgid "Replace"
 msgstr "Zëvendëso"
 
-#: templates/core/settings.html:83 templates/documents/_tab.html:24
+#: templates/core/settings.html:84 templates/documents/_tab.html:24
 msgid "Upload"
 msgstr "Ngarko"
 
-#: templates/core/settings.html:89
+#: templates/core/settings.html:90
 msgid ""
 "The picture in the browser tab and on the phone's home screen when the CRM "
 "is installed. Any picture works: it is cut to a square from the centre. The "
 "stacked version of the logo looks best."
 msgstr "Fotoja në skedën e shfletuesit dhe në ekranin kryesor të telefonit kur CRM-ja instalohet. Çdo foto shkon: pritet në katror nga qendra. Versioni vertikal i logos duket më mirë."
 
-#: templates/core/settings.html:92
+#: templates/core/settings.html:93
 msgid "Use the standard icon"
 msgstr "Përdor ikonën standarde"
 
-#: templates/core/settings.html:96
+#: templates/core/settings.html:97
 msgid "Save app icon"
 msgstr "Ruaj ikonën"
 
-#: templates/core/settings.html:105
+#: templates/core/settings.html:106
 msgid "Save defaults"
 msgstr "Ruaj parazgjedhjet"
 
-#: templates/core/settings.html:110
+#: templates/core/settings.html:111
 msgid "Exchange rate EUR → ALL"
 msgstr "Kursi i këmbimit EUR → ALL"
 
-#: templates/core/settings.html:112
+#: templates/core/settings.html:113
 msgid "Current rate"
 msgstr "Kursi aktual"
 
-#: templates/core/settings.html:113
+#: templates/core/settings.html:114
 msgid "since"
 msgstr "që nga"
 
-#: templates/core/settings.html:115
+#: templates/core/settings.html:116
 msgid "No rate yet. Add one before recording amounts in lek."
 msgstr "Ende nuk ka kurs. Shtoni një para se të regjistroni shuma në lek."
 
-#: templates/core/settings.html:117
+#: templates/core/settings.html:118
 msgid ""
 "Updated by itself every working day from the official rate of the Bank of "
 "Albania. A new rate applies from now on; amounts already recorded keep the "
 "rate they were converted with."
 msgstr "Përditësohet vetë çdo ditë pune nga kursi zyrtar i Bankës së Shqipërisë. Një kurs i ri vlen nga tani e tutje; shumat e regjistruara më parë mbajnë kursin me të cilin u kthyen."
 
-#: templates/core/settings.html:118
+#: templates/core/settings.html:119
 msgid "Update from the Bank of Albania now"
 msgstr "Përditëso tani nga Banka e Shqipërisë"
 
-#: templates/core/settings.html:119
+#: templates/core/settings.html:120
 msgid "Type a rate by hand"
 msgstr "Shkruaj një kurs me dorë"
 
-#: templates/core/settings.html:123
+#: templates/core/settings.html:124
 msgid "Add new rate"
 msgstr "Shto kurs të ri"
 
-#: templates/core/settings.html:125
+#: templates/core/settings.html:126
 msgid "It applies until the bank publishes its next rate."
 msgstr "Vlen derisa banka të publikojë kursin e radhës."
 
-#: templates/core/settings.html:128
+#: templates/core/settings.html:129
 msgid "History"
 msgstr "Historiku"
 
-#: templates/core/settings.html:141
+#: templates/core/settings.html:142
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Kopja e fundit e mirë: %(when)s."
 
-#: templates/core/settings.html:141
+#: templates/core/settings.html:142
 msgid "No backup yet."
 msgstr "Ende nuk ka kopje."
-
-#: templates/core/system_check.html:3 templates/core/system_check.html:4
-#: templates/core/system_check.html:6
-msgid "System check"
-msgstr "Kontrolli i sistemit"
 
 #: templates/core/system_check.html:9
 msgid "Everything is running."
@@ -5308,11 +5312,22 @@ msgstr "Gjithçka po punon."
 msgid "Something is not running. See the red line below."
 msgstr "Diçka nuk po punon. Shihni rreshtin e kuq më poshtë."
 
-#: templates/core/system_check.html:15
+#: templates/core/system_check.html:15 templates/core/system_check.html:27
 msgid "Not working"
 msgstr "Nuk punon"
 
-#: templates/core/system_check.html:20
+#: templates/core/system_check.html:21
+msgid "Connections"
+msgstr "Lidhjet"
+
+#: templates/core/system_check.html:22
+msgid ""
+"The last result of every job that talks to another service. Only what is set "
+"up is shown. When something is red, the Owner gets an e-mail at 08:00 (once "
+"a day, if e-mail is set up: EMAIL_URL)."
+msgstr "Rezultati i fundit i çdo pune që lidhet me një shërbim tjetër. Shfaqet vetëm ajo që është konfiguruar. Kur diçka është e kuqe, Pronari merr një e-mail në 08:00 (një herë në ditë, nëse e-maili është konfiguruar: EMAIL_URL)."
+
+#: templates/core/system_check.html:32
 msgid "Open a test PDF"
 msgstr "Hap një PDF prove"
 

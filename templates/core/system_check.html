@@ -17,5 +17,17 @@
     {% endfor %}
   </table>
 </div>
+<div class="card">
+  <h2>{% translate "Connections" %}</h2>
+  <p class="muted small">{% translate "The last result of every job that talks to another service. Only what is set up is shown. When something is red, the Owner gets an e-mail at 08:00 (once a day, if e-mail is set up: EMAIL_URL)." %}</p>
+  <table style="width:100%;border-collapse:collapse">
+    {% for r in connections %}
+      <tr style="border-top:1px solid var(--line)">
+        <td style="padding:10px 0">{{ r.name }}<br><small class="muted">{{ r.detail }}</small></td>
+        <td style="text-align:right;font-weight:600;color:{% if r.ok %}var(--ok){% else %}var(--danger){% endif %}">{% if r.ok %}OK{% else %}{% translate "Not working" %}{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
 <a class="btn" href="{% url 'core:test_pdf' %}" target="_blank" rel="noopener">{% translate "Open a test PDF" %}</a>
 {% endblock %}

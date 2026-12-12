@@ -2081,6 +2081,12 @@ IT.update({  # 2026-12-12: 2.1 hardening
     'The file is larger than %(mb)s MB.': 'Il file supera %(mb)s MB.',
 })
 
+IT.update({  # 2026-12-12: 2.2 health page
+    'Backups, Meta, Google, WhatsApp, lab: working or not': 'Backup, Meta, Google, WhatsApp, laboratorio: funzionano o no',
+    'Connections': 'Collegamenti',
+    'The last result of every job that talks to another service. Only what is set up is shown. When something is red, the Owner gets an e-mail at 08:00 (once a day, if e-mail is set up: EMAIL_URL).': "L'ultimo risultato di ogni lavoro che parla con un altro servizio. Si vede solo ciò che è configurato. Quando qualcosa è rosso, il Proprietario riceve un'e-mail alle 08:00 (una volta al giorno, se l'e-mail è configurata: EMAIL_URL).",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

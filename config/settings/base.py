@@ -168,7 +168,13 @@ CELERY_BEAT_SCHEDULE = {
     "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
     "whatsapp-reminders": {"task": "clinic.whatsapp_reminders", "schedule": crontab(hour=10, minute=0)},  # off until set up
     "lab-mailbox": {"task": "clinic.lab_mailbox", "schedule": crontab(minute="*/5")},  # off until set up
+    "health-alert": {"task": "core.health_alert", "schedule": crontab(hour=8, minute=0)},
 }
+
+# E-mail out (health alerts to the Owner, 2.2). EMAIL_URL e.g. smtp+tls://user:app-password@smtp.gmail.com:587;
+# without it e-mails only go to the log.
+vars().update(env.email_url("EMAIL_URL", default="consolemail://"))
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="crm@localhost")
 
 # Who built and supports this CRM: shown at the bottom of every page (and reused when installing it for another clinic).
 DEVELOPER = {

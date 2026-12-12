@@ -14,3 +14,11 @@ def exchange_rate():
 
     row = update()
     return str(row) if row else "unchanged"
+
+
+@shared_task(name="core.health_alert")
+def health_alert():
+    """2.2: e-mail the Owner when a check on Settings → System check is red (once a day)."""
+    from .services.system_check import alert_owner
+
+    return alert_owner()

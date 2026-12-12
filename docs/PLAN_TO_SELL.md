@@ -28,7 +28,7 @@ Session log line in `CLAUDE.md`, push at once. The next seat does `git pull` and
 | # | What | Size | Done |
 |---|---|---|---|
 | 2.1 | **F3 hardening:** security review of the whole program, login limits, file checks, dependency updates | 1–2 | ✅ 2026-12-12 — `check --deploy` clean; Django 5.2.20, psycopg 3.3.10 + small fixes (`requirements.lock`; big jumps such as Django 6, cryptography 51, pypdf 7 left for a planned update). Fixed: the CSRF cookie is HttpOnly, so scripts now take the token from `<body data-csrf>` (calendar drag and the keep-alive ping failed without it); lab mail only from a checked sender (`clinic.lab.verified`: DMARC, or DKIM + SPF); lab bill size limit. Checked and fine: login lockout (axes 5/30 min), doctor codes, public tokens, upload type checks, `next_url`, no raw HTML or SQL from users |
-| 2.2 | **E1 health page:** Meta, Google Calendar, WhatsApp, backups, last restore test in one place + e-mail to the owner when something breaks | 1 | |
+| 2.2 | **E1 health page:** Meta, Google Calendar, WhatsApp, backups, last restore test in one place + e-mail to the owner when something breaks | 1 | ✅ 2026-12-12 — Settings → System check (`core:system_check`, Owner) now has **Connections**: `core.services.system_check.check_connections` (backups, restore test, Meta, Google, WhatsApp, lab mailbox, from what each job records); daily 08:00 job `core.health_alert` → `alert_owner` e-mails the Owner(s) once a day when something is red. Needs `EMAIL_URL` on the server (`.env.example`); no retry buttons yet (each connection's own page has them) |
 | 2.3 | **G1 tests on phone and computer** (main paths clicked through automatically) | 1 | |
 | 2.4 | **G2 acceptance:** go through `ACCEPTANCE.md` with the clinic, fix what fails | 1 | |
 
