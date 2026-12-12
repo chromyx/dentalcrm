@@ -2,6 +2,7 @@
 
 from datetime import date
 from functools import wraps
+from types import SimpleNamespace
 
 from django.conf import settings
 from django.contrib import messages
@@ -74,7 +75,8 @@ def clinics(request):
             messages.success(request, _("Clinic added."))
             return redirect("core:clinics")
         messages.error(request, _("Write the clinic's name, its address (https://…) and its control key."))
-    rows = control.overview()
+    own = SimpleNamespace(own=True, pk=None, name=_("This copy"), url=request.build_absolute_uri("/").rstrip("/"))
+    rows = [(own, control.decorate(control.copy_status())), *control.overview()]
     return render(request, "core/clinics.html", {"rows": rows, "nav_active": "settings",
                                                  "grace_days": settings.PAID_GRACE_DAYS})
 
@@ -96,6 +98,22 @@ def clinic_paid_until(request, pk):
     else:
         messages.success(request, _("%(clinic)s is now paid until %(date)s.") % {
             "clinic": clinic.name, "date": now.strftime("%d.%m.%Y") if now else "-"})
+    return redirect("core:clinics")
+
+
+@operator_required
+@require_POST
+def own_paid_until(request):
+    """The operator's own copy (DREAM's) on the same page, without a key: its date is set directly."""
+    value = request.POST.get("paid_until", "").strip()
+    try:
+        new = date.fromisoformat(value) if value else None
+    except ValueError:
+        messages.error(request, _("Choose a date."))
+        return redirect("core:clinics")
+    now = control.set_paid_until(new)
+    messages.success(request, _("%(clinic)s is now paid until %(date)s.") % {
+        "clinic": _("This copy"), "date": now.strftime("%d.%m.%Y") if now else "-"})
     return redirect("core:clinics")
 
 

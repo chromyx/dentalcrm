@@ -101,12 +101,15 @@ def _call(clinic, path, data=None):
 
 
 def fetch(clinic):
-    """One clinic's status, or {"error": ...}, with what the page shows worked out: the last 4 weeks added up, the
-    names of red connections, dates as dates."""
+    """One clinic's status, or {"error": ...}."""
     try:
-        status = _call(clinic, "/kartela/status/")
+        return decorate(_call(clinic, "/kartela/status/"))
     except ControlError as exc:
         return {"error": str(exc)}
+
+
+def decorate(status):
+    """What the page shows worked out: the last 4 weeks added up, the names of red connections, dates as dates."""
     weeks = status.get("weeks") or []
     status["totals"] = {k: sum(w.get(k, 0) for w in weeks) for k in ("patients", "visits", "receipts", "payments", "logins")}
     status["red"] = [c["name"] for c in status.get("checks") or [] if not c.get("ok")]

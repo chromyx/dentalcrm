@@ -25,20 +25,20 @@ charge, adding a clinic, what is left in order).
 ## B. Company and paperwork (start now; weeks)
 
 - [x] Company (shpk) with a NIPT and a bank account (2026-12-13).
-- [x] Accountant found (2026-12-13). Still ask: VAT on Kartela's invoices to clinics; dental care VAT-exempt?
+- [x] Accountant found (2026-12-13). Kartela's invoices carry **no VAT** ("pa TVSH"). Business: **Denilda Turhani,
+      NIPT M11524019A**, Rruga e Kavajës, Tiranë (building number still to write in `docs/legal/`).
 - [ ] `kartela.al`: AKEP e-mailed (2026-12-13); when it arrives, `DOMAIN_AND_WEBSITE.md` C (one evening).
 - [ ] Terms of use + data processing agreement (law 124/2024): drafts ready in `docs/legal/` (2026-12-13): fill the
       [BRACKETS], a lawyer reads them once, DREAM signs first.
 - [ ] Name check "Kartela" (trademark, domain such as kartela.al).
 - [ ] Price decided (see HOW_TO_SELL.md).
 - [ ] Meta App Review / Google verification only if other clinics need Meta leads or Google Calendar.
-- [ ] **Control page** (`DOMAIN_AND_WEBSITE.md` B, 10 min): `KARTELA_CONTROL_KEY` + `KARTELA_OPERATOR=true` on DREAM,
-      Redeploy, Settings → Kartela clinics → add DREAM.
+- [ ] **Control page** (`DOMAIN_AND_WEBSITE.md` B, 5 min): `KARTELA_OPERATOR=true` on DREAM's CRM in Coolify,
+      Redeploy; Settings → Kartela clinics shows DREAM as "This copy".
 - [ ] **Invoices to clinics** (fiscal, like C): your accountant. When one is paid: Settings → Kartela clinics → that
       clinic → Set the date (no Redeploy). Without a date a copy never pauses.
-- [ ] **Website** (owner confirmed it 2026-12-13): company/NIPT/address in `window.KARTELA` (or send them to Claude),
-      check the prices (€39 / €79), then Coolify → new resource, `DOMAIN_AND_WEBSITE.md` A →
-      `https://kartela.2.28.204.105.sslip.io`; moves to kartela.al in part C.
+- [ ] **Website** (company, NIPT, address and "pa TVSH" filled 2026-12-13): Coolify → new resource,
+      `DOMAIN_AND_WEBSITE.md` A → `https://kartela.2.28.204.105.sslip.io`; moves to kartela.al in part C.
 - [ ] **Demo site** (3.4): a cheap copy made with `new_clinic demo --demo` (NEW_CLINIC.md), then `load_local_demo`.
 - [ ] **Health e-mails** (2.2): `EMAIL_URL` in Coolify for DREAM (Gmail app password), then Settings → System check.
 - [ ] **Pilot** (Stage 4, `docs/PILOT.md`): choose the clinic (D3); in its Coolify set `DEVELOPER_EMAIL` and `EMAIL_URL`

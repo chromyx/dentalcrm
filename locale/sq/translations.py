@@ -2056,7 +2056,6 @@ SQ.update({  # 2026-12-13: 5.2/5.3 Kartela's control page
     'Paid until': 'Paguar deri më',
     'Set the date': 'Vendos datën',
     'Remove from this page': 'Hiqe nga kjo faqe',
-    "No clinic yet. Add the first one below (DREAM's own copy too, with its own key).": 'Ende asnjë klinikë. Shtoni të parën më poshtë (edhe kopjen e DREAM, me çelësin e vet).',
     'Add a clinic': 'Shto një klinikë',
     "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic writes it into clinics/<name>.env). It is stored encrypted and never shown again.": 'Çelësi i kontrollit është KARTELA_CONTROL_KEY në cilësimet e asaj klinike (new_clinic e shkruan në clinics/<emri>.env). Ruhet i koduar dhe nuk shfaqet më.',
     'Control key': 'Çelësi i kontrollit',
@@ -2064,6 +2063,11 @@ SQ.update({  # 2026-12-13: 5.2/5.3 Kartela's control page
 })
 
 PLURALS.update({'%(n)s open note to Kartela.': ('%(n)s shënim i hapur për Kartelën.', '%(n)s shënime të hapura për Kartelën.')})
+
+SQ.update({  # 2026-12-13: the operator's own copy on Kartela clinics
+    'This copy': 'Kjo kopje',
+    'No other clinic yet: add the first one below.': 'Ende asnjë klinikë tjetër: shtoni të parën më poshtë.',
+})
 
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")

@@ -7,7 +7,7 @@ nenet e sakta të ligjit shqiptar që duhen cituar. Fushat në [KLLAPA] plotëso
 ---
 
 Kjo marrëveshje është pjesë e Kushteve të përdorimit të Kartelës ndërmjet **[EMRI I KLINIKËS]** ("Klinika",
-**kontrolluesi**) dhe **[EMRI I SHOQËRISË] sh.p.k.** ("Kartela", **përpunuesi**).
+**kontrolluesi**) dhe **Denilda Turhani**, NIPT M11524019A ("Kartela", **përpunuesi**).
 
 ## 1. Çfarë përpunohet
 
@@ -101,7 +101,7 @@ ligjore.
 
 | Për Kartelën | Për Klinikën |
 |---|---|
-| [EMRI], [TELEFONI], [E-MAILI] | [EMRI], [TELEFONI], [E-MAILI] |
+| Denilda Turhani, +355 68 303 3333, [E-MAILI] | [EMRI], [TELEFONI], [E-MAILI] |
 
 Bërë në [VENDI], më [DATA].
 

@@ -133,8 +133,8 @@ clinics at `<name>.kartela.al`, monthly invoice + paid-until date). **Stage 5 �
 (`docs/legal/`), Settings → **Kartela clinics** (`core:clinics`, only with `KARTELA_OPERATOR=true`; each copy answers
 with its `KARTELA_CONTROL_KEY`), website container (`website/Dockerfile`). **The owner has a company (NIPT), bank
 account and accountant; `kartela.al` asked from AKEP.** Until the domain: website at `kartela.2.28.204.105.sslip.io`,
-then the move in `docs/DOMAIN_AND_WEBSITE.md` C. **Next:** the owner's parts A + B of `DOMAIN_AND_WEBSITE.md`; Claude:
-the company name/NIPT into the website footer and the [BRACKETS] of `docs/legal/` when the owner sends them, 4.6
+then the move in `docs/DOMAIN_AND_WEBSITE.md` C. **Next:** the owner's parts A + B of `DOMAIN_AND_WEBSITE.md` (website resource in Coolify;
+`KARTELA_OPERATOR=true` on DREAM); Claude: building number/IBAN/e-mail into `docs/legal/` when sent, 4.6
 weekly fixes from DREAM's notes (Settings → Notes to Kartela), the design pass (Kartela look in the app); 3.7 videos wait
 for the owner's voice choice. The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
@@ -166,6 +166,11 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   data travels); **5.4** `website/Dockerfile` + `nginx.conf` for Coolify, footer shows company/NIPT/address once filled.
   `docs/DOMAIN_AND_WEBSITE.md`: A website today, B control page, C the kartela.al move, D company. EN/IT/SQ texts;
   595 tests (`apps/core/tests/test_control.py`). Cloud session: PostgreSQL 16 + gettext installed locally to run tests.
+  Later the same day: owner gave the business (**Denilda Turhani, NIPT M11524019A, Rruga e Kavajës, Tiranë**; Kartela's
+  invoices **pa TVSH**) → website footer + prices "pa TVSH", Kartela's side of `docs/legal/` filled (building number,
+  IBAN, e-mail still [BRACKETS]). The operator's own copy is now the first card ("This copy", `core:own_paid_until`),
+  so DREAM needs only `KARTELA_OPERATOR=true`. Owner redeployed (new pages live). Coolify itself not touched: this
+  session has no browser/PC control and the credential form refuses the sslip.io host; 596 tests.
 - **2026-12-12** — Owner redeployed and asked: no share % for doctors (removed: `Doctor.share_pct` clinic 0009,
   `ClinicSettings.referral_pct` core 0018); the "% for the patient's own doctor" is now on each patient
   (`Person.referral_pct`, people 0016, Details → Edit): a doctor who works on another doctor's patient owes that % of

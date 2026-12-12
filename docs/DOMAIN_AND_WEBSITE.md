@@ -17,9 +17,8 @@ is there, part C moves everything in one evening. Nothing in the code has to cha
 
 The website is `website/index.html`; `website/Dockerfile` serves it with a tiny web server (nginx).
 
-1. **Your company in the footer:** in `website/index.html`, near the top, the line `window.KARTELA = {...}`: fill
-   `company` (e.g. `"Kartela sh.p.k."`), `nipt` and `address` (or send them to Claude). A business website shows them.
-   Check the prices in the page (€39 / €79) while you are there.
+1. ✅ (2026-12-13) The footer shows **Denilda Turhani · NIPT M11524019A · Rruga e Kavajës, Tiranë** (`window.KARTELA`
+   at the top of `website/index.html`); prices €39 / €79 a month **pa TVSH** (Kartela's invoices carry no VAT).
 2. **Coolify** → your project → **+ New** → **Private Repository (with GitHub App)** → `chromyx/dentalcrm`,
    branch **main**.
 3. **Build Pack: Dockerfile**. **Base Directory: `/website`**. **Ports Exposes: `80`**. Continue.
@@ -31,14 +30,12 @@ The website is `website/index.html`; `website/Dockerfile` serves it with a tiny 
 
 From now on the paid-until date is set **on a page**, not in Coolify, and you see every clinic on one page.
 
-1. Make a long random key on your PC (any password manager can make one, 40+ characters, letters and digits).
-2. Coolify → **DREAM's CRM** → Environment Variables: add `KARTELA_CONTROL_KEY` = that key, and
-   `KARTELA_OPERATOR` = `true` (only on DREAM's copy: it holds the page). **Redeploy**.
-3. DREAM's CRM → **Settings → Kartela clinics** → Add a clinic: `DREAM Dental`,
-   `https://dentalcrm.2.28.204.105.sslip.io`, the key from step 1. You now see DREAM's health, last 4 weeks and
-   "No paid-until date: never paused" (DREAM never pauses until you give it a date).
-4. Every new clinic: `new_clinic` writes its own `KARTELA_CONTROL_KEY` into `clinics/<name>.env`; add it here the same
-   way (its checklist, step 11, says so). **When a clinic pays:** this page → its date → **Set the date**. No Redeploy.
+1. Coolify → **DREAM's CRM** → Environment Variables: add `KARTELA_OPERATOR` = `true` (only on DREAM's copy: it holds
+   the page). **Redeploy**.
+2. DREAM's CRM → **Settings → Kartela clinics**: the first card is **This copy** (DREAM itself, no key needed): its
+   health, last 4 weeks and "No paid-until date: never paused" (DREAM never pauses until you give it a date).
+3. Every new clinic: `new_clinic` writes its own `KARTELA_CONTROL_KEY` into `clinics/<name>.env`; on this page press
+   **Add a clinic** with its name, address and that key (its checklist, step 11, says so). **When a clinic pays:** this page → its date → **Set the date**. No Redeploy.
    `PAID_UNTIL` in Coolify still works as a fallback, but a date set on this page wins.
 
 ## C. When kartela.al arrives (one evening)
@@ -55,8 +52,7 @@ From now on the paid-until date is set **on a page**, not in Coolify, and you se
 4. **DREAM's CRM:** `KARTELA_RUNDOWN.md` §3a, steps 2–7 (add `https://dream.kartela.al:8000` next to the old domain;
    add it to `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, keeping the old values; Redeploy; Google Calendar
    redirect; phones; UptimeRobot).
-5. **Control page:** Settings → Kartela clinics → remove DREAM's old line and add it again with
-   `https://dream.kartela.al` and the same key.
+5. **Control page:** nothing to do (DREAM is "This copy"); other clinics already live at `<name>.kartela.al`.
 6. **Coolify's own address** (optional): Coolify → Settings → Instance's Domain → `https://coolify.kartela.al`.
 7. **E-mail** (optional, free): Cloudflare → Email Routing → `info@kartela.al` → your Gmail. Then put it in the
    website (`email` in `window.KARTELA`) and in `DEVELOPER_EMAIL` on each copy.
@@ -64,8 +60,8 @@ From now on the paid-until date is set **on a page**, not in Coolify, and you se
 
 ## D. With the company in place
 
-- **Terms + data processing agreement:** drafts in `docs/legal/` (Albanian). Fill the [BRACKETS] (company, NIPT,
-  IBAN, the clinic) and have a lawyer read them once. DREAM signs them first, as customer no. 1.
+- **Terms + data processing agreement:** drafts in `docs/legal/` (Albanian), Kartela's side filled (Denilda Turhani,
+  NIPT M11524019A, pa TVSH). Still to fill: the building number on Rruga e Kavajës, IBAN and bank, the e-mail, then
+  each clinic's own details; a lawyer reads them once. DREAM signs them first, as customer no. 1.
 - **Invoices to clinics:** your accountant issues them (fiscal). When one is paid: the control page (B) → Set the date.
-- **VAT:** ask the accountant whether Kartela's invoices carry VAT (then add "+ TVSH" to the prices on the website and
-  in the terms, 2.1).
+- **VAT:** Kartela's invoices carry no VAT (owner, 2026-12-13): "pa TVSH" on the website and in the terms, 2.1.

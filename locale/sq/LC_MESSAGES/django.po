@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:28+0100\n"
+"POT-Creation-Date: 2026-12-12 15:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1237,29 +1237,33 @@ msgstr "Kjo kopje e Kartelës është pezulluar sepse abonimi nuk u rinovua. Gji
 msgid "The login page had been open too long. Please log in again."
 msgstr "Faqja e hyrjes ishte e hapur shumë gjatë. Ju lutem hyni përsëri."
 
-#: apps/core/views_control.py:74
+#: apps/core/views_control.py:75
 msgid "Clinic added."
 msgstr "Klinika u shtua."
 
-#: apps/core/views_control.py:76
+#: apps/core/views_control.py:77
 msgid "Write the clinic's name, its address (https://…) and its control key."
 msgstr "Shkruani emrin e klinikës, adresën e saj (https://…) dhe çelësin e kontrollit."
 
-#: apps/core/views_control.py:90
+#: apps/core/views_control.py:78 apps/core/views_control.py:116
+msgid "This copy"
+msgstr "Kjo kopje"
+
+#: apps/core/views_control.py:92 apps/core/views_control.py:112
 msgid "Choose a date."
 msgstr "Zgjidhni një datë."
 
-#: apps/core/views_control.py:95
+#: apps/core/views_control.py:97
 #, python-format
 msgid "%(clinic)s did not take the date: %(reason)s"
 msgstr "%(clinic)s nuk e mori datën: %(reason)s"
 
-#: apps/core/views_control.py:97
+#: apps/core/views_control.py:99 apps/core/views_control.py:115
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s tani është paguar deri më %(date)s."
 
-#: apps/core/views_control.py:107
+#: apps/core/views_control.py:125
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s u hoq nga faqja e kontrollit (kopja e saj vazhdon të punojë)."
@@ -1932,7 +1936,7 @@ msgctxt "expense status"
 msgid "Cancelled"
 msgstr "Anuluar"
 
-#: apps/finance/models.py:134 templates/core/clinics.html:52
+#: apps/finance/models.py:134 templates/core/clinics.html:51
 msgid "Clinic"
 msgstr "Klinika"
 
@@ -4437,7 +4441,7 @@ msgid "Quick navigation"
 msgstr "Lëvizje e shpejtë"
 
 #: templates/base.html:78 templates/catalogue/service_list.html:15
-#: templates/core/clinics.html:55
+#: templates/core/clinics.html:54
 msgid "Add"
 msgstr "Shto"
 
@@ -5201,28 +5205,26 @@ msgid "Remove from this page"
 msgstr "Hiqe nga kjo faqe"
 
 #: templates/core/clinics.html:44
-msgid ""
-"No clinic yet. Add the first one below (DREAM's own copy too, with its own "
-"key)."
-msgstr "Ende asnjë klinikë. Shtoni të parën më poshtë (edhe kopjen e DREAM, me çelësin e vet)."
+msgid "No other clinic yet: add the first one below."
+msgstr "Ende asnjë klinikë tjetër: shtoni të parën më poshtë."
 
-#: templates/core/clinics.html:48
+#: templates/core/clinics.html:47
 msgid "Add a clinic"
 msgstr "Shto një klinikë"
 
-#: templates/core/clinics.html:49
+#: templates/core/clinics.html:48
 msgid ""
 "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic "
 "writes it into clinics/<name>.env). It is stored encrypted and never shown "
 "again."
 msgstr "Çelësi i kontrollit është KARTELA_CONTROL_KEY në cilësimet e asaj klinike (new_clinic e shkruan në clinics/<emri>.env). Ruhet i koduar dhe nuk shfaqet më."
 
-#: templates/core/clinics.html:53 templates/documents/paper_file_review.html:87
+#: templates/core/clinics.html:52 templates/documents/paper_file_review.html:87
 #: templates/people/person_detail.html:202
 msgid "Address"
 msgstr "Adresa"
 
-#: templates/core/clinics.html:54
+#: templates/core/clinics.html:53
 msgid "Control key"
 msgstr "Çelësi i kontrollit"
 
@@ -8742,6 +8744,13 @@ msgstr "Shto takim"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
+
+#~ msgid ""
+#~ "No clinic yet. Add the first one below (DREAM's own copy too, with its "
+#~ "own key)."
+#~ msgstr ""
+#~ "Ende asnjë klinikë. Shtoni të parën më poshtë (edhe kopjen e DREAM, me "
+#~ "çelësin e vet)."
 
 #~ msgid ""
 #~ "+ on a day books an appointment. Each doctor has their own colour. Calls "

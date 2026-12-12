@@ -134,7 +134,7 @@ def test_add_a_clinic_see_it_and_set_its_date(client, django_user_model, monkeyp
     assert "Paid until 28.02.2027" in client.get(page).content.decode()
 
     client.post(reverse("core:clinic_archive", args=[clinic.pk]))
-    assert ManagedClinic.objects.get().archived_at and "No clinic yet" in client.get(page).content.decode()
+    assert ManagedClinic.objects.get().archived_at and "No other clinic yet" in client.get(page).content.decode()
 
 
 @override_settings(KARTELA_OPERATOR=True, KARTELA_CONTROL_KEY="")
@@ -148,3 +148,13 @@ def test_a_copy_that_does_not_answer_is_shown_red_and_keeps_its_date(client, dja
     assert not Subscription.objects.exists()
     client.post(reverse("core:clinics"), {"name": "No address", "url": "smile", "key": KEY})
     assert ManagedClinic.objects.count() == 1
+
+
+@override_settings(KARTELA_OPERATOR=True, KARTELA_CONTROL_KEY="", PAID_UNTIL=None)
+def test_the_operators_own_copy_is_on_the_page_without_a_key(client, django_user_model):
+    client.force_login(django_user_model.objects.create_superuser("owner", password="x" * 12))
+    html = client.get(reverse("core:clinics")).content.decode()
+    assert "This copy" in html and "never paused" in html and "No other clinic yet" in html
+    client.post(reverse("core:own_paid_until"), {"paid_until": "2027-05-31"})
+    assert Subscription.objects.get().paid_until == date(2027, 5, 31)
+    assert "Paid until 31.05.2027" in client.get(reverse("core:clinics")).content.decode()

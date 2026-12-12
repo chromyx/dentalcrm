@@ -7,7 +7,7 @@ nënshkrimit. Teksti përshkruan atë që Kartela bën realisht sot; nëse progr
 
 **Ndërmjet:**
 
-1. **[EMRI I SHOQËRISË] sh.p.k.**, NIPT [NIPT], me seli në [ADRESA], e përfaqësuar nga [EMRI, MBIEMRI],
+1. **Denilda Turhani**, NIPT **M11524019A**, me adresë në Rruga e Kavajës, [GODINA / NR.], Tiranë,
    në vijim **"Kartela"**; dhe
 2. **[EMRI I KLINIKËS]**, NIPT [NIPT I KLINIKËS], me seli në [ADRESA E KLINIKËS], e përfaqësuar nga
    [EMRI, MBIEMRI], në vijim **"Klinika"**.
@@ -36,7 +36,8 @@ lidhë vetë (p.sh. Google Calendar, Meta, WhatsApp) dhe kostot e tyre.
 
 ## 2. Çmimi dhe pagesa
 
-2.1. Çmimi: **[€39 / €79] në muaj** [+ TVSH nëse aplikohet], ose **[10 × çmimi mujor] në vit**. Vendosja:
+2.1. Çmimi: **[€39 / €79] në muaj, pa TVSH** (Kartela nuk aplikon TVSH në faturat e saj), ose
+**[10 × çmimi mujor] në vit**, pa TVSH. Vendosja:
 **[falas / € ...] një herë**.
 
 2.2. Pagesa bëhet **paraprakisht**, me transfertë bankare në llogarinë e Kartelës
@@ -140,5 +141,5 @@ Bërë në [VENDI], më [DATA], në dy kopje.
 
 | Për Kartelën | Për Klinikën |
 |---|---|
-| [EMRI, MBIEMRI] | [EMRI, MBIEMRI] |
+| Denilda Turhani | [EMRI, MBIEMRI] |
 | Nënshkrimi: | Nënshkrimi: |

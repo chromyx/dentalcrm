@@ -29,20 +29,19 @@
       {% elif st.billing == "paused" %}<span class="pill" style="background:#fee2e2;color:#991b1b">{% translate "paused" %}</span>{% endif %}
     </p>
   {% endif %}
-  <form method="post" action="{% url 'core:clinic_paid_until' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+  <form method="post" action="{% if clinic.own %}{% url 'core:own_paid_until' %}{% else %}{% url 'core:clinic_paid_until' clinic.pk %}{% endif %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
     {% csrf_token %}
-    <div class="field" style="margin:0"><label for="paid-{{ clinic.pk }}">{% translate "Paid until" %}</label>
-      <input id="paid-{{ clinic.pk }}" type="date" name="paid_until" value="{{ st.paid_until|date:'Y-m-d' }}"></div>
+    <div class="field" style="margin:0"><label for="paid-{{ clinic.pk|default:'own' }}">{% translate "Paid until" %}</label>
+      <input id="paid-{{ clinic.pk|default:'own' }}" type="date" name="paid_until" value="{{ st.paid_until|date:'Y-m-d' }}"></div>
     <button class="btn primary" type="submit">{% translate "Set the date" %}</button>
   </form>
-  <form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" style="margin-top:10px">
+  {% if not clinic.own %}<form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" style="margin-top:10px">
     {% csrf_token %}
     <button class="btn small" type="submit">{% translate "Remove from this page" %}</button>
-  </form>
+  </form>{% endif %}
 </section>
-{% empty %}
-<p class="card muted">{% translate "No clinic yet. Add the first one below (DREAM's own copy too, with its own key)." %}</p>
 {% endfor %}
+{% if rows|length == 1 %}<p class="card muted">{% translate "No other clinic yet: add the first one below." %}</p>{% endif %}
 
 <section class="card">
   <h2 style="margin-top:0">{% translate "Add a clinic" %}</h2>

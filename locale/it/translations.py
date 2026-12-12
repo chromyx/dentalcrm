@@ -2177,13 +2177,17 @@ IT.update({  # 2026-12-13: 5.2/5.3 Kartela's control page
     'Paid until': 'Pagato fino al',
     'Set the date': 'Imposta la data',
     'Remove from this page': 'Togli da questa pagina',
-    "No clinic yet. Add the first one below (DREAM's own copy too, with its own key).": 'Ancora nessuna clinica. Aggiungi la prima qui sotto (anche la copia di DREAM, con la sua chiave).',
     'Add a clinic': 'Aggiungi una clinica',
     "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic writes it into clinics/<name>.env). It is stored encrypted and never shown again.": 'La chiave di controllo è KARTELA_CONTROL_KEY nelle impostazioni di quella clinica (new_clinic la scrive in clinics/<nome>.env). Viene salvata cifrata e non viene più mostrata.',
     'Control key': 'Chiave di controllo',
     "Every clinic's copy: health, usage, paid until": 'La copia di ogni clinica: stato, utilizzo, pagato fino al',
 })
 PLURALS.update({'%(n)s open note to Kartela.': ('%(n)s nota aperta a Kartela.', '%(n)s note aperte a Kartela.')})
+
+IT.update({  # 2026-12-13: the operator's own copy on Kartela clinics
+    'This copy': 'Questa copia',
+    'No other clinic yet: add the first one below.': "Ancora nessun'altra clinica: aggiungi la prima qui sotto.",
+})
 
 if __name__ == "__main__":
     untranslated, unused = run()

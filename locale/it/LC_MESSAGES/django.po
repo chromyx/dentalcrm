@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:28+0100\n"
+"POT-Creation-Date: 2026-12-12 15:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1237,29 +1237,33 @@ msgstr "Questa copia di Kartela è in pausa perché l'abbonamento non è stato r
 msgid "The login page had been open too long. Please log in again."
 msgstr "La pagina di accesso era aperta da troppo tempo. Accedi di nuovo."
 
-#: apps/core/views_control.py:74
+#: apps/core/views_control.py:75
 msgid "Clinic added."
 msgstr "Clinica aggiunta."
 
-#: apps/core/views_control.py:76
+#: apps/core/views_control.py:77
 msgid "Write the clinic's name, its address (https://…) and its control key."
 msgstr "Scrivi il nome della clinica, il suo indirizzo (https://…) e la sua chiave di controllo."
 
-#: apps/core/views_control.py:90
+#: apps/core/views_control.py:78 apps/core/views_control.py:116
+msgid "This copy"
+msgstr "Questa copia"
+
+#: apps/core/views_control.py:92 apps/core/views_control.py:112
 msgid "Choose a date."
 msgstr "Scegli una data."
 
-#: apps/core/views_control.py:95
+#: apps/core/views_control.py:97
 #, python-format
 msgid "%(clinic)s did not take the date: %(reason)s"
 msgstr "%(clinic)s non ha preso la data: %(reason)s"
 
-#: apps/core/views_control.py:97
+#: apps/core/views_control.py:99 apps/core/views_control.py:115
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s ora è pagata fino al %(date)s."
 
-#: apps/core/views_control.py:107
+#: apps/core/views_control.py:125
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s è stata tolta dalla pagina di controllo (la sua copia continua a funzionare)."
@@ -1932,7 +1936,7 @@ msgctxt "expense status"
 msgid "Cancelled"
 msgstr "Annullata"
 
-#: apps/finance/models.py:134 templates/core/clinics.html:52
+#: apps/finance/models.py:134 templates/core/clinics.html:51
 msgid "Clinic"
 msgstr "Clinica"
 
@@ -4437,7 +4441,7 @@ msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
 #: templates/base.html:78 templates/catalogue/service_list.html:15
-#: templates/core/clinics.html:55
+#: templates/core/clinics.html:54
 msgid "Add"
 msgstr "Aggiungi"
 
@@ -5201,28 +5205,26 @@ msgid "Remove from this page"
 msgstr "Togli da questa pagina"
 
 #: templates/core/clinics.html:44
-msgid ""
-"No clinic yet. Add the first one below (DREAM's own copy too, with its own "
-"key)."
-msgstr "Ancora nessuna clinica. Aggiungi la prima qui sotto (anche la copia di DREAM, con la sua chiave)."
+msgid "No other clinic yet: add the first one below."
+msgstr "Ancora nessun'altra clinica: aggiungi la prima qui sotto."
 
-#: templates/core/clinics.html:48
+#: templates/core/clinics.html:47
 msgid "Add a clinic"
 msgstr "Aggiungi una clinica"
 
-#: templates/core/clinics.html:49
+#: templates/core/clinics.html:48
 msgid ""
 "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic "
 "writes it into clinics/<name>.env). It is stored encrypted and never shown "
 "again."
 msgstr "La chiave di controllo è KARTELA_CONTROL_KEY nelle impostazioni di quella clinica (new_clinic la scrive in clinics/<nome>.env). Viene salvata cifrata e non viene più mostrata."
 
-#: templates/core/clinics.html:53 templates/documents/paper_file_review.html:87
+#: templates/core/clinics.html:52 templates/documents/paper_file_review.html:87
 #: templates/people/person_detail.html:202
 msgid "Address"
 msgstr "Indirizzo"
 
-#: templates/core/clinics.html:54
+#: templates/core/clinics.html:53
 msgid "Control key"
 msgstr "Chiave di controllo"
 
@@ -8742,6 +8744,13 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid ""
+#~ "No clinic yet. Add the first one below (DREAM's own copy too, with its "
+#~ "own key)."
+#~ msgstr ""
+#~ "Ancora nessuna clinica. Aggiungi la prima qui sotto (anche la copia di "
+#~ "DREAM, con la sua chiave)."
 
 #~ msgid ""
 #~ "+ on a day books an appointment. Each doctor has their own colour. Calls "
