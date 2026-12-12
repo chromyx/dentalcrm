@@ -22,3 +22,11 @@ def health_alert():
     from .services.system_check import alert_owner
 
     return alert_owner()
+
+
+@shared_task(name="core.demo_reset")
+def demo_reset():
+    """3.4: the demo copy starts each day clean (only scheduled when DEMO_SITE=true)."""
+    from django.core.management import call_command
+
+    call_command("load_local_demo", "--reset")

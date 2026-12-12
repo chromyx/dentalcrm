@@ -48,6 +48,16 @@ services:
     <<: *app
     command: celery -A config worker --beat --schedule /tmp/celerybeat-schedule --loglevel=info --concurrency=2
 
+  # Browser tests (PLAN_TO_SELL 2.3), only when asked for: docker compose --profile e2e run --rm e2e
+  e2e:
+    <<: *app
+    build: {context: ., dockerfile: e2e/Dockerfile}
+    profiles: ["e2e"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DATABASE_URL: postgres://dentalcrm:${POSTGRES_PASSWORD}@db:5432/dentalcrm_e2e  # own test database: runs beside pytest
+    command: pytest e2e -p no:cacheprovider
+
 volumes:
   pgdata:
   private_media:

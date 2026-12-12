@@ -16,9 +16,14 @@ def navigation(request):
     if not international:
         # shortcut: only the menu changes, old links still open; block the pages too if a clinic asks
         items = [item for item in items if item.slug not in INTERNATIONAL_SLUGS]
+    from .subscription import status
+
     slug = active_slug(request)
+    billing, billing_date = status()
     return {"nav_items": items, "nav_active": slug, "nav_counts": SimpleLazyObject(_counts),
-            "is_admin": admin, "international_part": international, "page_help": HELP.get(slug)}
+            "is_admin": admin, "international_part": international, "page_help": HELP.get(slug),
+            "billing": billing if (billing != "due" or request.user.is_superuser) and (admin or billing == "paused") else None,
+            "billing_date": billing_date}
 
 
 INTERNATIONAL_SLUGS = {"leads", "campaigns"}  # the part a local-only clinic switches off (plan 2026-12-11, D7)

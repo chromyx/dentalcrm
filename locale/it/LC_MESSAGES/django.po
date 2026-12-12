@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 14:06+0100\n"
+"POT-Creation-Date: 2026-12-12 14:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1072,7 +1072,7 @@ msgid "note"
 msgstr "nota"
 
 #: apps/core/navigation.py:25 apps/people/models.py:346 templates/base.html:44
-#: templates/base.html:64 templates/clinic/home.html:85
+#: templates/base.html:67 templates/clinic/home.html:85
 #: templates/people/coming_up.html:6 templates/people/today.html:3
 #: templates/people/today.html:4 templates/people/today.html:7
 #: templates/visits/day.html:10
@@ -1080,7 +1080,7 @@ msgid "Today"
 msgstr "Oggi"
 
 #: apps/core/navigation.py:26 apps/marketing/lead_excel.py:245
-#: apps/marketing/models.py:124 templates/base.html:66
+#: apps/marketing/models.py:124 templates/base.html:69
 #: templates/core/data.html:20 templates/marketing/campaigns.html:26
 #: templates/marketing/campaigns.html:59 templates/people/lead_form.html:6
 #: templates/people/lead_list.html:3 templates/people/lead_list.html:4
@@ -1088,7 +1088,7 @@ msgstr "Oggi"
 msgid "Leads"
 msgstr "Contatti"
 
-#: apps/core/navigation.py:27 templates/base.html:75
+#: apps/core/navigation.py:27 templates/base.html:78
 #: templates/finance/doctors.html:39 templates/finance/my_money.html:31
 #: templates/finance/statement_pdf.html:38
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
@@ -1111,7 +1111,7 @@ msgstr "Preventivi"
 msgid "Finances"
 msgstr "Finanze"
 
-#: apps/core/navigation.py:30 templates/base.html:71
+#: apps/core/navigation.py:30 templates/base.html:74
 #: templates/core/settings.html:33 templates/gcal/google.html:7
 #: templates/people/today.html:68 templates/visits/book.html:6
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
@@ -1196,6 +1196,12 @@ msgid ""
 "Clinic details, doctors, price list, users and backups. Start with “Getting "
 "started”: it lists what is still missing."
 msgstr "Dati della clinica, medici, listino, utenti e backup. Inizia da “Per iniziare”: elenca ciò che manca ancora."
+
+#: apps/core/subscription.py:53 templates/base.html:55
+msgid ""
+"This copy of Kartela is paused because the subscription was not renewed. "
+"Everything can still be read and downloaded; to save again, contact Kartela."
+msgstr "Questa copia di Kartela è in pausa perché l'abbonamento non è stato rinnovato. Tutto si può ancora leggere e scaricare; per salvare di nuovo, contatta Kartela."
 
 #: apps/core/views.py:97
 msgid "The login page had been open too long. Please log in again."
@@ -3166,7 +3172,7 @@ msgstr "Da pagare"
 msgid "Patient created."
 msgstr "Paziente creato."
 
-#: apps/people/views.py:198 templates/base.html:80 templates/base.html:81
+#: apps/people/views.py:198 templates/base.html:83 templates/base.html:84
 #: templates/clinic/home.html:8 templates/clinic/receipt.html:18
 #: templates/clinic/register.html:3 templates/clinic/register.html:4
 #: templates/clinic/register.html:7 templates/people/patient_list.html:9
@@ -4305,26 +4311,38 @@ msgid ""
 msgstr "Copia di prova locale su questo computer: dati di esempio e pagamenti di prova, non i numeri reali della clinica."
 
 #: templates/base.html:53
+#, python-format
+msgid "The Kartela subscription runs until %(d)s: please renew it."
+msgstr "L'abbonamento a Kartela scade il %(d)s: rinnovalo per favore."
+
+#: templates/base.html:54
+#, python-format
+msgid ""
+"The Kartela subscription has ended. On %(d)s this copy will be paused: it "
+"can still be read, but nothing new can be saved."
+msgstr "L'abbonamento a Kartela è scaduto. Il %(d)s questa copia sarà messa in pausa: si potrà ancora leggere, ma non salvare nulla di nuovo."
+
+#: templates/base.html:56
 msgid "Help"
 msgstr "Aiuto"
 
-#: templates/base.html:61
+#: templates/base.html:64
 msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
-#: templates/base.html:73 templates/catalogue/service_list.html:15
+#: templates/base.html:76 templates/catalogue/service_list.html:15
 msgid "Add"
 msgstr "Aggiungi"
 
-#: templates/base.html:77 templates/catalogue/service_list.html:34
+#: templates/base.html:80 templates/catalogue/service_list.html:34
 msgid "More"
 msgstr "Altro"
 
-#: templates/base.html:81
+#: templates/base.html:84
 msgid "full form"
 msgstr "modulo completo"
 
-#: templates/base.html:82
+#: templates/base.html:85
 msgid "Find a person to log a contact"
 msgstr "Trova una persona per registrare un contatto"
 

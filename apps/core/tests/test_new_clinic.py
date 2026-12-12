@@ -14,5 +14,7 @@ def test_new_clinic_writes_keys_and_checklist_once(tmp_path, capsys):
     out = capsys.readouterr().out
     assert env["DJANGO_SECRET_KEY"] not in out and env["BACKUP_ENCRYPTION_KEY"] not in out
     assert "smile-dent-backups" in (tmp_path / "smile-dent.md").read_text()
+    call_command("new_clinic", "demo", domain="demo.kartela.al", demo=True, folder=str(tmp_path))
+    assert "DEMO_SITE=true" in (tmp_path / "demo.env").read_text()
     with pytest.raises(CommandError):  # the keys may already be in use: never overwritten
         call_command("new_clinic", "smile-dent", domain="crm.smile.al", folder=str(tmp_path))

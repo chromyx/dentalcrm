@@ -1,6 +1,6 @@
 """Settings shared by every environment. Secrets and per-machine values come from the environment (.env)."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 import environ
@@ -55,7 +55,12 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
+    "apps.core.subscription.PausedMiddleware",
 ]
+
+# 3.6 Billing: the date this clinic's copy is paid until (empty = never paused), then a grace period.
+PAID_UNTIL = date.fromisoformat(env("PAID_UNTIL")) if env("PAID_UNTIL", default="") else None  # YYYY-MM-DD
+PAID_GRACE_DAYS = env.int("PAID_GRACE_DAYS", default=14)
 
 # The admin lives at a non-obvious address set per server (spec §21); "admin/" only on this PC.
 ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
@@ -170,6 +175,12 @@ CELERY_BEAT_SCHEDULE = {
     "lab-mailbox": {"task": "clinic.lab_mailbox", "schedule": crontab(minute="*/5")},  # off until set up
     "health-alert": {"task": "core.health_alert", "schedule": crontab(hour=8, minute=0)},
 }
+
+# 3.4 Demo site: only the demo copy sets DEMO_SITE=true; its made-up clinic is rebuilt every night at 03:00.
+DEMO_SITE = env.bool("DEMO_SITE", default=False)
+DEMO_PASSWORD = env("DEMO_PASSWORD", default="")
+if DEMO_SITE:
+    CELERY_BEAT_SCHEDULE["demo-reset"] = {"task": "core.demo_reset", "schedule": crontab(hour=3, minute=0)}
 
 # E-mail out (health alerts to the Owner, 2.2). EMAIL_URL e.g. smtp+tls://user:app-password@smtp.gmail.com:587;
 # without it e-mails only go to the log.

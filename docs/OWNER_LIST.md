@@ -27,6 +27,12 @@ Claude's build work is in `docs/PLAN_TO_SELL.md`; this file is the owner's side.
 - [ ] Name check "Kartela" (trademark, domain such as kartela.al).
 - [ ] Price decided (see HOW_TO_SELL.md).
 - [ ] Meta App Review / Google verification only if other clinics need Meta leads or Google Calendar.
+- [ ] **Invoices to clinics** (fiscal, like C): Kartela only knows the paid-until date. Each month: send the invoice,
+      and when paid set `PAID_UNTIL` (YYYY-MM-DD) in that clinic's Coolify and Redeploy. Without it a copy never pauses.
+- [ ] **Website** (`website/index.html`, 3.5): check the prices (€39 / €79 written there now), then put it online for
+      free on Cloudflare Pages (drag the `website` folder) with the domain; the demo button opens WhatsApp.
+- [ ] **Demo site** (3.4): a cheap copy made with `new_clinic demo --demo` (NEW_CLINIC.md), then `load_local_demo`.
+- [ ] **Health e-mails** (2.2): `EMAIL_URL` in Coolify for DREAM (Gmail app password), then Settings → System check.
 
 ## C. Fiscal receipts — the owner's own project
 

@@ -50,6 +50,9 @@
     <main class="content">
       {% if is_local %}<div class="local-strip" role="note">{% translate "Local test copy on this computer: sample data and test payments, not the live clinic's numbers." %}</div>{% endif %}
       <div class="live-banner" id="live-banner" role="status" hidden></div>
+      {% if billing == "due" %}<div class="card warn small" role="note">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription runs until {{ d }}: please renew it.{% endblocktranslate %}</div>
+      {% elif billing == "overdue" %}<div class="card warn small" role="alert">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription has ended. On {{ d }} this copy will be paused: it can still be read, but nothing new can be saved.{% endblocktranslate %}</div>
+      {% elif billing == "paused" %}<div class="error" role="alert">{% translate "This copy of Kartela is paused because the subscription was not renewed. Everything can still be read and downloaded; to save again, contact Kartela." %}</div>{% endif %}
       {% if page_help %}<details class="page-help no-print"><summary aria-label="{% translate 'Help' %}">?</summary><p>{{ page_help }}</p></details>{% endif %}
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}

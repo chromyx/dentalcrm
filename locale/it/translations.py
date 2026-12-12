@@ -2100,6 +2100,12 @@ IT.update({  # 2026-12-12: 3.3 help on every page
     'Help': 'Aiuto',
 })
 
+IT.update({  # 2026-12-12: 3.6 subscription
+    'This copy of Kartela is paused because the subscription was not renewed. Everything can still be read and downloaded; to save again, contact Kartela.': "Questa copia di Kartela è in pausa perché l'abbonamento non è stato rinnovato. Tutto si può ancora leggere e scaricare; per salvare di nuovo, contatta Kartela.",
+    'The Kartela subscription runs until %(d)s: please renew it.': "L'abbonamento a Kartela scade il %(d)s: rinnovalo per favore.",
+    'The Kartela subscription has ended. On %(d)s this copy will be paused: it can still be read, but nothing new can be saved.': "L'abbonamento a Kartela è scaduto. Il %(d)s questa copia sarà messa in pausa: si potrà ancora leggere, ma non salvare nulla di nuovo.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

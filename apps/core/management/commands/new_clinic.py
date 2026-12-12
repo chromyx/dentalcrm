@@ -76,8 +76,10 @@ class Command(BaseCommand):
         parser.add_argument("--owner", default="owner", help="The clinic owner's login name.")
         parser.add_argument("--name", default="", help="The clinic's name, for the checklist.")
         parser.add_argument("--folder", default=str(Path(settings.BASE_DIR) / "clinics"))
+        parser.add_argument("--demo", action="store_true",
+                            help="The demo site (3.4): made-up patients rebuilt every night, login 'demo'.")
 
-    def handle(self, slug, domain, owner, name, folder, **options):
+    def handle(self, slug, domain, owner, name, folder, demo=False, **options):
         from django.utils import timezone
 
         slug = slugify(slug)
@@ -88,7 +90,10 @@ class Command(BaseCommand):
         env_file, md_file = out / f"{slug}.env", out / f"{slug}.md"
         if env_file.exists():
             raise CommandError(f"{env_file} already exists: its keys may be in use. Remove it by hand to start again.")
-        env_file.write_text("".join(f"{k}={v}\n" for k, v in env_lines(slug, domain, owner).items()), encoding="utf-8")
+        values = env_lines(slug, domain, owner)
+        if demo:  # after the first deploy: python manage.py load_local_demo; then every night by itself
+            values.update(DEMO_SITE="true", DEMO_PASSWORD=secrets.token_urlsafe(9))
+        env_file.write_text("".join(f"{k}={v}\n" for k, v in values.items()), encoding="utf-8")
         env_file.chmod(0o600)
         md_file.write_text(CHECKLIST.format(name=name or slug, slug=slug, domain=domain, owner=owner,
                                             today=timezone.localdate().isoformat()), encoding="utf-8")

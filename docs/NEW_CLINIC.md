@@ -18,6 +18,10 @@ It writes `clinics/<short-name>.env` (every Coolify variable, with **new** keys 
 Hetzner, Cloudflare and Backblaze give are left as FILL-IN) and `clinics/<short-name>.md` (the checklist below with
 their names filled in). `clinics/` is never committed; move the keys into the password manager.
 
+**Demo site** (3.4, for showing Kartela): `new_clinic demo --domain demo.<your-domain> --demo` adds `DEMO_SITE=true`
+and a `DEMO_PASSWORD` for the login **demo** (an Admin). After the first deploy run `python manage.py load_local_demo`
+in the container: 24 made-up Albanian patients with receipts, payments and appointments, rebuilt every night at 03:00.
+
 ## Checklist (about an hour)
 1. **Server:** Phases 1–2 of [DEPLOY.md](DEPLOY.md). Or, on an existing server, a **new Coolify project** named after the clinic.
 2. **Storage:** a new R2 bucket (`<clinic>-private`) and a new B2 bucket (`<clinic>-backups`), each with **its own keys**. Never reuse another clinic's.

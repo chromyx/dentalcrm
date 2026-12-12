@@ -1979,6 +1979,12 @@ SQ.update({  # 2026-12-12: 3.3 help on every page
     'Help': 'Ndihmë',
 })
 
+SQ.update({  # 2026-12-12: 3.6 subscription
+    'This copy of Kartela is paused because the subscription was not renewed. Everything can still be read and downloaded; to save again, contact Kartela.': 'Kjo kopje e Kartelës është pezulluar sepse abonimi nuk u rinovua. Gjithçka mund të lexohet dhe shkarkohet ende; për të ruajtur sërish, kontaktoni Kartelën.',
+    'The Kartela subscription runs until %(d)s: please renew it.': 'Abonimi i Kartelës vlen deri më %(d)s: ju lutem rinovojeni.',
+    'The Kartela subscription has ended. On %(d)s this copy will be paused: it can still be read, but nothing new can be saved.': 'Abonimi i Kartelës ka mbaruar. Më %(d)s kjo kopje do të pezullohet: do të lexohet ende, por nuk do të ruhet asgjë e re.',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

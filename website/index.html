@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartela — programi i klinikës dentare</title>
+<meta name="description" content="Kartela: pacientët, kartela dentare, takimet, faturat, paratë e doktorëve dhe kopjet rezervë, në një vend. Për klinikat dentare në Shqipëri.">
+<!-- 3.5 (PLAN_TO_SELL): one static page, no server needed (Cloudflare Pages, Netlify or any host).
+     The demo form opens WhatsApp with the message written; change the number and prices only here: -->
+<script>window.KARTELA = {whatsapp: "355683033333", email: "bergishkembi7@gmail.com"};</script>
+<style>
+  :root { --ink: #10292b; --muted: #4b6264; --teal: #0f6e6a; --teal-2: #13908a; --sand: #f4efe6; --line: #d9e2e1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+  a { color: var(--teal); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+  .logo { font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--teal); }
+  .btn { display: inline-block; background: var(--teal); color: #fff; padding: 13px 22px; border-radius: 10px; font-weight: 650;
+         text-decoration: none; border: 0; font-size: 17px; cursor: pointer; }
+  .btn:hover { background: var(--teal-2); }
+  .btn.ghost { background: transparent; color: var(--teal); border: 2px solid var(--teal); }
+  header .btn { padding: 8px 14px; font-size: 15px; white-space: nowrap; }
+  .hero { background: var(--sand); padding: 64px 0 72px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -.025em; max-width: 760px; }
+  .hero p { font-size: 20px; color: var(--muted); max-width: 640px; margin: 0 0 28px; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  section { padding: 64px 0; }
+  h2 { font-size: clamp(26px, 3.5vw, 36px); margin: 0 0 28px; letter-spacing: -.02em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: #fff; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .steps li { counter-increment: s; padding-left: 52px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border-radius: 50%;
+                      background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .price { text-align: left; }
+  .price .amount { font-size: 40px; font-weight: 800; letter-spacing: -.02em; }
+  .price .amount small { font-size: 17px; font-weight: 500; color: var(--muted); }
+  .price ul { padding-left: 20px; color: var(--muted); }
+  .price.main { border: 2px solid var(--teal); }
+  .note { color: var(--muted); font-size: 15px; margin-top: 18px; }
+  .demo { background: var(--ink); color: #fff; }
+  .demo h2 { color: #fff; }
+  .demo p { color: #c9d6d5; }
+  form { display: grid; gap: 12px; max-width: 520px; }
+  label { display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
+  input { font: inherit; padding: 12px 14px; border-radius: 10px; border: 1px solid #6c8584; background: #fff; color: var(--ink); }
+  footer { padding: 28px 0; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">Kar<span>tela</span></a>
+    <a class="btn ghost" href="#demo">Kërkoni një demo</a>
+  </header>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Klinika juaj dentare, e gjitha në një vend.</h1>
+    <p>Pacientët, kartela dentare, takimet, faturat, paratë e doktorëve dhe kopjet rezervë. Në kompjuter dhe në telefon, në shqip.</p>
+    <div class="actions">
+      <a class="btn" href="#demo">Kërkoni një demo falas</a>
+      <a class="btn ghost" href="#cmimi">Shihni çmimin</a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Çfarë bën Kartela</h2>
+    <div class="grid">
+      <div class="card"><h3>Pacient i ri në një minutë</h3><p>Emri, doktori, trajtimet me një prekje, pagesa: fatura printohet menjëherë, edhe në printerin 80mm.</p></div>
+      <div class="card"><h3>Kartela dentare</h3><p>Trajtimet sipas dhëmbit, alergjitë me të kuqe, fotot dhe radiografitë, shënimet e doktorit.</p></div>
+      <div class="card"><h3>Takimet</h3><p>Kalendari i javës, një kolonë për çdo doktor, kujtesat për kontrollin pas 3, 6 ose 12 muajsh.</p></div>
+      <div class="card"><h3>Paratë</h3><p>Kush pagoi, kush ka borxh dhe deri kur, shpenzimet e klinikës dhe sa fitoi çdo doktor.</p></div>
+      <div class="card"><h3>Preventivat</h3><p>Nga lista e çmimeve, me zbritje dhe këste, në PDF me logon tuaj, në shqip ose italisht.</p></div>
+      <div class="card"><h3>Të dhënat të sigurta</h3><p>Kopje rezervë e koduar çdo natë, e provuar çdo javë. Çdo klinikë ka kopjen e vet të programit.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--sand)">
+  <div class="wrap">
+    <h2>Si fillohet</h2>
+    <ol class="steps">
+      <li><strong>Demo 20 minuta</strong> në klinikën tuaj ose online.</li>
+      <li><strong>Një muaj falas</strong> me kopjen tuaj: ne sjellim pacientët nga Excel ose programi i vjetër.</li>
+      <li><strong>Trajnim në klinikë</strong> për recepsionin dhe doktorët.</li>
+      <li><strong>Pastaj</strong> një pagesë mujore, pa kontratë të gjatë.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cmimi">
+  <div class="wrap">
+    <h2>Çmimi</h2>
+    <div class="grid">
+      <div class="card price main">
+        <h3>Kartela Klinika</h3>
+        <div class="amount">€39 <small>/ muaj</small></div>
+        <ul><li>Pacientët, kartela dentare, takimet</li><li>Faturat dhe paratë e doktorëve</li><li>Serveri, kopjet rezervë dhe përditësimet</li></ul>
+      </div>
+      <div class="card price">
+        <h3>Kartela + Pacientë nga jashtë</h3>
+        <div class="amount">€79 <small>/ muaj</small></div>
+        <ul><li>Gjithçka e Klinikës</li><li>Leadet nga Facebook dhe Instagram</li><li>Preventiva në italisht dhe euro, udhëtimet</li></ul>
+      </div>
+    </div>
+    <p class="note">Ofertë për 10 klinikat e para: konfigurimi falas dhe i njëjti çmim për 2 vjet. Pagesa vjetore: 2 muaj falas.</p>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <h2>Kërkoni një demo</h2>
+    <p>Shkruani emrin dhe klinikën: ju kontaktojmë sa më shpejt.</p>
+    <form id="demo-form">
+      <label>Emri juaj<input name="name" required autocomplete="name"></label>
+      <label>Klinika dhe qyteti<input name="clinic" required></label>
+      <label>Telefoni<input name="phone" type="tel" autocomplete="tel"></label>
+      <button class="btn" type="submit">Dërgo në WhatsApp</button>
+      <p style="margin:0">ose me e-mail: <a id="mail" style="color:#9fe3dc" href="#"></a></p>
+    </form>
+  </div>
+</section>
+
+<div class="wrap"><footer>Kartela · programi i klinikës dentare · bërë në Shqipëri</footer></div>
+
+<script>
+  var K = window.KARTELA, mail = document.getElementById("mail");
+  mail.textContent = K.email;
+  mail.href = "mailto:" + K.email + "?subject=" + encodeURIComponent("Demo Kartela");
+  document.getElementById("demo-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target, text = "Përshëndetje, dua një demo të Kartelës.\nEmri: " + f.name.value + "\nKlinika: " + f.clinic.value +
+      (f.phone.value ? "\nTelefoni: " + f.phone.value : "");
+    window.open("https://wa.me/" + K.whatsapp + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+  });
+</script>
+</body>
+</html>
