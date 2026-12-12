@@ -115,3 +115,11 @@ def test_coolify_compose_file_is_complete():
                    "BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?}", "PRIVATE_STORAGE_BUCKET", "migrate --noinput",
                    "/health/", "celery -A config worker --beat", "config.settings.prod"):
         assert needed in text, needed
+    # a variable typed in Coolify reaches the program only if the compose file lists it (2026-12-13: PAID_UNTIL,
+    # EMAIL_URL, DEVELOPER_EMAIL and KARTELA_* were silently ignored before)
+    from apps.core.management.commands.new_clinic import env_lines
+
+    wanted = set(env_lines("x", "x.kartela.al", "o")) - {"DJANGO_SETTINGS_MODULE", "DJANGO_ADMIN_USERNAME", "DJANGO_ADMIN_PASSWORD"}
+    wanted |= {"PAID_UNTIL", "PAID_GRACE_DAYS", "KARTELA_OPERATOR", "DEVELOPER_EMAIL", "DEFAULT_FROM_EMAIL", "DEMO_SITE", "DEMO_PASSWORD"}
+    for name in wanted:
+        assert f"  {name}: " in text, name

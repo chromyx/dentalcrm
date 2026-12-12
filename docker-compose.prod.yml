@@ -26,6 +26,20 @@ x-env: &env
   RESTORE_TEST_ADMIN_DATABASE: ${RESTORE_TEST_ADMIN_DATABASE:-postgres}
   SENTRY_DSN: ${SENTRY_DSN:-}
   META_GRAPH_VERSION: ${META_GRAPH_VERSION:-v24.0}
+  # Optional settings: a variable typed in Coolify reaches the program only if it is listed here.
+  EMAIL_URL: ${EMAIL_URL:-consolemail://}                       # health e-mails (2.2), notes to Kartela (4.1)
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-crm@localhost}
+  DEVELOPER_NAME: ${DEVELOPER_NAME:-Bergi Shkembi}
+  DEVELOPER_PHONE: ${DEVELOPER_PHONE:-+355683033333}
+  DEVELOPER_PHONE_DISPLAY: ${DEVELOPER_PHONE_DISPLAY:-+355 68 303 3333}
+  DEVELOPER_EMAIL: ${DEVELOPER_EMAIL:-bergishkembi7@gmail.com}
+  PAID_UNTIL: ${PAID_UNTIL:-}                                   # 3.6 fallback; the date is set on Kartela clinics
+  PAID_GRACE_DAYS: ${PAID_GRACE_DAYS:-14}
+  KARTELA_CONTROL_KEY: ${KARTELA_CONTROL_KEY:-}                 # 5.2/5.3: the key Kartela's control page uses
+  KARTELA_OPERATOR: ${KARTELA_OPERATOR:-false}                  # true only on DREAM's copy (Settings → Kartela clinics)
+  DEMO_SITE: ${DEMO_SITE:-false}                                # 3.4 demo copy
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+  SOURCE_COMMIT: ${SOURCE_COMMIT:-}                             # the version shown on Kartela clinics
 
 services:
   web:

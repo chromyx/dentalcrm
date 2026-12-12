@@ -63,8 +63,9 @@ Made by `new_clinic` on {today}. The keys are in `clinics/{slug}.env`: put **DJA
 5. [ ] Coolify: new resource from `chromyx/dentalcrm`, branch `main`, Docker Compose `/docker-compose.prod.yml`;
        paste every line of `clinics/{slug}.env` (no FILL-IN left) as environment variables. Deploy.
 6. [ ] Domain: DNS A record **{domain}** → the server's IP; set the domain in Coolify (HTTPS by itself).
-7. [ ] First login: DJANGO_ADMIN_USERNAME is **{owner}**; the owner types DJANGO_ADMIN_PASSWORD in Coolify
-       themselves, deploy (`ensure_admin` makes the account), then delete DJANGO_ADMIN_PASSWORD. Staff: Settings → Users.
+7. [ ] First login: Coolify → the CRM → Terminal (service web), the owner types the password themselves:
+       `DJANGO_ADMIN_USERNAME={owner} DJANGO_ADMIN_PASSWORD='a long passphrase' python manage.py ensure_admin`
+       (DJANGO_ADMIN_* are not Coolify variables). Staff: Settings → Users.
 8. [ ] Settings → Getting started: clinic details, logo, doctors, price list (or Settings → Data → Import patients).
 9. [ ] Settings → System check: all green; Backups → Back up now = OK.
 10. [ ] Hand over: admin login and backup key to the owner's password manager; write the agreed price and support in
