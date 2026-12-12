@@ -249,3 +249,15 @@ def test_receipt_without_a_logo_shows_the_clinic_name(staff):
     post(staff)
     slip = staff.get(reverse("clinic:receipt_80mm", args=[Receipt.objects.get().pk])).content.decode()
     assert 'class="logo"' not in slip and 'class="name"' in slip
+
+
+def test_80mm_receipt_saves_paper(staff):
+    """One item: name and price on one line; several (two teeth): the "2 × price" line under the name. The printed
+    page is as long as the receipt (the script sets @page to the receipt's length)."""
+    post(staff, row_service=["", ""], row_name=["Kontroll", "Mbushje"], row_teeth=["", "16 26"],
+         row_price=["2000", "5000"], row_qty=["", ""])
+    slip = staff.get(reverse("clinic:receipt_80mm", args=[Receipt.objects.get().pk])).content.decode()
+    one_line = slip.split("Kontroll")[1].split("</tr>")[0]
+    assert 'class="num"' in one_line and "2.000" in one_line
+    assert "2 × 5.000" in slip and "10.000" in slip
+    assert '"@page { size: 80mm "' in slip and "beforeprint" in slip

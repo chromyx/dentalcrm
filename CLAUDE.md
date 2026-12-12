@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **599 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **600 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-12)
@@ -167,6 +167,11 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-12 (later, Claude Code Cloud)** — Owner asked for a logo for the test clinic "Klinika Dentare Shëndeti"
+  (made: green tooth with a white leaf, Inter; PNGs + SVG sent, not in the repo) and to "fix the 80mm printer a little":
+  one-item rows now print name and price on one line, 3mm space above the logo, 8mm before the cutter, QR 26mm, text a
+  little larger, and a small script sets the printed page to the receipt's own length (no blank paper after it).
+  On `kartela/base` only; 600 tests.
 - **2026-12-12 (Claude Code Cloud: Kartela KT12 + KT13)** — Owner said "continue". Speed: Finances 52 → 19 queries
   (patients' money loaded at once, 12-month chart in 3 queries), Today 36 → 31 (one calendar week read, only that
   week's flights); `test_speed.py`. Before/after screenshots of 11 screens, computer and phone (`develop` on :8001 vs

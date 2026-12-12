@@ -7,19 +7,20 @@
 <style>
   /* 80mm Xprinter: 72mm printable, but the first print (2026-12-10) cut ~1 mm on the right, so 66mm keeps a safe edge.
      Paper size comes from the printer driver; Chrome margins "None". */
-  @page { margin: 0; }
+  @page { margin: 0; }  /* its length is set to the receipt's own length by the script below (no blank paper after it) */
   html, body { margin: 0; padding: 0; background: #fff; }
-  body { width: 66mm; margin: 0 auto; padding: 0 0 6mm; font: 12px/1.35 Arial, Helvetica, sans-serif; color: #000; }
+  body { width: 66mm; margin: 0 auto; padding: 3mm 0 8mm; font: 12.5px/1.35 Arial, Helvetica, sans-serif; color: #000; }
+  /* 3mm at the top so the logo is not printed on the paper's edge; 8mm at the end so the cutter does not cut "Faleminderit!" */
   .c { text-align: center; }
   .name { font-size: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-  .small { font-size: 10.5px; }
+  .small { font-size: 11px; }
   .logo { display: block; width: 55%; max-height: 22mm; object-fit: contain; margin: 0 auto 4px; image-rendering: pixelated; }
   hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
   table { width: 100%; border-collapse: collapse; }
   td { vertical-align: top; padding: 2px 0; }
   .num { text-align: right; white-space: nowrap; padding-left: 6px; }
   .grand td { font-size: 15px; font-weight: 700; padding-top: 4px; }
-  .qr { width: 32mm; height: 32mm; image-rendering: pixelated; display: block; margin: 6px auto 2px; }
+  .qr { width: 26mm; height: 26mm; image-rendering: pixelated; display: block; margin: 6px auto 2px; }
   .screen { margin: 16px auto; text-align: center; }
   .screen button { font: inherit; font-size: 15px; padding: 10px 18px; }
   @media print { .screen { display: none; } }
@@ -42,8 +43,12 @@
   <hr>
   <table>
     {% for item in items %}
+    {% if item.quantity > 1 %}
     <tr><td colspan="2">{{ item.name }}{% if item.teeth %} <span class="small">({{ item.teeth|join:", " }})</span>{% endif %}</td></tr>
-    <tr><td class="small">{% if item.quantity > 1 %}{{ item.quantity }} × {% money item.unit_price currency %}{% endif %}</td><td class="num">{% money item.amount currency %}</td></tr>
+    <tr><td class="small">{{ item.quantity }} × {% money item.unit_price currency %}</td><td class="num">{% money item.amount currency %}</td></tr>
+    {% else %}{# one item: name and price on one line, less paper #}
+    <tr><td>{{ item.name }}{% if item.teeth %} <span class="small">({{ item.teeth|join:", " }})</span>{% endif %}</td><td class="num">{% money item.amount currency %}</td></tr>
+    {% endif %}
     {% endfor %}
   </table>
   <hr>
@@ -60,5 +65,23 @@
   {% if receipt.nivf %}<div class="c small">NIVF: {{ receipt.nivf }}</div>{% endif %}
   <div class="c" style="margin-top:6px"><strong>{% translate "Thank you!" %}</strong></div>
   <div class="screen"><button type="button" onclick="window.print()">🖨 {% translate "Print" %}</button></div>
+  <script>
+    /* The printed page is exactly as long as the receipt: the roll stops after "Faleminderit!" instead of feeding blank
+       paper to the end of a long page. Measured again just before printing (the logo may load late). */
+    (function () {
+      var style = document.createElement("style");
+      document.head.appendChild(style);
+      function fit() {
+        var screen = document.querySelector(".screen"), hidden = screen.style.display;
+        screen.style.display = "none";
+        var mm = Math.ceil(document.body.getBoundingClientRect().height * 25.4 / 96) + 2;
+        screen.style.display = hidden;
+        style.textContent = "@page { size: 80mm " + mm + "mm; margin: 0; }";
+      }
+      fit();
+      window.addEventListener("load", fit);
+      window.addEventListener("beforeprint", fit);
+    })();
+  </script>
 </body>
 </html>
