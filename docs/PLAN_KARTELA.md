@@ -103,6 +103,39 @@ These are why Part 1 exists:
 
 **After KT11, the first outside clinic** can start its trial.
 
+### KT4a spike result (2026-12-12) — recommendation: **GO with django-tenants**
+
+Tried on a throwaway copy (branch `kartela/kt4a-spike`, not for merging): django-tenants **4.1.3** and
+tenant-schemas-celery **5.0.0** with our Django **5.2.18**, psycopg **3.3.6**, Celery 5.6, the audit recorder, private
+storage and WeasyPrint. Each clinic is a PostgreSQL schema with every app of today (logins and history included); the
+platform part (clinics and their addresses) sits in the public schema.
+
+**What worked straight away**
+- Every one of our ~100 database changes, data changes included, runs in a new clinic's schema. **A new clinic takes
+  7.6 seconds** (67 tables).
+- **The whole test suite run inside a clinic's schema: 604 of 610 pass** with no change to the program. PDFs, receipts,
+  roles, the history (audit), login protection (axes), money and Klinika all work.
+- **Two clinics side by side** (new tests `apps/tenancy/tests/test_two_clinics.py`): a patient of one clinic does not
+  exist for the other; a login of one clinic opens nothing on the other's address (the session lives in the clinic's
+  schema); each clinic's files go to `clinics/<clinic>/…`; a background job runs inside the clinic that sent it.
+
+**What KT4 must do (expected work, nothing that fights us)**
+1. **Backups per clinic:** today's backup dumps the whole database and the restore test compares tables without
+   knowing about clinics (the 5 failing tests). KT4/KT9: `pg_dump --schema=<clinic>` per clinic, restore test per clinic.
+2. **Unknown address:** the "not found" page reads the clinic's settings, which the platform part does not have
+   (1 expected failure). A plain platform page for addresses that are no clinic.
+3. **Nightly jobs loop over the active clinics** (backups, WhatsApp reminders, Meta, Google Calendar).
+4. **Cache keys per clinic** (django-tenants' key function) and **commands per clinic** (`tenant_command`).
+5. **Google and Meta sign-in:** both accept only registered return addresses, so one return page on the platform
+   address (e.g. `app.kartela.al`) hands the connection back to the right clinic.
+6. **Files in the live bucket:** the same `clinics/<clinic>/` prefix on the bucket storage; DREAM's existing files keep
+   their paths.
+7. **Moving DREAM in (KT11):** DREAM's tables move from `public` into their own schema (rename the schema, then a new
+   empty `public`); rehearsed first on a copy of DREAM's backup.
+8. Every app needs migration files (a clinic's schema is built only from migrations); the test-only app got one.
+
+The fallback (a clinic column on every table + Row-Level Security) is **not needed**.
+
 ---
 
 ## Part 2 — Improvements (the product)
@@ -308,6 +341,6 @@ The realistic routes, in order:
 | Step | Status |
 |---|---|
 | Analysis and decisions | ✅ 2026-12-11 |
-| Part 1 KT0–KT11 | ⬜ waiting for the owner's "start KT0" |
+| Part 1 KT0–KT11 | 🟨 Stage A: KT0–KT3 ✅, KT12 ✅ code, KT13 1–2 ✅, release checklist ready (PLAN_KARTELA_BASE). Stage B: **KT4a ✅ spike 2026-12-12: GO** (above); KT4 waits for the owner's stop/go |
 | Part 2 KP1–KP21 | ⬜ |
 | Part 4 fiscalization | ⬜ later |

@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12): **600 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**; on `kartela/base` (2026-12-12, PC): **605 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-12)
@@ -139,13 +139,24 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   payment, backup + restore, no "dream" anywhere; lead cards and Meta hidden when the international part is off) and
   part 2 ✅ on a copy made by today's live code (counts, PDFs, receipts and each role's pages identical after the upgrade). KT0: starting line 558 tests; the tag `dream-single-clinic` could
   not be pushed from the cloud (owner pushes it from the PC, b2bf45e). Details: `docs/PLAN_KARTELA_BASE.md` → Status.
+  **2026-12-12 (PC):** brand recorded (`docs/brand/README.md`; navy-only and all-white marks;
+  `make_app_icons` draws the icons from `static/brand/kartela-mark.svg`; `icon-32.png` for the browser tab with a wider
+  arm–stem gap); KT12 ✅ in code (cursor in the first field on computers, back links); new Stage A columns got database
+  defaults so redeploying the old version still works (`test_way_back.py`); **KT13 part 3 = release checklist** in
+  PLAN_KARTELA_BASE (waits for the owner's yes). **Stage B: KT4a spike ✅ = GO for django-tenants** (604/610 tests inside a
+  clinic schema; result and KT4 to-do list in PLAN_KARTELA.md; spike branch `kartela/kt4a-spike`, not for merging).
+- **Lab files and bills by e-mail (asked 2026-12-12) ⬜:** `docs/PLAN_LAB_EMAIL.md` (mailbox read by IMAP, lab scans →
+  patient file in X-rays and scans, monthly lab bill PDF → check screen → clinic costs). Waits for the owner's answers
+  (lab's address, how scans are sent, a sample bill).
 - **Kartela, the product (decided 2026-12-11) 🟨:** the CRM is sold to other clinics as **Kartela** (not "Dream Dental
   CRM"): one shared system, each clinic in its own PostgreSQL schema (django-tenants, after a spike), DREAM = first clinic;
   prices by size; fiscalization ours, later; the owner sells personally. Plan `docs/PLAN_KARTELA.md` (Part 1 foundation
   KT0–KT11 before any paying clinic, Part 2 improvements KP1–KP21), server steps `docs/HETZNER_KARTELA.md`.
   `docs/NEW_CLINIC.md` (one copy per clinic) is now only for a dedicated-server extra.
 
-**Next:** Kartela Stage A on `kartela/base`: owner pushes the tag from the PC (`git fetch && git tag dream-single-clinic
+**Next:** owner says **stop/go for KT4** (many clinics, django-tenants); answers the lab questions in PLAN_LAB_EMAIL;
+the lead-board fix (`dbd9686`, on `develop`) goes to `main` with the owner's OK. Kartela Stage A: follow the release
+checklist in PLAN_KARTELA_BASE (KT13 part 3); owner pushes the tag from the PC (`git fetch && git tag dream-single-clinic
 b2bf45e && git push origin dream-single-clinic`), live Back up now + Test a restore now, Hetzner snapshot "before-kartela";
 owner looks at the before/after PDF and says yes or what to change; a person reads the Albanian; KT13 part 2 once more on
 DREAM's real newest backup (owner's PC: restore it into a test copy, `migrate` on `kartela/base`, compare), then with the
@@ -167,6 +178,14 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-12 (PC, Kartela brand, KT12/KT13, KT4a spike, lead board)** — Lead board: cards in Arrived / Treatment
+  ongoing / Completed no longer say "not contacted yet" or turn red (on `develop`; pushing to `main` was blocked, waits
+  for the owner's OK). Owner asked about lab scans and lab bills by e-mail: plan and questions in
+  `docs/PLAN_LAB_EMAIL.md`, nothing built. Kartela (merged `develop` into `kartela/base`): brand README, one-colour marks,
+  icons drawn from the SVG (the old command still drew "DD"), 32 px tab icon checked at 16–48 px; KT12 closed in code;
+  Albanian of menu/Klinika/receipt read through (open: Receipt and Invoice both "Fatura"); found that Stage A's new
+  columns had no database default (the way back would have broken Klinika receipts), fixed; release checklist written.
+  KT4a spike: django-tenants works with our stack, GO recommended, KT4 to-do list in PLAN_KARTELA. Tests green.
 - **2026-12-12 (later, Claude Code Cloud)** — Owner asked for a logo for the test clinic "Klinika Dentare Shëndeti"
   (made: green tooth with a white leaf, Inter; PNGs + SVG sent, not in the repo) and to "fix the 80mm printer a little":
   one-item rows now print name and price on one line, 3mm space above the logo, 8mm before the cutter, QR 26mm, text a
