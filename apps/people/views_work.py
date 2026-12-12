@@ -122,6 +122,7 @@ def lead_board(request):
     columns = [(stage, stage.label, by_stage[stage]) for stage in BOARD_STAGES]
     return render(request, "people/lead_board.html", {
         "columns": columns, "stale_days": stale_days, "stages": Lead.Stage.choices, "q": q,
+        "landed": [Lead.Stage.ARRIVED, Lead.Stage.TREATMENT, Lead.Stage.COMPLETED],
     })
 
 
