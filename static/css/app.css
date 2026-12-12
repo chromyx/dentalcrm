@@ -1,23 +1,23 @@
-/* DREAM DENTAL CLINIC — design.
-   Brand pass of 2026-10-25, second round: professional and readable in daylight / sunlight.
-   Neutral greys carry the page; the clinic's mauve (logo #BFA2A4, PDFs #967E80) is an accent only.
-   Text is near-black, secondary text ≥ 7 : 1 and accents ≥ 6 : 1 on white. Pages use these tokens, never own colours. */
+/* KARTELA — the design of the program every clinic uses (owner, 2026-12-12: Kartela is the product, DREAM the pilot).
+   Brand: docs/brand/KARTELA.md — navy #0F1D2E carries text, menu and buttons; dusty rose #C4A3A3 is a small accent only.
+   Each clinic keeps its own logo, name and document colours (receipts, PDFs); the program around them is Kartela's.
+   Text ≥ 7 : 1 on white, buttons ≥ 4.5 : 1. Pages use these tokens, never own colours. */
 :root {
-  --brand: #77545b;          /* buttons, links, active states: 6.6 : 1 on white */
-  --brand-dark: #5b3f45;
-  --brand-soft: #f3eff0;
-  --brand-tint: #e2d8da;
-  --brand-logo: #bfa2a4;     /* the logo's background */
+  --brand: #0F1D2E;          /* buttons, links, active states */
+  --brand-dark: #1B2B40;
+  --brand-soft: #EEF1F5;
+  --brand-tint: #D9DFE7;
+  --brand-logo: #C4A3A3;     /* dusty rose: focus rings, small marks */
   --brand-ink: #ffffff;
-  --side: #2b2427;           /* side menu: charcoal with a plum hint */
-  --side-ink: #f6f2f3;
-  --side-muted: #c4b9bc;
-  --ink: #1b1617;
-  --ink-2: #352d2f;
-  --muted: #5a5053;          /* 7.5 : 1 on white */
-  --line: #dcd7d8;
-  --line-strong: #b9b1b3;    /* inputs and buttons: visible in bright light */
-  --bg: #f3f3f4;
+  --side: #0F1D2E;           /* side menu: Kartela navy */
+  --side-ink: #F5F6F8;
+  --side-muted: #A7B1BF;
+  --ink: #0F1D2E;
+  --ink-2: #1B2B40;
+  --muted: #4A5463;          /* 7.9 : 1 on white */
+  --line: #E3E6EB;
+  --line-strong: #B4BCC7;    /* inputs and buttons: visible in bright light */
+  --bg: #F5F6F8;
   --card: #ffffff;
   --danger: #b91c1c;
   --danger-soft: #fee2e2;
@@ -27,7 +27,7 @@
   --ok-soft: #dcfce7;
   --radius: 12px;
   --radius-sm: 8px;
-  --shadow: 0 1px 2px rgba(78, 59, 63, .05), 0 2px 8px rgba(78, 59, 63, .04);
+  --shadow: 0 1px 2px rgba(15, 29, 46, .05), 0 2px 8px rgba(15, 29, 46, .04);
   --sidebar: 240px;
   --bottom-bar: 64px;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -49,8 +49,11 @@ h2 { font-size: 1.02rem; font-weight: 650; margin: 0 0 12px; color: var(--ink); 
 /* ---------- Shell ---------- */
 .shell { display: flex; min-height: 100vh; }
 .sidebar { width: var(--sidebar); flex: none; background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-.brand { padding: 18px 16px 14px; font-weight: 700; color: var(--side-ink); letter-spacing: .08em; font-size: .95rem; text-transform: uppercase; }
-.brand img { width: 100%; max-height: 120px; object-fit: contain; display: block; border-radius: 10px; background: var(--brand-logo); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 20px 18px 6px; color: var(--side-ink); text-decoration: none; font-weight: 600; font-size: 1.3rem; letter-spacing: -.03em; }
+.brand .k-mark { width: 28px; height: 24px; flex: none; }
+.clinic-tag { display: flex; align-items: center; gap: 10px; margin: 10px 12px 12px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); }
+.clinic-tag img { height: 30px; width: auto; max-width: 64px; object-fit: contain; border-radius: 6px; flex: none; }
+.clinic-tag span { font-size: .8rem; font-weight: 600; line-height: 1.25; color: var(--side-ink); overflow-wrap: anywhere; }
 .side-search { padding: 0 12px 10px; }
 .side-search input { width: 100%; font: inherit; font-size: .9rem; padding: 8px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius-sm); background: rgba(255,255,255,.08); color: var(--side-ink); }
 .side-search input::placeholder { color: var(--side-muted); }
@@ -557,7 +560,7 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
 .pill.stage-new { background: #e5ecf5; color: #2f4f7f; border-color: #c7d5ea; }
 .pill.stage-contacted, .pill.stage-info_sent, .pill.stage-follow_up { background: #efefef; color: #3f3a3b; border-color: #dadada; }
 .pill.stage-quote_sent { background: #fbf0dc; color: #7a4d0b; border-color: #efd6a6; }
-.pill.stage-interested { background: #f3eff0; color: var(--brand-dark); border-color: var(--brand-tint); }
+.pill.stage-interested { background: var(--brand-soft); color: var(--brand-dark); border-color: var(--brand-tint); }
 .pill.stage-booked, .pill.stage-arrived, .pill.stage-treatment, .pill.stage-completed { background: #e3f3e8; color: #1d6b3a; border-color: #b9dfc5; }
 .pill.stage-lost { background: #fbe7e7; color: #8f1414; border-color: #f0bcbc; }
 .pill.stage-returning { background: #e9e5f5; color: #46377a; border-color: #d1c8ec; }
@@ -571,7 +574,7 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
 .quick form { margin: 0; }
 .qa { width: 84px; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); text-decoration: none; font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow); transition: transform .12s, border-color .12s, box-shadow .12s; }
 .qa svg { width: 24px; height: 24px; fill: none; stroke: var(--brand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.qa:hover { border-color: var(--brand); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(78, 59, 63, .12); color: var(--brand-dark); }
+.qa:hover { border-color: var(--brand); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 29, 46, .12); color: var(--brand-dark); }
 .qa.wa svg { stroke: #128c4b; }
 .qa.wa:hover { border-color: #128c4b; color: #0d6b39; }
 .qa.off { opacity: .4; cursor: not-allowed; box-shadow: none; }
@@ -612,11 +615,13 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
 /* Developer card, bottom right: a small badge that flips open (templates/partials/developer_credit.html) */
 .dev-card { position: fixed; right: 18px; bottom: 18px; z-index: 40; perspective: 900px; }
 .dev-front, .dev-back { transition: transform .22s ease-in, opacity .22s; backface-visibility: hidden; transform-origin: right center; }
-.dev-front { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: var(--side); color: var(--brand-logo); cursor: pointer; box-shadow: 0 6px 18px rgba(27, 22, 23, .25); display: flex; align-items: center; justify-content: center; padding: 0; opacity: .8; }
+.dev-front { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: var(--side); color: var(--brand-logo); cursor: pointer; box-shadow: 0 6px 18px rgba(15, 29, 46, .25); display: flex; align-items: center; justify-content: center; padding: 0; opacity: .8; }
 .dev-front:hover { opacity: 1; transform: scale(1.06); }
-.dev-mono { font-weight: 800; font-size: .78rem; letter-spacing: .06em; }
+.dev-mono { display: flex; align-items: center; justify-content: center; color: #fff; }
+.dev-mono .k-mark { width: 18px; height: 15px; }
+.dev-back .dev-mono .k-mark { width: 24px; height: 20px; }
 .dev-back { position: absolute; right: 0; bottom: 0; width: 290px; display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--side); color: var(--side-ink); box-shadow: 0 16px 40px rgba(27, 22, 23, .35); transform: rotateY(-90deg); opacity: 0; pointer-events: none; }
-.dev-back .dev-mono { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-logo); color: var(--side); display: flex; align-items: center; justify-content: center; font-size: .95rem; }
+.dev-back .dev-mono { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--side); color: #fff; display: flex; align-items: center; justify-content: center; font-size: .95rem; }
 .dev-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
 .dev-info small { color: var(--side-muted); font-size: .72rem; }
 .dev-info strong { font-size: 1rem; }
@@ -740,12 +745,13 @@ main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
 /* ---------- Login and password pages (templates/accounts/auth_base.html) ---------- */
 body.auth { background: #fbfafa; color-scheme: light; }
 .auth-shell { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); min-height: 100vh; min-height: 100dvh; }
-.auth-brand { background: var(--brand-logo); display: flex; align-items: center; justify-content: center; padding: 48px; }
-.auth-brand img { width: min(640px, 78%); height: auto; display: block; }
-.auth-word[hidden] { display: none; }
-.auth-word { color: #fff; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.auth-word span { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.4rem, 6vw, 4.5rem); letter-spacing: .4em; margin-left: .4em; }
-.auth-word small { font-size: 1rem; letter-spacing: .08em; }
+.auth-brand { background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 48px; }
+.auth-k { display: flex; align-items: center; gap: 16px; font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.auth-k .k-mark { width: 1.15em; height: 1em; }
+.auth-tag { margin: 0; color: var(--side-muted); font-size: 1rem; }
+.auth-clinic { display: flex; align-items: center; gap: 12px; margin: 0 0 28px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.auth-clinic img { height: 44px; width: auto; max-width: 120px; object-fit: contain; border-radius: 8px; }
+.auth-clinic span { font-weight: 600; font-size: .95rem; color: var(--ink-2); }
 .auth-main { display: flex; flex-direction: column; padding: 28px clamp(24px, 6vw, 88px) 40px; }
 .auth-top { display: flex; justify-content: flex-end; }
 .auth-box { width: 100%; max-width: 400px; margin: auto; padding: 24px 0 48px; }
@@ -767,16 +773,18 @@ body.auth { background: #fbfafa; color-scheme: light; }
 .pw-toggle:hover { background: var(--brand-soft); }
 .caps { margin: 8px 0 0; font-size: .84rem; color: #92400e; }
 /* EN / IT: one switch, the chosen language raised. Colours are set here so no phone theme can blank them out. */
-body.auth .lang { display: inline-flex; gap: 2px; margin: 0; padding: 3px; background: #ece7e8; border-radius: 999px; }
+body.auth .lang { display: inline-flex; gap: 2px; margin: 0; padding: 3px; background: #E8EBF0; border-radius: 999px; }
 body.auth .lang button { min-width: 46px; padding: 7px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; font-weight: 650; letter-spacing: .02em; cursor: pointer; }
 body.auth .lang button:hover { color: var(--ink); }
 body.auth .lang button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(27, 22, 23, .18); }
 @media (max-width: 899px) {
-  body.auth { background: var(--brand-logo); padding-bottom: 0; }  /* no bottom menu bar on these pages */
+  body.auth { background: var(--side); padding-bottom: 0; }  /* no bottom menu bar on these pages */
   .auth-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .auth-brand { min-height: 30vh; min-height: 30dvh; padding: 24px 24px 48px; }
-  .auth-brand img { width: min(360px, 82%); }
-  .auth-main { background: #fbfafa; border-radius: 26px 26px 0 0; margin-top: -26px; padding: 16px 22px calc(64px + env(safe-area-inset-bottom)); position: relative; }
+  .auth-brand { min-height: 26vh; min-height: 26dvh; padding: 24px 24px 48px; gap: 8px; }
+  .auth-k { font-size: 2.4rem; }
+  .auth-tag { font-size: .9rem; }
+  .auth-clinic { margin-bottom: 16px; padding-bottom: 14px; }
+  .auth-main { background: #fff; border-radius: 26px 26px 0 0; margin-top: -26px; padding: 16px 22px calc(64px + env(safe-area-inset-bottom)); position: relative; }
   .auth-box { margin: 0 auto; padding: 4px 0 0; }
   .auth-box h1 { font-size: 1.75rem; }
   .auth-box .lead { margin-bottom: 20px; }

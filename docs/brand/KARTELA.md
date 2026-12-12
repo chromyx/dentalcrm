@@ -11,4 +11,5 @@ The look of **Kartela** (the CRM as a product for other clinics). DREAM's own lo
 - **Colours:** navy `#0F1D2E` (text, mark), dusty rose `#C4A3A3` (the arm and small details only), ground `#F5F6F8` /
   `#FFFFFF`. Muted text `#4A5463`, lines `#E3E6EB`.
 - **Type:** Inter (Google Fonts, free): 600–700 for titles, 400 for running text.
-- **In use:** `website/index.html` (the selling page, 3.5).
+- **In use:** `website/index.html` (the selling page, 3.5) and, since 2026-12-12, the program itself (`static/css/app.css`
+  tokens, `templates/partials/kartela_mark.html`, `static/icons/`). DREAM is the pilot clinic inside it.

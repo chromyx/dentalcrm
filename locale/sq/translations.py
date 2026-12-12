@@ -2088,6 +2088,12 @@ SQ.update({  # 2026-12-12: review fixes, whose patient on the calendar
     'patient of %(name)s': 'pacient i %(name)s',
 })
 
+SQ.update({  # 2026-12-12: the program wears Kartela, the clinic is its account
+    'The program of the dental clinic': 'Programi i klinikës dentare',
+    "No account yet? Ask your clinic's administrator.": 'Nuk keni llogari? Pyesni administratorin e klinikës.',
+    'Kartela help': 'Ndihmë nga Kartela',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

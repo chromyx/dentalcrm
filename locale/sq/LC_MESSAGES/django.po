@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 16:35+0100\n"
+"POT-Creation-Date: 2026-12-12 16:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1139,8 +1139,8 @@ msgstr "klinika"
 msgid "e.g. https://smile.kartela.al"
 msgstr "p.sh. https://smile.kartela.al"
 
-#: apps/core/navigation.py:25 apps/people/models.py:346 templates/base.html:46
-#: templates/base.html:69 templates/clinic/home.html:85
+#: apps/core/navigation.py:25 apps/people/models.py:346 templates/base.html:48
+#: templates/base.html:71 templates/clinic/home.html:85
 #: templates/people/coming_up.html:6 templates/people/today.html:3
 #: templates/people/today.html:4 templates/people/today.html:7
 #: templates/visits/day.html:10
@@ -1148,7 +1148,7 @@ msgid "Today"
 msgstr "Sot"
 
 #: apps/core/navigation.py:26 apps/marketing/lead_excel.py:245
-#: apps/marketing/models.py:124 templates/base.html:71
+#: apps/marketing/models.py:124 templates/base.html:73
 #: templates/core/data.html:20 templates/marketing/campaigns.html:26
 #: templates/marketing/campaigns.html:59 templates/people/lead_form.html:6
 #: templates/people/lead_list.html:3 templates/people/lead_list.html:4
@@ -1156,7 +1156,7 @@ msgstr "Sot"
 msgid "Leads"
 msgstr "Leadet"
 
-#: apps/core/navigation.py:27 templates/base.html:80
+#: apps/core/navigation.py:27 templates/base.html:82
 #: templates/finance/doctors.html:39 templates/finance/my_money.html:31
 #: templates/finance/statement_pdf.html:38
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
@@ -1179,7 +1179,7 @@ msgstr "Preventivat"
 msgid "Finances"
 msgstr "Financat"
 
-#: apps/core/navigation.py:30 templates/base.html:76
+#: apps/core/navigation.py:30 templates/base.html:78
 #: templates/core/settings.html:33 templates/gcal/google.html:7
 #: templates/people/today.html:68 templates/visits/book.html:6
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
@@ -1267,7 +1267,7 @@ msgid ""
 "started”: it lists what is still missing."
 msgstr "Të dhënat e klinikës, doktorët, lista e çmimeve, përdoruesit dhe kopjet rezervë. Filloni me “Për të filluar”: tregon çfarë mungon ende."
 
-#: apps/core/subscription.py:57 templates/base.html:57
+#: apps/core/subscription.py:57 templates/base.html:59
 msgid ""
 "This copy of Kartela is paused because the subscription was not renewed. "
 "Everything can still be read and downloaded; to save again, contact Kartela."
@@ -3304,7 +3304,7 @@ msgstr "Mbetet për t'u paguar"
 msgid "Patient created."
 msgstr "Pacienti u krijua."
 
-#: apps/people/views.py:198 templates/base.html:85 templates/base.html:86
+#: apps/people/views.py:198 templates/base.html:87 templates/base.html:88
 #: templates/clinic/home.html:8 templates/clinic/receipt.html:18
 #: templates/clinic/register.html:3 templates/clinic/register.html:4
 #: templates/clinic/register.html:7 templates/people/patient_list.html:9
@@ -4052,6 +4052,10 @@ msgstr "Po"
 msgid "Cancel"
 msgstr "Anulo"
 
+#: templates/accounts/auth_base.html:21
+msgid "The program of the dental clinic"
+msgstr "Programi i klinikës dentare"
+
 #: templates/accounts/locked_out.html:3 templates/accounts/locked_out.html:5
 msgid "Temporarily locked"
 msgstr "E bllokuar përkohësisht"
@@ -4078,9 +4082,8 @@ msgid "Log in"
 msgstr "Hyr"
 
 #: templates/accounts/login.html:6
-#, python-format
-msgid "The %(name)s team's CRM. No account yet? Ask your administrator."
-msgstr "CRM-ja e ekipit të %(name)s. Nuk keni llogari? Pyesni administratorin."
+msgid "No account yet? Ask your clinic's administrator."
+msgstr "Nuk keni llogari? Pyesni administratorin e klinikës."
 
 #: templates/accounts/login.html:9
 msgid "Wrong username or password."
@@ -4109,7 +4112,7 @@ msgid "Caps Lock is on."
 msgstr "Caps Lock është i ndezur."
 
 #: templates/accounts/password_change.html:3
-#: templates/accounts/password_change.html:5 templates/base.html:35
+#: templates/accounts/password_change.html:5 templates/base.html:37
 msgid "Change password"
 msgstr "Ndrysho fjalëkalimin"
 
@@ -4411,39 +4414,39 @@ msgstr "E hapur tani edhe nga:"
 msgid "Main menu"
 msgstr "Menuja kryesore"
 
-#: templates/base.html:26
+#: templates/base.html:28
 msgid "New leads not contacted yet"
 msgstr "Kontakte të reja ende pa u kontaktuar"
 
-#: templates/base.html:26 templates/people/today.html:16
+#: templates/base.html:28 templates/people/today.html:16
 msgid "Follow-ups due"
 msgstr "Ndjekje për t'u bërë"
 
-#: templates/base.html:27
+#: templates/base.html:29
 msgid "Planned in roadmap step"
 msgstr "Planifikuar në hapin"
 
-#: templates/base.html:33
+#: templates/base.html:35
 msgid "Logged in as"
 msgstr "Hyrë si"
 
-#: templates/base.html:36
+#: templates/base.html:38
 msgid "Log out"
 msgstr "Dil"
 
-#: templates/base.html:38 templates/core/feedback.html:3
+#: templates/base.html:40 templates/core/feedback.html:3
 #: templates/core/feedback.html:4 templates/core/feedback.html:6
 #: templates/core/whats_new.html:11
 msgid "Note to Kartela"
 msgstr "Shënim për Kartelën"
 
-#: templates/base.html:39 templates/core/settings.html:42
+#: templates/base.html:41 templates/core/settings.html:42
 #: templates/core/whats_new.html:3 templates/core/whats_new.html:4
 #: templates/core/whats_new.html:6
 msgid "What's new"
 msgstr "Çfarë ka të re"
 
-#: templates/base.html:48 templates/people/archived.html:9
+#: templates/base.html:50 templates/people/archived.html:9
 #: templates/people/lead_board.html:14 templates/people/lead_list.html:14
 #: templates/people/patient_list.html:13 templates/people/person_merge.html:25
 #: templates/people/person_merge.html:26 templates/people/search.html:3
@@ -4453,46 +4456,46 @@ msgstr "Çfarë ka të re"
 msgid "Search"
 msgstr "Kërko"
 
-#: templates/base.html:53
+#: templates/base.html:55
 msgid ""
 "Local test copy on this computer: sample data and test payments, not the "
 "live clinic's numbers."
 msgstr "Kopje prove në këtë kompjuter: të dhëna shembull dhe pagesa prove, jo shifrat e vërteta të klinikës."
 
-#: templates/base.html:55
+#: templates/base.html:57
 #, python-format
 msgid "The Kartela subscription runs until %(d)s: please renew it."
 msgstr "Abonimi i Kartelës vlen deri më %(d)s: ju lutem rinovojeni."
 
-#: templates/base.html:56
+#: templates/base.html:58
 #, python-format
 msgid ""
 "The Kartela subscription has ended. On %(d)s this copy will be paused: it "
 "can still be read, but nothing new can be saved."
 msgstr "Abonimi i Kartelës ka mbaruar. Më %(d)s kjo kopje do të pezullohet: do të lexohet ende, por nuk do të ruhet asgjë e re."
 
-#: templates/base.html:58
+#: templates/base.html:60
 msgid "Help"
 msgstr "Ndihmë"
 
-#: templates/base.html:66
+#: templates/base.html:68
 msgid "Quick navigation"
 msgstr "Lëvizje e shpejtë"
 
-#: templates/base.html:78 templates/catalogue/service_list.html:15
+#: templates/base.html:80 templates/catalogue/service_list.html:15
 #: templates/core/clinics.html:54
 msgid "Add"
 msgstr "Shto"
 
-#: templates/base.html:82 templates/catalogue/service_list.html:34
+#: templates/base.html:84 templates/catalogue/service_list.html:34
 msgid "More"
 msgstr "Më shumë"
 
-#: templates/base.html:86
+#: templates/base.html:88
 msgid "full form"
 msgstr "formular i plotë"
 
-#: templates/base.html:87
+#: templates/base.html:89
 msgid "Find a person to log a contact"
 msgstr "Gjej një person për të shënuar një kontakt"
 
@@ -7315,16 +7318,10 @@ msgid "Remove this spend?"
 msgstr "Ta heq këtë shpenzim?"
 
 #: templates/partials/developer_credit.html:2
-msgid "Developer"
-msgstr "Zhvilluesi"
-
 #: templates/partials/developer_credit.html:3
-msgid "Built and supported by"
-msgstr "Ndërtuar dhe mbështetur nga"
-
 #: templates/partials/developer_credit.html:10
-msgid "CRM built and supported by"
-msgstr "CRM e ndërtuar dhe mbështetur nga"
+msgid "Kartela help"
+msgstr "Ndihmë nga Kartela"
 
 #: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
 #: templates/people/log_contact.html:18 templates/people/log_contact.html:24
@@ -8803,6 +8800,15 @@ msgstr "Shto takim"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
+
+#~ msgid "Developer"
+#~ msgstr "Zhvilluesi"
+
+#~ msgid "Built and supported by"
+#~ msgstr "Ndërtuar dhe mbështetur nga"
+
+#~ msgid "CRM built and supported by"
+#~ msgstr "CRM e ndërtuar dhe mbështetur nga"
 
 #~ msgid ""
 #~ "No clinic yet. Add the first one below (DREAM's own copy too, with its "

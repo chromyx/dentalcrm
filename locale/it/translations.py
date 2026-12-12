@@ -2208,6 +2208,12 @@ IT.update({  # 2026-12-12: review fixes, whose patient on the calendar
     'patient of %(name)s': 'paziente di %(name)s',
 })
 
+IT.update({  # 2026-12-12: the program wears Kartela, the clinic is its account
+    'The program of the dental clinic': 'Il programma della clinica dentale',
+    "No account yet? Ask your clinic's administrator.": "Non hai ancora un account? Chiedi all'amministratore della clinica.",
+    'Kartela help': 'Assistenza Kartela',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

@@ -170,6 +170,13 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   cents, ignores a negative final total and clears it on a currency switch (typed prices stay as typed, like before).
   Calendar: "patient of <doctor>" under an appointment when the patient's own doctor (first visit) is another one,
   week and day view, plus a colour key of the doctors at the bottom. 605 tests.
+  Then the owner: "Kartela must be the product, DREAM the pilot". **The program now wears Kartela:** navy side menu
+  with the K mark and "kartela", the clinic (logo + name) as a tag under it, Kartela colours in `app.css` tokens,
+  tab titles "… · Kartela", login page (Kartela panel, clinic logo and name above the form), phone/app icons with the
+  K (`static/icons/`, made from `docs/brand/kartela-icon.svg`; a clinic's own uploaded app icon still wins), manifest
+  "Kartela", help card "Kartela help" (WhatsApp). Receipts and PDFs keep the clinic's own look. Font: Inter when the
+  device has it, else the system font (Inter files not added). ChatGPT's Klinika v2 brief (record work now, price
+  later) answered with a proposal in `docs/PLAN_KLINIKA_V2.md`: **waits for the owner's answers, nothing built.**
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from

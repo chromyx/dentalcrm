@@ -4,25 +4,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% endblock %} · {{ clinic.name }}</title>
-  <meta name="theme-color" content="#bfa2a4">
+  <title>{% block title %}{% endblock %} · Kartela</title>
+  <meta name="theme-color" content="#0F1D2E">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="{% url 'core:app_icon' 32 %}?v={{ clinic.updated_at|date:'U' }}">
   <link rel="apple-touch-icon" href="{% url 'core:app_icon' 180 %}?v={{ clinic.updated_at|date:'U' }}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}{% if asset_version %}?v={{ asset_version }}{% endif %}">
 </head>
 <body class="auth" data-ok="{% translate 'Yes' %}" data-cancel="{% translate 'Cancel' %}">
-{% comment %}The way in. The clinic's logo fills one side (its own background colour becomes the panel's), the form the
-other. On a phone the logo sits on top and the form comes up over it as a sheet.{% endcomment %}
+{% comment %}The way in: Kartela (the program) on the navy side, the clinic (its logo and name) above the form.
+On a phone the Kartela band sits on top and the form comes up over it as a sheet.{% endcomment %}
 <div class="auth-shell">
-  <aside class="auth-brand" id="auth-brand">
-    {% if clinic.logo %}<img id="auth-logo" src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{{ clinic.name }}"
-      onerror="this.remove();document.getElementById('auth-word').hidden=false">{% endif %}
-    <div class="auth-word" id="auth-word"{% if clinic.logo %} hidden{% endif %}><span>DREAM</span><small>Dental clinic &amp; Aesthetic</small></div>
+  <aside class="auth-brand">
+    <div class="auth-k">{% include "partials/kartela_mark.html" %}<span>kartela</span></div>
+    <p class="auth-tag">{% translate "The program of the dental clinic" %}</p>
   </aside>
   <main class="auth-main">
     <div class="auth-top">{% include "partials/language_switch.html" %}</div>
     <div class="auth-box">
+      <div class="auth-clinic">{% if clinic.logo %}<img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="" onerror="this.remove()">{% endif %}<span>{{ clinic.name }}</span></div>
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}
     </div>
@@ -30,26 +30,5 @@ other. On a phone the logo sits on top and the form comes up over it as a sheet.
 </div>
 {% include "partials/developer_credit.html" %}
 <script src="{% static 'js/app.js' %}{% if asset_version %}?v={{ asset_version }}{% endif %}"></script>
-<script>
-  // The panel takes the exact colour of the logo's own background, so the logo has no visible edge (any clinic's logo).
-  (function () {
-    var img = document.getElementById("auth-logo");
-    if (!img) { return; }
-    function match() {
-      try {
-        var c = document.createElement("canvas"); c.width = c.height = 8;
-        var x = c.getContext("2d"); x.imageSmoothingEnabled = false;
-        x.drawImage(img, 0, 0, 8, 8, 0, 0, 8, 8);  // the corner at its real size: the exact colour, no blending
-        var p = x.getImageData(4, 4, 1, 1).data;
-        if (p[3] > 250) {
-          var colour = "rgb(" + p[0] + "," + p[1] + "," + p[2] + ")";
-          document.getElementById("auth-brand").style.background = colour;
-          document.querySelector('meta[name="theme-color"]').content = colour;
-        }
-      } catch (e) { /* keep the default mauve */ }
-    }
-    if (img.complete) { match(); } else { img.addEventListener("load", match); }
-  })();
-</script>
 </body>
 </html>
