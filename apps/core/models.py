@@ -100,11 +100,6 @@ class ClinicSettings(models.Model):
     international_part = models.BooleanField(
         _("international patients (Leads, Campaigns, Meta)"), default=True,
         help_text=_("Switch off for a clinic that works only with local patients: Leads and Campaigns leave the menu."))
-    referral_pct = models.DecimalField(
-        _("for another doctor's patient (%)"), max_digits=5, decimal_places=2, default=Decimal("0.00"),
-        validators=[MaxValueValidator(100)],
-        help_text=_("When a doctor treats a patient who is another doctor's (the doctor of their first visit), this part "
-                    "of the treating doctor's share is owed to that doctor. 0 = nothing owed."))
     quote_reference_prefix = models.CharField(
         _("preventiv reference prefix"), max_length=10, default="DDC",
         help_text=_("References look like DDC1026-MF: prefix, month and year, patient initials."),

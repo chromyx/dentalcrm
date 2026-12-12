@@ -302,25 +302,22 @@ def work_split(visit):
 
 
 def doctors_money(start=None, end=None):
-    """What each doctor earned from what patients paid for their treatments, what the clinic paid them, and what one
-    doctor owes another, for the period (all time when start is None). Everything stays in its own currency.
-
-    The rules are the clinic's own numbers (Settings → Doctors): a doctor's share % of what patients paid for the
-    treatments that doctor did (refunds count negative, payments still expected count nothing; a payment on a visit
-    where two doctors worked is split by the price of each one's treatments, see work_split), and the % of that share
-    a doctor owes the patient's own doctor (the doctor of the patient's first visit) when treating another doctor's
-    patient."""
+    """What each doctor earned, what the clinic paid them, and what one doctor owes another, for the period (all time
+    when start is None). Everything stays in its own currency (owner, 2026-12-12, no share %):
+    - a doctor earns what patients paid for the treatments that doctor did (refunds count negative, payments still
+      expected count nothing; a payment on a visit where two doctors worked is split by the price of each one's
+      treatments, see work_split);
+    - a doctor who works on another doctor's patient (the patient's own doctor is the doctor of their first visit)
+      owes that doctor the % set on the patient (Person.referral_pct) of what the patient paid for that work."""
     from apps.clinic.models import Doctor
-    from apps.core.models import ClinicSettings
 
     from .models import DoctorPayout
 
-    referral = ClinicSettings.get().referral_pct or ZERO
     payments = list(_in(Payment.objects.filter(status=Payment.Status.PAID, visit__isnull=False)
-                        .select_related("visit__doctor").prefetch_related("visit__items__doctor"), start, end))
+                        .select_related("visit__doctor", "person").prefetch_related("visit__items__doctor"), start, end))
     own = own_doctors({p.person_id for p in payments})
     doctors = {d.pk: d for d in Doctor.objects.all()}
-    rows = {pk: {"doctor": d, "patients": set(), "received": {}, "share": {}, "paid": {}, "owes": {}, "owed": {}}
+    rows = {pk: {"doctor": d, "patients": set(), "received": {}, "paid": {}, "owes": {}, "owed": {}}
             for pk, d in doctors.items()}
     debts = {}  # (from doctor id, to doctor id) -> {currency: amount}
     for p in payments:
@@ -329,13 +326,9 @@ def doctors_money(start=None, end=None):
             signed = (-p.amount if p.kind == Payment.Kind.REFUND else p.amount) * part
             row["patients"].add(p.person_id)
             _add(row["received"], p.currency, signed)
-            if doctor.share_pct is None:
-                continue
-            share = signed * doctor.share_pct / 100
-            _add(row["share"], p.currency, share)
-            owner = own.get(p.person_id)
-            if referral and owner and owner != doctor.pk:
-                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, share * referral / 100)
+            owner, pct = own.get(p.person_id), p.person.referral_pct
+            if pct and owner and owner != doctor.pk:
+                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, signed * pct / 100)
     for payout in _in(DoctorPayout.objects.all(), start, end):
         if payout.from_doctor_id is None:
             _add(rows[payout.to_doctor_id]["paid"], payout.currency, payout.amount)
@@ -360,16 +353,14 @@ def doctors_money(start=None, end=None):
     for row in rows.values():
         if not (row["received"] or row["paid"] or row["owes"] or row["owed"]) and not row["doctor"].active:
             continue
-        still = dict(row["share"])
+        still = dict(row["received"])
         for cur, amount in row["paid"].items():
             _add(still, cur, -amount)
-        result.append({"doctor": row["doctor"], "pct": row["doctor"].share_pct, "patients": len(row["patients"]),
-                       "received": _rounded(row["received"]), "share": _rounded(row["share"]),
+        result.append({"doctor": row["doctor"], "patients": len(row["patients"]), "received": _rounded(row["received"]),
                        "paid": _rounded(row["paid"]), "still": _rounded(still),
                        "owes": _rounded(row["owes"]), "owed": _rounded(row["owed"])})
     result.sort(key=lambda r: (r["doctor"].order, r["doctor"].name))
-    return {"rows": result, "owing": sorted(owing, key=lambda o: (o["from"].name, o["to"].name, o["currency"])),
-            "referral": referral, "missing_pct": [r["doctor"] for r in result if r["pct"] is None and r["received"]]}
+    return {"rows": result, "owing": sorted(owing, key=lambda o: (o["from"].name, o["to"].name, o["currency"]))}
 
 
 def doctor_work(doctor, start=None, end=None):

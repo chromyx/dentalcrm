@@ -9,12 +9,11 @@
 
 <div class="kpis">
   {% with r=balance.row %}
-  <div class="kpi"><span>{% translate "Earned (all time)" %}</span><strong>{% for cur, a in r.share.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</strong></div>
+  <div class="kpi"><span>{% translate "Earned (all time)" %}</span><strong>{% for cur, a in r.received.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</strong></div>
   <div class="kpi"><span>{% translate "Paid to you" %}</span><strong>{% for cur, a in r.paid.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</strong></div>
   <div class="kpi warn"><span>{% translate "The clinic still owes you" %}</span><strong>{% for cur, a in r.still.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</strong></div>
   {% endwith %}
 </div>
-{% if doctor.share_pct is None %}<p class="card warn">{% translate "Your share (%) is not set yet: ask the owner to fill it in Settings → Doctors." %}</p>{% endif %}
 {% for o in balance.owing %}<p class="card small"><strong>{{ o.from }}</strong> → <strong>{{ o.to }}</strong>: {% money o.amount o.currency %} <span class="muted">({% translate "for another doctor's patient" %})</span></p>{% endfor %}
 
 <div class="fin-filters">
@@ -30,7 +29,6 @@
   <dl class="facts">
     <dt>{% translate "Patients" %}</dt><dd>{{ r.patients|default:0 }}</dd>
     <dt>{% translate "Patients paid for your work" %}</dt><dd>{% for cur, a in r.received.items %}{% money a cur %} {% empty %}—{% endfor %}</dd>
-    <dt>{% translate "Your share" %}{% if doctor.share_pct is not None %} ({{ doctor.share_pct|floatformat:"-2" }}%){% endif %}</dt><dd>{% for cur, a in r.share.items %}<strong>{% money a cur %}</strong> {% empty %}—{% endfor %}</dd>
   </dl>
   {% endwith %}
 </section>

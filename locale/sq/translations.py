@@ -1880,6 +1880,14 @@ SQ.update({  # 2026-12-11 evening: doctor per treatment, doctor codes, booking f
     'Change prices': 'Ndrysho çmimet',
 })
 
+SQ.update({  # 2026-12-12: no share %, the % for the patient's own doctor on each patient
+    "for the patient's own doctor (%)": 'për mjekun e pacientit (%)',
+    "When another doctor works on this patient, they owe this percent of what the patient paid for that work to the patient's own doctor (the doctor of the first visit). Empty = nothing owed.": 'Kur një mjek tjetër punon me këtë pacient, i detyrohet mjekut të pacientit (mjeku i vizitës së parë) këtë përqindje të asaj që pacienti pagoi për atë punë. Bosh = asgjë.',
+    "For the patient's own doctor (%%)": 'Për mjekun e pacientit (%%)',
+    "Doctors' money (Finances → Doctors): each doctor gets what patients paid for the treatments they did. When another doctor works on a patient, the %% for the patient's own doctor is set on that patient (Details → Edit).": 'Paratë e mjekëve (Financat → Mjekët): çdo mjek merr atë që pacientët paguan për trajtimet që bëri. Kur një mjek tjetër punon me një pacient, %% për mjekun e pacientit vendoset te ai pacient (Të dhënat → Ndrysho).',
+    "A doctor earns what patients paid for the treatments that doctor did (two doctors on one visit share a payment by the price of each one's treatments). A patient's own doctor is the doctor of their first visit; a doctor who works on another doctor's patient owes that doctor the %% set on the patient (Details → Edit).": 'Një mjek fiton atë që pacientët paguan për trajtimet që bëri ai mjek (dy mjekë në një vizitë e ndajnë një pagesë sipas çmimit të trajtimeve të secilit). Mjeku i pacientit është mjeku i vizitës së tij të parë; një mjek që punon me pacientin e një mjeku tjetër i detyrohet atij %% të vendosur te pacienti (Të dhënat → Ndrysho).',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

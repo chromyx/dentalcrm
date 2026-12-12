@@ -112,8 +112,8 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   Data → Import patients), Getting started checklist on Settings, switch for the international part (Clinic details).
   Then: clinical note + doctor on each visit, consent forms (Settings → Preventiv texts,
   kind Consent form; printed from Documents → Consent forms), **B7 merge** (Details → Merge with another file).
-  **Doctors' money:** Finances → Doctors (share % per doctor and "% for another doctor's patient" in Settings →
-  Doctors; payouts; doctor owes doctor). Waiting: fiscal receipts once the company is registered
+  **Doctors' money:** Finances → Doctors (since 2026-12-12 no share %: a doctor earns what patients paid for the
+  treatments they did; "% for the patient's own doctor" is set on each patient, Details → Edit; payouts; doctor owes doctor). Waiting: fiscal receipts once the company is registered
   (`docs/FISCALIZATION_BRIEF.md`); treatment plans from a preventiv (B6 rest).
 
 - **Owner's changes, 2026-12-11 evening ✅ (on `develop` and `main`):** a patient is a patient: no Local/International
@@ -128,10 +128,11 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Owner's changes of the evening: owner presses Redeploy, sets each doctor's code and share % in Settings → Doctors,
+**Next:** the whole road to selling is `docs/PLAN_TO_SELL.md` (Stages 0–7); start with its Stage 0 and Stage 1.1.
+Owner presses Redeploy, sets each doctor's code in Settings → Doctors,
 tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
-Price list, sets each doctor's share % and the % for another doctor's patient in Settings → Doctors, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
+Price list, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
 from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; merge name-variant pairs if they are the same person (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli: Details → Merge with another file, once on `main`); the clinic writes its consent texts (Settings → Preventiv texts, kind Consent form); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); Then F3 hardening + E1 integration health, B3 custom fields, B6 treatment plans.
 
 ## Working rules
@@ -145,6 +146,11 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
 8. Every new string in EN and IT (see SETUP.md "Translations").
 
 ## Session log
+- **2026-12-12** — Owner redeployed and asked: no share % for doctors (removed: `Doctor.share_pct` clinic 0009,
+  `ClinicSettings.referral_pct` core 0018); the "% for the patient's own doctor" is now on each patient
+  (`Person.referral_pct`, people 0016, Details → Edit): a doctor who works on another doctor's patient owes that % of
+  what the patient paid for that work. Doctors earn what patients paid for their own treatments. Wrote
+  `docs/PLAN_TO_SELL.md`, the full plan to a sellable CRM. Paper files on the live site: needs the owner logged in.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

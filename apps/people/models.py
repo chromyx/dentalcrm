@@ -6,6 +6,7 @@ person is created (spec §7). Notes, tags, photos, preventivs and visits all bel
 
 from datetime import date
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -58,6 +59,13 @@ class Person(ArchivableModel, SampleDataMixin):
         help_text=_("Language of this person's preventivi and documents."),
     )
     address = models.TextField(_("address"), blank=True)
+    # Owner, 2026-12-12: set on the patient when another doctor works on them: that doctor owes the patient's own
+    # doctor (the doctor of their first visit) this % of what the patient paid for that work. Empty = nothing owed.
+    referral_pct = models.DecimalField(
+        _("for the patient's own doctor (%)"), max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text=_("When another doctor works on this patient, they owe this percent of what the patient paid for that work "
+                    "to the patient's own doctor (the doctor of the first visit). Empty = nothing owed."))
     # Medical history (dental record, plan 2026-12-11 Part 3): shown to whoever treats the patient.
     allergies = models.TextField(_("allergies"), blank=True, help_text=_("e.g. penicillin, latex, anaesthetic. Shown in red on the file and in Klinika."))
     medicines = models.TextField(_("medicines taken"), blank=True)

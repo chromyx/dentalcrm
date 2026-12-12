@@ -2001,6 +2001,14 @@ IT.update({  # 2026-12-11 evening: doctor per treatment, doctor codes, booking f
     'Change prices': 'Cambia i prezzi',
 })
 
+IT.update({  # 2026-12-12: no share %, the % for the patient's own doctor on each patient
+    "for the patient's own doctor (%)": 'per il medico del paziente (%)',
+    "When another doctor works on this patient, they owe this percent of what the patient paid for that work to the patient's own doctor (the doctor of the first visit). Empty = nothing owed.": 'Quando un altro medico lavora su questo paziente, deve questa percentuale di quanto il paziente ha pagato per quel lavoro al medico del paziente (il medico della prima visita). Vuoto = niente dovuto.',
+    "For the patient's own doctor (%%)": 'Per il medico del paziente (%%)',
+    "Doctors' money (Finances → Doctors): each doctor gets what patients paid for the treatments they did. When another doctor works on a patient, the %% for the patient's own doctor is set on that patient (Details → Edit).": 'Soldi dei medici (Finanze → Medici): ogni medico riceve quanto i pazienti hanno pagato per i trattamenti che ha fatto. Quando un altro medico lavora su un paziente, la %% per il medico del paziente si imposta su quel paziente (Dettagli → Modifica).',
+    "A doctor earns what patients paid for the treatments that doctor did (two doctors on one visit share a payment by the price of each one's treatments). A patient's own doctor is the doctor of their first visit; a doctor who works on another doctor's patient owes that doctor the %% set on the patient (Details → Edit).": 'Un medico guadagna quanto i pazienti hanno pagato per i trattamenti che ha fatto (due medici nella stessa visita dividono un pagamento in base al prezzo dei trattamenti di ciascuno). Il medico di un paziente è quello della sua prima visita; un medico che lavora sul paziente di un altro medico gli deve la %% impostata sul paziente (Dettagli → Modifica).',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

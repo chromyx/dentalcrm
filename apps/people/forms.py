@@ -44,7 +44,7 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
         fields = [
             "first_name", "last_name", "phone", "phone_alt", "email", "photo", "date_of_birth",
             "nationality", "preferred_language", "address", "social_handle", "international", "tags",
-            "allergies", "medicines", "conditions",
+            "allergies", "medicines", "conditions", "referral_pct",
         ]
         widgets = {
             "photo": forms.FileInput(attrs={"accept": PHOTO_ACCEPT}),

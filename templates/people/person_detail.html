@@ -200,6 +200,7 @@
         <dt>{% translate "Nationality" %}</dt><dd>{{ person.nationality|default:"—" }}</dd>
         <dt>{% translate "Document language" %}</dt><dd>{{ person.get_preferred_language_display }}</dd>
         <dt>{% translate "Address" %}</dt><dd>{{ person.address|linebreaksbr|default:"—" }}</dd>
+        <dt>{% translate "For the patient's own doctor (%)" %}</dt><dd>{% if person.referral_pct is not None %}{{ person.referral_pct|floatformat:"-2" }}%{% else %}—{% endif %}</dd>
       </dl>
       <h3 class="h3">{% translate "Medical history" %}</h3>
       <dl class="facts">

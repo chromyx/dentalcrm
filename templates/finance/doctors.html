@@ -5,22 +5,20 @@
 {% block content %}
 <p><a href="{% url 'finance:overview' %}">← {% translate "Finances" %}</a></p>
 <div class="page-head"><h1>{% translate "Doctors' money" %}</h1>
-  <span class="actions"><a class="btn" href="{% url 'clinic:doctors' %}">{% translate "Shares (%)" %}</a></span></div>
-
-{% if balance.missing_pct %}<p class="card warn">{% translate "No share set yet for:" %} {{ balance.missing_pct|join:", " }}. {% translate "Set it in Settings → Doctors; until then nothing is counted for them." %}</p>{% endif %}
+</div>
 
 <section class="card">
   <h2>{% translate "Still to pay (all time)" %}</h2>
-  <p class="muted small">{% blocktranslate with pct=balance.referral|floatformat:"-2" %}A doctor's share is their % of what patients paid for the treatments that doctor did (two doctors on one visit share it by the price of each one's treatments). A patient's own doctor is the doctor of their first visit; a doctor who treats another doctor's patient owes that doctor {{ pct }}% of the share (Settings → Doctors).{% endblocktranslate %}</p>
+  <p class="muted small">{% translate "A doctor earns what patients paid for the treatments that doctor did (two doctors on one visit share a payment by the price of each one's treatments). A patient's own doctor is the doctor of their first visit; a doctor who works on another doctor's patient owes that doctor the % set on the patient (Details → Edit)." %}</p>
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Share" %}</th><th class="num">{% translate "Earned" %}</th>
+    <thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Earned" %}</th>
       <th class="num">{% translate "Paid by the clinic" %}</th><th class="num">{% translate "The clinic still owes" %}</th></tr></thead>
     <tbody>{% for r in balance.rows %}
-      <tr><th scope="row">{{ r.doctor }}</th><td class="num">{% if r.pct is not None %}{{ r.pct|floatformat:"-2" }}%{% else %}—{% endif %}</td>
-        <td class="num">{% for cur, a in r.share.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
+      <tr><th scope="row">{{ r.doctor }}</th>
+        <td class="num">{% for cur, a in r.received.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
         <td class="num">{% for cur, a in r.paid.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
         <td class="num"><strong>{% for cur, a in r.still.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</strong></td></tr>
-    {% empty %}<tr><td colspan="5" class="muted">{% translate "No doctors yet." %}</td></tr>{% endfor %}</tbody>
+    {% empty %}<tr><td colspan="4" class="muted">{% translate "No doctors yet." %}</td></tr>{% endfor %}</tbody>
   </table></div>
   <h3 class="h3">{% translate "Doctor owes doctor" %}</h3>
   {% for o in balance.owing %}
@@ -39,11 +37,10 @@
   <h2>{% translate "In this period" %}</h2>
   <div class="table-wrap"><table class="table">
     <thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Patients" %}</th><th class="num">{% translate "Patients paid" %}</th>
-      <th class="num">{% translate "Share" %}</th><th class="num">{% translate "Owes other doctors" %}</th><th class="num">{% translate "Owed by other doctors" %}</th></tr></thead>
+      <th class="num">{% translate "Owes other doctors" %}</th><th class="num">{% translate "Owed by other doctors" %}</th></tr></thead>
     <tbody>{% for r in period_money.rows %}
       <tr><th scope="row">{{ r.doctor }}</th><td class="num">{{ r.patients }}</td>
         <td class="num">{% for cur, a in r.received.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
-        <td class="num">{% for cur, a in r.share.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
         <td class="num">{% for cur, a in r.owes.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td>
         <td class="num">{% for cur, a in r.owed.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</td></tr>
     {% endfor %}</tbody>

@@ -1,5 +1,4 @@
 from datetime import timedelta
-from decimal import Decimal, InvalidOperation
 from urllib.parse import quote
 
 import segno
@@ -281,23 +280,11 @@ DoctorFormSet = modelformset_factory(Doctor, form=DoctorForm, formset=BaseDoctor
 def doctors(request):
     """Settings → Doctors: the names staff pick in Klinika. A doctor who left is switched off, never deleted."""
     formset = DoctorFormSet(request.POST or None, queryset=Doctor.objects.all())
-    clinic = ClinicSettings.get()
-    referral_error = ""
-    if request.method == "POST":
-        try:
-            referral = Decimal(request.POST.get("referral_pct", "0").replace(",", ".") or "0")
-            if not 0 <= referral <= 100:
-                raise InvalidOperation
-        except InvalidOperation:
-            referral_error = _("Enter a number from 0 to 100.")
-        if formset.is_valid() and not referral_error:
-            formset.save()
-            clinic.referral_pct = referral
-            clinic.save()
-            messages.success(request, _("Doctors saved."))
-            return redirect("clinic:doctors")
-    return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings", "clinic": clinic,
-                                                   "referral_error": referral_error})
+    if request.method == "POST" and formset.is_valid():
+        formset.save()
+        messages.success(request, _("Doctors saved."))
+        return redirect("clinic:doctors")
+    return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})
 
 
 @owner_required

@@ -8,7 +8,6 @@ import secrets
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
-from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -29,10 +28,6 @@ class Doctor(models.Model):
     name = models.CharField(_("name"), max_length=80, unique=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                 related_name="doctor", verbose_name=_("login"))
-    # Doctors' money (Finances → Doctors): the clinic's own number, never guessed; empty = not counted.
-    share_pct = models.DecimalField(_("doctor's share (%)"), max_digits=5, decimal_places=2, null=True, blank=True,
-                                    validators=[MinValueValidator(0), MaxValueValidator(100)],
-                                    help_text=_("Part of what patients paid for this doctor's treatments."))
     # The doctor's own code for their money on Finances (owner, 2026-12-11), stored hashed like a password.
     code = models.CharField(max_length=128, blank=True, editable=False)
     active = models.BooleanField(_("active"), default=True)
