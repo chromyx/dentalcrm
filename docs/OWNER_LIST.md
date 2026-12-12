@@ -33,6 +33,8 @@ Claude's build work is in `docs/PLAN_TO_SELL.md`; this file is the owner's side.
       free on Cloudflare Pages (drag the `website` folder) with the domain; the demo button opens WhatsApp.
 - [ ] **Demo site** (3.4): a cheap copy made with `new_clinic demo --demo` (NEW_CLINIC.md), then `load_local_demo`.
 - [ ] **Health e-mails** (2.2): `EMAIL_URL` in Coolify for DREAM (Gmail app password), then Settings → System check.
+- [ ] **Pilot** (Stage 4, `docs/PILOT.md`): choose the clinic (D3); in its Coolify set `DEVELOPER_EMAIL` and `EMAIL_URL`
+      so "Note to Kartela" reaches you; each week look at Settings → Usage and Notes to Kartela.
 
 ## C. Fiscal receipts — the owner's own project
 

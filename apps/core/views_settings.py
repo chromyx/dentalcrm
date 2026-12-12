@@ -16,7 +16,7 @@ from apps.backups import service as backup_service
 
 from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm, WarrantyForm
 from .http import open_stored, served_type
-from .models import ClinicSettings, ExchangeRate
+from .models import ClinicSettings, ExchangeRate, Feedback
 
 SECTIONS = {
     "details": (ClinicDetailsForm, gettext_lazy("Clinic details saved.")),
@@ -104,6 +104,7 @@ def settings_page(request):
         "rate_history": ExchangeRate.objects.all()[:20],
         "backup_status": backup_service.status(),
         "setup": setup_steps(clinic, request.user),
+        "open_notes": Feedback.objects.filter(done_at__isnull=True).count() if request.user.is_superuser else 0,
     })
 
 

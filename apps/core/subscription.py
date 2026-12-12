@@ -32,7 +32,7 @@ def status(today=None):
     return None, None
 
 
-OPEN_WHEN_PAUSED = {"accounts", "set_language", "alive"}  # logging in and out, language, keep-alive
+OPEN_WHEN_PAUSED = {"accounts", "set_language", "alive", "feedback"}  # logging in and out, language, keep-alive, a note to Kartela
 
 
 class PausedMiddleware:

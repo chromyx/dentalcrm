@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Note to Kartela" %}{% endblock %}
+{% block mobile_title %}{% translate "Note to Kartela" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Note to Kartela" %}</h1>
+<p class="muted">{% translate "Something not working, a word that reads oddly, a wish: write it here in a few words. It goes to the people who build Kartela, with the page you came from. We answer within the working day." %}</p>
+<form method="post" class="form card">
+  {% csrf_token %}
+  <input type="hidden" name="page" value="{{ page }}">
+  {% if page %}<p class="small muted">{% translate "Page" %}: <code>{{ page }}</code></p>{% endif %}
+  <label for="id_text">{% translate "Your note" %}</label>
+  <textarea id="id_text" name="text" rows="6" maxlength="2000" required autofocus></textarea>
+  <p class="muted small">{% translate "Please write no patient's health details here; a name is enough if we need to find the file." %}</p>
+  <p><button class="btn primary" type="submit">{% translate "Send the note" %}</button>
+    {% if page %}<a class="btn" href="{{ page }}">{% translate "Cancel" %}</a>{% endif %}</p>
+</form>
+<p class="muted small">{% translate "Urgent? Call or write on WhatsApp:" %} <a href="https://wa.me/{{ developer.phone|cut:'+' }}" target="_blank" rel="noopener">{{ developer.phone_display }}</a></p>
+{% endblock %}

@@ -47,5 +47,15 @@ Session log line in `CLAUDE.md`, push at once. The next seat does `git pull` and
 ## Stage 4 — Pilot support
 
 While 1–2 pilot clinics use it: weekly fixes from their notes, their import, their questions turned into help texts.
+The playbook (week 0 → end of the month) is `docs/PILOT.md`. What could be built before a pilot starts:
+
+| # | What | Size | Done |
+|---|---|---|---|
+| 4.1 | **Note to Kartela** from any page: kept for the Owner and e-mailed to the developer | ½ | ✅ 2026-12-12 — `core.Feedback` (core 0019, audited), `apps/core/views_pilot.py` (`core:feedback`, `core:feedback_list`, `core:feedback_done`), `core.services.pilot.save_feedback` / `send_feedback` (task `core.send_feedback`, once per note, to `DEVELOPER["email"]`); link under the user's name in the menu; allowed on a paused copy |
+| 4.2 | **Usage page** for the Owner: week by week new files, visits done, receipts, payments, logins; each user's last login | ½ | ✅ 2026-12-12 — `core.services.pilot.weekly_usage` (sample data left out), `core:usage`, Settings tile |
+| 4.3 | **Import in Albanian:** Albanian column names and an empty Excel list to fill | ½ | ✅ 2026-12-12 — `people.importer.ALBANIAN` / `template()`, `people:patient_import_template` (link on the Import page) |
+| 4.4 | **What's new** page for every user | ¼ | ✅ 2026-12-12 — `apps/core/whats_new.py` (one line per change a clinic notices), `core:whats_new`, link under the user's name and a Settings tile |
+| 4.5 | **Pilot playbook** | ¼ | ✅ 2026-12-12 — `docs/PILOT.md` |
+| 4.6 | **Weekly fixes** from the pilot's notes | ongoing | waits for a pilot clinic (OWNER_LIST D3) |
 
 **In all: about 20–25 sessions.** At ~3 sessions a week that is mid-February 2027 for Stages 1–3.

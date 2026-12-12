@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Notes to Kartela" %}{% endblock %}
+{% block mobile_title %}{% translate "Notes to Kartela" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Notes to Kartela" %}</h1>
+<p class="muted">{% translate "What people in the clinic wrote with “Note to Kartela”. Each note is also e-mailed to Kartela's support. Tick a note when it has been handled." %}</p>
+{% if notes %}
+<div class="table-wrap card"><table class="table">
+  <thead><tr><th>{% translate "Written" %}</th><th>{% translate "By" %}</th><th>{% translate "Note" %}</th><th>{% translate "Page" %}</th><th></th></tr></thead>
+  <tbody>{% for n in notes %}
+    <tr{% if n.done_at %} class="muted"{% endif %}>
+      <td>{{ n.created_at|date:"d.m.Y H:i" }}</td>
+      <td>{{ n.user.username|default:"—" }}</td>
+      <td style="white-space:pre-line">{{ n.text }}</td>
+      <td class="small">{% if n.page %}<a href="{{ n.page }}">{{ n.page|truncatechars:40 }}</a>{% endif %}</td>
+      <td><form method="post" action="{% url 'core:feedback_done' n.pk %}">{% csrf_token %}
+        <button class="btn small" type="submit">{% if n.done_at %}✓ {% translate "Handled" %}{% else %}{% translate "Mark handled" %}{% endif %}</button></form></td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<p class="card muted">{% translate "No notes yet." %}</p>
+{% endif %}
+{% endblock %}

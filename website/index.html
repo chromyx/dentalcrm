@@ -352,7 +352,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
   const mail = document.getElementById('mail'), num = document.getElementById('wa-num');
   mail.textContent = K.email;
   mail.href = 'mailto:' + K.email + '?subject=' + encodeURIComponent('Demo Kartela');
-  num.textContent = '+' + K.whatsapp.replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/, '$1 $2 $3 $4');
+  num.textContent = '+' + K.whatsapp;
   num.href = 'https://wa.me/' + K.whatsapp;
 
   document.getElementById('demo-form').addEventListener('submit', e => {

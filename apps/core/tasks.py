@@ -30,3 +30,11 @@ def demo_reset():
     from django.core.management import call_command
 
     call_command("load_local_demo", "--reset")
+
+
+@shared_task(name="core.send_feedback", autoretry_for=(OSError,), retry_backoff=60, max_retries=3)
+def send_feedback(pk):
+    """4.1: e-mail a note to Kartela's developer (once; retried when the mail server does not answer)."""
+    from .services.pilot import send_feedback as send
+
+    return send(pk)

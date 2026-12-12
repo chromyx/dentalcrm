@@ -219,3 +219,21 @@ class ExchangeRate(models.Model):
     @classmethod
     def current(cls, at=None):
         return cls.objects.filter(effective_from__lte=at or timezone.now()).first()
+
+
+class Feedback(models.Model):
+    """4.1 (pilot support): a note from anyone in the clinic to Kartela's support, written from any page.
+    Kept here for the Owner (Settings → Notes to Kartela) and e-mailed once to the developer (settings.DEVELOPER)."""
+
+    created_at = models.DateTimeField(_("written"), default=timezone.now)
+    user = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    page = models.CharField(_("page"), max_length=300, blank=True)
+    text = models.TextField(_("note"), max_length=2000)
+    sent_at = models.DateTimeField(null=True, blank=True)  # e-mailed to the developer (once)
+    done_at = models.DateTimeField(_("handled"), null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.created_at:%d.%m.%Y} {self.text[:40]}"

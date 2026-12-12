@@ -40,6 +40,10 @@
 7. **The shared login:** with one shared account, the history can't show which person made a change. Individual staff logins are recommended once more people use the CRM, and the system is ready for them.
 8. **Devices:** lock phones and computers with a PIN, keep them updated, and log out on shared computers.
 
+- **Note to Kartela (2026-12-12, pilot support):** a note written with "Note to Kartela" is kept in the clinic's copy
+  and e-mailed to the developer with the user name and the page address (no patient data unless someone types it; the
+  form asks them not to write health details). The developer acts as the clinic's processor for this support.
+
 ## Integrations (later steps), and what to watch
 - **Google Calendar:** appointment details in a calendar are visible to anyone with access to that calendar. The CRM will let you choose which details are sent (e.g. initials only).
 - **Meta lead forms and ads:** only the lead's form data is imported. Ad data is aggregated campaign data.

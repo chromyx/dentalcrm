@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Usage" %}{% endblock %}
+{% block mobile_title %}{% translate "Usage" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Usage" %}</h1>
+<p class="muted">{% translate "How much the clinic works in Kartela, week by week (sample data left out). An empty week usually means the work still happens on paper or in the old program." %}</p>
+<div class="table-wrap card"><table class="table">
+  <thead><tr><th>{% translate "Week of" %}</th><th class="num">{% translate "New files" %}</th><th class="num">{% translate "Visits done" %}</th>
+    <th class="num">{% translate "Receipts" %}</th><th class="num">{% translate "Payments" %}</th><th class="num">{% translate "Logins" %}</th><th class="num">{% translate "People" %}</th></tr></thead>
+  <tbody>{% for w in weeks %}
+    <tr><td>{{ w.week|date:"d.m.Y" }}</td><td class="num">{{ w.patients }}</td><td class="num">{{ w.visits }}</td>
+      <td class="num">{{ w.receipts }}</td><td class="num">{{ w.payments }}</td><td class="num">{{ w.logins }}</td><td class="num">{{ w.people }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+<section class="card">
+  <h2>{% translate "Who uses it" %}</h2>
+  <table class="table"><tbody>{% for u in users %}
+    <tr><td>{{ u.username }}</td><td class="muted">{% if u.last_login %}{% blocktranslate with when=u.last_login|date:"d.m.Y H:i" %}last login {{ when }}{% endblocktranslate %}{% else %}{% translate "never logged in" %}{% endif %}</td></tr>
+  {% endfor %}</tbody></table>
+</section>
+{% endblock %}

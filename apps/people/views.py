@@ -507,6 +507,22 @@ def patient_import(request):
     })
 
 
+@owner_required
+def patient_import_template(request):
+    """4.3: the empty Excel list to fill in, column names in Albanian (or English for an English screen)."""
+    from django.http import HttpResponse
+    from django.utils.translation import get_language
+
+    from . import importer
+
+    albanian = (get_language() or "").startswith("sq")
+    response = HttpResponse(importer.template(albanian),
+                            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    name = "pacientet-kartela.xlsx" if albanian else "patients-kartela.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    return response
+
+
 @admin_only
 def person_merge(request, pk):
     """Join a duplicate file into this one (B7): search the other file, see both, confirm."""

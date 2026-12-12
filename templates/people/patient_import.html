@@ -6,6 +6,8 @@
 <h1>{% translate "Import patients" %}</h1>
 <p class="muted">{% translate "From the program or spreadsheet the clinic used before. First row: the column names below (any order; missing columns are fine). A patient already here (same phone or email, else same name) is not added twice: only empty fields are filled in." %}</p>
 <p class="small"><code>{{ columns|join:" · " }}</code></p>
+<p class="small muted">{% translate "The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrimi, monedha." %}
+  <a class="btn small" href="{% url 'people:patient_import_template' %}" download>{% translate "Download an empty Excel list" %}</a></p>
 <form method="post" enctype="multipart/form-data" class="form card">
   {% csrf_token %}
   <input type="file" name="file" accept=".xlsx,.csv" required aria-label="{% translate 'Excel or CSV file' %}">

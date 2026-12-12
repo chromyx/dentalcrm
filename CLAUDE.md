@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-12: **568 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-12: **589 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-11)
@@ -128,7 +128,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (Stages 1–3 built; **3.7 videos wait for the owner's voice choice**; next is Stage 4, pilot support). The owner's
+**Next:** Stages 1–4 of `docs/PLAN_TO_SELL.md` are built (**3.7 videos wait for the owner's voice choice**; 4.6 weekly fixes wait for a pilot clinic, playbook `docs/PILOT.md`). With no pilot yet, Claude takes the owner's notes (Settings → Notes to Kartela) or the design pass (Kartela look in the app). The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
@@ -184,6 +184,11 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   Inter); `website/index.html` rebuilt in that look (K mark in the header, favicon, Klinika screen + receipt mock-up as
   the hero, same texts, prices and WhatsApp form; checked at 1280 and 390 px, no errors). The CRM itself still wears
   the clinic's look; the Kartela look in the app is for the design pass.
+  Then (owner: "continue, finish the plan to pilot"): website shows WhatsApp +355683033333. **Stage 4 built:** 4.1 Note
+  to Kartela (`core.Feedback`, core 0019; link under the user's name; e-mailed once to `DEVELOPER_EMAIL`; Settings →
+  Notes to Kartela for the Owner; allowed on a paused copy), 4.2 Settings → Usage (week by week, last login per user),
+  4.3 import with Albanian column names + empty Excel list, 4.4 What's new (`apps/core/whats_new.py`), 4.5
+  `docs/PILOT.md`. EN/IT/SQ texts; 589 tests (`apps/core/tests/test_pilot.py`); pages checked in Albanian at 1280/390.
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

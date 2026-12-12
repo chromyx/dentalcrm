@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "What's new" %}{% endblock %}
+{% block mobile_title %}{% translate "What's new" %}{% endblock %}
+{% block content %}
+<h1>{% translate "What's new" %}</h1>
+<p class="muted">{% translate "Changes to Kartela that you will notice, newest first." %}</p>
+<section class="card"><ul class="news">{% for day, text in news %}
+  <li><span class="muted small">{{ day|date:"d.m.Y" }}</span> {{ text }}</li>{% endfor %}
+</ul></section>
+<p><a class="btn" href="{% url 'core:feedback' %}?from={{ request.path|urlencode }}">{% translate "Note to Kartela" %}</a></p>
+{% endblock %}

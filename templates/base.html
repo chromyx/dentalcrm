@@ -35,6 +35,8 @@
         <a href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a> ·
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkbtn" type="submit">{% translate "Log out" %}</button></form>
       </div>
+      <div class="account-links"><a href="{% url 'core:feedback' %}?from={{ request.get_full_path|urlencode }}">{% translate "Note to Kartela" %}</a> ·
+        <a href="{% url 'core:whats_new' %}">{% translate "What's new" %}</a></div>
       {% include "partials/language_switch.html" %}
     </div>
   </nav>
