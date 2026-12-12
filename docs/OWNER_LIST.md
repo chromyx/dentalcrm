@@ -33,14 +33,16 @@ charge, adding a clinic, what is left in order).
 - [ ] Name check "Kartela" (trademark, domain such as kartela.al).
 - [ ] Price decided (see HOW_TO_SELL.md).
 - [ ] Meta App Review / Google verification only if other clinics need Meta leads or Google Calendar.
-- [ ] **Control page** (`DOMAIN_AND_WEBSITE.md` B, 5 min): `KARTELA_OPERATOR=true` on DREAM's CRM in Coolify,
+- [x] **Control page** (done by Claude through the Coolify API, 2026-12-13; `DOMAIN_AND_WEBSITE.md` B): `KARTELA_OPERATOR=true` on DREAM's CRM in Coolify,
       Redeploy; Settings → Kartela clinics shows DREAM as "This copy".
 - [ ] **Invoices to clinics** (fiscal, like C): your accountant. When one is paid: Settings → Kartela clinics → that
       clinic → Set the date (no Redeploy). Without a date a copy never pauses.
-- [ ] **Website** (company, NIPT, address and "pa TVSH" filled 2026-12-13): Coolify → new resource,
+- [x] **Website** live at https://kartela.2.28.204.105.sslip.io (Claude, 2026-12-13; company, NIPT, address and "pa TVSH" filled): Coolify → new resource,
       `DOMAIN_AND_WEBSITE.md` A → `https://kartela.2.28.204.105.sslip.io`; moves to kartela.al in part C.
 - [ ] **Demo site** (3.4): a cheap copy made with `new_clinic demo --demo` (NEW_CLINIC.md), then `load_local_demo`.
-- [ ] **Health e-mails** (2.2): `EMAIL_URL` in Coolify for DREAM (Gmail app password), then Settings → System check.
+- [ ] **Health e-mails** (2.2): `EMAIL_URL` in Coolify for DREAM is `consolemail://` (nothing sent): replace it with
+      `smtp+tls://ADDRESS:APP-PASSWORD@smtp.gmail.com:587` (a Gmail app password), Redeploy, then Settings → System check.
+- [ ] Delete the Coolify API token `claude-temp` (Keys & Tokens → API Tokens) after the 2026-12-13 session.
 - [ ] **Pilot** (Stage 4, `docs/PILOT.md`): choose the clinic (D3); in its Coolify set `DEVELOPER_EMAIL` and `EMAIL_URL`
       so "Note to Kartela" reaches you; each week look at Settings → Usage and Notes to Kartela.
 

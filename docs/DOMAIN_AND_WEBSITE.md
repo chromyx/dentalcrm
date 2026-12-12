@@ -13,7 +13,7 @@ is there, part C moves everything in one evening. Nothing in the code has to cha
 
 ---
 
-## A. The website on the server, today (15 minutes, once)
+## A. The website on the server — ✅ live 2026-12-13 (Coolify `kartela-website`, project dentalcrm-db)
 
 The website is `website/index.html`; `website/Dockerfile` serves it with a tiny web server (nginx).
 
@@ -26,7 +26,7 @@ The website is `website/index.html`; `website/Dockerfile` serves it with a tiny 
    address). Optional: **Watch Paths** `website/**`, so the website rebuilds only when the website changes.
 5. Open the address on the phone and the computer: the "Kërko një demo" form opens WhatsApp with the message written.
 
-## B. Switch on the control page (10 minutes, once) — PLAN_TO_SELL 5.2 / 5.3
+## B. Switch on the control page — ✅ 2026-12-13 (`KARTELA_OPERATOR=true` on dentalcrm-app) — PLAN_TO_SELL 5.2 / 5.3
 
 From now on the paid-until date is set **on a page**, not in Coolify, and you see every clinic on one page.
 
@@ -37,6 +37,10 @@ From now on the paid-until date is set **on a page**, not in Coolify, and you se
 3. Every new clinic: `new_clinic` writes its own `KARTELA_CONTROL_KEY` into `clinics/<name>.env`; on this page press
    **Add a clinic** with its name, address and that key (its checklist, step 11, says so). **When a clinic pays:** this page → its date → **Set the date**. No Redeploy.
    `PAID_UNTIL` in Coolify still works as a fallback, but a date set on this page wins.
+
+**Note (2026-12-13):** a Coolify variable reaches the program only if `docker-compose.prod.yml` lists it. Since
+`ee296e6` it lists the optional ones too (`EMAIL_URL`, `DEVELOPER_*`, `PAID_UNTIL`, `PAID_GRACE_DAYS`, `KARTELA_*`,
+`DEMO_*`); before that, those typed in Coolify were ignored. A new setting in `config/settings` must be added there.
 
 ## C. When kartela.al arrives (one evening)
 
