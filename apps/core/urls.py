@@ -27,7 +27,6 @@ urlpatterns = [
     path("kartela/status/", views_control.control_status, name="control_status"),
     path("kartela/paid-until/", views_control.control_paid_until, name="control_paid_until"),
     path("settings/clinics/", views_control.clinics, name="clinics"),
-    path("settings/clinics/own/paid-until/", views_control.own_paid_until, name="own_paid_until"),
     path("settings/clinics/<int:pk>/paid-until/", views_control.clinic_paid_until, name="clinic_paid_until"),
     path("settings/clinics/<int:pk>/archive/", views_control.clinic_archive, name="clinic_archive"),
 ]

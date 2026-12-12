@@ -71,6 +71,10 @@ def _route_to_test_client(monkeypatch):
         assert request.full_url.startswith("https://smile.kartela.al/")
         path = request.full_url.removeprefix("https://smile.kartela.al")
         headers = {"HTTP_AUTHORIZATION": request.get_header("Authorization")}
+        with override_settings(KARTELA_OPERATOR=False, KARTELA_OPERATOR_ID=0):
+            return respond(request, path, headers)
+
+    def respond(request, path, headers):
         if request.data is not None:
             answer = Client().post(path, request.data.decode(), content_type="application/x-www-form-urlencoded", **headers)
         else:
@@ -98,34 +102,46 @@ class SameThread:
         return map(fn, items)
 
 
-@override_settings(KARTELA_CONTROL_KEY=KEY, PAID_UNTIL=None)
-def test_the_control_page_only_on_the_operators_copy_for_its_owner(client, django_user_model, monkeypatch):
-    owner = django_user_model.objects.create_superuser("owner", password="x" * 12)
-    admin = django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True)
+@pytest.fixture
+def operator(client, django_user_model, settings):
+    user = django_user_model.objects.create_user("platform")
+    settings.KARTELA_OPERATOR_ID = user.pk
+    client.force_login(user)
+    return user
+
+
+def test_platform_boundary(client, django_user_model, operator, settings):
     page = reverse("core:clinics")
-    client.force_login(owner)
-    assert client.get(page).status_code == 404  # not the operator's copy
-    assert "Kartela clinics" not in client.get(reverse("core:settings")).content.decode()
-    with override_settings(KARTELA_OPERATOR=True):
-        assert "Kartela clinics" in client.get(reverse("core:settings")).content.decode()
-        client.force_login(admin)
-        assert client.get(page).status_code == 404
-        client.force_login(owner)
-        assert client.get(page).status_code == 200
+    assert client.get(page).status_code == 404
+    assert client.get(reverse("people:search")).status_code == 404
+    settings.KARTELA_OPERATOR = True
+    assert client.get(page).status_code == 200
+    assert client.get(reverse("core:control_status"), **bearer()).status_code == 404
+    assert client.get(reverse("clinic:home")).url == page
+    for path in ["/money/", reverse("people:search"), reverse("accounts:users"), reverse("core:settings")]:
+        assert client.get(path).status_code == 404
+    for role in ("owner", "admin", "staff"):
+        user = django_user_model.objects.create_user(role, is_staff=role != "staff", is_superuser=role == "owner")
+        client.force_login(user)
+        assert client.get(page).status_code == client.post(page).status_code == 404
+    settings.KARTELA_OPERATOR_ID = user.pk
+    user.is_staff = True
+    user.save()
+    assert client.get(page).status_code == 404
 
 
 @override_settings(KARTELA_CONTROL_KEY=KEY, KARTELA_OPERATOR=True, PAID_UNTIL=None)
-def test_add_a_clinic_see_it_and_set_its_date(client, django_user_model, monkeypatch):
+def test_add_a_clinic_see_it_and_set_its_date(client, operator, monkeypatch):
     _route_to_test_client(monkeypatch)
-    client.force_login(django_user_model.objects.create_superuser("owner", password="x" * 12))
     page = reverse("core:clinics")
-    client.post(page, {"name": "Smile Dental", "url": "https://smile.kartela.al/", "key": KEY})
+    client.post(page, {"name": "Smile Dental", "url": "https://smile.kartela.al/", "key": KEY, "plan": "pro"})
     clinic = ManagedClinic.objects.get()
     assert clinic.url == "https://smile.kartela.al" and KEY not in clinic.token_encrypted
     entry = AuditLog.objects.filter(object_repr="Smile Dental").get()
     assert KEY not in json.dumps(entry.changes) and clinic.token_encrypted not in json.dumps(entry.changes)
 
     html = client.get(page).content.decode()
+    assert "Pending confirmation" in html and "This copy" not in html
     assert "Smile Dental" in html and "Last 4 weeks" in html and "never paused" in html
 
     answer = client.post(reverse("core:clinic_paid_until", args=[clinic.pk]), {"paid_until": "2027-02-28"}, follow=True)
@@ -138,9 +154,8 @@ def test_add_a_clinic_see_it_and_set_its_date(client, django_user_model, monkeyp
 
 
 @override_settings(KARTELA_OPERATOR=True, KARTELA_CONTROL_KEY="")
-def test_a_copy_that_does_not_answer_is_shown_red_and_keeps_its_date(client, django_user_model, monkeypatch):
+def test_a_copy_that_does_not_answer_is_shown_red_and_keeps_its_date(client, operator, monkeypatch):
     _route_to_test_client(monkeypatch)  # the copy has no key set: it answers "not found"
-    client.force_login(django_user_model.objects.create_superuser("owner", password="x" * 12))
     clinic = control.add_clinic("Smile Dental", "https://smile.kartela.al", KEY)
     assert "wrong key or address" in client.get(reverse("core:clinics")).content.decode()
     answer = client.post(reverse("core:clinic_paid_until", args=[clinic.pk]), {"paid_until": "2027-02-28"}, follow=True)
@@ -150,11 +165,40 @@ def test_a_copy_that_does_not_answer_is_shown_red_and_keeps_its_date(client, dja
     assert ManagedClinic.objects.count() == 1
 
 
-@override_settings(KARTELA_OPERATOR=True, KARTELA_CONTROL_KEY="", PAID_UNTIL=None)
-def test_the_operators_own_copy_is_on_the_page_without_a_key(client, django_user_model):
-    client.force_login(django_user_model.objects.create_superuser("owner", password="x" * 12))
-    html = client.get(reverse("core:clinics")).content.decode()
-    assert "This copy" in html and "never paused" in html and "No other clinic yet" in html
-    client.post(reverse("core:own_paid_until"), {"paid_until": "2027-05-31"})
-    assert Subscription.objects.get().paid_until == date(2027, 5, 31)
-    assert "Paid until 31.05.2027" in client.get(reverse("core:clinics")).content.decode()
+@override_settings(KARTELA_OPERATOR=True, KARTELA_CONTROL_KEY=KEY, KARTELA_PLAN="pro", KARTELA_CONFIG_VERSION=2)
+def test_inventory_confirmation(client, operator, monkeypatch, settings):
+    from apps.backups.models import BackupRun
+
+    _route_to_test_client(monkeypatch)
+    BackupRun.objects.create(status="ok", finished_at=timezone.now())
+    BackupRun.objects.create(status="failed", finished_at=timezone.now())
+    clinic = control.add_clinic("Smile", "https://smile.kartela.al", KEY, "pro")
+    assert not control.fetch(clinic)["applied"]
+    settings.KARTELA_CONFIG_VERSION = 1
+    report = control.fetch(clinic)
+    assert report["applied"] and report["last_backup"] == BackupRun.objects.get(status="ok").finished_at.isoformat()
+    settings.KARTELA_PLAN = "klinika"
+    assert not control.fetch(clinic)["applied"]
+    assert client.post("/settings/clinics/own/paid-until/", {"paid_until": "2027-05-31"}).status_code == 404
+    assert not Subscription.objects.exists()
+
+
+@override_settings(KARTELA_OPERATOR=True)
+def test_two_clinics_have_independent_status_and_keys(client, operator, monkeypatch):
+    _route_to_test_client(monkeypatch)
+    one = control.add_clinic("Alpha", "https://alpha.example.org", "first", "klinika")
+    two = control.add_clinic("Beta", "https://beta.example.org", "second", "pro")
+
+    def answer(request, timeout):
+        assert "Authorization" not in request.headers  # never forwarded on redirects
+        if request.host == "alpha.example.org":
+            assert request.get_header("Authorization") == "Bearer first"
+            return io.BytesIO(b'{"paid_until":"bad date"}')
+        assert request.host == "beta.example.org" and request.get_header("Authorization") == "Bearer second"
+        return io.BytesIO(b'{"plan":"pro","config_version":1,"paid_until":"2028-01-31"}')
+
+    monkeypatch.setattr(control.urllib.request, "urlopen", answer)
+    rows = dict(control.overview())
+    assert rows[one]["error"] and rows[two]["applied"]
+    assert rows[two]["paid_until"] == date(2028, 1, 31)
+    assert client.get(reverse("core:clinics")).status_code == 200

@@ -23,7 +23,7 @@ def navigation(request):
     return {"nav_items": items, "nav_active": slug, "nav_counts": SimpleLazyObject(_counts),
             "is_admin": admin, "international_part": international, "page_help": HELP.get(slug),
             "billing": billing if (billing != "due" or request.user.is_superuser) and (admin or billing == "paused") else None,
-            "billing_date": billing_date, "kartela_operator": settings.KARTELA_OPERATOR and request.user.is_superuser}
+            "billing_date": billing_date}
 
 
 INTERNATIONAL_SLUGS = {"leads", "campaigns"}  # the part a local-only clinic switches off (plan 2026-12-11, D7)

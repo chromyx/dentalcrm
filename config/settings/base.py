@@ -55,6 +55,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
+    "apps.core.control.PlatformBoundary",
     "apps.core.subscription.PausedMiddleware",
 ]
 
@@ -62,7 +63,10 @@ MIDDLEWARE = [
 PAID_UNTIL = date.fromisoformat(env("PAID_UNTIL")) if env("PAID_UNTIL", default="") else None  # YYYY-MM-DD
 PAID_GRACE_DAYS = env.int("PAID_GRACE_DAYS", default=14)
 # 5.2/5.3: Kartela's control page reads this copy's status and sets its paid-until date with this key (no Redeploy).
-# Empty = no control from outside. KARTELA_OPERATOR=true only on the copy that holds the control page (DREAM's).
+# Set the account ID only on a separate installation with its own empty database.
+KARTELA_OPERATOR_ID = env.int("KARTELA_OPERATOR_ID", default=0)
+KARTELA_PLAN = env("KARTELA_PLAN", default="")
+KARTELA_CONFIG_VERSION = env.int("KARTELA_CONFIG_VERSION", default=0)
 KARTELA_CONTROL_KEY = env("KARTELA_CONTROL_KEY", default="")
 KARTELA_OPERATOR = env.bool("KARTELA_OPERATOR", default=False)
 

@@ -36,7 +36,10 @@ x-env: &env
   PAID_UNTIL: ${PAID_UNTIL:-}                                   # 3.6 fallback; the date is set on Kartela clinics
   PAID_GRACE_DAYS: ${PAID_GRACE_DAYS:-14}
   KARTELA_CONTROL_KEY: ${KARTELA_CONTROL_KEY:-}                 # 5.2/5.3: the key Kartela's control page uses
-  KARTELA_OPERATOR: ${KARTELA_OPERATOR:-false}                  # true only on DREAM's copy (Settings → Kartela clinics)
+  KARTELA_OPERATOR: ${KARTELA_OPERATOR:-false}
+  KARTELA_OPERATOR_ID: ${KARTELA_OPERATOR_ID:-0}
+  KARTELA_PLAN: ${KARTELA_PLAN:-}
+  KARTELA_CONFIG_VERSION: ${KARTELA_CONFIG_VERSION:-0}
   DEMO_SITE: ${DEMO_SITE:-false}                                # 3.4 demo copy
   DEMO_PASSWORD: ${DEMO_PASSWORD:-}
   SOURCE_COMMIT: ${SOURCE_COMMIT:-}                             # the version shown on Kartela clinics

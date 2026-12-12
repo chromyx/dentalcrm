@@ -264,6 +264,8 @@ class ManagedClinic(models.Model):
     name = models.CharField(_("clinic"), max_length=100)
     url = models.URLField(_("address"), help_text=_("e.g. https://smile.kartela.al"))
     token_encrypted = models.TextField(blank=True)
+    plan = models.CharField(max_length=10, choices=[("klinika", "Klinika"), ("pro", "Pro")], blank=True)
+    config_version = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(default=timezone.now)
     archived_at = models.DateTimeField(null=True, blank=True)
 
