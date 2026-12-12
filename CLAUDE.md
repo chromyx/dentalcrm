@@ -128,7 +128,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **1.6 travel → expenses**). The owner's
+**Next:** Claude builds the next unticked step of `docs/PLAN_TO_SELL.md` (now **1.7 balances in the import**). The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
@@ -167,7 +167,8 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   ticked from finished visits (same treatment on its teeth, or its quantity), "+ Next visit" puts what is left on the
   next open visit without a preventiv price (or a new projected one). 1.4 ✅ calendar: drag an appointment to another
   day (same time), day view with one column per doctor, print. 1.5 ✅ lab mailbox (off until Settings → Lab mailbox is
-  filled: the lab's address, a Gmail app password) and lab bill upload → check screen → clinic costs.
+  filled: the lab's address, a Gmail app password) and lab bill upload → check screen → clinic costs. 1.6 ✅ the
+  €3,000 setting now suggests the Included-services text on a preventiv (travel bookings already are expense rows, D3).
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

@@ -12,6 +12,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import override
 
 from apps.catalogue.models import Service, TextBlock
+from django.db.models import Q
+
 from apps.core.models import ClinicSettings, ExchangeRate
 
 from . import totals as calc
@@ -278,8 +280,13 @@ def suggested_texts(version, result):
     """Text blocks worth adding because the total passed their threshold (only a suggestion, spec §14)."""
     present = set(version.texts.exclude(source=None).values_list("source_id", flat=True))
     total_eur = result["highest_total"] if version.currency == "EUR" else result["highest_total"] / (version.rate_used or Decimal(1))
-    return [b for b in TextBlock.objects.filter(active=True, suggest_above__isnull=False)
-            if b.pk not in present and total_eur > b.suggest_above]
+    clinic_threshold = ClinicSettings.get().included_services_threshold  # Settings: "suggest 'included services' above"
+    suggested = []
+    for b in TextBlock.objects.filter(active=True).filter(Q(suggest_above__isnull=False) | Q(kind=TextBlock.Kind.INCLUDED)):
+        threshold = b.suggest_above if b.suggest_above is not None else clinic_threshold
+        if b.pk not in present and threshold is not None and total_eur > threshold:
+            suggested.append(b)
+    return suggested
 
 
 # ---------- Life cycle ----------

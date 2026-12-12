@@ -309,6 +309,21 @@ class TestLifeCycle:
         services.add_service_line(version, svc(ZIRCONIA), 11)  # 3,150 > 3,000
         assert [b.kind for b in services.suggested_texts(version, calc.compute(version))] == ["included"]
 
+    def test_included_services_without_their_own_threshold_follow_the_clinic_setting(self, version):
+        from apps.catalogue.models import TextBlock
+        from apps.core.models import ClinicSettings
+
+        block = TextBlock.objects.get(kind="included")
+        block.suggest_above = None
+        block.save()
+        clinic = ClinicSettings.get()
+        clinic.included_services_threshold = Decimal("4000")
+        clinic.save()
+        services.add_service_line(version, svc(ZIRCONIA), 21)  # 3,150: under the clinic's 4,000
+        assert not services.suggested_texts(version, calc.compute(version))
+        services.add_service_line(version, svc(ZIRCONIA), 10)  # 4,650
+        assert services.suggested_texts(version, calc.compute(version)) == [block]
+
 
 def test_purging_sample_data_removes_sample_preventivs_with_their_versions():
     from django.core.management import call_command
