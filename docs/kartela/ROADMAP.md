@@ -14,7 +14,7 @@
 
 | ID dhe prioriteti | Kush ndërton | Kush verifikon | Kushti i përfundimit |
 |---|---|---|---|
-| K0 · Klinika V2, në punë | Claude | Codex | Pacient vetëm me emër me ose pa vizitë. Takimi, vizita, trajtimi dhe pagesa kanë identitete të ndara. Pa çmim nuk prodhon faturë, borxh apo fitim. Konfirmimi me rreshta ose total të dakordësuar, falas e qëllimshme, dy doktorë, kartela dhe ndarja e një pagese në disa vizita funksionojnë bashkë. |
+| K0 · Klinika V2, dorëzuar për verifikim | Claude | Codex | Pacient vetëm me emër me ose pa vizitë. Takimi, vizita, trajtimi dhe pagesa kanë identitete të ndara. Pa çmim nuk prodhon faturë, borxh apo fitim. Konfirmimi me rreshta ose total të dakordësuar, falas e qëllimshme, dy doktorë, kartela dhe ndarja e një pagese në disa vizita funksionojnë bashkë. |
 | P1 · Paneli i developer-it, prioriteti i parë pas K0 | Codex | Claude | Identitet platforme më vete. Pronari i DREAM nuk bëhet operator automatikisht. Inventari tregon klientin, planin, afatin, gjendjen, versionin, backup-in e fundit dhe konfigurimin në pritje ose të aplikuar. Asnjë kartelë apo financë klinike në panel. |
 | P2 · Paketat dhe krijimi i klinikës | Claude | Codex | Krijo dy kopje prove, zgjidh planin që në fillim, provo një modul shtesë, rikthe standardin, ndrysho planin, provo pezullimin dhe riaktivizimin pa humbje të dhënash. |
 | F1 · Burimi i përbashkët financiar | Claude | Codex | Pagesat e ndara, parapagimet, kreditë, kthimet, korrigjimet, pagesat në të njëjtën kohë dhe mbyllja ditore rakordohen me kartelën dhe raportet. |
@@ -94,3 +94,62 @@ Zgjero apps/clinic/whatsapp.py dhe tasks.py. Një ekran në Cilësime për Whats
 - Para pilotit provo edhe kalendarin, ndryshimin e terminit, anulimin, kujtesat, laboratorin ekzistues, importin Excel, PDF, sinkronizimin Meta dhe Google në kopje prove. Shëno çfarë mbetet pa verifikuar. Zgjerimet përtej L1, L2 dhe N1 renditen sipas rezultateve të pilotit. Inventari, rezervimet online, portali i pacientit dhe AI janë fazë e mëvonshme.
 - **Paketa e pronarit** përmban versionin, llogaritë e provës të ndara sipas rolit, skenarët e pranimit dhe rezultatet, kufizimet, planin e rikthimit, mënyrën e raportimit të problemeve dhe demonstrimin me të dhëna fiktive. Asnjë sekret në dokument.
 - **Pronari** provon një ditë pune në DREAM dhe kontrollon arkën. Pastaj pilotohet te një klinikë e vogël, një me disa doktorë dhe një me pacientë ndërkombëtarë. Regjistro kohën, gabimet, nevojën për Excel dhe kërkesat për ndihmë. Pas çdo raundi ekipi teknik korrigjon dhe riprovon. Marketingu përdor vetëm funksionet e provuara, çmimet e miratuara dhe demo fiktive. Çështjet fiskale dhe dokumentet ligjore ndiqen veç me profesionistët e pronarit.
+
+## Shtesa të pronarit · 12 dhjetor 2026
+
+K0 është dorëzuar për verifikim. P1 mbetet i pari. Këto janë propozime për provë, jo funksione të përfunduara.
+Për çdo hap provo një ditë pune me të dhëna sintetike. Shëno rolin, veprimin ku ngeci, rezultatin e pritur,
+atë real, zgjidhjen e përkohshme dhe provën pas korrigjimit te KONTROLLI.md.
+
+### Para pilotit
+
+- **P1 → P2.** Ndaj operatorin nga klinika. Në një instalim të pastër përdor emër neutral dhe lëre NIPT-in
+  opsional e të fshehur kur mungon. Hiq emrin Denilda Turhani nga shembujt publikë dhe parazgjedhjet.
+  Ruaj të dhënat ekzistuese dhe shabllonet fiskale të klinikës. Provo regjistrim bosh dhe përmirësim të një kopjeje.
+- **P2 → K1.** Te Klinika, Sot është kalendari i vetëm me ditë/javë, doktor, karrige dhe kohëzgjatje.
+  Lidhjet e vjetra hapin të njëjtën datë. Klikimi i emrit hap direkt kartelën dhe kthimi ruan orën e filtrat.
+  Pesë skeda në paketën bazë — Përmbledhje, Vizita, Para, Dokumente, Detaje. Preventiva shtohet me modul,
+  edhe pa Leads. Pro ruan pamjen e turizmit. Provo zhvendosje, përplasje orari dhe dy recepsionistë në të njëjtin orar.
+  Kartela mban orarin zyrtar. Vlerëso Google Calendar më vonë me intervale të zëna pa emra dhe me provë konfliktesh.
+- **F1 → F3.** Këstet, balanca dhe ecuria e trajtimit lidhen me vizitën. Në F2 simulo ndarjen e arkëtimit
+  pas laboratorit dhe materialeve sipas marrëveshjes. Për punë 1 000 €, kosto 200 €, këst 500 €, nëse kostoja
+  ndahet proporcionalisht baza është 400 €, doktori me 30% merr 120 €. Kësti tjetër zbret vetëm pjesën e mbetur.
+  Provo kthim të pjesshëm, kosto të vonuar, asistent, dy doktorë dhe monedha të ndara. Pronari konfirmon formulën.
+  Trego fitimin e klinikës me kostot e paplotësuara të sinjalizuara. Lidh faturën vetëm pas rakordimit.
+- **L1/L2.** Furnitor → faturë me email → dokument privat në pritje → nxjerrje e numrit, valutës, shumës
+  dhe rreshtave → kontroll për dublikatë sipas furnitorit e numrit → miratim → shpenzim dhe lidhje me laboratorin.
+  Ridërgimi nuk poston sërish. Karantino bashkëngjitjet e dyshimta. Mbaj ngarkimin manual. Pas pilotit shqyrto
+  partneritetin DEVpos me mjedis prove, anulime dhe rakordim para çdo fiskalizimi real.
+- **N1a, të dyja paketat.** Simulo WhatsApp 24 orë para takimit me Po / Ndrysho orarin dhe SMS sipas pëlqimit.
+  Kërkesa për ndryshim hap detyrë. Vetëm anulimi i konfirmuar liron orarin. Ofroja me afat listës së pritjes
+  sipas doktorit dhe kohëzgjatjes. Vetëm një pranim fiton. Mat orët e rikuperuara nga vizitat e kryera.
+- **N1b, Pro.** Preventiv i dërguar → në pritje → kontakt pas 7 e 30 ditësh → pranuar, shtyrë ose mbyllur.
+  Fillo me detyra për recepsionin. Ndal kujtesat pas përgjigjes, rezervimit, refuzimit ose tërheqjes së pëlqimit.
+  Mat pranimin dhe arkëtimin veçmas. Një radhë “Kërkon veprim sot” me përgjegjës dhe afat bashkon rastet.
+- **Q1 → U1.** Kontroll me demo të autorizuar DentalSoft sipas listës së pronarit. Krahaso me hapa dhe kohë
+  kalendarin, njoftimet, stafin (turne, mungesa, role), furnitorët, pacientët, progresin, balancat, këstet dhe fitimin.
+  Regjistro boshllëqet. Pastaj pastro pamjen në telefon e PC. Përdor SVG nga Downloads/kartela logo,
+  navy #0F1D2E, rozë #C4A3A3, Inter 600 si propozim. Për pritje mbi 400 ms trego progres të lehtë,
+  respekto lëvizjen e reduktuar dhe ruaj formularin kur lidhja dështon.
+
+### R1 dhe eksperimentet pas pilotit
+
+1. **3–5 klinika.** Mat dy javë bazë dhe katër me Kartela për secilën paketë. Krahaso mungesat për 100 takime,
+   orët e rimbushura, kohën deri te preventivi i miratuar, arkëtimet pas ndjekjes dhe minutat e mbylljes ditore.
+   Kërko interes me shkrim dhe një rinovim me pagesë. Për grant përdor shifra të matura, kosto dhe provë eksporti.
+   Kontrollo thirrjet dhe kushtet para aplikimit. Përqindjet në ide mbeten hipoteza.
+2. **Demo pas U1.** Faqe e thjeshtë me çmime, dy rrugë sipas paketës dhe “Provoje për klinikën tënde”.
+   Emër, gjuhë, paketë → ambient i përkohshëm vetëm me shembuj → cakto takim, mbyll vizitë, merr këst,
+   shih bilancin. Pa dërgime reale. Skadim automatik dhe version i instalueshëm nga shfletuesi.
+   Krahaso Meta, partnerët laboratorikë dhe rekomandimet sipas kostos për pilot me pagesë. Testo fillimisht
+   një partner italishtfolës, pastaj treg të dytë pas shqyrtimit të gjuhës, privatësisë, faturimit dhe mbështetjes.
+3. **Asistenti Kartela.** Fillo me rregulla, modele tekstesh dhe fjalor të klinikës. Klinika merr listën e veprimeve.
+   Pro merr mesazh WhatsApp/Instagram, sinjalizon dokumentet që mungojnë dhe përkthen planin e futur nga mjeku
+   në IT/DE/EN. Panoramën e shqyrton mjeku. Çmimet vijnë nga lista, hoteli dhe bileta veç. Syno draft në 5 minuta.
+   Mjeku miraton përpara dërgimit. Provo 50 raste sintetike me kontroll të dhëmbëve, shumave dhe monedhave.
+   Vlerëso trajnim të posaçëm vetëm nëse gabimet e përsëritura e justifikojnë, pa trajnim mbi kartela reale.
+4. **QR dhe pasaporta.** Kod njëpërdorimësh me skadim → pacienti plotëson të dhënat → recepsioni verifikon
+   përputhjen. Pastaj portal me markë, seri, garanci, grafi dhe kontroll të ardhshëm. Partneri jashtë vendit merr
+   leje të kufizuar, të revokueshme dhe të regjistruar. Provo kod të kopjuar, akses të skaduar dhe emra të njëjtë.
+   Financimi përmes abonimit të klinikës dhe shtesës Pro mbron privatësinë më mirë se reklamat te pacienti.
+   Android/iOS vetëm kur përdorimi provon një nevojë që aplikacioni web i instalueshëm nuk mbulon.

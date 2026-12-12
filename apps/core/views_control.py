@@ -2,7 +2,6 @@
 
 from datetime import date
 from functools import wraps
-from types import SimpleNamespace
 
 from django.conf import settings
 from django.contrib import messages
@@ -14,8 +13,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
-
-from apps.backups.views import owner_required
 
 from . import control
 from .models import ManagedClinic
@@ -52,11 +49,9 @@ def control_paid_until(request):
 
 
 def operator_required(view):
-    """The control page exists only on the operator's copy, and only for its Owner."""
-    @owner_required
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        if not settings.KARTELA_OPERATOR:
+        if not control.is_operator(request.user):
             raise Http404
         return view(request, *args, **kwargs)
     return wrapper
@@ -67,16 +62,20 @@ def clinics(request):
     if request.method == "POST":  # add a clinic
         name, url, key = (request.POST.get(k, "").strip() for k in ("name", "url", "key"))
         try:
-            URLValidator(schemes=["https", "http"])(url)
+            URLValidator(schemes=["https"])(url)
+            from urllib.parse import urlsplit
+            parts = urlsplit(url)
+            if parts.username is not None or parts.path not in ("", "/") or parts.query or parts.fragment:
+                raise ValidationError("Invalid origin")
         except ValidationError:
             url = ""
-        if name and url and key:
-            control.add_clinic(name, url, key)
+        plan = request.POST.get("plan", "")
+        if 0 < len(name) <= 100 and 0 < len(url) <= 200 and key and plan in ("klinika", "pro"):
+            control.add_clinic(name, url, key, plan)
             messages.success(request, _("Clinic added."))
             return redirect("core:clinics")
         messages.error(request, _("Write the clinic's name, its address (https://…) and its control key."))
-    own = SimpleNamespace(own=True, pk=None, name=_("This copy"), url=request.build_absolute_uri("/").rstrip("/"))
-    rows = [(own, control.decorate(control.copy_status())), *control.overview()]
+    rows = control.overview()
     return render(request, "core/clinics.html", {"rows": rows, "nav_active": "settings",
                                                  "grace_days": settings.PAID_GRACE_DAYS})
 
@@ -98,22 +97,6 @@ def clinic_paid_until(request, pk):
     else:
         messages.success(request, _("%(clinic)s is now paid until %(date)s.") % {
             "clinic": clinic.name, "date": now.strftime("%d.%m.%Y") if now else "-"})
-    return redirect("core:clinics")
-
-
-@operator_required
-@require_POST
-def own_paid_until(request):
-    """The operator's own copy (DREAM's) on the same page, without a key: its date is set directly."""
-    value = request.POST.get("paid_until", "").strip()
-    try:
-        new = date.fromisoformat(value) if value else None
-    except ValueError:
-        messages.error(request, _("Choose a date."))
-        return redirect("core:clinics")
-    now = control.set_paid_until(new)
-    messages.success(request, _("%(clinic)s is now paid until %(date)s.") % {
-        "clinic": _("This copy"), "date": now.strftime("%d.%m.%Y") if now else "-"})
     return redirect("core:clinics")
 
 

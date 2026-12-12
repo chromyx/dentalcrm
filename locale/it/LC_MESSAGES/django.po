@@ -9715,3 +9715,18 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 #~ msgid ""
 #~ "Bulk upload many photos at once; the reader will group them into patients."
 #~ msgstr "Carica molte foto insieme; il lettore le raggrupperà per paziente."
+
+msgid "Requested plan"
+msgstr "Piano richiesto"
+
+msgid "Applied"
+msgstr "Applicato"
+
+msgid "Pending confirmation"
+msgstr "In attesa di conferma"
+
+msgid "Reported plan"
+msgstr "Piano segnalato"
+
+msgid "Last successful backup"
+msgstr "Ultimo backup riuscito"

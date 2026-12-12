@@ -34,3 +34,18 @@ Në çdo provë regjistro degën, SHA, datën, rezultatin e vëzhguar, kontrollu
 | R01 | Rikthe kopjen rezervë në një ambient bosh me dërgesat e jashtme të çaktivizuara | Krahaso numrin e pacientëve, dokumentet private, pagesat dhe bilancet sipas valutës. Regjistro kohën dhe planin e kthimit. |
 
 **Dalja në pilot** kërkon raportin e testeve të versionit konkret, rezultatet e mësipërme, kontrollin e roleve, rikthimin e provuar dhe asnjë problem të hapur që rrezikon pacientët, të dhënat ose paratë. Një kalim i testeve të automatizuara nuk e zëvendëson pranimin e pronarit.
+
+## P2 · Skenarët e varësive nga rishikimi me Claude
+
+1. Krijo Klinikën A me paketën bazë dhe B me Pro. Një takim dhe një vizitë pa çmim për secilën.
+   Veprimi në A lë identike datat, radhën dhe konfigurimin e B.
+2. Shto Preventiva në A pa Leads. Nga kartela krijo preventiv dhe PDF. Verifiko që raportet e Leads,
+   eksportet dhe detyrat e Meta mbeten të mbyllura. Ktheje te plani bazë.
+3. Në B regjistro një kontakt, preventiv, rezervim, pagesë në dy valuta dhe një detyrë të planifikuar.
+   Para uljes së planit shfaq ndikimin. Regjistro një konfirmim me autor, kohë dhe version.
+4. Pro → Klinika → Pro. Krahaso numrat e objekteve, dokumentet me lejet e tyre, afatin e abonimit,
+   kurset historike dhe totalet sipas valutës. Gjatë kufizimit detyrat e vjetra nuk dërgojnë mesazhe.
+   Pas rikthimit asnjë dublikatë. Radha dhe pagesat punojnë edhe gjatë pritjes.
+5. Konfirmimi i njeriut dhe përgjigjja teknike e instalimit janë dy ngjarje të ndara.
+   Ndërprit lidhjen, ridërgo, kthe përgjigje të vjetër, pastaj versionin e saktë dy herë.
+   Vetëm i fundit shënohet i zbatuar, një herë. Njoftimi i versionit shfaqet vetëm një herë.

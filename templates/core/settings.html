@@ -35,7 +35,6 @@
   <a href="{% url 'documents:paper_files' %}"><span class="ico">🗂</span><strong>{% translate "Old paper files" %}</strong><small>{% translate "Upload, read and approve paper cards" %}</small></a>
   <a href="{% url 'accounts:users' %}"><span class="ico">👥</span><strong>{% translate "Users" %}</strong><small>{% translate "Who can log in, and their role" %}</small></a>
   <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% translate "Every night, tested weekly" %}</small></a>
-  {% if kartela_operator %}<a href="{% url 'core:clinics' %}"><span class="ico">🏥</span><strong>{% translate "Kartela clinics" %}</strong><small>{% translate "Every clinic's copy: health, usage, paid until" %}</small></a>{% endif %}
   <a href="{% url 'core:usage' %}"><span class="ico">📊</span><strong>{% translate "Usage" %}</strong><small>{% translate "How much the clinic works in Kartela" %}</small></a>
   <a href="{% url 'core:feedback_list' %}"><span class="ico">✉️</span><strong>{% translate "Notes to Kartela" %}</strong><small>{% translate "What the team wrote to support" %}{% if open_notes %} · {{ open_notes }}{% endif %}</small></a>
   {% endif %}

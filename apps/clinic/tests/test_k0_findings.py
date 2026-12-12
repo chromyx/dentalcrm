@@ -135,3 +135,31 @@ def test_k06_a_wrong_line_saves_nothing(staff, gelda):
     response = staff.post(reverse("clinic:pay_debts", args=[a.person.pk]),
                           {"method": "cash", "request_key": "d-2", f"pay_{a.pk}": "7000", f"pay_{b.pk}": "6000"})
     assert response.status_code == 200 and not Payment.objects.exists()  # 6.000 is more than the 5.000 left
+
+
+@pytest.mark.django_db(transaction=True)
+def test_k04_simultaneous_retries_share_one_payment():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from django.db import connections
+
+    visit = waiting_visit(Doctor.objects.create(name="Sample Parallel"))
+    item_id = visit.items.get().pk
+    ready = Barrier(2, timeout=15)
+
+    def submit():
+        try:
+            copy = Visit.objects.get(pk=visit.pk)
+            ready.wait()
+            return services.price_and_pay(copy, prices={item_id: D("10000")}, paid=D("3000"),
+                                          request_key="same-press").pk
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = [pool.submit(submit) for _ in range(2)]
+        assert first.result() == second.result()
+    visit.refresh_from_db()
+    assert Payment.objects.filter(request_key="same-press").count() == 1
+    assert visit_money(visit)["remaining"] == D("7000")

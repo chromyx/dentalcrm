@@ -9251,3 +9251,18 @@ msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
 
 #~ msgid "Next time"
 #~ msgstr "Herën tjetër"
+
+msgid "Requested plan"
+msgstr "Plani i kërkuar"
+
+msgid "Applied"
+msgstr "Zbatuar"
+
+msgid "Pending confirmation"
+msgstr "Në pritje të konfirmimit"
+
+msgid "Reported plan"
+msgstr "Plani i raportuar"
+
+msgid "Last successful backup"
+msgstr "Kopja e fundit e suksesshme"

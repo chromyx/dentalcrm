@@ -14,7 +14,7 @@
      Look: the Kartela brand (docs/brand/KARTELA.md): navy #0F1D2E, dusty rose #C4A3A3, ground #F5F6F8, Inter.
      The demo form opens WhatsApp with the message written; change the number and prices only here.
      company / nipt / address: the seller's details, shown in the footer once filled (a business website names them). -->
-<script>window.KARTELA = {whatsapp: "355683033333", email: "bergishkembi7@gmail.com", company: "Denilda Turhani", nipt: "M11524019A", address: "Rruga e Kavajës, Tiranë"};</script>
+<script>window.KARTELA = {whatsapp: "355683033333", email: "bergishkembi7@gmail.com", company: "", nipt: "", address: "Rruga e Kavajës, Tiranë"};</script>
 <style>
 :root{color-scheme:light;--navy:#0F1D2E;--navy-2:#1B2B40;--rose:#C4A3A3;--rose-d:#8E6A6A;--rose-l:#F3E9E9;
   --bg:#F5F6F8;--line:#E3E6EB;--muted:#4A5463;--soft:#5B6573}
@@ -37,7 +37,7 @@ p{margin:0}
 header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);}
 header .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:600;font-size:23px;letter-spacing:-.03em}
-.brand svg{width:34px;height:29px;color:var(--navy)}
+.brand img{display:block;width:132px;height:auto;max-width:32vw}
 nav{display:flex;gap:24px;margin-left:auto}
 nav a{text-decoration:none;color:var(--muted);font-size:15px;font-weight:500}
 nav a:hover{color:var(--navy)}
@@ -184,7 +184,7 @@ input{font:16px Inter,system-ui,sans-serif;min-height:48px;padding:0 14px;border
 footer{background:var(--navy);color:#C3CBD6;font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:28px}
 footer .brand{color:#fff;font-size:20px}
-footer .brand svg{color:#fff;width:28px;height:24px}
+footer .brand img{width:116px}
 </style>
 </head>
 <body>
@@ -198,7 +198,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
 
 <header>
   <div class="wrap">
-    <a class="brand" href="#"><svg role="img" aria-label="Kartela"><use href="#k"/></svg>Kartela</a>
+    <a class="brand" href="#"><img src="kartela.svg" alt="Kartela" width="666" height="194"></a>
     <nav aria-label="Faqja">
       <a href="#bon">Çfarë bën</a>
       <a href="#fillimi">Si fillohet</a>
@@ -343,7 +343,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#"><svg role="img" aria-label="Kartela"><use href="#k"/></svg>Kartela</a>
+    <a class="brand" href="#"><img src="kartela-white.svg" alt="Kartela" width="666" height="194"></a>
     <span>Programi i klinikës dentare · bërë në Shqipëri</span>
     <span id="company" hidden></span>
   </div>
@@ -379,7 +379,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
 
   const mail = document.getElementById('mail'), num = document.getElementById('wa-num');
   const company = document.getElementById('company');
-  const parts = [K.company, K.nipt && 'NIPT ' + K.nipt, K.address, "pa TVSH"].filter(Boolean);
+  const parts = [K.company, K.nipt && 'NIPT ' + K.nipt, K.address].filter(Boolean);
   if (parts.length) { company.textContent = parts.join(' · '); company.hidden = false; }
   mail.textContent = K.email;
   mail.href = 'mailto:' + K.email + '?subject=' + encodeURIComponent('Demo Kartela');

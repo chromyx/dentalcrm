@@ -1,19 +1,27 @@
-{% extends "base.html" %}
-{% load i18n %}
-{% block title %}{% translate "Kartela clinics" %}{% endblock %}
-{% block mobile_title %}{% translate "Kartela clinics" %}{% endblock %}
-{% block content %}
-<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+{% load i18n static %}<!doctype html>
+{% get_current_language as lang %}
+<html lang="{{ lang }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% translate "Kartela clinics" %}</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head><body><main style="max-width:960px;margin:auto;padding:16px">
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+<button class="btn" type="submit">{% translate "Log out" %}</button></form>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
 <h1>{% translate "Kartela clinics" %}</h1>
 <p class="muted">{% blocktranslate with n=grace_days %}Every clinic's copy, asked right now: its connections, the last 4 weeks of work and the date it is paid until. A new date works at once, with no Redeploy. After the date the clinic has {{ n }} days of grace, then its copy can only be read.{% endblocktranslate %}</p>
 
 {% for clinic, st in rows %}
 <section class="card">
   <h2 style="margin-top:0">{{ clinic.name }} <small class="muted"><a href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a></small></h2>
+  <p>{% translate "Requested plan" %} · {{ clinic.get_plan_display|default:"—" }} v{{ clinic.config_version }}
+    · {% if st.applied %}{% translate "Applied" %}{% else %}{% translate "Pending confirmation" %}{% endif %}</p>
   {% if st.error %}
     <p style="color:var(--danger);font-weight:600">{% translate "No answer from this copy" %}: {{ st.error }}</p>
   {% else %}
     <p>
+      {% translate "Reported plan" %} · {{ st.plan|default:"—" }} v{{ st.config_version|default_if_none:"—" }}
+      · {% translate "Last successful backup" %} · {{ st.last_backup|default:"—" }}<br>
       {% if st.red %}<strong style="color:var(--danger)">{% translate "Not working" %}: {{ st.red|join:", " }}</strong>
       {% else %}<strong style="color:var(--ok)">{% translate "Everything is running." %}</strong>{% endif %}
       {% if st.version %}<small class="muted"> · {% translate "version" %} {{ st.version }}</small>{% endif %}
@@ -29,19 +37,19 @@
       {% elif st.billing == "paused" %}<span class="pill" style="background:#fee2e2;color:#991b1b">{% translate "paused" %}</span>{% endif %}
     </p>
   {% endif %}
-  <form method="post" action="{% if clinic.own %}{% url 'core:own_paid_until' %}{% else %}{% url 'core:clinic_paid_until' clinic.pk %}{% endif %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+  <form method="post" action="{% url 'core:clinic_paid_until' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
     {% csrf_token %}
     <div class="field" style="margin:0"><label for="paid-{{ clinic.pk|default:'own' }}">{% translate "Paid until" %}</label>
       <input id="paid-{{ clinic.pk|default:'own' }}" type="date" name="paid_until" value="{{ st.paid_until|date:'Y-m-d' }}"></div>
     <button class="btn primary" type="submit">{% translate "Set the date" %}</button>
   </form>
-  {% if not clinic.own %}<form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" style="margin-top:10px">
+  <form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" style="margin-top:10px">
     {% csrf_token %}
     <button class="btn small" type="submit">{% translate "Remove from this page" %}</button>
-  </form>{% endif %}
+  </form>
 </section>
 {% endfor %}
-{% if rows|length == 1 %}<p class="card muted">{% translate "No other clinic yet: add the first one below." %}</p>{% endif %}
+{% if not rows %}<p class="card muted">{% translate "No other clinic yet: add the first one below." %}</p>{% endif %}
 
 <section class="card">
   <h2 style="margin-top:0">{% translate "Add a clinic" %}</h2>
@@ -50,8 +58,10 @@
     {% csrf_token %}
     <div class="field"><label for="c-name">{% translate "Clinic" %}</label><input id="c-name" name="name" maxlength="100" required></div>
     <div class="field"><label for="c-url">{% translate "Address" %}</label><input id="c-url" name="url" type="url" placeholder="https://smile.kartela.al" required></div>
+    <div class="field"><label for="plan">{% translate "Requested plan" %}</label>
+      <select id="plan" name="plan" required><option value="">—</option><option value="klinika">Klinika</option><option value="pro">Pro</option></select></div>
     <div class="field"><label for="c-key">{% translate "Control key" %}</label><input id="c-key" name="key" type="password" autocomplete="off" required></div>
     <button class="btn primary" type="submit">{% translate "Add" %}</button>
   </form>
 </section>
-{% endblock %}
+</main></body></html>

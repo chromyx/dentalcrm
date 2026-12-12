@@ -43,7 +43,7 @@ def env_lines(slug, domain, owner):
         "BACKUP_STORAGE_ACCESS_KEY_ID": FILL,
         "BACKUP_STORAGE_SECRET_ACCESS_KEY": FILL,
         "BACKUP_ENCRYPTION_KEY": Fernet.generate_key().decode(),
-        "KARTELA_CONTROL_KEY": secrets.token_urlsafe(32),  # 5.2/5.3: Settings → Kartela clinics on DREAM's copy
+        "KARTELA_CONTROL_KEY": secrets.token_urlsafe(32),  # Kartela clinics on the dedicated platform
         "EMAIL_URL": f"{FILL} (smtp+tls://address:app-password@smtp.gmail.com:587, for health e-mails)",
         "TIME_ZONE": settings.TIME_ZONE,
         "DJANGO_ADMIN_USERNAME": owner,
@@ -70,7 +70,7 @@ Made by `new_clinic` on {today}. The keys are in `clinics/{slug}.env`: put **DJA
 9. [ ] Settings → System check: all green; Backups → Back up now = OK.
 10. [ ] Hand over: admin login and backup key to the owner's password manager; write the agreed price and support in
        OWNER_LIST / the contract.
-11. [ ] Control page: on DREAM's copy, Settings → Kartela clinics → Add a clinic: **{name}**, https://{domain},
+11. [ ] Control page: on the isolated platform, Kartela clinics → Add a clinic: **{name}**, https://{domain},
        and KARTELA_CONTROL_KEY from `clinics/{slug}.env`. Set "Paid until" there when the clinic pays (no Redeploy).
 """
 

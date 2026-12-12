@@ -1,10 +1,4 @@
-"""5.2 and 5.3 of PLAN_TO_SELL: Kartela's control page.
-
-Every clinic's copy answers two calls, only with `Authorization: Bearer <KARTELA_CONTROL_KEY>` (anything else: "not
-found"): its status (health, usage, paid-until) and "set the paid-until date". The copy that holds the control page
-(KARTELA_OPERATOR on, DREAM's) keeps each clinic's address and key and shows all of them on one page, where the
-paid-until date is set with no Redeploy. PAID_UNTIL in the hosting variables stays as the fallback.
-"""
+"""Remote clinic status and billing. The platform runs on a dedicated installation."""
 
 import hmac
 import json
@@ -59,6 +53,10 @@ def copy_status(today=None):
     from .services.system_check import check_connections
     from .subscription import status
 
+    from apps.backups.models import BackupRun
+
+    backup = BackupRun.objects.filter(status=BackupRun.Status.OK, finished_at__isnull=False).order_by(
+        "-finished_at").values_list("finished_at", flat=True).first()
     state, state_date = status(today)
     paid = paid_until()
     last = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login").first()
@@ -66,9 +64,12 @@ def copy_status(today=None):
         "clinic": ClinicSettings.get().name,
         "version": os.environ.get("SOURCE_COMMIT", "")[:7],  # Coolify sets SOURCE_COMMIT on each deploy
         "paid_until": paid.isoformat() if paid else None,
+        "plan": settings.KARTELA_PLAN,
+        "config_version": settings.KARTELA_CONFIG_VERSION,
+        "last_backup": backup.isoformat() if backup else None,
         "billing": state,
         "billing_date": state_date.isoformat() if state_date else None,
-        "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in check_connections()],
+        "checks": [{"name": c.name, "ok": c.ok} for c in check_connections()],
         "weeks": [{**w, "week": w["week"].isoformat()} for w in weekly_usage(weeks=4, today=today)],
         "last_login": last.last_login.isoformat() if last else None,
         "open_notes": Feedback.objects.filter(done_at=None).count(),
@@ -87,8 +88,8 @@ def _call(clinic, path, data=None):
     url = clinic.url.rstrip("/") + path
     body = urllib.parse.urlencode(data).encode() if data is not None else None
     request = urllib.request.Request(url, data=body, method="POST" if data is not None else "GET", headers={
-        "Authorization": f"Bearer {decrypt(clinic.token_encrypted)}", "Accept": "application/json",
-        "User-Agent": "Kartela-control"})
+        "Accept": "application/json", "User-Agent": "Kartela-control"})
+    request.add_unredirected_header("Authorization", f"Bearer {decrypt(clinic.token_encrypted)}")
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             return json.loads(response.read().decode())
@@ -103,9 +104,15 @@ def _call(clinic, path, data=None):
 def fetch(clinic):
     """One clinic's status, or {"error": ...}."""
     try:
-        return decorate(_call(clinic, "/kartela/status/"))
+        result = decorate(_call(clinic, "/kartela/status/"))
+        result["applied"] = bool(clinic.plan and clinic.config_version
+                                 and result.get("plan") == clinic.plan
+                                 and result.get("config_version") == clinic.config_version)
+        return result
     except ControlError as exc:
         return {"error": str(exc)}
+    except (TypeError, AttributeError, KeyError, ValueError):
+        return {"error": "Invalid clinic status"}
 
 
 def decorate(status):
@@ -139,13 +146,45 @@ def push_paid_until(clinic, value):
     return date.fromisoformat(answer["paid_until"]) if answer.get("paid_until") else None
 
 
-def add_clinic(name, url, key):
+def add_clinic(name, url, key, plan=""):
     from .models import ManagedClinic
     from .secrets import encrypt
 
-    return ManagedClinic.objects.create(name=name.strip(), url=url.strip().rstrip("/"), token_encrypted=encrypt(key.strip()))
+    return ManagedClinic.objects.create(name=name.strip(), url=url.strip().rstrip("/"), token_encrypted=encrypt(key.strip()),
+                                        plan=plan, config_version=1 if plan else 0)
 
 
 def archive_clinic(clinic):
     clinic.archived_at = timezone.now()
     clinic.save(update_fields=["archived_at"])
+
+
+def is_operator(user):
+    return (settings.KARTELA_OPERATOR and user.is_authenticated and user.is_active
+            and user.pk == settings.KARTELA_OPERATOR_ID and not user.is_staff and not user.is_superuser)
+
+
+class PlatformBoundary:
+    """On the platform installation serve only authentication and inventory, even for administrators."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view, args, kwargs):
+        from django.http import Http404
+        from django.shortcuts import redirect
+
+        if not settings.KARTELA_OPERATOR_ID:
+            return
+        name = request.resolver_match.view_name
+        if name in {"accounts:login", "accounts:logout", "set_language", "core:health"}:
+            return
+        if not is_operator(request.user):
+            raise Http404
+        if name in {"core:home", "clinic:home"} and request.method == "GET":
+            return redirect("core:clinics")
+        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until"}:
+            raise Http404
