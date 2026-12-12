@@ -382,6 +382,8 @@ def merge(keep, drop):
     for field in MERGE_FILL:
         if getattr(drop, field) and not getattr(keep, field):
             setattr(keep, field, getattr(drop, field))
+    if drop.phone and drop.phone not in (keep.phone, keep.phone_alt) and not keep.phone_alt:
+        keep.phone_alt = drop.phone  # two numbers for one person: keep the other as the second phone
     keep.international = keep.international or drop.international
     keep.save()
     keep.tags.add(*drop.tags.all())

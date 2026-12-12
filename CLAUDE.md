@@ -76,7 +76,7 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 - `pytest.ini` forces `--ds=config.settings.test`, which **needs PostgreSQL** (it reads `DATABASE_URL`; there is no SQLite fallback), so run the tests inside the `web` container with `db` up.
 - Test settings: eager Celery, MD5 hashing, temp folders for private media and backups, `apps.testapp` added.
-- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-11 (evening): **558 passed**.
+- Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-12: **559 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-11)
@@ -133,7 +133,7 @@ Owner presses Redeploy, sets each doctor's code in Settings → Doctors,
 tries Finances with a doctor's code at reception. Plan 2026-12-11: owner presses Redeploy in Coolify (`main` = Parts 1–3 + dental record, merge, doctors' money) and tries it on the live site,
 gives Admin to anyone who works with Italian leads, fills Klinika lek prices in Settings →
 Price list, follows Settings → Getting started, links doctors to logins if wanted; Albanian texts were machine-made
-from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: owner approves the 518 read files of #969 (Approve all; Demolli 969_202/203 are the same person: join them), Skips duplicate #970, adds the extra dated payments by hand, retakes or Skips the 3 no-name Golloshi envelopes (969_517/518/534) and the older 4 blurred cards, then turns the reader key off; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; merge name-variant pairs if they are the same person (Tomin Prençi/Preçi, Drinias/Dhimis Babamusta, Suela/Xhuvane Xhabrahimi, Myslime/Shpëtime Dedolli: Details → Merge with another file, once on `main`); the clinic writes its consent texts (Settings → Preventiv texts, kind Consent form); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); Then F3 hardening + E1 integration health, B3 custom fields, B6 treatment plans.
+from English: owner reads the screens and reports odd words. Klinika: owner presses Redeploy in Coolify (`main` = Klinika K1–K5), fills Settings → Clinic details (NIPT, address, phone) and Doctors, presses SQ on reception PCs, sets up the Xprinter (PLAN_KLINIKA K6) and tries it; later Albanian names in the price list; paper files: all approved or skipped (2026-12-12); owner adds the extra dated payments by hand; owner deploys `main` (backup fix) in Coolify if not done; check the Test a restore now result; the clinic writes its consent texts (Settings → Preventiv texts, kind Consent form); close the A11 server items above; tidy live price list duplicates with the owner (Sbiancamento €90 vs sheet €120/seduta, "Pulizia dei denti" €36 vs "Pulizia dentale" €60, "Nano-ceramic crown" EN name vs "metallo-ceramica" IT); Then F3 hardening + E1 integration health, B3 custom fields, B6 treatment plans.
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -150,7 +150,11 @@ from English: owner reads the screens and reports odd words. Klinika: owner pres
   `ClinicSettings.referral_pct` core 0018); the "% for the patient's own doctor" is now on each patient
   (`Person.referral_pct`, people 0016, Details → Edit): a doctor who works on another doctor's patient owes that % of
   what the patient paid for that work. Doctors earn what patients paid for their own treatments. Wrote
-  `docs/PLAN_TO_SELL.md`, the full plan to a sellable CRM. Paper files on the live site: needs the owner logged in.
+  `docs/PLAN_TO_SELL.md`, the full plan to a sellable CRM. Live (owner logged in, app browser): paper files all
+  done (1,472 approved, 15 skipped: #970 duplicate, 3 no-name envelopes, 1 card photographed twice; 0 waiting/read);
+  merged Qazim←Qerim Demolli, Tomin Prençi←Preçi, Dhimis←Drinias Babamusta, Myslime←Shpëtime Dedolli,
+  Suela←Xhuvane Xhabrahimi. Merge now keeps the other file's phone as the second phone (Tomin's +355 69 283 2350 to be
+  typed by hand on the live file, merged before the fix).
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split

@@ -10,14 +10,14 @@ A "session" means one working session with Claude (about half a day). Tick steps
 
 ## Stage 0 — DREAM uses what exists (owner, this week)
 
-- [ ] Redeploy in Coolify after each push (done 2026-12-12 for the evening changes).
+- [ ] Redeploy in Coolify after each push (done 2026-12-12 for the evening changes; again for the share % change).
 - [ ] Settings → Doctors: give each doctor a code (4–8 digits).
 - [ ] Settings → Clinic details: NIPT, address, phone, website (they print on receipts and PDFs).
 - [ ] Settings → Price list: lek prices for Klinika; tidy the duplicates (Sbiancamento €90/€120, the two cleanings,
       the crown with an English name).
 - [ ] Xprinter at reception (PLAN_KLINIKA K6): print one receipt, check the smaller logo.
 - [ ] Consent form texts (Settings → Preventiv texts, kind "Consent form").
-- [ ] Paper files: approve the read ones, skip the rest and the duplicates, merge the same-person pairs.
+- [x] Paper files: approve the read ones, skip the rest and the duplicates, merge the same-person pairs (2026-12-12).
 - [ ] Read the Albanian screens and write down odd words.
 
 ## Stage 1 — Finish DREAM's daily work (about 6–8 sessions)

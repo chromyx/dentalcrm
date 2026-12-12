@@ -165,6 +165,14 @@ def test_merge_moves_everything_and_archives_the_duplicate(owner, arta):
     assert arta.email == "arta@example.com" and arta.conditions == "Diabetes" and arta.allergies == "Penicillin"
 
 
+def test_merge_keeps_the_other_phone_as_second_phone(owner):
+    keep = Person.objects.create(first_name="Tomin", phone="+355696007503")
+    drop = Person.objects.create(first_name="Tomin", phone="+355692832350")
+    owner.post(reverse("people:merge", args=[keep.pk]), {"other": drop.pk})
+    keep.refresh_from_db()
+    assert keep.phone == "+355696007503" and keep.phone_alt == "+355692832350"
+
+
 def test_staff_cannot_merge(client, django_user_model, arta):
     client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
     other = Person.objects.create(first_name="Other")
