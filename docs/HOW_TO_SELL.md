@@ -1,6 +1,7 @@
 # How to sell Kartela (written 2026-12-12)
 
 A plain guide for the owner. The numbers below are suggestions to decide, not facts about the market.
+The whole business on one page (addresses, buying protocol, billing, adding a clinic): `KARTELA_RUNDOWN.md`.
 
 ## 1. What you are selling, in one sentence
 

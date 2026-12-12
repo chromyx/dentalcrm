@@ -58,4 +58,13 @@ The playbook (week 0 → end of the month) is `docs/PILOT.md`. What could be bui
 | 4.5 | **Pilot playbook** | ¼ | ✅ 2026-12-12 — `docs/PILOT.md` |
 | 4.6 | **Weekly fixes** from the pilot's notes | ongoing | waits for a pilot clinic (OWNER_LIST D3) |
 
+## Stage 5 — Run many clinics (proposed 2026-12-12, from `KARTELA_RUNDOWN.md`)
+
+| # | What | Size | Done |
+|---|---|---|---|
+| 5.0 | **Clinic addresses** `<name>.kartela.al`: `new_clinic` uses it when no `--domain` is given | ¼ | ✅ 2026-12-12 — `KARTELA_DOMAIN` in `apps/core/management/commands/new_clinic.py` |
+| 5.1 | **Terms of use + data processing agreement**, Albanian draft from what Kartela really does (a lawyer reads it once) | 1 | |
+| 5.2 | **Paid-until without Coolify:** the date set from a page only the developer opens, no Redeploy (`PAID_UNTIL` stays as fallback) | ½ | |
+| 5.3 | **All clinics on one page** for the developer: each copy's health, usage and paid-until | 1 | |
+
 **In all: about 20–25 sessions.** At ~3 sessions a week that is mid-February 2027 for Stages 1–3.

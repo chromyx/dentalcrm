@@ -16,5 +16,7 @@ def test_new_clinic_writes_keys_and_checklist_once(tmp_path, capsys):
     assert "smile-dent-backups" in (tmp_path / "smile-dent.md").read_text()
     call_command("new_clinic", "demo", domain="demo.kartela.al", demo=True, folder=str(tmp_path))
     assert "DEMO_SITE=true" in (tmp_path / "demo.env").read_text()
+    call_command("new_clinic", "Dream", folder=str(tmp_path))  # no domain: <short name>.kartela.al
+    assert "DJANGO_CSRF_TRUSTED_ORIGINS=https://dream.kartela.al" in (tmp_path / "dream.env").read_text()
     with pytest.raises(CommandError):  # the keys may already be in use: never overwritten
         call_command("new_clinic", "smile-dent", domain="crm.smile.al", folder=str(tmp_path))

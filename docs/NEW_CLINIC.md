@@ -12,9 +12,10 @@
 
 ## Start here: one command
 ```
-docker compose exec web python manage.py new_clinic <short-name> --domain crm.theirclinic.al --owner <login> --name "Their Clinic"
+docker compose exec web python manage.py new_clinic <short-name> --owner <login> --name "Their Clinic"
 ```
-It writes `clinics/<short-name>.env` (every Coolify variable, with **new** keys made for this clinic; only the values
+Without `--domain` the address is `<short-name>.kartela.al` (one wildcard DNS record `*.kartela.al` covers every
+clinic, `KARTELA_RUNDOWN.md` §2); `--domain crm.theirclinic.al` for a clinic that wants its own. It writes `clinics/<short-name>.env` (every Coolify variable, with **new** keys made for this clinic; only the values
 Hetzner, Cloudflare and Backblaze give are left as FILL-IN) and `clinics/<short-name>.md` (the checklist below with
 their names filled in). `clinics/` is never committed; move the keys into the password manager.
 
@@ -27,7 +28,7 @@ in the container: 24 made-up Albanian patients with receipts, payments and appoi
 2. **Storage:** a new R2 bucket (`<clinic>-private`) and a new B2 bucket (`<clinic>-backups`), each with **its own keys**. Never reuse another clinic's.
 3. **Database and Redis:** new ones in that project (Phase 3).
 4. **The CRM:** Phase 4, same repository and branch. Generate a **new** `DJANGO_SECRET_KEY` and a **new** `BACKUP_ENCRYPTION_KEY`, and give the backup key to the clinic owner.
-5. **Domain:** their own (`crm.theirclinic.com`), Phase 5.
+5. **Domain:** `<short-name>.kartela.al` (nothing to do once `*.kartela.al` points to the server), or their own, Phase 5.
 6. **First admin:** `ensure_admin` with the clinic owner's username. They then add their staff in **Settings → Users**.
 7. **Branding in Settings** (no code changes needed):
    - clinic name, legal name, NIPT, address, contacts

@@ -1,5 +1,6 @@
 """3.1 New clinic in one hour (docs/NEW_CLINIC.md made automatic).
 
+    docker compose exec web python manage.py new_clinic smile --owner arben          (→ smile.kartela.al)
     docker compose exec web python manage.py new_clinic smile --domain crm.smile.al --owner arben
 
 Writes two files into clinics/ (never committed, see .gitignore), and prints only their paths, never a secret:
@@ -18,6 +19,9 @@ from django.core.management.utils import get_random_secret_key
 from django.utils.text import slugify
 
 FILL = "FILL-IN"
+
+
+KARTELA_DOMAIN = "kartela.al"  # every clinic at <short name>.kartela.al (docs/KARTELA_RUNDOWN.md); DNS: *.kartela.al → server
 
 
 def env_lines(slug, domain, owner):
@@ -72,7 +76,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("slug", help="Short name, e.g. smile (used for buckets and the Coolify project).")
-        parser.add_argument("--domain", required=True, help="e.g. crm.smileclinic.al")
+        parser.add_argument("--domain", default="", help=f"Default <short name>.{KARTELA_DOMAIN}; or the clinic's own, e.g. crm.smileclinic.al")
         parser.add_argument("--owner", default="owner", help="The clinic owner's login name.")
         parser.add_argument("--name", default="", help="The clinic's name, for the checklist.")
         parser.add_argument("--folder", default=str(Path(settings.BASE_DIR) / "clinics"))
@@ -83,6 +87,7 @@ class Command(BaseCommand):
         from django.utils import timezone
 
         slug = slugify(slug)
+        domain = (domain or f"{slug}.{KARTELA_DOMAIN}").strip().lower()
         if not slug or "." not in domain:
             raise CommandError("Give a short name and a full domain such as crm.smileclinic.al.")
         out = Path(folder)

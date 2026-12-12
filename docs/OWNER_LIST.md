@@ -1,6 +1,8 @@
 # Owner's list — what only the owner does (since 2026-12-12)
 
 Claude's build work is in `docs/PLAN_TO_SELL.md`; this file is the owner's side. How to sell: `docs/HOW_TO_SELL.md`.
+**Start with `docs/KARTELA_RUNDOWN.md`:** the whole business in one file (addresses, how a clinic buys, how we
+charge, adding a clinic, what is left in order).
 
 ## A. DREAM uses what exists (this week)
 
@@ -16,7 +18,8 @@ Claude's build work is in `docs/PLAN_TO_SELL.md`; this file is the owner's side.
 - [ ] Read the Albanian screens, note odd words; Albanian names in the price list.
 - [ ] Give Admin to whoever works with Italian leads.
 - [ ] Settings → Backups: press "Test a restore now" once and check it says OK.
-- [ ] A11: the .al domain on the CRM.
+- [ ] A11: the domain: buy `kartela.al`, Cloudflare DNS, DREAM moves to **dream.kartela.al** keeping the old address
+      for printed QR codes (KARTELA_RUNDOWN §2–3a).
 - [ ] Send Claude one DentalSoft export (for the balances import) and the lab's e-mail address (lab mailbox).
 
 ## B. Company and paperwork (start now; weeks)
@@ -46,6 +49,7 @@ the clinic's certificate, NSLF/NIVF, the tax office QR). Until it is ready, the 
 
 1. Price and what is included (setup, support, hosting).
 2. The name: Kartela or another.
-3. Which 1–2 clinics pilot it.
+3. ~~Which 1–2 clinics pilot it.~~ **Decided 2026-12-12: DREAM is the pilot and customer no. 1** (KARTELA_RUNDOWN §3).
 4. Automatic WhatsApp reminders (needs a second number) or the free button only.
-5. Hosting per clinic: own server (≈ €6–9/month each) or several clinics on one server.
+5. Hosting per clinic: **proposed 2026-12-12:** DREAM stays on its server; new clinics share a second server
+   "kartela-1" (8 GB, 4–6 clinics, each its own Coolify project and database), own server only on request.

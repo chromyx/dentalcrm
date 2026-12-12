@@ -128,7 +128,8 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
   filter). Calendar: + per day (`visits:book`), doctor colour/name, phones open on today. 80mm logo 290 px. Klinika: one
   save pair (side panel on computers, bottom bar on phones).
 
-**Next:** Stages 1–4 of `docs/PLAN_TO_SELL.md` are built (**3.7 videos wait for the owner's voice choice**; 4.6 weekly fixes wait for a pilot clinic, playbook `docs/PILOT.md`). With no pilot yet, Claude takes the owner's notes (Settings → Notes to Kartela) or the design pass (Kartela look in the app). The owner's
+**Business rundown for the owner: `docs/KARTELA_RUNDOWN.md`** (DREAM = pilot and customer no. 1 at dream.kartela.al,
+clinics at `<name>.kartela.al`, monthly invoice + `PAID_UNTIL`). **Next:** Stage 5 of `docs/PLAN_TO_SELL.md` (5.1 terms + DPA draft first); Stages 1–4 are built (**3.7 videos wait for the owner's voice choice**; 4.6 weekly fixes wait for a pilot clinic, playbook `docs/PILOT.md`). With no pilot yet, Claude takes the owner's notes (Settings → Notes to Kartela) or the design pass (Kartela look in the app). The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
@@ -189,6 +190,10 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   Notes to Kartela for the Owner; allowed on a paused copy), 4.2 Settings → Usage (week by week, last login per user),
   4.3 import with Albanian column names + empty Excel list, 4.4 What's new (`apps/core/whats_new.py`), 4.5
   `docs/PILOT.md`. EN/IT/SQ texts; 589 tests (`apps/core/tests/test_pilot.py`); pages checked in Albanian at 1280/390.
+  Then the owner asked for a full rundown ("I know nothing"): wrote `docs/KARTELA_RUNDOWN.md` (DREAM = pilot and
+  customer no. 1 at dream.kartela.al keeping the old address for printed QR codes; `*.kartela.al` wildcard DNS; how a
+  clinic buys; monthly invoice by bank transfer + `PAID_UNTIL`; adding a clinic; what is left). `new_clinic` defaults
+  to `<name>.kartela.al` (5.0). Stage 5 proposed in PLAN_TO_SELL (terms + DPA draft, paid-until page, all-clinics page).
 - **2026-12-11 (evening, owner's list)** — Removed Klinika's middle save pair; smaller receipt logo; doctor per
   treatment row and doctors' money by work done; doctor codes for their own Finances (Login column gone); staff change
   prices; History for Admin; Meta patients on Campaigns, Finances everyday money only; no local/international split
