@@ -33,9 +33,10 @@ def today(request):
     waiting = list(waiting_quotes().select_related("quotation__person").prefetch_related("options").order_by("sent_at"))
     for v in waiting:
         v.days_waiting = (today_date - timezone.localtime(v.sent_at).date()).days if v.sent_at else 0
+    schedule = _schedule(today_date, today_date + timedelta(days=1))
     context = {
-        "schedule_today": _schedule(today_date),
-        "schedule_tomorrow": _schedule(today_date + timedelta(days=1)),
+        "schedule_today": schedule[0],
+        "schedule_tomorrow": schedule[1],
         "overdue": overdue,
         "due_today": due_today,
         "due_count": len(overdue) + len(due_today),
@@ -93,12 +94,16 @@ def waiting_quotes():
             .distinct())
 
 
-def _schedule(day):
-    """Calls, video calls and clinic appointments of one day, by time."""
+def _schedule(*days):
+    """Calls, video calls and clinic appointments of each day, by time (each week read once)."""
     from apps.visits.services import calendar_week
 
-    monday = day - timedelta(days=day.weekday())
-    return next(d for d in calendar_week(monday) if d["date"] == day)["items"]
+    weeks = {}
+    for day in days:
+        monday = day - timedelta(days=day.weekday())
+        if monday not in weeks:
+            weeks[monday] = {d["date"]: d["items"] for d in calendar_week(monday)}
+    return [weeks[day - timedelta(days=day.weekday())][day] for day in days]
 
 
 @admin_only

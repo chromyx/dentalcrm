@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -240,7 +240,9 @@ def calendar_week(monday, doctor=None, local_only=False):
         for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
                   .select_related("person")):
             grid[f.due_on]["items"].append({"time": f.time, "kind": f.kind, "obj": f})
-        travel = Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"]).select_related("person")
+        travel = (Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"])
+                  .filter(Q(starts_at__date__gte=monday, starts_at__date__lte=sunday)
+                          | Q(ends_at__date__gte=monday, ends_at__date__lte=sunday)).select_related("person"))
         flights_in = set()
         for e in travel:
             moment = e.ends_at if (e.category == "flight" and e.direction == "arrival") else e.starts_at

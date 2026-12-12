@@ -209,7 +209,7 @@ def clinic_overview(period="month", start=None, end=None):
     owing_candidates |= set(QuotationVersion.objects.filter(status=QuotationVersion.Status.ACCEPTED).values_list("quotation__person_id", flat=True))
     rows, owing, outstanding = [], [], ZERO
     # Per patient: only people who became patients (leads that never came are not listed one by one).
-    for person in Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False):
+    for person in with_money(list(Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False))):
         m = money(person)
         paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
         costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO)
@@ -225,16 +225,16 @@ def clinic_overview(period="month", start=None, end=None):
 
     chart_end = end or timezone.localdate()
     months = _months_back(chart_end)
-    chart = []
-    for first in months:
-        last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
-        chart.append({
-            "month": first,
-            "received": sum((p.signed_eur for p in Payment.objects.filter(date__gte=first, date__lte=last)), ZERO),
-            "costs": sum((e.amount_eur or ZERO for e in Expense.objects.exclude(status=Expense.Status.CANCELLED)
-                          .filter(date__gte=first, date__lte=last)), ZERO)
-                     + sum((c.amount_eur or ZERO for c in clinic_costs_in(first, last)), ZERO),
-        })
+    # The 12 months in three queries (one per kind of money), each row put into its month here.
+    chart_first, chart_last = months[0], (months[-1] + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    by_month = {first: {"received": ZERO, "costs": ZERO} for first in months}
+    for p in Payment.objects.filter(date__gte=chart_first, date__lte=chart_last):
+        by_month[p.date.replace(day=1)]["received"] += p.signed_eur
+    for e in Expense.objects.exclude(status=Expense.Status.CANCELLED).filter(date__gte=chart_first, date__lte=chart_last):
+        by_month[e.date.replace(day=1)]["costs"] += e.amount_eur or ZERO
+    for c in clinic_costs_in(chart_first, chart_last):
+        by_month[c.date.replace(day=1)]["costs"] += c.amount_eur or ZERO
+    chart = [{"month": first, **by_month[first]} for first in months]
     top = max([max(c["received"], c["costs"]) for c in chart] + [Decimal("1")])
     for c in chart:
         c["received_pct"] = float(c["received"] * 100 / top)
