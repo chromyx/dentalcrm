@@ -141,6 +141,14 @@ for the owner's voice choice. The owner's
 jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own project, never on Claude's list**) are in
 `docs/OWNER_LIST.md`; selling: `docs/HOW_TO_SELL.md`.
 
+## Joint plan with Codex (owner, 2026-12-12)
+One product, DREAM = pilot 001. The shared plan, acceptance tests and the independent check log live in
+`docs/kartela/` (ROADMAP.md, PROVAT.md, KONTROLLI.md); **who holds the pen is in `docs/kartela/DOREZIMI.md`**.
+Only one AI writes to the repo at a time; the other reads, reproduces and verifies. Codex works on `chatgpt/*` branches
+and opens PRs that Claude reviews and merges. Codex leads P1, L1, F2, N1, Q1, U1; Claude leads K0, P2, F1, F3, K1, L2,
+R1. No direct change to production. **K0 handed over at `d4291a7`; the pen is now Codex's (P1). Claude does not start
+P1 or the redesign.**
+
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
 2. **Tests before every commit:** `docker compose exec web pytest` must be green. New behaviour gets tests; tests must not depend on today's date.
@@ -199,8 +207,11 @@ jobs (DREAM setup, company, paperwork, **fiscal receipts = the owner's own proje
   payment / Receipt, "+ New visit" opens Klinika's visit (old full form = "Visit from a preventiv"); a strip on top
   per currency (never mixed) + "N visits awaiting pricing" (`finance.services.visits_summary`). Note: the file's hero
   "Still to pay" and the Money tab still convert to euros (old `finance.services.money`), to align in step 5.
-  **Next: step 5** (pay several outstanding visits at once with allocation; hero/Money tab per currency), then 6
-  (Finances → Doctors check with agreed totals; `work_split` already handles them); then Detyrimet once approved.
+  Then the owner shared the joint plan with Codex (`docs/kartela/`). **K0 ✅ handed over at `d4291a7`:** Codex's
+  findings A1, A2, A4, A8 reproduced with failing tests and fixed (A3 was already fixed), step 5 built
+  (`clinic:pay_debts`, `services.pay_visits`), header "still to pay" per currency; 635 tests + e2e 4. Gaps and the
+  queue in `docs/kartela/DOREZIMI.md`. Detyrimet decisions recorded in `docs/PLAN_DETYRIMET.md` §0 (built in F3).
+  **Next for Claude:** verify Codex's P1 PR when it comes; write nothing until the pen comes back.
 - **2026-12-13** — Owner: company with NIPT, bank account and accountant in place; e-mailed AKEP for `kartela.al`; website
   confirmed, to go on the sslip address until the domain arrives. Built Stage 5: **5.1** terms of use + data processing
   agreement drafts in Albanian (`docs/legal/`, [BRACKETS] to fill, a lawyer reads them once); **5.2** paid-until set from

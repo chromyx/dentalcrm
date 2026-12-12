@@ -1,9 +1,18 @@
-# Financat → Paratë e mia → Detyrimet (PROPOZIM, pret aprovimin e pronarit)
+# Financat → Paratë e mia → Detyrimet (F3 te `docs/kartela/ROADMAP.md`; vendimi i pronarit më poshtë)
 
 Kërkesa e pronarit (2026-12-12): çdo doktor të shohë menjëherë **kush më detyrohet** (pacientë, doktorë, klinika),
 **kujt i detyrohem**, dhe **neton**, veç për **lekë** dhe **euro**, me butonin **Likujdo** në çdo rresht.
 **Asgjë nuk ndërtohet para aprovimit.** Varet nga Klinika v2 (`PLAN_KLINIKA_V2.md`): pa "çmim të konfirmuar" nuk
 ka borxh pacienti të besueshëm, prandaj Detyrimet ndërtohen **pas** hapave 1–3 të Klinika v2.
+
+## 0. Vendimi i pronarit (2026-12-12)
+
+- Doktori **deklaron vetëm çfarë u detyrohet të tjerëve** (jo "më detyrohet").
+- Pagesën mes doktorëve e **konfirmon marrësi ose Owner**; raportimi në pritje nuk ul detyrimin; vetëm një konfirmim prek bilancin.
+- **Klinika si palë shfaqet më vete** ("Klinika më detyrohet").
+- Modelet e pagesës së doktorëve zgjidhen me **checkbox te Cilësimet** (F2, Codex).
+- Kompensimi pa lëvizje parash kërkon vendim të veçantë (pyetja 4 mbetet e hapur).
+- Ndërtohet në fazën F3 (Claude), pas P1, P2, F1, L1, F2 sipas ROADMAP.
 
 ## 1. Si është sot (e lexuar nga kodi)
 

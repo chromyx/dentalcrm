@@ -74,7 +74,7 @@ parave**. Doktori shënon sot çfarë bëri, totali dhe pagesa vijnë më vonë 
 2. ✅ 2026-12-12 Klinika: pacient vetëm me emër, vizitë pa çmime, dy butonat.
 3. ✅ 2026-12-12 Ekrani "Llogarit totalin" (A/B, shpenzime, zbritje, pagesë e plotë/pjesërisht/më vonë, fatura).
 4. ✅ 2026-12-12 Kartela e pacientit: vizitat, shiriti i parave në lekë dhe euro veç e veç.
-5. "Paguaj borxhin" me shpërndarje te vizitat.
+5. ✅ 2026-12-12 "Paguaj borxhin" me shpërndarje te vizitat (`d4291a7`).
 6. Ndarja e totalit të rënë dakord mes doktorëve + Financat → Doktorët.
 Testet: vetëm emri, vizitë pa çmim, çmim më vonë, total i rënë dakord, falas, pagesë pjesërisht, 2 doktorë,
 shpenzime, rrumbullakimi i lekëve/euros, të dhënat e vjetra, historiku. Shqip / anglisht / italisht.
