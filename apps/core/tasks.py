@@ -24,6 +24,15 @@ def health_alert():
     return alert_owner()
 
 
+@shared_task(name="core.package_retry")
+def package_retry():
+    """P2f, platform only: send each package and trial date a clinic has not confirmed yet (waits longer after each
+    failure; a clinic never receives the same version twice). Does nothing on a clinic's own copy."""
+    from .plans import retry_pending
+
+    return retry_pending()
+
+
 @shared_task(name="core.demo_reset")
 def demo_reset():
     """3.4: the demo copy starts each day clean (only scheduled when DEMO_SITE=true)."""

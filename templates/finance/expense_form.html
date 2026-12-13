@@ -1,23 +1,53 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n money %}
 {% block title %}{% if expense.pk %}{% translate "Expense" %}{% else %}{% translate "New expense" %}{% endif %} · {{ person.display_name }}{% endblock %}
 {% block mobile_title %}{% if expense.pk %}{% translate "Expense" %}{% else %}{% translate "New expense" %}{% endif %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'people:detail' person.pk %}?tab=money">← {{ person.display_name }}</a></p>
+<p><a href="{{ back }}">← {{ person.display_name }}</a></p>
 <h1>{% if expense.pk %}{% translate "Expense" %}{% else %}{% translate "New expense" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
 {% if expense.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
 
 <form method="post" enctype="multipart/form-data" class="card form">
   {% csrf_token %}
-  {% include "partials/form_fields.html" %}
+  {% include "finance/_cost_fields.html" %}
+  {% if expense.billed_item %}<p class="muted small">{% translate "Added to the patient's bill" %}: {{ expense.billed_item.name }} · {% money expense.billed_item.amount expense.billed_item.visit.currency %} ({{ expense.billed_item.visit.label }})</p>{% endif %}
+  <p id="bill-preview" class="card small" hidden
+     data-text="{% translate "The patient's bill grows by {bill}. The cost stays {cost}." %}"
+     data-diff="{% translate "The clinic keeps {diff} once the patient pays." %}"></p>
   {% if expense.receipt %}<p><a href="{% url 'finance:expense_receipt' expense.pk %}" target="_blank" rel="noopener">{% translate "Open the receipt" %}</a></p>{% endif %}
   <button class="btn primary wide" type="submit">{% translate "Save expense" %}</button>
 </form>
+{{ visit_currencies|json_script:"visit-currencies" }}
 <script>
-/* Booking details (trip, times, route, reference) only for flights, hotels and transfers. */
+/* L1: the patient's bill only on purpose. The price starts at the cost and stays editable; the line under it says
+   what the patient will owe and what the clinic keeps once paid (same currency only). */
+(function () {
+  var box = document.getElementById("id_bill_patient"), price = document.getElementById("id_bill_price");
+  var preview = document.getElementById("bill-preview");
+  if (!box || !price) { return; }
+  var visits = JSON.parse(document.getElementById("visit-currencies").textContent);
+  var amount = document.getElementById("id_amount"), currency = document.getElementById("id_currency");
+  var visit = document.getElementById("id_visit");
+  price.closest(".field").after(preview);
+  function num(v) { return parseFloat(String(v).replace(",", ".")); }
+  function fmt(v, cur) { return v.toLocaleString("sq-AL", {maximumFractionDigits: 2}) + " " + cur; }
+  function show() {
+    price.closest(".field").hidden = !box.checked;
+    var v = visits[visit.value], bill = num(price.value), cost = num(amount.value);
+    preview.hidden = !(box.checked && v && !isNaN(bill) && !isNaN(cost));
+    if (preview.hidden) { return; }
+    var text = preview.dataset.text.replace("{bill}", fmt(bill, v.currency)).replace("{cost}", fmt(cost, currency.value));
+    if (v.currency === currency.value && bill > cost) { text += " " + preview.dataset.diff.replace("{diff}", fmt(bill - cost, v.currency)); }
+    preview.textContent = text;
+  }
+  box.addEventListener("change", function () { if (box.checked && !price.value) { price.value = amount.value; } show(); });
+  [price, amount, currency, visit].forEach(function (el) { el.addEventListener("input", show); el.addEventListener("change", show); });
+  show();
+})();
+/* Booking details (trip, times, route) only for flights, hotels and transfers. */
 (function () {
   var category = document.getElementById("id_category");
-  var names = ["direction", "starts_at", "ends_at", "route", "reference"];
+  var names = ["direction", "starts_at", "ends_at", "route"];
   function show() {
     var travel = ["flight", "hotel", "transfer"].indexOf(category.value) >= 0;
     names.forEach(function (n) { var f = document.getElementById("id_" + n); if (f) { f.closest(".field").hidden = !travel; } });

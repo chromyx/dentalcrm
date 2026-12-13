@@ -83,9 +83,12 @@ def test_lab_bill_lines_are_checked_then_saved_as_clinic_costs(client, django_us
     assert "12000.00" in page and "20500.00" in page
     assert ClinicCost.objects.count() == 0  # nothing before Save
     client.post(reverse("finance:lab_bill"), {"action": "save", "bill_date": "2026-03-31", "kind": "Laborator",
+                                              "supplier": "Laboratori Dentar", "number": "2026/3", "total": "20500",
                                               "currency": "ALL", "date": ["2026-03-05", "2026-03-07", ""],
-                                              "description": ["kurore", "protezë", ""], "amount": ["12000", "8500", ""]})
+                                              "description": ["kurore", "protezë", ""], "reference": ["", "", ""],
+                                              "amount": ["12000", "8500", ""], "choice": ["new", "new", "new"]})
     costs = list(ClinicCost.objects.order_by("date"))
-    assert [(c.amount, c.kind) for c in costs] == [(D("12000"), "Laborator"), (D("8500"), "Laborator")]
+    assert [(c.amount, c.kind, c.status) for c in costs] == [(D("12000"), "Laborator", "planned"),
+                                                             (D("8500"), "Laborator", "planned")]  # L1b: not paid yet
     assert costs[0].document.name.startswith("lab-bills/")
     assert client.get(reverse("finance:cost_document", args=[costs[0].pk])).status_code == 200

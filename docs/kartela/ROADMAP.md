@@ -155,3 +155,29 @@ atë real, zgjidhjen e përkohshme dhe provën pas korrigjimit te KONTROLLI.md.
    leje të kufizuar, të revokueshme dhe të regjistruar. Provo kod të kopjuar, akses të skaduar dhe emra të njëjtë.
    Financimi përmes abonimit të klinikës dhe shtesës Pro mbron privatësinë më mirë se reklamat te pacienti.
    Android/iOS vetëm kur përdorimi provon një nevojë që aplikacioni web i instalueshëm nuk mbulon.
+
+### Ide për diskutim · 13 dhjetor 2026 · Kostoja dhe vendndodhja e hostimit
+
+1. **Shqipëri.** Krahaso Hetzner + Coolify me [VPS në Tiranë](https://host.al/vps/). Verifiko çmimin në porosi,
+   TVSH-në, rinovimin, kopjet rezervë dhe pagesën vjetore. Faqet shqip dhe anglisht shfaqin oferta të ndryshme.
+2. **Jashtë Shqipërisë.** Për çdo treg të ri vlerëso hostimin në vendin e klinikës përkundrejt një rajoni të përbashkët.
+   Kontrollo veçmas serverin, bazën e të dhënave, skedarët R2 dhe kopjet B2 para se të premtosh ruajtje vendore.
+3. **Kosto për klinikë.** Ndaj pagesat e faturuara nga konsumi i muajit. Krahaso 1, 5 dhe 10 klinika në serverë
+   të veçantë ose në një server me instalime të izoluara. Mat RAM, CPU, disk, vonesën, punët në sfond dhe rikthimin
+   nga kopja rezervë me të dhëna sintetike. Përfshi IPv4, backup, R2, B2 dhe mirëmbajtjen.
+4. **Ruajtja e skedarëve.** Ndiq GB-muaj dhe kërkesat A/B sipas [tarifave R2](https://developers.cloudflare.com/r2/pricing/).
+   Vlerëso shmangien e ngarkimeve të dyfishta dhe koston e kopjeve të përkohshme pa prekur origjinalet.
+
+5. **Prova e parë.** Krahaso CPX22 me [Hetzner CX33](https://www.hetzner.com/cloud/cost-optimized/)
+   kur ka kapacitet në rajonin e kërkuar. Për të njëjtin disk 80 GB, mat kohën e gjenerimit të PDF-ve dhe
+   përgjigjen me përdorues të njëkohshëm. Për Tiranën përdor [katalogun e porosisë](https://my.host.al/index.php?rp=/store/h-vps)
+   për Alpha dhe Sun. Krahaso koston për 12 muaj me backup dhe rikthim të barasvlershëm.
+
+6. **Përvoja e pilotit.** Pronari raporton se gjatë backup-it, regjistrimit të rreth 1 400 fotove me ndihmën
+   e AI-së dhe punës me klientët nuk vuri re rritje të dukshme të ngarkesës. Nuk ka matje të ruajtura këtu.
+   Preferenca është të mbajmë Hetzner. Krahaso edhe një instalim prove në CX23 nëse disku 40 GB mjafton
+   bashkë me hapësirën për përditësime dhe rikthim. Përsërit ngarkesën me skedarë sintetikë dhe përdorues
+   paralelë gjatë backup-it. Mat RAM-in maksimal, CPU-në, diskun, radhën e punëve dhe kohën e përgjigjes p95.
+   Krahaso rezultatet me CPX22 përpara se të zgjedhësh planin ose numrin e klinikave për server.
+
+Vendim i hapur. Përpara migrimit duhen krahasimi i kostos, prova e rikthimit dhe miratimi i pronarit.

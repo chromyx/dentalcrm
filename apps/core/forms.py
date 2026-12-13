@@ -20,8 +20,15 @@ class ClinicDetailsForm(forms.ModelForm):
     class Meta:
         model = ClinicSettings
         fields = ["name", "legal_name", "tax_id", "address", "phone", "email", "website", "google_maps_url",
-                  "international_part"]
+                  "international_part", "display_currency"]
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["display_currency"].required = False  # F1a: not sent = keep the current one
+
+    def clean_display_currency(self):
+        return self.cleaned_data.get("display_currency") or self.instance.display_currency or "EUR"
 
 
 class PreventivDefaultsForm(forms.ModelForm):

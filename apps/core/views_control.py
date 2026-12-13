@@ -40,13 +40,22 @@ def control_status(request):
 @_keyed
 @require_POST
 def control_paid_until(request):
-    value = request.POST.get("paid_until", "").strip()
-    try:
-        new = date.fromisoformat(value) if value else None
-    except ValueError:
-        return JsonResponse({"error": "paid_until must be YYYY-MM-DD"}, status=400)
-    now = control.set_paid_until(new)
-    return JsonResponse({"paid_until": now.isoformat() if now else None})
+    """The paid-until date and (P2f) the trial end. A field that is not sent stays as it is; an empty one is cleared."""
+    dates = {}
+    for field in ("paid_until", "trial_until"):
+        if field not in request.POST:
+            dates[field] = control.KEEP
+            continue
+        value = request.POST[field].strip()
+        try:
+            dates[field] = date.fromisoformat(value) if value else None
+        except ValueError:
+            return JsonResponse({"error": f"{field} must be YYYY-MM-DD"}, status=400)
+    if dates["paid_until"] is control.KEEP and dates["trial_until"] is control.KEEP:
+        return JsonResponse({"error": "nothing to set"}, status=400)
+    now = control.set_paid_until(dates["paid_until"], trial=dates["trial_until"])
+    trial = control.trial_until()
+    return JsonResponse({"paid_until": now.isoformat() if now else None, "trial_until": trial.isoformat() if trial else None})
 
 
 @_keyed
@@ -98,6 +107,8 @@ def clinics(request):
 @require_POST
 def clinic_paid_until(request, pk):
     clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
+    if "trial_until" in request.POST:  # P2f: the trial end, delivered now and again by itself if the copy is offline
+        return _set_trial(request, clinic)
     value = request.POST.get("paid_until", "").strip()
     try:
         new = date.fromisoformat(value) if value else None
@@ -111,6 +122,26 @@ def clinic_paid_until(request, pk):
     else:
         messages.success(request, _("%(clinic)s is now paid until %(date)s.") % {
             "clinic": clinic.name, "date": now.strftime("%d.%m.%Y") if now else "-"})
+    return redirect("core:clinics")
+
+
+def _set_trial(request, clinic):
+    value = request.POST["trial_until"].strip()
+    try:
+        clinic.trial_until = date.fromisoformat(value) if value else None
+    except ValueError:
+        messages.error(request, _("Choose a date."))
+        return redirect("core:clinics")
+    clinic.trial_pending = True
+    clinic.save(update_fields=["trial_until", "trial_pending"])
+    try:
+        plans.send_trial(clinic.pk)
+    except control.ControlError as exc:
+        messages.error(request, _("%(clinic)s did not take the trial date yet, it is sent again by itself: %(reason)s")
+                       % {"clinic": clinic.name, "reason": exc})
+    else:
+        messages.success(request, _("%(clinic)s: trial until %(date)s.") % {
+            "clinic": clinic.name, "date": clinic.trial_until.strftime("%d.%m.%Y") if clinic.trial_until else "-"})
     return redirect("core:clinics")
 
 
@@ -139,6 +170,40 @@ def clinic_package_sync(request, pk):
         messages.success(request, _("%(clinic)s received package v%(version)s. Access may change immediately.") % {
             "clinic": clinic.name, "version": clinic.acknowledged_version})
     return redirect("core:clinics")
+
+
+@operator_required
+def clinic_new(request):
+    """P2f: a new clinic from the panel. Pressing Create again with the same short name opens the same clinic."""
+    from . import clinic_setup
+
+    form = clinic_setup.NewClinicForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            clinic, created = clinic_setup.create(form.cleaned_data)
+        except ValidationError as exc:
+            form.add_error("slug", exc)
+        else:
+            if created:
+                messages.success(request, _("%(clinic)s is registered. The package is sent by itself once its copy answers.")
+                                 % {"clinic": clinic.name})
+            else:
+                messages.info(request, _("%(clinic)s already existed: nothing was made twice.") % {"clinic": clinic.name})
+            return redirect("core:clinic_steps", pk=clinic.pk)
+    return render(request, "core/clinic_new.html", {"form": form})
+
+
+@operator_required
+def clinic_steps(request, pk):
+    """P2f: what the panel did and what is still to do by hand, with this clinic's control key (operator only)."""
+    from . import clinic_setup
+    from .secrets import decrypt
+
+    clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
+    response = render(request, "core/clinic_steps.html", {
+        "clinic": clinic, "steps": clinic_setup.steps(clinic), "key": decrypt(clinic.token_encrypted)})
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 @operator_required

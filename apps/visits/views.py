@@ -56,7 +56,8 @@ def _page(request, person, visit):
                     saved = form.save(commit=False)
                     if not legacy and saved.quotation_version_id:  # the price comes from the preventiv
                         saved.currency, saved.discount = saved.quotation_version.currency, 0
-                    services.save_visit(saved, row_data(items) if legacy else [])
+                    services.save_visit(saved, row_data(items) if legacy else [],
+                                        fill_prices=saved.is_priced)  # G8: awaiting its price stays unpriced
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -74,6 +75,10 @@ def _page(request, person, visit):
 
 def create(request, person_pk):
     person = person_for(request, person_pk)
+    from apps.core import modules
+
+    if not modules.on("preventiva"):  # P2e: this old form prices a visit from a preventiv; without one, Klinika's visit
+        return redirect("clinic:register_for", person_pk=person.pk)
     visit = Visit(person=person, number=services.next_number(person), currency=ClinicSettings.get().default_currency,
                   is_sample=person.is_sample)
     return _page(request, person, visit)

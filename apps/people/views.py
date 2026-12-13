@@ -281,10 +281,9 @@ def person_detail(request, pk):
     context["summary_next_visit"] = person.visits.filter(status__in=visit_services.OPEN).first()
     last_quote = person.quotations.prefetch_related("versions").first() if quotes_on else None
     context["summary_quote"] = max(last_quote.versions.all(), key=lambda v: v.version_no) if last_quote else None
-    if person.is_patient or tab == "visits":
+    if person.is_patient or tab in ("visits", "money"):
         from datetime import date as _date
 
-        from apps.finance.services import money as patient_money
         from apps.finance.services import visit_money, visits_summary
 
         visits = list(person.visits.select_related("doctor", "quotation_version", "receipt")
@@ -293,8 +292,15 @@ def person_detail(request, pk):
         for v in visits:
             v.money = visit_money(v)
         context["visit_summary"] = visits_summary(visits)  # the header's "still to pay": each currency apart
-        if person.is_patient:
-            context["summary_money"] = patient_money(person)
+        from apps.finance import ledger
+
+        context["credit"] = ledger.credit(person)  # F1a: unused money per currency, until "Use credit"
+        display = ClinicSettings.get().display_currency
+        rows = ledger.balances(person)
+        context["approx"] = {"currency": display, "total": ledger.approx_total(rows, display)} if rows else None
+        # F1b (G3): the header and the Money tab read the same per-currency balances as the visits, never euros
+        context["balances"] = sorted(rows.items())
+        context["owes"] = any(r["remaining"] for r in rows.values())
     if tab == "visits":
         context["visits"] = visits
         context["tooth_history"] = tooth_history(context["visits"])
@@ -308,14 +314,12 @@ def person_detail(request, pk):
     if tab == "money":
         from apps.finance.services import money
 
-        from apps.marketing.services import person_lead_cost
-
         context["expenses"] = person.expenses.select_related("visit")
         context["money"] = money(person)
         from apps.finance.models import Payment
 
         context["payment_methods"] = Payment.Method.choices
-        context["lead_cost"] = person_lead_cost(person)
+        context["lead_cost"] = None  # P2f: the lead cost is on Campaigns only, never on the Money tab (owner, 2026-12-13)
     if tab in ("overview", "money"):
         from apps.marketing.services import lead_origin
 

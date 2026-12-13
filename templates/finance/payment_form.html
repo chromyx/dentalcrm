@@ -1,26 +1,36 @@
 {% extends "base.html" %}
 {% load i18n money %}
-{% block title %}{% if payment.pk %}{{ payment.get_kind_display }}{% else %}{% translate "New payment" %}{% endif %} · {{ person.display_name }}{% endblock %}
-{% block mobile_title %}{% if payment.pk %}{{ payment.get_kind_display }}{% else %}{% translate "New payment" %}{% endif %}{% endblock %}
+{% block title %}{{ payment.get_kind_display }} · {{ person.display_name }}{% endblock %}
+{% block mobile_title %}{{ payment.get_kind_display }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'people:detail' person.pk %}?tab=money">← {{ person.display_name }}</a></p>
-<h1>{% if payment.pk %}{{ payment.get_kind_display }} {{ payment.number }}{% else %}{% translate "New payment" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
+<h1>{% if form %}{% translate "To be paid at the next visit" %}{% else %}{{ payment.get_kind_display }} {{ payment.number }}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
 {% if payment.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
-{% if money.balance is not None %}<p class="muted">{% translate "Still to pay" %}: <strong>{% money money.balance "EUR" %}</strong></p>{% endif %}
 
+{% if form %}
 <form method="post" class="card form">
   {% csrf_token %}
   {% include "partials/form_fields.html" %}
-  <button class="btn primary wide" type="submit">{% translate "Save payment" %}</button>
+  <button class="btn primary wide" type="submit">{% translate "Save" %}</button>
 </form>
-
-{% if payment.pk %}
+<form method="post" action="{% url 'finance:payment_archive' payment.pk %}" style="margin-top:12px"{% if not payment.is_archived %} data-confirm="{% translate "Archive this payment? Nothing is deleted and it can be restored." %}"{% endif %}>{% csrf_token %}
+  {% if payment.is_archived %}<input type="hidden" name="restore" value="1"><button class="btn" type="submit">{% translate "Restore" %}</button>
+  {% else %}<button class="btn" type="submit">{% translate "Archive" %}</button>{% endif %}
+</form>
+{% else %}
+<section class="card">
+  <dl class="facts">
+    <dt>{% translate "Amount" %}</dt><dd><strong>{% if payment.is_negative %}−{% endif %}{% money payment.amount payment.currency %}</strong> · {{ payment.get_method_display }} · {{ payment.date|date:"d.m.Y" }}</dd>
+    {% if payment.visit %}<dt>{% translate "Visit" %}</dt><dd>{{ payment.visit.label }}{% if payment.applied_amount is not None %}: {% money payment.applied_amount payment.visit.amount_currency %}{% if payment.applied_rate %} ({% translate "rate" %} {{ payment.applied_rate }}){% endif %}{% endif %}</dd>{% endif %}
+    {% if payment.corrects %}<dt>{% translate "Corrects" %}</dt><dd>{{ payment.corrects.number }}</dd>{% endif %}
+    {% if payment.refund_of %}<dt>{% translate "Refund of" %}</dt><dd>{{ payment.refund_of.number }}</dd>{% endif %}
+    {% if payment.reason %}<dt>{% translate "Reason" %}</dt><dd>{{ payment.reason }}</dd>{% endif %}
+    {% if payment.note %}<dt>{% translate "note" %}</dt><dd>{{ payment.note }}</dd>{% endif %}
+  </dl>
+  <p class="muted small">{% blocktranslate with number=payment.number %}A saved payment is never changed here. If something is wrong, ask Kartela support with the number {{ number }}.{% endblocktranslate %}</p>
+</section>
 <div class="actions" style="margin-top:12px">
   <a class="btn" href="{% url 'finance:payment_receipt' payment.pk %}" target="_blank" rel="noopener">{% translate "Receipt PDF" %}</a>
-  <form method="post" action="{% url 'finance:payment_archive' payment.pk %}"{% if not payment.is_archived %} data-confirm="{% translate "Archive this payment? Nothing is deleted and it can be restored." %}"{% endif %}>{% csrf_token %}
-    {% if payment.is_archived %}<input type="hidden" name="restore" value="1"><button class="btn" type="submit">{% translate "Restore" %}</button>
-    {% else %}<button class="btn" type="submit">{% translate "Archive" %}</button>{% endif %}
-  </form>
 </div>
 {% endif %}
 {% endblock %}

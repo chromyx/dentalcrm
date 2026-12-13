@@ -153,6 +153,15 @@ class VisitItem(models.Model):
     def __str__(self):
         return f"{self.quantity} × {self.name}"
 
+    def delete(self, *args, **kwargs):
+        """L1 review: a line added to the bill from a recorded cost stays (deleting it would leave the cost charged
+        nowhere, or charged twice when added again)."""
+        from django.core.exceptions import ValidationError
+
+        if self.pk and type(self).objects.filter(pk=self.pk, cost__isnull=False).exists():
+            raise ValidationError(_("“%(name)s” was added from a recorded cost: it stays on the bill.") % {"name": self.name})
+        return super().delete(*args, **kwargs)
+
     @property
     def amount(self):
         return calc.line_amount(self, self.visit.currency)

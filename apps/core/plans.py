@@ -2,6 +2,7 @@
 P2b. The clinic's copy receives a versioned package (receipt only) and the operator records a matching acknowledgement.
 Receipt is not enforcement: no module is switched on or off here; module gating is the next step."""
 import json
+from datetime import timedelta
 from decimal import Decimal
 
 from django import forms
@@ -73,7 +74,9 @@ def save_request(pk, plan, overrides, price, version):
         raise ValidationError(_("The package changed. Review it again."))
     clinic.plan, clinic.module_overrides, clinic.monthly_price_eur = plan, overrides, price
     clinic.config_version += 1
-    clinic.save(update_fields=["plan", "module_overrides", "monthly_price_eur", "config_version"])
+    clinic.package_requested_at, clinic.sync_attempts = timezone.now(), 0  # P2f: a new version is tried at once
+    clinic.save(update_fields=["plan", "module_overrides", "monthly_price_eur", "config_version",
+                               "package_requested_at", "sync_attempts"])
     return clinic
 
 
@@ -141,6 +144,18 @@ def receive(package):
         return _receive(package)
 
 
+def _note_module_changes(row, before, after):
+    """P2f: remember when each module went off and came back on (modules.missed_window reads it)."""
+    moment = timezone.now().isoformat()
+    changes = dict(row.module_changes or {})
+    for name in before - after:
+        changes[name] = {"off_at": moment}
+    for name in after - before:
+        if "off_at" in changes.get(name, {}):
+            changes[name] = {**changes[name], "on_at": moment}
+    row.module_changes = changes
+
+
 def _locked_row():
     from .models import ClinicPackage
 
@@ -161,6 +176,9 @@ def _receive(package):
         raise Refused("conflict", now)
     new = row is None
     row = row or ClinicPackage()
+    from . import modules
+
+    _note_module_changes(row, modules.enabled_for(now), modules.enabled_for(package))
     row.plan, row.config_version = package["plan"], package["config_version"]
     row.module_overrides, row.monthly_price_eur = package["module_overrides"], package["monthly_price_eur"]
     row.received_at = timezone.now()
@@ -208,14 +226,92 @@ def sync(pk):
     if not clinic.plan:
         raise control.ControlError("no package requested")
     sent = requested(clinic)
-    if not acknowledges(control.push_package(clinic, sent), sent):
-        raise control.ControlError("the answer does not match the package sent")
+    try:
+        if not acknowledges(control.push_package(clinic, sent), sent):
+            raise control.ControlError("the answer does not match the package sent")
+        with transaction.atomic():
+            clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
+            if requested(clinic) != sent:
+                raise control.ControlError("the package changed meanwhile, send it again")
+            if clinic.acknowledged_version == sent["config_version"]:
+                return clinic  # a repeated acknowledgement: nothing new, no second entry in the history
+            clinic.acknowledged_version, clinic.acknowledged_at = sent["config_version"], timezone.now()
+            clinic.last_sync_at, clinic.last_sync_error, clinic.sync_attempts = clinic.acknowledged_at, "", 0
+            clinic.save(update_fields=["acknowledged_version", "acknowledged_at", "last_sync_at", "last_sync_error",
+                                       "sync_attempts"])
+    except control.ControlError as exc:
+        _failed(pk, exc)
+        raise
+    return clinic
+
+
+def _failed(pk, exc):
+    """P2f: one more failed try, kept for the panel's warning and the retry's waiting time. No history entry: this is
+    the platform's own bookkeeping, repeated every few minutes while a copy is offline."""
+    from apps.audit import recorder
+
+    with recorder.system(), transaction.atomic():
+        clinic = ManagedClinic.objects.select_for_update().filter(pk=pk).first()
+        if clinic is None:
+            return
+        clinic.last_sync_at, clinic.last_sync_error = timezone.now(), str(exc)[:300]
+        clinic.sync_attempts += 1
+        clinic.save(update_fields=["last_sync_at", "last_sync_error", "sync_attempts"])
+
+
+# ---- P2f, the operator's copy: deliver by itself until the copy answers ----------------------------------------
+
+def wait_minutes(attempts):
+    """5, 10, 20, 40 … minutes after each failed try, at most 6 hours."""
+    return min(5 * 2 ** max(attempts - 1, 0), 360)
+
+
+def retry_pending(now=None):
+    """Every few minutes on the platform: send each package (and trial date) that a clinic has not confirmed yet,
+    waiting longer after each failure. A clinic that answers "unchanged" is only confirmed, never sent twice; the
+    same version is never posted twice by the copy (plans.receive). Returns {"sent", "failed", "waiting"}."""
+    from django.conf import settings
+
+    from . import control
+
+    result = {"sent": 0, "failed": 0, "waiting": 0}
+    if not settings.KARTELA_OPERATOR:
+        return result
+    now = now or timezone.now()
+    for clinic in ManagedClinic.objects.filter(archived_at=None).exclude(plan=""):
+        if not (clinic.package_pending or clinic.trial_pending):
+            continue
+        if clinic.sync_attempts and clinic.last_sync_at and \
+                now - clinic.last_sync_at < timedelta(minutes=wait_minutes(clinic.sync_attempts)):
+            result["waiting"] += 1
+            continue
+        try:
+            if clinic.package_pending:
+                sync(clinic.pk)
+            if clinic.trial_pending:
+                send_trial(clinic.pk)
+        except (control.ControlError, ManagedClinic.DoesNotExist):
+            result["failed"] += 1
+        else:
+            result["sent"] += 1
+    return result
+
+
+def send_trial(pk):
+    """Send a clinic's trial end; confirmed only when the copy repeats the same date."""
+    from . import control
+
+    clinic = ManagedClinic.objects.get(pk=pk, archived_at=None)
+    sent = clinic.trial_until
+    try:
+        if control.push_trial(clinic, sent) != sent:
+            raise control.ControlError("the copy reports another trial date")
+    except control.ControlError as exc:
+        _failed(pk, exc)
+        raise
     with transaction.atomic():
         clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
-        if requested(clinic) != sent:
-            raise control.ControlError("the package changed meanwhile, send it again")
-        if clinic.acknowledged_version == sent["config_version"]:
-            return clinic  # a repeated acknowledgement: nothing new, no second entry in the history
-        clinic.acknowledged_version, clinic.acknowledged_at = sent["config_version"], timezone.now()
-        clinic.save(update_fields=["acknowledged_version", "acknowledged_at"])
+        if clinic.trial_pending and clinic.trial_until == sent:  # not if the date was changed meanwhile
+            clinic.trial_pending, clinic.last_sync_error, clinic.sync_attempts = False, "", 0
+            clinic.save(update_fields=["trial_pending", "last_sync_error", "sync_attempts"])
     return clinic

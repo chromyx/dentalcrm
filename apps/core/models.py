@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -96,6 +97,10 @@ class ClinicSettings(models.Model):
     default_currency = models.CharField(
         _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
     )
+    display_currency = models.CharField(
+        _("approximate total shown in"), max_length=3, default="EUR",
+        choices=[("EUR", "EUR (€)"), ("ALL", "ALL (lek)"), ("USD", "USD ($)")],
+        help_text=_("Balances stay apart per currency; this only adds an approximate total, when every rate is known."))
     quote_validity_days = models.PositiveSmallIntegerField(_("preventiv validity (days)"), default=7)
     international_part = models.BooleanField(
         _("international patients (Leads, Campaigns, Meta)"), default=True,
@@ -244,6 +249,8 @@ class Subscription(models.Model):
     hosting variables (or never paused). One row (pk 1)."""
 
     paid_until = models.DateField(_("paid until"), null=True, blank=True)
+    # P2f: a free trial until this day (set from the platform); it counts like a paid period, shown as "trial"
+    trial_until = models.DateField(_("trial until"), null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -270,6 +277,9 @@ class ClinicPackage(models.Model):
     module_overrides = models.JSONField(default=dict, blank=True)
     monthly_price_eur = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     received_at = models.DateTimeField(null=True, blank=True)
+    # P2f: {module: {"off_at": iso, "on_at": iso}} when a module was switched off and on again, so work that arrives
+    # for the gap (e.g. Meta leads) is flagged for review instead of being treated as new
+    module_changes = models.JSONField(default=dict, blank=True)
 
     class Meta:
         verbose_name = _("Kartela package")
@@ -296,10 +306,33 @@ class ManagedClinic(models.Model):
     # P2b: the last version the clinic's copy confirmed it received, field by field. Lower than config_version = pending.
     acknowledged_version = models.PositiveIntegerField(default=0)
     acknowledged_at = models.DateTimeField(null=True, blank=True)
+    # P2f: automatic delivery (plans.retry_pending): when the current version was requested, the last try and its error
+    package_requested_at = models.DateTimeField(null=True, blank=True)
+    last_sync_at = models.DateTimeField(null=True, blank=True)
+    last_sync_error = models.CharField(max_length=300, blank=True)
+    sync_attempts = models.PositiveIntegerField(default=0)
+    # P2f: made from the panel (clinic_setup.create): short name, trial, and what the owner asked for at the start
+    slug = models.SlugField(max_length=50, unique=True, null=True, blank=True)
+    trial_until = models.DateField(null=True, blank=True)
+    trial_pending = models.BooleanField(default=False)  # the trial date still has to reach the copy
+    language = models.CharField(max_length=5, blank=True)
+    currency = models.CharField(max_length=3, blank=True)
+    admin_username = models.CharField(max_length=150, blank=True)
+    admin_email = models.EmailField(blank=True)
+    contact = models.CharField(max_length=200, blank=True)
+
+    UNAPPLIED_AFTER_MINUTES = 60
 
     @property
     def package_pending(self):
         return bool(self.plan) and self.acknowledged_version != self.config_version
+
+    @property
+    def unapplied_warning(self):
+        """A package still not applied an hour after it was requested: the panel shows it in red."""
+        if not self.package_pending or self.package_requested_at is None:
+            return False
+        return timezone.now() - self.package_requested_at > timedelta(minutes=self.UNAPPLIED_AFTER_MINUTES)
 
     @property
     def requested_price(self):

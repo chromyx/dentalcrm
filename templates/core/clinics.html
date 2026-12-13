@@ -14,11 +14,13 @@
 {% for clinic, st in rows %}
 <section class="card">
   <h2 style="margin-top:0">{{ clinic.name }} <small class="muted"><a href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a></small></h2>
+  {% if clinic.unapplied_warning %}<p class="card warn small" style="color:var(--danger);font-weight:600">{% blocktranslate with v=clinic.config_version since=clinic.package_requested_at|timesince %}Package v{{ v }} is not applied yet ({{ since }}). It is sent again by itself.{% endblocktranslate %}{% if clinic.last_sync_error %} {% translate "Last try" %}: {{ clinic.last_sync_error }}{% endif %}</p>{% endif %}
   <p>{% translate "Requested plan" %} · {{ clinic.get_plan_display|default:"—" }} v{{ clinic.config_version }}
     · {% if clinic.package_pending or not st.applied %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %}</p>
   {% if clinic.plan %}<form method="post" action="{% url 'core:clinic_package_sync' clinic.pk %}">{% csrf_token %}
     <button class="btn small" type="submit">{% if clinic.package_pending %}{% translate "Send the package" %}{% else %}{% translate "Send again" %}{% endif %}</button></form>{% endif %}
-  <p>€{{ clinic.requested_price|default_if_none:"—" }} · <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a></p>
+  <p>€{{ clinic.requested_price|default_if_none:"—" }} · <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a>
+    · <a href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "Steps" %}</a></p>
   {% if st.error %}
     <p style="color:var(--danger);font-weight:600">{% translate "No answer from this copy" %}: {{ st.error }}</p>
   {% else %}
@@ -34,6 +36,8 @@
       {% if st.open_notes %}{% blocktranslate count n=st.open_notes %}{{ n }} open note to Kartela.{% plural %}{{ n }} open notes to Kartela.{% endblocktranslate %}{% endif %}
     </p>
     <p>
+      {% if st.billing_state == "trial" %}<span class="pill">{% translate "trial" %}</span>{% elif st.billing_state == "paid" %}<span class="pill">{% translate "paid" %}</span>{% endif %}
+      {% if st.trial_until %}{% blocktranslate with d=st.trial_until|date:"d.m.Y" %}Trial until {{ d }}{% endblocktranslate %} · {% endif %}
       {% if st.paid_until %}{% blocktranslate with d=st.paid_until|date:"d.m.Y" %}Paid until {{ d }}{% endblocktranslate %}{% else %}{% translate "No paid-until date: never paused" %}{% endif %}
       {% if st.billing == "due" %}<span class="pill">{% translate "renewal due" %}</span>
       {% elif st.billing == "overdue" %}<span class="pill" style="background:#fef3c7;color:#92400e">{% blocktranslate with d=st.billing_date|date:"d.m.Y" %}grace until {{ d }}{% endblocktranslate %}</span>
@@ -46,6 +50,13 @@
       <input id="paid-{{ clinic.pk|default:'own' }}" type="date" name="paid_until" value="{{ st.paid_until|date:'Y-m-d' }}"></div>
     <button class="btn primary" type="submit">{% translate "Set the date" %}</button>
   </form>
+  <form method="post" action="{% url 'core:clinic_paid_until' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px">
+    {% csrf_token %}
+    <div class="field" style="margin:0"><label for="trial-{{ clinic.pk }}">{% translate "Trial until" %}</label>
+      <input id="trial-{{ clinic.pk }}" type="date" name="trial_until" value="{{ clinic.trial_until|date:'Y-m-d' }}"></div>
+    <button class="btn" type="submit">{% translate "Set the trial" %}</button>
+    {% if clinic.trial_pending %}<span class="muted small">{% translate "on its way: tried again by itself" %}</span>{% endif %}
+  </form>
   <form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" style="margin-top:10px">
     {% csrf_token %}
     <button class="btn small" type="submit">{% translate "Remove from this page" %}</button>
@@ -53,6 +64,9 @@
 </section>
 {% endfor %}
 {% if not rows %}<p class="card muted">{% translate "No other clinic yet: add the first one below." %}</p>{% endif %}
+
+<p><a class="btn primary" href="{% url 'core:clinic_new' %}">+ {% translate "New clinic" %}</a>
+  <span class="muted small">{% translate "plan, modules, price, trial, owner, address, language and currency, with the steps still to do by hand" %}</span></p>
 
 <section class="card">
   <h2 style="margin-top:0">{% translate "Add a clinic" %}</h2>

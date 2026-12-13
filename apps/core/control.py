@@ -26,13 +26,27 @@ def paid_until():
     return stored or getattr(settings, "PAID_UNTIL", None)
 
 
-def set_paid_until(value):
-    """Store the date (a date or None = back to PAID_UNTIL). Recorded in the History of changes as "system"."""
+KEEP = object()  # "leave this date as it is"
+
+
+def trial_until():
+    """P2f: the end of this copy's free trial, set from the platform, or None."""
+    from .models import Subscription
+
+    return Subscription.objects.filter(pk=1).values_list("trial_until", flat=True).first()
+
+
+def set_paid_until(value, trial=KEEP):
+    """Store the date (a date or None = back to PAID_UNTIL), and the trial end when given. Recorded in the History of
+    changes as "system"."""
     from .models import Subscription
 
     with transaction.atomic():
         row = Subscription.objects.select_for_update().filter(pk=1).first() or Subscription()
-        row.paid_until = value
+        if value is not KEEP:
+            row.paid_until = value
+        if trial is not KEEP:
+            row.trial_until = trial
         row.save()
     return paid_until()
 
@@ -52,7 +66,7 @@ def copy_status(today=None):
     from .plans import held
     from .services.pilot import weekly_usage
     from .services.system_check import check_connections
-    from .subscription import status
+    from .subscription import state as billing_state, status
 
     from apps.backups.models import BackupRun
 
@@ -66,6 +80,8 @@ def copy_status(today=None):
         "clinic": ClinicSettings.get().name,
         "version": os.environ.get("SOURCE_COMMIT", "")[:7],  # Coolify sets SOURCE_COMMIT on each deploy
         "paid_until": paid.isoformat() if paid else None,
+        "trial_until": trial.isoformat() if (trial := trial_until()) else None,
+        "billing_state": billing_state(today)[0],  # trial | paid | due | grace | paused | open (no date: never paused)
         "plan": package["plan"],
         "config_version": package["config_version"],
         "module_overrides": package["module_overrides"],
@@ -128,7 +144,7 @@ def decorate(status):
     weeks = status.get("weeks") or []
     status["totals"] = {k: sum(w.get(k, 0) for w in weeks) for k in ("patients", "visits", "receipts", "payments", "logins")}
     status["red"] = [c["name"] for c in status.get("checks") or [] if not c.get("ok")]
-    for key in ("paid_until", "billing_date"):
+    for key in ("paid_until", "billing_date", "trial_until"):
         status[key] = date.fromisoformat(status[key]) if status.get(key) else None
     if status.get("last_login"):
         from datetime import datetime
@@ -152,6 +168,16 @@ def push_paid_until(clinic, value):
     """Set a clinic's paid-until date (a date, or None to clear it). Returns the date the clinic now reports."""
     answer = _call(clinic, "/kartela/paid-until/", {"paid_until": value.isoformat() if value else ""})
     return date.fromisoformat(answer["paid_until"]) if answer.get("paid_until") else None
+
+
+def push_trial(clinic, value):
+    """P2f: set a clinic's trial end (a date, or None to end it), leaving its paid-until date alone. Returns the trial
+    end the clinic now reports; ControlError when it does not answer."""
+    answer = _call(clinic, "/kartela/paid-until/", {"trial_until": value.isoformat() if value else ""})
+    try:
+        return date.fromisoformat(answer["trial_until"]) if answer.get("trial_until") else None
+    except (TypeError, ValueError) as exc:
+        raise ControlError("the copy answered without a trial date") from exc
 
 
 def push_package(clinic, package):
@@ -204,5 +230,5 @@ class PlatformBoundary:
         if name in {"core:home", "clinic:home"} and request.method == "GET":
             return redirect("core:clinics")
         if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package",
-                        "core:clinic_package_sync"}:
+                        "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps"}:
             raise Http404

@@ -1,0 +1,9 @@
+{% load i18n %}{# L1 quick entry: the form's QUICK fields first, the rest under "More" (opened when one of them has an error) #}
+{% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+<input type="hidden" name="request_key" value="{{ request_key }}">
+{% for field in form %}{% if field.name in form.QUICK %}{% include "finance/_field.html" %}{% endif %}{% endfor %}
+<details class="cost-more">
+  <summary>{% translate "More" %}</summary>
+  {% for field in form %}{% if field.name not in form.QUICK %}{% include "finance/_field.html" %}{% endif %}{% endfor %}
+</details>
+<script>document.querySelectorAll(".cost-more").forEach(function (d) { if (d.querySelector(".error")) { d.open = true; } });</script>

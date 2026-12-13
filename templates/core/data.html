@@ -7,6 +7,8 @@
 <div class="page-head"><h1>{% translate "Data and exports" %}</h1><a class="btn" href="{% url 'people:patient_import' %}">{% translate "Import patients" %}</a></div>
 
 {# Leads to Excel: who goes in the file (left), what is in it (left), and the live count with the download (right). #}
+{# P2c: a module export, only while Leads is in the plan; the full copy below always has everything (Owner) #}
+{% if not modules.leads %}<p class="card muted small">{% translate "The Leads Excel file is part of Leads, which is not in this clinic's plan. The full copy below still holds every record." %}</p>{% else %}
 <form method="get" action="{% url 'people:lead_excel' %}" class="export" id="leads">
   <input type="hidden" name="download" value="1">
   <div class="export-main">
@@ -77,6 +79,7 @@
     </ul>
   </aside>
 </form>
+{% endif %}
 
 <details class="card export-full">
   <summary>{% translate "Full copy of everything" %}</summary>
@@ -89,7 +92,7 @@
   <p class="muted small">{% translate "Archived records are kept, never deleted, and can be restored." %}</p>
 </details>
 
-<script>
+{% if modules.leads %}<script>
 (function () {
   var form = document.getElementById("leads"), all = form.querySelector('input[name="which"][value="all"]');
   var count = document.getElementById("export-count"), label = document.getElementById("export-count-label");
@@ -136,5 +139,5 @@
   form.addEventListener("change", refresh);
   refresh();
 })();
-</script>
+</script>{% endif %}
 {% endblock %}

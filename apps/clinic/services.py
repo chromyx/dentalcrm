@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 
 from apps.core.models import ClinicSettings
 from apps.documents.services import store
+from apps.finance import ledger
 from apps.finance.models import Payment
 from apps.people.models import FollowUp, Person
 from apps.quotations.templatetags.money import format_money
@@ -95,18 +96,26 @@ def _whole(amount, currency, what):
 
 @transaction.atomic
 def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=None, final_total=None, free=False,
-                  paid=None, method=Payment.Method.CASH, pay_by=None, date=None, reprice=True, request_key=None):
+                  paid=None, method=Payment.Method.CASH, pay_by=None, date=None, reprice=True, request_key=None,
+                  confirm_duplicate=False, expect=None, dry_run=False):
     """Calculate the total and take a payment (Klinika v2). prices {item pk: price} for each treatment, or one
     agreed_total for all of them (shares {doctor: amount} when several doctors worked); extras replace the other costs
     (taxi, food, hotel…); final_total lower than the total leaves the difference as the discount; free asks nothing.
     The total is confirmed and the receipt made once. reprice=False only takes a payment on a confirmed visit.
     The payment is dated the day it is taken (date, else today), never the day of the work. The visit row is locked
-    and request_key (sent again when an answer was lost) saves one press once. Returns the Receipt."""
+    and request_key (sent again when an answer was lost) saves one press once. F1c: the payment is posted through
+    finance.ledger (locks patient → visit → day, the 10-minute look-alike warning unless confirm_duplicate, a key bound
+    to its patient and visit); a refused payment saves nothing, the new total included. Returns the Receipt.
+    F1c review: dry_run checks it all and undoes it, returning {"plan", "duplicate"} for the page's check; Save sends
+    that plan back as `expect`, compared under the locks (anything else: ledger.Changed, nothing saved)."""
     from apps.visits.models import VisitDoctorShare, VisitItem
 
+    ledger._lock_person(visit.person)
     visit = Visit.objects.select_for_update().get(pk=visit.pk)
-    if request_key and Payment.objects.filter(request_key=request_key).exists():
-        return Receipt.objects.get(visit=visit)  # the same press again: already saved
+    if same := ledger.same_request(visit.person, request_key):  # the same press again: already saved
+        if same.visit_id != visit.pk:
+            raise ValidationError(_("This page was already used for another visit. Open the visit again."))
+        return Receipt.objects.get(visit=visit)
     currency = visit.currency
     if reprice:
         if free:
@@ -120,12 +129,22 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
                     item.unit_price = prices[item.pk]
                     item.save()
             if extras is not None:
-                for item in visit.items.filter(is_extra=True):
+                # L1 review: a line billed from a recorded cost keeps its row (and its link), matched by name
+                linked = list(visit.items.filter(is_extra=True, cost__isnull=False))
+                for item in visit.items.filter(is_extra=True, cost__isnull=True):
                     item.delete()
                 for n, row in enumerate(extras):
                     _whole(row["unit_price"], currency, _("the price"))
-                    VisitItem.objects.create(visit=visit, name=row["name"][:200], quantity=1, unit_price=row["unit_price"],
-                                             is_extra=True, order=100 + n)
+                    item = next((i for i in linked if i.name == row["name"][:200]), None)
+                    if item is None:
+                        VisitItem.objects.create(visit=visit, name=row["name"][:200], quantity=1,
+                                                 unit_price=row["unit_price"], is_extra=True, order=100 + n)
+                        continue
+                    linked.remove(item)
+                    item.unit_price, item.order = row["unit_price"], 100 + n
+                    item.save()
+                if linked:
+                    linked[0].delete()  # refused: it came from a recorded cost
             visit.save()
             if visit.missing_prices:
                 raise ValidationError(_("Write a price for every treatment, or one total for the whole visit."))
@@ -156,10 +175,18 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
     if paid > remaining:  # more than the visit costs would overstate the cash and the doctors' earnings
         raise ValidationError(_("The amount paid is more than what is left to pay (%(total)s).")
                               % {"total": format_money(max(remaining, Decimal("0")), currency, "sq")})
-    if paid:
-        Payment.objects.create(person=visit.person, visit=visit, amount=paid, currency=currency, method=method,
-                               date=date or timezone.localdate(), request_key=request_key or None,
-                               is_sample=visit.person.is_sample)
+    plan = {"visit": visit.pk, "day": str(date or timezone.localdate()), "currency": visit.amount_currency,
+            "total": str(visit.total), "left": str(remaining), "paid": str(ledger.rnd(paid, visit.amount_currency))}
+    if dry_run:  # the page's check: what Save would do, then every change of this call undone
+        _day_open(plan["day"])
+        duplicate = bool(paid and ledger.duplicates(visit.person, ledger.rnd(paid, currency), currency))
+        transaction.set_rollback(True)  # the last step: no query may run after it
+        return {"plan": plan, "duplicate": duplicate}
+    if expect is not None and plan != expect:
+        raise ledger.Changed(_("Something changed after the check. Look at the new check and save again."))
+    if paid:  # never more than is left (checked above, under the locks): all of it goes on the visit, no credit
+        ledger.post(visit.person, paid, visit.amount_currency, visit=visit, method=method, date=date,
+                    request_key=request_key, confirm_duplicate=confirm_duplicate)
         remaining -= paid
     if pay_by and remaining > 0:
         receipt.pay_by = pay_by
@@ -169,32 +196,86 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
     return receipt
 
 
-@transaction.atomic
-def pay_visits(person, amounts, *, method=Payment.Method.CASH, date=None, request_key=None):
-    """One payment shared between the patient's visits that still owe (K06): amounts {visit: amount}. All or nothing:
-    a line over what is left on its visit saves no line. Each visit gets its own Payment (same key + visit), so the
-    visit, the patient's balance and the doctors' money all read it. Sent again with the same key: saved once."""
+def _day_open(day):
+    """The check says it at once when the day's cash is already closed (Save would be refused the same way)."""
+    from datetime import date as Date
+
+    from apps.finance.models import closed_days
+
+    if closed_days({Date.fromisoformat(day)}):
+        raise ValidationError(_("That day is closed: its payments can no longer change."))
+
+
+def _debt_lines(person, amounts, totals):
+    """The lines of "Pay what is owed", checked: [(visit, amount, currency, left)]. Every typed line counts, also one for
+    a visit another desk has just paid (refused, never dropped); `totals` {currency: amount received} must be what the
+    lines add up to, and never more than is owed (the rest belongs on the Money tab, as credit)."""
     from apps.finance.services import visit_money
 
-    if request_key and Payment.objects.filter(request_key__startswith=f"{request_key}:").exists():
-        return []
-    visits = {v.pk: v for v in Visit.objects.select_for_update().filter(person=person, pk__in=[v.pk for v in amounts])}
-    made = []
+    visits = {v.pk: v for v in Visit.objects.select_for_update().filter(
+        person=person, archived_at__isnull=True, pk__in=[v.pk for v in amounts]).order_by("pk")}
+    lines = []
     for visit_ref, amount in sorted(amounts.items(), key=lambda kv: kv[0].pk):
         if not amount:
             continue
-        visit = visits[visit_ref.pk]
+        visit = visits.get(visit_ref.pk)
+        if visit is None:
+            raise ValidationError(_("A visit on this page is no longer there. Open the page again: nothing was saved."))
         money, currency = visit_money(visit), visit.amount_currency
         _whole(amount, currency, _("the amount paid"))
         if amount < 0 or money["remaining"] is None or amount > money["remaining"]:
-            raise ValidationError(_("%(visit)s: the amount is more than what is left to pay (%(left)s).") % {
-                "visit": visit.label, "left": format_money(money["remaining"] or Decimal("0"), currency, "sq")})
-        made.append(Payment.objects.create(person=person, visit=visit, amount=amount, currency=currency, method=method,
-                                           date=date or timezone.localdate(), is_sample=person.is_sample,
-                                           request_key=f"{request_key}:{visit.pk}" if request_key else None))
-    if not made:
+            raise ValidationError(_("%(visit)s: the amount is more than what is left to pay (%(left)s). Nothing was "
+                                    "saved: look at the lines again.") % {
+                "visit": visit.label, "left": format_money(max(money["remaining"] or Decimal("0"), Decimal("0")), currency, "sq")})
+        lines.append((visit, ledger.rnd(amount, currency), currency, money["remaining"]))
+    for currency, received in sorted((totals or {}).items()):
+        if not received:
+            continue
+        owed = ledger.balances(person).get(currency, {}).get("remaining", Decimal("0"))
+        if received > owed:
+            raise ValidationError(_("%(received)s is more than the %(owed)s owed. Nothing was saved: take it on the Money "
+                                    "tab (+ Payment), where the rest stays as the patient's credit.") % {
+                "received": format_money(received, currency, "sq"), "owed": format_money(max(owed, Decimal("0")), currency, "sq")})
+        on_lines = sum((a for _v, a, c, _l in lines if c == currency), Decimal("0"))
+        if on_lines != received:
+            raise ValidationError(_("The lines add up to %(lines)s, not the %(received)s received. Nothing was saved: "
+                                    "make them match, or clear the amount received.") % {
+                "lines": format_money(on_lines, currency, "sq"), "received": format_money(received, currency, "sq")})
+    if not lines:
         raise ValidationError(_("Write how much goes to at least one visit."))
-    return made
+    return lines
+
+
+@transaction.atomic
+def pay_visits(person, amounts, *, totals=None, method=Payment.Method.CASH, date=None, request_key=None,
+               confirm_duplicate=False, expect=None, dry_run=False):
+    """One payment shared between the patient's visits that still owe (K06): amounts {visit: amount}, totals
+    {currency: amount received} when typed (_debt_lines). All or nothing. Each visit gets its own Payment (same key +
+    visit), so the visit, the patient's balance and the doctors' money all read it. Sent again with the same key:
+    saved once. F1c: posted through finance.ledger (patient → visits by number → day); a line that looks like a
+    payment of the last 10 minutes asks first (confirm_duplicate), for the whole split at once. dry_run returns
+    {"plan", "duplicate"} for the page's check; Save sends the plan back as `expect`, compared under the locks."""
+    ledger._lock_person(person)
+    if request_key and not dry_run:
+        same = Payment.all_objects.filter(request_key__startswith=f"{request_key}:")
+        if same.exclude(person=person).exists():
+            raise ValidationError(_("This page was already used for another patient. Open the payment page again."))
+        if same.exists():
+            return list(same.order_by("pk"))
+    lines = _debt_lines(person, amounts, totals)
+    plan = {"day": str(date or timezone.localdate()), "totals": {c: str(t) for c, t in sorted((totals or {}).items()) if t},
+            "lines": [[v.pk, str(a), c, str(left)] for v, a, c, left in lines]}
+    duplicate = any(ledger.duplicates(person, a, c) for _v, a, c, _l in lines)
+    if dry_run:
+        _day_open(plan["day"])
+        return {"plan": plan, "duplicate": duplicate}
+    if expect is not None and plan != expect:
+        raise ledger.Changed(_("Something changed after the check. Look at the new check and save again."))
+    if duplicate and not confirm_duplicate:
+        raise ledger.Duplicate(_("The same amount was taken from this patient a few minutes ago. Is this a second payment?"))
+    return [ledger.post(person, amount, currency, visit=visit, method=method, date=date, confirm_duplicate=True,
+                        request_key=f"{request_key}:{visit.pk}" if request_key else None)
+            for visit, amount, currency, _left in lines]
 
 
 @transaction.atomic

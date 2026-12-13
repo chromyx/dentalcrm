@@ -105,7 +105,29 @@ def settings_page(request):
         "backup_status": backup_service.status(),
         "setup": setup_steps(clinic, request.user),
         "open_notes": Feedback.objects.filter(done_at__isnull=True).count() if request.user.is_superuser else 0,
+        "kartela_plan": own_plan(request.user),
     })
+
+
+def own_plan(user):
+    """P2f: this clinic's own Kartela package for its Owner and Admins: plan, modules, its own price and billing state.
+    Nothing about any other clinic. None for Staff and for a copy without a plan."""
+    from apps.people.access import is_admin
+
+    from . import control, modules
+    from .plans import MODULES, PRICES, held
+    from .subscription import state
+
+    package = held()
+    if not is_admin(user) or package["plan"] not in PRICES:
+        return None
+    price = package["monthly_price_eur"]
+    on = modules.enabled_for(package)
+    name, when = state()
+    return {"plan": {"klinika": "Klinika", "pro": "Pro"}[package["plan"]],
+            "price": PRICES[package["plan"]] if price is None else price,
+            "modules": [label for key, label in MODULES.items() if key in on], "state": name, "state_date": when,
+            "trial_until": control.trial_until(), "paid_until": control.paid_until()}
 
 
 def setup_steps(clinic, user):

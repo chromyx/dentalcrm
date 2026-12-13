@@ -55,7 +55,9 @@ def test_patient_money_from_visits(clinic):
 def test_clinic_figures(clinic):
     data = clinic_overview("custom", date(2026, 1, 1), date(2026, 1, 31))
     assert data["received"] == D("450.00") and data["costs"] == D("420.00") and data["net"] == D("30.00")
-    assert data["outstanding"] == D("500.00") and [o["person"].first_name for o in data["owing"]] == ["Anna"]
+    # F1c: each currency apart; Anna's 10 000 lek credit does not pay her euro visit by itself ("Use credit" with a rate)
+    assert data["outstanding"] == {"EUR": D("600.00")} and [o["person"].first_name for o in data["owing"]] == ["Anna"]
+    assert data["outstanding_approx"] == D("600.00") and data["received_by"] == {"ALL": D("10000"), "EUR": D("350")}
     assert {label: amount for label, amount, _pct in data["by_method"]}["Card"] == D("100.00")
     assert data["chart"][-1]["received"] == D("450.00")
 

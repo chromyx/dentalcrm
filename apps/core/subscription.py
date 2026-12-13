@@ -17,22 +17,35 @@ from django.utils.translation import gettext as _
 REMIND_DAYS = 7
 
 
-def status(today=None):
-    """None, "due", "overdue" or "paused", and the date it applies to."""
+def state(today=None):
+    """P2f, the four billing states told apart, and the date each one applies to:
+    "trial" (free trial running, until), "paid" (until), "due" (renewal within REMIND_DAYS, end),
+    "grace" (after the end, grace until), "paused" (end), or "open" (no date at all: never paused).
+    A trial counts like a paid period: the copy runs until the later of the two dates."""
     from .control import paid_until as stored
+    from .control import trial_until
 
-    paid_until = stored()  # 5.2: the date set from Kartela's control page, else PAID_UNTIL
-    if not paid_until:
-        return None, None
+    paid, trial = stored(), trial_until()  # 5.2: the dates set from Kartela's control page (paid: else PAID_UNTIL)
+    if not paid and not trial:
+        return "open", None
     today = today or timezone.localdate()
-    grace_end = paid_until + timedelta(days=settings.PAID_GRACE_DAYS)
+    end = max(d for d in (paid, trial) if d)
+    grace_end = end + timedelta(days=settings.PAID_GRACE_DAYS)
     if today > grace_end:
-        return "paused", paid_until
-    if today > paid_until:
-        return "overdue", grace_end
-    if today >= paid_until - timedelta(days=REMIND_DAYS):
-        return "due", paid_until
-    return None, None
+        return "paused", end
+    if today > end:
+        return "grace", grace_end
+    if today >= end - timedelta(days=REMIND_DAYS):
+        return "due", end
+    if paid and today <= paid:
+        return "paid", paid
+    return "trial", trial
+
+
+def status(today=None):
+    """None, "due", "overdue" or "paused", and the date it applies to (the pages' banner; see state() for all four)."""
+    name, when = state(today)
+    return {"due": ("due", when), "grace": ("overdue", when), "paused": ("paused", when)}.get(name, (None, None))
 
 
 # logging in and out, language, keep-alive, a note to Kartela, and Kartela's control calls (to un-pause it)

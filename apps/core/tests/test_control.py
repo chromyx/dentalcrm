@@ -43,7 +43,7 @@ def test_the_calls_answer_only_with_the_key(client):
 def test_the_date_set_from_outside_wins_over_the_hosting_variable(client):
     today = date(2027, 3, 10)
     answer = client.post(reverse("core:control_paid_until"), {"paid_until": "2027-03-31"}, **bearer())
-    assert answer.json() == {"paid_until": "2027-03-31"}
+    assert answer.json() == {"paid_until": "2027-03-31", "trial_until": None}
     assert status(today) == (None, None) and status(date(2027, 3, 25)) == ("due", date(2027, 3, 31))
     assert AuditLog.objects.filter(user_label="system", object_repr="paid until 2027-03-31").exists()
     with override_settings(PAID_UNTIL=date(2026, 1, 1)):

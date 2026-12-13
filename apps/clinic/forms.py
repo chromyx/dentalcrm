@@ -154,8 +154,7 @@ def money_ok(amount):
 class PayDebtsForm(forms.Form):
     method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
                                widget=forms.RadioSelect)
-    date = forms.DateField(label=gettext_lazy("paid on"), initial=timezone.localdate, required=False,  # empty = today
-                           widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    # F1c review: no date box. A payment is dated the day it is taken (today); the visit keeps its own service date.
 
 
 def _amount(text):

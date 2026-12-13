@@ -22,15 +22,27 @@ PAGES = {
     "marketing:spend_edit": "campaigns",
     "marketing:spend_delete": "campaigns",
     "marketing:meta": "meta",
+    "visits:plan_line": "preventiva",  # "+ Next visit" from an accepted preventiv's treatment plan
+    "visits:plan": "preventiva",  # visits planned from a preventiv
 }
+# History stays readable: a preventiv already sent keeps its stored PDF open (GET only) while Preventiva is off, like
+# any other document in the patient's file. Drafts, the builder, lists and every change stay blocked.
+HISTORY = {"quotations:pdf", "quotations:pdf_file"}
+# "analytics": no page of its own exists yet; campaign figures belong to Campaigns. Nothing to block today.
 NAV = {"leads": "leads", "quotations": "preventiva", "campaigns": "campaigns"}  # menu slug → module
 
 
 def enabled():
     """The set of modules switched on here."""
-    from .plans import MODULES, PRICES, effective, held
+    from .plans import held
 
-    package = held()
+    return enabled_for(held())
+
+
+def enabled_for(package):
+    """The modules a package switches on (legacy copy without a plan: all; unknown plan: none)."""
+    from .plans import MODULES, PRICES, effective
+
     if not package["plan"]:
         return frozenset(MODULES)  # legacy copy: no plan, everything as before
     if package["plan"] not in PRICES:
@@ -43,6 +55,20 @@ def enabled():
 
 def on(name):
     return name in enabled()
+
+
+def missed_window(name):
+    """(off_at, on_at) when this module was switched off and is on again, else None. Work dated inside that window and
+    arriving now (a Meta lead from the gap) is flagged for review, never treated as new or sent again (P2f)."""
+    from datetime import datetime
+
+    from .models import ClinicPackage
+
+    row = ClinicPackage.objects.filter(pk=1).only("module_changes").first()
+    change = (row.module_changes or {}).get(name, {}) if row else {}
+    if not (change.get("off_at") and change.get("on_at")) or not on(name):
+        return None
+    return datetime.fromisoformat(change["off_at"]), datetime.fromisoformat(change["on_at"])
 
 
 def require(name):
@@ -67,5 +93,14 @@ class ModuleMiddleware:
     def process_view(self, request, view, args, kwargs):
         match = request.resolver_match
         name = match and module_of(match)
-        if name:
-            require(name)
+        if name and not on(name) and not _history(request, match):
+            raise PermissionDenied(MODULE)
+
+
+def _history(request, match):
+    """A sent preventiv's stored PDF, read only."""
+    if match.view_name not in HISTORY or request.method != "GET":
+        return False
+    from apps.quotations.models import QuotationVersion
+
+    return QuotationVersion.objects.filter(pk=match.kwargs.get("pk"), locked_at__isnull=False).exclude(pdf="").exists()

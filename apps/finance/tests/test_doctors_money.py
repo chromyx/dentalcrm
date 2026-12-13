@@ -23,8 +23,10 @@ def clinic():
     return Doctor.objects.create(name="Eda T"), Doctor.objects.create(name="Bisera T")
 
 
-def visit(person, doctor, day, number=1):
-    return Visit.objects.create(person=person, number=number, status=Visit.Status.DONE, date=day, doctor=doctor)
+def visit(person, doctor, day, number=1, currency="ALL"):
+    """F2a: the visit in the payments' currency (a payment in another currency counts only at a confirmed rate)."""
+    return Visit.objects.create(person=person, number=number, status=Visit.Status.DONE, date=day, doctor=doctor,
+                                currency=currency)
 
 
 def pay(person, v, amount, currency="ALL", **extra):
@@ -44,7 +46,7 @@ def test_earnings_referrals_and_payouts(clinic):
     pay(arta, second, "2000", kind=Payment.Kind.REFUND)
     pay(arta, second, "5000", status=Payment.Status.EXPECTED)  # not paid yet: counts nothing
     blerim = Person.objects.create(first_name="Blerim")
-    pay(blerim, visit(blerim, eda, date(2026, 2, 3)), "100", currency="EUR")
+    pay(blerim, visit(blerim, eda, date(2026, 2, 3), currency="EUR"), "100", currency="EUR")
     DoctorPayout.objects.create(to_doctor=eda, amount=D("3000"), date=date(2026, 2, 10))
     DoctorPayout.objects.create(to_doctor=eda, from_doctor=bisera, amount=D("400"), date=date(2026, 2, 10))
 

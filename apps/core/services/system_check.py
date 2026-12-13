@@ -121,8 +121,10 @@ def check_connections() -> list[CheckResult]:
         results.append(CheckResult(name, not broken, conn.last_error[:200] if broken else (
             f"last OK {_age(last_ok)} ago" if last_ok else "set up")))
 
+    from apps.core import modules
+
     meta = MetaConnection.objects.filter(pk=1).first()
-    if meta:
+    if meta and modules.on("meta"):  # P2c: a module off in the plan is not checked or alerted on
         stored("Meta", meta, meta.last_leads_sync, meta.active and bool(meta.token_encrypted))
     google = GoogleConnection.objects.filter(pk=1).first()
     if google:

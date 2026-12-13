@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <h1>{% translate "Finances" %}</h1>
-  <span class="actions"><a class="btn" href="{% url 'finance:costs' %}">{% translate "Clinic costs" %}</a> <a class="btn" href="{% url 'finance:doctors' %}">{% translate "Doctors" %}</a>
+  <span class="actions"><a class="btn" href="{% url 'finance:day_close' %}">{% translate "Close the day" %}</a> <a class="btn" href="{% url 'finance:cost_create' %}">+ {% translate "Cost" %}</a> <a class="btn" href="{% url 'finance:costs' %}">{% translate "Clinic costs" %}</a> <a class="btn" href="{% url 'finance:doctors' %}">{% translate "Doctors" %}</a>
     {% if user.is_superuser %}<a class="btn" href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">{% translate "Export to Excel (CSV)" %}</a>{% endif %}</span>
 </div>
 
@@ -23,11 +23,12 @@
 </div>
 
 <div class="kpis fin-kpis">
-  <a class="kpi kpi-link" href="{% url 'finance:received' %}?{{ query }}"><span>{% translate "Received" %}</span><strong>{% money received "EUR" %}</strong></a>
+  <a class="kpi kpi-link" href="{% url 'finance:received' %}?{{ query }}"><span>{% translate "Received" %}</span>{% for cur, amount in received_by.items %}<strong>{% money amount cur %}</strong>{% empty %}<strong>{% money 0 shown_in %}</strong>{% endfor %}{% if received_by|length > 1 %}<small class="muted">{% if received_approx is not None %}≈ {% money received_approx shown_in %}{% else %}{% translate "no total: a rate is missing" %}{% endif %}</small>{% endif %}</a>
   <div class="kpi"><span>{% translate "Costs" %}</span><strong>{% money costs "EUR" %}</strong><small class="muted">{% translate "travel and clinic costs" %}</small></div>
-  <div class="kpi {% if net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% money net "EUR" %}</strong><small class="muted">{% if margin is not None %}{% blocktranslate %}{{ margin }}% of what came in{% endblocktranslate %}{% else %}{% translate "received minus costs" %}{% endif %}</small></div>
-  <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span><strong>{% money outstanding "EUR" %}</strong><small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
+  <div class="kpi {% if net is None %}{% elif net >= 0 %}good{% else %}bad{% endif %}"><span>{% translate "Net" %}</span><strong>{% if net is None %}—{% else %}{% money net "EUR" %}{% endif %}</strong><small class="muted">{% if margin is not None %}{% blocktranslate %}{{ margin }}% of what came in{% endblocktranslate %}{% else %}{% translate "received minus costs" %}{% endif %}</small></div>
+  <div class="kpi{% if outstanding %} warn{% endif %}"><span>{% translate "Still to be paid" %}</span>{% for cur, amount in outstanding.items %}<strong>{% money amount cur %}</strong>{% empty %}<strong>{% money 0 shown_in %}</strong>{% endfor %}{% if outstanding|length > 1 and outstanding_approx is not None %}<small class="muted">≈ {% money outstanding_approx shown_in %}</small>{% endif %}<small class="muted">{% blocktranslate count n=owing|length %}{{ n }} patient, today{% plural %}{{ n }} patients, today{% endblocktranslate %}</small></div>
 </div>
+{% if no_rate %}<p class="warn card small">{% translate "Payments without a euro rate are counted in their own currency only, not in the euro figures (net, charts, breakdowns):" %} {% for cur, amount in no_rate.items %}{% money amount cur %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 {% if missing_rate %}<p class="warn card small">{% blocktranslate count n=missing_rate %}{{ n }} cost in lek has no exchange rate yet and is not counted. Add the rate in Settings.{% plural %}{{ n }} costs in lek have no exchange rate yet and are not counted. Add the rate in Settings.{% endblocktranslate %}</p>{% endif %}
 
 <div class="fin-row fin-row-2">
@@ -38,7 +39,7 @@
     <div class="bar-chart" id="fin-chart" role="img" aria-label="{% translate 'Received and costs per month, last 12 months' %}">
       {% for c in chart %}
         <div class="bar-month" tabindex="0"
-             data-tip="{{ c.month|date:'F Y' }}&#10;{% translate 'Received' %}: {% money c.received 'EUR' %}&#10;{% translate 'Costs' %}: {% money c.costs 'EUR' %}">
+             data-tip="{{ c.month|date:'F Y' }}&#10;{% translate 'Received' %}: {% money c.received 'EUR' %}{% for cur, amount in c.no_rate.items %} + {% money amount cur %}{% endfor %}&#10;{% translate 'Costs' %}: {% money c.costs 'EUR' %}">
           <div class="bar-pair">
             <span class="bar bar-received" style="height: {{ c.received_pct|floatformat:'1u' }}%"></span>
             <span class="bar bar-costs" style="height: {{ c.costs_pct|floatformat:'1u' }}%"></span>
@@ -52,14 +53,14 @@
       <summary>{% translate "Show as a table" %}</summary>
       <div class="table-wrap"><table class="table">
         <thead><tr><th>{% translate "Month" %}</th><th class="num">{% translate "Received" %}</th><th class="num">{% translate "Costs" %}</th></tr></thead>
-        <tbody>{% for c in chart %}<tr><td>{{ c.month|date:"F Y" }}</td><td class="num">{% money c.received "EUR" %}</td><td class="num">{% money c.costs "EUR" %}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for c in chart %}<tr><td>{{ c.month|date:"F Y" }}</td><td class="num">{% money c.received "EUR" %}{% for cur, amount in c.no_rate.items %} + {% money amount cur %}{% endfor %}</td><td class="num">{% money c.costs "EUR" %}</td></tr>{% endfor %}</tbody>
       </table></div>
     </details>
   </section>
   <section class="card">
     <h2>{% translate "Patients who still owe" %} <span class="count{% if owing %} danger{% endif %}">{{ owing|length }}</span></h2>
     <div class="scroll-list">
-    {% for o in owing %}<div class="split-row"><a href="{% url 'people:detail' o.person.pk %}?tab=money">{{ o.person.display_name }}</a><strong class="num danger-text">{% money o.balance "EUR" %}</strong></div>{% empty %}<p class="muted">{% translate "Nobody owes anything." %}</p>{% endfor %}
+    {% for o in owing %}<div class="split-row"><a href="{% url 'people:detail' o.person.pk %}?tab=money">{{ o.person.display_name }}</a><strong class="num danger-text">{% for cur, amount in o.owes.items %}{% money amount cur %}{% if not forloop.last %} · {% endif %}{% endfor %}</strong></div>{% empty %}<p class="muted">{% translate "Nobody owes anything." %}</p>{% endfor %}
     </div>
   </section>
 </div>

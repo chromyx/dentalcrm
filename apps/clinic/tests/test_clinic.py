@@ -16,6 +16,7 @@ from apps.clinic import services
 from apps.clinic.models import Doctor, Receipt
 from apps.documents.models import Document
 from apps.finance.models import Payment
+from apps.finance.tests.payment_page import klinika_check_and_save
 from apps.people.models import PatientProfile, Person
 from apps.visits.models import Visit
 
@@ -49,7 +50,8 @@ def post(client, url=None, **extra):
     response = client.post(url, {**{k: v for k, v in data.items() if k not in PATIENT | PRICE}, "action": data.get("action", "pay")})
     if response.status_code != 302 or "/price/" not in response["Location"]:
         return response
-    return client.post(response["Location"], {"way": "items", **{k: v for k, v in data.items() if k in PRICE}, "action": "pay"})
+    return klinika_check_and_save(client, response["Location"],
+                                  {"way": "items", **{k: v for k, v in data.items() if k in PRICE}, "action": "pay"})
 
 
 PATIENT = {"first_name", "last_name", "phone", "allergies"}

@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -20,12 +21,10 @@ ZERO = Decimal("0")
 PERIODS = [("month", _("This month")), ("last_month", _("Last month")), ("quarter", _("This quarter")),
            ("year", _("This year")), ("all", _("All time"))]
 def summary(person):
-    """Cost totals per group and currency for one patient, the lead cost (from the ad spend) included:
-    [{"group": "travel", "label": "Travel and stay", "totals": {"EUR": Decimal, ...}}, ...] in a fixed order."""
-    from apps.marketing.services import person_lead_cost
-
-    lead_cost = person_lead_cost(person)
-    return _by_group(Expense.objects.filter(person=person), extra={"acquisition": lead_cost} if lead_cost else None)
+    """Cost totals per group and currency for one patient:
+    [{"group": "travel", "label": "Travel and stay", "totals": {"EUR": Decimal, ...}}, ...] in a fixed order.
+    The lead cost from the ad spend is not here: it is shown on Campaigns only (owner, 2026-12-13)."""
+    return _by_group(Expense.objects.filter(person=person))
 
 
 def _by_group(expenses, extra=None):
@@ -94,11 +93,13 @@ def money(person):
 
 
 def paid_on(visit):
-    """Paid at this visit, in the currency it is priced in (refunds taken off)."""
-    total, currency = ZERO, visit.amount_currency
-    for p in visit.payments.all():
-        if p.status == Payment.Status.PAID and p.currency == currency:
-            total += -p.amount if p.kind == Payment.Kind.REFUND else p.amount
+    """Paid at this visit, in the currency it is priced in (refunds taken off): payments linked to it (another
+    currency only at its frozen, confirmed amount) and credit put on it (F1, apps/finance/ledger.py)."""
+    from .ledger import on_visit
+
+    total = sum((on_visit(p, visit) for p in visit.payments.all()), ZERO)
+    if visit.pk:
+        total += sum((u.applied_amount for u in visit.credit_uses.all()), ZERO)
     return total
 
 
@@ -165,7 +166,108 @@ def paid_in(start, end):
 
 
 def clinic_costs_in(start, end):
-    return _in(ClinicCost.objects.all(), start, end)
+    return _in(ClinicCost.objects.exclude(status=Expense.Status.CANCELLED), start, end)
+
+
+def clinic_expenses():
+    """L1 review: the patient costs the clinic itself pays. One the patient paid to the supplier directly is not the
+    clinic's money: never in Finances' costs, groups, chart, margin or the CSV's sums (the Money tab still lists it)."""
+    return Expense.objects.exclude(status=Expense.Status.CANCELLED).filter(paid_by=Expense.PaidBy.CLINIC)
+
+
+# --- L1: one "+ Cost" ------------------------------------------------------------------------------------------------
+
+def bill_refusal(visit, user):
+    """Why this visit's bill may not get a new line now, or None (L1). Prices follow Klinika v2: a confirmed total is
+    changed only by an administrator; a free visit or one billed through its preventiv is changed there first."""
+    from apps.people.access import is_admin
+
+    if visit.pricing == visit.Pricing.FREE:
+        return _("This visit is free. An administrator changes its total first.")
+    if visit.quotation_version_id and not visit.has_items:
+        return _("This visit is billed through its preventiv: add the line there.")
+    if visit.pricing == visit.Pricing.CONFIRMED and not is_admin(user):
+        return _("The visit's total is confirmed: only an administrator adds to it.")
+    return None
+
+
+def _saved_once(model, request_key, save):
+    """L1: the row already saved with this page's key, else save() in one transaction. Two presses at once: the
+    second waits on the key's unique index and returns the first's row; everything it did is undone."""
+    if request_key and (same := model.all_objects.filter(request_key=request_key).first()):
+        return same
+    try:
+        with transaction.atomic():
+            return save()
+    except IntegrityError:
+        same = model.all_objects.filter(request_key=request_key).first() if request_key else None
+        if same is None:
+            raise
+        return same
+
+
+def save_expense(expense, *, user=None, request_key=None, bill_price=None, bill_name=""):
+    """Save a patient's cost from "+ Cost" (L1). With bill_price, one line is added to its visit's bill in the same
+    transaction: an "other cost" (never a doctor's work), linked to this cost. The cost itself never charges anyone."""
+    from apps.visits.models import Visit, VisitItem
+
+    from . import ledger
+
+    def save():
+        ledger._lock_person(expense.person)  # two desks saving for one patient go one after the other
+        if request_key and (same := Expense.all_objects.filter(request_key=request_key).first()):
+            return same
+        expense.request_key = request_key
+        if bill_price is not None:
+            visit = Visit.objects.select_for_update().get(pk=expense.visit_id, person=expense.person)
+            if refusal := bill_refusal(visit, user):
+                raise ValidationError(refusal)
+            expense.billed_item = VisitItem.objects.create(
+                visit=visit, name=(bill_name or expense.get_category_display())[:200], quantity=1,
+                unit_price=bill_price, is_extra=True, order=100 + visit.items.count())
+        expense.save()
+        return expense
+
+    saved = _saved_once(Expense, request_key, save)
+    if (saved.person_id, saved.visit_id) != (expense.person_id, expense.visit_id):  # nothing was saved by this press
+        raise ValidationError(_("This page was already used for another patient or visit. Open it again."))
+    return saved
+
+
+def save_clinic_cost(cost, *, request_key=None):
+    def save():
+        cost.request_key = request_key
+        cost.save()
+        return cost
+
+    return _saved_once(ClinicCost, request_key, save) if not cost.pk else save()
+
+
+def cost_report(start, end):
+    """L1: what the clinic's costs did in the period, each currency apart, never mixed: incurred (by the day of the
+    work), paid out (by the day the money went out) and still to pay (now, whatever the period), with what is owed to
+    each supplier. Costs a patient paid to the supplier directly are not the clinic's and are left out."""
+    from django.db.models.functions import Coalesce
+
+    cancelled = Expense.Status.CANCELLED
+    rows = [clinic_expenses(), ClinicCost.objects.exclude(status=cancelled)]
+    totals, owed = {}, {}
+
+    def add(key, currency, amount):
+        totals.setdefault(currency, dict.fromkeys(("incurred", "paid", "outstanding"), ZERO))[key] += amount
+
+    for qs in rows:
+        for c in _in(qs, start, end):
+            add("incurred", c.currency, c.amount)
+        paid = qs.filter(status=Expense.Status.PAID).annotate(paid_day=Coalesce("paid_on", "date"))
+        for c in (paid.filter(paid_day__gte=start, paid_day__lte=end) if start else paid):
+            add("paid", c.currency, c.amount)
+        for c in qs.filter(status=Expense.Status.PLANNED):
+            add("outstanding", c.currency, c.amount)
+            key = (c.supplier.strip() or str(_("No supplier")), c.currency)
+            owed[key] = owed.get(key, ZERO) + c.amount
+    return {"totals": dict(sorted(totals.items())),
+            "owed": [{"supplier": s, "currency": cur, "amount": a} for (s, cur), a in sorted(owed.items())]}
 
 
 def _in(qs, start, end):
@@ -187,14 +289,23 @@ def clinic_overview(period="month", start=None, end=None):
     chart, breakdowns, every patient, who still owes. Advertising and Meta patients are on Campaigns."""
     start, end = period_range(period, start=start, end=end)
     payments = _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person", "visit__doctor"), start, end)
-    expenses = _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end)
+    expenses = _in(clinic_expenses().select_related("person"), start, end)
     clinic_costs = list(clinic_costs_in(start, end))
 
-    received = sum((p.signed_eur for p in payments), ZERO)
+    from apps.core.models import ClinicSettings
+
+    from . import ledger
+
+    shown_in = ClinicSettings.get().display_currency
+    received_by = ledger.received(payments)  # F1c: each currency apart, the same rows as Received, the CSV, the close
+    no_rate = [p for p in payments if p.amount_eur is None]  # dollars: no euro value kept, never counted as 0
+    received = None if no_rate else sum((p.signed_eur for p in payments), ZERO)
     costs = sum((e.amount_eur or ZERO for e in expenses), ZERO) + sum((c.amount_eur or ZERO for c in clinic_costs), ZERO)
 
     by_method, by_doctor = {}, {}
     for p in payments:
+        if p.amount_eur is None:
+            continue  # listed apart (no_rate), never shown as €0
         by_method[p.get_method_display()] = by_method.get(p.get_method_display(), ZERO) + p.signed_eur
         doctor = str(p.visit.doctor) if p.visit_id and p.visit.doctor_id else str(_("No doctor"))
         by_doctor[doctor] = by_doctor.get(doctor, ZERO) + p.signed_eur
@@ -217,32 +328,36 @@ def clinic_overview(period="month", start=None, end=None):
 
     owing_candidates |= set(Visit.objects.values_list("person_id", flat=True))
     owing_candidates |= set(QuotationVersion.objects.filter(status=QuotationVersion.Status.ACCEPTED).values_list("quotation__person_id", flat=True))
-    rows, owing, outstanding = [], [], ZERO
+    rows, owing, outstanding = [], [], {}
     # Per patient: only people who became patients (leads that never came are not listed one by one).
     for person in Person.objects.filter(pk__in=ids | owing_candidates, patient__isnull=False):
-        m = money(person)
-        paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
-        costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO)
-        if m["balance"] and m["balance"] > 0:
-            outstanding += m["balance"]
-            owing.append({"person": person, "balance": m["balance"], "price": m["price"]["total"], "paid": m["paid"]})
+        # F1c: who owes, from the same ledger as the patient file (each currency apart, credit taken off)
+        if owes := ledger.owed(person):
+            for cur, amount in owes.items():
+                outstanding[cur] = outstanding.get(cur, ZERO) + amount
+            owing.append({"person": person, "owes": owes, "approx": ledger.approx(owes, shown_in)})
         if person.pk in ids:
+            m = money(person)
+            paid_period = sum((p.signed_eur for p in payments if p.person_id == person.pk), ZERO)
+            costs_period = sum((e.amount_eur or ZERO for e in expenses if e.person_id == person.pk), ZERO)
             rows.append({"person": person, "price": m["price"]["total"], "paid_total": m["paid"], "balance": m["balance"],
                          "credit": m["credit"],
                          "paid": paid_period, "costs": costs_period, "net": paid_period - costs_period})
     rows.sort(key=lambda r: -r["paid"])
-    owing.sort(key=lambda r: -r["balance"])
+    owing.sort(key=lambda r: (r["approx"] is None, -(r["approx"] or ZERO), r["person"].display_name))
 
     chart_end = end or timezone.localdate()
     months = _months_back(chart_end)
     chart = []
     for first in months:
         last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        month_payments = Payment.objects.filter(date__gte=first, date__lte=last, status=Payment.Status.PAID)
         chart.append({
             "month": first,
-            "received": sum((p.signed_eur for p in Payment.objects.filter(date__gte=first, date__lte=last)), ZERO),
-            "costs": sum((e.amount_eur or ZERO for e in Expense.objects.exclude(status=Expense.Status.CANCELLED)
-                          .filter(date__gte=first, date__lte=last)), ZERO)
+            "received": sum((p.signed_eur for p in month_payments), ZERO),
+            "no_rate": ledger.received(p for p in month_payments if p.amount_eur is None),
+            "costs": sum((e.amount_eur or ZERO for e in clinic_expenses().filter(date__gte=first, date__lte=last)),
+                         ZERO)
                      + sum((c.amount_eur or ZERO for c in clinic_costs_in(first, last)), ZERO),
         })
     top = max([max(c["received"], c["costs"]) for c in chart] + [Decimal("1")])
@@ -251,9 +366,12 @@ def clinic_overview(period="month", start=None, end=None):
         c["costs_pct"] = float(c["costs"] * 100 / top)
 
     return {
-        "start": start, "end": end,
-        "received": received, "costs": costs, "net": received - costs, "outstanding": outstanding,
-        "margin": round(float((received - costs) * 100 / received)) if received > 0 else None,
+        "start": start, "end": end, "shown_in": shown_in,
+        "received_by": received_by, "received_approx": ledger.approx(received_by, shown_in),
+        "no_rate": ledger.received(no_rate), "outstanding": dict(sorted(outstanding.items())),
+        "outstanding_approx": ledger.approx(outstanding, shown_in),
+        "received": received, "costs": costs, "net": None if received is None else received - costs,
+        "margin": round(float((received - costs) * 100 / received)) if received else None,
         "by_method": _shares(by_method), "by_doctor": _shares(by_doctor),
         "cost_groups": _shares(cost_groups), "rows": rows, "owing": owing, "chart": chart,
         "missing_rate": expenses.filter(amount_eur__isnull=True).count() + sum(c.amount_eur is None for c in clinic_costs),
@@ -272,7 +390,8 @@ def export_csv(start, end):
     buf = io.StringIO()
     buf.write("﻿")  # so Excel opens accents correctly
     writer = csv.writer(buf, delimiter=";")
-    writer.writerow(["date", "type", "patient", "detail", "amount", "currency", "value_eur"])
+    # signed_amount (F1c): in the row's own currency, refunds/reversals/costs minus; value_eur empty when no rate
+    writer.writerow(["date", "type", "patient", "detail", "amount", "currency", "value_eur", "signed_amount"])
 
     def safe(text):
         text = str(text or "")
@@ -280,14 +399,19 @@ def export_csv(start, end):
 
     for p in _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person"), start, end).order_by("date", "id"):
         writer.writerow([p.date.isoformat(), p.get_kind_display(), safe(p.person.display_name), safe(p.get_method_display()),
-                         f"{p.amount:.2f}", p.currency, f"{p.signed_eur:.2f}"])
+                         f"{p.amount:.2f}", p.currency, f"{p.signed_eur:.2f}" if p.amount_eur is not None else "",
+                         f"{p.signed_amount:.2f}"])
     for e in _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end).order_by("date", "id"):
-        writer.writerow([e.date.isoformat(), str(_("Cost")), safe(e.person.display_name),
-                         safe(f"{e.get_category_display()} {e.description}".strip()), f"{e.amount:.2f}", e.currency,
-                         f"-{e.amount_eur:.2f}" if e.amount_eur is not None else ""])
+        clinic = e.paid_by == Expense.PaidBy.CLINIC  # paid by the patient directly: listed apart, counted 0
+        writer.writerow([e.date.isoformat(), str(_("Cost") if clinic else _("Paid by the patient directly")),
+                         safe(e.person.display_name), safe(f"{e.get_category_display()} {e.description}".strip()),
+                         f"{e.amount:.2f}", e.currency,
+                         "" if e.amount_eur is None else f"-{e.amount_eur:.2f}" if clinic else "0.00",
+                         f"-{e.amount:.2f}" if clinic else "0.00"])
     for c in clinic_costs_in(start, end).order_by("date", "id"):
         writer.writerow([c.date.isoformat(), str(_("Clinic cost")), "", safe(f"{c.kind} {c.description}".strip()),
-                         f"{c.amount:.2f}", c.currency, f"-{c.amount_eur:.2f}" if c.amount_eur is not None else ""])
+                         f"{c.amount:.2f}", c.currency, f"-{c.amount_eur:.2f}" if c.amount_eur is not None else "",
+                         f"-{c.amount:.2f}"])
     from apps.marketing.models import AdSpend
 
     spends = AdSpend.objects.all()
@@ -295,7 +419,7 @@ def export_csv(start, end):
         spends = spends.filter(date__gte=start, date__lte=end)
     for s in spends.order_by("date", "campaign_name"):
         writer.writerow([s.date.isoformat(), str(_("Advertising")), "", safe(s.campaign_name), f"{s.spend:.2f}", s.currency,
-                         f"-{s.spend_eur:.2f}" if s.spend_eur is not None else ""])
+                         f"-{s.spend_eur:.2f}" if s.spend_eur is not None else "", f"-{s.spend:.2f}"])
     return buf.getvalue()
 
 
@@ -369,11 +493,39 @@ def work_split(visit):
     return {doctor: amount / (total + extras) for doctor, amount in weights.items() if amount}
 
 
+def applied_work(start=None, end=None):
+    """F2a: [(person, visit, amount)] of money that paid for visits in the period, in each visit's currency: what a
+    paid payment counts on its visit (its frozen applied amount at the confirmed rate, refunds and support's reversals
+    minus, on the payment's date; never the part left as credit), and credit put on a visit (on the day it was used;
+    the receipt itself was counted once, the day the money came). Older rows without frozen amounts count up to the
+    visit's price (ledger.legacy_extra). Cash totals and the payments themselves are unchanged."""
+    from .ledger import legacy_extra, on_visit
+    from .models import CreditUse
+
+    out, extra = [], {}
+    for p in _in(Payment.objects.filter(status=Payment.Status.PAID, visit__isnull=False)
+                 .select_related("visit__doctor", "visit__quotation_version", "person")
+                 .prefetch_related("visit__items__doctor", "visit__doctor_shares__doctor"), start, end):
+        amount = on_visit(p)
+        if p.applied_amount is None and amount > 0:
+            if p.visit_id not in extra:
+                extra[p.visit_id] = legacy_extra(p.visit)
+            amount -= extra[p.visit_id].get(p.pk, ZERO)
+        if amount:
+            out.append((p.person, p.visit, amount))
+    uses = CreditUse.objects.select_related("visit__doctor", "visit__quotation_version", "person") \
+        .prefetch_related("visit__items__doctor", "visit__doctor_shares__doctor")
+    if start:
+        uses = uses.filter(created_at__date__gte=start, created_at__date__lte=end)
+    out += [(u.person, u.visit, u.applied_amount) for u in uses if u.applied_amount]
+    return out
+
+
 def doctors_money(start=None, end=None):
     """What each doctor earned, what the clinic paid them, and what one doctor owes another, for the period (all time
     when start is None). Everything stays in its own currency (owner, 2026-12-12, no share %):
-    - a doctor earns what patients paid for the treatments that doctor did (refunds count negative, payments still
-      expected count nothing; a payment on a visit where two doctors worked is split by the price of each one's
+    - a doctor earns what patients paid for the treatments that doctor did (F2a: only the part applied to the visit,
+      credit when it is used, see applied_work; refunds count negative, payments still expected count nothing; a payment on a visit where two doctors worked is split by the price of each one's
       treatments, see work_split);
     - a doctor who works on another doctor's patient (the patient's own doctor is the doctor of their first visit)
       owes that doctor the % set on the patient (Person.referral_pct) of what the patient paid for that work."""
@@ -381,24 +533,23 @@ def doctors_money(start=None, end=None):
 
     from .models import DoctorPayout
 
-    payments = list(_in(Payment.objects.filter(status=Payment.Status.PAID, visit__isnull=False)
-                        .select_related("visit__doctor", "person").prefetch_related("visit__items__doctor"), start, end))
-    own = own_doctors({p.person_id for p in payments})
+    applied = applied_work(start, end)
+    own = own_doctors({person.pk for person, _visit, _amount in applied})
     doctors = {d.pk: d for d in Doctor.objects.all()}
     rows = {pk: {"doctor": d, "patients": set(), "received": {}, "paid": {}, "owes": {}, "owed": {}}
             for pk, d in doctors.items()}
     debts = {}  # (from doctor id, to doctor id) -> {currency: amount}
     from apps.quotations.totals import rnd
 
-    for p in payments:
-        paid = -p.amount if p.kind == Payment.Kind.REFUND else p.amount
-        for doctor, signed in split_amount(paid, work_split(p.visit), p.currency).items():
+    for person, visit, amount in applied:
+        currency = visit.amount_currency
+        for doctor, signed in split_amount(amount, work_split(visit), currency).items():
             row = rows[doctor.pk]
-            row["patients"].add(p.person_id)
-            _add(row["received"], p.currency, signed)
-            owner, pct = own.get(p.person_id), p.person.referral_pct
+            row["patients"].add(person.pk)
+            _add(row["received"], currency, signed)
+            owner, pct = own.get(person.pk), person.referral_pct
             if pct and owner and owner != doctor.pk:  # whole lek / cents, like every other amount
-                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, rnd(signed * pct / 100, p.currency))
+                _add(debts.setdefault((doctor.pk, owner), {}), currency, rnd(signed * pct / 100, currency))
     for payout in _in(DoctorPayout.objects.all(), start, end):
         if payout.from_doctor_id is None:
             _add(rows[payout.to_doctor_id]["paid"], payout.currency, payout.amount)

@@ -165,6 +165,26 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+- **2026-12-13 (P2f + F1a, Claude; Codex reviews)** — Owner's decisions recorded (docs/kartela/F1.md §4a, F2 rule).
+  P2f: automatic package/trial delivery with waits (`plans.retry_pending`, task `core.package_retry`), red warning
+  after 60 min, clinic made from the panel (`core:clinic_new`, `core:clinic_steps`, safe to press twice), billing
+  states trial/paid/due/grace/paused/open, own plan card on Settings, Google keeps trips when Travel is off, lead cost
+  only on Campaigns, international switch = menu only, Meta gap leads flagged, `kartela_snapshot` (core 0024).
+  F1a: `apps/finance/ledger.py` (per-currency balances, USD on payments, frozen cross-currency amounts, credit +
+  "Use credit", duplicate warning, credit returns, immutable day close; finance 0010, core 0025). Tests
+  `test_p2f.py`, `test_ledger.py`. Nothing run or committed; F1b listed in F1.md §9.
+- **2026-12-12 (P2e, Claude, pen back to Codex)** — Owner gave the pen while Codex was rate-limited. Without
+  Preventiva the old visit form sends to Klinika's visit and `visits:plan` is blocked; test for the Meta health check
+  with Meta off; F1 step 1 built read-only: `apps/finance/reconcile.py` + `manage.py finance_reconcile` (per patient,
+  payments the visits don't count: deposit without visit, other currency, paid before price, paid on free visit; money
+  received per currency/month/doctor; numbers only, no names). Tests `apps/finance/tests/test_reconcile.py`. F1
+  steps 2–6 wait for the owner's V1–V8. Nothing run or committed.
+- **2026-12-12 (P2d + F1 plan, Claude, pen back to Codex)** — Finished P2 access: sent preventiv PDFs stay readable
+  (GET only) with Preventiva off; `visits:plan_line` joins Preventiva; links to blocked pages hidden (visits tab,
+  visit form, timeline, Today's Meta warning, Data → Leads Excel); Google Calendar/ICS travel events, travel and
+  preventiv auto-tags and the Meta health check follow the plan; the Owner's full ZIP stays complete. Tests
+  `apps/core/tests/test_modules_p2.py` and `e2e/test_plans.py`; F1 finance reconciliation planned in
+  `docs/kartela/F1.md` (decisions V1–V8 wait for the owner). Nothing run or committed. Gaps in DOREZIMI P2d.
 - **2026-12-12 (P2c, Claude, pen back to Codex)** — Module access, in part: `apps/core/modules.py` (`enabled()` from
   `plans.held` + `plans.effective`; no plan = legacy copy, everything on) with `ModuleMiddleware` (pages of a module
   that is off answer 403 "Not in this clinic's plan": preventivi + PDFs, leads + Excel, campaigns, Meta), lead-only

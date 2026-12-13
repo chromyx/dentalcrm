@@ -184,6 +184,7 @@ CELERY_BEAT_SCHEDULE = {
     "whatsapp-reminders": {"task": "clinic.whatsapp_reminders", "schedule": crontab(hour=10, minute=0)},  # off until set up
     "lab-mailbox": {"task": "clinic.lab_mailbox", "schedule": crontab(minute="*/5")},  # off until set up
     "health-alert": {"task": "core.health_alert", "schedule": crontab(hour=8, minute=0)},
+    "package-retry": {"task": "core.package_retry", "schedule": 5 * 60},  # P2f: platform only, no-op on a clinic
 }
 
 # 3.4 Demo site: only the demo copy sets DEMO_SITE=true; its made-up clinic is rebuilt every night at 03:00.

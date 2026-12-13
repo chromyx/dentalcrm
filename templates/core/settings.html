@@ -5,6 +5,18 @@
 {% block content %}
 <h1>{% translate "Settings" %}</h1>
 
+{% if kartela_plan %}
+<section class="card" id="kartela-plan">
+  <h2>{% translate "Your Kartela plan" %}: {{ kartela_plan.plan }} · €{{ kartela_plan.price }} {% translate "a month" %}</h2>
+  <p class="small">Klinika{% if kartela_plan.modules %}, {{ kartela_plan.modules|join:", " }}{% endif %}</p>
+  <p class="small">{% if kartela_plan.state == "trial" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Free trial until {{ d }}.{% endblocktranslate %}
+    {% elif kartela_plan.state == "paid" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Paid until {{ d }}.{% endblocktranslate %}
+    {% elif kartela_plan.state == "due" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Renewal due by {{ d }}.{% endblocktranslate %}
+    {% elif kartela_plan.state == "grace" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Grace period until {{ d }}, then the copy can only be read.{% endblocktranslate %}
+    {% elif kartela_plan.state == "paused" %}{% translate "Paused: everything can be read and downloaded; contact Kartela to save again." %}{% endif %}</p>
+</section>
+{% endif %}
+
 {% if setup.left %}
 <section class="card setup">
   <h2>{% translate "Getting started" %} <span class="count">{{ setup.left }}</span></h2>
@@ -26,7 +38,7 @@
   <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
   {% if user.is_superuser %}
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
-  {% if international_part and modules.meta %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
+  {% if modules.meta %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
   <a href="{% url 'clinic:whatsapp' %}"><span class="ico">💬</span><strong>WhatsApp</strong><small>{% translate "Klinika reminders sent by themselves" %}</small></a>
   <a href="{% url 'core:system_check' %}"><span class="ico">🩺</span><strong>{% translate "System check" %}</strong><small>{% translate "Backups, Meta, Google, WhatsApp, lab: working or not" %}</small></a>
   <a href="{% url 'clinic:lab' %}"><span class="ico">🦷</span><strong>{% translate "Lab mailbox" %}</strong><small>{% translate "Scans from the lab filed on the patient" %}</small></a>

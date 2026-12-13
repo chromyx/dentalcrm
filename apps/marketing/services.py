@@ -440,7 +440,21 @@ def _import_lead(data):
         other.append(_("Phone as typed (check it): %(phone)s") % {"phone": raw_phone})
     if other:
         Note.objects.create(person=person, text=_("Answers from the Meta form:") + "\n" + "\n".join(other))
+    _flag_if_missed(lead)
     return lead, True
+
+
+def _flag_if_missed(lead):
+    """P2f: a lead that came in while Meta was off in the plan, imported now that it is back: a follow-up asks the
+    team to check it first (it may be days old). Once per lead; nothing is sent to the person."""
+    from apps.core import modules
+    from apps.people.models import FollowUp
+
+    window = modules.missed_window("meta")
+    if window and window[0] <= lead.received_at < window[1]:
+        FollowUp.objects.get_or_create(rule_key=f"meta-missed:{lead.pk}", defaults={
+            "person": lead.person, "due_on": timezone.localdate(),
+            "reason": _("Arrived while Meta was off in the plan: check before contacting")[:200]})
 
 
 def _fill_missing(person, full, raw_phone, email):

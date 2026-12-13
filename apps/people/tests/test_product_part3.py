@@ -203,17 +203,27 @@ def test_staff_cannot_merge(client, django_user_model, arta):
     assert Person.objects.get(pk=other.pk).merged_into is None
 
 
-def test_a_local_only_clinic_sees_no_leads_flights_or_meta(owner, arta):
+def test_the_international_switch_hides_menu_entries_only_and_the_plan_decides_the_rest(owner, arta, settings):
+    """Owner, 2026-12-13: the switch only hides the menu entries; what a clinic may use is its plan (apps/core/modules)."""
+    from apps.core.models import ClinicPackage
+
+    settings.KARTELA_PLAN, settings.KARTELA_CONFIG_VERSION = "", 0
     clinic = ClinicSettings.get()
     clinic.international_part = False
     clinic.save()
+    slugs = [i.slug for i in owner.get(reverse("core:settings")).context["nav_items"]]
+    assert "leads" not in slugs and "campaigns" not in slugs
+    assert 'id="newleads"' in owner.get(reverse("core:home")).content.decode()  # no plan: every module, as before
+    assert owner.get(reverse("people:lead_board")).status_code == 200  # the switch never blocks a page
+    assert "category=flight" in owner.get(reverse("people:detail", args=[arta.pk]) + "?tab=money").content.decode()
+
+    ClinicPackage.objects.create(plan="klinika", config_version=1)  # the plan hides and blocks
     today = owner.get(reverse("core:home")).content.decode()
     assert 'id="newleads"' not in today and "No answer, nothing planned" not in today
     assert "Flight booked" not in owner.get(reverse("people:patient_list")).content.decode()
     assert "category=flight" not in owner.get(reverse("people:detail", args=[arta.pk]) + "?tab=money").content.decode()
     assert "Lead and campaign" not in owner.get(reverse("people:detail", args=[arta.pk]) + "?tab=details").content.decode()
-    settings_page = owner.get(reverse("core:settings")).content.decode()
-    assert reverse("marketing:meta") not in settings_page
+    assert reverse("marketing:meta") not in owner.get(reverse("core:settings")).content.decode()
 
 
 def test_every_menu_page_has_a_short_help_in_albanian(owner):

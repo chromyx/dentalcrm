@@ -1,10 +1,12 @@
 import uuid
 from datetime import timedelta
+from decimal import Decimal
 from urllib.parse import quote
 
 import segno
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
+from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.forms import modelformset_factory
@@ -20,6 +22,7 @@ from apps.backups.views import owner_required, staff_member_required
 from apps.catalogue.models import Service
 from apps.core.middleware import CSP
 from apps.core.models import ClinicSettings, ExchangeRate
+from apps.finance import ledger
 from apps.people.access import check, person_for, visible_people
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
@@ -186,6 +189,7 @@ def price(request, pk):
                "free": visit.pricing == Visit.Pricing.FREE,
                "final_total": visit.total if visit.discount else None}
     form = PriceForm(request.POST or None, initial=initial)
+    check_ = None
     if request.method == "POST":
         prices, wrong = posted_amounts(request.POST, "price_", [i.pk for i in items])
         shares, wrong_shares = posted_amounts(request.POST, "share_", [d.pk for d in workers])
@@ -193,17 +197,28 @@ def price(request, pk):
         errors = extra_errors + ([_("A price must be a number from 0, with at most 2 decimals.")] if wrong or wrong_shares else [])
         if form.is_valid() and not errors:
             data, agreed = form.cleaned_data, form.cleaned_data["way"] == "agreed"
-            take = request.POST.get("action") == "pay"
-            try:
-                receipt = services.price_and_pay(
+            take = request.POST.get("action") in ("pay", SAVE_PAYMENT)
+
+            def run(**more):
+                return services.price_and_pay(
                     visit, reprice=can_price, free=data["free"], prices={} if agreed else prices,
                     agreed_total=data["agreed_total"] if agreed else None,
                     shares={d: shares.get(d.pk) for d in workers}, extras=extras, final_total=data["final_total"],
                     paid=data["paid"] if take else None, method=data["method"], pay_by=data["pay_by"],
-                    request_key=request.POST.get("request_key", "")[:60] or None)
-            except ValidationError as exc:
-                messages.error(request, errors_text(exc))
+                    request_key=request.POST.get("request_key", "")[:60] or None, **more)
+
+            receipt = None
+            if take and data["paid"]:  # money moves: first the check, then Save posts only what was checked
+                receipt, check_ = _checked_payment(request, visit.person, run)
+                if check_:
+                    check_["rows"] = [(visit.label, Decimal(check_["plan"]["paid"]), visit.amount_currency,
+                                       Decimal(check_["plan"]["left"]) - Decimal(check_["plan"]["paid"]))]
             else:
+                try:
+                    receipt = run()
+                except ValidationError as exc:
+                    messages.error(request, errors_text(exc))
+            if receipt:
                 messages.success(request, _("Saved. Receipt %(number)s is ready to print.") % {"number": receipt.number})
                 return redirect("clinic:receipt", pk=receipt.pk)
         else:
@@ -219,14 +234,16 @@ def price(request, pk):
         "visit": visit, "form": form, "rows": rows, "workers": [(d, request.POST.get(f"share_{d.pk}", next(
             (s.amount for s in visit.doctor_shares.all() if s.doctor_id == d.pk), ""))) for d in workers],
         "extras": EXTRAS, "posted_extras": posted_extras(request.POST) if request.method == "POST" else extra_items,
-        "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic", "request_key": uuid.uuid4().hex})
+        "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic",
+        "request_key": request.POST.get("request_key", "")[:60] or uuid.uuid4().hex, "check": check_,
+        "method_label": _method_label(form)})
 
 
 def pay_debts(request, person_pk):
     """One payment shared between the visits that still owe (K06): each visit's line is filled oldest first from the
-    amount received, and can be changed; all lines are saved together or none."""
-    from decimal import Decimal
-
+    amount received, and can be changed; all lines are saved together or none. F1c review: the amount received is
+    sent too and must be what the lines add up to; every typed line is checked (also one for a visit paid meanwhile
+    by another desk); Check, then Save posts only what was checked. Dated today."""
     from apps.finance.services import visit_money
 
     person = person_for(request, person_pk)
@@ -237,26 +254,85 @@ def pay_debts(request, person_pk):
         if v.money["remaining"]:
             v.posted = request.POST.get(f"pay_{v.pk}", "")  # a refused save shows the lines as typed
             visits.append(v)
-    form = PayDebtsForm(request.POST or None)
+    form, check_ = PayDebtsForm(request.POST or None), None
     if request.method == "POST":
-        amounts, wrong = posted_amounts(request.POST, "pay_", [v.pk for v in visits])
-        if form.is_valid() and not wrong:
-            try:
-                services.pay_visits(person, {v: amounts.get(v.pk) or Decimal("0") for v in visits},
-                                    method=form.cleaned_data["method"], date=form.cleaned_data["date"],
-                                    request_key=request.POST.get("request_key", "")[:40] or None)
-            except ValidationError as exc:
-                messages.error(request, errors_text(exc))
-            else:
+        pks = [int(k[4:]) for k in request.POST if k.startswith("pay_") and k[4:].isdigit()]
+        amounts, wrong = posted_amounts(request.POST, "pay_", pks)
+        totals, wrong_totals = posted_amounts(request.POST, "total_", sorted(
+            k[6:] for k in request.POST if k.startswith("total_") and len(k) == 9))
+        if form.is_valid() and not wrong and not wrong_totals:
+            asked = {Visit(pk=pk): amount for pk, amount in amounts.items() if amount}  # every typed line, none dropped
+            saved, check_ = _checked_payment(request, person, lambda **more: services.pay_visits(
+                person, asked, totals=totals, method=form.cleaned_data["method"],
+                request_key=request.POST.get("request_key", "")[:40] or None, **more))
+            if saved:
                 messages.success(request, _("Payment saved."))
                 return redirect(reverse("people:detail", args=[person.pk]) + "?tab=visits")
+            if check_:
+                labels = {v.pk: v.label for v in person.visits.filter(pk__in=pks)}
+                check_["rows"] = [(labels.get(pk, ""), Decimal(a), c, Decimal(left) - Decimal(a))
+                                  for pk, a, c, left in check_["plan"]["lines"]]
         else:
             messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
     currencies = {}
     for v in visits:
         currencies.setdefault(v.amount_currency, []).append(v)
-    return render(request, "clinic/pay_debts.html", {"person": person, "form": form, "currencies": sorted(currencies.items()),
-                                                     "request_key": uuid.uuid4().hex, "nav_active": "patients"})
+    return render(request, "clinic/pay_debts.html", {
+        "person": person, "form": form, "nav_active": "patients", "check": check_, "method_label": _method_label(form),
+        "currencies": [(cur, vs, request.POST.get(f"total_{cur}", "")) for cur, vs in sorted(currencies.items())],
+        "request_key": request.POST.get("request_key", "")[:40] or uuid.uuid4().hex})
+
+
+SAVE_PAYMENT = "save_payment"
+REVIEW_SALT, REVIEW_SECONDS = "clinic.payment-review", 30 * 60
+NOT_REVIEWED = {"csrfmiddlewaretoken", "review", "action", "second"}
+
+
+def _checked_payment(request, person, run):
+    """Klinika's payments in two steps (F1c review): Check runs the payment and undoes it (run(dry_run=True)) to show
+    what Save will post; Save posts only what was checked: every value of the page, the patient and the day, signed
+    with the checked plan, which the service compares again under its locks (run(expect=plan)). A look-alike of the
+    last 10 minutes needs the "second payment" box, bound to these very lines. Returns (what Save made, or None;
+    the check to show, or None after an error)."""
+    values = {"person": person.pk, "day": timezone.localdate().isoformat(),
+              "post": sorted([k, request.POST.getlist(k)] for k in request.POST if k not in NOT_REVIEWED)}
+    shown = set()
+
+    def say(exc):
+        if (text := errors_text(exc)) not in shown:
+            shown.add(text)
+            messages.error(request, text)
+
+    if request.POST.get("action") == SAVE_PAYMENT:
+        try:
+            reviewed = signing.loads(request.POST.get("review", ""), salt=REVIEW_SALT, max_age=REVIEW_SECONDS)
+        except signing.BadSignature:
+            reviewed = None
+        try:
+            if not reviewed or reviewed["values"] != values:
+                raise ledger.Changed(_("Something changed after the check. Look at the new check and save again."))
+            plan = reviewed["plan"]
+            return run(expect=plan, confirm_duplicate=ledger.second_ok(request.POST.get("second"), person,
+                                                                        _plan_lines(plan))), None
+        except ValidationError as exc:  # Duplicate and Changed too: nothing saved, a fresh check below
+            say(exc)
+    try:
+        check_ = run(dry_run=True)
+    except ValidationError as exc:
+        say(exc)
+        return None, None
+    check_["review"] = signing.dumps({"values": values, "plan": check_["plan"]}, salt=REVIEW_SALT)
+    check_["second"] = ledger.second_token(person, _plan_lines(check_["plan"])) if check_["duplicate"] else ""
+    return None, check_
+
+
+def _plan_lines(plan):
+    """[(visit pk, amount, currency)] of a checked plan (pay_visits' lines, or price_and_pay's one payment)."""
+    return [tuple(line[:3]) for line in plan["lines"]] if "lines" in plan else [(plan["visit"], plan["paid"], plan["currency"])]
+
+
+def _method_label(form):
+    return dict(form.fields["method"].choices).get(form.data.get("method") if form.is_bound else None, "")
 
 
 def prices(request):

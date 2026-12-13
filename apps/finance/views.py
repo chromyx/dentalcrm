@@ -1,8 +1,11 @@
 from decimal import Decimal, InvalidOperation
 import time
+import uuid
 from datetime import date
 
 from django.contrib import messages
+from django.core import signing
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,8 +18,8 @@ from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
 from . import pdf, services
-from .forms import ClinicCostForm, DoctorPayoutForm, ExpenseForm, PaymentForm
-from .models import ClinicCost, DoctorPayout, Expense, Payment
+from .forms import ClinicCostForm, DoctorPayoutForm, ExpectedPaymentForm, ExpenseForm, TakePaymentForm
+from .models import ClinicCost, DoctorPayout, Expense, Payment, to_eur
 from apps.people.access import admin_only, check, is_admin, person_for
 
 
@@ -67,6 +70,8 @@ def received(request):
 
     from apps.audit.models import AuditLog
 
+    from . import ledger
+
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
     payments = list(services.paid_in(first, last))
@@ -75,7 +80,7 @@ def received(request):
     for p in payments:
         p.entered = entered.get(str(p.pk))
     return render(request, "finance/received.html", {
-        "payments": payments, "total": sum((p.signed_eur for p in payments), services.ZERO), "start": first, "end": last,
+        "payments": payments, "totals": ledger.received(payments), "start": first, "end": last,
         "period": period, "periods": services.PERIODS, "query": request.GET.urlencode(), "nav_active": "finance"})
 
 
@@ -84,19 +89,39 @@ def costs(request):
     """Clinic costs (water, electricity, implants...) of the period."""
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
-    items = list(services.clinic_costs_in(first, last))
+    items = list(services._in(ClinicCost.objects.all(), first, last))  # cancelled ones listed (to reopen), not counted
+    patient_costs = services._in(services.clinic_expenses().select_related("person", "doctor"), first, last)
     return render(request, "finance/costs.html", {
-        "costs": items, "total": sum((c.amount_eur or services.ZERO for c in items), services.ZERO),
+        "costs": items, "total": sum((c.amount_eur or services.ZERO for c in items if c.status != "cancelled"), services.ZERO),
+        "report": services.cost_report(first, last), "patient_costs": patient_costs,
         "start": first, "end": last, "period": period, "periods": services.PERIODS, "query": request.GET.urlencode(),
         "nav_active": "finance"})
 
 
+def _bill_rows(post):
+    """The check screen's lines as typed: (rows, error)."""
+    rows = []
+    for when, text, ref, value, choice in zip(post.getlist("date"), post.getlist("description"), post.getlist("reference"),
+                                              post.getlist("amount"), post.getlist("choice")):
+        try:
+            money_value = Decimal(value.replace(",", ".")) if value.strip() else None
+            day = date.fromisoformat(when) if when else None
+        except (InvalidOperation, ValueError):
+            return [], True
+        if money_value is not None and (money_value <= 0 or money_value != money_value.quantize(Decimal("0.01"))):
+            return [], True
+        if money_value:
+            rows.append({"date": day, "description": text.strip(), "reference": ref.strip(), "amount": money_value,
+                         "choice": choice})
+    return rows, False
+
+
 @admin_only
 def lab_bill(request):
-    """Finances → Clinic costs → Upload lab bill (1.5): read the PDF, check every line, then save as clinic costs."""
-    from datetime import date
-
+    """Finances → Clinic costs → Upload lab bill (1.5, L1b): read the PDF, match every line to the costs already
+    recorded, then confirm once: linked costs point at the bill, only new lines become (unpaid) costs."""
     from . import lab_bill as bill
+    from .models import SupplierInvoice
 
     if request.method == "POST" and request.FILES.get("pdf"):
         from apps.documents.services import MAX_MB
@@ -108,42 +133,68 @@ def lab_bill(request):
         if not data.startswith(b"%PDF-"):
             messages.error(request, _("Upload the lab's bill as a PDF."))
             return redirect("finance:lab_bill")
-        lines, total = bill.parse(bill.read_pdf(data))
-        request.session["lab_bill"] = {"path": bill.keep_pdf(data), "lines": [
-            {**r, "date": r["date"].isoformat() if r["date"] else "", "amount": str(r["amount"])} for r in lines],
+        text = bill.read_pdf(data)
+        lines, total = bill.parse(text)
+        path = bill.keep_pdf(data)
+        if done := SupplierInvoice.objects.filter(document=path).first():
+            messages.warning(request, _("This bill was already confirmed (%(bill)s): saving it again adds nothing.")
+                             % {"bill": done})
+        request.session["lab_bill"] = {"path": path, "number": bill.number(text), "supplier": "", "date": "",
+                                       "currency": "ALL", "kind": "", "lines": [
+            {**r, "date": r["date"].isoformat() if r["date"] else "", "amount": str(r["amount"]), "choice": ""} for r in lines],
             "total": str(total) if total is not None else ""}
         if not lines:
             messages.warning(request, _("No lines could be read (a scanned bill?): type them below."))
         return redirect("finance:lab_bill")
     pending = request.session.get("lab_bill")
-    if request.method == "POST" and pending and request.POST.get("action") == "save":
-        rows = []
-        for when, text, value in zip(request.POST.getlist("date"), request.POST.getlist("description"),
-                                     request.POST.getlist("amount")):
-            try:
-                money_value = Decimal(value.replace(",", ".")) if value.strip() else None
-                day = date.fromisoformat(when) if when else None
-            except (InvalidOperation, ValueError):
-                messages.error(request, _("Check the amounts and dates. Nothing was saved."))
-                return redirect("finance:lab_bill")
-            if money_value:
-                rows.append({"date": day, "description": text.strip(), "amount": money_value})
-        if not rows:
-            messages.error(request, _("No line with an amount. Nothing was saved."))
-            return redirect("finance:lab_bill")
+    if request.method == "POST" and pending and request.POST.get("action") in ("match", "save"):
+        rows, bad = _bill_rows(request.POST)
         try:
+            total = Decimal(request.POST.get("total", "").replace(",", ".")) if request.POST.get("total", "").strip() else None
             bill_date = date.fromisoformat(request.POST.get("bill_date", ""))
-        except ValueError:
-            bill_date = date.today()
-        made = bill.save(rows, request.POST.get("currency", "ALL"), request.POST.get("kind") or _("Dental lab"),
-                         pending["path"], bill_date, one_cost=bool(request.POST.get("one_cost")))
-        request.session.pop("lab_bill", None)
-        messages.success(request, _("%(n)s clinic costs saved from the lab bill.") % {"n": len(made)})
-        return redirect("finance:costs")
-    lines = (pending or {}).get("lines", [])
+        except (InvalidOperation, ValueError):
+            total, bill_date, bad = None, None, True
+        currency = request.POST.get("currency") if request.POST.get("currency") in ("ALL", "EUR") else "ALL"
+        head = {"supplier": request.POST.get("supplier", ""), "number": request.POST.get("number", ""),
+                "date": bill_date, "currency": currency, "total": total, "kind": request.POST.get("kind", ""),
+                "accept": bool(request.POST.get("accept"))}
+        if (SupplierInvoice.key(head["supplier"]), currency) != (SupplierInvoice.key(pending.get("supplier", "")),
+                                                                 pending.get("currency")):
+            for r in rows:  # another supplier or currency: the earlier suggestions no longer apply
+                r["choice"] = "" if request.POST["action"] == "match" else r["choice"]
+        if bad:
+            messages.error(request, _("Check the amounts and dates. Nothing was saved."))
+        else:
+            request.session["lab_bill"] = pending = {**pending, **head, "date": bill_date.isoformat(),
+                                                     "total": str(total) if total is not None else "", "lines": [
+                {**r, "date": r["date"].isoformat() if r["date"] else "", "amount": str(r["amount"])} for r in rows]}
+            if request.POST["action"] == "save":
+                try:
+                    invoice, created = bill.confirm(head, rows, pending["path"], request.user)
+                except ValidationError as exc:
+                    messages.error(request, " ".join(exc.messages))
+                else:
+                    request.session.pop("lab_bill", None)
+                    if created:
+                        new = sum(r["choice"] == "new" for r in rows)
+                        linked = sum(r["choice"] not in ("new", "skip") for r in rows)
+                        messages.success(request, _("Bill %(bill)s confirmed: %(linked)s costs linked, %(new)s new.")
+                                         % {"bill": invoice, "linked": linked, "new": new})
+                    else:
+                        messages.warning(request, _("Bill %(bill)s was already confirmed: nothing new was saved.") % {"bill": invoice})
+                    return redirect("finance:costs")
+    lines = []
+    for r in (pending or {}).get("lines", []):
+        row = {**r, "amount": Decimal(r["amount"])}
+        row["options"], suggested, row["warning"] = bill.candidates(row, pending.get("supplier", ""), pending.get("currency", "ALL"))
+        row["choice"] = r.get("choice") or suggested
+        row["targets"] = [(bill.target(c), c) for c in row["options"]]
+        lines.append(row)
+    total = Decimal(pending["total"]) if pending and pending.get("total") else None
+    counted = sum((r["amount"] for r in lines if r["choice"] != "skip"), Decimal(0))
     return render(request, "finance/lab_bill.html", {
-        "pending": pending, "lines": lines + [{}] * 3, "sum": sum((Decimal(r["amount"]) for r in lines), Decimal(0)),
-        "total": Decimal(pending["total"]) if pending and pending["total"] else None, "nav_active": "finance"})
+        "pending": pending, "lines": lines, "blank": range(3), "sum": counted, "total": total,
+        "nav_active": "finance"})
 
 
 @admin_only
@@ -151,54 +202,132 @@ def cost_document(request, pk):
     cost = get_object_or_404(ClinicCost.all_objects, pk=pk)
     if not cost.document:
         raise Http404
-    response = FileResponse(open_stored(cost.document), content_type="application/pdf")
+    content_type = served_type(cost.document.name)  # L1: a photographed bill too, not only the lab's PDF
+    response = FileResponse(open_stored(cost.document), content_type=content_type,
+                            as_attachment=content_type == "application/octet-stream")
     response["Cache-Control"] = "private, no-store"
     return response
 
 
 COST_KINDS = [gettext_lazy("Water"), gettext_lazy("Electricity"), gettext_lazy("Rent"), gettext_lazy("Salaries"),
-              gettext_lazy("Implants and materials"), gettext_lazy("Dental lab"), gettext_lazy("Phone and internet")]
+              gettext_lazy("Implants and materials"), gettext_lazy("Dental lab"), gettext_lazy("Phone and internet"),
+              gettext_lazy("X-ray / scan"), gettext_lazy("Food"), gettext_lazy("Medicines"), gettext_lazy("Materials"),
+              gettext_lazy("Transfer / taxi"), gettext_lazy("Hotel"), gettext_lazy("Other")]
 
 
 @admin_only
 def cost_edit(request, pk=None):
     cost = get_object_or_404(ClinicCost.all_objects, pk=pk) if pk else ClinicCost()  # bills are in lek
     if request.method == "POST" and pk and "archive" in request.POST:
-        if cost.is_archived:
-            cost.restore()
-            messages.success(request, _("Restored."))
+        try:  # F1c: a cash cost of a closed day is neither archived nor brought back
+            cost.restore() if cost.is_archived else cost.archive()
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
         else:
-            cost.archive()
-            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+            messages.success(request, _("Restored.") if cost.archived_at is None
+                             else _("Archived. Nothing was deleted; it can be restored."))
         return redirect("finance:costs")
-    form = ClinicCostForm(request.POST or None, instance=cost)
+    form = ClinicCostForm(request.POST or None, request.FILES or None, instance=cost)
+    key = request.POST.get("request_key") or uuid.uuid4().hex  # L1: the same page sends the same key again
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, _("Saved."))
-        return redirect("finance:costs")
+        try:
+            services.save_clinic_cost(form.save(commit=False), request_key=None if pk else key[:64])
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.success(request, _("Saved."))
+            return redirect("finance:costs")
     used = ClinicCost.all_objects.values_list("kind", flat=True).distinct()
     return render(request, "finance/cost_form.html", {
-        "form": form, "cost": cost, "kinds": sorted({str(k) for k in COST_KINDS} | set(used)), "nav_active": "finance"})
+        "form": form, "cost": cost, "kinds": sorted({str(k) for k in COST_KINDS} | set(used)), "request_key": key,
+        "nav_active": "finance"})
 
 
 def _payment_page(request, person, payment):
-    form = PaymentForm(request.POST or None, instance=payment, person=person)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, _("Payment saved."))
-        return redirect(_expenses_tab(person.pk))
+    """An amount "to be paid at the next visit" (a reminder, not money) may change; a posted payment never does
+    (F1b): it is shown read-only, and only Kartela support corrects it (manage.py finance_support)."""
+    form = None
+    if payment.status == Payment.Status.EXPECTED:
+        form = ExpectedPaymentForm(request.POST or None, instance=payment, person=person)
+        if request.method == "POST" and form.is_valid():
+            form.save()
+            messages.success(request, _("Saved."))
+            return redirect(_expenses_tab(person.pk))
+    elif request.method == "POST":
+        raise PermissionDenied
     return render(request, "finance/payment_form.html", {
-        "form": form, "person": person, "payment": payment, "money": services.money(person),
-        "nav_active": "patients" if person.is_patient else "leads",
+        "form": form, "person": person, "payment": payment, "nav_active": "patients" if person.is_patient else "leads",
     })
 
 
+REVIEW_SALT, REVIEW_SECONDS = "finance.payment-review", 30 * 60
+
+
 def payment_create(request, person_pk):
+    """F1b: Money tab → + Payment. Always today (never backdated). First a preview: patient, amount, currency, method,
+    what goes on the visit and what stays credit, a rate when the visit is in another currency, the 10-minute
+    look-alike warning; then Save posts it through the ledger with the page's request key (a double press saves once)."""
+    import uuid
+
+    from django.core.exceptions import ValidationError
+    from django.utils import timezone
+
+    from . import ledger
+
     person = person_for(request, person_pk)
-    payment = Payment(person=person, is_sample=person.is_sample, currency=ClinicSettings.get().default_currency)
+    initial = {"currency": ClinicSettings.get().default_currency}
     if (visit := request.GET.get("visit", "")).isdigit():
-        payment.visit = person.visits.filter(pk=int(visit)).first()
-    return _payment_page(request, person, payment)
+        initial["visit"] = person.visits.filter(pk=int(visit)).first()
+    form = TakePaymentForm(request.POST or None, initial=initial, person=person)
+    plan, review, key = None, "", request.POST.get("request_key") or uuid.uuid4().hex
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        if data["currency"] != "USD":  # euros and lek keep their euro value of the day for the reports
+            try:
+                to_eur(data["amount"], data["currency"])
+            except ValidationError as exc:
+                form.add_error("currency", exc)
+    if request.method == "POST" and form.is_valid():
+        if data["later"]:
+            Payment.objects.create(person=person, is_sample=person.is_sample, status=Payment.Status.EXPECTED,
+                                   amount=data["amount"], currency=data["currency"], method=data["method"],
+                                   visit=data["visit"], note=data["note"], date=timezone.localdate())
+            messages.success(request, _("Saved: to be paid at the next visit (not counted as paid yet)."))
+            return redirect(_expenses_tab(person.pk))
+        # Save posts only what was reviewed: the page's values and the allocation, signed at the check and checked
+        # again under the ledger's locks. Anything else shows a fresh check and posts nothing (Codex, 13.12).
+        values = {"person": person.pk, "key": key, "amount": str(ledger.rnd(data["amount"], data["currency"])), "currency": data["currency"],
+                  "method": data["method"], "visit": data["visit"].pk if data["visit"] else None,
+                  "rate": str(data["rate"].normalize()) if data["rate"] is not None else None, "note": data["note"]}
+        try:
+            reviewed = signing.loads(request.POST.get("review", ""), salt=REVIEW_SALT, max_age=REVIEW_SECONDS)
+        except signing.BadSignature:
+            reviewed = None
+        try:
+            if request.POST.get("confirm") and (not reviewed or reviewed["values"] != values):
+                form.add_error(None, _("Something changed after the check. Look at the new check and save again."))
+            elif request.POST.get("confirm"):
+                payment = ledger.post(person, data["amount"], data["currency"], visit=data["visit"],
+                                      applied_rate=data["rate"], method=data["method"], request_key=key[:64],
+                                      confirm_duplicate=bool(request.POST.get("second")), note=data["note"],
+                                      expect=reviewed["plan"])
+                messages.success(request, _("Payment %(number)s saved. If something is wrong, ask Kartela support with "
+                                            "this number: a saved payment is corrected only by support.")
+                                 % {"number": payment.number})
+                return redirect(_expenses_tab(person.pk))
+            plan = ledger.preview(person, data["amount"], data["currency"], data["visit"], data["rate"])
+        except (ledger.Duplicate, ledger.Changed) as exc:
+            form.add_error(None, exc)
+            plan = ledger.preview(person, data["amount"], data["currency"], data["visit"], data["rate"])
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        if plan and not plan["needs_rate"]:
+            review = signing.dumps({"values": values, "plan": ledger.summary(plan)}, salt=REVIEW_SALT)
+    return render(request, "finance/payment_new.html", {
+        "form": form, "person": person, "plan": plan, "request_key": key, "review": review, "today": timezone.localdate(),
+        "method_label": dict(Payment.Method.choices).get(form.cleaned_data.get("method")) if plan else None,
+        "nav_active": "patients" if person.is_patient else "leads",
+    })
 
 
 def payment_edit(request, pk):
@@ -208,8 +337,11 @@ def payment_edit(request, pk):
 
 @require_POST
 def payment_archive(request, pk):
+    """Only a reminder "to be paid at the next visit" is archived; a posted payment never is (F1b)."""
     payment = get_object_or_404(Payment.all_objects.select_related("person"), pk=pk)
     check(request, payment.person)
+    if payment.status != Payment.Status.EXPECTED:
+        raise PermissionDenied
     if request.POST.get("restore"):
         payment.restore()
         messages.success(request, _("Restored."))
@@ -221,16 +353,19 @@ def payment_archive(request, pk):
 
 @require_POST
 def payment_mark_paid(request, pk):
-    """An amount that was to be paid at the visit has now been paid: one tap, dated today."""
-    from django.utils import timezone
+    """An amount that was to be paid at the visit has now been paid: one tap, dated today, through the ledger."""
+    from django.core.exceptions import ValidationError
+
+    from . import ledger
 
     payment = get_object_or_404(Payment.objects.select_related("person"), pk=pk)
     check(request, payment.person)
-    if payment.status == Payment.Status.EXPECTED:
-        payment.status, payment.date = Payment.Status.PAID, timezone.localdate()
-        if request.POST.get("method") in Payment.Method.values:
-            payment.method = request.POST["method"]
-        payment.save()
+    method = request.POST.get("method") if request.POST.get("method") in Payment.Method.values else None
+    try:
+        ledger.settle_expected(payment, method=method)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
         messages.success(request, _("Marked as paid."))
     return redirect(next_url(request, _expenses_tab(payment.person_id)))
 
@@ -251,16 +386,31 @@ def _expenses_tab(person_pk):
     return f"{reverse('people:detail', args=[person_pk])}?tab=money"
 
 
-def _page(request, person, expense):
-    form = ExpenseForm(request.POST or None, request.FILES or None, instance=expense, person=person)
+def _page(request, person, expense, back=None):
+    """L1: one "+ Cost" page, from the Money tab or from a visit (patient, visit, date and currency filled in)."""
+    form = ExpenseForm(request.POST or None, request.FILES or None, instance=expense, person=person, user=request.user)
+    key = request.POST.get("request_key") or uuid.uuid4().hex  # the same page sends the same key again
     if request.method == "POST" and form.is_valid():
         from apps.visits.services import travel_saved
 
-        travel_saved(form.save())
-        messages.success(request, _("Expense saved."))
-        return redirect(_expenses_tab(person.pk))
+        try:
+            if expense.pk:
+                saved = form.save()
+            else:
+                billed = form.cleaned_data.get("bill_patient")
+                saved = services.save_expense(form.save(commit=False), user=request.user, request_key=key[:64],
+                                              bill_price=form.cleaned_data.get("bill_price") if billed else None,
+                                              bill_name=form.cleaned_data.get("description"))
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            travel_saved(saved)
+            messages.success(request, _("Expense saved."))
+            return redirect(back or _expenses_tab(person.pk))
+    visits = {v.pk: {"currency": v.currency} for v in person.visits.all()}
     return render(request, "finance/expense_form.html", {
-        "form": form, "person": person, "expense": expense, "nav_active": "patients" if person.is_patient else "leads",
+        "form": form, "person": person, "expense": expense, "request_key": key, "visit_currencies": visits,
+        "back": back or _expenses_tab(person.pk), "nav_active": "patients" if person.is_patient else "leads",
     })
 
 
@@ -268,7 +418,13 @@ def create(request, person_pk):
     person = person_for(request, person_pk)
     expense = Expense(person=person, is_sample=person.is_sample, currency=ClinicSettings.get().default_currency,
                       category=request.GET.get("category") if request.GET.get("category") in Expense.Category.values else "")
-    return _page(request, person, expense)
+    back, visit_pk = None, request.GET.get("visit", "")
+    visit = person.visits.filter(pk=visit_pk).first() if visit_pk.isdigit() else None
+    if visit:
+        expense.visit, expense.currency = visit, visit.currency  # L1: from the visit
+        expense.date = visit.date or expense.date
+        back = f"{reverse('people:detail', args=[person.pk])}?tab=visits"
+    return _page(request, person, expense, back)
 
 
 def edit(request, pk):
@@ -280,12 +436,13 @@ def edit(request, pk):
 def archive(request, pk):
     expense = get_object_or_404(Expense.all_objects.select_related("person"), pk=pk)
     check(request, expense.person)
-    if request.POST.get("restore"):
-        expense.restore()
-        messages.success(request, _("Restored."))
+    try:  # F1c: a cash cost of a closed day is neither archived nor brought back
+        expense.restore() if request.POST.get("restore") else expense.archive()
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
     else:
-        expense.archive()
-        messages.success(request, _("Expense archived. Nothing was deleted; it can be restored."))
+        messages.success(request, _("Restored.") if request.POST.get("restore")
+                         else _("Expense archived. Nothing was deleted; it can be restored."))
     return redirect(_expenses_tab(expense.person_id))
 
 
@@ -300,6 +457,71 @@ def receipt(request, pk):
                             as_attachment=content_type == "application/octet-stream")
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+@require_POST
+def use_credit(request, pk):
+    """F1a: the visit's "Use credit": the patient's unused money in the visit's currency, oldest first, up to what the
+    visit still needs. Not money received (that was counted the day it came in)."""
+    from django.core.exceptions import ValidationError
+
+    from apps.visits.models import Visit
+
+    from . import ledger
+
+    visit = get_object_or_404(Visit.objects.select_related("person"), pk=pk)
+    person = check(request, visit.person)
+    try:
+        made = ledger.use_credit(person, visit, user=request.user)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        messages.success(request, _("Credit used on the visit.") if made else _("No credit in this currency to use."))
+    return redirect(f"{reverse('people:detail', args=[person.pk])}?tab=visits")
+
+
+@admin_only
+def day_close(request):
+    """F1a: Finances → Close the day: per currency the opening cash, cash in and out, card / transfer / other apart,
+    the expected cash, what was counted and the difference with its reason. Once per day; never changed afterwards."""
+    from django.core.exceptions import ValidationError
+    from django.utils import timezone
+
+    from . import ledger
+    from .models import DayClose
+
+    day = timezone.localdate()
+    if request.GET.get("day"):
+        try:
+            day = date.fromisoformat(request.GET["day"])
+        except ValueError:
+            pass
+    closed = DayClose.objects.filter(day=day).first()
+    if request.method == "POST" and not closed:
+        counted, bad = {}, False
+        for key, value in request.POST.items():
+            if key.startswith("counted_") and len(key) == 11:
+                try:
+                    counted[key[8:]] = Decimal(value.strip() or "0")
+                except InvalidOperation:
+                    bad = True
+        if bad:
+            messages.error(request, _("Write the counted cash as a number."))
+        else:
+            try:
+                ledger.close_day(day, counted, user=request.user, note=request.POST.get("note", ""))
+            except ValidationError as exc:
+                messages.error(request, " ".join(exc.messages))
+            else:
+                messages.success(request, _("The day is closed. It can no longer change."))
+                return redirect(f"{reverse('finance:day_close')}?day={day.isoformat()}")
+    moves, start = ledger.day_totals(day), ledger.opening(day)
+    currencies = sorted(set(moves) | set(start) | {ClinicSettings.get().default_currency})
+    zero = dict.fromkeys(ledger.MOVES, Decimal("0"))
+    rows = [{"currency": c, "opening": start.get(c, Decimal("0")), **zero, **moves.get(c, {}),
+             "expected": ledger.expected(start.get(c, Decimal("0")), {**zero, **moves.get(c, {})})} for c in currencies]
+    return render(request, "finance/day_close.html", {"day": day, "rows": rows, "closed": closed,
+                                                       "nav_active": "finance"})
 
 
 @admin_only

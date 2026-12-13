@@ -23,7 +23,7 @@
       <span class="tl-what"><strong>{% translate "Lead received" %}</strong> {{ o.source|default:"" }}{% if o.campaign_name %} · {{ o.campaign_name }}{% endif %}</span>
     {% elif item.kind|slice:":6" == "quote_" %}
       <span class="tl-what"><strong>{% if item.kind == "quote_created" %}{% translate "Preventiv started" %}{% elif item.kind == "quote_sent" %}{% translate "Preventiv sent" %}{% elif item.kind == "quote_accepted" %}{% translate "Preventiv accepted" %}{% else %}{% translate "Preventiv declined" %}{% endif %}</strong>
-        <a href="{% url 'quotations:version' o.pk %}">{{ o.display_ref }}</a>{% if o.decision_note %} · {{ o.decision_note }}{% endif %}</span>
+        {% if modules.preventiva %}<a href="{% url 'quotations:version' o.pk %}">{{ o.display_ref }}</a>{% else %}{{ o.display_ref }}{% endif %}{% if o.decision_note %} · {{ o.decision_note }}{% endif %}</span>
     {% elif item.kind == "visit_planned" or item.kind == "visit_done" %}
       <span class="tl-what"><strong>{% if item.kind == "visit_done" %}{% translate "Visit done" %}{% else %}{% translate "Visit added" %}{% endif %}</strong>
         <a href="{% url 'visits:edit' o.pk %}">{{ o.label }}</a>{% if o.date %} · {{ o.date|date:"d.m.Y" }}{% endif %}</span>

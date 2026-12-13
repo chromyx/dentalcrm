@@ -48,6 +48,7 @@ def test_klinika_new_patient_to_receipt_and_patient_file(owner, live_server, siz
     assert owner.input_value("[name=paid]") == "3000"  # paid now follows what is left
     fits(owner, size)
     owner.locator("#p-form button.k-save-btn[value=pay]:visible").first.click()
+    owner.locator("button[value=save_payment]").click()  # F1c review: Check, then Save what was checked
     owner.wait_for_url(re.compile(r"/klinika/receipt/\d+/"))
     assert "3,000" in owner.content() or "3.000" in owner.content()
     fits(owner, size)
