@@ -12,6 +12,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import secrets as crypto
+from apps.core.storage import private_storage
 
 
 def doctor_of(user):
@@ -155,11 +156,19 @@ class LabMailbox(models.Model):
     trusted_receiver = models.CharField(_("receiving mail server"), max_length=120, default="mx.google.com", blank=True,
                                         help_text=_("The server that checks the lab's mail (its name in "
                                                     "Authentication-Results). Gmail: mx.google.com."))
+    # L2: this clinic's prefix on its scan order codes (e.g. DRM-7K4QX9MB-T). Scans are filed only by an order code
+    # with it; empty = no scan is filed by itself.
+    scan_prefix = models.CharField(_("prefix of the scan order codes"), max_length=5, blank=True,
+                                   help_text=_("2 to 5 letters, only this clinic's. Empty: scans wait for a check."))
     last_error = models.CharField(max_length=300, blank=True)
     last_checked = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return "Lab mailbox"
+
+    @property
+    def scans_ready(self):
+        return bool(self.senders.strip() and len(self.scan_prefix.strip()) >= 2)
 
     @property
     def bills_ready(self):
@@ -204,3 +213,85 @@ class LabMessage(models.Model):
 
     def __str__(self):
         return self.subject
+
+
+class ScanOrder(models.Model):
+    """L2: a scan or X-ray asked from the lab for one visit. Its opaque code (no name, no phone) is the only thing a
+    scan is filed by: the lab writes it on the delivery. Cancelled orders file nothing."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("Waiting for the scan")
+        RECEIVED = "received", _("Scan received")
+        CANCELLED = "cancelled", _("Cancelled")
+
+    code = models.CharField(_("order code"), max_length=24, unique=True, editable=False)
+    person = models.ForeignKey("people.Person", on_delete=models.PROTECT, related_name="scan_orders")
+    visit = models.ForeignKey("visits.Visit", on_delete=models.PROTECT, related_name="scan_orders")
+    doctor = models.ForeignKey(Doctor, null=True, blank=True, on_delete=models.PROTECT, related_name="scan_orders")
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        verbose_name = _("scan order")
+        verbose_name_plural = _("scan orders")
+
+    def __str__(self):
+        return self.code
+
+
+class ScanIntake(models.Model):
+    """L2: one scan e-mail (its Message-ID and attachment contents, handled once), the original kept privately. Filed
+    on a chart only by an exact, open order code of this clinic from the verified scan source; otherwise it waits with
+    the reason, and no chart changes until a person links it. Never a bill, a charge or a finished visit."""
+
+    class Status(models.TextChoices):
+        FILED = "filed", _("Filed")
+        REVIEW = "review", _("To check")
+        DISMISSED = "dismissed", _("Set aside")
+
+    REASONS = {
+        "source": _("Not from the verified scan address."),
+        "off": _("Scan orders are not set up (Settings → Lab mailbox)."),
+        "nocode": _("No order code in the e-mail."),
+        "codes": _("More than one order code in the e-mail."),
+        "badcode": _("The order code is not valid (mistyped?)."),
+        "clinic": _("The order code is another clinic's."),
+        "unknown": _("No order has this code."),
+        "cancelled": _("The order was cancelled."),
+        "received": _("The order already received its scan."),
+        "type": _("No file that can be kept (PDF, JPEG or PNG)."),
+        "known": _("This file is already on a chart: check it before it is filed again."),
+        "resent": _("The same e-mail came again with other attachments."),
+        "noid": _("The e-mail has no Message-ID: check it before it is filed."),
+        "unlinked": _("The link was undone: choose the right order."),
+    }
+
+    message_id = models.CharField(max_length=300)
+    content_hash = models.CharField(max_length=64, blank=True)
+    sender = models.CharField(max_length=200, blank=True)
+    subject = models.CharField(max_length=300, blank=True)
+    original = models.FileField(storage=private_storage, upload_to="lab-mail/", blank=True)  # the e-mail, byte for byte
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.REVIEW)
+    reason = models.CharField(max_length=20, blank=True)
+    detail = models.CharField(max_length=300, blank=True)  # the code or file concerned, never patient data
+    order = models.ForeignKey(ScanOrder, null=True, blank=True, on_delete=models.PROTECT, related_name="intakes")
+    documents = models.ManyToManyField("documents.Document", blank=True, related_name="+")
+    seen_at = models.DateTimeField(null=True, blank=True)  # the order's doctor opened it (the notice shows until then)
+    received_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-received_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["message_id", "content_hash"], name="one_scan_per_mail_content")]
+        verbose_name = _("lab scan received")
+        verbose_name_plural = _("lab scans received")
+
+    def __str__(self):
+        return self.subject or self.message_id
+
+    @property
+    def reason_text(self):
+        return self.REASONS.get(self.reason, "")

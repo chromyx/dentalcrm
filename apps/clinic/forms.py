@@ -55,7 +55,13 @@ class LabMailboxForm(forms.ModelForm):
 
     class Meta:
         model = LabMailbox
-        fields = ["active", "host", "username", "senders", "bill_senders", "bill_supplier", "trusted_receiver"]
+        fields = ["active", "host", "username", "senders", "scan_prefix", "bill_senders", "bill_supplier", "trusted_receiver"]
+
+    def clean_scan_prefix(self):
+        prefix = self.cleaned_data.get("scan_prefix", "").strip().upper()
+        if prefix and not (2 <= len(prefix) <= 5 and prefix.isascii() and prefix.isalpha()):
+            raise forms.ValidationError(_("2 to 5 letters (A–Z)."))
+        return prefix
 
     def clean(self):
         data = super().clean()

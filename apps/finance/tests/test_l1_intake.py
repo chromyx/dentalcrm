@@ -206,7 +206,10 @@ def test_a_scan_keeps_its_route():
     msg.set_content("Scan")
     msg.add_attachment(pdf("Skanim"), maintype="application", subtype="pdf", filename="ceph.pdf")
     record = file_message(msg.as_bytes())
-    assert isinstance(record, LabMessage) and record.person == arta and record.files == 1
+    from apps.clinic.models import ScanIntake
+
+    # L2: a scan goes to the scans (filed only by an order code, test_l2_scans.py), never to the bills
+    assert isinstance(record, ScanIntake) and list(Person.objects.all()) == [arta]
     assert not BillIntake.objects.exists() and not SupplierInvoice.objects.exists()
 
 
@@ -466,12 +469,13 @@ def test_a_bill_without_message_id_is_kept_once_for_review(job):
     assert not SupplierInvoice.objects.exists() and not ClinicCost.objects.exists() and untouched()[:3] == (1, 0, 0)
 
 
-def test_a_scan_without_message_id_is_left_as_before():
+def test_a_scan_without_message_id_is_never_a_bill():
     msg = EmailMessage()
     msg["From"], msg["Subject"] = "scan@lab.example", "Skanimi Arta"
     msg["Authentication-Results"] = "mx.example.com; dmarc=pass"
     msg.set_content("Scan")
-    assert file_message(msg.as_bytes()) is None and not BillIntake.objects.exists() and not Person.objects.exists()
+    held = file_message(msg.as_bytes())  # L2: kept once for a person (a scan), never a bill or a patient
+    assert held.reason == "noid" and not BillIntake.objects.exists() and not Person.objects.exists()
 
 
 @pytest.mark.django_db(transaction=True)

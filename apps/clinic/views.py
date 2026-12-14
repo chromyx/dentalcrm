@@ -16,6 +16,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
+from django.views.decorators.http import require_POST
 from weasyprint import HTML
 
 from apps.backups.views import owner_required, staff_member_required
@@ -23,7 +24,7 @@ from apps.catalogue.models import Service
 from apps.core.middleware import CSP
 from apps.core.models import ClinicSettings, ExchangeRate
 from apps.finance import ledger
-from apps.people.access import check, person_for, visible_people
+from apps.people.access import admin_only, check, is_admin, person_for, visible_people
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 from apps.quotations.pdf import _logo_data_uri
@@ -62,10 +63,16 @@ def home(request):
         f.wa_link, f.wa_sent = _whatsapp(f, clinic), sent.get(f.pk)
     rate = ExchangeRate.current()  # read from the Bank of Albania every weekday: older than a week means it stopped
     rate_old = rate is None or rate.effective_from < timezone.now() - timedelta(days=7)
-    lab = LabMessage.objects.filter(received_at__gte=timezone.now() - timedelta(days=3)).select_related("person")
+    from .models import ScanIntake
+
+    me = doctor_of(request.user)  # L2: a doctor sees their own new scans until opened; others the last three days'
+    filed = ScanIntake.objects.filter(status=ScanIntake.Status.FILED).select_related("order__person", "order__visit")
+    lab = visible_people(request, filed.filter(order__doctor=me, seen_at__isnull=True) if me else
+                         filed.filter(received_at__gte=timezone.now() - timedelta(days=3)), "order__person__")
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
-                                                "rate_old": rate_old, "lab": lab, "awaiting": awaiting})
+                                                "rate_old": rate_old, "lab": lab, "awaiting": awaiting,
+                                                "scans_waiting": len(_scans_for(request)[0]) if is_admin(request.user) else None})
 
 
 def _whatsapp(follow_up, clinic):
@@ -488,6 +495,87 @@ def doctors(request):
         messages.success(request, _("Doctors saved."))
         return redirect("clinic:doctors")
     return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})
+
+
+@require_POST
+def scan_order_new(request, visit_pk):
+    """L2: Visits tab → Order a scan: a code for the lab to write on the delivery (any role that can open the patient)."""
+    from . import scans
+
+    visit = get_object_or_404(Visit, pk=visit_pk)
+    check(request, visit.person)
+    try:
+        order = scans.new_order(visit, user=request.user)
+    except ValidationError as exc:
+        messages.error(request, errors_text(exc))
+    else:
+        messages.success(request, _("Scan order %(code)s: give this code to the lab with the request.") % {"code": order})
+    return redirect(reverse("people:detail", args=[visit.person_id]) + "?tab=visits")
+
+
+def scan_open(request, pk):
+    """L2: open a new scan from Klinika: the order's doctor's notice is gone, the chart opens on Documents."""
+    from . import scans
+    from .models import ScanIntake
+
+    intake = get_object_or_404(ScanIntake.objects.select_related("order__person", "order__doctor"), pk=pk,
+                               status=ScanIntake.Status.FILED)
+    check(request, intake.order.person)
+    scans.mark_seen(intake, request.user)
+    return redirect(reverse("people:detail", args=[intake.order.person_id]) + "?tab=documents")
+
+
+def _scans_for(request):
+    """(waiting, filed, open orders) this user may see: Owner-only patients stay the Owner's (people.access), also a
+    held scan whose reason names one of their order codes."""
+    from .models import ScanIntake, ScanOrder
+
+    orders = visible_people(request, ScanOrder.objects.select_related("person", "visit", "doctor"), "person__")
+    hidden = list(ScanOrder.objects.exclude(pk__in=orders.values("pk")).values_list("code", flat=True))
+    waiting = [i for i in ScanIntake.objects.filter(status=ScanIntake.Status.REVIEW)
+               if not (i.order_id and i.order.code in hidden) and not any(code in i.detail for code in hidden)]
+    filed = visible_people(request, ScanIntake.objects.filter(status=ScanIntake.Status.FILED)
+                           .select_related("order__person"), "order__person__")
+    return waiting, filed, orders.filter(status=ScanOrder.Status.OPEN)
+
+
+@admin_only
+def scans_page(request):
+    """Klinika → Lab scans (L2, Admin/Owner): scans waiting with their reason (Try again, Link to an order, Set aside),
+    the ones filed (Undo the link), and the orders still open (Cancel)."""
+    from . import scans
+    from .models import ScanIntake, ScanOrder
+
+    from apps.people.access import can_see
+
+    waiting, filed, orders = _scans_for(request)
+    sees = lambda person: can_see(request.user, person)  # noqa: E731
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        try:
+            if action == "cancel":
+                scans.cancel_order(get_object_or_404(orders, pk=request.POST.get("order") or 0))
+            else:
+                pk = int(request.POST.get("intake") or 0) if str(request.POST.get("intake", "")).isdigit() else 0
+                intake = next((i for i in waiting if i.pk == pk), None) or get_object_or_404(filed, pk=pk)
+                if action == "retry":
+                    intake = scans.retry(intake, request.user, sees)
+                elif action == "link":
+                    intake = scans.link(intake, request.POST.get("code", ""), request.user, sees)
+                elif action == "unlink":
+                    scans.unlink(intake, request.user, sees)
+                elif action == "dismiss":
+                    scans.dismiss(intake, request.user)
+                if action in ("retry", "link"):
+                    if intake.status == ScanIntake.Status.FILED:
+                        messages.success(request, _("Scan filed on %(code)s.") % {"code": intake.order})
+                    else:
+                        messages.warning(request, intake.reason_text)
+        except ValidationError as exc:
+            messages.error(request, errors_text(exc))
+        return redirect("clinic:scans")
+    return render(request, "clinic/scans.html", {"waiting": waiting, "filed": filed[:50], "orders": orders,
+                                                 "nav_active": "clinic"})
 
 
 @owner_required

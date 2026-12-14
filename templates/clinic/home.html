@@ -49,10 +49,13 @@
   {% endfor %}
 </section>
 {% endif %}
+{% if scans_waiting is not None %}<p class="small"><a href="{% url 'clinic:scans' %}">{% translate "Lab scans" %}</a>{% if scans_waiting %} · <span class="pill">{% blocktranslate count n=scans_waiting %}{{ n }} to check{% plural %}{{ n }} to check{% endblocktranslate %}</span>{% endif %}</p>{% endif %}
 {% if lab %}
 <section class="card">
   <h2>{% translate "New from the lab" %} <span class="count">{{ lab|length }}</span></h2>
-  {% for m in lab %}{% include "clinic/_lab_row.html" %}{% endfor %}
+  {% for s in lab %}<div class="lead-row">{{ s.received_at|date:"d.m H:i" }} · <a href="{% url 'clinic:scan_open' s.pk %}">{{ s.order.person.display_name }}</a> · {{ s.order.visit.label }} · {{ s.order.code }}
+    <a class="btn small" href="{% url 'clinic:scan_open' s.pk %}">{% translate "Open the chart" %}</a> <a class="btn small" href="{% url 'visits:edit' s.order.visit_id %}">{% translate "Open the visit" %}</a>
+    {% if s.detail %}<div class="muted small">{% translate "Not stored (open the lab's e-mail)" %}: {{ s.detail }}</div>{% endif %}</div>{% endfor %}
 </section>
 {% endif %}
 {% if appointments %}

@@ -288,7 +288,7 @@ def person_detail(request, pk):
         from apps.finance.services import visit_money, visits_summary
 
         visits = list(person.visits.select_related("doctor", "quotation_version", "receipt")
-                      .prefetch_related("items__doctor", "payments"))
+                      .prefetch_related("items__doctor", "payments", "scan_orders"))
         visits.sort(key=lambda v: (v.date or _date.max, v.number), reverse=True)  # newest first, planned ones on top
         for v in visits:
             v.money = visit_money(v)
@@ -313,6 +313,9 @@ def person_detail(request, pk):
         context["phase_plans"] = [plan_progress(p, visits) for p in person.treatment_plans.prefetch_related("phases")]
         context["plan_key"] = uuid.uuid4().hex
         context["unlinked_visits"] = [v for v in visits if not v.phase_id]
+        from apps.clinic.models import LabMailbox
+
+        context["scans_on"] = LabMailbox.get().scans_ready  # L2: "Order a scan" only once scan orders are set up
     if tab in ("money", "overview"):
         from apps.finance.services import summary
 

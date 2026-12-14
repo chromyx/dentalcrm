@@ -97,6 +97,8 @@
       {% elif not v.has_items %}<a class="btn small" href="{% url 'finance:payment_create' person.pk %}?visit={{ v.pk }}">+ {% translate "Payment" %}</a>{% endif %}
       {% if v.receipt %}<a class="btn small" href="{% url 'clinic:receipt' v.receipt.pk %}">{% translate "Receipt" %}</a>{% endif %}
       <a class="btn small" href="{% url 'finance:expense_create' person.pk %}?visit={{ v.pk }}">+ {% translate "Cost" %}</a>
+      {% if scans_on %}<form method="post" action="{% url 'clinic:scan_order_new' v.pk %}">{% csrf_token %}<button class="btn small" type="submit">+ {% translate "Order a scan" %}</button></form>{% endif %}
     </div>
+    {% for o in v.scan_orders.all %}<div class="small">{% translate "Scan order" %} <strong>{{ o.code }}</strong> · {{ o.get_status_display }}</div>{% endfor %}
   </div>
 {% empty %}<p class="muted">{% translate "No visits yet." %}</p>{% endfor %}

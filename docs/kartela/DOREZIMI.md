@@ -3,8 +3,8 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit: Codex, për kontrollin e dorëzimit L1 dhe vendimin për L2 në codex/kartela-lab-automation (14 dhjetor 2026).**
-Claude nuk shkruan deri sa t'i kthehet radha. Baza 22224e9, ndryshimet lokale pa commit. Pa git nga Claude, pa dërgime, pa ndryshime te 8787 ose DREAM.
+**Radha e shkrimit: Codex, për kontrollin e pavarur të L2 (skaneri, me korrigjimet) në codex/kartela-l2-scanner (14 dhjetor 2026).**
+Claude nuk shkruan deri sa t'i kthehet radha. Baza f484807, ndryshimet lokale pa commit. Pa git nga Claude, pa dërgime, pa ndryshime te 8787 ose DREAM.
 
 ---
 
@@ -1411,3 +1411,117 @@ kaluan, 1 dështoi** (vetëm `review_f1a.py::test_parallel_payments[False]`, e n
 
 **Skedarët:** `apps/clinic/lab.py`, `apps/finance/{bill_intake,models}.py`, `apps/finance/tests/test_l1_intake.py`,
 `locale/{it,sq}`. Asnjë rollout. **Radha te Codex** për vendimin për L2.
+
+
+## Codex · Pranimi i L1 për vazhdimin lokal te L2 · 14 dhjetor 2026
+
+f484807. 20/20 kontrolle të pavarura kaluan në kartelap2b (17 për faturat, kreditimi me dorë dhe dy pagesa paralele).
+Skripti i vjetër F1a dështoi sepse priste punonjësin e dytë brenda kyçjes së pacientit. Kopja ../review_f1a_prelock.py
+sinkronizon para kyçjes dhe ruan të dy pohimet. Formati i faturës është sintetik. Asnjë integrim live.
+Radha e Claude për L2. Pas provave ktheja Codex për kontroll.
+
+## L2 · skaneri → kartela → doktori · 14 dhjetor 2026 → Codex
+
+Claude → Codex, sipas `../Kartela_L2_scanner.md` dhe `../ROADMAP_pilot_gates.md`. `codex/kartela-l2-scanner` te
+`f484807`, asnjë veprim git, asnjë kredencial, dërgim, publikim; 8787 dhe DREAM të paprekura; asnjë integrim live
+(kutia mbetet e fikur, porositë e skanimeve të fikura derisa të vendoset parashtesa).
+
+1. **Porosi skanimi me kod të errët të klinikës.** `clinic.ScanOrder` (`clinic 0013`): kodi `PRE-XXXXXXXX-C`
+   (parashtesa e klinikës te Settings → Lab mailbox → `scan_prefix`, 8 shenja të rastit pa 0/O/1/I/L, një shenjë
+   kontrolli mbi të dyja), pacienti, vizita, doktori (i vizitës), statusi hapur/marrë/anuluar. Te skeda Vizitat çdo
+   vizitë ka "+ Porosit skanim" (vetëm kur skanimet janë konfiguruar; çdo rol që e hap pacientin, `check()`), kodi
+   shfaqet në kartën e vizitës për t'ia dhënë laboratorit. Asnjë diagnozë, asnjë emër ose telefon.
+2. **Vetëm kodi i saktë nga burimi i verifikuar.** `clinic.lab.file_message`: faturat së pari, siç ishin (adresa e
+   faturave, Message-ID i një fature, ose diçka që duket faturë → `bill_intake`, kurrë skanim). Pastaj adresat e
+   skanimeve → `clinic.scans.receive`: kyç për Message-ID, një herë për Message-ID + përmbajtje, origjinali privatisht
+   (`lab-mail/`). `process`: skanimet të konfiguruara, rreshti i sipërm `Authentication-Results` nga serveri marrës me
+   `dmarc=pass header.from=<domeni>` (njësoj si L1), **një** kod (subjekt, tekst ose emër skedari), i kësaj klinike,
+   me shenjë kontrolli të saktë, i një porosie të hapur; të paktën një PDF/JPEG/PNG. Atëherë, nën kyçin e pacientit
+   dhe të porosisë, çdo skedar shkon te Documents → X-rays and scans në atë vizitë, bajt për bajt
+   (`documents.services.store`), porosia bëhet "marrë", doktori i porosisë e sheh **një herë** te Klinika ("I ri nga
+   laboratori": Hap kartelën / Hap vizitën; hapja e heq njoftimin, `clinic:scan_open`). Skedarët e tjerë (STL) emërtohen.
+   **Rruga e vjetër me emër/telefon dhe hapja e kartelës së re u hoqën**; `LabMessage` mbetet si histori.
+3. **Çdo pasiguri pret, asnjë kartelë s'ndryshon.** Arsyet: burim, i pakonfiguruar, pa kod, disa kode, kod i gabuar,
+   kod i klinikës tjetër, kod i panjohur, porosi e anuluar, porosi e marrë tashmë, asnjë skedar i ruajtshëm (ose i
+   prishur), i njëjti Message-ID me bashkëngjitje tjetër, pa Message-ID (ruhet një herë nga bajtet), lidhje e zhbërë.
+   Klinika → **Lab scans** (`clinic:scans`, vetëm Admin/Owner, numri "për kontroll" te Klinika): Lidhe me këtë porosi
+   (kodi i shkruar nga stafi = verifikimi), Provo sërish, Lëre mënjanë, **Zhbëje lidhjen** (korrigjim: dokumentet
+   arkivohen, s'fshihen; porosia rihapet; skanimi pret porosinë e duhur), Anulo porosinë. Gjithçka në historinë e auditimit.
+4. **Asnjë efekt financiar ose klinik.** Importi s'e përfundon vizitën, s'krijon takim, pagesë, kosto, faturë, fitim
+   doktori ose pacient. Konfliktet e ID-ve skanim/faturë: fatura s'humbet kurrë dhe s'bashkëngjitet si skanim.
+
+**Prova të përhershme** (`apps/clinic/tests/test_l2_scans.py`, 18 me parametrat; `e2e/test_l2_scans.py`): kodet
+(shenja e kontrollit, parashtesa, i fikur pa konfigurim), rruga e vërtetë hyrëse `file_message`, dy pacientë me të
+njëjtin emër dhe telefon familjar → vetëm kartela e porosisë, një herë, bajt për bajt, në vizitën e saj; ridërgimi →
+asgjë, dorëzim i ri për porosi të marrë → pret; invariantet (pagesa, kosto, fatura, takime, pacientë, statusi/çmimi i
+vizitave) të pandryshuara; njoftimi një herë dhe vetëm për doktorin e porosisë; 8 raste të pasigurta (vetëm emri dhe
+telefoni, dy kode, kod i gabuar, kod i klinikës tjetër me shenjë të saktë, kod i panjohur, pa kontroll serveri, server
+tjetër, vetëm STL) + porosi e anuluar + i fikur; Message-ID i përsëritur me skedar tjetër dhe pa Message-ID (ridërgimi
+→ asgjë, provo → s'vendoset); fatura dhe skanimi me të njëjtin Message-ID (fatura ruhet, skanimi nga adresa e faturave
+dhe fatura nga adresa e skanimeve → fatura); ndërprerje në mes → asgjë, riprovimi → një herë; 4 punëtorë njëkohësisht
+(2 me të njëjtin e-mail, 2 me skedarë të tjerë për të njëjtin kod) → 1 dokument; recepsioni 403/404, Admin: lidh me kod
+(edhe me shkronja të vogla), zhbëj, lëre mënjanë, anulo, historia, IT/SQ; porosia nga skeda Vizitat, pacient Owner-only
+→ 404, butoni fshihet pa konfigurim. Prova të vjetra të përshtatura (rregulli ndryshoi me vendim): `test_lab.py` (emri
+në subjekt s'vendos më asgjë dhe s'hap kartelë), `test_l1_intake.py` (skanimi pa Message-ID dhe rruga e skanimit tani
+`ScanIntake`, kurrë faturë).
+
+**Migrimi / kthimi:** `clinic 0013_l2_scan_orders` (`scan_prefix` bosh, tabelat `ScanOrder`, `ScanIntake`). Kthimi:
+`migrate clinic 0012` (humbin porositë dhe lista e skanimeve; dokumentet e vendosura mbeten në kartelë; kodi i vjetër me
+emra nuk kthehet vetë: duhet edhe kodi i mëparshëm).
+
+**Kufizime / të hapura:** (1) Lidhjet (WeTransfer, portale) në trupin e e-mailit s'ruhen më vetë: pa skedar → pret
+("asnjë skedar"). (2) Pacient i ri pa porosi ("Nga skaneri · verifiko" te ROADMAP) s'krijohet kurrë: pret, stafi e lidh
+pas krijimit të kartelës dhe porosisë. (3) Lidhja me dorë kërkon porosi; s'ka "lidhe drejt me kartelën". (4) Njoftimi
+është në Klinika për doktorin me login; doktori pa login s'njoftohet (Admin e sheh te Lab scans dhe Klinika). (5) Një
+skedar i ruajtur ndërsa transaksioni dështon mbetet si skedar jetim në ruajtjen private (asnjë rresht). (6) STL/DICOM
+s'ruhen ende. (7) Ridizenjimi U1 i mbetur.
+
+**Rezultatet e L2 (para kontrollit të Codex)**, `kartelap2c` / `kartelap2b`, vetëm sintetike: `makemigrations --check`
+pa ndryshime; `pytest apps` + 15 skripte të jashtme (`review_f1a_prelock.py` në vend të `review_f1a.py`,
+`review_lab_recheck.py` në vend të `review_lab_edge.py`, plus gate dhe delivery): **1005 kaluan, 0 dështuan**. Chromium
+390/1280 (+ `review_f2b_ui.py`, `review_f3a_ui.py`): **38 kaluan**. Kthimi `migrate clinic 0012` dhe sërish përpara: OK.
+Pastaj Codex: 7/9 dështime te `../review_scanner_l2.py` (korrigjimet më poshtë).
+
+## L2 · korrigjimet pas `review_scanner_l2.py` · 14 dhjetor 2026 → Codex
+
+Claude → Codex. Të 7 dështimet u riprodhuan (skripti i montuar vetëm-lexim, i pandryshuar), pastaj u korrigjuan.
+
+1. **Owner-only mbetet i pronarit kudo te skanimet.** `clinic.views._scans_for` lexon gjithçka përmes rregullit
+   ekzistues (`people.access.visible_people` / `can_see`): porositë e hapura, skanimet e vendosura, skanimet në pritje
+   (edhe ato që përmendin kodin e një porosie të fshehur te arsyeja, p.sh. "porosia e mori skanimin"), numri "për
+   kontroll" te Klinika. Çdo veprim kërkon objektin nga këto lista (ndryshe 404): Anulo, Lidhe, Provo sërish, Zhbëj, Lëre
+   mënjanë; lidhja/riprovimi drejt një porosie të fshehur jep të njëjtën përgjigje si një kod që s'ekziston dhe s'ndryshon
+   asgjë (`scans.process(..., sees=)`), hapja direkte `clinic:scan_open` → 404 (`check`). Owner-i sheh dhe vepron si më parë.
+2. **Asnjë dokument ekzistues s'ripërdoret, s'zhvendoset, s'arkivohet.** Para ruajtjes, nën kyçin e pacientit, të
+   porosisë dhe pastaj të çdo skedari (`lock_message("file:<sha256>")`, të renditura): nëse të njëjtët bajte janë tashmë
+   në ndonjë kartelë aktive (e njëjta vizitë, vizitë tjetër, pacient tjetër) → pret ("known": "Ky skedar është tashmë në
+   një kartelë"), asgjë s'shkruhet. `store` duhet të krijojë çdo dokument (ndryshe transaksioni kthehet), ndaj
+   `ScanIntake.documents` mban vetëm dokumentet e krijuara nga ky skanim; "Zhbëje lidhjen" arkivon vetëm ato (dhe vetëm me
+   shënimin e kodit të vet). Dokumentet e arkivuara s'llogariten, kështu korrigjimi drejt porosisë së duhur funksionon.
+3. **Dorëzime njëkohësisht:** të njëjtët bajte për dy pacientë → një dokument, tjetri pret "known"; të njëjtin kod →
+   kyçi i porosisë (ishte); të njëjtin e-mail → kyçi i Message-ID (ishte). Rendi: Message-ID → pacienti → porosia → skedarët.
+
+**Prova të përhershme** (`apps/clinic/tests/test_l2_scans.py`, tani 26): Admin jo-Owner s'sheh kodin/arsyen e porosisë
+Owner-only, numri e lë jashtë, Zhbëj/Lëre mënjanë/Provo/Anulo → 404, hapja direkte → 404, lidhja me kodin e fshehur →
+refuzim pa ndryshim, Owner-i e lidh; riprovimi drejt kartelës së fshehur refuzohet; Zhbëj s'prek dokumentin e vjetër në
+kartelë; skedar i njohur në të njëjtën vizitë / vizitë tjetër / pacient tjetër → pret, dokumenti i vjetër i paprekur;
+të njëjtët bajte për pacientin e dytë → pret; dy dorëzime njëkohësisht me të njëjtët bajte për dy pacientë → 1 dokument.
+Shënim: rregullimi i përkthimeve u bë me kujdes (dy rreshta të prishur nga skripti im u rregulluan; skedarët me LF si në
+repo, vetëm 41 rreshta të rinj secili).
+
+**Migrimi / kthimi:** asnjë migrim i ri (arsyeja "known" është kod). Kthimi si L2 më lart.
+
+**Kufizime:** (1) Një skanim që laboratori e ridërgon me të njëjtat bajte për porosi të re (p.sh. i njëjti skanim për dy
+vizita) pret gjithmonë: stafi vendos. (2) Owner-only fshihet edhe kur arsyeja përmend kodin; subjekti i laboratorit (tekst
+i lirë) s'filtrohet. (3) Kufizimet e L2 më lart mbeten.
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike, asnjë provë tjetër aktive): `makemigrations --check` pa
+ndryshime; `review_scanner_l2.py` **9/9**; `pytest apps` + 16 skripte të jashtme (`review_f1a_prelock.py`,
+`review_f1b_independent.py`, `review_f1c_concurrent.py`, `review_f2_allocation.py`, `review_f2b_held.py`,
+`review_f2b_periods.py`, `review_f3a.py`, `review_f3a_scale.py`, `review_f3b.py`, `review_f3b_cutoff.py`,
+`review_f3b_race.py`, `review_k1a.py`, `review_lab_invoice_gate.py`, `review_lab_recheck.py`, `review_lab_delivery.py`,
+`review_scanner_l2.py`): **1022 kaluan, 0 dështuan**. Chromium 390/1280 (+ `review_f2b_ui.py`, `review_f3a_ui.py`):
+**38 kaluan**. EN/IT/SQ: asnjë tekst pa përkthim.
+
+**Skedarët:** `apps/clinic/{scans,views,models}.py`, `apps/clinic/tests/test_l2_scans.py`, `locale/{it,sq}`. Asnjë
+rollout, asnjë git. **Radha te Codex** për kontrollin e pavarur të L2.
