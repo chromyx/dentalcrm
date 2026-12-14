@@ -30,6 +30,7 @@
 <nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
   <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments and packages" %}</small></a>
   <a href="{% url 'clinic:doctors' %}"><span class="ico">🩺</span><strong>{% translate "Doctors" %}</strong><small>{% translate "Picked in Klinika and printed on receipts" %}</small></a>
+  <a href="{% url 'clinic:chairs' %}"><span class="ico">💺</span><strong>{% translate "Chairs" %}</strong><small>{% translate "No two appointments on one chair at a time" %}</small></a>
   <a href="{% url 'catalogue:texts' %}"><span class="ico">📝</span><strong>{% translate "Preventiv texts" %}</strong><small>{% translate "English and Italian, used on every PDF" %}</small></a>
   <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
   <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>
@@ -40,7 +41,8 @@
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
   {% if modules.meta %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
   <a href="{% url 'finance:agreements' %}"><span class="ico">🤝</span><strong>{% translate "Doctor agreements" %}</strong><small>{% translate "How doctors are paid: a preview" %}</small></a>
-  <a href="{% url 'clinic:whatsapp' %}"><span class="ico">💬</span><strong>WhatsApp</strong><small>{% translate "Klinika reminders sent by themselves" %}</small></a>
+  <a href="{% url 'clinic:messaging' %}"><span class="ico">✉️</span><strong>{% translate "Messages" %}</strong><small>{% translate "Confirmations and reminders sent by themselves" %}</small></a>
+  <a href="{% url 'clinic:whatsapp' %}"><span class="ico">💬</span><strong>WhatsApp</strong><small>{% translate "The number and templates for automatic messages" %}</small></a>
   <a href="{% url 'core:system_check' %}"><span class="ico">🩺</span><strong>{% translate "System check" %}</strong><small>{% translate "Backups, Meta, Google, WhatsApp, lab: working or not" %}</small></a>
   <a href="{% url 'clinic:lab' %}"><span class="ico">🦷</span><strong>{% translate "Lab mailbox" %}</strong><small>{% translate "Scans from the lab filed on the patient" %}</small></a>
   <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>{% translate "Calendar" %}</strong><small>{% translate "Visits and calls on your phone" %}</small></a>

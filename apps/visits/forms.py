@@ -131,12 +131,26 @@ def row_data(formset):
 
 
 
+def _chairs(form):
+    """K1b: the chair box only when the clinic has chairs (Settings → Chairs); a switched-off one stays on its rows."""
+    from apps.clinic.models import Chair
+
+    current = form.instance.chair_id if form.instance.pk else None
+    form.fields["chair"].queryset = Chair.objects.filter(Q(active=True) | Q(pk=current))
+    if not form.fields["chair"].queryset.exists():
+        del form.fields["chair"]
+
+
 class AppointmentForm(forms.ModelForm):
     class Meta:
         model = Appointment
-        fields = ["starts_at", "duration_minutes", "what", "status", "notes"]
+        fields = ["starts_at", "duration_minutes", "chair", "what", "status", "notes"]
         widgets = {"starts_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
                    "duration_minutes": forms.NumberInput(attrs={"min": 5, "step": 5})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _chairs(self)
 
 
 class BookForm(forms.ModelForm):
@@ -146,7 +160,7 @@ class BookForm(forms.ModelForm):
 
     class Meta:
         model = Appointment
-        fields = ["starts_at", "duration_minutes", "what", "notes"]
+        fields = ["starts_at", "duration_minutes", "chair", "what", "notes"]
         widgets = AppointmentForm.Meta.widgets
 
     def __init__(self, *args, **kwargs):
@@ -155,4 +169,5 @@ class BookForm(forms.ModelForm):
 
         self.fields["doctor"].queryset = Doctor.objects.filter(active=True)
         self.fields["doctor"].required = self.fields["doctor"].queryset.exists()
-        self.order_fields(["doctor", "starts_at", "duration_minutes", "what", "notes"])
+        _chairs(self)
+        self.order_fields(["doctor", "starts_at", "duration_minutes", "chair", "what", "notes"])

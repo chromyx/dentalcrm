@@ -67,6 +67,7 @@ def save_visit(visit, rows, language=None, fill_prices=True):
 
     if visit.person_id:  # F3b: the patient first, like payments, so a confirmation between doctors reads a settled file
         ledger._lock_person(visit.person)
+    check_new_doctor(visit)  # K1b: another doctor only where that doctor is free
     if visit.status == Visit.Status.DONE and visit.done_at is None:
         visit.done_at = timezone.now()
     elif visit.status != Visit.Status.DONE:
@@ -210,26 +211,117 @@ def for_today(days=14):
     return {"all": to_update + list(upcoming.order_by("date")), "to_update": to_update}
 
 
+# ---------- K1b: one calendar without double bookings ----------
+CAL_LOCK = 0x4B43  # namespace of the calendar's advisory locks (patient, doctor, chair)
+
+
+def version(appointment):
+    """What a page remembers of the appointment it showed: a save from an older page is refused (two desks)."""
+    return str(int(appointment.updated_at.timestamp() * 1_000_000)) if appointment.pk and appointment.updated_at else ""
+
+
+def clashes(appointment):
+    """The planned appointments overlapping this one on its patient, its visit's doctor or its chair. Cancelled,
+    done and no-show appointments free their time."""
+    from datetime import timedelta
+
+    from django.db.models import DateTimeField, DurationField, ExpressionWrapper, F, Q
+
+    from .models import Appointment
+
+    visit = appointment.visit
+    who = Q(visit__person_id=visit.person_id)
+    if visit.doctor_id:
+        who |= Q(visit__doctor_id=visit.doctor_id)
+    if appointment.chair_id:
+        who |= Q(chair_id=appointment.chair_id)
+    length = ExpressionWrapper(F("duration_minutes") * timedelta(minutes=1), output_field=DurationField())
+    end = appointment.starts_at + timedelta(minutes=appointment.duration_minutes)
+    found = (Appointment.objects.filter(who, status=Appointment.Status.PLANNED, starts_at__lt=end,
+                                        visit__archived_at__isnull=True)
+             .annotate(ends=ExpressionWrapper(F("starts_at") + length, output_field=DateTimeField()))
+             .filter(ends__gt=appointment.starts_at).select_related("visit", "chair"))
+    return list(found.exclude(pk=appointment.pk) if appointment.pk else found)
+
+
+def _clash_text(appointment, others):
+    visit, parts = appointment.visit, []
+    for other in others:
+        what = (_("the patient") if other.visit.person_id == visit.person_id else
+                _("the doctor") if visit.doctor_id and other.visit.doctor_id == visit.doctor_id else _("the chair"))
+        start = timezone.localtime(other.starts_at)
+        parts.append(f"{start:%d.%m %H:%M}–{timezone.localtime(other.ends_at):%H:%M} ({what})")
+    return _("This time overlaps another planned appointment: %(list)s. Choose another time, doctor or chair. Nothing "
+             "was saved.") % {"list": ", ".join(parts)}
+
+
+def _calendar_lock(keys):
+    """The calendar's advisory locks (until the transaction ends), always in the same order so two desks never deadlock."""
+    import zlib
+
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        for key in sorted(keys):
+            cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [CAL_LOCK, zlib.crc32(key.encode()) - 2**31])
+
+
+def check_new_doctor(visit):
+    """K1b: a visit given to another doctor keeps its planned appointments only if that doctor is free at those times
+    (under the new doctor's calendar lock); otherwise nothing is saved."""
+    old = Visit.all_objects.filter(pk=visit.pk).values_list("doctor_id", flat=True).first() if visit.pk else None
+    if not visit.pk or not visit.doctor_id or visit.doctor_id == old:
+        return
+    _calendar_lock({f"doctor:{visit.doctor_id}"})
+    for appointment in visit.appointments.filter(status="planned"):
+        appointment.visit = visit  # as it will be: with the new doctor
+        if others := clashes(appointment):
+            raise ValidationError(_clash_text(appointment, others))
+
+
+@transaction.atomic
+def save_appointment(appointment, page_version=None):
+    """Every way an appointment is booked, moved, edited, cancelled or planned again. Under the calendar locks of its
+    patient, doctor and chair (two desks booking the same time wait for each other, then the second sees the first):
+    a planned appointment never overlaps another one of the same patient, doctor or chair. A page opened before
+    someone else changed this appointment saves nothing (page_version). Returns the visit."""
+    from .models import Appointment
+
+    visit = appointment.visit
+    _calendar_lock({f"person:{visit.person_id}"} | ({f"doctor:{visit.doctor_id}"} if visit.doctor_id else set()) | (
+        {f"chair:{appointment.chair_id}"} if appointment.chair_id else set()))
+    from apps.people.models import Person
+
+    if Person.all_objects.filter(pk=visit.person_id, merged_into__isnull=False).exists():  # merged while this desk waited
+        raise ValidationError(_("This file was merged into another one. Open the patient again: nothing was saved."))
+    if appointment.pk:
+        current = Appointment.objects.select_for_update().get(pk=appointment.pk)
+        if page_version is not None and version(current) != page_version:
+            raise ValidationError(_("Someone changed this appointment meanwhile. Open it again: nothing was saved."))
+    if appointment.status == Appointment.Status.PLANNED and (others := clashes(appointment)):
+        raise ValidationError(_clash_text(appointment, others))
+    appointment.save()
+    return appointment_saved(appointment)
+
+
 @transaction.atomic
 def book(person, appointment, doctor=None):
     """Calendar → "+": the appointment goes into a new visit under the doctor, like Klinika's next appointment;
-    coming that day, Klinika fills in that visit."""
+    coming that day, Klinika fills in that visit. A clash saves neither."""
     visit = Visit.objects.create(person=person, number=next_number(person), status=Visit.Status.PROJECTED, doctor=doctor,
                                  currency="EUR" if person.international else "ALL", is_sample=person.is_sample)
     appointment.visit = visit
-    appointment.save()
-    return appointment_saved(appointment)
+    return save_appointment(appointment)
 
 
 @transaction.atomic
 def move_appointment(appointment, day):
-    """Calendar: an appointment dragged to another day keeps its time; the visit's dates follow."""
+    """Calendar: an appointment dragged to another day keeps its time; the visit's dates follow. A clash: not moved."""
     from datetime import datetime
 
     local = timezone.localtime(appointment.starts_at)
     appointment.starts_at = timezone.make_aware(datetime.combine(day, local.time()))
-    appointment.save()
-    return appointment_saved(appointment)
+    return save_appointment(appointment)
 
 
 def appointment_saved(appointment):

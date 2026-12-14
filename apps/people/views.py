@@ -520,8 +520,8 @@ def patient_import(request):
             else:
                 if request.POST.get("apply"):
                     result = importer.import_rows(rows)
-                    messages.success(request, _("%(created)s new patients, %(updated)s completed.") % {
-                        "created": result[0], "updated": result[1]})
+                    messages.success(request, _("%(created)s new patients, %(matched)s already here, %(review)s to check "
+                                                "in Duplicates, %(again)s imported before.") % result)
     return render(request, "people/patient_import.html", {
         "rows": rows, "result": result, "columns": importer.COLUMNS, "nav_active": "settings",
         "bad": [r for r in rows or [] if r[2]], "good": sum(1 for r in rows or [] if not r[2]),
@@ -545,6 +545,56 @@ def patient_import_template(request):
 
 
 @admin_only
+def duplicates(request):
+    """Settings → Data → Duplicates (K1b): files that may be one person (the same phone or the same name), and rows of
+    an import that wait (Owner). Nothing is joined here: "Compare and merge" opens the merge page to confirm; "Not the
+    same person" stops suggesting the pair. Owner-only files stay the Owner's."""
+    from collections import defaultdict
+
+    from django.core.exceptions import ValidationError
+
+    from . import importer
+    from .models import ImportRow, NotDuplicate
+
+    owner = request.user.is_superuser
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        try:
+            if action == "different":
+                a, b = (person_for(request, int(request.POST.get(k) or 0)) for k in ("first", "second"))
+                first, second = sorted((a, b), key=lambda p: p.pk)
+                NotDuplicate.objects.get_or_create(first=first, second=second, defaults={"decided_by": request.user})
+            elif owner and request.POST.get("choice"):
+                record = get_object_or_404(ImportRow, pk=request.POST.get("row") or 0)
+                choice, _sep, pk = request.POST["choice"].partition(":")
+                same = person_for(request, int(pk)) if pk.isdigit() else None
+                importer.resolve(record, choice, request.user, same)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+        return redirect("people:duplicates")
+    people = list(visible_people(request, Person.objects.filter(merged_into__isnull=True, patient__isnull=False)))
+    groups = defaultdict(set)
+    for p in people:
+        for phone in {p.phone, p.phone_alt} - {""}:
+            groups[("phone", phone)].add(p)
+        groups[("name", f"{p.first_name} {p.last_name}".strip().lower())].add(p)
+    decided = set(NotDuplicate.objects.values_list("first_id", "second_id"))
+    pairs, seen = [], set()
+    for (why, _key), members in groups.items():
+        members = sorted(members, key=lambda p: p.pk)
+        for i, a in enumerate(members):
+            for b in members[i + 1:]:
+                if (a.pk, b.pk) not in decided and (a.pk, b.pk) not in seen:
+                    seen.add((a.pk, b.pk))
+                    pairs.append({"a": a, "b": b, "why": why})
+    rows = []
+    if owner:
+        for record in ImportRow.objects.filter(status=ImportRow.Status.REVIEW):
+            rows.append({"row": record, "maybe": importer.candidates(importer._row(record.data))[1]})
+    return render(request, "people/duplicates.html", {"pairs": pairs[:100], "rows": rows, "nav_active": "settings"})
+
+
+@admin_only
 def person_merge(request, pk):
     """Join a duplicate file into this one (B7): search the other file, see both, confirm."""
     from django.core.exceptions import ValidationError
@@ -557,7 +607,7 @@ def person_merge(request, pk):
         other = person_for(request, int(other_pk), Person.objects.filter(merged_into__isnull=True))
     if request.method == "POST" and other:
         try:
-            services.merge(person, other)
+            services.merge(person, other, request.user)
         except ValidationError as exc:
             messages.error(request, exc.messages[0])
         else:

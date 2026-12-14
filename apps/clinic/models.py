@@ -8,6 +8,7 @@ import secrets
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -20,6 +21,23 @@ def doctor_of(user):
     if not getattr(user, "is_authenticated", False):
         return None
     return Doctor.objects.filter(user=user, active=True).first()
+
+
+class Chair(models.Model):
+    """K1b: a treatment chair (room) of the clinic. Two planned appointments never share one at the same time. A chair
+    that is no longer used is switched off, never deleted."""
+
+    name = models.CharField(_("name"), max_length=40, unique=True)
+    active = models.BooleanField(_("active"), default=True)
+    order = models.PositiveSmallIntegerField(_("order"), default=0)
+
+    class Meta:
+        ordering = ["order", "name"]
+        verbose_name = _("chair")
+        verbose_name_plural = _("chairs")
+
+    def __str__(self):
+        return self.name
 
 
 class Doctor(models.Model):
@@ -88,16 +106,19 @@ class Receipt(models.Model):
 
 
 class WhatsAppSettings(models.Model):
-    """The clinic's WhatsApp Business number (Meta's Cloud API) that sends the automatic Klinika reminders.
-    Only one row exists. Setup steps: docs/PLAN_KLINIKA.md "Automatic WhatsApp reminders"."""
+    """The clinic's WhatsApp Business number (Meta's Cloud API) for the automatic messages (N1: switched on in
+    Settings → Messages). Only one row exists. Setup steps: docs/PLAN_KLINIKA.md "Automatic WhatsApp reminders"."""
 
-    active = models.BooleanField(_("automatic reminders are on"), default=False)
     phone_number_id = models.CharField(_("phone number ID"), max_length=40, blank=True,
                                        help_text=_("From WhatsApp Manager → API setup (a number, not the phone number)."))
     token_encrypted = models.TextField(blank=True)
+    # N1: one Meta-approved template per kind of message, created in each language used (sq, it, en)
+    confirm_template = models.CharField(_("appointment confirmation template"), max_length=100, default="konfirmim_takimi")
+    reminder_template = models.CharField(_("appointment reminder template"), max_length=100, default="kujtese_takimi")
+    cancel_template = models.CharField(_("cancelled appointment template"), max_length=100, default="anulim_takimi")
+    aftercare_template = models.CharField(_("after-treatment template"), max_length=100, default="pas_trajtimit")
     checkup_template = models.CharField(_("check-up template"), max_length=100, default="kujtese_kontrolli")
     payment_template = models.CharField(_("payment template"), max_length=100, default="kujtese_pagese")
-    language = models.CharField(_("template language"), max_length=10, default="sq")
     last_error = models.CharField(max_length=300, blank=True)
     last_error_at = models.DateTimeField(null=True, blank=True)
 
@@ -115,11 +136,11 @@ class WhatsAppSettings(models.Model):
 
     @property
     def ready(self):
-        return bool(self.active and self.phone_number_id and self.token_encrypted)
+        return bool(self.phone_number_id and self.token_encrypted)
 
 
 class WhatsAppMessage(models.Model):
-    """One automatic reminder sent (or tried) by WhatsApp. One per follow-up, so nobody gets the same reminder twice."""
+    """Before N1: one automatic reminder sent (or tried) by WhatsApp. Kept as history; N1 writes `Message`."""
 
     follow_up = models.OneToOneField("people.FollowUp", on_delete=models.CASCADE, related_name="whatsapp_message")
     phone = models.CharField(max_length=20)
@@ -295,3 +316,146 @@ class ScanIntake(models.Model):
     @property
     def reason_text(self):
         return self.REASONS.get(self.reason, "")
+
+
+# ---------- N1: automatic messages to patients ----------
+
+class MessagingSettings(models.Model):
+    """Settings → Messages (Owner): what the CRM sends by itself, on which channels, when and how often it retries.
+    Only one row; everything is off until switched on. Real sending also needs MESSAGES_LIVE=true on the server:
+    without it every channel is the test channel and no message leaves the CRM."""
+
+    active = models.BooleanField(_("automatic messages are on"), default=False)
+    confirm = models.BooleanField(_("confirm each appointment when it is booked or moved"), default=True)
+    reminder_hours = models.PositiveSmallIntegerField(_("reminder, hours before the appointment"), default=24,
+                                                      help_text=_("0 = no reminder."))
+    reminder2_hours = models.PositiveSmallIntegerField(_("second reminder, hours before"), default=0,
+                                                       help_text=_("0 = none. For example 2."))
+    cancel_notice = models.BooleanField(_("tell the patient when an appointment they were told about is cancelled"),
+                                        default=True)
+    aftercare_days = models.PositiveSmallIntegerField(_("after treatment, a message this many days later"), default=0,
+                                                      help_text=_("0 = none."))
+    checkups = models.BooleanField(_("check-up reminders set in Klinika"), default=True)
+    checkup_months = models.PositiveSmallIntegerField(
+        _("recurring check-up, months after the last finished visit"), default=0,
+        help_text=_("0 = only the check-ups set in Klinika. Never while the patient has a planned appointment."))
+    payments = models.BooleanField(_("payment reminders on the “pays the rest by” date"), default=True)
+    whatsapp = models.BooleanField("WhatsApp", default=False)
+    sms = models.BooleanField("SMS", default=False)
+    email = models.BooleanField(_("e-mail"), default=False)
+    fallback = models.BooleanField(_("if a channel surely failed, use another channel the patient agreed to"),
+                                   default=True)
+    sms_provider = models.CharField(_("SMS provider"), max_length=20, default="test", choices=[("test", _("Test only"))],
+                                    help_text=_("A real SMS provider is chosen by the owner and added later."))
+    send_from = models.TimeField(_("send from"), default="09:00")
+    send_until = models.TimeField(_("send until"), default="20:00")
+    time_zone = models.CharField(_("time zone"), max_length=40, default="Europe/Tirane")
+    max_tries = models.PositiveSmallIntegerField(_("tries per channel"), default=3,
+                                                 validators=[MinValueValidator(1), MaxValueValidator(10)])
+    retry_minutes = models.PositiveSmallIntegerField(_("first retry after (minutes)"), default=15,
+                                                     validators=[MinValueValidator(1)],
+                                                     help_text=_("Each further retry waits twice as long."))
+    clinic_key = models.CharField(max_length=32, default=new_token, editable=False)  # this clinic in providers' keys
+
+    def __str__(self):
+        return str(_("Messages"))
+
+    @classmethod
+    def get(cls):
+        obj, _created = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def channels(self):
+        return [c for c in Message.Channel.values if getattr(self, c)]
+
+
+class Message(models.Model):
+    """N1: one automatic message for one deadline. `key` says what it is for (the appointment and its time, the visit,
+    the reminder…), so the same deadline is never planned twice; a moved appointment gets a new key and the old
+    message is cancelled. Checked again just before it goes; a message whose result is not known is never sent again
+    by itself."""
+
+    class Kind(models.TextChoices):
+        CONFIRM = "confirm", _("Appointment confirmation")
+        REMINDER = "reminder", _("Appointment reminder")
+        CANCEL = "cancel", _("Appointment cancelled")
+        AFTERCARE = "aftercare", _("After treatment")
+        CHECKUP = "checkup", _("Check-up")
+        PAYMENT = "payment", _("Payment reminder")
+
+    class Channel(models.TextChoices):
+        WHATSAPP = "whatsapp", "WhatsApp"
+        SMS = "sms", "SMS"
+        EMAIL = "email", _("e-mail")
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Waiting")
+        SENDING = "sending", _("Sending")
+        SENT = "sent", _("Accepted by the provider")
+        DELIVERED = "delivered", _("Delivered")
+        FAILED = "failed", _("Failed")
+        UNKNOWN = "unknown", _("Result unknown")
+        CANCELLED = "cancelled", _("Cancelled")
+
+    class Reason(models.TextChoices):
+        OFF = "off", _("switched off")
+        ARCHIVED = "archived", _("patient archived")
+        CONSENT = "consent", _("no consent or no contact")
+        LATE = "late", _("too late")
+        CANCELLED = "cancelled", _("appointment cancelled")
+        MOVED = "moved", _("appointment moved")
+        OVER = "over", _("appointment over")
+        DUPLICATE = "duplicate", _("another appointment the same day")
+        PAID = "paid", _("nothing left to pay")
+        CLOSED = "closed", _("reminder closed")
+        STAFF = "staff", _("cancelled by staff")
+        STOPPED = "stopped", _("stopped while sending")
+        GONE = "gone", _("no longer needed")
+
+    key = models.CharField(max_length=120, unique=True)
+    kind = models.CharField(_("kind"), max_length=10, choices=Kind.choices)
+    # a patient is archived, never deleted; only sample data is deleted, and its messages with it
+    person = models.ForeignKey("people.Person", on_delete=models.CASCADE, related_name="messages")
+    appointment = models.ForeignKey("visits.Appointment", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    visit = models.ForeignKey("visits.Visit", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    follow_up = models.ForeignKey("people.FollowUp", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    due_at = models.DateTimeField(_("due"), db_index=True)
+    expires_at = models.DateTimeField(_("not after"))
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reason = models.CharField(max_length=10, choices=Reason.choices, blank=True)
+    channel = models.CharField(_("channel"), max_length=10, choices=Channel.choices, blank=True)
+    language = models.CharField(max_length=2, blank=True)
+    to = models.CharField(max_length=200, blank=True)
+    text = models.TextField(blank=True)  # as sent: name, clinic, date and time or amount; never treatments
+    tries = models.PositiveSmallIntegerField(default=0)  # on the current channel
+    retried_at = models.DateTimeField(null=True, blank=True)  # "Try again" by staff: earlier failed channels may be tried
+    next_try_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    provider_id = models.CharField(max_length=120, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["due_at", "pk"]
+        verbose_name = _("message")
+        verbose_name_plural = _("messages")
+
+    def __str__(self):
+        return f"{self.get_kind_display()} · {self.due_at:%d.%m %H:%M}"
+
+
+class MessageAttempt(models.Model):
+    """One try to hand a message to a provider: the delivery history staff review."""
+
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="attempts")
+    at = models.DateTimeField(auto_now_add=True)
+    channel = models.CharField(max_length=10)
+    provider = models.CharField(max_length=20)  # test, meta, smtp
+    result = models.CharField(max_length=10)  # sent, retry, failed, unknown
+    provider_id = models.CharField(max_length=120, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["at", "pk"]

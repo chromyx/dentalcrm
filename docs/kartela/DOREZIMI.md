@@ -3,8 +3,8 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit: Codex, për kontrollin e pavarur të L2 (skaneri, me korrigjimet) në codex/kartela-l2-scanner (14 dhjetor 2026).**
-Claude nuk shkruan deri sa t'i kthehet radha. Baza f484807, ndryshimet lokale pa commit. Pa git nga Claude, pa dërgime, pa ndryshime te 8787 ose DREAM.
+**Radha e shkrimit: Codex, për kontrollin e pavarur të K1b (mbyllja) dhe N1 (mesazhet automatike) në codex/kartela-k1b (14 dhjetor 2026).**
+Claude nuk shkruan deri sa t'i kthehet radha. Baza 15e9fec, ndryshimet lokale pa commit. Pa git nga Claude, pa dërgime, pa ndryshime te 8787, preview ose DREAM.
 
 ---
 
@@ -1525,3 +1525,219 @@ ndryshime; `review_scanner_l2.py` **9/9**; `pytest apps` + 16 skripte të jashtm
 
 **Skedarët:** `apps/clinic/{scans,views,models}.py`, `apps/clinic/tests/test_l2_scans.py`, `locale/{it,sq}`. Asnjë
 rollout, asnjë git. **Radha te Codex** për kontrollin e pavarur të L2.
+
+
+## Codex · L2 → K1b · 14 dhjetor 2026
+
+L2 u verifikua në origin/codex/kartela-l2-scanner te 15e9fec. 1022 prova dhe 38 kontrolle Chromium kaluan.
+Kontrolli i pavarur review_scanner_l2.py kaloi 9/9 pas korrigjimeve. Pa aktivizim live.
+K1b sipas ROADMAP.md dhe ../ROADMAP_pilot_gates.md. Kalendar, përplasje me dy recepsionistë, zhvendosje
+dhe anulim, import Excel pa dublikime, bashkim i kontrolluar me histori. Ruaj të drejtat, lidhjet me vizitat,
+planet dhe skanimet, dokumentet, pagesat dhe kreditin sipas monedhës. Ridizenjimi në fund. Pas provave ktheja
+radhën Codex për kontroll të pavarur.
+
+## K1b · kalendari, importi dhe bashkimi · 14 dhjetor 2026 → Codex
+
+Claude → Codex, sipas ROADMAP (P2 → K1), PROVAT dhe `../ROADMAP_pilot_gates.md`. `codex/kartela-k1b` te `15e9fec`,
+asnjë veprim git, kredencial, dërgim, publikim; 8787 dhe DREAM të paprekura. Ridizenjimi mbetet për U1.
+
+1. **Kalendari pa rezervime të dyfishta.** `clinic.Chair` (Cilësimet → Karriget, `clinic:chairs`, fiket, s'fshihet) dhe
+   `Appointment.chair` (opsionale; fusha shfaqet vetëm kur klinika ka karrige). `visits.services.save_appointment` është
+   rruga e vetme për rezervim (kalendari "+", `book`), zhvendosje (tërheqje, `move_appointment`), ndryshim
+   (`visits:appointment_edit`), anulim / rikthim në plan (`visits:appointment_status`) dhe takimin e ardhshëm të
+   Klinikës (`record_visit`): nën kyçet këshillimore të pacientit, doktorit (i vizitës) dhe karriges (të renditura), një
+   takim i planifikuar s'mbivendoset kurrë me një tjetër të planifikuar të të njëjtit pacient, doktor ose karrige
+   (`clashes`; i anuluar, i kryer, mungesë e lirojnë orën; ngjitur = i lirë). Refuzimi thotë ora dhe kush ("doktori",
+   "karrigia", "pacienti"), pa emrin e pacientit tjetër; asgjë s'ruhet (as vizita e re e rezervimit, as vizita e
+   Klinikës). Faqja e takimit mban `version`: një faqe e hapur para ndryshimit nga recepsioni tjetër s'ruan asgjë
+   ("Dikush e ndryshoi këtë takim ndërkohë"). Tërheqja në kalendar kthen 409 me arsyen.
+2. **Importi Excel që s'dublikon.** `people.ImportRow` (`people 0017`): çdo rresht mbahet nga gjurma e përmbajtjes
+   (`fingerprint`, unike) → e njëjta listë sërish = asgjë (edhe dy recepsione njëkohësisht). I njëjti pacient vetëm me
+   emër + mbiemër **dhe** datëlindje ose e-mail të njëjtë (plotëson vetëm fushat bosh); pacient i ri kur askush s'ka atë
+   telefon, e-mail ose emër; përndryshe (telefon familjar, emër i njëjtë, e-mail i njëjtë me emër tjetër) rreshti pret
+   te **Dublikatat** me arsyen, kurrë s'bashkohet vetë. Owner-i vendos: "I njëjtë me …" (vetëm një nga kandidatët e
+   treguar), "Pacient i ri", "Lëre mënjanë"; me autor dhe histori.
+3. **Dublikatat dhe bashkimi i kontrolluar.** Cilësimet → Të dhënat → **Dublikatat** (`people:duplicates`, Admin/Owner):
+   kartela me të njëjtin telefon ose emër (përmes `visible_people`: Owner-only mbetet i Owner-it), "Krahaso dhe bashko"
+   hap faqen ekzistuese të bashkimit për konfirmim, "Nuk është i njëjti person" (`people.NotDuplicate`) ndalon sugjerimin.
+   `people.services.merge`: kyç të dy pacientët (sipas pk), lexon sërish nën kyç (dy bashkime të kundërta njëkohësisht →
+   njëri refuzohet), lëviz çdo regjistrim duke shkruar **vetëm fushën e pacientit** (`update_fields`: vizitat, planet,
+   takimet, dokumentet, porositë e skanimeve, pagesat, kreditin, kostot, rreshtat e importit…); `Payment.save` lejon këtë
+   lëvizje edhe në ditë të mbyllur (paraja e ditës s'ndryshon); Owner-only mbetet Owner-only; historia ka çdo lëvizje dhe
+   ngjarjen "merged". Vizita mban doktorin e vet; bilancet dhe krediti sipas monedhës mbeten.
+
+**Prova të përhershme** (`apps/visits/tests/test_k1b.py`, 14; `e2e/test_k1b.py`, 390/1280): doktor/karrige/pacient i
+zënë → refuzim me arsyen, ngjitur dhe doktor tjetër → i lirë, asnjë vizitë e mbetur; anulimi liron, rikthimi në plan
+kontrollohet, dy herë = asgjë; tërheqja në konflikt → 409, ditë e lirë → 204; faqe e vjetër → refuzim; dy recepsione
+njëkohësisht (barrierë para kyçeve) → 1 takim, 1 vizitë; takimi i ardhshëm i Klinikës në konflikt → asgjë e ruajtur;
+importi dy herë + telefon familjar → pret, pastaj "Pacient i ri", importi i tretë asgjë; emër + datëlindje → i njëjti,
+vetëm emri → pret, "I njëjtë me" plotëson; rreshtat e importit vetëm për Owner-in; i njëjti import nga dy recepsione →
+çdo pacient një herë; dublikatat sugjerojnë, s'bashkojnë, fshehin Owner-only, "Nuk është i njëjti" mbahet; bashkimi ruan
+vizitën (me doktorin), takimin, planin, porosinë e skanimit, dokumentin, pagesat në ditë të mbyllur dhe kreditin EUR/ALL,
+Owner-only, historinë, dhe s'përsëritet; Admin s'bashkon Owner-only (404); dy bashkime të kundërta → një kartelë, asnjë
+vizitë e humbur. Provat e vjetra të importit (`test_product_part3.py`, 2) u përshtatën: emri + telefoni s'janë më provë,
+rreshti konfirmohet te Dublikatat.
+
+**Migrimi / kthimi:** `clinic 0014`, `visits 0010` (`Appointment.chair` bosh), `people 0017` (`ImportRow`,
+`NotDuplicate`). Kthimi: `migrate visits 0009`, `migrate people 0016`, `migrate clinic 0013` (humbin karriget e
+takimeve, rreshtat e importit dhe vendimet "s'është i njëjti"; pacientët, takimet dhe bashkimet e bëra mbeten).
+
+**Kufizime / vendime për pronarin:** (1) **Emri + telefoni** s'mjaftojnë për "i njëjti pacient" (prind dhe fëmijë me të
+njëjtin emër e telefon): rreshtat e tillë presin; pronari mund të vendosë ndryshe. (2) Ndryshimi i doktorit të vizitës
+(faqja e vizitës) s'rikontrollon takimet ekzistuese për konflikt. (3) Kalendari s'ka orar pune/pushime, as Google
+Calendar me orë të zëna. (4) Bashkimi s'rinumëron vizitat (dy "Vizita 1" mund të mbeten: numri i lidhur me gjysmat e
+preventivit); "doktori i pacientit" (vizita e parë) mund të ndryshojë pas bashkimit. (5) Importi i kartelave të letrës
+(`import_paper_cards`, i vjetër, i përfunduar) mbetet me rregullin e vjetër. (6) Dy rreshta të ndryshëm të së njëjtës
+familje të importuar njëkohësisht nga dy lista mund të krijojnë dy pacientë me të njëjtin telefon (Dublikatat i tregojnë).
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike, asnjë provë tjetër aktive): `makemigrations --check` pa
+ndryshime; `pytest apps` + 16 skripte të jashtme (`review_f1a_prelock.py`, F1b, F1c, F2, F2b ×2, F3a ×2, F3b ×3,
+`review_k1a.py`, `review_lab_invoice_gate.py`, `review_lab_recheck.py`, `review_lab_delivery.py`,
+`review_scanner_l2.py`): **1036 kaluan, 0 dështuan**. Chromium 390/1280 (+ `review_f2b_ui.py`, `review_f3a_ui.py`):
+**40 kaluan**. Kthimi `visits 0009`, `people 0016`, `clinic 0013` dhe sërish përpara: OK në `kartelap2c`. EN/IT/SQ:
+27 tekste të reja, asnjë pa përkthim.
+
+**Skedarët:** `apps/clinic/{models,apps,views,urls,services}.py`, `migrations/0014_…`; `apps/visits/{models,services,
+views,forms}.py`, `migrations/0010_…`, `tests/test_k1b.py`; `apps/people/{models,apps,importer,services,views,urls}.py`,
+`migrations/0017_…`, `tests/test_product_part3.py`; `apps/finance/models.py` (`Payment.save`, vetëm fusha e pacientit);
+`templates/clinic/chairs.html`, `templates/people/duplicates.html`, `templates/visits/{appointment_form,calendar,
+visit_form}.html`, `templates/core/{settings,data}.html`; `e2e/test_k1b.py`; `locale/{it,sq}`. Asnjë rollout, asnjë git.
+**Radha te Codex** për kontrollin e pavarur të K1b.
+
+
+## K1b · mbyllja · 14 dhjetor 2026 → Codex
+
+Claude, me miratimin e Bergit (14 dhjetor 2026: vazhdo vetë nga K1b te N1, Codex kontrollon të dyja më vonë).
+`codex/kartela-k1b` te `15e9fec`, ndryshimet lokale pa commit; asnjë veprim git, kredencial, dërgim, publikim; 8787,
+preview dhe DREAM të paprekura. Vetëm `kartelap2c`, të dhëna sintetike.
+
+1. **Doktori i ri i vizitës kontrollohet në kalendar** (mangësia (2) e hyrjes së mëparshme).
+   `visits.services.check_new_doctor`, thirret nga `save_visit` (pra edhe nga faqja e vizitës): vizita që kalon te
+   një doktor tjetër, nën kyçin e kalendarit të tij, mban takimet e planifikuara vetëm nëse ai doktor është i lirë;
+   ndryshe refuzim me orën dhe "doktori", asgjë s'ruhet. Kyçet e kalendarit në një vend: `_calendar_lock` (i njëjti rend).
+2. **Bllokuesi i Codex (`../review_k1b_n1.py::test_overlap_after_merge`): bashkimi linte një pacient me dy takime
+   të mbivendosura.** Riprodhuar: Arta 09:00, kartela tjetër 09:15 → bashkimi kalonte, pacienti me dy takime.
+   Korrigjimi: `people.services._no_double_booking`, në `merge` para çdo lëvizjeje, nën kyçet e pacientëve (ledger) dhe
+   pastaj kyçet e kalendarit të të dy kartelave (`person:<id>`, të njëjtat si rezervimi): çdo takim i planifikuar i
+   kartelës që bashkohet kontrollohet me `clashes` si të ishte i kartelës që mbetet. Përplasje → `ValidationError`
+   "Të dyja kartelat kanë takime të planifikuara në të njëjtën kohë (10.03 09:15 / 09:00). Anuloni ose zhvendosni
+   njërin në kalendar, pastaj bashkojini sërish. Asgjë nuk u bashkua." (faqja e bashkimit e tregon si gabim). Të dyja
+   kartelat, vizitat dhe takimet mbeten siç ishin (transaksioni kthehet). Ngjitur, i anuluar, i kryer, mungesë → s'pengon.
+   **Rezervimi në të njëjtin moment:** `save_appointment`, pasi merr kyçet, refuzon kartelën e bashkuar ndërkohë
+   ("Kjo kartelë u bashkua me një tjetër. Hapeni sërish pacientin: asgjë nuk u ruajt."; vizita e re e rezervimit
+   s'mbetet). Kështu ose fiton rezervimi dhe bashkimi refuzohet, ose fiton bashkimi dhe rezervimi refuzohet.
+
+**Prova të reja** (`apps/visits/tests/test_k1b.py`, tani 19): doktor i zënë → refuzim, pas anulimit lejohet; bashkim
+me takime të mbivendosura → refuzim me kohët, asgjë s'ndryshon, pas anulimit (veprimi i stafit) bashkimi kalon me 1
+takim; ngjitur + i anuluar → bashkimi kalon, 4 takime; rezervim në kartelë të bashkuar → refuzim, asnjë vizitë;
+rezervim dhe bashkim njëkohësisht (barrierë, 3 herë) → gjithmonë një "done" dhe një "refused", 1 takim i planifikuar.
+
+**Migrimi / kthimi:** asnjë migrim i ri; kthimi i K1b si në hyrjen e mëparshme.
+
+**Kufizimet që mbeten:** (1) emri + telefoni s'mjaftojnë për të njëjtin pacient (vendim i pronarit); (3) pa orar
+pune/pushime, pa Google Calendar me orë të zëna; (4) bashkimi s'rinumëron vizitat; (5) importi i vjetër i kartelave të
+letrës; (6) dy lista njëkohësisht mund të krijojnë dy pacientë me të njëjtin telefon (Dublikatat i tregojnë).
+(7) Doktori/karrigia e takimeve të kartelës që bashkohet s'rikontrollohen (janë të njëjtat orë që ishin të lira).
+
+**Skedarët:** `apps/visits/services.py` (`_calendar_lock`, `check_new_doctor`, `save_visit`, `save_appointment`),
+`apps/people/services.py` (`_no_double_booking`, `merge`), `apps/visits/tests/test_k1b.py`, `locale/{it,sq}`.
+
+## N1 · Mesazhet automatike te pacientët · 14 dhjetor 2026 → Codex
+
+Claude (radha e K1b vazhdoi te N1 me miratimin e Bergit). Sipas ROADMAP N1, PROVAT N01–N02 dhe
+`../ROADMAP_pilot_gates.md`. Vetëm ofruesi i provës dhe pacientë sintetikë: **asnjë mesazh real, asnjë kredencial**.
+
+**Çfarë ekzistonte dhe u ripërdor:** `clinic/whatsapp.py` (Meta Cloud API, `send_template`), `WhatsAppSettings`
+(numri, çelësi i enkriptuar), kujtesat e Klinikës (`FollowUp` `klinika:` kontroll, `klinika-pay:` "paguan pjesën tjetër
+deri më"), `finance.ledger.owed` (borxhi pas kreditit, vetëm vizita të kryera), `EMAIL_URL` i serverit, puna e Celery.
+Puna e vjetër 10:00 (`send_due_reminders`, një WhatsApp për follow-up) u zëvendësua; `WhatsAppMessage` mbetet histori.
+
+1. **Një rresht për afat dhe version** (`clinic.Message`, `key` unik): konfirmimi i takimit `a<id>:<ora>:confirm`,
+   kujtesa `a<id>:<ora>:r<orë>` (24 orë; e dyta opsionale, p.sh. 2), njoftimi i anulimit `…:cancel` (vetëm kur
+   pacienti ishte njoftuar), pas trajtimit `v<id>:aftercare` (N ditë, 0 = jo), kontrolli i Klinikës `f<id>:checkup`,
+   kontrolli periodik `p<id>:checkup:<vizita>` (N muaj pas vizitës së fundit, jo kur ka takim të planifikuar ose
+   kontroll të vendosur nga Klinika), pagesa `f<id>:payment`.
+2. **Zhvendosje dhe anulim automatik:** ora e re = çelës i ri; mesazhet e orës së vjetër anulohen ("takimi u
+   zhvendos"), takimi i anuluar ndal gjithçka ("takimi u anulua") dhe, nëse pacienti ishte njoftuar, dërgon një
+   njoftim anulimi. Dy takime të të njëjtit pacient në një ditë → një kujtesë ("një takim tjetër në të njëjtën ditë").
+3. **Pagesa vetëm për borxh real:** vizitë e kryerë, e çmuar; shuma = min(mbetja e vizitës, `ledger.owed` në atë
+   monedhë) → pa trajtim të ardhshëm, pa të paguarat, pa kreditin. Paguar para afatit → anulohet ("asgjë për të
+   paguar"); korrigjimi i pagesës e rikthen borxhin → mesazhi kthehet vetë; pagesë e pjesshme → shuma e mbetur.
+4. **Kanalet, pëlqimi, gjuha:** te kartela (Detaje → Ndrysho; Klinika → Pacient i ri ka një kuti "pranon mesazhe me
+   WhatsApp"): kanali i preferuar, pëlqimi për WhatsApp / SMS / e-mail (tërheqja ndal çdo mesazh në pritje), gjuha
+   (bosh: shqip për vendasit, gjuha e preferuar për ndërkombëtarët). Tekstet SQ/IT/EN, pa trajtime ose diagnoza.
+   Kanali tjetër vetëm pas dështimit të sigurt (refuzim ose çdo provë pa arritur ofruesin) dhe vetëm me pëlqim.
+5. **Cilësimet → Mesazhet** (`clinic:messaging`, Owner): ndezur/fikur, çdo lloj mesazhi, kanalet, rezerva, orët e
+   dërgimit (09:00–20:00), zona orare (Europe/Tirane), provat për kanal (3), pritja e parë (15 min, pastaj dyfish).
+   Cilësimet → WhatsApp mban numrin, çelësin dhe emrat e 6 shablloneve Meta (të njëjtin emër në sq/it/en).
+6. **Puna çdo 5 minuta** (`clinic.messages`, `messaging.run`): (1) `recover` — "po dërgohet" > 10 min → "rezultat i
+   panjohur", kurrë s'ridërgohet vetë; (2) `plan` — krijon rreshtat e duhur, anulon me arsye ato që s'duhen më,
+   rikthen një të anuluar që s'u provua kurrë kur duhet sërish (zhvendosur mbrapsht, borxh i rikthyer, pëlqim i
+   ridhënë, ndezur sërish); (3) `send_due` — brenda orëve, çdo mesazh merret nga një punëtor i vetëm
+   (`select_for_update(skip_locked)`), rikontrollohet, shënohet "po dërgohet" para thirrjes së ofruesit, dërgohet me
+   çelës idempotence `<clinic_key>:<key>` dhe ruhet çdo provë (`MessageAttempt`).
+7. **Gjendjet:** Në pritje, Po dërgohet, Pranuar nga ofruesi, Dorëzuar (vetëm nga stafi tani), Dështoi, Rezultat i
+   panjohur, Anuluar (me arsyen). Ndërprerje rrjeti → riprovë vetë (15, 30 min…); refuzim → kanal tjetër ose Dështoi;
+   përgjigje e humbur → i panjohur, stafi vendos.
+8. **Klinika → Mesazhet** (`clinic:messages`, çdo rol, vetëm pacientët që sheh): Në pritje / Dërguar / Për kontroll /
+   Anuluar me numra, teksti, çdo provë; veprimet Provo sërish, Arriti, Anulo (në historinë e auditimit). Klinika tregon
+   "N për kontroll" dhe "dërguar automatikisht" te kujtesat.
+9. **Ndarja e klinikave:** çdo kopje ka bazën e vet; `MessagingSettings.clinic_key` (i rastit) hyn në çdo çelës te
+   ofruesi, kështu dy klinika me të njëjtat ID/emra/telefona s'përplasen kurrë te një ofrues i përbashkët.
+10. **Asgjë s'del pa `MESSAGES_LIVE=true`** në server (`config/settings/base.py`, `docker-compose.prod.yml`,
+    `.env.example`): pa të, çdo kanal është ofruesi i provës (`clinic/providers.py`, vetëm në kujtesë).
+
+**Prova të përhershme:** `apps/clinic/tests/test_n1_messages.py` (24): N01 një konfirmim + një kujtesë, dy ekzekutime
+→ asgjë më; zhvendosur dy herë → 3 konfirmime, 2 kujtesa të vjetra "zhvendosur", 1 kujtesë; anuluar → 1 njoftim; anuluar
+para njoftimit → asgjë; dy recepsione (faqe e vjetër refuzohet) → mesazh vetëm për orën e ruajtur; dy takime një ditë →
+1 kujtesë; pagesë para kujtesës → anuluar, korrigjim → kthehet, pjesërisht → "4.000 Lek"; kredit dhe vizitë e ardhshme →
+asgjë; N02 pëlqim i tërhequr → anuluar, i ridhënë → dërgohet; WhatsApp dështon → SMS vetëm me pëlqim SMS; i panjohur →
+kurrë vetë, "Provo sërish" → i njëjti çelës, asnjë dublikatë; rrjet → 15 + 30 min, pastaj dërgohet; çdo provë dështon →
+e-mail; 3 planifikues + 3 dërgues njëkohësisht → 6 mesazhe, 6 dërgime; punëtor i ndalur → i panjohur, asnjë dërgim;
+dy klinika me emra/telefona të njëjtë → 4 çelësa të ndryshëm; orët dhe zona orare; gjuha sq/it/en; tekstet në
+SQ dhe IT; fik/ndez; pas trajtimit dhe kontrollet; faqet (Owner-only i fshehur, 404 për veprimin, cilësimet Owner);
+të dhënat shembull fshihen me mesazhet; kutia e pëlqimit te Klinika. `apps/clinic/tests/test_whatsapp.py` (7, me
+`MESSAGES_LIVE` dhe Meta e zëvendësuar): shablloni, parametrat dhe gjuha; pa pëlqim/telefon/konfigurim → asgjë;
+Meta 400 → e-mail (kutia e provës e Django); rrjet → riprovë, përgjigje e humbur → s'provohet më; shuma e pagesës;
+faqja e WhatsApp. `e2e/test_n1.py` (390/1280): Owner ndez, pëlqimi te kartela, dështim → "Provo sërish" → dërguar.
+
+**Rezultatet (origjinale dhe riprovat)**, `kartelap2c`, vetëm sintetike:
+- Para ndryshimeve: `pytest apps` → asnjë dështim (regjistri im ruajti vetëm 63% e fundit të rezultatit).
+- Pas K1b + N1, `pytest apps` i plotë: **994, 986 kaluan, 8 dështuan**, të gjitha nga e njëjta shkak: fusha e re
+  "mesazhet preferohen me" ishte e detyrueshme dhe faqet/provat e vjetra të kartelës s'e dërgonin
+  (`test_admin_history`, `test_live`, `test_doctors_money`, 5 te `test_people.py`). Korrigjimi: fusha opsionale,
+  bosh → WhatsApp (`people.forms.PersonForm.clean_message_channel`).
+- Riprova e synuar (pa suitë të plotë, sipas Codex): 7 skedarët e prekur (`test_admin_history`, `test_live`,
+  `test_doctors_money`, `test_people`, `test_n1_messages`, `test_whatsapp`, `test_clinic`) → **118 kaluan, 0 dështuan**.
+- Kontrolli i Codex + K1b/N1: `../review_k1b_n1.py` (i montuar vetëm-lexim, i pandryshuar) **5/5**, `test_k1b.py`
+  19, `test_n1_messages.py` 24, `test_whatsapp.py` 7, `test_product_part3.py` 17 → **72 kaluan, 0 dështuan**.
+- Chromium 390/1280: `e2e/test_n1.py`, `e2e/test_k1b.py` → **4 kaluan**.
+- `makemigrations --check`: pa ndryshime. EN/IT/SQ: 89 tekste të reja, **0 pa përkthim** në IT dhe SQ.
+- Kthimi: `migrate clinic 0014` + `migrate people 0017` dhe sërish përpara → OK.
+
+**Migrimi / kthimi:** `people 0018_n1_messages` (5 fusha te Person, pëlqimi bosh = pa mesazhe), `clinic
+0015_n1_messages` (`MessagingSettings`, `Message`, `MessageAttempt`; `WhatsAppSettings`: −`active`, −`language`, +4
+shabllone). Kthimi: `migrate clinic 0014`, `migrate people 0017` (humbin mesazhet, provat, cilësimet dhe pëlqimet;
+`WhatsAppSettings.active` kthehet "fikur"); edhe kodi i mëparshëm duhet.
+
+**Kufizime / të paverifikuara:** (1) **Asnjë integrim i jashtëm s'është provuar live**: Meta WhatsApp dhe SMTP vetëm
+me zëvendësime në prova; s'ka SMS real (ofruesi zgjidhet nga pronari). (2) Pa webhook nga Meta: "Dorëzuar" vendoset
+vetëm nga stafi; përgjigjet e pacientit (Po / Ndrysho orarin) s'lexohen, as detyra automatike, as lista e pritjes (N1a)
+dhe N1b (preventivi pas 7/30 ditësh) s'janë ndërtuar. (3) Kujtesa që bie jashtë orëve shkon në hapjen e radhës vetëm nëse
+takimi s'ka filluar (p.sh. kujtesa 2 orë para një takimi 08:00 s'shkon); konfirmimi i një rezervimi pas orës 20:00 për
+të nesërmen në mëngjes mund të mos shkojë. (4) Planifikuesi shikon çdo takim të ardhshëm çdo 5 min (`shortcut:` në kod).
+(5) Kujtesat e pagesës vijnë vetëm nga data "paguan pjesën tjetër deri më"; pa përsëritje periodike. (6) Rikthimi i një
+backup-i në një kopje tjetër mban `clinic_key`; prandaj kopjet e provës mbajnë `MESSAGES_LIVE=false`.
+
+**Vendime për pronarin:** (a) pëlqimi parazgjedhje "jo" për pacientët ekzistues (asnjë mesazh derisa të shënohet) apo
+një pëlqim i përgjithshëm; (b) ofruesi SMS; (c) 6 shabllonet Meta në 3 gjuhë dhe numri i WhatsApp (numri +355 69 876
+7575 është në aplikacion, shiko CLAUDE.md); (d) orët e dërgimit dhe kujtesa e dytë; (e) `MESSAGES_LIVE=true` vetëm pas
+provës me numrin e autorizuar.
+
+**Skedarët:** `apps/clinic/{models,messaging,providers,whatsapp,tasks,forms,views,urls,apps,services}.py`,
+`apps/clinic/migrations/0015_n1_messages.py`, `apps/clinic/tests/{test_n1_messages,test_whatsapp}.py`;
+`apps/people/{models,forms}.py`, `apps/people/migrations/0018_n1_messages.py`; `apps/marketing/meta.py`
+(`MetaError.status`); `config/settings/base.py`, `docker-compose.prod.yml`, `.env.example`;
+`templates/clinic/{messages,messaging,whatsapp,home,patient_new}.html`, `templates/core/settings.html`;
+`e2e/test_n1.py`; `locale/{it,sq}`. Asnjë rollout, asnjë git, asnjë dërgim. **Radha te Codex** për kontrollin e
+pavarur të K1b (mbyllja) dhe N1.

@@ -6,7 +6,7 @@
 <p><a href="{% url 'visits:edit' visit.pk %}#appointments">← {{ person.display_name }} · {{ visit.label }}</a></p>
 <h1>{% if appointment %}{% translate "Appointment" %}{% else %}{% translate "New appointment" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
 <form method="post" class="card form">
-  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><input type="hidden" name="version" value="{{ version }}">
   {% include "partials/form_fields.html" %}
   <button class="btn primary wide" type="submit">{% translate "Save" %}</button>
 </form>

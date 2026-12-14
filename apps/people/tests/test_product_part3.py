@@ -68,6 +68,12 @@ def test_import_twice_creates_each_patient_once(owner, arta):
     for _ in range(2):
         response = owner.post(url, {"file": SimpleUploadedFile("list.csv", csv), "apply": "1"})
         assert len(response.context["bad"]) == 1  # the made-up phone number
+    # K1b: the same name and phone is not proof (a family): Arta's row waits once in Duplicates, joined by hand
+    from apps.people.models import ImportRow
+
+    row = ImportRow.objects.get(status="review")
+    owner.post(reverse("people:duplicates"), {"row": row.pk, "choice": f"same:{arta.pk}"})
+    owner.post(url, {"file": SimpleUploadedFile("list.csv", csv), "apply": "1"})  # a third time: still nothing new
     blerim = Person.objects.get(first_name="Blerim")
     assert blerim.phone == "+355691234567" and blerim.allergies == "Latex" and blerim.date_of_birth == date(1980, 2, 1)
     assert Person.objects.get(pk=blerim.pk).is_patient
@@ -92,6 +98,10 @@ def test_import_brings_the_old_balance_once(owner, arta):
     for _ in range(2):
         response = owner.post(reverse("people:patient_import"), {"file": SimpleUploadedFile("l.csv", csv), "apply": "1"})
         assert len(response.context["bad"]) == 1  # "abc" is not an amount
+    from apps.people.models import ImportRow
+
+    assert not VisitItem.objects.filter(visit__person=arta).exists()  # K1b: the same name and phone waits first
+    owner.post(reverse("people:duplicates"), {"row": ImportRow.objects.get(status="review").pk, "choice": f"same:{arta.pk}"})
     item = VisitItem.objects.get(visit__person=arta, name=BALANCE)
     assert item.unit_price == Decimal("12000.00") and item.visit.currency == "ALL" and item.visit.status == Visit.Status.DONE
     assert price(arta)["total"] is not None

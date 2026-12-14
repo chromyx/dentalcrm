@@ -91,7 +91,7 @@
   <h2>{% translate "Appointments" %}</h2>
   {% for a in visit.appointments.all %}
     <div class="split-row appt-row{% if a.status == 'cancelled' %} muted{% endif %}">
-      <span><strong>{{ a.starts_at|date:"D d.m H:i" }}</strong> · {{ a.duration_minutes }}′{% if a.what %} · {{ a.what }}{% endif %}
+      <span><strong>{{ a.starts_at|date:"D d.m H:i" }}</strong> · {{ a.duration_minutes }}′{% if a.chair %} · {{ a.chair }}{% endif %}{% if a.what %} · {{ a.what }}{% endif %}
         <span class="pill status-{{ a.status }}">{{ a.get_status_display }}</span>{% if a.notes %} <small class="muted">{{ a.notes }}</small>{% endif %}</span>
       <span class="actions">
         {% if a.status == "planned" %}

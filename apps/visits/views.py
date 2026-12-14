@@ -160,12 +160,16 @@ def appointment_edit(request, visit_pk=None, pk=None):
     check(request, visit.person)
     form = AppointmentForm(request.POST or None, instance=appointment or Appointment(visit=visit))
     if request.method == "POST" and form.is_valid():
-        saved = form.save()
-        services.appointment_saved(saved)
-        messages.success(request, _("Appointment saved."))
-        return redirect(next_url(request, reverse("visits:edit", args=[visit.pk]) + "#appointments"))
+        try:  # K1b: no double booking; a page opened before another desk changed it saves nothing
+            services.save_appointment(form.save(commit=False), request.POST.get("version") if appointment else None)
+        except ValidationError as exc:
+            form.add_error(None, exc)
+        else:
+            messages.success(request, _("Appointment saved."))
+            return redirect(next_url(request, reverse("visits:edit", args=[visit.pk]) + "#appointments"))
     return render(request, "visits/appointment_form.html", {"form": form, "visit": visit, "appointment": appointment,
-                                                            "person": visit.person, "next": request.GET.get("next", "")})
+                                                            "person": visit.person, "next": request.GET.get("next", ""),
+                                                            "version": services.version(appointment) if appointment else ""})
 
 
 @require_POST
@@ -179,7 +183,10 @@ def appointment_move(request, pk):
         day = date.fromisoformat(request.POST.get("date", ""))
     except ValueError:
         return HttpResponse(status=400)
-    services.move_appointment(appointment, day)
+    try:
+        services.move_appointment(appointment, day)
+    except ValidationError as exc:  # K1b: a clash: not moved, the calendar says why
+        return HttpResponse(" ".join(exc.messages), status=409, content_type="text/plain; charset=utf-8")
     return HttpResponse(status=204)
 
 
@@ -188,10 +195,12 @@ def appointment_status(request, pk):
     """One tap from the visit page or the calendar: done, no-show or cancelled."""
     appointment = get_object_or_404(Appointment.objects.select_related("visit__person"), pk=pk)
     check(request, appointment.visit.person)
-    if request.POST.get("status") in Appointment.Status.values:
+    if request.POST.get("status") in Appointment.Status.values and request.POST["status"] != appointment.status:
         appointment.status = request.POST["status"]
-        appointment.save()
-        services.appointment_saved(appointment)
+        try:  # K1b: cancelling frees the time; planning it again checks it is still free
+            services.save_appointment(appointment)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
     return redirect(next_url(request, reverse("visits:edit", args=[appointment.visit_id]) + "#appointments"))
 
 
@@ -265,10 +274,14 @@ def book(request):
     start = timezone.make_aware(datetime.combine(day, datetime.strptime("09:00", "%H:%M").time()))
     form = BookForm(request.POST or None, initial={"starts_at": start, "doctor": request.GET.get("doctor") or None})
     if request.method == "POST" and form.is_valid():
-        services.book(person, form.save(commit=False), form.cleaned_data["doctor"])
-        messages.success(request, _("Appointment saved."))
-        when = timezone.localtime(form.cleaned_data["starts_at"]).date()
-        return redirect(f"{reverse('visits:calendar')}?week={when:%Y-%m-%d}")
+        try:
+            services.book(person, form.save(commit=False), form.cleaned_data["doctor"])
+        except ValidationError as exc:  # K1b: the time is taken (doctor, chair or patient): nothing was saved
+            form.add_error(None, exc)
+        else:
+            messages.success(request, _("Appointment saved."))
+            when = timezone.localtime(form.cleaned_data["starts_at"]).date()
+            return redirect(f"{reverse('visits:calendar')}?week={when:%Y-%m-%d}")
     return render(request, "visits/book.html", {"day": day, "person": person, "form": form, "nav_active": "calendar"})
 
 

@@ -4,6 +4,7 @@ from decimal import Decimal
 from urllib.parse import quote
 
 import segno
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.core import signing
@@ -32,9 +33,10 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
 from . import services
-from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
+from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, MessagingForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
                     RegisterForm, WhatsAppForm, extra_rows, posted, posted_amounts, posted_extras, treatment_rows)
-from .models import Doctor, LabMailbox, LabMessage, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
+from .models import (Doctor, LabMailbox, LabMessage, Message, MessagingSettings, Receipt, WhatsAppMessage,
+                     WhatsAppSettings, doctor_of)
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
 
@@ -58,9 +60,9 @@ def home(request):
                               .select_related("person", "doctor").prefetch_related("items").order_by("-date", "-pk"), "person__")[:20]
     reminders = list(visible_people(request, services.due_reminders(), "person__"))
     clinic = ClinicSettings.get()
-    sent = {m.follow_up_id: m for m in WhatsAppMessage.objects.filter(follow_up__in=reminders)}
+    sent = {m.follow_up_id: m for m in Message.objects.filter(follow_up__in=reminders).order_by("updated_at")}
     for f in reminders:
-        f.wa_link, f.wa_sent = _whatsapp(f, clinic), sent.get(f.pk)
+        f.wa_link, f.auto = _whatsapp(f, clinic), sent.get(f.pk)  # N1: the automatic message, if any
     rate = ExchangeRate.current()  # read from the Bank of Albania every weekday: older than a week means it stopped
     rate_old = rate is None or rate.effective_from < timezone.now() - timedelta(days=7)
     from .models import ScanIntake
@@ -72,6 +74,8 @@ def home(request):
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
                                                 "rate_old": rate_old, "lab": lab, "awaiting": awaiting,
+                                                "message_problems": visible_people(request, Message.objects.filter(
+                                                    status__in=["failed", "unknown"]), "person__").count(),
                                                 "scans_waiting": len(_scans_for(request)[0]) if is_admin(request.user) else None})
 
 
@@ -497,6 +501,21 @@ def doctors(request):
     return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})
 
 
+@staff_member_required
+def chairs(request):
+    """Settings → Chairs (K1b): the clinic's chairs or rooms; two planned appointments never share one at a time. A
+    chair no longer used is switched off, never deleted."""
+    from .models import Chair
+
+    formset = modelformset_factory(Chair, fields=["name", "active", "order"], extra=2, can_delete=False)(
+        request.POST or None, queryset=Chair.objects.all())
+    if request.method == "POST" and formset.is_valid():
+        formset.save()
+        messages.success(request, _("Saved."))
+        return redirect("clinic:chairs")
+    return render(request, "clinic/chairs.html", {"formset": formset, "nav_active": "settings"})
+
+
 @require_POST
 def scan_order_new(request, visit_pk):
     """L2: Visits tab → Order a scan: a code for the lab to write on the delivery (any role that can open the patient)."""
@@ -593,8 +612,8 @@ def lab_settings(request):
 
 @owner_required
 def whatsapp_settings(request):
-    """Settings → WhatsApp (Owner only): the clinic's WhatsApp Business number that sends Klinika reminders by itself,
-    a test message, and the last messages sent."""
+    """Settings → WhatsApp (Owner only): the clinic's WhatsApp Business number and its templates for the automatic
+    messages (switched on in Settings → Messages), a test message, and the reminders sent before N1."""
     from apps.marketing.meta import MetaError
 
     from .whatsapp import send_template
@@ -614,7 +633,7 @@ def whatsapp_settings(request):
                 messages.error(request, _("Fill in the phone number ID, the access token and a phone number first."))
             else:
                 try:
-                    send_template(config, phone, config.checkup_template, [_("Test"), ClinicSettings.get().name])
+                    send_template(config, phone, config.checkup_template, [_("Test"), ClinicSettings.get().name], "sq")
                 except MetaError as exc:
                     messages.error(request, _("WhatsApp did not send it: %(error)s") % {"error": exc})
                 else:
@@ -624,3 +643,49 @@ def whatsapp_settings(request):
         "form": form, "config": config, "nav_active": "settings",
         "recent": WhatsAppMessage.objects.select_related("follow_up__person")[:20],
     })
+
+
+# ---------- N1: automatic messages ----------
+
+def messages_page(request):
+    """Klinika → Messages: what the CRM sends by itself, for review. Waiting, sent, problems (failed or result
+    unknown) and cancelled with the reason and every try; only patients this login may see."""
+    from . import messaging
+
+    shown = visible_people(request, Message.objects.all(), "person__")
+    counts, groups = messaging.overview(shown)
+    show = request.GET.get("show") if request.GET.get("show") in groups else ("problems" if counts["problems"] else "upcoming")
+    rows = (shown.filter(status__in=groups[show]).select_related("person", "appointment")
+            .prefetch_related("attempts").order_by("-due_at" if show in ("sent", "cancelled") else "due_at")[:200])
+    config = MessagingSettings.get()
+    return render(request, "clinic/messages.html", {
+        "rows": rows, "counts": counts, "show": show, "config": config, "live": settings.MESSAGES_LIVE,
+        "nav_active": "clinic"})
+
+
+@require_POST
+def message_action(request, pk):
+    """Try again (failed, or unknown and checked it did not arrive), It arrived (unknown), or Cancel (waiting)."""
+    from . import messaging
+
+    message = get_object_or_404(visible_people(request, Message.objects.all(), "person__"), pk=pk)
+    action = {"retry": messaging.try_again, "arrived": messaging.mark_arrived, "cancel": messaging.cancel_by_staff}.get(
+        request.POST.get("action"))
+    if action and action(message):
+        messages.success(request, _("Saved."))
+    else:
+        messages.error(request, _("This message changed meanwhile: nothing was done."))
+    return redirect(f"{reverse('clinic:messages')}?show={request.POST.get('show', '')}")
+
+
+@owner_required
+def messaging_settings(request):
+    """Settings → Messages (Owner): what is sent by itself, on which channels, at which hours, with which retries."""
+    config = MessagingSettings.get()
+    form = MessagingForm(request.POST or None, instance=config)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Saved."))
+        return redirect("clinic:messaging")
+    return render(request, "clinic/messaging.html", {"form": form, "config": config, "live": settings.MESSAGES_LIVE,
+                                                     "clinic": ClinicSettings.get(), "nav_active": "settings"})

@@ -124,6 +124,8 @@ class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
         """F1: a closed day never changes (owner, 2026-12-13): no payment is added to it, moved into or out of it.
         F1c: nor into an open day behind the last close (closed_days). Only received money counts: "to be paid at the
         next visit" (EXPECTED) never was in a close, so it can still be marked paid today."""
+        if self.pk and list(kwargs.get("update_fields") or ()) == ["person"]:
+            return super().save(*args, **kwargs)  # K1b merge: only whose it is; the day's money never changes
         with transaction.atomic():
             days = {models.DateField().to_python(self.date)} if self.status == self.Status.PAID else set()
             if self.pk:

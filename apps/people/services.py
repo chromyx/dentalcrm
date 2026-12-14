@@ -359,20 +359,55 @@ MERGE_FILL = ("first_name", "last_name", "phone", "phone_alt", "email", "photo",
               "address", "social_handle", "allergies", "medicines", "conditions")
 
 
+def _no_double_booking(keep, drop):
+    """K1b (Codex's check, review_k1b_n1.py): one patient never has two overlapping planned appointments, so a merge
+    that would give them two is refused before anything moves. Under both files' calendar locks, like a booking: a
+    desk booking either file at the same moment waits, then is checked (or refused: the file was merged). Adjacent and
+    cancelled, done or no-show appointments do not count."""
+    from apps.visits.models import Appointment
+    from apps.visits.services import _calendar_lock, clashes
+
+    _calendar_lock({f"person:{keep.pk}", f"person:{drop.pk}"})
+    found = []
+    for appointment in (Appointment.objects.filter(visit__person=drop, status=Appointment.Status.PLANNED,
+                                                    visit__archived_at__isnull=True).select_related("visit")):
+        appointment.visit.person_id = keep.pk  # as it would be after the merge (not saved)
+        found += [(appointment, other) for other in clashes(appointment) if other.visit.person_id == keep.pk]
+    if found:
+        times = ", ".join(f"{timezone.localtime(a.starts_at):%d.%m %H:%M} / {timezone.localtime(b.starts_at):%H:%M}"
+                          for a, b in found)
+        raise ValidationError(_("Both files have planned appointments at the same time (%(times)s). Cancel or move one "
+                                "of them in the calendar, then merge again. Nothing was merged.") % {"times": times})
+
+
 @transaction.atomic
-def merge(keep, drop):
-    """Join two files of the same person (B7): everything of `drop` moves to `keep`, empty fields of `keep` are filled
-    from `drop`, and `drop` is archived with merged_into = keep. Nothing is deleted; every move is in the history."""
+def merge(keep, drop, user=None):
+    """Join two files of the same person (B7), only when a person chose both (never by a shared phone or name alone):
+    everything of `drop` moves to `keep` (visits, plans, appointments, documents, scan orders, payments, credit, costs,
+    imported rows…), empty fields of `keep` are filled from `drop`, and `drop` is archived with merged_into = keep.
+    K1b: both files locked first (in order: payments, visits and other merges wait); each record moves by its patient
+    field only (a closed day, a bill or a visit's money never change), so balances and credit per currency, doctor
+    attribution and the history stay as they were; Owner-only stays Owner-only. Nothing is deleted; each move and the
+    merge itself are in the history."""
+    from apps.audit import recorder
+    from apps.finance import ledger
+
+    from .models import NotDuplicate
+
     if keep.pk == drop.pk:
         raise ValidationError(_("Choose two different patients."))
+    for person in sorted((keep, drop), key=lambda p: p.pk):
+        ledger._lock_person(person)
+    keep, drop = Person.all_objects.get(pk=keep.pk), Person.all_objects.get(pk=drop.pk)  # as they are now, under the lock
     if keep.merged_into_id or drop.merged_into_id:
         raise ValidationError(_("One of them was already merged."))
+    _no_double_booking(keep, drop)
     for rel in Person._meta.related_objects:
-        if rel.one_to_one:
-            continue  # the patient profile: handled below
+        if rel.one_to_one or rel.related_model is NotDuplicate:
+            continue  # the patient profile: handled below; "not the same" decisions stay with the file they were about
         for obj in rel.related_model._base_manager.filter(**{rel.field.name: drop}):
             setattr(obj, rel.field.name, keep)
-            obj.save()  # one by one, so the audit log records each move
+            obj.save(update_fields=[rel.field.name])  # one by one, so the audit log records each move
     profile = PatientProfile.all_objects.filter(person=drop).first()
     if profile and not PatientProfile.all_objects.filter(person=keep).exists():
         profile.person = keep
@@ -385,9 +420,11 @@ def merge(keep, drop):
     if drop.phone and drop.phone not in (keep.phone, keep.phone_alt) and not keep.phone_alt:
         keep.phone_alt = drop.phone  # two numbers for one person: keep the other as the second phone
     keep.international = keep.international or drop.international
+    keep.owner_only = keep.owner_only or drop.owner_only  # what only the Owner saw stays only the Owner's
     keep.save()
     keep.tags.add(*drop.tags.all())
     drop.merged_into = keep
     drop.save()
     drop.archive()
+    recorder.record("update", keep, {"merged": [str(drop.pk), str(keep.pk)]})
     return keep

@@ -19,7 +19,7 @@ from apps.people.models import FollowUp, Person
 from apps.quotations.templatetags.money import format_money
 from apps.people.services import add_follow_up, make_patient
 from apps.visits.models import Appointment, Visit
-from apps.visits.services import appointment_saved, next_number, save_visit
+from apps.visits.services import next_number, save_appointment, save_visit
 
 from .models import Receipt
 
@@ -34,11 +34,12 @@ def _new_receipt(visit):
     return Receipt.objects.create(visit=visit, year=year, seq=seq)
 
 
-def new_patient(*, first_name, last_name="", phone="", allergies=""):
+def new_patient(*, first_name, last_name="", phone="", allergies="", consent_whatsapp=False):
     """A new patient: only the name is needed, the rest can be filled in later (Klinika v2)."""
     if not (first_name or last_name):
         raise ValidationError(_("Write the patient's name."))
-    person = Person.objects.create(first_name=first_name, last_name=last_name, phone=phone, allergies=allergies)
+    person = Person.objects.create(first_name=first_name, last_name=last_name, phone=phone, allergies=allergies,
+                                   consent_whatsapp=consent_whatsapp)
     make_patient(person)
     return person
 
@@ -74,7 +75,7 @@ def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folde
         following = Visit(person=person, number=next_number(person), status=Visit.Status.PROJECTED, currency=currency,
                           doctor=doctor, is_sample=person.is_sample)
         following.save()
-        appointment_saved(Appointment.objects.create(visit=following, starts_at=next_at, what=next_what))
+        save_appointment(Appointment(visit=following, starts_at=next_at, what=next_what))  # K1b: never a double booking
     if remind_months:
         add_follow_up(person, months_later(date, remind_months), rule_key=f"klinika:{visit.pk}",
                       reason=_("Check-up after %(months)s months") % {"months": remind_months})

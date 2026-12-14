@@ -14,7 +14,7 @@ from apps.quotations.services import parse_teeth
 
 from apps.core import secrets as crypto
 
-from .models import Doctor, Receipt, LabMailbox, WhatsAppSettings
+from .models import Doctor, LabMailbox, MessagingSettings, Receipt, WhatsAppSettings
 
 PHOTO_FOLDERS = [("xray", gettext_lazy("X-ray")), ("before", gettext_lazy("Photo before")),
                  ("after", gettext_lazy("Photo after"))]
@@ -32,18 +32,40 @@ class WhatsAppForm(forms.ModelForm):
 
     class Meta:
         model = WhatsAppSettings
-        fields = ["active", "phone_number_id", "checkup_template", "payment_template", "language"]
-
-    def clean(self):
-        data = super().clean()
-        if data.get("active") and not (data.get("phone_number_id") and (data.get("token") or self.instance.token_encrypted)):
-            raise forms.ValidationError(_("Fill in the phone number ID and the access token before switching it on."))
-        return data
+        fields = ["phone_number_id", "confirm_template", "reminder_template", "cancel_template", "aftercare_template",
+                  "checkup_template", "payment_template"]
 
     def save(self, commit=True):
         if self.cleaned_data.get("token"):
             self.instance.token_encrypted = crypto.encrypt(self.cleaned_data["token"].strip())
         return super().save(commit)
+
+
+class MessagingForm(forms.ModelForm):
+    """Settings → Messages (N1)."""
+
+    class Meta:
+        model = MessagingSettings
+        exclude = ["clinic_key"]
+        widgets = {"send_from": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+                   "send_until": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
+
+    def clean_time_zone(self):
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+        try:
+            ZoneInfo(self.cleaned_data["time_zone"])
+        except (ZoneInfoNotFoundError, ValueError):
+            raise forms.ValidationError(_("Unknown time zone, e.g. Europe/Tirane or Europe/Rome.")) from None
+        return self.cleaned_data["time_zone"]
+
+    def clean(self):
+        data = super().clean()
+        if data.get("send_from") and data.get("send_until") and data["send_from"] >= data["send_until"]:
+            raise forms.ValidationError(_("“Send until” must be later than “send from”."))
+        if data.get("active") and not any(data.get(c) for c in ("whatsapp", "sms", "email")):
+            raise forms.ValidationError(_("Switch on at least one channel."))
+        return data
 
 
 class LabMailboxForm(forms.ModelForm):
@@ -89,6 +111,7 @@ class PatientForm(forms.Form):
     phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False,
                             widget=forms.TextInput(attrs={"inputmode": "tel"}))
     allergies = forms.CharField(label=gettext_lazy("allergies"), max_length=500, required=False)
+    consent_whatsapp = forms.BooleanField(label=gettext_lazy("agrees to messages by WhatsApp"), required=False)  # N1
 
     def clean_phone(self):
         return normalize_phone(self.cleaned_data["phone"], region="AL")  # local patients: 069… is Albanian; +39… still works

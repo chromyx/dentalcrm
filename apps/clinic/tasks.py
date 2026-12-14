@@ -1,13 +1,13 @@
 from celery import shared_task
 
 
-@shared_task(name="clinic.whatsapp_reminders")
-def whatsapp_reminders():
-    """Every morning: Klinika's check-up and pay-the-rest reminders by WhatsApp. Does nothing until it is set up
-    and switched on in Settings → WhatsApp."""
-    from .whatsapp import send_due_reminders
+@shared_task(name="clinic.messages")
+def messages():
+    """N1, every 5 minutes: plan, check again and send the automatic messages to patients (off until Settings →
+    Messages is switched on; real sending only with MESSAGES_LIVE=true)."""
+    from .messaging import run
 
-    return send_due_reminders()
+    return run()
 
 
 @shared_task(name="clinic.lab_mailbox")

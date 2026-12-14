@@ -68,7 +68,7 @@
       if (!url) return;
       var body = new FormData(); body.append("date", day.dataset.date);
       fetch(url, {method: "POST", body: body, credentials: "same-origin", headers: {"X-CSRFToken": csrf}})
-        .then(function (r) { if (r.ok) location.reload(); else alert("{% translate 'Not moved.' %}"); });
+        .then(function (r) { if (r.ok) location.reload(); else r.text().then(function (t) { alert(r.status === 409 && t ? t : "{% translate 'Not moved.' %}"); }); });
     });
   });
   // Phones read the week day by day: open on today.

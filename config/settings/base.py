@@ -181,7 +181,7 @@ CELERY_BEAT_SCHEDULE = {
     "google-calendar": {"task": "gcal.sync", "schedule": 5 * 60},  # does nothing until Google is connected
     "exchange-rate": {"task": "core.exchange_rate", "schedule": crontab(hour="13,18", minute=10, day_of_week="mon-fri")},
     "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
-    "whatsapp-reminders": {"task": "clinic.whatsapp_reminders", "schedule": crontab(hour=10, minute=0)},  # off until set up
+    "messages": {"task": "clinic.messages", "schedule": 5 * 60},  # N1: off until Settings → Messages is switched on
     "lab-mailbox": {"task": "clinic.lab_mailbox", "schedule": crontab(minute="*/5")},  # off until set up
     "health-alert": {"task": "core.health_alert", "schedule": crontab(hour=8, minute=0)},
     "package-retry": {"task": "core.package_retry", "schedule": 5 * 60},  # P2f: platform only, no-op on a clinic
@@ -192,6 +192,10 @@ DEMO_SITE = env.bool("DEMO_SITE", default=False)
 DEMO_PASSWORD = env("DEMO_PASSWORD", default="")
 if DEMO_SITE:
     CELERY_BEAT_SCHEDULE["demo-reset"] = {"task": "core.demo_reset", "schedule": crontab(hour=3, minute=0)}
+
+# N1: automatic messages to patients really leave the CRM only with MESSAGES_LIVE=true; otherwise (test copies,
+# development, tests) every channel is the test provider and nothing is sent anywhere.
+MESSAGES_LIVE = env.bool("MESSAGES_LIVE", default=False)
 
 # E-mail out (health alerts to the Owner, 2.2). EMAIL_URL e.g. smtp+tls://user:app-password@smtp.gmail.com:587;
 # without it e-mails only go to the log.

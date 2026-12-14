@@ -4,13 +4,8 @@
 {% block content %}
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
 <h1>WhatsApp</h1>
-<p class="muted">{% translate "Every morning at 10:00 the CRM sends the Klinika check-up and pay-the-rest reminders due that day by WhatsApp, once each (about $0.02 a message, paid to Meta). Without this, the WhatsApp button on Klinika still works: staff press Send." %}</p>
-
-{% if config.ready %}
-  <p class="good-text"><strong>✓ {% translate "Automatic reminders are on." %}</strong></p>
-{% else %}
-  <p><strong>{% translate "Automatic reminders are off." %}</strong> {% translate "Setup steps: docs/PLAN_KLINIKA.md, “Automatic WhatsApp reminders”." %}</p>
-{% endif %}
+<p class="muted">{% translate "The clinic's WhatsApp Business number (Meta) and the names of its approved templates, one per kind of message, created under the same name in Albanian, Italian and English. What is sent, and when, is set in Settings → Messages." %} <a href="{% url 'clinic:messaging' %}">{% translate "Messages" %}</a></p>
+{% if config.ready %}<p class="good-text"><strong>✓ {% translate "Set up." %}</strong></p>{% endif %}
 {% if config.last_error %}<div class="error">{% translate "Last error" %} ({{ config.last_error_at|date:"d.m.Y H:i" }}): {{ config.last_error }}</div>{% endif %}
 
 <form method="post" class="form card">
@@ -19,8 +14,7 @@
   {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
   {% for field in form %}
     <div class="field">
-      {% if field.name == "active" %}<label>{{ field }} {{ field.label|capfirst }}</label>
-      {% else %}<label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if field.name == "token" and config.token_encrypted %} <span class="muted">({% translate "saved" %})</span>{% endif %}</label>{{ field }}{% endif %}
+      <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if field.name == "token" and config.token_encrypted %} <span class="muted">({% translate "saved" %})</span>{% endif %}</label>{{ field }}
       {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
       {% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}
     </div>
@@ -40,7 +34,7 @@
 </form>
 
 <section class="card">
-  <h2>{% translate "Last messages" %}</h2>
+  <h2>{% translate "Reminders sent before Messages" %}</h2>
   {% for m in recent %}
     <p>{{ m.sent_at|date:"d.m H:i" }} · <a href="{% url 'people:detail' m.follow_up.person_id %}">{{ m.follow_up.person.display_name }}</a> · {{ m.template }} ·
       {% if m.ok %}<span class="good-text">✓ {% translate "sent" %}</span>{% else %}<span class="danger-text">{{ m.error }} ({{ m.tries }}×)</span>{% endif %}</p>

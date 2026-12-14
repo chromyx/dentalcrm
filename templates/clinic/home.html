@@ -49,6 +49,7 @@
   {% endfor %}
 </section>
 {% endif %}
+<p class="small"><a href="{% url 'clinic:messages' %}">{% translate "Messages" %}</a>{% if message_problems %} · <a class="pill" href="{% url 'clinic:messages' %}?show=problems">{% blocktranslate count n=message_problems %}{{ n }} to check{% plural %}{{ n }} to check{% endblocktranslate %}</a>{% endif %}</p>
 {% if scans_waiting is not None %}<p class="small"><a href="{% url 'clinic:scans' %}">{% translate "Lab scans" %}</a>{% if scans_waiting %} · <span class="pill">{% blocktranslate count n=scans_waiting %}{{ n }} to check{% plural %}{{ n }} to check{% endblocktranslate %}</span>{% endif %}</p>{% endif %}
 {% if lab %}
 <section class="card">
@@ -88,7 +89,7 @@
     <div class="work-row{% if f.is_overdue %} overdue{% endif %}">
       <a class="work-main" href="{% url 'people:detail' f.person_id %}">
         <strong>{{ f.person.display_name }}</strong>
-        <small>{% if f.is_overdue %}<span class="danger-text">{% translate "overdue" %} {{ f.due_on|date:"d.m" }}</span> · {% endif %}{{ f.reason }}{% if f.wa_sent.ok %} · <span class="good-text">✓ {% translate "sent by WhatsApp" %} {{ f.wa_sent.sent_at|date:"d.m H:i" }}</span>{% elif f.wa_sent %} · <span class="danger-text">{% translate "WhatsApp failed" %}: {{ f.wa_sent.error }}</span>{% endif %}</small>
+        <small>{% if f.is_overdue %}<span class="danger-text">{% translate "overdue" %} {{ f.due_on|date:"d.m" }}</span> · {% endif %}{{ f.reason }}{% if f.auto.status == "sent" or f.auto.status == "delivered" %} · <span class="good-text">✓ {% translate "sent automatically" %} ({{ f.auto.get_channel_display }}) {{ f.auto.sent_at|date:"d.m H:i" }}</span>{% elif f.auto.status == "failed" or f.auto.status == "unknown" %} · <a class="danger-text" href="{% url 'clinic:messages' %}?show=problems">{{ f.auto.get_status_display }}</a>{% endif %}</small>
       </a>
       <span class="work-actions">
         {% if f.wa_link %}<a class="btn small" href="{{ f.wa_link }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}

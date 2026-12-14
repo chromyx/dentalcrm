@@ -211,6 +211,9 @@ class Appointment(models.Model):
     starts_at = models.DateTimeField(_("date and time"))
     duration_minutes = models.PositiveSmallIntegerField(_("duration (minutes)"), default=60, validators=[MinValueValidator(5)])
     what = models.CharField(_("what"), max_length=200, blank=True, help_text=_("e.g. Implants, Check, Crowns fitting"))
+    # K1b: the chair (room); with the visit's doctor and the patient, no two planned appointments overlap on it
+    chair = models.ForeignKey("clinic.Chair", null=True, blank=True, on_delete=models.PROTECT, related_name="appointments",
+                              verbose_name=_("chair"))
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PLANNED, db_index=True)
     notes = models.CharField(_("note"), max_length=250, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
