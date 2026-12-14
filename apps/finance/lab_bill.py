@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _
 
 from apps.core.storage import private_storage
 
-from .models import ClinicCost, Expense, SupplierInvoice
+from .models import ClinicCost, CostMethod, Expense, SupplierInvoice, lock_supplier
 
 AMOUNT = re.compile(r"(\d{1,3}(?:[.,\s]\d{3})+|\d+)(?:[.,](\d{2}))?\s*(?:ALL|Lek[eë]?|L|EUR|€)?\s*$", re.I)
 DATE = re.compile(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})\b")
@@ -37,7 +37,10 @@ def amount(text):
         value = Decimal(f"{whole}.{m.group(2) or '00'}")
     except InvalidOperation:
         return None, text
-    return value, text[:m.start()].strip()
+    rest = text[:m.start()].rstrip()
+    if rest.endswith(("-", "−")):  # L1 review: a credit line (−40) stays negative, never read as +40
+        return -value, rest[:-1].strip()
+    return value, rest.strip()
 
 
 def parse(text):
@@ -139,6 +142,9 @@ def confirm(head, rows, pdf_path, user=None):
     for n, r in enumerate(rows, 1):
         if not r.get("choice"):
             raise ValidationError(_("Line %(n)s: choose an existing cost, a new cost, or leave it out.") % {"n": n})
+        if r["amount"] < 0 and r["choice"] != "skip":
+            raise ValidationError(_("Line %(n)s is a credit (a negative amount): leave it out and record it by hand. "
+                                    "Nothing was saved.") % {"n": n})
     if all(r["choice"] == "skip" for r in rows):
         raise ValidationError(_("Every line is left out: a bill needs at least one cost. Nothing was saved."))
     counted = sum((r["amount"] for r in rows if r["choice"] != "skip"), Decimal("0"))
@@ -146,8 +152,10 @@ def confirm(head, rows, pdf_path, user=None):
         raise ValidationError(_("The lines add up to %(lines)s, the bill says %(total)s. Check them, or tick that the "
                                 "difference was checked. Nothing was saved.") % {"lines": counted, "total": head["total"]})
     with transaction.atomic():
+        lock_supplier(SupplierInvoice.key(supplier))  # matching and saving of this supplier's bills, one at a time
         invoice = SupplierInvoice(supplier=supplier, supplier_key=SupplierInvoice.key(supplier), number=num,
-                                  date=head["date"], currency=currency, total=head.get("total"), confirmed_by=user)
+                                  date=head["date"], currency=currency, total=head.get("total"), confirmed_by=user,
+                                  content_key=content_key(head, rows))
         invoice.document.name = pdf_path or ""
         try:
             with transaction.atomic():
@@ -163,6 +171,11 @@ def confirm(head, rows, pdf_path, user=None):
             if r["choice"] == "skip":
                 continue
             if r["choice"] == "new":
+                ref = (r.get("reference") or "").strip()
+                if ref and any(SupplierInvoice.key(c.supplier) in (invoice.supplier_key, "") for model in (Expense, ClinicCost)
+                               for c in model.objects.filter(reference__iexact=ref).exclude(status=Expense.Status.CANCELLED)):
+                    raise ValidationError(_("Line %(n)s: a cost with reference %(ref)s is already recorded: link it "
+                                            "instead. Nothing was saved.") % {"n": n, "ref": ref})
                 cost = ClinicCost(date=r.get("date") or invoice.date, kind=head.get("kind") or _("Dental lab"),
                                   description=r.get("description", "")[:200], supplier=supplier,
                                   reference=r.get("reference", "")[:60], amount=r["amount"], currency=currency,
@@ -193,9 +206,40 @@ def confirm(head, rows, pdf_path, user=None):
     return invoice, True
 
 
+def content_key(head, rows):
+    """The bill's contents as compared on a retry: date, currency, total and each kept line's reference and amount."""
+    lines = sorted(((r.get("reference") or "").strip().lower(), str(Decimal(r["amount"]).quantize(Decimal("0.01"))))
+                   for r in rows if r.get("choice") != "skip")
+    total = head.get("total")
+    text = repr((str(head["date"]), head["currency"], str(Decimal(total).quantize(Decimal("0.01"))) if total is not None
+                 else "", lines))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 def _same_bill(done, again, rows):
-    """L1 review: a retry is the same bill (date, currency, total, the amounts of its lines); anything else that reuses
-    the supplier and number is a conflict, never the earlier bill returned as if saved."""
-    lines = sorted(c.amount for c in [*done.expenses.all(), *done.costs.all()])
+    """L1 review: a retry is the same bill (date, currency, total, each line's reference and amount); anything else
+    that reuses the supplier and number is a conflict, never the earlier bill returned as if saved. Older bills (no
+    content_key): the amounts, and every reference their costs carry must be on the lines again."""
+    if done.content_key:
+        return done.content_key == again.content_key
+    costs = [*done.expenses.all(), *done.costs.all()]
+    refs = {(r.get("reference") or "").strip().lower() for r in rows if r["choice"] != "skip"}
     return ((done.date, done.currency, done.total) == (again.date, again.currency, again.total)
-            and lines == sorted(r["amount"] for r in rows if r["choice"] != "skip"))
+            and sorted(c.amount for c in costs) == sorted(r["amount"] for r in rows if r["choice"] != "skip")
+            and all(c.reference.strip().lower() in refs for c in costs if c.reference.strip()))
+
+
+@transaction.atomic
+def pay(invoice, method, day, user=None):
+    """The clinic paid the supplier's bill: each of its costs still owed becomes paid (method, day). Only a cash
+    payment touches the drawer (ledger.day_totals); a bank transfer clears what is owed to the supplier and nothing
+    else. Already paid costs stay as they were. Returns how many costs changed."""
+    if method not in CostMethod.values:
+        raise ValidationError(_("Choose how the bill was paid."))
+    changed = 0
+    for model in (Expense, ClinicCost):
+        for cost in model.objects.select_for_update().filter(invoice=invoice, status=Expense.Status.PLANNED).order_by("pk"):
+            cost.status, cost.method, cost.paid_on = Expense.Status.PAID, method, day
+            cost.save()
+            changed += 1
+    return changed

@@ -55,13 +55,16 @@ class LabMailboxForm(forms.ModelForm):
 
     class Meta:
         model = LabMailbox
-        fields = ["active", "host", "username", "senders"]
+        fields = ["active", "host", "username", "senders", "bill_senders", "bill_supplier", "trusted_receiver"]
 
     def clean(self):
         data = super().clean()
-        if data.get("active") and not (data.get("username") and data.get("senders")
+        if data.get("active") and not (data.get("username") and (data.get("senders") or data.get("bill_senders"))
                                        and (data.get("password") or self.instance.password_encrypted)):
             raise forms.ValidationError(_("Fill in the address, the app password and the lab's addresses first."))
+        split = lambda text: {a.strip().lower() for a in (text or "").split(",") if a.strip()}  # noqa: E731
+        if split(data.get("senders")) & split(data.get("bill_senders")):  # L1: one address, one route
+            raise forms.ValidationError(_("An address cannot send both scans and bills: use a separate address for bills."))
         return data
 
     def save(self, commit=True):

@@ -2,9 +2,13 @@
 
 The subject names the patient ("Name Surname", optionally a phone). One clear match → that file; none → a new file
 marked "from the lab, check the details"; two or more → no guess: filed nowhere, listed on Klinika to pick by hand.
-Attachments go to Documents → X-rays and scans byte for byte; links (WeTransfer, portals) are saved as links."""
+Attachments go to Documents → X-rays and scans byte for byte; links (WeTransfer, portals) are saved as links.
+
+L1: a supplier's bill is told apart first, before any patient lookup (finance.bill_intake): it never opens a file,
+becomes a scan or charges a patient; it is saved by itself only from the configured, verified supplier source."""
 
 import email
+import hashlib
 import imaplib
 import re
 from email.header import decode_header, make_header
@@ -57,19 +61,32 @@ def verified(msg):
 
 @transaction.atomic
 def file_message(raw):
-    """Handle one e-mail (bytes). Returns the LabMessage, or None when it was handled before or is not from the lab."""
+    """Handle one e-mail (bytes). Returns the LabMessage (a scan), the BillIntake (a bill), or None when it was
+    handled before or is not from the lab."""
     from apps.documents.models import Document
     from apps.documents.services import store, store_link
+    from apps.finance import bill_intake
+    from apps.finance.models import BillIntake
     from apps.people.models import Person
     from apps.people.services import make_patient
 
     msg = email.message_from_bytes(raw)
     message_id = (msg.get("Message-ID") or "").strip()[:300]
-    if not message_id or LabMessage.objects.filter(message_id=message_id).exists():
+    if message_id and LabMessage.objects.filter(message_id=message_id).exists():
         return None
-    if not LabMailbox.get().allowed(parseaddr(msg.get("From", ""))[1]) or not verified(msg):
-        return None
+    box, sender = LabMailbox.get(), parseaddr(msg.get("From", ""))[1]
     subject = _text(msg.get("Subject"))[:300]
+    if not message_id:  # L1 delivery review: a bill without a Message-ID is kept once (by its bytes), never lost
+        if not (box.bill_sender(sender) or (box.allowed(sender) and verified(msg) and bill_intake.is_bill(msg, subject))):
+            return None  # a scan without a Message-ID: as before
+        return bill_intake.receive(raw, msg, bill_intake.NO_ID + hashlib.sha256(raw).hexdigest(), sender, subject)
+    # before any patient lookup: everything from a bill address (even unreadable, even unchecked: it waits for a
+    # person), and anything that looks like a bill from the lab, goes to the bills, never to a scan or a patient
+    if box.bill_sender(sender) or BillIntake.objects.filter(message_id=message_id).exists() \
+            or (box.allowed(sender) and verified(msg) and bill_intake.is_bill(msg, subject)):
+        return bill_intake.receive(raw, msg, message_id, sender, subject)
+    if not box.allowed(sender) or not verified(msg):
+        return None
     person, several = find_patient(subject)
     new_file = False
     if person is None and not several:
@@ -112,12 +129,17 @@ def read_mailbox():
             imap.login(box.username, box.password)
             imap.select("INBOX")
             _status, data = imap.search(None, "UNSEEN")
+            box.last_error = ""
             for num in data[0].split():
-                _status, parts = imap.fetch(num, "(RFC822)")
-                with recorder.system():
-                    if file_message(parts[0][1]):
-                        handled += 1
-        box.last_error = ""
+                _status, parts = imap.fetch(num, "(BODY.PEEK[])")  # read without marking it read
+                try:
+                    with recorder.system():
+                        if file_message(parts[0][1]):
+                            handled += 1
+                except Exception as exc:  # noqa: BLE001 - nothing was saved (one transaction): it stays unread, tried again
+                    box.last_error = f"{type(exc).__name__}: {exc}"[:300]
+                    continue
+                imap.store(num, "+FLAGS", "\\Seen")  # only once handled (or known), so an interruption loses nothing
     except (imaplib.IMAP4.error, OSError) as exc:
         box.last_error = str(exc)[:300]
     box.last_checked = timezone.now()

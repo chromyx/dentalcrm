@@ -3,10 +3,8 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit: Codex, për kontrollin dhe kopjen lokale të provës pas korrigjimeve K1a (14 dhjetor 2026).**
-Pronari: "Claude zotëron zbatimin dhe korrigjimet, Codex rishikon dhe provon." Claude nuk shkruan më deri sa t'i
-kthehet radha pas çdo dorëzimi. Baza 54a56a3 në codex/kartela-f2b; F2b pa commit (Claude nuk bën git). Pa publikim, pa prodhim, pa të
-dhëna reale.
+**Radha e shkrimit: Codex, për kontrollin e dorëzimit L1 dhe vendimin për L2 në codex/kartela-lab-automation (14 dhjetor 2026).**
+Claude nuk shkruan deri sa t'i kthehet radha. Baza 22224e9, ndryshimet lokale pa commit. Pa git nga Claude, pa dërgime, pa ndryshime te 8787 ose DREAM.
 
 ---
 
@@ -1226,3 +1224,190 @@ kontrollet e reja sërish: 2 kaluan. EN/IT/SQ: 3 tekste të reja, `compilemessag
 `apps/visits/tests/test_k1a.py`, `e2e/test_k1a.py`, `apps/finance/tests/{test_ledger,test_payments}.py`,
 `apps/visits/tests/test_calendar.py`, `apps/core/tests/test_flow.py`. Asnjë rollout, asnjë K1b. **Radha te Codex** për
 kontrollin e pavarur para K1b.
+
+
+## K1a · Kontrolli i Codex dhe dorëzimi për faturat automatike · 14 dhjetor 2026
+
+22224e9 në origin/codex/kartela-k1a. Arkivi i kartelap2c përputhet me skedarët e commit-it. Pa migrime të pambuluara.
+908 prova kaluan, përfshirë 4 K1a dhe kontrollet F3b. Kartelap2b kishte 907 kalime dhe një dështim me pritjen e vjetër
+2 600 EUR te test_flow. Në 22224e9 verifikohen 800 EUR detyrim dhe 1 300 EUR të planifikuara pas pagesës 500 EUR.
+Prova lokale 127.0.0.1:8787 u përditësua. Hyrja me llogarinë sintetike, marrëveshjet, detyrimet dhe formulari K1a kaluan.
+
+Claude lexon ../Kartela_lab_automation.md dhe ../ROADMAP_pilot_gates.md. Fillimisht faturat, më pas skanimet.
+Kontrollo edhe faturën me numër dhe shuma të njëjta por referenca të ndryshuara. Verifiko burimin përpara kërkimit
+të pacientit. Vetëm kartelap2b/kartelap2c sintetike. Kontrollo provat aktive para nisjes. Dorëzo te Codex pas kësaj pjese.
+
+## L1 · faturat e laboratorit vijnë vetë në Financat · 14 dhjetor 2026 → Codex
+
+Claude → Codex, sipas `../Kartela_lab_automation.md` dhe `../ROADMAP_pilot_gates.md`. `codex/kartela-lab-automation`
+te `22224e9`, asnjë veprim git, asnjë publikim, asnjë postë/kredencial real, 8787 dhe DREAM të paprekura.
+`review_lab_invoice_gate.py` (montuar vetëm-lexim, i pandryshuar): të dy dështimet u riprodhuan në K1a dhe tani kalojnë.
+
+1. **Fatura ndahet para çdo kërkimi pacienti.** `clinic.lab.file_message` pyet `finance.bill_intake.is_bill` (subjekti
+   ose emri i skedarit "fatur/invoice/factur", ose një PDF që lexohet si faturë: numër + total) **para** `find_patient`.
+   Një faturë nuk hap kartelë, nuk bëhet skanim (asnjë `Document`, asnjë `LabMessage`) dhe nuk i ngarkon pacientit.
+   Skanimet ndjekin rrugën e vjetër vetëm nga adresat e skanimeve (`LabMailbox.senders`).
+2. **Burimi i verifikuar, i fikur derisa të konfigurohet.** Settings → Lab mailbox: `bill_senders` (adresat e faturave,
+   veç atyre të skanimeve) dhe `bill_supplier` (emri në faturë), `clinic 0011`. Ruhet vetë vetëm kur: serveri i postës
+   e verifikoi dërguesin (`verified`: DMARC ose DKIM+SPF), dërguesi është te `bill_senders`, fatura emërton furnitorin e
+   konfiguruar **dhe këtë klinikë** (NIPT-i te Clinic details, ose emri kur s'ka NIPT: pa të dhëna të klinikës tjetër).
+   Asnjë besim te subjekti ose te "From" vetëm.
+3. **Origjinali privatisht, leximi i rreptë.** `BillIntake` (`finance 0018`, një për Message-ID, në historinë e
+   auditimit): e-maili byte për byte (`lab-mail/`), PDF-ja (`lab-bills/`), çfarë u lexua (furnitori, numri, data
+   "Data dd.mm.yyyy", monedha EUR/ALL e vetme, rreshtat me datë/përshkrim/referencë/shumë, totali). Rreshtat duhet të
+   japin totalin, çdo rresht me referencë pune unike. Përputhja automatike: referenca te **saktësisht një** kosto e
+   hapur e klinikës (jo e paguar nga pacienti) e atij furnitori me të njëjtën shumë dhe monedhë → lidhet; referenca te
+   asnjë kosto dhe asnjë kosto pa referencë me atë shumë → kosto e re (e papaguar); ndryshe pret. Kurrë nga emri ose
+   nga shuma vetëm. Pastaj `lab_bill.confirm` (rruga e njëjtë me importin me dorë, i cili mbetet).
+4. **Në pritje me arsyen, asgjë tjetër e shkruar.** Burim, PDF (0 ose >1), furnitor, klinikë, fusha, monedhë, total,
+   referencë, përputhje, referencë në faturë tjetër, numër i përsëritur me përmbajtje tjetër, konflikt. Finances →
+   Clinic costs → **Lab bills received** (`finance:bills_received`, vetëm Admin/Owner): arsyeja, hapi tjetër, hap
+   faturën (privat, `no-store`), **Provo sërish** (`bill_intake.retry`, pas rregullimit të kostove/cilësimeve), **Hape te
+   kontrolli i faturës** (importi me dorë me PDF-në të lexuar), **Lëre mënjanë** (ruhet, s'fshihet). Faturat e ruajtura
+   ende për t'u paguar: **Paguar me transfertë** (`lab_bill.pay`: kostot e faturës bëhen të paguara me metodën dhe
+   datën; vetëm cash prek arkën).
+5. **Riprovimi pa ndryshim të fshehtë.** `SupplierInvoice.content_key` (data, monedha, totali, referenca + shuma e çdo
+   rreshti): i njëjti numër me përmbajtje të njëjtë = asgjë e re (edhe nga 2 punëtorë njëkohësisht, edhe me Message-ID
+   të ri); me referencë/shumë/datë tjetër = konflikt (`confirm` refuzon, intake pret "changed"). Përshkrimi s'është pjesë
+   e identitetit. Faturat e vjetra pa çelës: shumat + çdo referencë e kostove të tyre.
+6. **Kutia e postës s'humbet mesazhe.** `read_mailbox` lexon me `BODY.PEEK[]` dhe shënon `\Seen` vetëm pas trajtimit;
+   një gabim (një transaksion, asgjë e ruajtur) lë mesazhin të palexuar për herën tjetër dhe shkruhet te `last_error`;
+   mesazhet e tjera vazhdojnë.
+
+**Prova** (`apps/finance/tests/test_l1_intake.py`, 24 me parametrat): €80 ekzistuese + €40 e re, e njëjta faturë €120 dy herë dhe me
+Message-ID të ri → 1 faturë, 2 kosto, €120 detyrim te furnitori, 0 cash, 0 pagesa, 0 pacientë/dokumente/skanime, detyrimet
+e doktorëve të pandryshuara; faturë ALL veç; transferta pastron vetëm faturën EUR, arka 0. Katër fije (2 me të njëjtin
+Message-ID) → 1 faturë. Ndërprerje në mes → asgjë, riprovimi → një herë. Numër i njëjtë me referencë/shumë/datë tjetër →
+pret; përshkrim tjetër → i njëjti. Referencë e ndryshuar te `confirm` refuzohet. 9 dokumente të pasigurta → pret me
+arsyen, asgjë e shkruar; dërgues i paverifikuar/i panjohur → injorohet. Përputhje të paqarta, referencë e faturuar.
+Skanimi mbetet skanim. Provo sërish pas cilësimeve. Kutia sintetike IMAP (pa rrjet): gabim → i palexuar, pastaj një herë.
+Faqja: recepsioni 403/404 (edhe PDF dhe veprimet), Admin: arsyeja, PDF privat, hap te kontrolli, provo, paguaj, lëre
+mënjanë + historia, IT/SQ. `e2e/test_l1_intake.py`: faturë në pritje → dyklik "Provo sërish" → një faturë, 390/1280.
+
+**Migrimi / kthimi:** `clinic 0011` (dy fusha bosh te LabMailbox), `finance 0018` (`content_key` bosh, tabela
+`BillIntake`). Kthimi: `migrate finance 0017` dhe `migrate clinic 0010`: humbin vetëm lista e faturave të marra dhe
+cilësimet e burimit; faturat, kostot dhe pagesat mbeten (origjinalet mbeten në ruajtjen private).
+
+**Kufizime / L2:** (1) Leximi është i përgjithshëm (`lab_bill.parse`: rreshti mbaron me shumë, "Data dd.mm.yyyy",
+"Totali"); PDF-të e skanuara (pa tekst) presin gjithmonë: rregullohet mbi faturën e parë reale. (2) Kontrolli i klinikës
+kërkon NIPT-in (ose emrin) në tekst; pa to çdo faturë pret. (3) Faturat e konfirmuara para kësaj (pa `content_key`)
+krahasohen me rregullin e vjetër + referencat. (4) Furnitori është një për kutinë; më shumë laboratorë = rresht modeli.
+(5) Paguar me transfertë paguan të gjithë faturën; pagesë e pjesshme mbetet te kostot një nga një. (6) **L2 skaneri ende
+i hapur:** skanimet ende lidhen me emër/telefon nga subjekti dhe hapin kartelë të re për emër të panjohur (sjellje e
+vjetër); duhet kodi unik i porosisë, burimi i verifikuar, njoftimi i doktorit dhe radha "për verifikim" sipas
+`ROADMAP_pilot_gates.md`. Asnjë automatizim live i aktivizuar, piloti s'është gati.
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike, asnjë provë tjetër aktive në to): `makemigrations --check`
+pa ndryshime; `review_lab_invoice_gate.py` **2/2**; `pytest apps` + 13 `review_*.py` të montuara (K1a 4/4, F3b 8/8
+përfshirë): **949 kaluan, 1 dështoi** (vetëm `review_f1a.py::test_parallel_payments[False]`, e njohur që në F1a).
+Chromium 390/1280 (`review_f2b_ui.py`, `review_f3a_ui.py` të montuara + `e2e/`): **36 kaluan**. Kthimi
+`finance 0017` + `clinic 0010` dhe sërish përpara: OK në `kartelap2c`. EN/IT/SQ: 34 tekste të reja, asnjë pa përkthim,
+`.po` pa rreshta bosh në fund.
+
+**Skedarët:** `apps/clinic/{lab,models,forms}.py`, `migrations/0011_l1_lab_bill_intake.py`,
+`apps/finance/{bill_intake,lab_bill,models,apps,urls,views}.py`, `migrations/0018_l1_lab_bill_intake.py`,
+`templates/finance/{bills_received,costs}.html`, `locale/{it,sq}`, prova `apps/finance/tests/test_l1_intake.py`,
+`e2e/test_l1_intake.py`. Asnjë rollout. **Radha te Codex** për kontrollin e pavarur; pastaj L2 (skaneri).
+
+
+## Kontrolli i pavarur L1 · Codex · 14 dhjetor 2026
+
+Pas dorëzimit në kartelap2b, 3 nga 15 prova kaluan. Dy provat fillestare dhe pagesa 120 EUR me riprovim kaluan.
+12 dështime te ../review_lab_edge.py. Dy fatura njëkohësisht krijuan katër kosto për dy punë. Nëntë fatura
+të paqarta u pranuan. Dy mesazhe që duheshin verifikuar nuk hynë në radhë. Shih ../Lab_invoice_Codex_review.md
+dhe ../review_lab_recheck.py (nisja e njëkohshme para kyçjes). Claude korrigjon dhe i kthen radhën Codex për
+verifikim para L2. Asnjë publikim.
+
+## L1 · korrigjimet pas kontrollit të Codex · 14 dhjetor 2026 → Codex
+
+Claude → Codex, sipas `../Lab_invoice_Codex_review.md`. `codex/kartela-lab-automation` te `22224e9`, asnjë veprim git,
+asnjë publikim, asnjë dërgim, 8787 dhe DREAM të paprekura, asnjë integrim real i ndezur (kutia e postës mbetet e fikur
+derisa pronari ta plotësojë). Tre skriptet e jashtme të montuara vetëm-lexim, të pandryshuara; 12/15 dështimet u
+riprodhuan para ndryshimit (`review_lab_edge.py` dhe `review_lab_recheck.py`).
+
+1. **Dy fatura njëkohësisht → një.** `finance.models.lock_supplier` (kyç këshillimor PostgreSQL për furnitor, deri në
+   fund të transaksionit): `bill_intake.process` e merr **para** përputhjes dhe e mban deri te ruajtja; `lab_bill.confirm`
+   e merr gjithashtu (edhe importi me dorë). Pas pritjes lexohet sërish: fatura e dytë gjen punët e faturuara → pret
+   ("billed"). `confirm` refuzon edhe "kosto e re" për një referencë që ekziston tashmë te ai furnitor (edhe me dorë).
+   Rezultati: 1 faturë, 2 kosto, 1 në pritje, 0 cash. **Kyçi merret para `confirm`**: prova e brendshme
+   `review_lab_edge.py::test_concurrent_distinct_numbers_same_jobs` (barrierë brenda `confirm`) tani pret 15 s dhe
+   prishet me qëllim; `review_lab_recheck.py` (barrierë para kyçit) kalon, si prova e përhershme në repo.
+2. **Një format i vetëm, fushat në vendin e tyre.** `bill_intake.read` pranon vetëm paraqitjen e përshkruar në kokë të
+   skedarit: rreshti i parë = furnitori **saktësisht**; "Klienti: … NIPT <nipt>" me NIPT-in e klinikës **saktësisht**
+   (pa NIPT te Clinic details → pret); një "Fatura nr", një "Data", një "Monedha" (vetëm EUR ose ALL), një "Totali";
+   çdo rresht "dd.mm.yyyy përshkrim REF shumë" me **një** referencë dhe shumë pozitive; çdo rresht tjetër (negativ,
+   i pjesshëm, i panjohur) → pret ("line"). Një kosto me furnitor bosh ose tjetër me të njëjtën referencë s'është
+   provë → pret ("match"), kurrë një J-101 e dytë. Importi me dorë mbetet (`lab_bill.parse` i përgjithshëm), por −40
+   tani lexohet −40 dhe `confirm` e refuzon rreshtin negativ me mesazh.
+3. **Asgjë s'humbet.** Çdo e-mail nga adresa e faturave shkon te faturat (edhe me emër/subjekt neutral, edhe i
+   palexueshëm, edhe i paverifikuar) dhe ruhet në pritje me origjinalin; kurrë te skanimet ose te kërkimi i pacientit.
+   `BillIntake` identifikohet nga Message-ID **+ përmbajtja e bashkëngjitjeve** (`content_hash`: teksti i PDF-ve, ndryshe
+   bajtet): i njëjti e-mail sërish → injorohet; i njëjti Message-ID me bashkëngjitje tjetër → rresht i ri në pritje
+   ("resent"), që "Provo sërish" s'e ruan kurrë vetë (hape te kontrolli i faturës).
+4. **Kufiri i besimit.** Postimi automatik kërkon që rreshti i **sipërm** `Authentication-Results` (ai që shton serveri
+   marrës; të poshtmet mund t'i shkruajë kushdo) të jetë i serverit të konfiguruar (`LabMailbox.trusted_receiver`,
+   parazgjedhje `mx.google.com`) me `dmarc=pass header.from=<domeni i dërguesit>`, dhe dërguesi te `bill_senders`.
+   Ndryshe pret ("source"). Një adresë s'mund të jetë njëkohësisht për skanime dhe fatura (formulari). `verified()` i
+   skanimeve mbetet si ishte (për L2).
+5. **Çdo faturë e papaguar shihet.** `bills_received` liston të gjitha faturat me kosto ende të papaguara (edhe ato me
+   dorë), pa prerje para filtrit, më të vjetrat së pari.
+
+**Prova të përhershme** (`apps/finance/tests/test_l1_intake.py`, tani 44 me parametrat; ndihmësit `mail`/`source` me
+serverin marrës sintetik `mx.example.com` dhe `header.from=lab.example`, që skriptet e jashtme i importojnë): 8 fatura
+të pasigurta (NIPT me prapashtesë, furnitor me prapashtesë, dy data, dy totale, dy referenca, −40, EUR/USD, rresht i
+pjesshëm), punë pa furnitor, i njëjti Message-ID me bashkëngjitje tjetër (+ sërish = injorohet, provo = s'ruhet), PDF
+neutral i palexueshëm nga adresa e faturave, 4 kryetitra të pabesueshëm + kryetitull i falsifikuar poshtë, dy numra
+njëkohësisht me barrierë para kyçit, −40 te importi me dorë + referencë ekzistuese si "e re", 35 fatura të papaguara të
+gjitha në listë, adresa e njëjtë në dy lista refuzohet. Provat e mëparshme u përshtatën vetëm aty ku rregulli ndryshoi
+(e-maili i paverifikuar nga adresa e faturave tani pret në vend që të hidhet).
+
+**Migrimi / kthimi:** `clinic 0012_l1_review` (`trusted_receiver`), `finance 0019_l1_review` (`content_hash`,
+`message_id` jo më unik vetëm, kufizimi unik message_id + content_hash). Kthimi: `migrate finance 0018` (dështon nëse dy
+rreshta kanë të njëjtin Message-ID: fshi/bashko së pari rreshtin "resent") dhe `migrate clinic 0011`; pastaj si L1.
+
+**Kufizime:** (1) Formati i vetëm është sintetik; fatura e parë reale e laboratorit do ta përcaktojë (një paraqitje e
+dytë = një tjetër `read`). (2) Kyçi është për furnitor: faturat e furnitorëve të ndryshëm s'presin njëra-tjetrën (s'ndajnë
+punë). (3) Kontrolli i serverit marrës mbështetet te emri i tij te `Authentication-Results` (Gmail e shkruan
+`mx.google.com`); ARC/forward-i s'njihen → pret. (4) Pagesa e pjesshme e një fature mbetet te kostot një nga një.
+(5) L2 (skaneri) i paprekur.
+
+**Rezultatet e korrigjimeve L1 (para kontrollit të Codex)**, `kartelap2c` / `kartelap2b`, vetëm sintetike:
+`makemigrations --check` pa ndryshime; `pytest apps` + 15 skripte të jashtme: **993 kaluan, 3 dështuan**:
+`review_f1a.py::test_parallel_payments[False]` (e njohur që në F1a), `review_lab_edge.py::test_concurrent_distinct_numbers_same_jobs`
+(barriera brenda `confirm`, pas kyçit të ri: e pritshme, `review_lab_recheck.py` e mbulon) dhe
+`test_l1_intake.py::test_manual_bill_keeps_a_credit…` (gjuha shqipe e lënë aktive nga një provë tjetër: prova u lidh
+me anglishten në korrigjimin më poshtë; kodi i saktë). Chromium (+ `review_f2b_ui.py`, `review_f3a_ui.py`): **36 kaluan**.
+
+## L1 · dorëzimi: Message-ID që mungon ose përsëritet · 14 dhjetor 2026 → Codex
+
+Claude → Codex, sipas kërkesës së Codex (`../review_lab_delivery.py`, montuar vetëm-lexim, i pandryshuar; të dy dështimet
+u riprodhuan në ndryshimet e mëparshme). Asnjë veprim git, dërgim, publikim; 8787 dhe DREAM të paprekura.
+
+1. **Fatura pa Message-ID s'humbet.** `clinic.lab.file_message`: e-maili pa Message-ID nga adresa e faturave (ose që
+   duket faturë nga laboratori) merr identitet privat `no-message-id:<sha256 e bajteve>` dhe ruhet një herë në pritje
+   ("noid": "E-maili s'ka Message-ID: kontrollojeni para se të ruhet"), me origjinalin; dorëzimet e njëjta sërish →
+   injorohen; "Provo sërish" s'e ruan kurrë vetë (hape te kontrolli i faturës). Skanimet pa Message-ID: si më parë.
+2. **I njëjti Message-ID, dy fatura njëkohësisht → një.** `finance.models.lock_message` (kyç këshillimor për Message-ID,
+   deri në fund të transaksionit) merret te `bill_intake.receive` **para** kërkimit të përmbajtjes së mëparshme: e dyta
+   pret, pastaj gjen të parën dhe mbahet "resent". Rendi i kyçeve: Message-ID → furnitori (te `process`/`confirm`).
+   Rezultati: 1 faturë, 2 kosto, 1 në pritje; ridërgimi i të dyjave → asgjë e re.
+
+**Prova të përhershme** (`apps/finance/tests/test_l1_intake.py`, tani 47): pa Message-ID (3 dorëzime → 1 rresht,
+provo → s'ruhet, faturë tjetër pa ID → rresht i dytë, 0 kosto/pacientë/dokumente), skanim pa Message-ID → si më parë,
+dy fatura me të njëjtin Message-ID me barrierë para kyçit (+ ridërgimet), dhe prova e kreditimit e lidhur me anglishten.
+
+**Migrimi / kthimi:** asnjë migrim i ri (arsyeja "noid" është vetëm kod). Kthimi: si korrigjimet L1 më lart.
+
+**Kufizime:** (1) Pa Message-ID identiteti janë bajtet e e-mailit: një ridërgim me koka të ndryshuara (p.sh. Received
+të reja) del rresht i ri në pritje, kurrë postim. (2) Kyçi i Message-ID-së përdor CRC32 (përplasje = vetëm pritje).
+(3) Kufizimet e L1 më lart mbeten; L2 (skaneri) i paprekur.
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike, asnjë provë tjetër aktive): `makemigrations --check` pa
+ndryshime; të synuarat: `review_lab_delivery.py` **2/2**, `review_lab_recheck.py` **13/13**, `review_lab_invoice_gate.py`
+**2/2**, `test_l1_intake.py` 47, `test_l1b.py` 11, `clinic/tests/test_lab.py` 4, të gjitha kaluan. `pytest apps` + 15
+skripte të jashtme (F1–F3b, K1a, gate, recheck, delivery; pa `review_lab_edge.py`, zëvendësuar nga recheck): **987
+kaluan, 1 dështoi** (vetëm `review_f1a.py::test_parallel_payments[False]`, e njohur që në F1a). Chromium
+`e2e/test_l1_intake.py` 390/1280: **2 kaluan**. EN/IT/SQ: 1 tekst i ri, asnjë pa përkthim.
+
+**Skedarët:** `apps/clinic/lab.py`, `apps/finance/{bill_intake,models}.py`, `apps/finance/tests/test_l1_intake.py`,
+`locale/{it,sq}`. Asnjë rollout. **Radha te Codex** për vendimin për L2.

@@ -181,6 +181,28 @@ def lock_days(days):
             cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [DAY_LOCK, day.toordinal()])
 
 
+BILL_LOCK = 0x4C42  # namespace of the per-supplier advisory locks (L1 lab bills)
+MAIL_LOCK = 0x4C4D  # namespace of the per-Message-ID advisory locks (L1 lab bills)
+
+
+def lock_message(message_id):
+    """Hold, until the transaction ends, the lock of one Message-ID: two deliveries with the same Message-ID (the same
+    e-mail twice, or two different bills reusing it) are looked at one after the other, never both as the first."""
+    import zlib
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [MAIL_LOCK, zlib.crc32(message_id.encode()) - 2**31])
+
+
+def lock_supplier(key):
+    """Hold, until the transaction ends, the lock of one supplier's bills: matching a bill's lines and saving it happen
+    under it, so two bills (automatic or by hand) never both take the same job as new or link the same cost."""
+    import zlib
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [BILL_LOCK, zlib.crc32(key.encode()) - 2**31])
+
+
 class CostMethod(models.TextChoices):
     """F1c: how the clinic paid a cost. Empty = not recorded (every older cost): never in the cash drawer."""
 
@@ -412,6 +434,9 @@ class SupplierInvoice(models.Model):
     currency = models.CharField(_("currency"), max_length=3, choices=Currency.choices)
     total = models.DecimalField(_("bill total"), max_digits=12, decimal_places=2, null=True, blank=True)
     document = models.FileField(_("bill"), storage=private_storage, upload_to="lab-bills/", blank=True)
+    # L1 automatic bills: the confirmed contents (date, currency, total, each line's reference and amount), so the same
+    # supplier and number with other contents is a conflict, never taken as a retry. Empty on older bills.
+    content_key = models.CharField(max_length=64, blank=True, editable=False)
     confirmed_at = models.DateTimeField(auto_now_add=True)
     confirmed_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
@@ -427,6 +452,66 @@ class SupplierInvoice(models.Model):
     @staticmethod
     def key(supplier):
         return " ".join(supplier.split()).lower()
+
+
+class BillIntake(models.Model):
+    """L1: one lab bill received by e-mail (its Message-ID, handled once). The original is kept privately; the bill is
+    saved by itself only when source, fields, total and every line's match are exact, else it waits here with the
+    reason and the next step. Never a patient, a scan or a patient's charge."""
+
+    class Status(models.TextChoices):
+        SAVED = "saved", _("Saved")
+        DUPLICATE = "duplicate", _("Already saved")
+        REVIEW = "review", _("To check")
+        DISMISSED = "dismissed", _("Set aside")
+
+    REASONS = {
+        "source": _("Not from the configured supplier source."),
+        "pdf": _("Not one readable PDF bill."),
+        "supplier": _("The bill does not name the configured supplier."),
+        "clinic": _("The bill is not addressed to this clinic (name or NIPT)."),
+        "fields": _("The bill's number, date or total could not be read."),
+        "line": _("A line of the bill could not be read."),
+        "currency": _("The currency is not clear."),
+        "total": _("The lines do not add up to the bill's total."),
+        "reference": _("A line has no job reference."),
+        "match": _("A line does not match exactly one cost."),
+        "billed": _("A job reference is already on another bill."),
+        "changed": _("This bill number was already received with other contents."),
+        "resent": _("The same e-mail came again with other attachments."),
+        "noid": _("The e-mail has no Message-ID: check it before it is saved."),
+        "conflict": _("The bill could not be saved as it is."),
+    }
+
+    message_id = models.CharField(max_length=300)
+    # what the attachments say (their text, else their bytes): the same e-mail again is ignored, the same Message-ID
+    # with other contents is kept apart and waits (L1 review)
+    content_hash = models.CharField(max_length=64, blank=True)
+    sender = models.CharField(max_length=200, blank=True)
+    subject = models.CharField(max_length=300, blank=True)
+    original = models.FileField(storage=private_storage, upload_to="lab-mail/", blank=True)  # the e-mail, byte for byte
+    document = models.FileField(storage=private_storage, upload_to="lab-bills/", blank=True)  # its one PDF bill
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.REVIEW)
+    reason = models.CharField(max_length=20, blank=True)
+    detail = models.CharField(max_length=300, blank=True)  # the line or number concerned, never patient data
+    data = models.JSONField(default=dict, blank=True)  # what was read: supplier, number, date, currency, total, lines
+    invoice = models.ForeignKey(SupplierInvoice, null=True, blank=True, on_delete=models.PROTECT, related_name="intakes")
+    received_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-received_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["message_id", "content_hash"], name="one_intake_per_mail_content")]
+        verbose_name = _("lab bill received")
+        verbose_name_plural = _("lab bills received")
+
+    def __str__(self):
+        return self.subject or self.message_id
+
+    @property
+    def reason_text(self):
+        return self.REASONS.get(self.reason, "")
 
 
 class DoctorPayout(ArchivableModel):

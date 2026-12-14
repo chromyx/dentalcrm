@@ -210,6 +210,69 @@ def cost_document(request, pk):
     return response
 
 
+@admin_only
+def bills_received(request):
+    """Finances → Lab bills received (L1): the bills the lab mailbox read by itself, those waiting with their reason and
+    next step (Try again, Open in the bill check, Set aside), and the saved ones still owed (Paid by bank transfer)."""
+    from django.db.models import Q
+    from django.utils import timezone
+
+    from . import bill_intake
+    from . import lab_bill as bill
+    from .models import BillIntake, CostMethod, SupplierInvoice
+
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        if action == "pay":
+            invoice = get_object_or_404(SupplierInvoice, pk=request.POST.get("invoice") or 0)
+            changed = bill.pay(invoice, CostMethod.TRANSFER, timezone.localdate(), request.user)
+            messages.success(request, _("Bill %(bill)s paid by bank transfer: %(n)s costs.") % {"bill": invoice, "n": changed})
+            return redirect("finance:bills_received")
+        intake = get_object_or_404(BillIntake, pk=request.POST.get("intake") or 0)  # a second press finds it done
+        if action == "retry":
+            intake = bill_intake.retry(intake, request.user)
+            if intake.status == BillIntake.Status.REVIEW:
+                messages.warning(request, intake.reason_text)
+            else:
+                messages.success(request, _("Bill %(bill)s saved.") % {"bill": intake.invoice})
+        elif action == "dismiss":
+            bill_intake.dismiss(intake, request.user)
+        elif action == "open" and intake.document.name:  # the manual check, with this PDF already read
+            with open_stored(intake.document) as fh:
+                lines, total = bill.parse(bill.read_pdf(fh.read()))
+            data = intake.data or {}
+            request.session["lab_bill"] = {
+                "path": intake.document.name, "number": data.get("number", ""), "supplier": data.get("supplier", ""),
+                "date": data.get("date", ""), "currency": data.get("currency") or "ALL", "kind": "",
+                "total": str(total) if total is not None else "",
+                "lines": [{**r, "date": r["date"].isoformat() if r["date"] else "", "amount": str(r["amount"]),
+                           "choice": ""} for r in lines]}
+            return redirect("finance:lab_bill")
+        return redirect("finance:bills_received")
+    owed = []  # every bill still owed, however old or many (L1 review: never cut before filtering)
+    unpaid = Q(expenses__status="planned") | Q(costs__status="planned")
+    for invoice in SupplierInvoice.objects.filter(unpaid).distinct().order_by("date", "pk").prefetch_related("expenses", "costs"):
+        invoice.owed = sum((c.amount for c in [*invoice.expenses.all(), *invoice.costs.all()] if c.status == "planned"),
+                           Decimal(0))
+        owed.append(invoice)
+    return render(request, "finance/bills_received.html", {
+        "waiting": BillIntake.objects.filter(status=BillIntake.Status.REVIEW),
+        "recent": BillIntake.objects.exclude(status=BillIntake.Status.REVIEW).select_related("invoice")[:30],
+        "owed": owed, "nav_active": "finance"})
+
+
+@admin_only
+def bill_received_document(request, pk):
+    from .models import BillIntake
+
+    intake = get_object_or_404(BillIntake, pk=pk)
+    if not intake.document:
+        raise Http404
+    response = FileResponse(open_stored(intake.document), content_type="application/pdf")
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 COST_KINDS = [gettext_lazy("Water"), gettext_lazy("Electricity"), gettext_lazy("Rent"), gettext_lazy("Salaries"),
               gettext_lazy("Implants and materials"), gettext_lazy("Dental lab"), gettext_lazy("Phone and internet"),
               gettext_lazy("X-ray / scan"), gettext_lazy("Food"), gettext_lazy("Medicines"), gettext_lazy("Materials"),

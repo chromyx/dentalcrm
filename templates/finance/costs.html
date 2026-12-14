@@ -6,7 +6,7 @@
 <p><a href="{% url 'finance:overview' %}?{{ query }}">← {% translate "Finances" %}</a></p>
 <div class="page-head">
   <h1>{% translate "Clinic costs" %} <span class="num">{% money total "EUR" %}</span></h1>
-  <span class="actions"><a class="btn" href="{% url 'finance:lab_bill' %}">{% translate "Upload lab bill" %}</a> <a class="btn primary" href="{% url 'finance:cost_create' %}">+ {% translate "Add a cost" %}</a></span>
+  <span class="actions"><a class="btn" href="{% url 'finance:bills_received' %}">{% translate "Lab bills received" %}</a> <a class="btn" href="{% url 'finance:lab_bill' %}">{% translate "Upload lab bill" %}</a> <a class="btn primary" href="{% url 'finance:cost_create' %}">+ {% translate "Add a cost" %}</a></span>
 </div>
 
 <div class="fin-filters">

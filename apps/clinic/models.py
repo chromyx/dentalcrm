@@ -146,11 +146,27 @@ class LabMailbox(models.Model):
     password_encrypted = models.TextField(blank=True)
     senders = models.CharField(_("the lab's addresses"), max_length=500, blank=True,
                                help_text=_("Only mail from these addresses is used, separated by commas."))
+    # L1 automatic lab bills: the supplier source, apart from the scan senders. Off until both are filled.
+    bill_senders = models.CharField(_("addresses that send the lab's bills"), max_length=500, blank=True,
+                                    help_text=_("Bills are read only from these addresses (checked by the mail server), "
+                                                "separated by commas. Empty: no bill is saved by itself."))
+    bill_supplier = models.CharField(_("supplier name on the bills"), max_length=120, blank=True,
+                                     help_text=_("As printed on the bill. A bill that does not name it waits for a check."))
+    trusted_receiver = models.CharField(_("receiving mail server"), max_length=120, default="mx.google.com", blank=True,
+                                        help_text=_("The server that checks the lab's mail (its name in "
+                                                    "Authentication-Results). Gmail: mx.google.com."))
     last_error = models.CharField(max_length=300, blank=True)
     last_checked = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return "Lab mailbox"
+
+    @property
+    def bills_ready(self):
+        return bool(self.bill_senders.strip() and self.bill_supplier.strip())
+
+    def bill_sender(self, address):
+        return address.strip().lower() in {s.strip().lower() for s in self.bill_senders.split(",") if s.strip()}
 
     @classmethod
     def get(cls):
@@ -163,7 +179,8 @@ class LabMailbox(models.Model):
 
     @property
     def ready(self):
-        return bool(self.active and self.host and self.username and self.password_encrypted and self.senders)
+        return bool(self.active and self.host and self.username and self.password_encrypted
+                    and (self.senders.strip() or self.bills_ready))
 
     def allowed(self, address):
         return address.strip().lower() in {s.strip().lower() for s in self.senders.split(",") if s.strip()}
