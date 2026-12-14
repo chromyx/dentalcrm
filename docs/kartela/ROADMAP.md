@@ -14,6 +14,11 @@
 
 ## Radha e punës
 
+**Vendim i pronarit, 14 dhjetor 2026.** Pas verifikimit të K1a përditësohet vetëm faqja e izoluar e provës.
+Para ridizenjimit mbyllen automatizimet e faturave të laboratorit, grafive, kujtesave dhe rrjedhave të kartelës.
+Q1 mat një ditë të plotë pa rishkrim rutinë dhe provon rikuperimin. U1 është faza e fundit e zhvillimit.
+Pas U1 përsëriten provat kritike, pastaj R1 kërkon miratimin e pronarit para çdo publikimi në prodhim.
+
 | ID dhe prioriteti | Kush ndërton | Kush verifikon | Kushti i përfundimit |
 |---|---|---|---|
 | K0 · Klinika V2, dorëzuar për verifikim | Claude | Codex | Pacient vetëm me emër me ose pa vizitë. Takimi, vizita, trajtimi dhe pagesa kanë identitete të ndara. Pa çmim nuk prodhon faturë, borxh apo fitim. Konfirmimi me rreshta ose total të dakordësuar, falas e qëllimshme, dy doktorë, kartela dhe ndarja e një pagese në disa vizita funksionojnë bashkë. |
@@ -181,3 +186,26 @@ atë real, zgjidhjen e përkohshme dhe provën pas korrigjimit te KONTROLLI.md.
    Krahaso rezultatet me CPX22 përpara se të zgjedhësh planin ose numrin e klinikave për server.
 
 Vendim i hapur. Përpara migrimit duhen krahasimi i kostos, prova e rikthimit dhe miratimi i pronarit.
+
+## Kartela · Kushtet e pilotit për automatizimin
+
+Vendim i pronarit, 13 dhjetor 2026. Shtojcë e planit L1, L2, Q1, U1 dhe R1. Zbatohet para pilotit. Pamja përfundimtare punohet veçmas në U1.
+
+Pas konfigurimit të klinikës, për çdo rrjedhë normale synohen zero rishkrime dhe zero hapa për ta kaluar informacionin nga një modul në tjetrin. Çdo hap manual i mbetur duhet shënuar dhe arsyetuar në provën e pilotit.
+
+### L1 · Laboratori → Financat
+
+- Merr automatikisht faturën nga kanali i konfiguruar, ruaj origjinalin privatisht dhe nxirr furnitorin, numrin, datën, monedhën, rreshtat dhe totalin. Lidh porositë me referencë të saktë. Kur përputhja është e plotë dhe e verifikuar, rakordo automatikisht kostot ekzistuese dhe regjistro vetëm kostot e reja të identifikuara qartë.
+- Fatura e ardhur krijon ose përditëson detyrimin ndaj laboratorit. Vetëm pagesa e konfirmuar prek arkën. Faturimi i pacientit dhe zbritjet e doktorit ndjekin rregullat e miratuara veçmas.
+- Provë: punë ekzistuese 80 €, punë e re 40 €, faturë 120 € e dërguar dy herë. Pa ndërhyrje dalin dy kosto, një faturë, 120 € detyrim dhe zero dalje cash. Kur paguhet me transfertë, detyrimi bëhet zero dhe arka mbetet e pandryshuar.
+
+### L2 · Skaneri → Kartela e pacientit
+
+- Nga burimi i verifikuar, përdor kodin unik të porosisë brenda klinikës. Ruaj origjinalin privatisht, lidhe me pacientin dhe vizitën përkatëse, njofto doktorin dhe ofro hapjen direkt. Pa shkarkim, riemërtim ose ngarkim manual.
+- Provë: dy pacientë me të njëjtin emër, dy klinika, një kod i vlefshëm. Vetëm kartela e duhur merr dokumentin një herë. Pa kod ose me të dhëna kundërthënëse, asnjë kartelë nuk ndryshon derisa stafi të verifikojë lidhjen.
+
+### Q1 / U1 / R1 · Prova e një dite pune
+
+- Një listë “Për verifikim” për paqartësitë. Shfaq arsyen, dokumentin burimor dhe veprimin e propozuar. Pas konfirmimit vazhdo automatikisht. Regjistro historikun dhe lejo korrigjim të gjurmueshëm.
+- Në ndërprerje rrjeti riprovo pa dublikuar dokumente, kosto ose njoftime. Shfaq gabimet e pazgjidhura. Krahaso dokumentet e marra me ato të përfunduara dhe në pritje.
+- Provo takimin, vizitën, dokumentet, laboratorin, pagesën, kreditin, raportin e doktorit, kujtesat dhe mbylljen e arkës në telefon e kompjuter. Mat hapat manualë dhe regjistrimet e përsëritura. Çdo kalim rutinë që kërkon kopjim ose rishkrim mbetet pengesë për pilotin.

@@ -222,6 +222,8 @@ def _debt_lines(person, amounts, totals):
         if visit is None:
             raise ValidationError(_("A visit on this page is no longer there. Open the page again: nothing was saved."))
         money, currency = visit_money(visit), visit.amount_currency
+        if visit.status != Visit.Status.DONE:  # K1a recheck: a planned visit owes nothing yet (prepay: Money tab)
+            money = dict(money, remaining=None)
         _whole(amount, currency, _("the amount paid"))
         if amount < 0 or money["remaining"] is None or amount > money["remaining"]:
             raise ValidationError(_("%(visit)s: the amount is more than what is left to pay (%(left)s). Nothing was "

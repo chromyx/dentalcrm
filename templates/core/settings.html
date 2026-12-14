@@ -39,6 +39,7 @@
   {% if user.is_superuser %}
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
   {% if modules.meta %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
+  <a href="{% url 'finance:agreements' %}"><span class="ico">🤝</span><strong>{% translate "Doctor agreements" %}</strong><small>{% translate "How doctors are paid: a preview" %}</small></a>
   <a href="{% url 'clinic:whatsapp' %}"><span class="ico">💬</span><strong>WhatsApp</strong><small>{% translate "Klinika reminders sent by themselves" %}</small></a>
   <a href="{% url 'core:system_check' %}"><span class="ico">🩺</span><strong>{% translate "System check" %}</strong><small>{% translate "Backups, Meta, Google, WhatsApp, lab: working or not" %}</small></a>
   <a href="{% url 'clinic:lab' %}"><span class="ico">🦷</span><strong>{% translate "Lab mailbox" %}</strong><small>{% translate "Scans from the lab filed on the patient" %}</small></a>

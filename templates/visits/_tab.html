@@ -7,9 +7,10 @@
 <div class="card v-summary">
   {% for cur, m in visit_summary.currencies %}
     <div class="v-sum-row"><span class="v-sum-cur">{{ cur }}</span>
-      <span>{% translate "Total confirmed" %} <strong>{% money m.total cur %}</strong></span>
+      <span>{% translate "Done" %} <strong>{% money m.total cur %}</strong></span>
       <span>{% translate "Paid" %} <strong>{% money m.paid cur %}</strong></span>
-      <span class="{% if m.remaining %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.remaining cur %}</strong></span></div>
+      <span class="{% if m.remaining %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.remaining cur %}</strong></span>
+      {% if m.planned %}<span class="muted">{% translate "Planned, not done yet" %} <strong>{% money m.planned cur %}</strong>{% if m.prepaid %} · {% translate "paid ahead" %} {% money m.prepaid cur %}{% endif %}</span>{% endif %}</div>
   {% endfor %}
   {% for cur, amount in credit.items %}<div class="v-sum-row"><span class="v-sum-cur">{{ cur }}</span>
     <span>{% translate "Credit, not used yet" %} <strong>{% money amount cur %}</strong></span></div>{% endfor %}
@@ -18,6 +19,45 @@
   {% if visit_summary.awaiting %}<div class="v-sum-row"><span class="pill money-awaiting">{% blocktranslate count n=visit_summary.awaiting %}{{ n }} visit awaiting pricing{% plural %}{{ n }} visits awaiting pricing{% endblocktranslate %}</span></div>{% endif %}
 </div>
 {% endif %}
+{% for pp in phase_plans %}{% with tp=pp.plan %}
+<section class="card k1-plan">
+  <h2>{{ tp.title }} <span class="count">{% blocktranslate with done=pp.done linked=pp.linked %}{{ done }} of {{ linked }} visits done{% endblocktranslate %}</span></h2>
+  <p class="muted small">{% translate "Treatment plan" %} · {% blocktranslate with c=pp.completed n=pp.phases|length %}{{ c }} of {{ n }} phases completed{% endblocktranslate %} ·
+    {% if pp.next %}{% translate "Next" %}: <strong>{{ pp.next.phase }}</strong>{% if pp.next.visit %} — {{ pp.next.visit.label }}{% if pp.next.appointment %} {{ pp.next.appointment.starts_at|date:"d.m.Y H:i" }}{% elif pp.next.visit.date %} {{ pp.next.visit.date|date:"d.m.Y" }}{% endif %}{% else %} — {% translate "link or add a visit" %}{% endif %}{% else %}✓ {% translate "all phases completed" %}{% endif %}</p>
+  {% for cur, m in pp.money %}<div class="v-sum-row"><span class="v-sum-cur">{{ cur }}</span>
+    <span>{% translate "Planned" %} <strong>{% money m.planned cur %}</strong></span>
+    <span>{% translate "Done" %} <strong>{% money m.chargeable cur %}</strong></span>
+    <span>{% translate "Paid" %} <strong>{% money m.paid cur %}</strong></span>
+    <span class="{% if m.left %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.left cur %}</strong></span>
+    {% if m.not_done %}<span class="muted">{% translate "Not done yet" %} {% money m.not_done cur %}</span>{% endif %}</div>{% endfor %}
+  {% if pp.awaiting %}<div class="v-sum-row"><span class="pill money-awaiting">{% blocktranslate count n=pp.awaiting %}{{ n }} visit awaiting pricing{% plural %}{{ n }} visits awaiting pricing{% endblocktranslate %}</span></div>{% endif %}
+  {% for ph in pp.phases %}
+    <div class="lead-row k1-phase">
+      <div><strong>{{ forloop.counter }}. {{ ph.phase.title }}</strong> <span class="pill">{{ ph.phase.get_status_display }}</span>
+        <form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" style="display:inline">{% csrf_token %}<input type="hidden" name="phase" value="{{ ph.phase.pk }}">
+          {% if ph.phase.status == "proposed" %}<button class="btn small" name="action" value="accept">{% translate "Accept" %}</button>
+          {% elif ph.phase.status == "accepted" %}<button class="btn small" name="action" value="complete">{% translate "Mark completed" %}</button>
+          {% else %}<button class="btn small" name="action" value="reopen">{% translate "Reopen" %}</button>{% endif %}</form></div>
+      {% for v in ph.visits %}<div class="small">{{ v.label }} · {% if v.date %}{{ v.date|date:"d.m.Y" }}{% else %}{% translate "no date yet" %}{% endif %} · {{ v.get_status_display }}{% if v.money.total is not None %} · {% money v.money.total v.amount_currency %}{% endif %}
+        <form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" style="display:inline">{% csrf_token %}<input type="hidden" name="phase" value="{{ ph.phase.pk }}"><input type="hidden" name="visit" value="{{ v.pk }}"><button class="btn small" name="action" value="unlink">{% translate "Remove" %}</button></form></div>{% endfor %}
+      {% if unlinked_visits %}<form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" class="actions small">{% csrf_token %}<input type="hidden" name="phase" value="{{ ph.phase.pk }}">
+        <select name="visit" aria-label="{% translate 'Visit' %}" style="max-width:100%">{% for v in unlinked_visits %}<option value="{{ v.pk }}">{{ v.label }}{% if v.date %} · {{ v.date|date:"d.m.Y" }}{% endif %}</option>{% endfor %}</select>
+        <button class="btn small" name="action" value="link">{% translate "Link visit" %}</button></form>{% endif %}
+    </div>
+  {% endfor %}
+  <form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" class="actions small">{% csrf_token %}<input type="hidden" name="request_key" value="{{ plan_key }}-{{ tp.pk }}">
+    <input name="title" maxlength="200" aria-label="{% translate 'New phase' %}" placeholder="{% translate 'New phase' %}">
+    <button class="btn small" name="action" value="add_phase">+ {% translate "Phase" %}</button></form>
+</section>
+{% endwith %}{% endfor %}
+<details class="card">
+  <summary>+ {% translate "Treatment plan in phases" %}</summary>
+  <form method="post" action="{% url 'visits:treatment_plan_new' person.pk %}" class="form">{% csrf_token %}<input type="hidden" name="request_key" value="{{ plan_key }}">
+    <label>{% translate "Title" %} <input name="title" required maxlength="200"></label>
+    <label>{% translate "Phases, one per line" %} <textarea name="phases" rows="3" required></textarea></label>
+    <p class="muted small">{% translate "Optional. It charges nothing: each visit keeps its own treatments, doctor, date and price." %}</p>
+    <button class="btn primary" type="submit">{% translate "Save the plan" %}</button></form>
+</details>
 {% if plan %}
 <section class="card">
   <h2>{% translate "Treatment plan" %} <span class="count">{% if plan.left %}{{ plan.left }} {% translate "to do" %}{% else %}✓{% endif %}</span></h2>

@@ -54,7 +54,8 @@ def test_700_for_600_is_100_credit_and_no_second_income_when_used(arta):
     ledger.use_credit(arta, second)
     assert ledger.credit(arta) == {} and services.visit_money(second)["remaining"] == D("150")
     assert received() == {"EUR": D("700")}  # using credit is not money received again
-    assert ledger.balances(arta)["EUR"] == {"total": D("850"), "paid": D("700"), "remaining": D("150"), "credit": D("0")}
+    assert ledger.balances(arta)["EUR"] == {"total": D("850"), "paid": D("700"), "remaining": D("150"), "credit": D("0"),
+                                           "planned": D("0"), "prepaid": D("0")}  # K1a recheck: planned apart
 
 
 def test_a_deposit_stays_credit_until_it_is_used(arta):

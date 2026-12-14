@@ -15,7 +15,31 @@
   <div class="kpi warn"><span>{% translate "The clinic still owes you" %}</span><strong>{% for cur, a in r.still.items %}{% money a cur %}<br>{% empty %}—{% endfor %}</strong></div>
   {% endwith %}
 </div>
-{% for o in balance.owing %}<p class="card small"><strong>{{ o.from }}</strong> → <strong>{{ o.to }}</strong>: {% money o.amount o.currency %} <span class="muted">({% translate "for another doctor's patient" %})</span></p>{% endfor %}
+<section class="card" id="between">
+  <h2>{% translate "Between doctors" %}</h2>
+  {% for b in between %}
+    <div class="lead-row">{% if b.out %}{% translate "You owe" %} <strong>{{ b.other }}</strong>{% else %}<strong>{{ b.other }}</strong> {% translate "owes you" %}{% endif %}: <strong>{% money b.due b.currency %}</strong>
+      {% if b.pending %} · <span class="warn">{% translate "waiting for confirmation" %}: {% money b.pending b.currency %}</span>{% endif %}</div>
+    {% for r in b.reports %}
+      <form method="post" action="{% url 'finance:mine_payment' %}" class="actions small">{% csrf_token %}<input type="hidden" name="pk" value="{{ r.pk }}">
+        <span>{{ r.reported_at|date:"d.m.Y" }} · {% money r.amount r.currency %}</span>
+        {% if b.out %}<button class="btn" name="action" value="withdraw">{% translate "Withdraw" %}</button>
+        {% else %}<button class="btn primary" name="action" value="confirm">{% translate "I received it" %}</button>
+          <button class="btn" name="action" value="reject">{% translate "Reject" %}</button>{% endif %}
+      </form>
+    {% endfor %}
+    {% if b.out and b.unclear %}<p class="muted small">{% translate "Who this patient's own doctor is is not clear yet: ask the Owner to check it first." %}</p>
+    {% elif b.out and b.open > 0 %}
+      <form method="post" action="{% url 'finance:mine_payment' %}" class="actions">{% csrf_token %}
+        <input type="hidden" name="action" value="report"><input type="hidden" name="line" value="{{ b.other.pk }}:{{ b.currency }}">
+        <input type="hidden" name="key" value="{{ b.key }}"><input type="hidden" name="seen" value="{{ b.seen }}">
+        <label>{% translate "Amount paid" %} <input name="amount" inputmode="decimal" size="8" aria-describedby="open-{{ forloop.counter }}"></label>
+        <button class="btn primary" type="submit">{% translate "I paid this" %}</button>
+        <span class="muted small" id="open-{{ forloop.counter }}">{% translate "Empty: all that is open" %} ({% money b.open b.currency %})</span>
+      </form>
+    {% endif %}
+  {% empty %}<p class="muted">{% translate "Nothing owed between doctors." %}</p>{% endfor %}
+</section>
 
 <div class="fin-filters">
   <nav class="segmented" aria-label="{% translate 'Period' %}">

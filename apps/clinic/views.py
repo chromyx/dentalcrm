@@ -251,7 +251,7 @@ def pay_debts(request, person_pk):
     for v in person.visits.filter(archived_at__isnull=True).select_related("quotation_version").prefetch_related(
             "items", "payments").order_by("date", "number"):
         v.money = visit_money(v)
-        if v.money["remaining"]:
+        if v.money["remaining"] and v.status == Visit.Status.DONE:  # K1a recheck: only finished work is owed
             v.posted = request.POST.get(f"pay_{v.pk}", "")  # a refused save shows the lines as typed
             visits.append(v)
     form, check_ = PayDebtsForm(request.POST or None), None

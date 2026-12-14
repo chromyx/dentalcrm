@@ -270,3 +270,41 @@ def book(request):
         when = timezone.localtime(form.cleaned_data["starts_at"]).date()
         return redirect(f"{reverse('visits:calendar')}?week={when:%Y-%m-%d}")
     return render(request, "visits/book.html", {"day": day, "person": person, "form": form, "nav_active": "calendar"})
+
+
+@require_POST
+def treatment_plan_new(request, person_pk):
+    """K1a: an optional treatment plan in phases, from the Visits tab (any role that can open the patient)."""
+    person = person_for(request, person_pk)
+    try:
+        services.new_treatment_plan(person, request.POST.get("title", ""), request.POST.get("phases", ""),
+                                    request.POST.get("request_key") or None)
+    except ValidationError as exc:
+        messages.error(request, errors_text(exc))
+    else:
+        messages.success(request, _("Treatment plan saved. It charges nothing: money comes from its visits."))
+    return redirect(_visits_tab(person.pk))
+
+
+@require_POST
+def treatment_plan(request, pk):
+    """K1a: one plan's buttons: + phase, accept / complete / reopen a phase, link or remove one of the patient's visits."""
+    from .models import TreatmentPlan
+
+    plan = get_object_or_404(TreatmentPlan.objects.select_related("person"), pk=pk)
+    person = check(request, plan.person)
+    action = request.POST.get("action", "")
+    try:
+        if action == "add_phase":
+            services.add_phase(plan, request.POST.get("title", ""), request.POST.get("request_key") or None)
+        else:
+            phase = get_object_or_404(plan.phases, pk=request.POST.get("phase") or 0)
+            if action in services.NEXT_STATUS:
+                services.set_phase_status(phase, action)
+            elif action in ("link", "unlink") and str(request.POST.get("visit", "")).isdigit():
+                (services.link_visit if action == "link" else services.unlink_visit)(phase, int(request.POST["visit"]))
+            else:
+                raise ValidationError(_("Choose a visit."))
+    except ValidationError as exc:
+        messages.error(request, errors_text(exc))
+    return redirect(_visits_tab(person.pk))

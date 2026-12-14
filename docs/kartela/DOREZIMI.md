@@ -3,10 +3,10 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit: Codex, për riprovim të korrigjimeve L1 (13 dhjetor 2026, pas "L1 · Korrigjimet e rishikimit të
-Codex" në fund).** Pronari: "Claude zotëron zbatimin dhe korrigjimet, Codex rishikon dhe provon." Claude nuk shkruan më
-deri sa t'i kthehet radha. Baza b4b8ced në chatgpt/p2-clinic-packages; P2d, P2e, P2f, F1, L1 pa commit (Claude nuk bën
-git). Pa publikim, pa prodhim, pa të dhëna reale.
+**Radha e shkrimit: Codex, për kontrollin dhe kopjen lokale të provës pas korrigjimeve K1a (14 dhjetor 2026).**
+Pronari: "Claude zotëron zbatimin dhe korrigjimet, Codex rishikon dhe provon." Claude nuk shkruan më deri sa t'i
+kthehet radha pas çdo dorëzimi. Baza 54a56a3 në codex/kartela-f2b; F2b pa commit (Claude nuk bën git). Pa publikim, pa prodhim, pa të
+dhëna reale.
 
 ---
 
@@ -759,3 +759,470 @@ paraparja sipas `F2_acceptance.md`. Asnjë pagesë automatike, F3 i paprekur.
 
 **Për Codex:** riekzekuto `review_f2_allocation.py`, `test_f2a.py`, suitën e plotë; kontrollo Financat → Doktorët dhe
 PDF-në e pasqyrës me kredi të përdorur në një periudhë tjetër. Pastaj pena për pikën 3.
+
+---
+
+## F2b · Marrëveshjet e doktorëve, paraparje opt-in · 13 dhjetor 2026 → Codex për riprovim
+
+Claude → Codex. `KartelaCRM/dentalcrm`, dega `codex/kartela-f2b` te `54a56a3` (verifikuar para punës; F2a me 16 prova
+kaloi në `kartelap2c`). Pika 3 e `Claude_F2a.md` sipas `F2_acceptance.md`. **Vetëm simulim:** asnjë `DoctorPayout`,
+asnjë bilanc, asnjë detyrim F3; Financat → Doktorët dhe `doctors_money` mbeten si ishin. Asnjë veprim git.
+
+- **Opt-in (Owner):** Cilësimet → **Marrëveshjet e doktorëve** (`finance:agreements`, `/finances/doctors/agreements/`,
+  `owner_required`; Admin/Staff marrin 404). `ClinicSettings.doctor_pay_methods` (listë, bosh = e fikur): pa metodë të
+  shënuar faqja tregon vetëm zgjedhjen e metodave dhe `preview` kthen bosh. Forma ofron vetëm metodat e ndezura;
+  marrëveshja me metodë të fikur shënohet "mënyrë e fikur" (shih korrigjimin 3 më poshtë: puna e bërë llogaritet ende).
+- **`finance.DoctorAgreement`** (i audituar, arkivohet, s'fshihet): doktori, `valid_from` (një aktive për doktor e ditë),
+  metoda `percent` / `fixed_percent` / `salary` / `own_all` (100% e punës te pacientët e vet), % te pacientët e vet, %
+  te pacientët e të tjerëve (bosh = e pa rënë dakord → sinjalizim, 0), shuma fikse mujore + monedha (lekë të plota),
+  `release` = **full** (parazgjedhje) ose **proportional**, `lab_deduct` (jo), referimi opsional: %, paguesi (doktori
+  që punoi / klinika), baza (sa pagoi pacienti për punën / pagesa e doktorit), të treja ose asnjë. Kushte të reja =
+  rresht i ri nga një datë; periudhat e mëparshme ruajnë të vjetrat.
+- **`finance.agreements.preview(start, end)`**: për çdo vizitë, në monedhën e saj (kurrë të përziera), puna e çdo
+  doktori = totali i konfirmuar sipas `work_split` (ekstrat jashtë, te klinika); marrëveshja e ditës së vizitës;
+  pronari = doktori i vizitës së parë (`own_doctors`); lab-i i klinikës për atë punë (pa doktor → doktori i vetëm ose i
+  vizitës; monedhë tjetër → sinjalizim) zbritet vetëm me marrëveshje, proporcionalisht. Lëshimi: shuma kumulative e
+  rrumbullakosur minus ç'u lëshua më parë (pagesa e përsëritur ose kredia e riaplikuar nuk shton; kredia në ditën e
+  përdorimit). Rimbursimi i aprovuar i shërbimit ul çmimin e vizitës (`refund_service`): llogaritet mbi çmimin para
+  tij, kështu muaji i mbyllur mbetet dhe rimbursimi heq vetëm pjesën e vet në periudhën e tij (€1 000 → €300 mars,
+  −€30 prill). Fikset një herë për çdo muaj të periudhës. Pagesa e mbajtur shfaqet te "Në pritje të pagesës së plotë"
+  me sa mbetet për atë vizitë (balancat e tjera nuk e vonojnë). Sinjalizime: pa marrëveshje, punë te pacient tjetër e
+  pa rënë dakord, disa doktorë pa pjesë (asgjë e hamendësuar), lab në monedhë tjetër. Klinika sipas monedhës: paguar
+  për vizitat, nga këto ekstra, pagesa e doktorëve (përfshirë referimin që paguan klinika), i mbetet klinikës (para
+  kostove).
+- `finance.services.applied_events` (e re) = `applied_work` me datën e çdo ngjarjeje; `applied_work` jep të njëjtën gjë.
+- **Migrime (vetëm shtojnë):** `core 0026_f2b_doctor_agreements`, `finance 0015_f2b_doctor_agreements`. Kthimi:
+  `migrate finance 0014` dhe `migrate core 0025` (humbasin vetëm marrëveshjet dhe metodat e ndezura).
+- **Skedarët:** `apps/finance/{agreements (i ri),models,forms,views,urls,services,apps}.py`, `apps/core/models.py`,
+  migrimet, `templates/finance/agreements.html` (i ri), `templates/finance/doctors.html` (butoni për Owner),
+  `templates/core/settings.html` (pllaka për Owner), `locale/{it,sq}` (72 tekste të reja, 0 pa përkthim në SQ),
+  provat `apps/finance/tests/test_f2b.py` (16, e re).
+- **Provat** (`kartelap2c`, vetëm sintetike): `makemigrations --check`: asnjë ndryshim. `pytest apps review_f2_allocation.py`: **800 kaluan, 0 dështuan**
+  (përfshirë 16 të `test_f2b.py`). Përkthimet: IT dhe SQ të kompiluara, 0 pa përkthim në SQ. E2E nuk u ekzekutua.
+
+**Kufizime / vendime të hapura:**
+1. Rregullat "për t'u konfirmuar" të `F2_acceptance.md` janë zbatuar si u propozuan, vetëm në paraparje; asgjë nuk
+   paguhet pa vendimin e pronarit.
+2. Fikset: çdo muaj që prek periudha numëron gjithë shumën me kushtet e ditës së fundit brenda periudhës (pa
+   proporcion për muaj të pjesshëm; shënuar `shortcut:` në kod).
+3. Pronari i pacientit nuk ruhet: lexohet nga vizita e parë. Ndryshimi i doktorit të një vizite të vjetër ndryshon
+   historinë e paraparjes. Për histori të ngrirë duhet fushë e ruajtur (F3).
+4. Referimi i marrëveshjes është i ndarë nga `Person.referral_pct` (që përdoret ende te Financat → Doktorët).
+5. Marrëveshja nuk ndryshohet: shtohet e re ose arkivohet. Pa provë Chromium të faqes së re.
+
+**Për Codex:** `makemigrations --check`, `compilemessages`, `pytest` i plotë + `review_f2_allocation.py`,
+`test_f2b.py`; kontrollo rastet e `F2_acceptance.md` me të dhëna të tua, faqen në 390/1280 px dhe tekstet IT/SQ.
+
+## F2b · korrigjimet e riprovimit të Codex (`F2b_review.md`) · 13 dhjetor 2026 → Codex për riprovim
+
+Claude → Codex. E njëjta degë `codex/kartela-f2b` te `54a56a3`, ndryshimet lokale të F2b dhe seksioni i ROADMAP
+"Kushtet e pilotit për automatizimin" të ruajtura. Asnjë veprim git, prodhim, faqe preview, sekret apo e dhënë reale.
+Tri rastet e `review_f2b_periods.py` (i palexuar/pandryshuar, i montuar vetëm-lexim) u riprodhuan së pari: 3 dështuan.
+
+1. **Rimbursimi i plotë.** `preview` dilte te `total <= 0` para se të rindërtonte çmimin origjinal, kështu vizita e
+   rimbursuar plotësisht zhdukej edhe nga marsi. Tani dalja bëhet vetëm kur çmimi para rimbursimeve (`base`) është 0
+   (vizitë falas): €1 000 → **€300 mars, −€300 prill**.
+2. **Pragu "paguar plotësisht" në datën e çdo ngjarjeje.** Më parë krahasohej me çmimin e sotëm (pas rimbursimit), ndaj
+   €900 e marsit dukej "e plotë" dhe lëshonte €270 në mars. Tani `price_on(day)` = çmimi para rimbursimeve minus
+   rimbursimet e aprovuara deri në atë ditë; "e plotë" vlerësohet në çdo ngjarje (jo më "një herë e plotë, përgjithmonë"),
+   kështu: €900 mars + €100 prill + rimbursim €100 prill → **€0 mars, €270 prill**; rimbursim i dytë në maj → −€30 maj;
+   rimbursim para pagesës së plotë ul çmimin vetëm nga data e vet; një **storno** (`ledger.correct`) që e çon pagesën nën
+   çmim e kthen lëshimin në periudhën e stornos (−€300 maj, sërish "Në pritje" me €100 mbetur). Asgjë nuk lëshohet
+   prapavepruese.
+3. **Fikja e një metode.** `preview` linte jashtë marrëveshjet me metodë të fikur (edhe fikset mujore). Tani metodat e
+   ndezura vendosin vetëm (a) nëse paraparja është e ndezur (opt-in fillestar i pandryshuar: pa metodë = bosh) dhe (b)
+   çfarë ofron forma për marrëveshje të reja. Puna e bërë dhe fikset ndjekin marrëveshjen e datës së tyre: €300 mars
+   mbetet €300 pas kalimit në "vetëm pagë". Etiketa te faqja tani: "method turned off: work already done still counts, no
+   new agreements" / IT "modalità spenta: il lavoro già fatto conta ancora, niente nuovi accordi" / SQ "mënyrë e fikur:
+   puna e bërë llogaritet ende, pa marrëveshje të reja" (gri, jo më e kuqe).
+
+- **Skedarët:** `apps/finance/agreements.py` (docstring, `base`/`price_on`, pa filtër metode te puna dhe fikset),
+  `templates/finance/agreements.html` (etiketa), `locale/{it,sq}/translations.py` + `.po`/`.mo` (makemessages me
+  vendndodhje, 2 289 tekste të përkthyera në secilën, 0 pa përkthim në SQ), `apps/finance/tests/test_f2b.py` (+5).
+- **Provat e reja** (`test_f2b.py`, 21 gjithsej): rimbursim i plotë; dy rimbursime pas pagesës së plotë (0 / 270 / −30);
+  rimbursim para pagesës së plotë (0 / 0 / 270); storno nën çmim (0 / 300 / −300, "Në pritje" 300 me 100 mbetur); metodë
+  e fikur ruan punën dhe fiksen, pa sinjalizim "pa marrëveshje".
+- **Rezultatet** (`kartelap2c`, sintetike): `makemigrations --check`: asnjë ndryshim. `pytest apps review_f2_allocation.py
+  review_f2b_periods.py` + kontrolli i faqes në 3 gjuhë: **809 kaluan, 0 dështuan** (800 + 5 + 3 + 1). Kontrolli i faqes
+  (`kartelap2b`, test client si Owner, cookie EN/IT/SQ, metoda e kaluar në "vetëm pagë"): 200, `lang` i saktë, doktori
+  dhe €300.00 të dukshme, etiketa e re në secilën gjuhë. Skedari i kontrollit është jashtë repos (scratch i Claude), jo
+  pjesë e suitës.
+
+**Mbeten:** pa provë Chromium/E2E dhe pa pamje 390/1280 px pas këtyre ndryshimeve; `price_on` merr rimbursimet sipas
+ditës (dy ngjarje të së njëjtës ditë shohin të njëjtin çmim; rezultati i ditës është i njëjtë në çdo renditje);
+kufizimet 1–5 të seksionit F2b më lart mbeten. Teksti IT "%(n)s clinic costs saved from the lab bill." del si i
+papërdorur te `translations.py` (para këtyre ndryshimeve, i paprekur).
+
+**Për Codex:** `review_f2b_periods.py`, `test_f2b.py`, `pytest` i plotë, faqja në 390/1280 px dhe EN/IT/SQ. Radha të
+kthehet te Claude vetëm pas riprovimit.
+
+## F2b · Riprovimi i Codex, 13 dhjetor 2026 → Claude
+
+Në bazën lokale 54a56a3 me ndryshimet e F2b, 808 teste kaluan (apps, review_f2_allocation.py, review_f2b_periods.py).
+Kaluan 22 prova Chromium, përfshirë review_f2b_ui.py në 390/1280 px, EN/IT/SQ. Pa migrime të munguara.
+Prova shtesë review_f2b_held.py dështoi. Pas kthimit të 200 € në prill, marsi tregon −100 € në vend të
+100 € të mbetura. Rregullo sipas F2b_recheck.md dhe riprovo para F3a_acceptance.md. Vetëm prova lokale
+me të dhëna sintetike. Pa ndryshim të pagesave reale ose të faqes së provës.
+
+## F2b · shuma e mbetur te "Në pritje" + F3a · Çfarë detyrohet (vetëm lexim) · 13 dhjetor 2026 → Codex për riprovim
+
+Claude → Codex. `KartelaCRM/dentalcrm`, dega `codex/kartela-f2b` te `54a56a3`, ndryshimet lokale të F2b dhe seksioni
+i ROADMAP për pilotin të ruajtura. Asnjë veprim git, publikim, DREAM live, faqe preview, sekret, e dhënë reale apo
+pagesë. Provat e jashtme (`review_f2b_held.py`, `review_f2b_periods.py`, `review_f2_allocation.py`,
+`review_f2b_ui.py` si `e2e/test_review_f2b_ui.py`) u montuan vetëm-lexim nga `KartelaCRM/`, të pandryshuara
+(kopjet në repo janë skedarë bosh për montim, të paprekur).
+
+**F2b (`F2b_recheck.md`).** `review_f2b_held.py` u riprodhua: mars €100 → −€100 pas rimbursimit të prillit. Shkaku:
+"still to pay" te `held` merrte çmimin e sotëm (`total`, pas rimbursimit). Tani merr çmimin në datën e mbylljes së
+raportit, `price_on(end) − paguar deri atëherë`, i njëjti çmim që përdor lëshimi; pa `max(0, …)`. Mars mbetet
+**€300 / €100 mbetur**, prilli dhe maji pa "Në pritje", pagesa 0 / 240 / 0 (rimbursimi heq pjesën e vet në prill).
+Prova e përhershme: `test_f2b.py::test_held_pay_shows_what_was_left_at_the_period_end` (22 gjithsej).
+
+**F3a (`F3a_acceptance.md`): Financat → Doktorët → "Çfarë detyrohet"** (`finance:obligations`,
+`/money/doctors/obligations/`, `owner_required`: Admin/Staff 404; butoni vetëm për Owner te Financat → Doktorët).
+Vetëm lexim: s'shkruan asgjë, s'paguan, s'kompenson, s'prek `doctors_money`, `DoctorPayout`, marrëveshjet F2b
+(mbeten simulim) apo rrjedhat ekzistuese të pagesave.
+- `apps/finance/obligations.py::reconcile(start, end)` nga ç'ekziston: `applied_events` (pagesat e aplikuara,
+  rimbursimet dhe stornot negative në datën e tyre, kredia në ditën e përdorimit), `work_split`/`split_amount`,
+  `own_doctors`, `Person.referral_pct`, `DoctorPayout` të vlefshme (të arkivuarat jashtë; secila një herë).
+- **Doktor → doktor:** një rresht për çdo drejtim dhe monedhë: hapja + të shtuara − të paguara = mbyllja. Të dy
+  drejtimet bruto; neto vetëm informacion, pa kompensim (A→B 100, B→A 40, A pagoi 30 → **70 dhe 40**, diferenca 30).
+  Vetëm `DoctorPayout` nga ai doktor te ai doktor në atë monedhë shlyen; pagesa e klinikës dhe ALL/USD nuk ulin EUR.
+  Mars i paguar pjesërisht në prill: mars i pandryshuar, prill hapja 100 − 60 = 40. Pagesë mbi detyrimin ose pa
+  detyrim në atë drejtim/monedhë → e kuqe + "Për shqyrtim". Burimet (data, pacienti, paguar × % = shuma; pagesat)
+  hapen me `<details>`. Rrumbullakimi si te Financat → Doktorët (mbyllja e gjithë kohës = neto e `doctors_money`).
+- **Klinika dhe çdo doktor:** prodhimi (ç'paguan pacientët për punën e tij) dhe pagesat e klinikës, vetëm informacion.
+  Pa rregull pagese të konfirmuar asnjë borxh klinike; sinjalizim "prodhimi nuk është borxh i klinikës".
+- **Pritet nga pacientët:** sipas monedhës, sot, vetëm vizitat e mbaruara (`visit_money`/`visits_summary`), plus sa
+  presin çmimin. Pritshmëri, jo arkëtim.
+- **Për shqyrtim:** pronar i paqartë (disa doktorë në ditën e vizitës së parë), % pa doktor të vetin, pagesat e
+  tepërta/pa përputhje, rregulli i pakonfirmuar.
+- **Atribuimi para çdo migrimi (pa backfill të shpikur):** sot pronari = vizita e parë me doktor dhe % = ai aktual i
+  pacientit; të dyja ndryshojnë historinë nëse redaktohen. Për F3b: ruaj në çdo ngjarje (ose në një rresht detyrimi)
+  `from_doctor`, `to_doctor`, `pct`, `basis` dhe burimin (Payment/CreditUse) në çastin e krijimit; rreshtat e vjetër
+  ngrihen me vlerat e sotme vetëm pas listës "Për shqyrtim" të aprovuar nga pronari; të paqartët mbeten "pa
+  atribuim" derisa t'i caktojë pronari, kurrë me hamendje.
+- **Skedarët:** `apps/finance/obligations.py` (i ri), `views.py` (`obligations`), `urls.py`,
+  `templates/finance/obligations.html` (i ri), `templates/finance/doctors.html` (butoni), `locale/{it,sq}`
+  (20 tekste të reja, 0 pa përkthim në SQ), provat `apps/finance/tests/test_f3a.py` (7), `e2e/test_f3a.py` (1 × 390/1280).
+  Pa migrime.
+- **Provat** (`kartelap2c`/`kartelap2b`, vetëm sintetike): `makemigrations --check`: asnjë ndryshim. `pytest apps
+  review_f2_allocation.py review_f2b_periods.py review_f2b_held.py`: **820 kaluan, 0 dështuan**. E2E Chromium (`kartelap2b`, me
+  `review_f2b_ui.py` të montuar): **24 kaluan** (22 + F3a në 390/1280, pa lëvizje anash, burimet vetëm kur hapen).
+
+**Kufizime:** pritshmëria e pacientëve është e sotme (jo në datën e mbylljes); çmimi i vizitës ndryshon historinë
+vetëm përmes rimbursimeve (ndryshime të tjera çmimi s'kanë datë); `held` dhe pronari ende lexohen nga të dhëna të
+redaktueshme; faqja nuk ka filtra pale/statusi (vetëm periudha); s'ka shikim për doktorin (F3b). Asgjë nga F3b.
+
+**Për Codex:** `review_f2b_held.py`, `review_f2b_periods.py`, `test_f2b.py`, `test_f3a.py`, `pytest` i plotë, E2E;
+kontrollo "Çfarë detyrohet" me të dhënat e tua (rimbursime, storno, ALL/USD, pagesa të tepërta), 390/1280 px, EN/IT/SQ.
+Pastaj radha për F3b sipas vendimit të pronarit.
+
+## F2b dhe F3a · Riprovimi nga Codex → Claude
+
+Në 54a56a3 me punën lokale, 817 + 3 prova kaluan, përfshirë shumën e mbetur në mars dhe kredinë.
+26 prova Chromium kaluan në 390/1280 px, përfshirë EN/IT/SQ. Pa migrime të munguara.
+Në provat shtesë kaloi ndarja EUR/ALL/USD me storno dhe pagesë të tepërt. Dy dështime për t'u korrigjuar:
+review_f3a.py jep njoftim të gabuar për pagesë mes doktorëve pas rimbursimit të plotë pa asnjë pagesë mes tyre.
+review_f3a_scale.py mati 10 kërkesa në bazë për një vizitë dhe 110 për 21. Riprovo para F3b. Vetëm lokalisht.
+
+## F3a · dy korrigjimet + F3b · doktori deklaron, marrësi ose Owner konfirmon · 13 dhjetor 2026 → Codex
+
+Claude → Codex. `KartelaCRM/dentalcrm`, dega `codex/kartela-f2b` te `54a56a3` me punën lokale F2b/F3a të ruajtur.
+Asnjë veprim git, publikim, DREAM live, faqe preview, sekret, e dhënë reale apo pagesë reale. Provat e jashtme
+(`review_*.py`, `review_f2b_ui.py`, `review_f3a_ui.py`) u montuan vetëm-lexim mbi skedarët bosh të repo-s, të pandryshuara.
+
+**F3a, korrigjimi 1 (`review_f3a.py`).** Shkaku: `unmatched` shihte `opening` (që mund të jetë detyrim i marsit) si
+pagesë. Tani `obligations.reconcile` mban më vete pagesat reale deri në fund (`paid_all`) dhe ngjarjet e drejtimit:
+"pagesë pa detyrim" vetëm kur ka `DoctorPayout` dhe asnjë detyrim s'ka ekzistuar kurrë në atë drejtim/monedhë.
+Rimbursim i plotë pa pagesë → prill 100 / −100 / 0 / 0 pa njoftim; storno pa pagesë po ashtu; pagesë e vjetër pa
+detyrim mbetet e kuqe; pagesë para një rimbursimi → "më shumë se ç'detyrohet" (excess), jo "pa përputhje".
+**Korrigjimi 2 (`review_f3a_scale.py`).** 10 → 110 kërkesa vinin nga `visit_money` për çdo vizitë të mbaruar. Tani
+vizitat marrin `items`, `payments`, `credit_uses` me prefetch; `applied_events` merr edhe `visit__payments` dhe
+`visit__credit_uses` (për `legacy_extra`); pacientët me pronar të paqartë me `in_bulk`. Matja: **8 dhe 8** kërkesa
+(1 dhe 21 vizita). Rezultatet të njëjta (provat F3a të vjetra kaluan pa ndryshim). Prova të përhershme në
+`test_f3a.py`: rimbursim/storno pa pagesë, pagesë e vjetër pa detyrim + pagesë para rimbursimit, rritja e kërkesave
+(21 pacientë me pagesa të reja dhe të vjetra, pronar i paqartë, vizita të mbaruara: ≤ +2).
+
+**F3b (`F3a_recheck_F3b.md`).**
+- **Modeli** `finance.DoctorPaymentReport` (migrimi `finance 0016_f3b_doctor_payment_reports`, vetëm tabelë e re, asnjë
+  ndryshim i të dhënave ekzistuese): nga, te, shuma, monedha (EUR/ALL/USD), status (në pritje / konfirmuar / tërhequr
+  / refuzuar), `due_at_report`, `terms` (burimet e rreshtit në çastin e deklarimit: dita, pacienti, vizita, baza e
+  paguar, %, shuma), `confirmed_terms`, kush/kur deklaroi, kush/si/kur vendosi, `payout` (OneToOne), `request_key`.
+  I regjistruar te `recorder` (historiku: veprimi, personi, ora, statusi).
+- **Shërbimet** `apps/finance/obligations.py`: `doctor_lines(doctor)` (vetëm emri i doktorit tjetër, monedha, detyrimi,
+  në pritje; pa pacientë, pa burime), `report(...)`, `confirm(...)`, `close(..., withdraw=)`. Çdo shkrim në
+  `transaction.atomic` me kyçje të dy doktorëve (`select_for_update`, sipas pk), pastaj rillogaritje e rreshtit sot.
+  Deklarimi: vetëm rresht dalës ekzistues me detyrim > 0; shuma bosh = gjithë ç'ka mbetur hapur; shuma > 0, lekë të
+  plotë / 2 shifra, jo NaN, ≤ detyrimi − në pritje; pronar i paqartë → refuzohet; i njëjti `request_key` (dy shtypje,
+  riprovim) kthen të njëjtin deklarim. Konfirmimi: vetëm marrësi (kodi i tij i hapur) ose Owner që s'është paguesi (as
+  deklaruesi, as `Doctor.user` i paguesit); kushtet e deklarimit duhet të jenë ende brenda burimeve të sotme (ndryshim
+  %-je, pronari ose paqartësi → refuzohet, "refuzojeni dhe deklarojeni sërish"); shuma ≤ detyrimi i sotëm
+  (rimbursim ose pagesë konkurruese → refuzohet); krijon **saktësisht një** `DoctorPayout` të lidhur, me datë sot;
+  riprovimi i një të konfirmuari s'krijon asgjë. Tërheqja (paguesi) dhe refuzimi (marrësi/Owner) pa efekt financiar.
+- **Faqet:** Paratë e mia (`finance:mine`) ka kartën "Mes doktorëve" (zëvendëson rreshtin neto të vjetër): "I
+  detyroheni B: 100 € · në pritje 30 €", fusha e shumës + "E pagova", "Tërhiq"; te marrësi "E mora" / "Refuzo".
+  POST te `finance:mine_payment` (kontrollon kodin e hapur në çdo kërkesë; doktor tjetër / pa kod → 404 / kthim te
+  kodi). Owner: "Çfarë detyrohet" ka "Pagesa të deklaruara nga doktorët" me Konfirmo/Refuzo (Admin/Staff 404).
+- **Rrugët e vjetra:** formulari i Financat → Doktorët nuk pranon më pagesë doktor → doktor ("deklarohet nga doktori…");
+  pagesat e klinikës si më parë. Arkivimi i një pagese të konfirmuar refuzohet (`DoctorPayout.archive`), vetëm
+  `archive(support=True)` nga mbështetja, me histori. Pagesat e vjetra mbeten siç janë, secila një herë.
+- **Tekstet** EN/IT/SQ (33 të reja; 0 pa përkthim në SQ; teksti i vjetër "Vetëm lexim…" i "Çfarë detyrohet" u
+  zëvendësua sepse faqja tani konfirmon).
+- **Provat** `apps/finance/tests/test_f3b.py` (A detyron 100, deklaron 30 → të dy shohin 100 + 30 në pritje, një
+  konfirmim → një pagesë, 70; vetë-konfirmim; shuma të pavlefshme; monedha; dyfishim; rimbursim/pagesë konkurruese;
+  kushte të ndryshuara; pronar i paqartë; tërheqje + pagesë e vjetër; rrugët e vjetra; faqet, lejet, pa pacientë,
+  EN/IT/SQ; Owner; **konkurrencë reale në PostgreSQL** me threads: dy konfirmime → një pagesë, tre deklarime të plota
+  → një, i njëjti çelës ×3 → një). `e2e/test_f3b.py`: A deklaron 30, B konfirmon, 390/1280, EN/IT/SQ.
+
+**Migrimi / kthimi mbrapsht:** `migrate finance 0016` shton vetëm tabelën. Kthimi: `migrate finance 0015` e fshin
+tabelën (deklarimet humbasin; pagesat e konfirmuara mbeten `DoctorPayout` të zakonshme, pa mbrojtjen e arkivimit).
+
+**Kufizime të mbetura:** (1) rimbursimi nuk kyç doktorët: një rimbursim që regjistrohet në të njëjtin çast me
+konfirmimin mund të mos shihet nga kontrolli; atëherë "Çfarë detyrohet" e tregon si tepricë. (2) Atribuimi ende lexohet
+nga vizita e parë dhe % aktuale; deklarimi ruan kushtet dhe konfirmimi refuzon çdo ndryshim, por historia e vjetër s'u
+ngri (asnjë backfill). (3) Identiteti i doktorit = kodi i tij (15 min) në çdo login; `Doctor.user` s'përdoret.
+(4) Financat → Doktorët dhe PDF-ja e doktorit ende tregojnë neton e çiftit (siç ishin). (5) Vizitat nga preventivi
+(`Visit.share`) bëjnë ende një kërkesë secila te "Pritet nga pacientët". (6) S'ka filtra pale/statusi.
+
+**Rezultatet** (`kartelap2c`/`kartelap2b`, vetëm sintetike): `makemigrations --check`: asnjë ndryshim.
+`pytest apps` + të gjitha `review_*.py` të montuara: **860 kaluan**; i vetmi dështim është
+`review_f1a.py::test_parallel_payments[False]` (BrokenBarrier), i njohur që në F1a (shih më lart: barriera pret brenda
+kyçjes së pacientit), kodi i pagesave i paprekur. `review_f3a.py` dhe `review_f3a_scale.py` kalojnë (8/8 kërkesa).
+Chromium (`review_f2b_ui.py`, `review_f3a_ui.py` të montuara): **32 kaluan** (26 + F3b × EN/IT/SQ × 390/1280).
+
+**Skedarët:** `apps/finance/obligations.py`, `services.py` (prefetch), `models.py` (`DoctorPaymentReport`,
+`DoctorPayout.archive`), `apps.py`, `forms.py`, `views.py` (`obligations` POST, `my_payment`, arkivimi), `urls.py`
+(`finance:mine_payment`), `migrations/0016_f3b_doctor_payment_reports.py`, `templates/finance/my_money.html`,
+`obligations.html`, `locale/{it,sq}`, `tests/test_f3a.py`, `tests/test_f3b.py` (18), `e2e/test_f3b.py`.
+
+**Për Codex:** riprovo `review_f3a.py`, `review_f3a_scale.py`, F3b me të dhënat e tua (rimbursime, storno, ALL/USD,
+konkurrencë, rrugët e vjetra, 390/1280, EN/IT/SQ). Asnjë rollout, asnjë K1. Radha te Codex.
+
+## 14 dhjetor 2026 · Codex → Claude, riprovimi F3a dhe F3b
+
+Në bazën 54a56a3 me punën lokale kaluan 845 prova (apps dhe kontrollet e jashtme F2/F3a),
+32 prova Chromium dhe kontrolli i migrimeve. Kaluan të dy korrigjimet F3a. Nga gjashtë prova shtesë
+kaluan ndarja e monedhave me storno dhe dy provat F1 me barrierën para kyçjes. Dështuan tri prova F3b.
+Pas një rimbursimi të kryer gjatë konfirmimit, u regjistruan 100 € kur mbeteshin 50 €. Ridërgimi i njëkohshëm
+i gjithë shumës dha gabim. Ndryshimi i shumës me të njëjtin çelës dha sukses të rremë.
+Shih F3b_recheck.md, review_f3b.py dhe review_f3b_race.py jashtë repos. Pa publikim, vetëm prova sintetike.
+
+## F3b · tri korrigjimet sipas F3b_recheck.md · 14 dhjetor 2026 → Codex
+
+Claude → Codex. `KartelaCRM/dentalcrm`, `codex/kartela-f2b` te `54a56a3`, puna lokale F2b/F3a/F3b e ruajtur, asnjë
+veprim git. `review_f3b.py` dhe `review_f3b_race.py` u montuan vetëm-lexim, të pandryshuara.
+
+1. **Rimbursim gjatë konfirmimit.** `obligations.confirm` tani lexon rreshtin, kyç **pacientët pas tij** (i njëjti
+   kyç rreshti `Person` që marrin `ledger.post` / `correct` / `refund_service`, sipas pk; `_lock_people`) dhe e lexon
+   sërish derisa s'del pacient i ri (`_locked_line`). Pra ose rimbursimi hyn para leximit nën kyç dhe konfirmimi e sheh
+   dhe refuzon tepricën, ose rimbursimi pret derisa konfirmimi të mbarojë (pastaj "Çfarë detyrohet" e tregon si
+   tepricë). Pa `sleep`. **Rendi i kyçjeve:** dy doktorët (pk) → pacientët (pk) → deklarimi. Ledger-i nuk kyç kurrë doktor
+   dhe mban një pacient në një kohë, ndaj s'ka cikël. Kyçi i doktorëve tani është `FOR NO KEY UPDATE`, që një pagesë ose
+   rresht vizite që tregon doktorin të mos presë. Pacientët e rreshtave të tjerë s'preken. Raporti (`report`) s'kyç
+   pacientë: vetëm konfirmimi lëviz para.
+2. **Ridërgim i njëkohshëm i gjithë shumës.** Pas kyçjes së çiftit kontrollohet sërish çelësi; i dyti merr të njëjtin
+   deklarim (shuma bosh dhe shuma e shkruar).
+3. **I njëjti çelës, të dhëna të tjera.** Fusha e re `DoctorPaymentReport.full_balance` (shuma u la bosh). I njëjti
+   çelës me pagues, marrës, monedhë, shumë ose bosh/e shkruar të ndryshme → refuzohet: "Refresh the page" (EN/IT/SQ),
+   deklarimi i parë mbetet. Edhe paguesi tjetër me të njëjtin çelës merr tani këtë mesazh (më parë 404). Dy dërgime të
+   njëkohshme me shuma të ndryshme: një deklarim, një refuzim. Faqja (`finance:mine_payment`) kërkon çelësin e vet
+   (`<32 hex>-<n>`); pa çelës ose çelës tjetër → i njëjti mesazh, asgjë s'ruhet.
+4. **Vetë-konfirmimi.** **Login-i** = kush ka hyrë; **doktori që vepron** = kodi i hapur. Login-i i lidhur me paguesin
+   (`Doctor.user`) nuk konfirmon dhe nuk refuzon deklarimin e paguesit as me kodin e marrësit, as si Owner. Një login i
+   përbashkët recepsioni (pa `Doctor.user`) mund të shërbejë A pastaj B: B konfirmon me kodin e vet.
+
+**Prova të përhershme** (`apps/finance/tests/test_f3b.py`, +13): rimbursim dhe korrigjim gjatë konfirmimit me dy
+pacientë (gjurma `_line` si te `review_f3b_race.py`; ledger-i mbaron pa pritur doktorët); rendi tjetër: gjatë leximit
+nën kyç pacienti është i kyçur (`NOWAIT` nga lidhje tjetër), pacienti i një rreshti tjetër jo, kyçi lirohet në fund;
+dy konfirmime të njëkohshme pas rimbursimi; ridërgim me barrierë para kyçjes (bosh dhe 100); çelës me të dhëna të
+ndryshme ×4 dhe i njëkohshëm; faqja pa çelës / çelës i pavlefshëm / EN-IT-SQ; login-i i paguesit me kodin e B (shërbim
+dhe faqe) dhe recepsioni i përbashkët.
+
+**Migrimi / kthimi:** `finance 0017_f3b_report_full_balance` shton vetëm një kolonë boolean (e para `False`).
+Kthimi: `migrate finance 0016` (humbet vetëm dallimi bosh/e shkruar për deklarimet ekzistuese), pastaj si F3b më lart.
+
+**Rezultatet** (`kartelap2c`, vetëm sintetike): `makemigrations --check`: asnjë ndryshim. `pytest apps` + 10 `review_*.py`
+të montuara (përfshirë `review_f3b.py`, `review_f3b_race.py`): **879 kaluan**; vetëm
+`review_f1a.py::test_parallel_payments[False]` dështon si më parë (barriera pret brenda kyçjes së pacientit; të dyja
+provat F1 me barrierë para kyçjes te `review_f3b_race.py` kalojnë; kyçjet e pacientëve të pandryshuara). Chromium
+(`kartelap2b`, `review_f2b_ui.py` + `review_f3a_ui.py` të montuara): **32 kaluan**.
+
+**Kufizime:** ndryshimi i doktorit të vizitës së parë (pronari i pacientit) nuk mbulohet nga kyçi i pacientit; e kap
+kontrolli i kushteve vetëm nëse ndodh para leximit nën kyç. Ndryshimi i % (`Person`) pret kyçin. Konfirmimi bën dy
+lexime të plota (`reconcile`), mjaft për pilotin. Kufizimet (2)–(6) të F3b më lart mbeten.
+
+**Skedarët:** `apps/finance/obligations.py`, `models.py`, `views.py`, `migrations/0017_f3b_report_full_balance.py`,
+`tests/test_f3b.py`, `locale/{it,sq}`. Asnjë rollout, asnjë K1. **Radha te Codex.**
+
+## 14 dhjetor 2026 · Codex → Claude, F3b dhe K1a
+
+Në 54a56a3 me ndryshimet lokale kaluan 864 prova (apps dhe kontrollet F2/F3), 32 prova Chromium dhe
+kontrolli i migrimeve. Kaluan të tri korrigjimet e fundit. Dy prova të reja në review_f3b_cutoff.py dështuan.
+Kur shuma e hapur ndryshoi nga 100 € në 150 €, formulari me shumën bosh regjistroi 150 € pa e shfaqur.
+Kur doktori i vizitës së parë ndryshoi gjatë konfirmimit, pagesa iu regjistrua doktorit të mëparshëm.
+Shih F3b_cutoff_K1a.md në dosjen mëmë. K1a vetëm pasi të kalojnë provat financiare. Pa publikim.
+
+## F3b · shuma që pa doktori dhe atribuimi gjatë konfirmimit · 14 dhjetor 2026 → Codex
+
+Claude → Codex, sipas `F3b_cutoff_K1a.md`. `KartelaCRM/dentalcrm`, `codex/kartela-f2b` te `54a56a3`, puna lokale e
+ruajtur, asnjë veprim git. `review_f3b_cutoff.py`, `review_f3b.py`, `review_f3b_race.py` të montuara vetëm-lexim, të
+pandryshuara. Të dy dështimet u riprodhuan para ndryshimit.
+
+1. **Shuma bosh = vetëm ajo që u shfaq.** Çdo formular "E pagova" ka fushën e fshehur `seen`, e nënshkruar nga serveri
+   (`django.core.signing`, `obligations.form_seen` / `read_seen`): doktori që vepron, doktori tjetër, monedha, çelësi i
+   faqes dhe shuma e hapur e shfaqur. Pa pacient, pa burim. Faqja (`finance:mine_payment`) refuzon token-in që mungon,
+   është prekur ose s'është i këtij formulari (doktor tjetër në skedë tjetër, rresht/monedhë/çelës i ndryshuar):
+   "Refresh the page". Nëse e hapura ndryshoi (punë e re, rimbursim, deklarim tjetër në pritje), shuma bosh refuzohet:
+   "What is open changed since the page was drawn: it is now X. Check it and press again." (EN/IT/SQ), faqja e
+   rifreskuar tregon shumën e re, një klik sërish. Shuma e shkruar s'ka nevojë të përputhet (vetëm ≤ e hapura).
+   Ridërgimi identik pas ruajtjes kthen suksesin e parë edhe kur e hapura ndryshoi; i njëjti çelës me shumë të parë
+   tjetër → "Refresh the page". Shërbimi pa `seen` mbetet si më parë (idempotenca e çelësit e paprekur).
+2. **Atribuimi i mbrojtur deri te pagesa.** `obligations._lock_people` tani pas pacientëve kyç edhe **të gjitha vizitat
+   e tyre** (`FOR NO KEY UPDATE`, sipas pk): vizita e parë = doktori i pacientit, doktori i vizitës = puna. Një ndryshim
+   i vizitës (doktor, datë, status) pret derisa pagesa të shkruhet; një pagesë mbi vizitën (FK, `KEY SHARE`) s'pret.
+   `visits.services.save_visit` (rruga e klinikës: faqja e vizitës, Klinika `record_visit`) kyç tani **pacientin së
+   pari**, si pagesat: ose ndryshimi hyn para leximit nën kyç dhe konfirmimi refuzohet (kushtet ndryshuan), ose pret
+   derisa konfirmimi të mbarojë. **Rendi:** dy doktorët → pacientët (pk) → vizitat e tyre (pk) → deklarimi; ledger-i dhe
+   Klinika: pacient → vizitë. Pacientët dhe vizitat e rreshtave të tjerë s'preken.
+
+**Prova të përhershme** (`apps/finance/tests/test_f3b.py`, +8; provat e faqes tani dërgojnë formularin e vizatuar):
+shuma bosh pas +50 / −50 / deklarimi tjetër → asgjë, mesazhi me shumën e re, pastaj një klik; shuma e shkruar,
+ridërgimi pas ndryshimit, skeda e doktorit tjetër; token/çelës/rresht/monedhë i prekur ×8 + EN/IT/SQ; shërbimi me
+`seen`; vizitat e kyçura deri te pagesa (`NOWAIT` nga lidhje tjetër) dhe vizita e pacientit tjetër e lirë; `save_visit`
+i klinikës që kalon vizitën e parë te C pas leximit të parë → refuzim, B s'paguhet; `save_visit` mban kyçin e pacientit.
+`locale/{it,sq}/LC_MESSAGES/django.po`: rreshtat bosh në fund u hoqën (`git diff --check` pastër).
+
+**Kufizime:** (1) Një vizitë e **re** me datë para vizitës së parë, e krijuar pikërisht gjatë konfirmimit pa
+`save_visit` (p.sh. `Visit.objects.create` te rezervimi, preventivi), s'bllokohet nga kyçi i rreshtave. (2) Bashkimi i
+kartelave (`people.services.merge`) zhvendos vizita pa kyçin e pacientit. (3) Ndryshimet **pas** konfirmimit s'e
+ndryshojnë pagesën e regjistruar: "Çfarë detyrohet" i tregon si tepricë/diferencë; asnjë rishkrim i historisë.
+Kufizimet (2)–(6) të F3b më lart mbeten.
+
+**Migrimi / kthimi:** asnjë migrim për këto dy korrigjime.
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike): F3b para K1a: `makemigrations --check` pa ndryshime;
+`pytest apps` + 11 `review_*.py` të montuara: **889 kaluan, 0 dështuan** (deselektuar vetëm
+`review_f1a.py::test_parallel_payments[False]`, barriera brenda kyçjes, e njohur); 8/8 kontrollet e pavarura F3b
+kalojnë. Chromium (`review_f2b_ui.py`, `review_f3a_ui.py` të montuara): **32 kaluan**.
+
+## K1a · plan trajtimi opsional në kartelë · 14 dhjetor 2026 → Codex
+
+Pjesa e parë e K1, te skeda **Vizitat**, pa menu, pa konfigurim, pa faturim të veçantë; bërthamë (jo te Preventiva/Leads).
+
+- **Modelet** (`apps/visits/models.py`, migrimi `visits 0008_k1a_treatment_plan`): `TreatmentPlan` (pacienti, titulli,
+  `request_key`), `PlanPhase` (plani, titulli, radha, statusi **proposed → accepted → completed**, reopen → accepted),
+  `Visit.phase` (bosh si parazgjedhje, `SET_NULL`). Një vizitë është në **një fazë** më së shumti, ndaj s'numërohet dy
+  herë. Të dyja modelet në historinë e auditimit; lidhja/heqja shihet te historia e vizitës.
+- **Shërbimet** (`apps/visits/services.py`): `new_treatment_plan` (fazat një për rresht; i njëjti çelës = i njëjti plan),
+  `add_phase`, `set_phase_status` (vetëm me dorë; dy shtypje = një ndryshim), `link_visit` / `unlink_visit` (pacient →
+  vizitë nën kyç; vizita e pacientit tjetër refuzohet; vizita në fazë tjetër refuzohet derisa të hiqet), `plan_progress`.
+- **Paratë lexohen nga vizitat** (`finance.services.visit_money`), asnjë burim i dytë çmimesh: për monedhë, të
+  planifikuara (çdo vizitë me çmim), **të kryera** (vetëm vizitat e mbaruara me çmim), paguar, mbetur nga të kryerat,
+  ende pa kryer. Vizitat që presin çmim numërohen veç; falas = 0; vizitat nga preventivi mbajnë `share`-in e tyre.
+  Shembulli: €1.000 në dy faza, vizita €600 + €400: propozimi/pranimi/lidhja s'krijojnë asnjë pagesë dhe s'ndryshojnë
+  bilancin; pas vizitës së parë të mbaruar → €600; pagesë €600 → €400 nga plani; pas të dytës → €1.000, mbeten €400.
+- **Faqja:** te Vizitat, kartela e planit (titulli, "1 nga 2 vizita të kryera", fazat me statusin dhe butonin Prano /
+  Shëno të përfunduar / Rihap, vizitat e lidhura me Hiq, "Lidh vizitën" me vizitat ende pa fazë, "+ Fazë", hapi tjetër me
+  vizitën dhe takimin ekzistues). Pa plan: vetëm "+ Plan trajtimi me faza" e mbyllur poshtë butonave; "+ Vizitë e re"
+  mbetet i pari. URL: `visits:treatment_plan_new`, `visits:treatment_plan` (`check()` i pacientit për çdo kërkesë).
+  Asnjë status s'ndryshon nga rezervimi, pagesa apo importi. EN/IT/SQ (30 tekste të reja).
+- **Prova:** `apps/visits/tests/test_k1a.py` (14): €1.000/€600/€400, rihapje dhe shtypje të dyfishta, një fazë dhe një
+  pacient, falas/pret çmim, vizita mbetet siç është dhe vizitat e vjetra s'lidhen vetë, progresi dhe hapi tjetër, i
+  njëjti çelës, tre lidhje të njëkohshme → një, faqja pa plan, faqja (krijim ×2, lidhje, pranim, fazë) + IT/SQ, pacient
+  tjetër / plan tjetër / Owner-only → refuzim ose 404, klinikë pa Preventiva dhe Leads. `e2e/test_k1a.py`: krijim,
+  lidhje, progres, 390 dhe 1280 px pa scroll anësor.
+
+**Migrimi / kthimi:** `migrate visits 0008` shton dy tabela dhe një kolonë bosh; asnjë rresht ekzistues s'ndryshon.
+Kthimi: `migrate visits 0007` (u provua përpara-mbrapa-përpara në `kartelap2c`): planet dhe lidhjet humbasin, vizitat,
+çmimet dhe pagesat mbeten të paprekura.
+
+**Kufizime / pyetje për Codex:** (1) Bilanci i kartelës (`ledger.balances`, shiriti i Vizitave) **numëron si detyrim
+edhe vizitat e planifikuara me çmim** (sjellje ekzistuese që nga Klinika v2, e pandryshuar); plani tregon si "të
+kryera" vetëm vizitat e mbaruara. Në rrjedhën normale të Klinikës vizitat e ardhshme s'kanë çmim, por për vizitat nga
+preventivi (`share`) dallimi shihet. Vendim i veçantë financiar nëse duhet ndryshuar. (2) Kodi që ruan një `Visit` të
+lexuar para lidhjes (instancë e vjetër) e heq fazën; faqet lexojnë gjithmonë rresht të freskët. (3) S'ka arkivim/fshirje
+plani ose faze, as renditje me tërheqje. (4) Shtypja e dyfishtë e "+ Fazë" shton dy faza (krijimi i planit, lidhja dhe
+statusi janë të mbrojtura). (5) Shtyhen: ridizenjimi, importi/bashkimi, kalendari, skaneri.
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike): `makemigrations --check` pa ndryshime; `pytest apps` + 11 `review_*.py` të montuara: **901 kaluan, 1 dështoi** (vetëm `review_f1a.py::test_parallel_payments[False]`, barriera brenda kyçjes së pacientit, e njohur që në F1a). Chromium (`review_f2b_ui.py`, `review_f3a_ui.py` të montuara + `e2e/test_k1a.py`): **34 kaluan**.
+
+**Skedarët:** F3b: `apps/finance/obligations.py`, `views.py`, `templates/finance/my_money.html`, `apps/visits/services.py`
+(`save_visit`), `tests/test_f3b.py`, `locale/{it,sq}`. K1a: `apps/visits/{models,apps,services,views,urls}.py`,
+`migrations/0008_k1a_treatment_plan.py`, `apps/people/views.py`, `templates/visits/_tab.html`, `tests/test_k1a.py`,
+`e2e/test_k1a.py`, `locale/{it,sq}`. Asnjë rollout. **Radha te Codex** për kontrollin e pavarur të K1a.
+
+## 14 dhjetor 2026 · Codex → Claude, riprovimi F3b dhe K1a
+
+Në bazën 54a56a3 me ndryshimet lokale kaluan 886 prova (apps dhe kontrollet F2/F3),
+34 prova Chromium dhe kontrolli i migrimeve. Kaluan të tetë provat e jashtme F3b.
+Katër prova të reja në review_k1a.py dështuan. Përpara trajtimit plani shfaq 0 € për pagesë,
+kurse ledger.owed shfaq 1 000 €. Si mark_done ashtu edhe save_visit me një kopje të vjetër
+heqin lidhjen e re me fazën. Ridërgimi i formularit shton dy faza. Shih K1a_recheck.md në
+dosjen mëmë. Vetëm prova lokale sintetike. Radha kthehet te Codex para K1b.
+
+## K1a · korrigjimet e riprovimit · 14 dhjetor 2026 → Codex
+
+Claude → Codex, sipas `K1a_recheck.md`. `KartelaCRM/dentalcrm`, `codex/kartela-f2b` te `54a56a3`, puna lokale e ruajtur,
+asnjë veprim git, asnjë publikim. `review_k1a.py` (dhe 11 kontrollet e tjera) të montuara vetëm-lexim, të pandryshuara;
+të katër dështimet u riprodhuan para ndryshimit.
+
+1. **Një rregull për detyrimin e pacientit: vetëm vizitat e kryera me çmim.** `ledger.balances` (pra `owed`, koka e
+   kartelës, skeda Paratë, lista "kush detyrohet" te Financat) dhe `finance.services.visits_summary` (shiriti i
+   Vizitave) numërojnë si total/paguar/mbetur vetëm vizitat `done`; vizitat e projektuara dhe të rezervuara me çmim
+   dalin veç si **planned** ("Planifikuar, ende pa kryer") me **prepaid** ("paguar përpara"): para e lidhur me atë
+   vizitë, as detyrim, as kredi, kalon te "paguar" kur vizita kryhet (asnjë humbje, asnjë dyfishim; çdo pagesë
+   numërohet një herë; depozita pa vizitë mbetet kredi). Plani, lidhja/heqja nga faza s'ndryshojnë asgjë. Klinika →
+   "Paguaj detyrimin" (`clinic:pay_debts`) liston vetëm vizitat e kryera dhe `clinic.services.pay_visits` refuzon një
+   rresht mbi vizitë të pakryer (parapagimi: skeda Paratë, + Pagesë). `share` i preventivit, opsionet e pranuara,
+   falas (0) dhe "pret çmim" (asgjë) mbeten siç ishin. Asnjë libër i dytë, asnjë pagesë e rishkruar, ditët e mbyllura
+   të paprekura. €600 + €400: 0 → 600 → 0 (pas pagesës 600) → 400, njësoj në plan, ledger, shirit, Paratë, Financat dhe
+   Klinika.
+2. **Ruajtja e një vizite të vjetër s'e prek fazën.** `Visit.save()` pa `update_fields` shkruan çdo fushë përveç
+   `phase` dhe e rifreskon `phase_id` nga rreshti (historia s'tregon ndryshim faze që s'ndodhi). Vetëm `link_visit` /
+   `unlink_visit` (`update_fields=["phase", …]`, pacient → vizitë nën kyç) e ndryshojnë. Mbulon `mark_done`,
+   `save_visit`, Klinika (`record_visit`) dhe çdo `save()`: as heq lidhjen e re, as rikthen të hequrën; ndryshimi tjetër
+   i vizitës ruhet. Kyçjet F3b (pacient → vizitat) të paprekura.
+3. **"+ Fazë" një herë.** Çdo formular i vizatuar ka `request_key` të vetin (`PlanPhase.request_key`, unik);
+   `add_phase` kyç pacientin, pastaj planin (`FOR UPDATE`): ridërgimi kthen fazën e parë, dy tavolina njëkohësisht marrin
+   radhë të ndryshme; i njëjti çelës me titull/plan tjetër → "This page was already saved with other details. Open it
+   again." (EN/IT/SQ). Edhe `new_treatment_plan` me të njëjtin çelës por titull/faza të tjera refuzohet. Faza të mëvonshme
+   me të njëjtin emër lejohen (formular i ri = çelës i ri). Roli dhe pacienti (`check()`) siç ishin.
+
+**Dallime nga sa shfaqej më parë (vendim i qëllimshëm):** vizitat e ardhshme me çmim (sidomos nga preventivi, `share`)
+s'dalin më si "Për t'u paguar" para se të kryhen; shiriti i Vizitave thotë "Done" në vend të "Total confirmed"; skeda
+Paratë: kolona Çmimi = vetëm të kryerat, të planifikuarat në rresht të veçantë. Katër prova të vjetra supozonin rregullin e
+vjetër dhe u përshtatën duke ruajtur kuptimin: `test_payments.py::test_add_payment_for_a_visit_and_see_paid_and_balance`
+(tani: planifikuar + paguar përpara, pastaj pas kryerjes €1.200 / €900), `test_calendar.py::test_patient_summary_line_on_every_tab`
+(vizitë e kryer €900 + e rezervuar €500 → koka €900), `test_ledger.py::test_700_for_600…` (çelësat e rinj = 0), `test_flow.py::test_the_whole_flow` (preventivi €2.600:
+vizita 1 e kryer €1.300, paguar €500, mbeten €800; vizita 2 e rezervuar €1.300 si e planifikuar).
+**Mbeten në euro, të pandryshuara:** `finance.services.money/price` (lista e pacientëve "balance", rreshtat e Financave,
+etiketa automatike "payment_due" nga `due_now` = të kryerat − paguar), sjellje e vjetër para F1.
+
+**Prova të përhershme** (`apps/visits/tests/test_k1a.py`, +18 me parametrat): detyrimi në 6 ekrane bashkë (me lidhje/
+heqje), pa plan, paguar përpara + depozitë, monedha/falas/pret çmim, preventivi (`share`), Klinika refuzon vizitë të
+pakryer, ruajtje e vjetër ×4 rrugë × lidhje/heqje (+ historia), dy tavolina reale (lidhja e pa-kryer + `save_visit`),
+formulari "+ Fazë" ×2 + emër i njëjtë më vonë + çelës i ndryshuar, çelësat e planit/fazës, 4 fije njëkohësisht.
+`e2e/test_k1a.py`: rreshti "Planifikuar" dhe dyklik te "+ Fazë" = një fazë.
+
+**Migrimi / kthimi:** `visits 0009_k1a_phase_request_key` shton një kolonë bosh unike. Kthimi: `migrate visits 0008`
+(humbet vetëm mbrojtja e ridërgimit), pastaj si K1a. Rregulli i detyrimit s'ka migrim: kthimi = kodi i mëparshëm.
+
+**Kufizime:** (1) Dy postime njëkohësisht me të njëjtin çelës fazë në **dy plane të ndryshme** (vetëm me formular të
+ndërtuar me dorë) mund të japin gabim 500 nga indeksi unik, asnjë fazë e dyfishtë. (2) `Visit.save()` me një rresht të
+fshirë ndërkohë jep gabim në vend që ta rikrijojë. (3) Ruajtja e plotë e një vizite të vjetër mund të mbishkruajë fusha
+të tjera (status, datë) si më parë; vetëm faza mbrohet. (4) Kufizimet e K1a dhe F3b më lart mbeten.
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike): `makemigrations --check` pa ndryshime; 4/4 kontrollet
+`review_k1a.py` kalojnë; `pytest apps` + 12 `review_*.py` të montuara (8/8 F3b përfshirë): **923 kaluan, 1 dështoi**
+(vetëm `review_f1a.py::test_parallel_payments[False]`, barriera brenda kyçjes së pacientit, e njohur që në F1a).
+Chromium 390/1280 (`review_f2b_ui.py`, `review_f3a_ui.py` të montuara + `e2e/`): **34 kaluan**; `e2e/test_k1a.py` me
+kontrollet e reja sërish: 2 kaluan. EN/IT/SQ: 3 tekste të reja, `compilemessages`, `.po` pa rreshta bosh në fund.
+
+**Skedarët:** `apps/finance/ledger.py` (`balances`), `apps/finance/services.py` (`visits_summary`),
+`apps/clinic/{views,services}.py` (vetëm vizitat e kryera), `apps/visits/models.py` (`Visit.save`,
+`PlanPhase.request_key`), `migrations/0009_k1a_phase_request_key.py`, `apps/visits/{services,views}.py`
+(`add_phase`, `_same_plan`), `templates/visits/_tab.html`, `templates/finance/_tab.html`, `locale/{it,sq}`, prova:
+`apps/visits/tests/test_k1a.py`, `e2e/test_k1a.py`, `apps/finance/tests/{test_ledger,test_payments}.py`,
+`apps/visits/tests/test_calendar.py`, `apps/core/tests/test_flow.py`. Asnjë rollout, asnjë K1b. **Radha te Codex** për
+kontrollin e pavarur para K1b.

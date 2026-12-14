@@ -9,8 +9,9 @@ there is no separate "charges" table.
 
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import connection, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -454,6 +455,137 @@ class DoctorPayout(ArchivableModel):
 
     def __str__(self):
         return f"{self.date:%d.%m.%Y} {self.to_doctor} {self.amount} {self.currency}"
+
+    def archive(self, support=False):
+        """F3b: a payment confirmed from a doctor's report is corrected only by support (shell, with history)."""
+        if not support and DoctorPaymentReport.objects.filter(payout=self).exists():
+            raise ValidationError(_("This payment was confirmed between doctors: only support can correct it."))
+        super().archive()
+
+
+class DoctorPaymentReport(models.Model):
+    """F3b: a doctor reports paying another doctor what they owe (one direction and currency). Pending changes
+    nothing; the receiving doctor or the Owner confirms it once, which makes exactly one DoctorPayout. The line's
+    terms (each source's patient, visit, paid basis, %, amount) are kept at the report and at the confirmation."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Waiting for confirmation")
+        CONFIRMED = "confirmed", _("Confirmed")
+        WITHDRAWN = "withdrawn", _("Withdrawn")
+        REJECTED = "rejected", _("Rejected")
+
+    from_doctor = models.ForeignKey("clinic.Doctor", on_delete=models.PROTECT, related_name="reports_made")
+    to_doctor = models.ForeignKey("clinic.Doctor", on_delete=models.PROTECT, related_name="reports_received")
+    amount = models.DecimalField(_("amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    currency = models.CharField(_("currency"), max_length=3, choices=PaymentCurrency.choices)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    due_at_report = models.DecimalField(max_digits=12, decimal_places=2)
+    terms = models.JSONField(default=list)  # the line's sources when reported
+    confirmed_terms = models.JSONField(null=True, blank=True)
+    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    reported_at = models.DateTimeField(auto_now_add=True)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+")
+    decided_as = models.CharField(max_length=10, blank=True)  # payer | recipient | owner
+    decided_at = models.DateTimeField(null=True, blank=True)
+    payout = models.OneToOneField(DoctorPayout, null=True, blank=True, on_delete=models.PROTECT, related_name="report")
+    request_key = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
+    full_balance = models.BooleanField(default=False, editable=False)  # the amount was left empty: all that was open
+
+    class Meta:
+        ordering = ["-reported_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.from_doctor} → {self.to_doctor} {self.amount} {self.currency} ({self.status})"
+
+
+class DoctorAgreement(ArchivableModel):
+    """F2b: how one doctor is paid from a date on (Settings → Doctor agreements, Owner only, opt-in). New terms are a
+    new row from a later date, so earlier periods keep theirs; a mistake is archived. Only a preview reads these
+    (finance.agreements): no payout, no balance and no F3 obligation is made from them."""
+
+    class Method(models.TextChoices):
+        PERCENT = "percent", _("Percentage of the work")
+        FIXED_PERCENT = "fixed_percent", _("Fixed monthly amount plus percentage")
+        SALARY = "salary", _("Fixed monthly salary only")
+        OWN_ALL = "own_all", _("All of their own patients' work")
+
+    class Release(models.TextChoices):
+        FULL = "full", _("When the treatment is fully paid")
+        PROPORTIONAL = "proportional", _("With each payment, in proportion")
+
+    class Payer(models.TextChoices):
+        DOCTOR = "doctor", _("The doctor who did the work")
+        CLINIC = "clinic", _("The clinic")
+
+    class Basis(models.TextChoices):
+        WORK = "work", _("What the patient paid for the work")
+        PAY = "pay", _("The working doctor's pay for it")
+
+    PCT = {"max_digits": 5, "decimal_places": 2, "null": True, "blank": True,
+           "validators": [MinValueValidator(0), MaxValueValidator(100)]}
+
+    doctor = models.ForeignKey("clinic.Doctor", on_delete=models.PROTECT, related_name="agreements",
+                               verbose_name=_("doctor"))
+    valid_from = models.DateField(_("valid from"), help_text=_("Treatments done on or after this day follow it."))
+    method = models.CharField(_("pay method"), max_length=15, choices=Method.choices)
+    own_pct = models.DecimalField(_("Own patients' work (%)"), **PCT)
+    other_pct = models.DecimalField(_("Other doctors' patients' work (%)"), **PCT,
+                                    help_text=_("Empty: not agreed. That work is shown for review and earns nothing."))
+    fixed_amount = models.DecimalField(_("fixed amount per month"), max_digits=10, decimal_places=2, null=True,
+                                       blank=True, validators=[MinValueValidator(0)])
+    fixed_currency = models.CharField(_("currency of the fixed amount"), max_length=3, choices=Currency.choices,
+                                      blank=True)
+    release = models.CharField(_("pay is due"), max_length=12, choices=Release.choices, default=Release.FULL)
+    lab_deduct = models.BooleanField(_("take the lab cost off the work first"), default=False)
+    referral_pct = models.DecimalField(_("referral (%)"), **PCT,
+                                       help_text=_("Optional: for work on another doctor's patient, that doctor gets "
+                                                   "this percentage of the basis below, paid by the payer below."))
+    referral_payer = models.CharField(_("referral paid by"), max_length=6, choices=Payer.choices, blank=True)
+    referral_basis = models.CharField(_("referral counted on"), max_length=4, choices=Basis.choices, blank=True)
+    note = models.CharField(_("note"), max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["doctor", "-valid_from"]
+        verbose_name = _("doctor agreement")
+        verbose_name_plural = _("doctor agreements")
+        constraints = [models.UniqueConstraint(fields=["doctor", "valid_from"], condition=models.Q(archived_at=None),
+                                               name="one_doctor_agreement_a_day")]
+
+    def __str__(self):
+        return f"{self.doctor} {self.valid_from:%d.%m.%Y} {self.get_method_display()}"
+
+    @property
+    def own_rate(self):
+        return {"salary": Decimal(0), "own_all": Decimal(100)}.get(self.method, self.own_pct)
+
+    @property
+    def other_rate(self):
+        """None: work on another doctor's patient is not agreed (flagged, never guessed)."""
+        return Decimal(0) if self.method == self.Method.SALARY else self.other_pct
+
+    @property
+    def fixed(self):
+        return self.fixed_amount if self.method in (self.Method.SALARY, self.Method.FIXED_PERCENT) else None
+
+    def clean(self):
+        errors = {}
+        if self.method in (self.Method.PERCENT, self.Method.FIXED_PERCENT) and self.own_pct is None:
+            errors["own_pct"] = _("Required for this pay method.")
+        if self.method in (self.Method.SALARY, self.Method.FIXED_PERCENT):
+            if self.fixed_amount is None:
+                errors["fixed_amount"] = _("Required for this pay method.")
+            if not self.fixed_currency:
+                errors["fixed_currency"] = _("Required for this pay method.")
+            elif self.fixed_currency == Currency.ALL and self.fixed_amount is not None and self.fixed_amount % 1:
+                errors["fixed_amount"] = _("Lek amounts are whole numbers.")
+        terms = [self.referral_pct is not None, bool(self.referral_payer), bool(self.referral_basis)]
+        if any(terms) and not all(terms):
+            errors["referral_pct"] = _("A referral needs all three: the percentage, who pays it and what it is "
+                                       "counted on.")
+        if errors:
+            raise ValidationError(errors)
 
 
 class CreditUse(models.Model):

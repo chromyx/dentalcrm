@@ -10,7 +10,7 @@ from apps.core.images import compact_photo, validate_image
 from apps.core.money import PaymentCurrency
 from apps.quotations.forms import MONEY
 
-from .models import ClinicCost, DoctorPayout, Expense, Payment
+from .models import ClinicCost, DoctorAgreement, DoctorPayout, Expense, Payment
 
 RECEIPT_MAX_MB = 15
 CATEGORY_MODULES = {Expense.Category.FLIGHT: "travel", Expense.Category.HOTEL: "travel",
@@ -225,3 +225,35 @@ class DoctorPayoutForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["to_doctor"].queryset = self.fields["from_doctor"].queryset = Doctor.objects.filter(active=True)
         self.fields["from_doctor"].empty_label = _("The clinic")
+
+    def clean_from_doctor(self):
+        """F3b: only a confirmed report pays one doctor from another (My money); this form records the clinic's."""
+        if self.cleaned_data.get("from_doctor"):
+            raise forms.ValidationError(_("A payment between doctors is reported by the doctor who paid and confirmed "
+                                          "by the one who received it or the Owner, on My money."))
+        return None
+
+
+class PayMethodsForm(forms.Form):
+    """F2b: the doctor pay methods the clinic uses (Owner). None ticked = doctor agreements off."""
+
+    methods = forms.MultipleChoiceField(label=_("Pay methods the clinic uses"), required=False,
+                                        choices=DoctorAgreement.Method.choices, widget=forms.CheckboxSelectMultiple)
+
+
+class DoctorAgreementForm(forms.ModelForm):
+    """F2b: one doctor's terms from a date. Only the methods the clinic turned on can be picked."""
+
+    class Meta:
+        model = DoctorAgreement
+        fields = ["doctor", "valid_from", "method", "own_pct", "other_pct", "fixed_amount", "fixed_currency", "release",
+                  "lab_deduct", "referral_pct", "referral_payer", "referral_basis", "note"]
+        widgets = {"valid_from": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "fixed_amount": forms.NumberInput(attrs=MONEY)}
+
+    def __init__(self, *args, methods=(), **kwargs):
+        from apps.clinic.models import Doctor
+
+        super().__init__(*args, **kwargs)
+        self.fields["doctor"].queryset = Doctor.objects.filter(active=True)
+        self.fields["method"].choices = [c for c in DoctorAgreement.Method.choices if c[0] in methods]

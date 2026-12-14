@@ -43,9 +43,15 @@ def test_add_payment_for_a_visit_and_see_paid_and_balance(logged_in, person):
     payment = Payment.objects.get()
     assert payment.amount_eur == D("300.00") and payment.visit == visit and payment.applied_amount == D("300")
     money_tab = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "money"}).content.decode()
-    assert "€1,200.00" in money_tab and "€900.00" in money_tab  # price and still to pay
+    # K1a recheck: the booked visit is planned, not owed; the deposit is paid ahead on it (not credit)
+    assert "Planned, not done yet €1,200.00 · paid ahead €300.00" in money_tab and "€900.00" not in money_tab
     visits_tab = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "visits"}).content.decode()
     assert "paid €300.00" in visits_tab
+    from apps.visits.services import mark_done
+
+    mark_done(visit)  # once done, the price and what is left to pay
+    money_tab = logged_in.get(reverse("people:detail", args=[person.pk]), {"tab": "money"}).content.decode()
+    assert "€1,200.00" in money_tab and "€900.00" in money_tab and "paid ahead" not in money_tab
 
 
 def test_lek_payment_keeps_the_rate_of_its_day(logged_in, person):

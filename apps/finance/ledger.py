@@ -147,8 +147,14 @@ def credit(person):
     return {cur: amount for cur, amount in out.items() if amount}
 
 
+BALANCE_KEYS = ("total", "paid", "remaining", "credit", "planned", "prepaid")
+
+
 def balances(person):
-    """{currency: {"total", "paid", "remaining", "credit"}} for one patient. Visits awaiting a price count nothing."""
+    """{currency: {"total", "paid", "remaining", "credit", "planned", "prepaid"}} for one patient. Visits awaiting a
+    price count nothing. K1a recheck: only finished (done), priced visits are owed (total/paid/remaining), with or
+    without a plan phase; projected and booked ones are shown apart as planned, with what was already paid on them
+    (prepaid: allocated to that visit, so not credit and not counted again when the visit is done)."""
     from .services import visit_money
 
     out = {}
@@ -156,12 +162,16 @@ def balances(person):
         money = visit_money(visit)
         if money["total"] is None:
             continue
-        row = out.setdefault(visit.amount_currency, {"total": ZERO, "paid": ZERO, "remaining": ZERO, "credit": ZERO})
-        row["total"] += money["total"]
-        row["paid"] += min(money["paid"], money["total"])
-        row["remaining"] += money["remaining"]
+        row = out.setdefault(visit.amount_currency, dict.fromkeys(BALANCE_KEYS, ZERO))
+        if visit.status == visit.Status.DONE:
+            row["total"] += money["total"]
+            row["paid"] += min(money["paid"], money["total"])
+            row["remaining"] += money["remaining"]
+        else:
+            row["planned"] += money["total"]
+            row["prepaid"] += min(money["paid"], money["total"])
     for cur, amount in credit(person).items():
-        out.setdefault(cur, {"total": ZERO, "paid": ZERO, "remaining": ZERO, "credit": ZERO})["credit"] = amount
+        out.setdefault(cur, dict.fromkeys(BALANCE_KEYS, ZERO))["credit"] = amount
     return out
 
 

@@ -1,3 +1,4 @@
+import uuid
 from datetime import date
 
 from django.contrib import messages
@@ -307,6 +308,11 @@ def person_detail(request, pk):
         from apps.visits.services import treatment_plan
 
         context["plan"] = treatment_plan(person)
+        from apps.visits.services import plan_progress
+
+        context["phase_plans"] = [plan_progress(p, visits) for p in person.treatment_plans.prefetch_related("phases")]
+        context["plan_key"] = uuid.uuid4().hex
+        context["unlinked_visits"] = [v for v in visits if not v.phase_id]
     if tab in ("money", "overview"):
         from apps.finance.services import summary
 

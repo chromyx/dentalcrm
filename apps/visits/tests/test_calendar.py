@@ -124,11 +124,14 @@ def test_patient_summary_line_on_every_tab(logged_in, patient):
     from apps.visits.models import VisitItem
 
     visit = Visit.objects.create(person=patient, number=1, status="booked", date=date(2026, 12, 3))
-    VisitItem.objects.create(visit=visit, name="Implant", unit_price=Decimal("900"))
+    VisitItem.objects.create(visit=visit, name="Implant", unit_price=Decimal("500"))
+    done = Visit.objects.create(person=patient, number=2, status="done", date=date(2026, 11, 3))
+    VisitItem.objects.create(visit=done, name="Crown", unit_price=Decimal("900"))
     for tab in ("overview", "documents", "details"):
         html = logged_in.get(reverse("people:detail", args=[patient.pk]), {"tab": tab}).content.decode()
         line = html.split('class="hero-facts"')[1].split('class="hero-follow"')[0]
-        assert "Visit 1 · 03.12" in line and "€900.00" in line, tab
+        # the next visit, and what is owed: only the finished €900, the booked €500 is not owed yet (K1a recheck)
+        assert "Visit 1 · 03.12" in line and "€900.00" in line and "€1,400.00" not in line, tab
 
 
 def test_today_glance_tiles(logged_in, patient):

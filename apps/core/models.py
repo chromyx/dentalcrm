@@ -123,6 +123,8 @@ class ClinicSettings(models.Model):
     pdf_section_color = models.CharField(_("PDF section colour"), max_length=7, default="#F4E9EC", validators=[hex_color])
     pdf_total_color = models.CharField(_("PDF total colour"), max_length=7, default="#EDE1D8", validators=[hex_color])
     pdf_show_cents = models.BooleanField(_("show cents on PDFs"), default=False)
+    # F2b: the doctor pay methods the Owner turned on (finance.DoctorAgreement.Method). Empty = off, nothing changes.
+    doctor_pay_methods = models.JSONField(_("doctor pay methods"), default=list, blank=True)
 
     updated_at = models.DateTimeField(auto_now=True)
 

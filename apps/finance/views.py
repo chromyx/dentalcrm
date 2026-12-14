@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.backups.views import owner_required
 from apps.core.http import next_url, open_stored, served_type
 from apps.core.models import ClinicSettings
 from apps.people.models import Person
@@ -532,8 +533,11 @@ def doctors(request):
     if request.method == "POST":
         if request.POST.get("action") == "archive":
             payout = get_object_or_404(DoctorPayout, pk=request.POST.get("pk"))
-            payout.archive()
-            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+            try:
+                payout.archive()
+                messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+            except ValidationError as e:  # F3b: confirmed between doctors, support only
+                messages.error(request, " ".join(e.messages))
             return redirect(f"{reverse('finance:doctors')}?{request.GET.urlencode()}")
         if form.is_valid():
             form.save()
@@ -546,6 +550,121 @@ def doctors(request):
         "payouts": services._in(DoctorPayout.objects.select_related("to_doctor", "from_doctor"), first, last),
         "form": form, "start": first, "end": last, "period": period, "periods": services.PERIODS,
         "query": request.GET.urlencode(), "nav_active": "finance"})
+
+
+@owner_required
+def agreements(request):
+    """Settings → Doctor agreements (F2b, Owner only, opt-in): the pay methods the clinic uses, each doctor's terms
+    from a date, and a preview of what they would earn in a period. A simulation: nothing is paid or recorded from it,
+    and Finances → Doctors stays as it is."""
+    from django.utils import timezone
+
+    from . import agreements as pay
+    from .forms import DoctorAgreementForm, PayMethodsForm
+    from .models import DoctorAgreement
+
+    clinic = ClinicSettings.get()
+    action = request.POST.get("action")
+    methods_form = PayMethodsForm(request.POST if action == "methods" else None,
+                                  initial={"methods": clinic.doctor_pay_methods})
+    form = DoctorAgreementForm(request.POST if action == "add" else None, methods=pay.enabled())
+    if request.method == "POST":
+        back = f"{reverse('finance:agreements')}?{request.GET.urlencode()}"
+        if action == "methods" and methods_form.is_valid():
+            clinic.doctor_pay_methods = methods_form.cleaned_data["methods"]
+            clinic.save()
+            messages.success(request, _("Saved."))
+            return redirect(back)
+        if action == "archive":
+            get_object_or_404(DoctorAgreement, pk=request.POST.get("pk")).archive()
+            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+            return redirect(back)
+        if action == "add" and form.is_valid():
+            form.save()
+            messages.success(request, _("Agreement saved."))
+            return redirect(back)
+    period, start, end = _period(request)
+    first, last = services.period_range(period, start=start, end=end)
+    last = last or timezone.localdate()
+    return render(request, "finance/agreements.html", {
+        "methods_form": methods_form, "form": form, "preview": pay.preview(first, last),
+        "agreements": DoctorAgreement.objects.select_related("doctor"), "start": first, "end": last,
+        "period": period, "periods": services.PERIODS, "nav_active": "settings"})
+
+
+@owner_required
+def obligations(request):
+    """Finances → Doctors → What is owed (F3a, Owner only, read only): patients' expected balances, the clinic and each
+    doctor, and doctor to doctor per direction and currency. Nothing is paid, offset or recorded here."""
+    from django.utils import timezone
+
+    from .obligations import reconcile
+
+    period, start, end = _period(request)
+    first, last = services.period_range(period, start=start, end=end)
+    last = last or timezone.localdate()
+    if request.method == "POST":  # F3b: the Owner confirms or rejects a doctor's report
+        _decide_report(request, None)
+        return redirect(f"{reverse('finance:obligations')}?{request.GET.urlencode()}")
+    from .models import DoctorPaymentReport
+
+    return render(request, "finance/obligations.html", {
+        "data": reconcile(first, last), "start": first, "end": last, "period": period, "periods": services.PERIODS,
+        "reports": DoctorPaymentReport.objects.filter(status=DoctorPaymentReport.Status.PENDING)
+        .select_related("from_doctor", "to_doctor"), "nav_active": "finance"})
+
+
+def _decide_report(request, doctor):
+    """F3b: confirm, reject or withdraw one report, as `doctor` (their code is open) or the Owner (None)."""
+    from . import obligations as f3
+
+    action, pk = request.POST.get("action"), request.POST.get("pk", "")
+    if action not in ("confirm", "reject", "withdraw") or not pk.isdigit():
+        raise Http404
+    try:
+        if action == "confirm":
+            f3.confirm(int(pk), request.user, doctor)
+            messages.success(request, _("Payment confirmed."))
+        else:
+            f3.close(int(pk), request.user, doctor, withdraw=action == "withdraw")
+            messages.success(request, _("Nothing was paid; the report is closed."))
+    except PermissionDenied:
+        raise Http404
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+
+
+@require_POST
+def my_payment(request):
+    """F3b, My money: the doctor whose code is open reports paying another doctor (only an amount, when partial), or
+    withdraws their pending report; the receiving doctor confirms or rejects one. Checked again on every request."""
+    from . import obligations as f3
+
+    doctor = _unlocked_doctor(request)
+    if doctor is None:
+        return redirect("finance:mine")
+    if request.POST.get("action") != "report":
+        _decide_report(request, doctor)
+        return redirect("finance:mine")
+    to, _sep, currency = request.POST.get("line", "").partition(":")
+    text = request.POST.get("amount", "").strip().replace(" ", "").replace(",", ".")
+    try:
+        amount = Decimal(text) if text else None
+    except InvalidOperation:
+        amount = Decimal("NaN")
+    try:
+        if not to.isdigit():
+            raise ValidationError(_("Nothing is owed to this doctor in this currency."))
+        key = request.POST.get("key", "")
+        # the form as my_money drew it (signed): this doctor, this line, this key and the open amount shown
+        seen = f3.read_seen(request.POST.get("seen"), doctor, int(to), currency, key)
+        f3.report(doctor, int(to), currency, amount, request.user, key, seen)
+        messages.success(request, _("Reported. Nothing changes until the doctor who received it or the Owner confirms."))
+    except PermissionDenied:
+        raise Http404
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    return redirect("finance:mine")
 
 
 UNLOCK_MINUTES = 15  # a doctor's money stays open this long on a shared reception computer
@@ -589,8 +708,15 @@ def my_money(request):
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
 
+    from .obligations import doctor_lines, form_seen
+
+    between, key = doctor_lines(doctor), uuid.uuid4().hex
+    for i, row in enumerate(between, 1):
+        row["key"] = f"{key}-{i}"
+        row["seen"] = form_seen(doctor, row, row["key"]) if row["out"] else ""
     return render(request, "finance/my_money.html", {
         **services.doctor_statement(doctor, first, last), "period": period, "periods": services.PERIODS,
+        "between": between,
         "query": request.GET.urlencode(), "nav_active": "finance"})
 
 

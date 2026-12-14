@@ -145,9 +145,11 @@ def test_the_whole_flow(client, django_user_model):
     week = client.get(reverse("visits:calendar"), {"week": day.isoformat()}).content.decode()
     assert "Crowns" in week and "BGY → TIA" in week
 
-    # 9. Money tab: the preventiv's full promotional price (treatments + travel, €2,600), paid, still to pay.
+    # 9. Money tab: the preventiv's price (treatments + travel, €2,600) in two halves. K1a recheck: only the finished
+    # visit 1 (€1,300) is owed, €500 paid, €800 still to pay; booked visit 2 (€1,300) is shown apart as planned.
     money = client.get(reverse("people:detail", args=[person.pk]), {"tab": "money"}).content.decode()
-    assert "€2,600.00" in money and "€500.00" in money and "€2,100.00" in money and "To be paid at the next visit" in money
+    assert "€1,300.00" in money and "€500.00" in money and "€800.00" in money and "To be paid at the next visit" in money
+    assert "Planned, not done yet €1,300.00" in money and "€2,100.00" not in money
 
     # 10. A flight cost, a photo in Before photos, and the before/after page.
     client.post(reverse("finance:expense_create", args=[person.pk]), {

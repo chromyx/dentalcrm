@@ -1,6 +1,6 @@
 """Visit rules: numbering, this patient's prices, filling visits from a preventiv, marking them done."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -63,6 +63,10 @@ def save_visit(visit, rows, language=None, fill_prices=True):
     """Save the visit and its treatment rows together.
     rows: [{"id", "service", "name", "teeth", "quantity", "unit_price", "is_included", "delete"}].
     fill_prices=False (Klinika v2) keeps a row without a price empty instead of taking the price list's."""
+    from apps.finance import ledger
+
+    if visit.person_id:  # F3b: the patient first, like payments, so a confirmation between doctors reads a settled file
+        ledger._lock_person(visit.person)
     if visit.status == Visit.Status.DONE and visit.done_at is None:
         visit.done_at = timezone.now()
     elif visit.status != Visit.Status.DONE:
@@ -323,3 +327,158 @@ def calendar_week(monday, doctor=None, local_only=False):
     for day in grid.values():
         day["items"].sort(key=lambda i: i["time"] or time.min)
     return [grid[d] for d in days]
+
+
+# ---------- K1a: an optional treatment plan in phases (F3b_cutoff_K1a.md) ----------
+# The plan holds no price and makes no charge: money is read from its visits (finance.services.visit_money), so a
+# proposal, an acceptance or a link changes nothing anyone owes. A visit is in one phase at most (Visit.phase), so it
+# is never counted twice. Statuses change by hand only: no booking, payment or import completes anything.
+
+def _phase_titles(text):
+    return [line.strip()[:200] for line in (text or "").splitlines() if line.strip()]
+
+
+def _same_plan(same, person, title, titles):
+    """The plan an earlier press of this page made, if this press sent the same; another payload is refused."""
+    if same.person_id != person.pk:
+        raise ValidationError(_("This page was already used for another patient. Open it again."))
+    first = list(same.phases.order_by("order", "id").values_list("title", flat=True)[:len(titles)])
+    if same.title != (title or "").strip()[:200] or first != titles:
+        raise ValidationError(_("This page was already saved with other details. Open it again."))
+    return same
+
+
+@transaction.atomic
+def new_treatment_plan(person, title, phases_text, request_key=None):
+    """A plan with its phases (one per line, at least one). The same page key gives back the first plan; the same
+    key with another title or other phases is refused (K1a recheck)."""
+    from .models import PlanPhase, TreatmentPlan
+
+    titles = _phase_titles(phases_text)
+    if request_key and (same := TreatmentPlan.objects.filter(request_key=request_key).first()):
+        return _same_plan(same, person, title, titles)
+    if not (title or "").strip() or not titles:
+        raise ValidationError(_("Write a title and at least one phase."))
+    from apps.finance import ledger
+
+    ledger._lock_person(person)  # two presses of one page: the second finds the first plan
+    if request_key and (same := TreatmentPlan.objects.filter(request_key=request_key).first()):
+        return _same_plan(same, person, title, titles)
+    plan = TreatmentPlan.objects.create(person=person, title=title.strip()[:200], request_key=request_key or None)
+    for order, phase in enumerate(titles, 1):
+        PlanPhase.objects.create(plan=plan, title=phase, order=order)
+    return plan
+
+
+@transaction.atomic
+def add_phase(plan, title, request_key=None):
+    """One more phase at the end. K1a recheck: each rendered "+ Phase" form has its own key, so a second press (or a
+    retry) of the same form gives back the first phase; the same key with another title or plan is refused. Patient,
+    then plan locked, so two desks adding at once get different, ordered places. Later phases may share a name."""
+    from apps.finance import ledger
+
+    from .models import PlanPhase, TreatmentPlan
+
+    title = (title or "").strip()[:200]
+    if not title:
+        raise ValidationError(_("Write the phase."))
+    ledger._lock_person(plan.person)  # patient → plan → visits, the order of link_visit and payments
+    plan = TreatmentPlan.objects.select_for_update().get(pk=plan.pk)
+    if request_key and (same := PlanPhase.objects.filter(request_key=request_key).first()):
+        if same.plan_id != plan.pk or same.title != title:
+            raise ValidationError(_("This page was already saved with other details. Open it again."))
+        return same
+    last = plan.phases.aggregate(m=Max("order"))["m"] or 0
+    return PlanPhase.objects.create(plan=plan, title=title, order=last + 1, request_key=request_key or None)
+
+
+NEXT_STATUS = {"accept": ("proposed", "accepted"), "complete": ("accepted", "completed"), "reopen": ("completed", "accepted")}
+
+
+@transaction.atomic
+def set_phase_status(phase, action):
+    """Proposed → accepted → completed, and completed → accepted to reopen. By hand only; pressed twice: no change."""
+    from .models import PlanPhase
+
+    before, after = NEXT_STATUS[action]
+    phase = PlanPhase.objects.select_for_update().get(pk=phase.pk)
+    if phase.status == after:
+        return phase
+    if phase.status != before:
+        raise ValidationError(_("This phase changed meanwhile. Look at it again."))
+    phase.status = after
+    phase.save()
+    return phase
+
+
+@transaction.atomic
+def link_visit(phase, visit_pk):
+    """An existing visit of the plan's patient joins the phase as it is (treatments, doctor, date, prices untouched).
+    Another patient's visit is refused; a visit already in another phase too (remove it there first)."""
+    from apps.finance import ledger
+
+    person = phase.plan.person
+    ledger._lock_person(person)  # patient, then visit: the order of payments and visit saves
+    visit = Visit.objects.select_for_update().filter(pk=visit_pk, person=person).first()
+    if visit is None:
+        raise ValidationError(_("That visit is not one of this patient's."))
+    if visit.phase_id == phase.pk:
+        return visit  # pressed twice, or two desks at once: linked once
+    if visit.phase_id:
+        raise ValidationError(_("That visit is already in another phase: remove it there first."))
+    visit.phase = phase
+    visit.save(update_fields=["phase", "updated_at"])
+    return visit
+
+
+@transaction.atomic
+def unlink_visit(phase, visit_pk):
+    from apps.finance import ledger
+
+    ledger._lock_person(phase.plan.person)
+    visit = Visit.objects.select_for_update().filter(pk=visit_pk, phase=phase).first()
+    if visit is not None:
+        visit.phase = None
+        visit.save(update_fields=["phase", "updated_at"])
+    return visit
+
+
+def plan_progress(plan, visits):
+    """What the Visits tab shows for one plan. visits: the patient's visits with .money (visit_money), so the plan
+    reads only this patient's visits and the same money as their cards. Per currency, never mixed: planned (every
+    priced visit of the plan), chargeable (finished priced visits only), paid, left now (of the finished ones) and
+    not done yet. Visits awaiting pricing are counted apart, never as money."""
+    from apps.finance.services import ZERO
+
+    by_phase = {}
+    for v in visits:
+        if v.phase_id:
+            by_phase.setdefault(v.phase_id, []).append(v)
+    phases, money, awaiting, done, linked, step = [], {}, 0, 0, 0, None
+    for phase in plan.phases.all():
+        mine = sorted(by_phase.get(phase.pk, []), key=lambda v: (v.date or date.max, v.number))
+        phases.append({"phase": phase, "visits": mine})
+        for v in mine:
+            linked += 1
+            finished = v.status == Visit.Status.DONE
+            done += finished
+            m = v.money
+            if m["status"] == "awaiting":
+                awaiting += 1
+            if m["total"] is None:
+                continue
+            row = money.setdefault(v.amount_currency, {"planned": ZERO, "chargeable": ZERO, "paid": ZERO, "left": ZERO,
+                                                       "not_done": ZERO})
+            row["planned"] += m["total"]
+            row["paid"] += m["paid"]
+            if finished:
+                row["chargeable"] += m["total"]
+                row["left"] += m["remaining"]
+            else:
+                row["not_done"] += m["total"]
+        if step is None and phase.status != phase.Status.COMPLETED:
+            open_visit = next((v for v in mine if v.status != Visit.Status.DONE), None)
+            step = {"phase": phase, "visit": open_visit,
+                    "appointment": open_visit and open_visit.appointments.filter(status="planned").order_by("starts_at").first()}
+    return {"plan": plan, "phases": phases, "money": sorted(money.items()), "awaiting": awaiting, "done": done,
+            "linked": linked, "completed": sum(p["phase"].status == "completed" for p in phases), "next": step}

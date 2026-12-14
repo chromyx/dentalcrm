@@ -121,8 +121,9 @@ def visit_money(visit):
 
 
 def visits_summary(visits):
-    """The strip on top of the patient's visits: per currency (never mixed) the confirmed totals, paid and left, and how
-    many visits still wait for their price. Visits awaiting pricing never count as money."""
+    """The strip on top of the patient's visits: per currency (never mixed) the finished visits' totals, paid and left,
+    the planned (not done) ones apart with what was paid on them ahead, and how many visits still wait for their price.
+    Visits awaiting pricing never count as money; only done ones are owed (K1a recheck, as ledger.balances)."""
     per, awaiting = {}, 0
     for v in visits:
         m = v.money
@@ -130,10 +131,15 @@ def visits_summary(visits):
             awaiting += 1
         if m["total"] is None:
             continue
-        row = per.setdefault(v.amount_currency, {"total": ZERO, "paid": ZERO, "remaining": ZERO})
-        row["total"] += m["total"]
-        row["paid"] += m["paid"]
-        row["remaining"] += m["remaining"]
+        row = per.setdefault(v.amount_currency, {"total": ZERO, "paid": ZERO, "remaining": ZERO, "planned": ZERO,
+                                                 "prepaid": ZERO})
+        if v.status == v.Status.DONE:
+            row["total"] += m["total"]
+            row["paid"] += m["paid"]
+            row["remaining"] += m["remaining"]
+        else:
+            row["planned"] += m["total"]
+            row["prepaid"] += m["paid"]
     return {"currencies": sorted(per.items()), "awaiting": awaiting, "owes": any(r["remaining"] for r in per.values())}
 
 
@@ -494,7 +500,12 @@ def work_split(visit):
 
 
 def applied_work(start=None, end=None):
-    """F2a: [(person, visit, amount)] of money that paid for visits in the period, in each visit's currency: what a
+    """[(person, visit, amount)], see applied_events."""
+    return [(person, visit, amount) for _day, person, visit, amount in applied_events(start, end)]
+
+
+def applied_events(start=None, end=None):
+    """F2a: [(day, person, visit, amount)] of money that paid for visits in the period, in each visit's currency: what a
     paid payment counts on its visit (its frozen applied amount at the confirmed rate, refunds and support's reversals
     minus, on the payment's date; never the part left as credit), and credit put on a visit (on the day it was used;
     the receipt itself was counted once, the day the money came). Older rows without frozen amounts count up to the
@@ -505,19 +516,20 @@ def applied_work(start=None, end=None):
     out, extra = [], {}
     for p in _in(Payment.objects.filter(status=Payment.Status.PAID, visit__isnull=False)
                  .select_related("visit__doctor", "visit__quotation_version", "person")
-                 .prefetch_related("visit__items__doctor", "visit__doctor_shares__doctor"), start, end):
+                 .prefetch_related("visit__items__doctor", "visit__doctor_shares__doctor", "visit__payments",
+                                   "visit__credit_uses"), start, end):  # the last two: legacy_extra's visit_money
         amount = on_visit(p)
         if p.applied_amount is None and amount > 0:
             if p.visit_id not in extra:
                 extra[p.visit_id] = legacy_extra(p.visit)
             amount -= extra[p.visit_id].get(p.pk, ZERO)
         if amount:
-            out.append((p.person, p.visit, amount))
+            out.append((p.date, p.person, p.visit, amount))
     uses = CreditUse.objects.select_related("visit__doctor", "visit__quotation_version", "person") \
         .prefetch_related("visit__items__doctor", "visit__doctor_shares__doctor")
     if start:
         uses = uses.filter(created_at__date__gte=start, created_at__date__lte=end)
-    out += [(u.person, u.visit, u.applied_amount) for u in uses if u.applied_amount]
+    out += [(timezone.localdate(u.created_at), u.person, u.visit, u.applied_amount) for u in uses if u.applied_amount]
     return out
 
 
