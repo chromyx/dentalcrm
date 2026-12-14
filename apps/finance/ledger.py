@@ -44,12 +44,29 @@ def _lock_person(person):
     list(Person._base_manager.select_for_update().filter(pk=person.pk).values_list("pk", flat=True))
 
 
-def same_request(person, request_key):
+UNCHECKED = object()
+
+
+def same_request(person, request_key, amount=None, currency=None, method=None, visit=UNCHECKED):
     """The payment already saved with this page's key (a lost answer, a double press), or None. A key is bound to its
-    patient: the same key sent for someone else is refused, never answered with another patient's payment."""
+    patient: the same key sent for someone else is refused, never answered with another patient's payment. Q1-6: sent
+    again with another amount (the back button, a new number typed) is refused too, never answered as if saved.
+    Q1 closure: likewise with another method, or for another visit (or none, i.e. credit)."""
     same = Payment.all_objects.filter(request_key=request_key).first() if request_key else None
     if same is not None and same.person_id != person.pk:
         raise ValidationError(_("This page was already used for another patient. Open the payment page again."))
+    if same is not None and amount is not None and (same.amount, same.currency) != (rnd(amount, currency), currency):
+        raise ValidationError(_("This page was already saved with another amount. Open it again to see what was saved."))
+    asked = getattr(visit, "pk", None) or 0
+    if visit is UNCHECKED or same is None:
+        other_visit = False
+    elif same.request_visit is not None:  # what that page asked for: a visit, or 0 for credit
+        other_visit = same.request_visit != asked
+    else:  # older rows: only where the money landed is known (credit then matches any visit)
+        other_visit = same.visit_id not in (None, asked or None)
+    if same is not None and ((method is not None and same.method != method) or other_visit):
+        raise ValidationError(_("This form was already sent with other details, or it is out of date. Refresh the page "
+                                "and try again."))
     return same
 
 
@@ -293,7 +310,7 @@ def post(person, amount, currency, *, visit=None, applied_rate=None, method=Paym
     What is not used on the visit stays credit. `expect` (the page's reviewed summary): anything else is refused with
     Changed, checked under the locks. Returns the Payment."""
     _lock_person(person)  # the key and the look-alikes are checked again once the other desk has finished
-    if same := same_request(person, request_key):
+    if same := same_request(person, request_key, amount, currency, method, visit):
         return same
     if visit is not None:
         from apps.visits.models import Visit
@@ -310,6 +327,7 @@ def post(person, amount, currency, *, visit=None, applied_rate=None, method=Paym
     linked = visit is not None and plan["to_visit"] > 0
     payment = Payment(person=person, is_sample=person.is_sample, amount=plan["amount"], currency=currency, method=method,
                       date=date or timezone.localdate(), request_key=request_key or None, note=note[:200],
+                      request_visit=(visit.pk if visit is not None else 0) if request_key else None,
                       kind=Payment.Kind.PAYMENT if linked else Payment.Kind.DEPOSIT, visit=visit if linked else None,
                       corrects=corrects, reason=reason[:300])
     if linked:
@@ -319,7 +337,7 @@ def post(person, amount, currency, *, visit=None, applied_rate=None, method=Paym
         with transaction.atomic():
             payment.save()
     except IntegrityError:  # the same request_key saved by a parallel press in the meantime
-        same = same_request(person, request_key)
+        same = same_request(person, request_key, amount, currency, method, visit)
         if same is None:
             raise
         return same

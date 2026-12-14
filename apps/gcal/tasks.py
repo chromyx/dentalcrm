@@ -1,7 +1,10 @@
 from celery import shared_task
 
+from apps.core.subscription import while_active
+
 
 @shared_task(name="gcal.sync")
+@while_active
 def sync():
     """Every 5 minutes: the Google calendar follows the CRM. Does nothing until Google is connected."""
     from .google import GoogleError

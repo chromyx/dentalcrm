@@ -2800,6 +2800,48 @@ SQ.update({  # K1b merge without double bookings (2026-12-14)
 })
 
 
+SQ.update({  # Q1 visit retry and paused copy (Codex texts, 2026-12-14)
+    'Kartela is paused. You can view existing patients.': 'Kartela është në pauzë. Mund të shikoni pacientët ekzistues.',
+    'Select an appointment.': 'Zgjidhni një takim.',
+    'Check the appointment and select it again.': 'Kontrolloni takimin dhe zgjidheni sërish.',
+    'This form was already saved. Open the visit to review it.': 'Ky formular është ruajtur tashmë. Hapni vizitën për ta kontrolluar.',
+    'This page was already saved with another amount. Open it again to see what was saved.': 'Kjo faqe është ruajtur tashmë me një shumë tjetër. Hapeni sërish për të parë çfarë u ruajt.',
+    'Invalid request.': 'Kërkesë e pavlefshme.',
+})
+
+SQ.update({  # S1 clinic onboarding readiness (2026-12-14)
+    'Registered': 'E regjistruar',
+    'Provisioned': 'E instaluar',
+    'Verified': 'E verifikuar',
+    'Ready': 'Gati',
+    'The current package (v%(v)s) is confirmed by the copy': 'Paketa aktuale (v%(v)s) është konfirmuar nga kopja',
+    'The trial date is confirmed by the copy': 'Data e provës është konfirmuar nga kopja',
+    'No trial: the copy has none either': 'Pa provë: as kopja nuk ka',
+    'The clinic owner has logged in': 'Pronari i klinikës ka hyrë',
+    'Billing is active (trial or paid)': 'Faturimi është aktiv (provë ose i paguar)',
+    'Background worker': 'Procesi në sfond',
+    'Every connection is working, backups and the restore test included': 'Çdo lidhje punon, përfshirë kopjet rezervë dhe provën e rikthimit',
+    'A backup succeeded after provisioning, in the last 26 hours': 'Një kopje rezervë doli me sukses pas instalimit, në 26 orët e fundit',
+    'Installed and marked as provisioned by hand': 'Instaluar dhe shënuar me dorë si e instaluar',
+    'The copy answers now': 'Kopja përgjigjet tani',
+    'It answers as the confirmed installation': 'Përgjigjet si instalimi i konfirmuar',
+    '%(clinic)s is marked as provisioned.': '%(clinic)s u shënua si e instaluar.',
+    'The page is out of date. Check the installation again.': 'Faqja është e vjetër. Kontrolloni sërish instalimin.',
+    'This installation was already confirmed.': 'Ky instalim ishte konfirmuar tashmë.',
+    'Another installation is already confirmed for this clinic. Nothing was changed.': 'Për këtë klinikë është konfirmuar tashmë një instalim tjetër. Asgjë nuk ndryshoi.',
+    'The copy did not answer with the installation you saw. Nothing was confirmed.': 'Kopja nuk u përgjigj me instalimin që patë. Asgjë nuk u konfirmua.',
+    'This installation is already confirmed for another clinic. Nothing was confirmed.': 'Ky instalim është konfirmuar tashmë për një klinikë tjetër. Asgjë nuk u konfirmua.',
+    'Installation confirmed.': 'Instalimi u konfirmua.',
+    'Another installation answers at this address.': 'Në këtë adresë përgjigjet një instalim tjetër.',
+    'What is still missing': 'Çfarë mungon ende',
+    'Readiness': 'Gatishmëria',
+    "Registered → Provisioned → Verified → Ready. Read from the copy's answer right now; anything missing or old counts as not done.": 'E regjistruar → E instaluar → E verifikuar → Gati. Lexohet nga përgjigjja e kopjes tani; çdo gjë që mungon ose është e vjetër quhet e pabërë.',
+    'The server is installed: mark as provisioned': 'Serveri është instaluar: shëno si e instaluar',
+    'The copy answers as “%(name)s”, installation %(id)s.': 'Kopja përgjigjet si «%(name)s», instalimi %(id)s.',
+    'This is the right clinic: confirm the installation': 'Kjo është klinika e duhur: konfirmo instalimin',
+    'Confirmed installation': 'Instalimi i konfirmuar',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

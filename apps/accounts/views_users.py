@@ -10,6 +10,7 @@ demote themselves, so the clinic never ends up without one.
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import get_user_model, password_validation
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -98,8 +99,10 @@ def users(request):
 
 
 @owner_required
+@transaction.atomic
 def user_edit(request, pk=None):
-    user = get_object_or_404(User, pk=pk) if pk else User()
+    accounts = User.objects.select_for_update() if request.method == "POST" else User.objects.all()
+    user = get_object_or_404(accounts, pk=pk) if pk else User()
     editing_self = user.pk == request.user.pk
     form = UserForm(request.POST or None, instance=user, editing_self=editing_self)
     password_form = NewPasswordForm(request.POST or None, user=user) if user.pk and request.POST.get("action") == "password" else (

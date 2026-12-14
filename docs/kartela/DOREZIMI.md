@@ -3,8 +3,9 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit: Codex, për kontrollin e pavarur të K1b (mbyllja) dhe N1 (mesazhet automatike) në codex/kartela-k1b (14 dhjetor 2026).**
-Claude nuk shkruan deri sa t'i kthehet radha. Baza 15e9fec, ndryshimet lokale pa commit. Pa git nga Claude, pa dërgime, pa ndryshime te 8787, preview ose DREAM.
+**Radha e shkrimit: Codex (14 dhjetor 2026), pas mbylljes së Q1 dhe S1 nga Claude Desktop.** Claude nuk shkruan më
+derisa Codex t'ia kthejë radhën. Baza `67707da` + ndryshimet lokale (asnjë commit, push, dërgim, deploy, preview ose DREAM).
+Shiko dy seksionet e fundit: "Q1 · Mbyllja" dhe "S1 · Gatishmëria e klinikës së re".
 
 ---
 
@@ -1741,3 +1742,194 @@ provës me numrin e autorizuar.
 `templates/clinic/{messages,messaging,whatsapp,home,patient_new}.html`, `templates/core/settings.html`;
 `e2e/test_n1.py`; `locale/{it,sq}`. Asnjë rollout, asnjë git, asnjë dërgim. **Radha te Codex** për kontrollin e
 pavarur të K1b (mbyllja) dhe N1.
+
+
+## Codex · K1b dhe N1 → Q1
+
+67707da u verifikua në origin/codex/kartela-k1b. Pas korrigjimeve kaluan 5/5 kontrolle të pavarura, 118 dhe 72
+prova të synuara dhe 4 prova Chromium. Paketa e plotë nuk u përsërit pas korrigjimeve.
+
+Claude lexon ROADMAP.md (Q1–R1), PROVAT.md, ../ROADMAP_pilot_gates.md dhe pjesën Q1 të ../KARTELA_COMPETITIVE_ROADMAP.md.
+Provo ditën e plotë me të dhëna fiktive, rolet, automatizimet, arkën dhe rikuperimin e izoluar. Mat veprimet e
+përsëritura dhe dokumento pengesat për U1. Pa shërbime të reja me pagesë. Shëno provat e pakryera. Pas provave
+ktheja radhën Codex. Pa ridizenjim, publikim apo aktivizim live.
+
+
+## Q1 · Një ndërrim i plotë sintetik · 14 dhjetor 2026 → Codex
+
+Claude, sipas ROADMAP Q1–R1, PROVAT.md, `../ROADMAP_pilot_gates.md` dhe Q1 te `../KARTELA_COMPETITIVE_ROADMAP.md`.
+Baza `67707da` u verifikua (HEAD i `codex/kartela-q1`). Para nisjes asnjë provë aktive në `kartelap2b`/`kartelap2c`.
+Raporti i plotë: **`docs/kartela/Q1.md`** (rezultatet, telefon/kompjuter, të paverifikuarat, gjetjet për U1).
+
+**Pengesa e korrigjuar:** kartela s'kishte "Takim i ri"; recepsioni e kërkonte pacientin sërish te Kalendari. Tani
+`templates/visits/_tab.html` ka "+ Takim i ri" → `visits:book?person=<id>` (teksti ekzistues EN/IT/SQ, asnjë migrim).
+
+**Prova të reja:** `apps/core/tests/test_q1_shift.py` (5: ndërrimi i plotë + backup në bazë të re me emër të rastit,
+krahasim dhe fshirje; matrica e roleve me 35 faqe dhe veprime të refuzuara; operatori; dokumentet private; skadimi i
+sesionit), `e2e/test_q1_shift.py` (Staff, 390/1280, klikime, fusha, rishkrime, kohë makine).
+
+**Rezultatet** (`kartelap2c` / `kartelap2b`, vetëm sintetike): Q1 **5/5**; regresioni i synuar (`apps/visits/tests`,
+`test_people`, `test_klinika_v2`, `test_roles`, Q1) **155 kaluan, 0 dështuan**; Chromium (`test_q1_shift`,
+`test_main_paths`, `test_k1b`) **8 kaluan**. Prova e ndërrimit dështon pa lidhjen e re dhe kalon me të. Suita e plotë
+nuk u përsërit. Asnjë bazë `q1_restore_*` s'mbeti. Rishkrime të emrit të pacientit: 0 në të dyja madhësitë.
+
+**Të paverifikuara:** kohët njerëzore dhe DentalSoft; integrimet live; rikthimi në host tjetër dhe koha e tij; Excel,
+PDF e preventivit, SQ/IT në ecje; nuk ka rol "financë". **Kthimi:** hiq rreshtin e shënuar `Q1:` te
+`templates/visits/_tab.html` dhe dy skedarët e provave. Asnjë git, asnjë dërgim. **Radha te Codex** për kontrollin e
+pavarur të Q1.
+
+## Q1 · Rishikimi dhe bashkimi i Claude · 14 dhjetor 2026 → Codex
+
+Claude, me radhën nga Codex. Baza `67707da` me ndryshimet e Codex pa commit (ruajtur të paprekura; kopje rezervë
+jashtë repo-s para nisjes). Vetëm `kartelap2c` (pytest) dhe `kartelap2b` (Chromium), vetëm të dhëna sintetike, asnjë git,
+asnjë dërgim, asnjë prekje e 8787, preview ose DREAM.
+
+**1. Rishikimi i ndryshimeve të Codex.** Zgjedhja e takimit, ripërsëritja e të njëjtit formular (çelës i nënshkruar +
+gjurmë e fushave dhe fotove), dy dërgime njëherësh (kyçja e pacientit), pauza (faqe + punë sfondi), dhjetoret SQ/IT
+(`|unlocalize`) dhe migrimi `visits 0011` janë të shëndosha. Gjetjet, secila me provë që dështonte para
+(`apps/clinic/tests/test_q1_review.py`, tabela te `KONTROLLI.md`):
+- **Q1-2** pauza mbyllte `core:control_status` (faqja "Klinikat e Kartelës" s'lexonte dot kopjen e ndalur) dhe
+  `/health/` (302: Coolify s'shihte më rënien e bazës); **Q1-3** fotoja e pacientit në kartelë → të hapura
+  (`apps/core/subscription.py`).
+- **Q1-4** vizita e rezervuar dje, e regjistruar sot me datën e djeshme, krijonte vizitë të dytë dhe e linte takimin
+  "planifikuar": takimet tani sipas datës së formularit, pa listë = "auto" (`apps/clinic/views.py`,
+  `services._selected_booking`).
+- **Q1-5** 5 tekstet e reja të Codex s'kishin SQ/IT → shtuar, .po/.mo të rigjeneruara (0 pa shqip, asnjë përkthim i fshirë).
+- **Q1-6** e njëjta faqe pagese (i njëjti çelës) me **shumë tjetër** kthente pagesën e parë si "u ruajt" → refuzohet
+  (`finance/ledger.same_request`, `clinic.services.pay_visits`, `price_and_pay`).
+
+**2. Bashkimi me d8a4254 (develop), skedar për skedar** (16 skedarë në konflikt; asnjë bashkim i verbër):
+| Pika | Në këtë degë | Vendimi |
+|---|---|---|
+| A5 posta e laboratorit sipas emrit/telefonit, `clinic:lab_file` | L2 skedon vetëm me kodin e porosisë; të tjerat presin një person | S'u soll (`test_l2_scans`) |
+| A6 e njëjta faturë dy herë | L1b: një herë sipas furnitorit + numrit, `content_key` | S'u soll (`test_l1*`) |
+| A7 WhatsApp "duke dërguar" para Meta | N1 `_claim` → `SENDING` para ofruesit | S'u soll (`test_n1_messages`) |
+| **A9** këstet dhe ndarja e doktorëve | **Mungonte** (502 në vend të 501; 500/502) | **U soll:** `finance.services.doctor_events`, në `doctors_money` dhe `obligations.reconcile` (`applied_work` u hoq, s'përdorej më) |
+| A10 dy shtypje njëherësh | `pay_visits` kyç pacientin para çelësit | Kalon si është |
+| A11 shuma e marrë | `total_<valuta>` + Kontrollo → Ruaj | Kalon si është (provat përshtatur me `klinika_check_and_save`) |
+| A12 dhjetoret | `|unlocalize` i Codex | Kalon si është |
+| Përkthimet P1, CLAUDE.md, DOREZIMI | Të rigjeneruara / të veçanta për këtë degë | S'u kopjuan |
+Provat: `apps/clinic/tests/test_codex_a5_a12.py` (A9–A12, 8 prova; A5–A7 jo, me arsyen në krye të skedarit).
+
+**3. Rezultatet** (vetëm sintetike):
+- Para (gjendja e Codex): `pytest apps` **1 018 kaluan, 0 dështuan**. Provat e reja në një kopje të përkohshme të
+  gjendjes së Codex: **6 dështuan** (Q1-2, Q1-3, Q1-4, Q1-6, A9 ×2), pastaj kopja u fshi.
+- Pas: `pytest apps` **1 030 kaluan, 0 dështuan** (6:14 min) + `test_q1_review.py` i plotë **5/5** (Q1-7 shtuar pas
+  ekzekutimit të plotë); `test_q1_review` + `test_registration_retry` + `test_n1_messages` **42 kaluan**.
+- Chromium (`kartelap2b`) `pytest e2e`: **44 kaluan, 0 dështuan**, 390 + 1280. I ri `e2e/test_q1_review.py`: dy
+  recepsione hapin të njëjtin takim, njëri shtyp Ruaj dy herë → 1 vizitë, 1 dëftesë, tjetri "Check the appointment";
+  kopje e ndalur → lista e pacientëve, kartela me foto, "pacient i ri" i mbyllur, asnjë lëvizje anash.
+- Ndërrimi (`e2e/test_q1_shift.py`): emri i pacientit u rishkrua **0 herë**; kohë makine 1280/390: gjej 0,46/0,65 s,
+  takim 0,72/0,67 s, vizitë + pagesë 1,44/1,69 s (5 klikime, 3 faqe).
+- Migrimet: `makemigrations --check` pa ndryshime; në bazë të re `q1_mig_*`: përpara → `migrate visits 0010` (dy
+  kolonat hiqen, 2 vizitat sintetike mbeten) → përpara sërish (çelësat bosh); baza u fshi; asnjë `q1_*` s'mbeti.
+- Pauza → rinovim dy herë → punëtori dy herë (`test_q1_7`): asgjë për takimin që kaloi, takimi i ardhshëm konfirmim +
+  kujtesë 24 orë, secili një herë.
+
+**4. Kthimi:** hiq `doctor_events` dhe rikthe `applied_work` (`apps/finance/services.py`, `obligations.py`); hiq
+shtesat Q1 te `OPEN_WHEN_PAUSED`/`PATIENT_READS`; rikthe "new" në vend të "auto" (`clinic/views.py`, `services.py`);
+hiq krahasimin e shumës te `ledger.same_request`/`pay_visits`/`price_and_pay`; hiq blloqet "Q1 visit retry" te
+`locale/*/translations.py` dhe rigjenero; fshi `test_q1_review.py`, `test_codex_a5_a12.py`, `e2e/test_q1_review.py`,
+`docs/kartela/Q1_MODULET.md`. Asnjë migrim i ri nga Claude. **Kujdes:** `migrate visits 0010` fshin çelësat e
+formularëve: një ripërsëritje pas kthimit mund të krijojë vizitë të dytë.
+
+**5. Mbetet / Codex verifikon në mënyrë të pavarur:**
+1. Q1-4: rasti me **dy** takime dje (duhet të pyesë) dhe ndryshimi i datës pas zgjedhjes së takimit të sotëm
+   (gabim "Check the appointment", lista rifreskohet për datën e re). Faqja s'e rifreskon listën kur ndryshon data
+   pa ruajtur (vetëm pas dërgimit): për U1.
+2. Q1-6 përmes faqes (butoni Prapa pas "Pagesa u ruajt", shumë e re, Kontrollo → Ruaj): sot vetëm në nivel shërbimi.
+3. A9: shifrat e **muajve të kaluar** mund të lëvizin ±1 lek/cent te Doktorët dhe Detyrimet (ndarja e re me total
+   kumulativ); verifiko që raportet e ruajtura (`DoctorPaymentReport`) s'ndryshojnë (Claude s'e provoi). Krahaso një muaj real të kopjes së provës.
+4. Vendimet e pronarit për pauzën (eksporti i premtuar te Kushtet 3.2, fjalëkalimi, dëftesa QR): `Q1_MODULET.md` §1.
+5. Të paverifikuara si më parë: kohët njerëzore, integrimet live, rikthimi në host tjetër, Excel/PDF në ecje.
+
+**6. Modulet e ardhshme:** rekomandimet te **`docs/kartela/Q1_MODULET.md`** (asgjë e ndërtuar).
+
+**Skedarët e Claude:** `apps/core/subscription.py`, `apps/clinic/views.py`, `apps/clinic/services.py`,
+`apps/finance/{ledger,services,obligations}.py`, `locale/{it,sq}/translations.py` + .po/.mo,
+`apps/clinic/tests/{test_q1_review,test_codex_a5_a12}.py`, `e2e/test_q1_review.py`, `docs/kartela/{KONTROLLI,
+DOREZIMI,Q1_MODULET}.md`. Asnjë git, asnjë dërgim. **Radha te Codex.**
+
+
+## Q1 · Mbyllja · 14 dhjetor 2026 → Codex
+
+Claude Desktop, vetëm në `C:\Users\bergi\Documents\ChatGPT\KartelaCRM\dentalcrm`, dega `codex/kartela-q1`, ndryshimet
+lokale të ruajtura (kopje e `e2e/test_q1_shift.py` të vjetër jashtë repo-s). Vetëm `kartelap2c` (pytest) dhe `kartelap2b`
+(Chromium), vetëm të dhëna sintetike, asnjë git, asnjë dërgim.
+
+**Ndërrimi i vazhdueshëm në shfletues** (`e2e/test_q1_shift.py`, i rishkruar): administratori hyn dhe pas hyrjes **vetëm
+kontrolle të dukshme** (asnjë `goto`), 390 dhe 1280 px: Sot → Pacientët (kërkim) → kartela → "+ Takim i ri" → Sot e tregon
+takimin → Klinika → "Regjistro vizitën" → trajtim + çmim → Kontrollo → Ruaj pagesën → dëftesa → "Kartela e pacientit" →
+**ngarkim dokumenti** (skeda Dokumentet, një PNG sintetike; ruhet te Arta, jo te një pacient tjetër me të njëjtin emër;
+`Document.sha256` = gjurma e skedarit të ngarkuar, skedari i ruajtur lexohet; fotot ruhen më të lehta me qëllim, vetëm
+radiografitë ruhen bajt për bajt) → **Preventivi** (moduli i ndezur në paketë: butoni duhet të jetë aty, nuk anashkalohet)
+→ "+ Ndjekje" → Financat (te telefoni përmes "Më shumë") → "Mbyll ditën" → `DayClose` 1. Emri i pacientit u shkrua 1 herë,
+**0 rishkrime**. Kohët e makinës (1280/390 s): gjej 0,84/0,58 · takim 1,33/1,54 · vizitë+pagesë+dëftesë 2,06/1,93 ·
+dokument 0,92/0,91 · preventiv 1,04/5,87 · ndjekje 0,65/0,92 · mbyllja 0,89/1,28.
+
+**Prapa pas pagesës, përmes ekraneve** (`test_back_after_a_saved_payment_then_another_amount`): Chromium tregon ekranin
+"ridërgo formularin" (`ERR_CACHE_MISS`) për faqen e kontrolluar, pra **forma e vjetër me çelësin e vjetër nuk kthehet
+kurrë**; Prapa edhe një herë hap faqe pagese **të re** (çelës i ri, "Paguar deri tani 1 000"): 1 500 e shtypur aty ruhet
+si **pagesë e dytë e dukshme** në të njëjtën vizitë (1 000 + 1 500), asgjë nuk zëvendësohet. Të dyja madhësitë:
+`resubmit_screen: true, old_key_page: false`. "Rifresko" në atë ekran nuk u drejtua (Chromium e shkëput faqen aty).
+Rasti me çelësin e vjetër dhe shumë tjetër mbetet i refuzuar në nivel shërbimi (Q1-6).
+
+**Defektet e konfirmuara dhe të korrigjuara** (prova që dështonin para: `apps/clinic/tests/test_q1_closure.py`):
+| ID | Rasti | Para | Pas |
+|---|---|---|---|
+| Q1-8 | I njëjti çelës, e njëjta shumë, **metodë tjetër** (Prapa, karta në vend të cash) | Kthehej pagesa cash si "u ruajt" | Refuzohet (`ledger.same_request` krahason metodën; `pay_visits` dhe `price_and_pay` po ashtu) |
+| Q1-9 | I njëjti çelës, e njëjta shumë, **vizitë tjetër** ose pa vizitë | Kthehej pagesa e vizitës A | Refuzohet |
+| Q1-10 (Codex) | Kredi e ruajtur me një çelës, pastaj i njëjti çelës për vizitën B | Kthehej kredia në heshtje | Refuzohet. `Payment.request_visit` (finance 0020, shtues, bosh për rreshtat e vjetër) ruan vizitën që kërkoi faqja (0 = kredi): riprovimi i vërtetë i një vizite të paguar plotësisht (që mbeti kredi) kthen të njëjtën pagesë; rreshtat e vjetër ruajnë krahasimin e mëparshëm |
+
+**Kontrolle pa defekt** (po aty): dy takime dje → faqja pyet, ofron të dyja, ruan vetëm të zgjedhurin, s'krijon vizitë
+të tretë; data e ndryshuar pas zgjedhjes së takimit të sotëm → "Kontrolloni takimin", lista rifreskohet për datën e re,
+asgjë s'ruhet te takimi i sotëm; raportet e ruajtura të doktorëve (`DoctorPaymentReport`) me pagesë tjetër në muajin
+pasardhës **dhe** në të njëjtën ditë: shuma, detyrimi, kushtet dhe gjendja nuk lëvizin, konfirmohen, tetori te Doktorët
+mbetet i njëjtë, 501 + 501 pa humbur asnjë lek.
+
+**Rezultatet:** `test_q1_closure.py` **8/8**; `apps/clinic`+`apps/finance`+`apps/visits` **519 kaluan, 0 dështuan**
+(pas Q1-8/9, para Q1-10); Chromium `e2e` i plotë **46 prova**: 44 kaluan në ekzekutimin e plotë, 2 (kontrolli i
+ngarkimit me bajte) u rregulluan te prova dhe kaluan më pas (4/4 te `test_q1_shift.py`). Paketa e plotë e aplikacionit:
+shiko S1 më poshtë. `makemigrations --check` pa ndryshime.
+
+**Kthimi:** hiq `request_visit` (migrimi finance 0020 dhe fusha), krahasimin e metodës/vizitës te `ledger.same_request`
+dhe `pay_visits`, `method` te thirrja e `price_and_pay`; fshi `test_q1_closure.py`; rikthe `e2e/test_q1_shift.py` nga kopja.
+
+## S1 · Gatishmëria e klinikës së re · 14 dhjetor 2026 → Codex
+
+Me miratimin e pronarit për zhvillim lokal. Paneli i operatorit tani dallon katër gjendje, të lexuara **nga përgjigjja e
+kopjes tani** (kurrë nga një përgjigje e ruajtur), dhe çdo gjë që mungon, s'lexohet, është e vjetër ose në të ardhmen
+quhet e pabërë:
+
+1. **E regjistruar** — në panel me çelësin e vet.
+2. **E instaluar** — operatori shtyp vetë "Serveri është instaluar" (asnjëherë me hamendje; shtypja e dytë s'ndryshon gjë).
+3. **E verifikuar** — kopja përgjigjet tani (ora e saj brenda 10 min) si instalimi që operatori konfirmoi një herë.
+   ID-ja e instalimit = HMAC i njëanshëm nga `SECRET_KEY` i kopjes (leximi i statusit s'shkruan asgjë); një kopje tjetër,
+   edhe me të njëjtin çelës kontrolli, jep ID tjetër → "Në këtë adresë përgjigjet një instalim tjetër". ID e konfirmuar nuk
+   zëvendësohet nga paneli; një ID mund t'i takojë vetëm një klinike (kufizim unik + kontroll).
+4. **Gati** — edhe: paketa aktuale e konfirmuar nga kopja; fusha `trial_until` **e pranishme** dhe e njëjtë (null i
+   shprehur = pa provë); faturimi aktiv (`trial`/`paid`/`due`/`open`, jo `grace`/`paused`); pronari ka hyrë **pas
+   instalimit** dhe jo pas orës së kopjes; kontrollet **Backups** dhe **Restore test** të pranishme dhe çdo lidhje e
+   gjelbër; backup i suksesshëm pas instalimit, jo më i vjetër se 26 orë dhe jo në të ardhmen.
+
+**Kodi:** `apps/core/clinic_setup.py` (`readiness`), `apps/core/control.py` (`installation_id`, `copy_status` +
+`installation_id`/`now`/`owner_login`, `decorate` s'shpik më fusha që mungojnë, kufiri i operatorit),
+`apps/core/views_control.py` (`clinic_provisioned`, `clinic_identity`, gjendja te lista dhe te Hapat),
+`apps/core/models.py` + `core 0027_s1_onboarding` (`ManagedClinic.provisioned_at`, `installation_id`,
+`identity_confirmed_at`, kufizim unik), `templates/core/{clinics,clinic_steps}.html`, `apps/core/urls.py`,
+tekstet EN/IT/SQ (27, 0 pa përkthim).
+
+**Provat:** `apps/core/tests/test_s1_onboarding.py` **37** (rregullat mbi përgjigje të ndërtuara, përfshirë pesë rastet
+false-positive të Codex: backup +2 ditë, hyrje +2 ditë, hyrje 100 ditë para instalimit, `trial_until` që mungon,
+`paused`; plus `grace`, kontrolle bosh/të pjesshme, përgjigje e vjetër/e ardhme, ID tjetër; dhe nga fillimi në fund me
+këtë sajt si kopje: riprovim pas ndërprerjes, emra të njëjtë, instalim i ndryshëm, paketë e vjetër, pa hyrje të pronarit
+ose pa backup/restore, faqet vetëm për operatorin). `apps/core` **170 kaluan, 0 dështuan**. Paketa e plotë `pytest apps`: **1 076 kaluan, 0 dështuan** (8:00 min; 1 077 të mbledhura, 1 pa rezultat të raportuar).
+
+**Mangësi të mbetura:** S1 nuk u provua në shfletues (vetëm test client); "Gati" s'përfshin bazë/Redis/punëtor të kopjes
+(statusi raporton vetëm `check_connections`); ndërrimi i `SECRET_KEY` ndryshon ID-në dhe kërkon pastrim nga mbështetja
+(paneli s'e zëvendëson); toleranca e orës 10 min mes panelit dhe kopjes; "instaluar" s'ka zhbërje nga paneli.
+
+**Kthimi:** `migrate core 0026`, fshi `0027_s1_onboarding.py`, `readiness`, dy pamjet e reja, rrugët dhe shtesat te
+shabllonet, `installation_id`/`now`/`owner_login` te `copy_status`, bloqet "S1" te `locale/*/translations.py` (rigjenero).
+
+**Radha te Codex** për kontrollin e pavarur të Q1-8…Q1-10 dhe S1.

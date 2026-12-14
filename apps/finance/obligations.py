@@ -26,7 +26,7 @@ from django.utils.translation import gettext as _
 from apps.quotations.totals import rnd
 
 from .models import DoctorPaymentReport, DoctorPayout
-from .services import ZERO, applied_events, own_doctors, split_amount, visit_money, visits_summary, work_split
+from .services import ZERO, applied_events, doctor_events, own_doctors, visit_money, visits_summary
 
 
 def _owners_to_review(person_ids):
@@ -58,7 +58,7 @@ def reconcile(start, end):
         if text not in review:
             review.append(text)
 
-    events = sorted((e for e in applied_events() if e[0] <= end), key=lambda e: e[0])  # stable within a day
+    events = [e for e in doctor_events(applied_events()) if e[0] <= end]  # A9: running split, oldest first
     own = own_doctors({person.pk for _d, person, _v, _a in events})
     lines, clinic = {}, {}
 
@@ -66,9 +66,9 @@ def reconcile(start, end):
         return lines.setdefault((src, dst, cur), {"opening": ZERO, "moves": ZERO, "settled": ZERO, "accrued": ZERO,
                                                   "paid_all": ZERO, "events": 0, "sources": [], "settlements": []})
 
-    for day, person, visit, amount in events:
+    for day, person, visit, parts in events:
         cur, owner, pct = visit.amount_currency, own.get(person.pk), person.referral_pct
-        for doctor, signed in split_amount(amount, work_split(visit), cur).items():
+        for doctor, signed in parts.items():
             c = clinic.setdefault((doctor.pk, cur), {"production": ZERO, "production_all": ZERO, "paid": ZERO,
                                                      "paid_all": ZERO})
             c["production_all"] += signed

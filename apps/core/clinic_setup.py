@@ -127,6 +127,7 @@ def steps(clinic):
         _("Server, Cloudflare R2 and Backblaze B2 buckets, Coolify database and Redis: steps 1–4 of clinics/%(slug)s.md")
         % {"slug": slug},
         _("Coolify: paste the .env lines and deploy; DNS: %(domain)s → the server") % {"domain": domain},
+        _("The server is installed: mark as provisioned"),
         _("First login: the owner runs ensure_admin as %(owner)s (password typed by the owner)")
         % {"owner": clinic.admin_username or "owner"},
         _("Settings → Clinic details: main currency %(currency)s; the team picks %(language)s on the login page")
@@ -134,3 +135,86 @@ def steps(clinic):
         _("Settings → System check all green, Backups → Back up now = OK"),
     ]
     return {"automatic": automatic, "manual": manual}
+
+
+# ---------- S1: onboarding readiness ----------
+# Each stage needs everything before it, read from a live answer of the copy (never from what was stored before):
+#   registered  - on this panel, with its control key
+#   provisioned - the operator says, by hand, that the server is installed (never guessed)
+#   verified    - the copy answers now, as the installation the operator confirmed
+#   ready       - and it holds the current package and trial, billing is active, its owner has logged in after
+#                 provisioning, every check is green and a backup succeeded after provisioning, in the last 26 hours
+#                 (times judged by the copy's own clock: nothing after its "now")
+# Anything missing, unreadable or old counts as not done (fail closed).
+
+FRESH_ANSWER = timedelta(minutes=10)
+FRESH_BACKUP = timedelta(hours=26)
+REQUIRED_CHECKS = {"Backups", "Restore test"}  # every copy reports both (system_check.check_connections)
+ACTIVE_BILLING = {"trial", "paid", "due", "open"}  # not grace or paused (subscription.state); "open" = no date set
+STAGES = {"registered": _("Registered"), "provisioned": _("Provisioned"), "verified": _("Verified"),
+          "ready": _("Ready")}
+
+
+def _when(value):
+    from datetime import datetime
+
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return moment if timezone.is_aware(moment) else None
+
+
+def readiness(clinic, st, now=None):
+    """{"stage", "label", "checks": [(label, ok)], "answer_ok", "identity"} for one clinic and its live status st."""
+    now = now or timezone.now()
+    st = st if isinstance(st, dict) else {"error": "no answer"}
+    answered = _when(st.get("now"))
+    answer_ok = not st.get("error") and answered is not None and abs(now - answered) <= FRESH_ANSWER
+    reported = st.get("installation_id") if answer_ok and isinstance(st.get("installation_id"), str) else ""
+    identity_ok = bool(clinic.installation_id) and reported == clinic.installation_id
+    provisioned = clinic.provisioned_at
+
+    def after_provisioning(value):  # a real moment between provisioning and the copy's own "now", never in the future
+        moment = _when(value)
+        return moment is not None and answer_ok and provisioned is not None and provisioned <= moment <= answered
+
+    backup = _when(st.get("last_backup"))
+    worker = _when(st.get("worker_seen"))
+    checks_list = st.get("checks") if isinstance(st.get("checks"), list) else []
+    trial_seen = st.get("trial_until")
+    trial_seen = trial_seen.isoformat() if hasattr(trial_seen, "isoformat") else trial_seen
+    # the field must be there: an explicit null means "no trial", a missing one is not an answer
+    trial_ok = ("trial_until" in st and not clinic.trial_pending
+                and trial_seen == (clinic.trial_until.isoformat() if clinic.trial_until else None))
+    ready_checks = [
+        (_("The current package (v%(v)s) is confirmed by the copy") % {"v": clinic.config_version},
+         bool(clinic.plan) and not clinic.package_pending and st.get("applied") is True),
+        (_("The trial date is confirmed by the copy") if clinic.trial_until else _("No trial: the copy has none either"),
+         trial_ok),
+        (_("The clinic owner has logged in"), after_provisioning(st.get("owner_login"))),
+        (_("Billing is active (trial or paid)"), st.get("billing_state") in ACTIVE_BILLING),
+        (_("Background worker"), answer_ok and worker is not None
+         and timedelta(0) <= answered - worker <= timedelta(minutes=5)),
+        (_("Every connection is working, backups and the restore test included"),
+         REQUIRED_CHECKS <= {c.get("name") for c in checks_list if isinstance(c, dict) and isinstance(c.get("name"), str)}
+         and all(isinstance(c, dict) and c.get("ok") is True for c in checks_list)),
+        (_("A backup succeeded after provisioning, in the last 26 hours"),
+         after_provisioning(st.get("last_backup")) and answered - backup <= FRESH_BACKUP),
+    ]
+    checks = [(_("Installed and marked as provisioned by hand"), clinic.provisioned_at is not None),
+              (_("The copy answers now"), answer_ok),
+              (_("It answers as the confirmed installation"), identity_ok)] + ready_checks
+    if clinic.provisioned_at is None:
+        stage = "registered"
+    elif not (answer_ok and identity_ok):
+        stage = "provisioned"
+    elif not all(ok for _label, ok in ready_checks):
+        stage = "verified"
+    else:
+        stage = "ready"
+    mismatch = bool(clinic.installation_id and reported and reported != clinic.installation_id)
+    return {"stage": stage, "label": STAGES[stage], "checks": checks, "answer_ok": answer_ok, "reported": reported,
+            "mismatch": mismatch}

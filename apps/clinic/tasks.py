@@ -15,4 +15,7 @@ def lab_mailbox():
     """1.5: file the lab's scans on the patients (off until Settings → Lab mailbox is filled)."""
     from .lab import read_mailbox
 
+    from apps.core import subscription
+    if subscription.state()[0] == "paused":
+        return 0
     return read_mailbox()

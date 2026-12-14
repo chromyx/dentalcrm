@@ -56,7 +56,7 @@
       <div class="live-banner" id="live-banner" role="status" hidden></div>
       {% if billing == "due" %}<div class="card warn small" role="note">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription runs until {{ d }}: please renew it.{% endblocktranslate %}</div>
       {% elif billing == "overdue" %}<div class="card warn small" role="alert">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription has ended. On {{ d }} this copy will be paused: it can still be read, but nothing new can be saved.{% endblocktranslate %}</div>
-      {% elif billing == "paused" %}<div class="error" role="alert">{% translate "This copy of Kartela is paused because the subscription was not renewed. Everything can still be read and downloaded; to save again, contact Kartela." %}</div>{% endif %}
+      {% elif billing == "paused" %}<div class="error" role="alert">{% translate "Kartela is paused. You can view existing patients." %}</div>{% endif %}
       {% if page_help %}<details class="page-help no-print"><summary aria-label="{% translate 'Help' %}">?</summary><p>{{ page_help }}</p></details>{% endif %}
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}

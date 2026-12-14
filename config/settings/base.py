@@ -169,6 +169,7 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
+    "worker-heartbeat": {"task": "core.worker_heartbeat", "schedule": 120, "options": {"expires": 90}},
     # Automatic jobs (spec: everything automated). Each one is safe to run twice.
     "expire-preventivs": {"task": "quotations.expire", "schedule": 60 * 60},  # hourly; cheap and idempotent
     "purge-deleted-preventivs": {"task": "quotations.purge_deleted", "schedule": 15 * 60},  # deleted ones kept 6 hours

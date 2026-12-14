@@ -18,6 +18,9 @@ from apps.quotations import totals as calc
 
 
 class Visit(ArchivableModel, SampleDataMixin):
+    registration_key = models.CharField(max_length=36, null=True, unique=True, editable=False)
+    registration_digest = models.CharField(max_length=64, blank=True, editable=False)
+
     class Pricing(models.TextChoices):  # the money side, apart from the clinical status (Klinika v2, 2026-12-12)
         AWAITING = "awaiting", _("Awaiting pricing")
         CONFIRMED = "confirmed", _("Total confirmed")

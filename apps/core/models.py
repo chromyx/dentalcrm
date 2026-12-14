@@ -322,6 +322,11 @@ class ManagedClinic(models.Model):
     admin_username = models.CharField(max_length=150, blank=True)
     admin_email = models.EmailField(blank=True)
     contact = models.CharField(max_length=200, blank=True)
+    # S1: onboarding. Provisioned = the operator says the server is installed (by hand, explicitly); the installation id
+    # the copy reported and the operator confirmed once (clinic_setup.readiness compares every live answer with it)
+    provisioned_at = models.DateTimeField(null=True, blank=True)
+    installation_id = models.CharField(max_length=36, blank=True)
+    identity_confirmed_at = models.DateTimeField(null=True, blank=True)
 
     UNAPPLIED_AFTER_MINUTES = 60
 
@@ -347,6 +352,8 @@ class ManagedClinic(models.Model):
 
     class Meta:
         ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["installation_id"], condition=~models.Q(installation_id=""),
+                                               name="one_clinic_per_installation")]
 
     def __str__(self):
         return self.name

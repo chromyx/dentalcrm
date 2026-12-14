@@ -9,8 +9,10 @@ from django.contrib.auth.decorators import login_not_required
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -98,7 +100,9 @@ def clinics(request):
             messages.success(request, _("Clinic added."))
             return redirect("core:clinics")
         messages.error(request, _("Write the clinic's name, its address (https://…) and its control key."))
-    rows = control.overview()
+    from .clinic_setup import readiness
+
+    rows = [(clinic, st, readiness(clinic, st)) for clinic, st in control.overview()]  # S1: the stage, asked now
     return render(request, "core/clinics.html", {"rows": rows, "nav_active": "settings",
                                                  "grace_days": settings.PAID_GRACE_DAYS})
 
@@ -200,10 +204,68 @@ def clinic_steps(request, pk):
     from .secrets import decrypt
 
     clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
+    st = control.fetch(clinic)  # S1: asked now, never a stored answer
+    ready = clinic_setup.readiness(clinic, st)
+    seen = ""
+    if ready["reported"] and not clinic.installation_id:  # what the operator is shown and may confirm
+        seen = signing.dumps({"clinic": clinic.pk, "id": ready["reported"]}, salt=f"identity:{request.user.pk}")
     response = render(request, "core/clinic_steps.html", {
-        "clinic": clinic, "steps": clinic_setup.steps(clinic), "key": decrypt(clinic.token_encrypted)})
+        "clinic": clinic, "steps": clinic_setup.steps(clinic), "key": decrypt(clinic.token_encrypted),
+        "st": st, "ready": ready, "seen": seen})
     response["Cache-Control"] = "no-store"
     return response
+
+
+@operator_required
+@require_POST
+def clinic_provisioned(request, pk):
+    """S1: the operator says, by hand, that this clinic's server is installed. Pressing it again changes nothing."""
+    with transaction.atomic():
+        clinic = get_object_or_404(ManagedClinic.objects.select_for_update(), pk=pk, archived_at=None)
+        if clinic.provisioned_at is None:
+            clinic.provisioned_at = timezone.now()
+            clinic.save(update_fields=["provisioned_at"])
+    messages.success(request, _("%(clinic)s is marked as provisioned.") % {"clinic": clinic.name})
+    return redirect("core:clinic_steps", pk=pk)
+
+
+@operator_required
+@require_POST
+def clinic_identity(request, pk):
+    """S1: confirm the installation the operator was shown on the Steps page. The copy is asked again: it must still
+    answer with that very id, no other clinic may hold it, and a confirmed id is never replaced from here."""
+    clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
+    try:
+        seen = signing.loads(request.POST.get("seen", ""), salt=f"identity:{request.user.pk}", max_age=900)
+    except signing.BadSignature:
+        seen = None
+    if not seen or seen.get("clinic") != clinic.pk:
+        messages.error(request, _("The page is out of date. Check the installation again."))
+        return redirect("core:clinic_steps", pk=pk)
+    from .clinic_setup import readiness
+
+    ready = readiness(clinic, control.fetch(clinic))
+    with transaction.atomic():
+        clinic = get_object_or_404(ManagedClinic.objects.select_for_update(), pk=pk, archived_at=None)
+        taken = ManagedClinic.objects.filter(installation_id=seen["id"]).exclude(pk=pk).exists()
+        if clinic.installation_id == seen["id"]:
+            messages.info(request, _("This installation was already confirmed."))
+        elif clinic.installation_id:
+            messages.error(request, _("Another installation is already confirmed for this clinic. Nothing was changed."))
+        elif ready["reported"] != seen["id"]:
+            messages.error(request, _("The copy did not answer with the installation you saw. Nothing was confirmed."))
+        elif taken:
+            messages.error(request, _("This installation is already confirmed for another clinic. Nothing was confirmed."))
+        else:
+            clinic.installation_id, clinic.identity_confirmed_at = seen["id"], timezone.now()
+            try:
+                with transaction.atomic():
+                    clinic.save(update_fields=["installation_id", "identity_confirmed_at"])
+            except IntegrityError:  # the same id confirmed for another clinic at this very moment
+                messages.error(request, _("This installation is already confirmed for another clinic. Nothing was confirmed."))
+            else:
+                messages.success(request, _("Installation confirmed."))
+    return redirect("core:clinic_steps", pk=pk)
 
 
 @operator_required

@@ -499,11 +499,6 @@ def work_split(visit):
     return {doctor: amount / (total + extras) for doctor, amount in weights.items() if amount}
 
 
-def applied_work(start=None, end=None):
-    """[(person, visit, amount)], see applied_events."""
-    return [(person, visit, amount) for _day, person, visit, amount in applied_events(start, end)]
-
-
 def applied_events(start=None, end=None):
     """F2a: [(day, person, visit, amount)] of money that paid for visits in the period, in each visit's currency: what a
     paid payment counts on its visit (its frozen applied amount at the confirmed rate, refunds and support's reversals
@@ -533,11 +528,26 @@ def applied_events(start=None, end=None):
     return out
 
 
+def doctor_events(events):
+    """A9 (ported from d8a4254): [(day, person, visit, {doctor: amount})] for applied_events, oldest first. Each visit's
+    money is split as a running total and each event gets the difference it makes, so instalments and refunds add up
+    to the split of the whole (501 + 501 on a 501 treatment + 501 taxi gives the doctor 501, not 251 + 251)."""
+    so_far, splits = {}, {}
+    for day, person, visit, amount in sorted(events, key=lambda e: e[0]):  # stable within a day
+        if visit.pk not in splits:
+            splits[visit.pk] = work_split(visit)
+        total, before = so_far.get(visit.pk, (ZERO, {}))
+        total += amount
+        now = split_amount(total, splits[visit.pk], visit.amount_currency)
+        so_far[visit.pk] = (total, now)
+        yield day, person, visit, {d: now.get(d, ZERO) - before.get(d, ZERO) for d in {*now, *before}}
+
+
 def doctors_money(start=None, end=None):
     """What each doctor earned, what the clinic paid them, and what one doctor owes another, for the period (all time
     when start is None). Everything stays in its own currency (owner, 2026-12-12, no share %):
     - a doctor earns what patients paid for the treatments that doctor did (F2a: only the part applied to the visit,
-      credit when it is used, see applied_work; refunds count negative, payments still expected count nothing; a payment on a visit where two doctors worked is split by the price of each one's
+      credit when it is used, see applied_events and doctor_events; refunds count negative, payments still expected count nothing; a payment on a visit where two doctors worked is split by the price of each one's
       treatments, see work_split);
     - a doctor who works on another doctor's patient (the patient's own doctor is the doctor of their first visit)
       owes that doctor the % set on the patient (Person.referral_pct) of what the patient paid for that work."""
@@ -545,17 +555,18 @@ def doctors_money(start=None, end=None):
 
     from .models import DoctorPayout
 
-    applied = applied_work(start, end)
-    own = own_doctors({person.pk for person, _visit, _amount in applied})
+    applied = [(person, visit, parts) for day, person, visit, parts in doctor_events(applied_events())
+               if start is None or start <= day <= end]  # A9: the split of everything paid so far, then the period
+    own = own_doctors({person.pk for person, _visit, _parts in applied})
     doctors = {d.pk: d for d in Doctor.objects.all()}
     rows = {pk: {"doctor": d, "patients": set(), "received": {}, "paid": {}, "owes": {}, "owed": {}}
             for pk, d in doctors.items()}
     debts = {}  # (from doctor id, to doctor id) -> {currency: amount}
     from apps.quotations.totals import rnd
 
-    for person, visit, amount in applied:
+    for person, visit, parts in applied:
         currency = visit.amount_currency
-        for doctor, signed in split_amount(amount, work_split(visit), currency).items():
+        for doctor, signed in parts.items():
             row = rows[doctor.pk]
             row["patients"].add(person.pk)
             _add(row["received"], currency, signed)

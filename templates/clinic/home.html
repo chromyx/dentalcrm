@@ -73,7 +73,7 @@
         {% if a.status == "planned" %}{% if a.n_items %}
           <a class="btn small" href="{% url 'visits:edit' a.visit_id %}">{% translate "Open visit" %}</a>
         {% else %}
-          <a class="btn small primary" href="{% url 'clinic:register_for' a.visit.person_id %}">{% translate "Register the visit" %}</a>
+          <a class="btn small primary" href="{% url 'clinic:register_for' a.visit.person_id %}?appointment={{ a.pk|stringformat:'d' }}">{% translate "Register the visit" %}</a>
         {% endif %}{% endif %}
       </div>
     </div>

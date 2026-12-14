@@ -3,10 +3,11 @@ apps/core/control.py, or PAID_UNTIL in Coolify).
 
 - 7 days before: the Owner sees a reminder;
 - after the date: everyone with Admin sees a warning for GRACE_DAYS;
-- then the copy is paused: everything can still be read and exported (the data is the clinic's), nothing new is saved.
+- then the copy is paused: staff can read existing patient charts.
 No PAID_UNTIL (DREAM, a local copy) = never paused. Invoices are the owner's own job (fiscal, OWNER_LIST)."""
 
 from datetime import timedelta
+from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
@@ -15,6 +16,16 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 REMIND_DAYS = 7
+
+
+def while_active(job):
+    """Hold clinic jobs during a pause. Backup and recovery tasks remain available."""
+    @wraps(job)
+    def run(*args, **kwargs):
+        if state()[0] == "paused":
+            return 0
+        return job(*args, **kwargs)
+    return run
 
 
 def state(today=None):
@@ -49,11 +60,20 @@ def status(today=None):
 
 
 # logging in and out, language, keep-alive, a note to Kartela, and Kartela's control calls (to un-pause it)
-OPEN_WHEN_PAUSED = {"accounts", "set_language", "alive", "feedback", "control_paid_until", "control_package"}
+OPEN_WHEN_PAUSED = {
+    "accounts:login", "accounts:logout", "set_language", "core:alive", "core:feedback",
+    "core:control_paid_until", "core:control_package",
+    # Q1-2/3 (Claude): Kartela's status call, the hosting check and the logo/icons the login page and menu show
+    "core:control_status", "core:health", "core:manifest", "core:app_icon", "core:clinic_logo",
+}
+PATIENT_READS = {
+    "people:patient_list", "people:detail", "people:photo", "documents:detail", "documents:preview",
+    "documents:original", "documents:consent_pdf", "documents:compare_image",
+}
 
 
 class PausedMiddleware:
-    """A paused copy refuses every save (POST) except logging in and out."""
+    """Restrict paused installations to authorized chart reads and essential controls."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -62,11 +82,12 @@ class PausedMiddleware:
         return self.get_response(request)
 
     def process_view(self, request, view, args, kwargs):
-        if request.method != "POST" or status()[0] != "paused":
+        if status()[0] != "paused":
             return None
         match = request.resolver_match
-        if match and (match.namespace in OPEN_WHEN_PAUSED or match.url_name in OPEN_WHEN_PAUSED):
+        if match and match.view_name in OPEN_WHEN_PAUSED:
             return None
-        messages.error(request, _("This copy of Kartela is paused because the subscription was not renewed. "
-                                  "Everything can still be read and downloaded; to save again, contact Kartela."))
-        return redirect(request.META.get("HTTP_REFERER") or "/")
+        if match and match.view_name in PATIENT_READS and request.method in ("GET", "HEAD"):
+            return None
+        messages.error(request, _("Kartela is paused. You can view existing patients."))
+        return redirect("people:patient_list")

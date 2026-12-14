@@ -46,7 +46,7 @@ def new_patient(*, first_name, last_name="", phone="", allergies="", consent_wha
 
 @transaction.atomic
 def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folder="xray", note="", next_at=None,
-                 next_what="", remind_months=None, confirm=False, fill_prices=False):
+                 next_what="", remind_months=None, confirm=False, fill_prices=False, booking="", registration_key=None, digest=""):
     """Klinika v2: save what was done (treatments, teeth, doctors, note, photos, next appointment, check-up); prices
     are optional and a missing one stays missing. With confirm and every treatment priced, the total is confirmed at
     once (receipt included); otherwise the visit waits for "Calculate the total". No payment here. Returns the visit."""
@@ -55,16 +55,25 @@ def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folde
         raise ValidationError(_("Add at least one treatment."))
     if not hasattr(person, "patient"):
         make_patient(person)
-    visit = _booked_visit(person, date)
+    Person.objects.select_for_update().get(pk=person.pk)
+    if registration_key:
+        prior = Visit.all_objects.filter(registration_key=registration_key).first()
+        if prior:
+            if prior.person_id != person.pk or prior.registration_digest != digest or not Visit.objects.filter(pk=prior.pk).exists():
+                raise ValidationError(_("This form was already saved. Open the visit to review it."))
+            return prior
+    appointment = _selected_booking(person, date, booking)
+    visit = appointment.visit if appointment else None
     if visit:  # they came for the appointment booked last time: that visit is the one done now
         visit.status, visit.currency, visit.doctor = Visit.Status.DONE, currency, doctor or visit.doctor
         visit.internal_note = "\n".join(t for t in (visit.internal_note, note) if t)
-        for a in visit.appointments.filter(status=Appointment.Status.PLANNED):
-            a.status = Appointment.Status.DONE
-            a.save()
+        appointment.status = Appointment.Status.DONE
+        appointment.save()
     else:
         visit = Visit(person=person, number=next_number(person), status=Visit.Status.DONE, date=date, currency=currency,
                       doctor=doctor, internal_note=note, is_sample=person.is_sample)
+    visit.registration_key = registration_key
+    visit.registration_digest = digest
     visit.pricing = Visit.Pricing.AWAITING
     save_visit(visit, rows, language="sq", fill_prices=fill_prices)  # treatment names in Albanian, as on the receipt
     if confirm and not visit.missing_prices:
@@ -113,7 +122,7 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
 
     ledger._lock_person(visit.person)
     visit = Visit.objects.select_for_update().get(pk=visit.pk)
-    if same := ledger.same_request(visit.person, request_key):  # the same press again: already saved
+    if same := ledger.same_request(visit.person, request_key, paid or 0, visit.amount_currency, method):  # pressed again
         if same.visit_id != visit.pk:
             raise ValidationError(_("This page was already used for another visit. Open the visit again."))
         return Receipt.objects.get(visit=visit)
@@ -264,6 +273,11 @@ def pay_visits(person, amounts, *, totals=None, method=Payment.Method.CASH, date
         if same.exclude(person=person).exists():
             raise ValidationError(_("This page was already used for another patient. Open the payment page again."))
         if same.exists():
+            if {p.request_key.rsplit(":", 1)[1]: p.amount for p in same} != {str(v.pk): a for v, a in amounts.items() if a}:
+                raise ValidationError(_("This page was already saved with another amount. Open it again to see what was saved."))
+            if any(p.method != method for p in same):  # Q1 closure: Back, another method chosen, the old key
+                raise ValidationError(_("This form was already sent with other details, or it is out of date. Refresh "
+                                        "the page and try again."))
             return list(same.order_by("pk"))
     lines = _debt_lines(person, amounts, totals)
     plan = {"day": str(date or timezone.localdate()), "totals": {c: str(t) for c, t in sorted((totals or {}).items()) if t},
@@ -297,12 +311,31 @@ def register(*, rows, doctor, date, currency, paid, method, person=None, first_n
                          date=date)
 
 
-def _booked_visit(person, date):
-    """A visit booked for that day with nothing done yet, or None."""
-    if person.pk is None:
+def available_bookings(person, day):
+    return Appointment.objects.filter(
+        visit__in=Visit.objects.filter(person=person, date=day, items__isnull=True, receipt__isnull=True,
+                                      status__in=[Visit.Status.PROJECTED, Visit.Status.BOOKED]),
+        starts_at__date=day, status=Appointment.Status.PLANNED,
+    ).order_by("starts_at")
+
+
+def booking_version(appointment):
+    return f"{appointment.pk}:{appointment.updated_at.isoformat()}:{appointment.visit.updated_at.isoformat()}"
+
+
+def _selected_booking(person, day, selected):
+    if selected == "new":
         return None
-    return (Visit.objects.filter(person=person, date=date, status__in=[Visit.Status.PROJECTED, Visit.Status.BOOKED],
-                                 items__isnull=True, receipt__isnull=True).order_by("number").first())
+    options = available_bookings(person, day).select_related("visit").select_for_update()
+    if selected in ("", "auto"):
+        matches = list(options[:2])
+        if len(matches) < 2:
+            return matches[0] if matches else None
+    else:
+        for appointment in options:
+            if booking_version(appointment) == selected:
+                return appointment
+    raise ValidationError(_("Check the appointment and select it again."))
 
 
 def still_to_pay(follow_up):

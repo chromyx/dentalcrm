@@ -2,6 +2,7 @@
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.test import Client
 from django.urls import reverse
 
 pytestmark = pytest.mark.django_db
@@ -49,6 +50,36 @@ def test_weak_password_and_duplicate_email_refused(client, admin):
     r = client.post(reverse("accounts:user_new"), {"action": "save", "username": "b", "email": "owner@example.com",
                                                    "role": "staff", "password": "123"})
     assert r.status_code == 200 and not User.objects.filter(username="b").exists()
+
+
+def test_reactivation_requires_fresh_login_on_every_staff_device(client, admin):
+    staff = User.objects.create_user("desk", email="desk@example.com", password=GOOD)
+    phone, desktop = Client(), Client()
+    patients = reverse("people:patient_list")
+    for device in (phone, desktop):
+        device.force_login(staff)
+        assert device.get(patients).status_code == 200
+    edit = reverse("accounts:user_edit", args=[staff.pk])
+    data = {"action": "save", "username": staff.username, "email": staff.email, "role": "staff"}
+    assert client.post(edit, data).status_code == 302
+    assert phone.get(patients).status_code == 302
+    assert client.post(edit, {**data, "is_active": "on"}).status_code == 302
+    # The desktop stayed idle throughout the pause.
+    for device in (phone, desktop):
+        assert device.get(patients).status_code == 302
+        credentials = {"username": staff.username, "password": GOOD}
+        assert device.post(reverse("accounts:login"), credentials).status_code == 302
+        assert device.get(patients).status_code == 200
+    assert client.get(reverse("accounts:users")).status_code == 200
+
+
+def test_staff_disabled_by_admin_model_save_must_sign_in_again(client):
+    user = User.objects.create_user("inactive-desk", password=GOOD)
+    client.force_login(user)
+    for active in (False, True):
+        user.is_active = active
+        user.save(update_fields=["is_active"])
+    assert client.get(reverse("people:patient_list")).status_code == 302
 
 
 def test_switch_off_and_new_password(client, admin):

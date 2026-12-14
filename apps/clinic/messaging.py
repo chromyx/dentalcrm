@@ -19,6 +19,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
 from apps.audit import recorder
+from apps.core import subscription
 from apps.core.models import ClinicSettings
 from apps.people.models import FollowUp, Person
 from apps.quotations.templatetags.money import format_money
@@ -394,10 +395,15 @@ def send_due(now=None, limit=200):
     handed = 0
     with recorder.system():
         for _ in range(limit):
+            if subscription.state()[0] == "paused":
+                break
             message = _claim(config, now)
             if message is None:
                 break
             if message:
+                if subscription.state()[0] == "paused":
+                    _change(message.pk, S.SENDING, status=S.PENDING, tries=max(0, message.tries - 1))
+                    break
                 _deliver(config, message, now)
                 handed += 1
     return handed
@@ -418,6 +424,8 @@ def recover(now=None):
 
 def run(now=None):
     """The 5-minute job: recover, plan, send."""
+    if subscription.state()[0] == "paused":
+        return 0
     recover(now)
     plan(now)
     return send_due(now)

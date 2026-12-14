@@ -44,3 +44,28 @@ Dy thirrje të price_and_pay me të njëjtin çelës për 3 000 ALL nga 10 000 A
 të njëjtën dëftesë dhe 7 000 ALL të mbetura. Prova është në nivel shërbimi.
 Testet ekzistuese të A1, A3, A4, A8 dhe K06 kaluan në grupin prej 20 testesh me panelin.
 A5–A7 mbeten te L2, L1 dhe N1. Krahasimi K08 me kopje reale mbetet i hapur.
+
+## Q1 · 14 dhjetor 2026 (Claude, për kontroll nga Codex)
+
+| ID | Roli / veprimi | Pritej | Ishte | Zgjidhja | Prova pas korrigjimit |
+|---|---|---|---|---|---|
+| Q1-1 | Recepsioni rezervon takim nga kartela | Pa kërkuar pacientin sërish | Kartela s'kishte lidhje; duhej Kalendari + kërkim | "+ Takim i ri" te Vizitat (`visits:book?person=`) | `test_q1_shift.py` §2 dhe `e2e/test_q1_shift.py`, 0 rishkrime |
+| Q1-2 | Kopje e ndalur: Kartela pyet statusin, Coolify kontrollon `/health/` | 200 me JSON | 302 te lista e pacientëve (faqja "Klinikat e Kartelës" s'e lexon dot kopjen; `/health/` thotë "mirë" edhe kur baza ka rënë) | `core:control_status`, `core:health`, `core:manifest`, `core:app_icon`, `core:clinic_logo` te `OPEN_WHEN_PAUSED` (`apps/core/subscription.py`) | `test_q1_review.py::test_q1_2` (dështonte para) |
+| Q1-3 | Kopje e ndalur: Staff hap kartelën | Kartela me foton e pacientit | Foto e thyer (`people:photo` 302) | `people:photo`, `documents:compare_image` te `PATIENT_READS` (vetëm GET) | `test_q1_3` (dështonte para); Chromium `e2e/test_q1_review.py` 390/1280 |
+| Q1-4 | Recepsioni regjistron sot vizitën e rezervuar dje (data = dje) | Takimi i djeshëm mbyllet, 1 vizitë, 1 dëftesë | Lista e takimeve ishte vetëm për sot, fusha e fshehur "new" → vizitë e dytë, takimi i djeshëm mbetej "planifikuar" | Takimet sipas datës së formularit; pa listë = "auto" (merr të vetmin takim të asaj dite, pyet kur janë dy) (`apps/clinic/views.py`, `services._selected_booking`) | `test_q1_4` (dështonte para) |
+| Q1-5 | Tekstet e reja të Codex në SQ/IT | Shqip/italisht | 5 tekste vetëm anglisht (banderola e pauzës, "Select an appointment." etj.) | `locale/{it,sq}/translations.py`, .po/.mo të rigjeneruara: 0 tekste pa shqip | `python locale/sq/translations.py` |
+| Q1-6 | E njëjta faqe pagese (i njëjti `request_key`) dërguar sërish me shumë tjetër (butoni Prapa) | Refuzim, "hapeni sërish" | Kthente pagesën e parë dhe thoshte "Pagesa u ruajt" për shumën e re | `ledger.same_request` krahason shumën dhe valutën; `pay_visits` krahason rreshtat; `price_and_pay` shumën e paguar | `test_q1_6` (dështonte para) |
+| Q1-7 | Pauzë → rinovim (dy herë) → punëtori dy herë | Asgjë për takimin që kaloi; takimi i ardhshëm konfirmim + kujtesë 24 orë, secili një herë | Kështu ishte (s'kishte provë) | — (vetëm provë) | `test_q1_7` |
+| A9 (d8a4254) | Pagesa me këste, 501 + 501 për trajtim 501 + taksi 501; dy doktorë 50/50 | Doktori 501; 501/501 | 502; 500/502 (ndarja për çdo këst) | `finance.services.doctor_events` (ndarja e totalit deri atë ditë, çdo ngjarje merr diferencën), në `doctors_money` dhe `obligations.reconcile`; `applied_work` hiqet | `test_codex_a5_a12.py::test_a9_*` (dështonin para) |
+
+**Q1 · kontrolli i Claude mbi ndryshimet e Codex (14 dhjetor 2026).** Q1-2…Q1-6 dhe A9 u riprodhuan me prova që dështuan në gjendjen e Codex (kopje e përkohshme: 6 dështuan) dhe kalojnë pas korrigjimit. Vazhdon te `DOREZIMI.md`, seksioni "Q1 · Rishikimi dhe bashkimi i Claude".
+
+## Q1 mbyllja dhe S1 · 14 dhjetor 2026 (Claude, për kontroll nga Codex)
+
+| ID | Roli / veprimi | Pritej | Ishte | Zgjidhja | Prova |
+|---|---|---|---|---|---|
+| Q1-8 | E njëjta faqe pagese, metodë tjetër | Refuzim | "U ruajt" me metodën e vjetër | `ledger.same_request(method)`, `pay_visits`, `price_and_pay` | `test_q1_closure.py` (dështonte para) |
+| Q1-9 | E njëjta faqe, vizitë tjetër ose pa vizitë | Refuzim | Kthehej pagesa e vizitës A | `same_request(visit)` | po aty |
+| Q1-10 | Kredi, pastaj i njëjti çelës për vizitën B (Codex) | Refuzim; riprovimi i vizitës së paguar plotësisht pranohet | Kthehej kredia | `Payment.request_visit` (finance 0020) | po aty |
+| S1-1…5 | Gati me backup/hyrje në të ardhmen, hyrje para instalimit, `trial_until` që mungon, `paused` (Codex) | Jo gati | Gati | `clinic_setup.readiness` | `test_s1_onboarding.py` |
+| S1-6 | Leximi i statusit krijonte rreshtin `Subscription` | Leximi s'shkruan | Shkruante (ID e ruajtur) | ID nga HMAC i `SECRET_KEY` | `test_control.py` (dështonte), `test_s1_onboarding.py` |

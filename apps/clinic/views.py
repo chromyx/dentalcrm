@@ -1,5 +1,7 @@
+import hashlib
+import json
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from urllib.parse import quote
 
@@ -140,21 +142,67 @@ def register(request):
     return render(request, "clinic/patient_new.html", {"form": form, "nav_active": "clinic"})
 
 
+def _registration(request, person):
+    signed = request.POST.get("registration")
+    if not signed:  # older clients submit without a form token
+        return None, ""
+    try:
+        actor, patient, key = signing.loads(signed, salt="clinic.register")
+    except signing.BadSignature:
+        raise ValidationError(_("Invalid request."))
+    if (actor, patient) != (request.user.pk, person.pk):
+        raise ValidationError(_("Invalid request."))
+    fields = sorted((name, values) for name, values in request.POST.lists() if name != "csrfmiddlewaretoken")
+    digest = hashlib.sha256(json.dumps(fields).encode())
+    for upload in request.FILES.getlist("photos"):
+        file_hash = hashlib.sha256()
+        for chunk in upload.chunks():
+            file_hash.update(chunk)
+        upload.seek(0)
+        digest.update(file_hash.digest())
+    return key, digest.hexdigest()
+
+
 def visit_new(request, person_pk):
     """Klinika → the visit: who did what to which teeth, prices only if known, photos, next appointment, check-up.
     "Save the visit" keeps it waiting for its price (or confirms it when every treatment has one); "Save and take
     payment" goes on to Calculate the total."""
     person = person_for(request, person_pk)
     mine = doctor_of(request.user)
-    form = RegisterForm(request.POST or None, person=person, initial={"doctor": mine} if mine else None)
+    initial = {"doctor": mine}
+    day = timezone.localdate()
+    try:  # Q1-4: a visit saved for another day finishes that day's booking, so offer that day's appointments
+        day = date.fromisoformat(request.POST.get("date", ""))
+    except ValueError:
+        pass
+    candidates = list(services.available_bookings(person, day).select_related("visit__doctor"))
+    choices = [(services.booking_version(a), f"{timezone.localtime(a.starts_at):%H:%M} · {a.visit.doctor or '—'}")
+               for a in candidates]
+    selected = request.POST.get("booking", "")
+    if request.method == "GET":
+        target = request.GET.get("appointment")
+        if target:
+            appointment = get_object_or_404(services.available_bookings(person, timezone.localdate()), pk=target if target.isdecimal() else 0)
+            selected = services.booking_version(appointment)
+            initial["doctor"] = appointment.visit.doctor or mine
+        elif len(choices) == 1:
+            selected = choices[0][0]
+            initial["doctor"] = candidates[0].visit.doctor or mine
+        elif not choices:
+            selected = "auto"  # Q1-4: no list shown; the save takes the one booking of the visit's date, if any
+    form = RegisterForm(request.POST or None, person=person, initial=initial)
     if request.method == "POST":
         rows, row_errors = treatment_rows(request.POST)
         if form.is_valid() and not row_errors:
             data = form.cleaned_data
             pay = request.POST.get("action") == "pay"
             try:
+                key, digest = _registration(request, person)
+                if key and not selected:
+                    raise ValidationError(_("Select an appointment."))
                 visit = services.record_visit(
-                    person, rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"],
+                    registration_key=key, digest=digest, booking=selected,
+                    person=person, rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"],
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
                     next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
                     confirm=not pay)
@@ -176,6 +224,9 @@ def visit_new(request, person_pk):
     rate = ExchangeRate.current()
     service_data = _service_data()
     return render(request, "clinic/register.html", {
+        "registration": request.POST.get("registration") or signing.dumps(
+            [request.user.pk, person.pk, str(uuid.uuid4())], salt="clinic.register"),
+        "choices": choices, "selected": selected, "choose_booking": bool(choices) or selected not in ("new", "auto"),
         "form": form, "person": person, "service_data": service_data, "quick": _quick_services(service_data),
         "next_options": [(7, _("in 1 week")), (14, _("in 2 weeks")), (30, _("in 1 month")), (91, _("in 3 months"))],
         "nav_active": "clinic", "doctors": form.fields["doctor"].queryset,

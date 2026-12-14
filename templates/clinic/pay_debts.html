@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static money %}
+{% load i18n static money l10n %}
 {% block title %}{% translate "Pay what is owed" %}{% endblock %}
 {% block mobile_title %}{% translate "Pay what is owed" %}{% endblock %}
 {% block content %}
@@ -17,7 +17,7 @@
     {% for v in visits %}
     <div class="p-row">
       <span class="p-name">{{ v.label }} · {{ v.date|date:"d.m.Y" }}<small>{% translate "left" %} {% money v.money.remaining cur %} {% translate "of" %} {% money v.money.total cur %}</small></span>
-      <input type="text" name="pay_{{ v.pk }}" class="d-line" data-left="{{ v.money.remaining }}" value="{{ v.posted }}" inputmode="decimal" autocomplete="off" aria-label="{{ v.label }}">
+      <input type="text" name="pay_{{ v.pk }}" class="d-line" data-left="{{ v.money.remaining|unlocalize }}" value="{{ v.posted }}" inputmode="decimal" autocomplete="off" aria-label="{{ v.label }}">
     </div>
     {% endfor %}
   </section>

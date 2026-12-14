@@ -51,11 +51,35 @@ def set_paid_until(value, trial=KEEP):
     return paid_until()
 
 
+def installation_id():
+    """S1: this installation's id, reported to the platform, which confirms it once. Derived one-way from the copy's
+    own SECRET_KEY, so reading the status writes nothing; a restore with the same settings is the same installation,
+    another copy (even with the same control key) answers with another id."""
+    from django.utils.crypto import salted_hmac
+
+    return salted_hmac("kartela.installation", "id").hexdigest()[:32]
+
+
 def authorised(header):
     key = settings.KARTELA_CONTROL_KEY
     if not key or not header or not header.startswith("Bearer "):
         return False
     return hmac.compare_digest(header[7:].strip().encode(), key.encode())
+
+
+def worker_seen():
+    from django.core.cache import cache
+    from redis.exceptions import RedisError
+
+    try:
+        return cache.get(f"worker-heartbeat:{installation_id()}")
+    except RedisError:
+        return None
+
+
+def owner_reference(username, key):
+    """Match the designated owner across installations without sending login names."""
+    return hmac.new(key.encode(), f"owner:{username}".encode(), "sha256").hexdigest()
 
 
 def copy_status(today=None):
@@ -74,7 +98,9 @@ def copy_status(today=None):
         "-finished_at").values_list("finished_at", flat=True).first()
     state, state_date = status(today)
     paid = paid_until()
-    last = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login").first()
+    users = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login")
+    last = users.first()
+    owners = users.filter(is_superuser=True).values_list("username", "last_login")
     package = held()  # the package received (P2b), else the one in the settings
     return {
         "clinic": ClinicSettings.get().name,
@@ -91,9 +117,15 @@ def copy_status(today=None):
         "billing": state,
         "billing_date": state_date.isoformat() if state_date else None,
         "checks": [{"name": c.name, "ok": c.ok} for c in check_connections()],
+        "worker_seen": worker_seen(),
         "weeks": [{**w, "week": w["week"].isoformat()} for w in weekly_usage(weeks=4, today=today)],
         "last_login": last.last_login.isoformat() if last else None,
         "open_notes": Feedback.objects.filter(done_at=None).count(),
+        # S1: who answers (installation), when (an old or replayed answer is refused) and whether an owner logged in
+        "installation_id": installation_id(),
+        "now": timezone.now().isoformat(),
+        "owner_logins": {owner_reference(name, settings.KARTELA_CONTROL_KEY): login.isoformat()
+                         for name, login in owners} if settings.KARTELA_CONTROL_KEY else {},
     }
 
 
@@ -126,8 +158,14 @@ def _call(clinic, path, data=None):
 
 def fetch(clinic):
     """One clinic's status, or {"error": ...}."""
+    from .secrets import decrypt
+
     try:
         result = decorate(_call(clinic, "/kartela/status/"))
+        owners = result.pop("owner_logins", {})
+        key = decrypt(clinic.token_encrypted)
+        expected = owner_reference(clinic.admin_username or "owner", key)
+        result["owner_login"] = owners.get(expected) if key and isinstance(owners, dict) else None
         result["applied"] = bool(clinic.plan and clinic.config_version
                                  and result.get("plan") == clinic.plan
                                  and result.get("config_version") == clinic.config_version
@@ -145,7 +183,8 @@ def decorate(status):
     status["totals"] = {k: sum(w.get(k, 0) for w in weeks) for k in ("patients", "visits", "receipts", "payments", "logins")}
     status["red"] = [c["name"] for c in status.get("checks") or [] if not c.get("ok")]
     for key in ("paid_until", "billing_date", "trial_until"):
-        status[key] = date.fromisoformat(status[key]) if status.get(key) else None
+        if key in status:  # S1: a missing field stays missing (not read as an explicit "none")
+            status[key] = date.fromisoformat(status[key]) if status[key] else None
     if status.get("last_login"):
         from datetime import datetime
 
@@ -199,7 +238,9 @@ def add_clinic(name, url, key, plan=""):
 
 def archive_clinic(clinic):
     clinic.archived_at = timezone.now()
-    clinic.save(update_fields=["archived_at"])
+    clinic.installation_id = ""
+    clinic.identity_confirmed_at = None
+    clinic.save(update_fields=["archived_at", "installation_id", "identity_confirmed_at"])
 
 
 def is_operator(user):
@@ -230,5 +271,6 @@ class PlatformBoundary:
         if name in {"core:home", "clinic:home"} and request.method == "GET":
             return redirect("core:clinics")
         if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package",
-                        "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps"}:
+                        "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps",
+                        "core:clinic_provisioned", "core:clinic_identity"}:
             raise Http404

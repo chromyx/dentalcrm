@@ -94,6 +94,9 @@ class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
                               verbose_name=_("visit"))
     # One press of "pay" (K04): the page sends the same key again when the answer was lost, so it is saved once.
     request_key = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
+    # Q1 closure: the visit that keyed page asked for (0 = none, credit), so a retry is compared with what was asked,
+    # not with where the money landed (a fully paid visit leaves it as credit). Null: older rows, not recorded.
+    request_visit = models.PositiveIntegerField(null=True, blank=True, editable=False)
     note = models.CharField(_("note"), max_length=200, blank=True)
     # F1 (apps/finance/ledger.py), frozen when posted: what counts on the visit, in the visit's currency; the part of
     # this payment used for it, in this payment's currency (the rest is the patient's credit); the confirmed rate

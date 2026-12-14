@@ -1,6 +1,9 @@
 from celery import shared_task
 
+from apps.core.subscription import while_active
 
+
+@while_active
 def _meta_on():
     """P2c: Meta jobs run only while Meta is in the plan (Meta needs Leads). Off = nothing fetched, nothing changed."""
     from apps.core import modules

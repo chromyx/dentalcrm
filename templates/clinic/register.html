@@ -8,6 +8,20 @@
 
 <form method="post" enctype="multipart/form-data" class="form k-form" id="k-form" data-rate="{{ rate }}">
   {% csrf_token %}
+  <input type="hidden" name="registration" value="{{ registration }}">
+  {% if choose_booking %}
+    <label>{% translate "Appointment" %}
+      <select name="booking" required>
+        <option value="">—</option>
+        {% for value, label in choices %}
+          <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+        <option value="new" {% if selected == "new" %}selected{% endif %}>{% translate "New visit" %}</option>
+      </select>
+    </label>
+  {% else %}
+    <input type="hidden" name="booking" value="{{ selected }}">
+  {% endif %}
   {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
   <div class="k-layout">
   <div class="k-main">

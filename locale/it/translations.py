@@ -2920,6 +2920,48 @@ IT.update({  # K1b merge without double bookings (2026-12-14)
 })
 
 
+IT.update({  # Q1 visit retry and paused copy (Codex texts, 2026-12-14)
+    'Kartela is paused. You can view existing patients.': 'Kartela è in pausa. Può consultare i pazienti esistenti.',
+    'Select an appointment.': 'Scelga un appuntamento.',
+    'Check the appointment and select it again.': "Controlli l'appuntamento e lo scelga di nuovo.",
+    'This form was already saved. Open the visit to review it.': 'Questo modulo è già stato salvato. Apra la visita per controllarla.',
+    'This page was already saved with another amount. Open it again to see what was saved.': 'Questa pagina è già stata salvata con un altro importo. La riapra per vedere cosa è stato salvato.',
+    'Invalid request.': 'Richiesta non valida.',
+})
+
+IT.update({  # S1 clinic onboarding readiness (2026-12-14)
+    'Registered': 'Registrata',
+    'Provisioned': 'Installata',
+    'Verified': 'Verificata',
+    'Ready': 'Pronta',
+    'The current package (v%(v)s) is confirmed by the copy': 'Il pacchetto attuale (v%(v)s) è confermato dalla copia',
+    'The trial date is confirmed by the copy': 'La data della prova è confermata dalla copia',
+    'No trial: the copy has none either': 'Nessuna prova: neanche la copia ne ha una',
+    'The clinic owner has logged in': "Il titolare della clinica ha effettuato l'accesso",
+    'Billing is active (trial or paid)': 'La fatturazione è attiva (prova o pagata)',
+    'Background worker': 'Processo in background',
+    'Every connection is working, backups and the restore test included': 'Ogni collegamento funziona, compresi i backup e la prova di ripristino',
+    'A backup succeeded after provisioning, in the last 26 hours': "Un backup è riuscito dopo l'installazione, nelle ultime 26 ore",
+    'Installed and marked as provisioned by hand': 'Installata e segnata a mano come installata',
+    'The copy answers now': 'La copia risponde adesso',
+    'It answers as the confirmed installation': "Risponde come l'installazione confermata",
+    '%(clinic)s is marked as provisioned.': '%(clinic)s è segnata come installata.',
+    'The page is out of date. Check the installation again.': "La pagina non è aggiornata. Controlli di nuovo l'installazione.",
+    'This installation was already confirmed.': 'Questa installazione era già confermata.',
+    'Another installation is already confirmed for this clinic. Nothing was changed.': "Per questa clinica è già confermata un'altra installazione. Non è stato cambiato nulla.",
+    'The copy did not answer with the installation you saw. Nothing was confirmed.': "La copia non ha risposto con l'installazione che ha visto. Non è stato confermato nulla.",
+    'This installation is already confirmed for another clinic. Nothing was confirmed.': "Questa installazione è già confermata per un'altra clinica. Non è stato confermato nulla.",
+    'Installation confirmed.': 'Installazione confermata.',
+    'Another installation answers at this address.': "A questo indirizzo risponde un'altra installazione.",
+    'What is still missing': 'Cosa manca ancora',
+    'Readiness': 'Prontezza',
+    "Registered → Provisioned → Verified → Ready. Read from the copy's answer right now; anything missing or old counts as not done.": 'Registrata → Installata → Verificata → Pronta. Letto dalla risposta della copia in questo momento; ciò che manca o è vecchio conta come non fatto.',
+    'The server is installed: mark as provisioned': 'Il server è installato: segna come installata',
+    'The copy answers as “%(name)s”, installation %(id)s.': 'La copia risponde come «%(name)s», installazione %(id)s.',
+    'This is the right clinic: confirm the installation': "È la clinica giusta: conferma l'installazione",
+    'Confirmed installation': 'Installazione confermata',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:
