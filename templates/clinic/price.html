@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static money %}
+{% load i18n static money l10n %}
 {% block title %}{% translate "Calculate the total" %}{% endblock %}
 {% block mobile_title %}{% translate "Calculate the total" %}{% endblock %}
 {% block content %}
@@ -8,7 +8,7 @@
 <h1>{% translate "Calculate the total" %}</h1>
 <p class="muted">{{ visit.date|date:"d.m.Y" }}{% if visit.doctor %} · {{ visit.doctor }}{% endif %} · {{ visit.get_pricing_display }}</p>
 
-<form method="post" class="form k-form" id="p-form" data-currency="{{ cur }}" data-paid="{{ vm.paid }}" data-total="{{ vm.total|default_if_none:0 }}">
+<form method="post" class="form k-form" id="p-form" data-currency="{{ cur }}" data-paid="{{ vm.paid|unlocalize }}" data-total="{{ vm.total|default_if_none:0|unlocalize }}">
   {% csrf_token %}<input type="hidden" name="request_key" value="{{ request_key }}">
   {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
   <div class="k-layout">

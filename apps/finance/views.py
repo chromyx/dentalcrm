@@ -3,6 +3,7 @@ import time
 from datetime import date
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -112,7 +113,9 @@ def lab_bill(request):
         request.session["lab_bill"] = {"path": bill.keep_pdf(data), "lines": [
             {**r, "date": r["date"].isoformat() if r["date"] else "", "amount": str(r["amount"])} for r in lines],
             "total": str(total) if total is not None else ""}
-        if not lines:
+        if bill.already_saved(request.session["lab_bill"]["path"]):
+            messages.warning(request, _("This lab bill was already saved as clinic costs."))
+        elif not lines:
             messages.warning(request, _("No lines could be read (a scanned bill?): type them below."))
         return redirect("finance:lab_bill")
     pending = request.session.get("lab_bill")
@@ -135,8 +138,13 @@ def lab_bill(request):
             bill_date = date.fromisoformat(request.POST.get("bill_date", ""))
         except ValueError:
             bill_date = date.today()
-        made = bill.save(rows, request.POST.get("currency", "ALL"), request.POST.get("kind") or _("Dental lab"),
-                         pending["path"], bill_date, one_cost=bool(request.POST.get("one_cost")))
+        try:
+            made = bill.save(rows, request.POST.get("currency", "ALL"), request.POST.get("kind") or _("Dental lab"),
+                             pending["path"], bill_date, one_cost=bool(request.POST.get("one_cost")))
+        except ValidationError as exc:
+            request.session.pop("lab_bill", None)
+            messages.error(request, " ".join(exc.messages))
+            return redirect("finance:costs")
         request.session.pop("lab_bill", None)
         messages.success(request, _("%(n)s clinic costs saved from the lab bill.") % {"n": len(made)})
         return redirect("finance:costs")

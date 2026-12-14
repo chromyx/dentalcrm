@@ -2157,6 +2157,27 @@ SQ.update({  # 2026-12-12: K0, pay what is owed
     'Save the payment': 'Ruaj pagesën',
 })
 
+SQ.update({  # 2026-12-14: Codex's check A5-A12
+    'Amount received %(received)s, but the lines add up to %(lines)s. Nothing was saved: make them the same.': "Shuma e marrë %(received)s, por rreshtat bëjnë %(lines)s. Nuk u ruajt asgjë: bëji të njëjta.",
+    'This lab bill was already saved as clinic costs. Nothing was saved.': 'Kjo faturë e laboratorit është ruajtur tashmë si kosto e klinikës. Nuk u ruajt asgjë.',
+    'This lab bill was already saved as clinic costs.': 'Kjo faturë e laboratorit është ruajtur tashmë si kosto e klinikës.',
+    'This e-mail from the lab is already filed.': 'Ky e-mail i laboratorit është vendosur tashmë në kartelë.',
+    'Filed on %(name)s.': 'U vendos në kartelën e %(name)s.',
+    'File the lab e-mail': 'Vendos e-mailin e laboratorit',
+    'It names no clear patient (two with that name, or the phone of another patient). Find the right one and file it there.': 'Nuk tregon qartë pacientin (dy me të njëjtin emër, ose telefoni i një pacienti tjetër). Gjeni pacientin e duhur dhe vendoseni aty.',
+    'File it here': 'Vendose këtu',
+    'Nobody found.': 'Nuk u gjet askush.',
+    'File it': 'Vendose',
+})
+
+SQ.update({  # 2026-12-12: P1 (Codex), kept here so the script does not blank them
+    'Requested plan': 'Plani i kërkuar',
+    'Applied': 'Zbatuar',
+    'Pending confirmation': 'Në pritje të konfirmimit',
+    'Reported plan': 'Plani i raportuar',
+    'Last successful backup': 'Kopja e fundit e suksesshme',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

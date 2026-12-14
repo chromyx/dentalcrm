@@ -311,18 +311,18 @@ def _add(totals, currency, amount):
 def split_amount(amount, parts, currency):
     """{doctor: amount} for one payment shared by parts (0..1 each, from work_split): whole lek and euro cents only,
     nothing lost or made up. Each doctor gets their part rounded down; the units left go one by one to the largest
-    remainders (ties: the doctor first in the list of doctors). A refund of the same amount gives back the same parts.
+    remainders (ties: the doctor added first, a rule that never changes, A9). A refund gives back the same parts.
     What the parts leave (taxi, hotel… when they add up to less than 1) stays with the clinic."""
     from decimal import ROUND_DOWN, ROUND_HALF_UP
 
     step = Decimal("1") if currency == "ALL" else CENT
     sign, amount = (-1 if amount < 0 else 1), abs(amount)
-    order = sorted(parts, key=lambda d: (getattr(d, "order", 0), getattr(d, "name", ""), getattr(d, "pk", 0)))
+    order = sorted(parts, key=lambda d: getattr(d, "pk", 0))
     target = (amount * sum(parts.values(), ZERO)).quantize(step, rounding=ROUND_HALF_UP)
     exact = {d: amount * parts[d] for d in order}
     shares = {d: exact[d].quantize(step, rounding=ROUND_DOWN) for d in order}
     left = target - sum(shares.values(), ZERO)
-    for d in sorted(order, key=lambda d: exact[d] - shares[d], reverse=True):  # stable: ties keep the doctors' order
+    for d in sorted(order, key=lambda d: exact[d] - shares[d], reverse=True):  # stable: ties keep that order
         if left < step:
             break
         shares[d] += step
@@ -381,8 +381,13 @@ def doctors_money(start=None, end=None):
 
     from .models import DoctorPayout
 
-    payments = list(_in(Payment.objects.filter(status=Payment.Status.PAID, visit__isnull=False)
-                        .select_related("visit__doctor", "person").prefetch_related("visit__items__doctor"), start, end))
+    # Every payment of all time, oldest first (A9): a doctor's money is the split of all that was paid on the visit so
+    # far, and each payment gets the difference it makes. So 501 + 501 on a 501 treatment + 501 taxi gives the doctor
+    # 501 (not 251 + 251), and a refund in a later month takes back exactly what was given.
+    payments = list(Payment.objects.filter(status=Payment.Status.PAID, visit__isnull=False)
+                    .select_related("visit__doctor", "person").prefetch_related("visit__items__doctor",
+                                                                                "visit__doctor_shares__doctor")
+                    .order_by("date", "pk"))
     own = own_doctors({p.person_id for p in payments})
     doctors = {d.pk: d for d in Doctor.objects.all()}
     rows = {pk: {"doctor": d, "patients": set(), "received": {}, "paid": {}, "owes": {}, "owed": {}}
@@ -390,15 +395,28 @@ def doctors_money(start=None, end=None):
     debts = {}  # (from doctor id, to doctor id) -> {currency: amount}
     from apps.quotations.totals import rnd
 
+    splits, so_far = {}, {}  # visit id -> work_split; (visit id, currency) -> (paid so far, {doctor: part}, {doctor: owed})
     for p in payments:
-        paid = -p.amount if p.kind == Payment.Kind.REFUND else p.amount
-        for doctor, signed in split_amount(paid, work_split(p.visit), p.currency).items():
+        key = (p.visit_id, p.currency)
+        if p.visit_id not in splits:
+            splits[p.visit_id] = work_split(p.visit)
+        total, before, owed_before = so_far.get(key, (ZERO, {}, {}))
+        total += -p.amount if p.kind == Payment.Kind.REFUND else p.amount
+        now = split_amount(total, splits[p.visit_id], p.currency)
+        owner, pct = own.get(p.person_id), p.person.referral_pct
+        owed_now = {d: rnd(a * pct / 100, p.currency) for d, a in now.items()  # whole lek / cents
+                    if pct and owner and owner != d.pk}
+        so_far[key] = (total, now, owed_now)
+        if start and not start <= p.date <= end:
+            continue
+        for doctor in set(now) | set(before):
+            signed = now.get(doctor, ZERO) - before.get(doctor, ZERO)
             row = rows[doctor.pk]
             row["patients"].add(p.person_id)
             _add(row["received"], p.currency, signed)
-            owner, pct = own.get(p.person_id), p.person.referral_pct
-            if pct and owner and owner != doctor.pk:  # whole lek / cents, like every other amount
-                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, rnd(signed * pct / 100, p.currency))
+            owed = owed_now.get(doctor, ZERO) - owed_before.get(doctor, ZERO)
+            if owed:
+                _add(debts.setdefault((doctor.pk, owner), {}), p.currency, owed)
     for payout in _in(DoctorPayout.objects.all(), start, end):
         if payout.from_doctor_id is None:
             _add(rows[payout.to_doctor_id]["paid"], payout.currency, payout.amount)

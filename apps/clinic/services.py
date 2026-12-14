@@ -170,16 +170,21 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
 
 
 @transaction.atomic
-def pay_visits(person, amounts, *, method=Payment.Method.CASH, date=None, request_key=None):
+def pay_visits(person, amounts, *, method=Payment.Method.CASH, date=None, request_key=None, received=None):
     """One payment shared between the patient's visits that still owe (K06): amounts {visit: amount}. All or nothing:
-    a line over what is left on its visit saves no line. Each visit gets its own Payment (same key + visit), so the
-    visit, the patient's balance and the doctors' money all read it. Sent again with the same key: saved once."""
+    a line over what is left on its visit (also one another user closed meanwhile) saves no line, and so does an
+    amount received {currency: amount} that the lines do not add up to (A11). Each visit gets its own Payment (same
+    key + visit), so the visit, the patient's balance and the doctors' money all read it. Sent again with the same
+    key, even at the same moment: saved once, and the second answer is the first one's payments (A10)."""
     from apps.finance.services import visit_money
 
-    if request_key and Payment.objects.filter(request_key__startswith=f"{request_key}:").exists():
-        return []
+    # Lock first, then look for the key: a second press waits here until the first is saved, then finds it.
     visits = {v.pk: v for v in Visit.objects.select_for_update().filter(person=person, pk__in=[v.pk for v in amounts])}
-    made = []
+    if request_key:
+        done = list(Payment.objects.filter(request_key__startswith=f"{request_key}:"))
+        if done:
+            return done
+    made, lines = [], {}
     for visit_ref, amount in sorted(amounts.items(), key=lambda kv: kv[0].pk):
         if not amount:
             continue
@@ -189,9 +194,16 @@ def pay_visits(person, amounts, *, method=Payment.Method.CASH, date=None, reques
         if amount < 0 or money["remaining"] is None or amount > money["remaining"]:
             raise ValidationError(_("%(visit)s: the amount is more than what is left to pay (%(left)s).") % {
                 "visit": visit.label, "left": format_money(money["remaining"] or Decimal("0"), currency, "sq")})
+        lines[currency] = lines.get(currency, Decimal("0")) + amount
         made.append(Payment.objects.create(person=person, visit=visit, amount=amount, currency=currency, method=method,
                                            date=date or timezone.localdate(), is_sample=person.is_sample,
                                            request_key=f"{request_key}:{visit.pk}" if request_key else None))
+    for currency, amount in (received or {}).items():
+        if amount is not None and amount != lines.get(currency, Decimal("0")):
+            raise ValidationError(_("Amount received %(received)s, but the lines add up to %(lines)s. Nothing was "
+                                    "saved: make them the same.") % {
+                "received": format_money(amount, currency, "sq"),
+                "lines": format_money(lines.get(currency, Decimal("0")), currency, "sq")})
     if not made:
         raise ValidationError(_("Write how much goes to at least one visit."))
     return made

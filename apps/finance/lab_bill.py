@@ -6,8 +6,10 @@ import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from apps.core.storage import private_storage
 
@@ -74,9 +76,16 @@ def keep_pdf(data):
     return path
 
 
+def already_saved(pdf_path):
+    return ClinicCost.objects.filter(document=pdf_path, archived_at__isnull=True).exists()
+
+
 @transaction.atomic
 def save(rows, currency, kind, pdf_path, bill_date, one_cost=False):
-    """One clinic cost per checked line, or one for the whole bill. Returns the costs."""
+    """One clinic cost per checked line, or one for the whole bill. Returns the costs. The same PDF (same content,
+    also when the lab sends it again) is saved as costs only once (A6)."""
+    if pdf_path and already_saved(pdf_path):
+        raise ValidationError(_("This lab bill was already saved as clinic costs. Nothing was saved."))
     rows = [r for r in rows if r["amount"]]
     if one_cost:
         rows = [{"date": bill_date, "amount": sum(r["amount"] for r in rows),

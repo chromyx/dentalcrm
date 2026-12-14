@@ -7,6 +7,7 @@ in docs/PLAN_KLINIKA.md. Tests replace `meta.post`, so nothing here talks to Met
 
 from datetime import timedelta
 
+from django.db import transaction
 from django.utils import timezone
 
 from apps.audit import recorder
@@ -19,6 +20,20 @@ from .models import WhatsAppMessage, WhatsAppSettings
 
 LATE_DAYS = 2  # a reminder missed while the server was down still goes up to 2 days late, never older ones
 MAX_TRIES = 3
+SENDING = "sending"  # claimed before Meta is asked; left like this only if the run stopped mid-way: never sent again
+
+
+def _claim(follow_up, phone, template):
+    """Mark the reminder as being sent before Meta is asked (A7): a second run at the same moment waits on the lock,
+    then sees the mark and skips it. Returns the WhatsAppMessage, or None when it is sent, being sent, or out of tries."""
+    with transaction.atomic():
+        FollowUp.objects.select_for_update().filter(pk=follow_up.pk).first()
+        message = WhatsAppMessage.objects.filter(follow_up=follow_up).first() or WhatsAppMessage(follow_up=follow_up)
+        if message.ok or message.error == SENDING or message.tries >= MAX_TRIES:
+            return None
+        message.phone, message.template, message.tries, message.error = phone, template, message.tries + 1, SENDING
+        message.save()
+        return message
 
 
 def send_template(config, phone, template, params):
@@ -52,7 +67,7 @@ def send_due_reminders():
     today = timezone.localdate()
     due = (FollowUp.objects.filter(rule_key__startswith="klinika", status=FollowUp.Status.OPEN,
                                    due_on__gte=today - timedelta(days=LATE_DAYS), due_on__lte=today)
-           .exclude(person__phone="").exclude(whatsapp_message__ok=True)
+           .exclude(person__phone="").exclude(whatsapp_message__ok=True).exclude(whatsapp_message__error=SENDING)
            .exclude(whatsapp_message__tries__gte=MAX_TRIES).select_related("person"))
     sent = 0
     with recorder.system():  # the CRM's own work stays out of the history
@@ -62,8 +77,9 @@ def send_due_reminders():
                 continue
             field, params = what
             template, phone = getattr(config, field), follow_up.person.phone
-            message = WhatsAppMessage.objects.filter(follow_up=follow_up).first() or WhatsAppMessage(follow_up=follow_up)
-            message.phone, message.template, message.tries = phone, template, message.tries + 1
+            message = _claim(follow_up, phone, template)
+            if message is None:
+                continue
             try:
                 message.message_id = send_template(config, phone, template, params)
             except meta.MetaError as exc:

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "File the lab e-mail" %}{% endblock %}
+{% block mobile_title %}{% translate "File the lab e-mail" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
+<h1>{% translate "File the lab e-mail" %}</h1>
+<section class="card">
+  <p><strong>{{ record.subject|default:"—" }}</strong> · {{ record.received_at|date:"d.m H:i" }}</p>
+  <p class="muted small">{% translate "It names no clear patient (two with that name, or the phone of another patient). Find the right one and file it there." %}</p>
+  <form method="get" class="filters" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name or phone' %}" aria-label="{% translate 'Name or phone' %}" autocomplete="off">
+    <button class="btn" type="submit">{% translate "Find" %}</button>
+  </form>
+  {% for p in found %}
+    <form method="post" class="work-row">{% csrf_token %}
+      <div class="row-main"><strong>{{ p.display_name }}</strong><span class="muted small">{{ p.phone }}</span></div>
+      <div class="row-actions" style="margin-left:auto">
+        <a class="btn small" href="{% url 'people:detail' p.pk %}" target="_blank" rel="noopener">{% translate "File" %}</a>
+        <button class="btn primary small" name="person" value="{{ p.pk }}">{% translate "File it here" %}</button>
+      </div>
+    </form>
+  {% empty %}
+    <p class="muted">{% translate "Nobody found." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

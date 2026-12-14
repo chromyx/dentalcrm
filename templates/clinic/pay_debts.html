@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static money %}
+{% load i18n static money l10n %}
 {% block title %}{% translate "Pay what is owed" %}{% endblock %}
 {% block mobile_title %}{% translate "Pay what is owed" %}{% endblock %}
 {% block content %}
@@ -7,17 +7,17 @@
 <h1>{% translate "Pay what is owed" %}</h1>
 <form method="post" class="form card" id="d-form">
   {% csrf_token %}<input type="hidden" name="request_key" value="{{ request_key }}">
-  {% for cur, visits in currencies %}
+  {% for cur, visits, typed in currencies %}
   <section class="d-cur" data-currency="{{ cur }}">
     <div class="field">
       <label for="d-total-{{ cur }}">{% translate "Amount received" %} ({{ cur }})</label>
-      <input type="text" id="d-total-{{ cur }}" class="d-total" inputmode="decimal" autocomplete="off">
+      <input type="text" id="d-total-{{ cur }}" name="received_{{ cur }}" class="d-total" value="{{ typed }}" inputmode="decimal" autocomplete="off">
       <small class="muted">{% translate "It is shared from the oldest visit on; change any line before saving." %}</small>
     </div>
     {% for v in visits %}
     <div class="p-row">
       <span class="p-name">{{ v.label }} · {{ v.date|date:"d.m.Y" }}<small>{% translate "left" %} {% money v.money.remaining cur %} {% translate "of" %} {% money v.money.total cur %}</small></span>
-      <input type="text" name="pay_{{ v.pk }}" class="d-line" data-left="{{ v.money.remaining }}" value="{{ v.posted }}" inputmode="decimal" autocomplete="off" aria-label="{{ v.label }}">
+      <input type="text" name="pay_{{ v.pk }}" class="d-line" data-left="{{ v.money.remaining|unlocalize }}" value="{{ v.posted }}" inputmode="decimal" autocomplete="off" aria-label="{{ v.label }}">
     </div>
     {% endfor %}
   </section>

@@ -2277,6 +2277,27 @@ IT.update({  # 2026-12-12: K0, pay what is owed
     'Save the payment': 'Salva il pagamento',
 })
 
+IT.update({  # 2026-12-14: Codex's check A5-A12
+    'Amount received %(received)s, but the lines add up to %(lines)s. Nothing was saved: make them the same.': "Importo ricevuto %(received)s, ma le righe fanno %(lines)s. Non è stato salvato nulla: rendili uguali.",
+    'This lab bill was already saved as clinic costs. Nothing was saved.': 'Questa fattura del laboratorio è già stata salvata come costi della clinica. Non è stato salvato nulla.',
+    'This lab bill was already saved as clinic costs.': 'Questa fattura del laboratorio è già stata salvata come costi della clinica.',
+    'This e-mail from the lab is already filed.': 'Questa e-mail del laboratorio è già stata archiviata.',
+    'Filed on %(name)s.': 'Archiviata nella cartella di %(name)s.',
+    'File the lab e-mail': "Archivia l'e-mail del laboratorio",
+    'It names no clear patient (two with that name, or the phone of another patient). Find the right one and file it there.': "Non indica un paziente chiaro (due con quel nome, o il telefono di un altro paziente). Trova quello giusto e archiviala lì.",
+    'File it here': 'Archivia qui',
+    'Nobody found.': 'Nessuno trovato.',
+    'File it': 'Archivia',
+})
+
+IT.update({  # 2026-12-12: P1 (Codex), kept here so the script does not blank them
+    'Requested plan': 'Piano richiesto',
+    'Applied': 'Applicato',
+    'Pending confirmation': 'In attesa di conferma',
+    'Reported plan': 'Piano segnalato',
+    'Last successful backup': 'Ultimo backup riuscito',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

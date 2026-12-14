@@ -11,6 +11,7 @@ urlpatterns = [
     path("klinika/new/<int:person_pk>/", views.visit_new, name="register_for"),
     path("klinika/visit/<int:pk>/price/", views.price, name="price"),
     path("klinika/patient/<int:person_pk>/pay/", views.pay_debts, name="pay_debts"),
+    path("klinika/lab/<int:pk>/", views.lab_file, name="lab_file"),
     path("klinika/receipt/<int:pk>/", views.receipt, name="receipt"),
     path("klinika/receipt/<int:pk>/80mm/", views.receipt_80mm, name="receipt_80mm"),
     path("klinika/receipt/<int:pk>/a4.pdf", views.invoice_pdf, name="invoice_pdf"),

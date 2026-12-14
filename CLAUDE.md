@@ -146,8 +146,9 @@ One product, DREAM = pilot 001. The shared plan, acceptance tests and the indepe
 `docs/kartela/` (ROADMAP.md, PROVAT.md, KONTROLLI.md); **who holds the pen is in `docs/kartela/DOREZIMI.md`**.
 Only one AI writes to the repo at a time; the other reads, reproduces and verifies. Codex works on `chatgpt/*` branches
 and opens PRs that Claude reviews and merges. Codex leads P1, L1, F2, N1, Q1, U1; Claude leads K0, P2, F1, F3, K1, L2,
-R1. No direct change to production. **K0 handed over at `d4291a7`; the pen is now Codex's (P1). Claude does not start
-P1 or the redesign.**
+R1. No direct change to production. **K0 handed over at `d4291a7`; P1 (Codex) merged by the owner (PR #2, `955e45d`).
+2026-12-14: Claude fixed Codex's open findings A5–A12 at the owner's request; the pen is Codex's to check them
+(`docs/kartela/DOREZIMI.md`, last entry). Claude starts P2 only after Codex's verdict.**
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -165,6 +166,16 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+- **2026-12-14** — Owner: "Codex found problems, fix v1 and v2, Codex will check; check the roadmap addition and the
+  independent regression test". Pulled develop (P1 merged as PR #2). Checked Codex's roadmap addition ("Shtesa të
+  pronarit", proposals only, nothing to build yet) and its K04 test with two PostgreSQL connections (sound). Fixed the
+  open findings in `docs/kartela/KONTROLLI.md`: **v2** A9 doctors' money split over everything paid on the visit so far
+  (instalments and refunds add up), A10 lock before the retry check in `pay_visits`, A11 "Amount received" sent and
+  checked on the server, A12 numbers for the page scripts without a decimal comma; **v1** A5 lab mail (phone + other
+  name = ambiguous; ambiguous mail kept privately and filed by hand, `clinic:lab_file`), A6 the same lab bill saved
+  once, A7 WhatsApp reminder marked before Meta is asked. Tests `apps/clinic/tests/test_codex_a5_a12.py` (failed before,
+  pass after); 649 tests. Also: P1's IT/SQ texts lived only in the .po files and the translation script blanked them; moved into
+  `translations.py`. Hand-over in DOREZIMI.md; pen to Codex.
 - **2026-12-12 (owner's Klinika notes)** — Klinika: new step **3 Other costs** before Pagesa (Taxi / Food / Hotel /
   Other buttons, own price; `VisitItem.is_extra`, visits 0006; `clinic.forms.extra_rows`): counted in the total and
   printed on the receipt, but never a doctor's work (`finance.services.work_split` leaves their part with the clinic,

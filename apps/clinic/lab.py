@@ -11,12 +11,15 @@ from email.header import decode_header, make_header
 from email.utils import parseaddr
 
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.audit import recorder
+from apps.core.storage import private_storage
 
 from .models import LabMailbox, LabMessage
 
@@ -32,13 +35,19 @@ def find_patient(subject):
     from apps.people.models import Person
     from apps.people.services import normalize_phone
 
-    phone = normalize_phone(" ".join(re.findall(r"[+\d][\d ]{7,}", subject))) if re.search(r"\d{6}", subject) else ""
+    try:  # a number that is no phone (an order number) must not stop the e-mail from being filed
+        phone = normalize_phone(" ".join(re.findall(r"[+\d][\d ]{7,}", subject))) if re.search(r"\d{6}", subject) else ""
+    except ValidationError:
+        phone = ""
     words = [w for w in re.findall(r"[^\W\d_]+", subject) if len(w) > 1 and w.lower() not in {"re", "fw", "fwd", "scan", "ceph"}]
     people = Person.objects.filter(merged_into__isnull=True)
     if phone:
         by_phone = list(people.filter(Q(phone=phone) | Q(phone_alt=phone))[:2])
         if len(by_phone) == 1:
-            return by_phone[0], False
+            one, text = by_phone[0], subject.lower()
+            if len(words) < 2 or (one.first_name.lower() in text and one.last_name.lower() in text):
+                return one, False
+            return None, True  # the phone says one patient, the name another: never guessed (A5)
     if len(words) < 2:
         return None, False
     match = Q()
@@ -58,8 +67,6 @@ def verified(msg):
 @transaction.atomic
 def file_message(raw):
     """Handle one e-mail (bytes). Returns the LabMessage, or None when it was handled before or is not from the lab."""
-    from apps.documents.models import Document
-    from apps.documents.services import store, store_link
     from apps.people.models import Person
     from apps.people.services import make_patient
 
@@ -79,9 +86,41 @@ def file_message(raw):
             make_patient(person)
             new_file = True
     record = LabMessage.objects.create(message_id=message_id, subject=subject, person=person, new_file=new_file)
-    if person is None:
+    if person is None:  # kept whole until a person picks the patient (Klinika → the lab row → File it), never lost (A5)
+        private_storage().save(held_path(record), ContentFile(raw))
         return record
-    note = "From the lab" + (": check the details" if new_file else "")
+    _file_parts(record, msg, person, "From the lab" + (": check the details" if new_file else ""))
+    return record
+
+
+def held_path(record):
+    return f"lab-mail/{record.pk}.eml"
+
+
+def held(record):
+    """True while the e-mail waits for a person to pick its patient."""
+    return record.person_id is None and private_storage().exists(held_path(record))
+
+
+@transaction.atomic
+def file_on(record, person):
+    """File a held e-mail on the patient a person picked."""
+    record = LabMessage.objects.select_for_update().get(pk=record.pk)
+    if not held(record):
+        raise ValidationError(_("This e-mail from the lab is already filed."))
+    with private_storage().open(held_path(record)) as f:
+        msg = email.message_from_bytes(f.read())
+    record.person = person
+    _file_parts(record, msg, person, "From the lab")
+    transaction.on_commit(lambda: private_storage().delete(held_path(record)))
+    return record
+
+
+def _file_parts(record, msg, person, note):
+    """Attachments into Documents → X-rays and scans, links as links; counts them on the record and saves it."""
+    from apps.documents.models import Document
+    from apps.documents.services import store, store_link
+
     for part in msg.walk():
         name = part.get_filename()
         if name and not part.is_multipart():
@@ -95,10 +134,9 @@ def file_message(raw):
         elif part.get_content_type() in ("text/plain", "text/html") and not name:
             body = part.get_payload(decode=True) or b""
             for url in dict.fromkeys(LINK.findall(body.decode(part.get_content_charset() or "utf-8", "replace"))):
-                store_link(person, url.rstrip(".,)"), Document.Folder.XRAY, title=subject[:100], notes=note[:250])
+                store_link(person, url.rstrip(".,)"), Document.Folder.XRAY, title=record.subject[:100], notes=note[:250])
                 record.links += 1
     record.save()
-    return record
 
 
 def read_mailbox():

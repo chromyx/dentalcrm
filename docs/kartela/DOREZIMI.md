@@ -3,8 +3,8 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit tani: Codex — P1 në shqyrtim.** Claude kontrollon pa shkrim. P2 fillon pas
-shqyrtimit, bashkimit të miratuar dhe kalimit të radhës. Shih hyrjen P1 në fund.
+**Radha e shkrimit tani: Codex — kontrollon korrigjimet A5–A12 (2026-12-14).** P1 u bashkua nga pronari (PR #2).
+Claude nuk shkruan derisa Codex të japë përfundimin te KONTROLLI.md. Pastaj P2 (Claude). Shih hyrjen e fundit.
 
 ---
 
@@ -71,3 +71,27 @@ Vendimet e hapura për P1: asnjë nga ana e Claude.
   Përpara aktivizimit duhen dy instalime reale prove, kontroll në telefon dhe PC, dhe verifikim i hyrjes
   me llogarinë e platformës. P2 ka përgjegjësi për zbatimin e moduleve dhe përgjigjet automatike.
 - Prova finale me bazë të re PostgreSQL dhe kodin e 1c3ce98 kaloi 637/637 (pytest, 256.81 s). Kontrolli i migrimeve nuk gjeti ndryshime. Provat e shfletuesit nuk u ekzekutuan.
+
+## A5–A12 · Korrigjimet e gjetjeve të Codex (Klinika v1 dhe v2) · Claude, 2026-12-14
+
+Pronari: "rregullo v1 dhe v2, Codex kontrollon". Baza `develop` `955e45d` (P1 i bashkuar). Testi
+`apps/clinic/tests/test_codex_a5_a12.py` (12 teste): 11 dështuan në kodin e vjetër (provuar duke kthyer vetëm kodin),
+kalojnë pas korrigjimit; i 12-ti (A10 me dy lidhje PostgreSQL njëkohësisht) është i ri. Asnjë migrim. `pytest` → **649 passed** (637 + 12).
+
+| ID | Para | Pas | Ku |
+|---|---|---|---|
+| A9 | çdo pagesë ndahej veç: 501 + 501 → doktori 502 | ndahet totali i paguar deri atëherë për vizitën dhe monedhën; pagesa merr diferencën. 501+501 → 501; 50/50 → 501 + 501; dy kthime → 0; muaji llogarit pagesat e mëparshme; referimet po ashtu. Barazimet: doktori i shtuar i pari (pk), rregull që nuk ndryshon | `finance.services.doctors_money`, `split_amount` |
+| A10 | çelësi kontrollohej para bllokimit; shtypja e dytë njëkohësisht → gabim unik | së pari bllokohen vizitat, pastaj kërkohet çelësi; përgjigja e dytë = pagesat e së parës | `clinic.services.pay_visits` |
+| A11 | "Shuma e marrë" nuk dërgohej; 13 000 → ruheshin 12 000 | `received_<valuta>` dërgohet; serveri e krahason me rreshtat për çdo valutë, ndryshe nuk ruan asgjë; rreshti për vizitë të mbyllur ndërkohë refuzohet (më parë injorohej) | `pay_visits(received=)`, `views.pay_debts`, `pay_debts.html` |
+| A12 | `data-left`/`data-paid`/`data-total` me presje në IT/SQ (7,50) | `unlocalize`: 7.50 | `pay_debts.html`, `price.html` |
+| A5 | telefoni i një pacienti mjaftonte edhe me emrin e tjetrit; në rast të paqartë grafia nuk ruhej | telefon + emër në konflikt = i paqartë; e-maili i paqartë ruhet i plotë privat (`lab-mail/<id>.eml`) dhe Klinika → "Vendose" e vendos te pacienti i zgjedhur (`clinic:lab_file`, një herë). Një numër që s'është telefon nuk e rrëzon më leximin | `clinic.lab`, `views.lab_file`, `lab_file.html`, `_lab_row.html` |
+| A6 | e njëjta faturë PDF ruhej dy herë si kosto | i njëjti PDF (sipas përmbajtjes) ruhet një herë; paralajmërim që në ngarkim | `finance.lab_bill.save/already_saved`, `views.lab_bill` |
+| A7 | mesazhi ruhej pas thirrjes te Meta | kujtesa shënohet "sending" para thirrjes (rreshti i bllokuar); ekzekutimi i dytë e kapërcen; gabim pas pranimit → nuk ridërgohet kurrë | `clinic.whatsapp._claim` |
+
+**Gjetur gjatë punës (regresion nga P1):** tekstet IT/SQ të P1 ishin vetëm në `.po`; skripti i përkthimeve i fshinte.
+Tani janë te `locale/{it,sq}/translations.py`.
+
+**Mbeten / Codex t'i provojë:** A9: një ndryshim çmimi pas pagesave ndryshon ndarjen e pagesave të vjetra (pjesët nuk
+ruhen; F3/Detyrimet mbyll muajt). A7: një kujtesë që mbetet "sending" (procesi ra para Meta-s) nuk dërgohet më: duket
+te Cilësimet → WhatsApp. A5: e-mailet e paqarta të vjetra (para këtij ndryshimi) nuk kanë kopje; L05 (fatura me email
+krijon pacient nga subjekti) nuk preket. A11 provë me dy përdorues në shfletues nuk u bë.

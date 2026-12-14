@@ -39,13 +39,7 @@ def home(request):
     """Klinika: the big "new patient" button, finding a patient who has been here before, today's appointments, due
     check-up reminders and today's receipts."""
     q = request.GET.get("q", "").strip()
-    found = []
-    if len(q) >= 2:
-        words = Q()
-        for word in q.split():
-            words &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__contains=word)
-        found = visible_people(request, Person.objects.filter(words, merged_into__isnull=True))
-        found = found.order_by("last_name", "first_name")[:15]
+    found = _search(request, q)
     receipts = list(visible_people(request, services.today_receipts(), "visit__person__"))
     for r in receipts:
         r.remaining = r.visit.total - services.paid_for(r.visit)
@@ -63,6 +57,38 @@ def home(request):
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
                                                 "rate_old": rate_old, "lab": lab, "awaiting": awaiting})
+
+
+def _search(request, q):
+    """Up to 15 people this user may see whose name or phone has every word of q."""
+    if len(q) < 2:
+        return []
+    words = Q()
+    for word in q.split():
+        words &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__contains=word)
+    return visible_people(request, Person.objects.filter(words, merged_into__isnull=True)).order_by("last_name", "first_name")[:15]
+
+
+def lab_file(request, pk):
+    """An e-mail from the lab that named no clear patient (two with that name, or the phone of another one): a person
+    searches and files it on the right patient (A5, PROVAT L04)."""
+    from . import lab
+
+    record = get_object_or_404(LabMessage, pk=pk)
+    if request.method == "POST":
+        person = person_for(request, request.POST.get("person") or 0)
+        try:
+            lab.file_on(record, person)
+        except ValidationError as exc:
+            messages.error(request, errors_text(exc))
+            return redirect("clinic:home")
+        messages.success(request, _("Filed on %(name)s.") % {"name": person.display_name})
+        return redirect(reverse("people:detail", args=[person.pk]) + "?tab=documents")
+    if not lab.held(record):
+        return redirect("clinic:home")
+    q = request.GET.get("q", " ".join(w for w in record.subject.split() if not any(ch.isdigit() for ch in w)))
+    return render(request, "clinic/lab_file.html", {"record": record, "q": q, "found": _search(request, q.strip()),
+                                                    "nav_active": "clinic"})
 
 
 def _whatsapp(follow_up, clinic):
@@ -225,26 +251,26 @@ def price(request, pk):
 def pay_debts(request, person_pk):
     """One payment shared between the visits that still owe (K06): each visit's line is filled oldest first from the
     amount received, and can be changed; all lines are saved together or none."""
-    from decimal import Decimal
-
     from apps.finance.services import visit_money
 
     person = person_for(request, person_pk)
-    visits = []
+    visits, every = [], {}
     for v in person.visits.filter(archived_at__isnull=True).select_related("quotation_version").prefetch_related(
             "items", "payments").order_by("date", "number"):
-        v.money = visit_money(v)
+        v.money, every[v.pk] = visit_money(v), v
         if v.money["remaining"]:
             v.posted = request.POST.get(f"pay_{v.pk}", "")  # a refused save shows the lines as typed
             visits.append(v)
     form = PayDebtsForm(request.POST or None)
     if request.method == "POST":
-        amounts, wrong = posted_amounts(request.POST, "pay_", [v.pk for v in visits])
-        if form.is_valid() and not wrong:
+        # every posted line counts, also one for a visit another user closed meanwhile: the service refuses it (A11)
+        amounts, wrong = posted_amounts(request.POST, "pay_", list(every))
+        received, wrong_received = posted_amounts(request.POST, "received_", ["EUR", "ALL"])
+        if form.is_valid() and not wrong and not wrong_received:
             try:
-                services.pay_visits(person, {v: amounts.get(v.pk) or Decimal("0") for v in visits},
+                services.pay_visits(person, {every[pk]: a for pk, a in amounts.items() if a},
                                     method=form.cleaned_data["method"], date=form.cleaned_data["date"],
-                                    request_key=request.POST.get("request_key", "")[:40] or None)
+                                    request_key=request.POST.get("request_key", "")[:40] or None, received=received)
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -255,7 +281,8 @@ def pay_debts(request, person_pk):
     currencies = {}
     for v in visits:
         currencies.setdefault(v.amount_currency, []).append(v)
-    return render(request, "clinic/pay_debts.html", {"person": person, "form": form, "currencies": sorted(currencies.items()),
+    currencies = [(cur, vs, request.POST.get(f"received_{cur}", "")) for cur, vs in sorted(currencies.items())]
+    return render(request, "clinic/pay_debts.html", {"person": person, "form": form, "currencies": currencies,
                                                      "request_key": uuid.uuid4().hex, "nav_active": "patients"})
 
 
