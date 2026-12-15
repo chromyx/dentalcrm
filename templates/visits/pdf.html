@@ -1,55 +1,41 @@
-{% load i18n money %}<!doctype html>
-<html lang="{{ pdf_lang }}">
-<head>
-<meta charset="utf-8">
+{% load i18n money paper %}{% branding clinic logo as paper %}<!doctype html>
+<html lang="{{ pdf_lang }}"><head><meta charset="utf-8">
 <title>{% visit_label visit.number %}</title>
 <style>
-  @page {
-    size: A4; margin: 14mm 14mm 18mm 14mm;
-    @bottom-center { content: element(footer); }
-    @bottom-right { content: counter(page) " / " counter(pages); font-family: "DejaVu Sans", sans-serif; font-size: 7pt; color: #9a9a9a; }
-  }
-  :root { --head: {{ clinic.pdf_header_color }}; --section: {{ clinic.pdf_section_color }}; --total: {{ clinic.pdf_total_color }}; --ink: #2b2b2b; --line: #ead9dd; --muted: #8a7f81; }
-  * { box-sizing: border-box; }
-  body { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: var(--ink); margin: 0; line-height: 1.4; }
-  .footer { position: running(footer); text-align: center; font-size: 7pt; color: #9a9a9a; }
-  .head { text-align: center; margin-bottom: 14px; }
-  .head img { max-height: 24mm; max-width: 90mm; }
-  .head .clinic { font-size: 9pt; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
-  h1 { color: var(--head); font-size: 17pt; margin: 14px 0 2px; letter-spacing: .02em; text-transform: uppercase; }
-  .subtitle { font-size: 9pt; }
-  .patient { margin: 14px 2px 10px; font-size: 10pt; }
-  .patient small { display: block; color: var(--muted); font-size: 7.5pt; margin-top: 2px; }
-  table { width: 100%; border-collapse: collapse; }
-  .lines { table-layout: fixed; margin-top: 4px; }
-  .lines th { background: var(--section); text-align: left; font-size: 7pt; padding: 8px 6px; border: 1px solid var(--line); text-transform: uppercase; }
-  .lines td { padding: 7px 6px; border: 1px solid var(--line); vertical-align: top; font-size: 7.5pt; }
-  .lines tr:nth-child(even) td { background: #f9f5f4; }
-  .lines tr { break-inside: avoid; }
-  .lines .t { width: 20%; } .lines .n { width: 8%; } .lines .p { width: 15%; } .lines .a { width: 15%; }
-  .r { text-align: right; }
-  .total { margin-top: 8px; break-inside: avoid; }
-  .total td { padding: 7px 9px; border: 1px solid var(--line); background: #f9f5f4; }
-  .total td.amt { width: 32%; text-align: right; font-weight: bold; }
-  .total tr.grand td { background: var(--total); font-weight: bold; text-transform: uppercase; }
-  .total tr.grand td.amt { color: var(--head); font-size: 15pt; text-transform: none; }
-  .section { margin-top: 12px; border: 1px solid var(--line); break-inside: avoid; }
-  .section h2 { margin: 0; background: var(--section); color: var(--head); font-size: 9.5pt; padding: 8px 10px; text-transform: uppercase; }
-  .section .body { padding: 8px 10px; white-space: pre-line; }
-</style>
-</head>
-<body>
-<div class="footer">{{ clinic.name }}{% if clinic.address %} · {{ clinic.address|linebreaksbr|striptags }}{% endif %}{% if clinic.phone %} · {{ clinic.phone }}{% endif %}{% if clinic.email %} · {{ clinic.email }}{% endif %}{% if clinic.website %} · {{ clinic.website }}{% endif %}</div>
-
-<div class="head">
-  {% if logo %}<img src="{{ logo }}" alt="{{ clinic.name }}">{% else %}<div class="clinic">{{ clinic.name }}</div>{% endif %}
-  <h1>{% if done %}{% translate "Treatments carried out" %}{% else %}{% translate "Planned treatments" %}{% endif %}</h1>
-  <div class="subtitle">{% visit_label visit.number %}{% if visit.date %} · {{ visit.date|date:"d.m.Y" }}{% if visit.end_date and visit.end_date != visit.date %} – {{ visit.end_date|date:"d.m.Y" }}{% endif %}{% endif %}</div>
-</div>
-
-<div class="patient">{% translate "PATIENT" %}: {{ person.full_name|default:person.display_name }}
-  <small>{% if visit.quotation_version %}{% translate "Ref." %} {{ visit.quotation_version.display_ref }} · {% endif %}{% translate "printed on" %} {{ printed_on|date:"d.m.Y" }}</small></div>
-
+@page {size:A4;margin:14mm 14mm 18mm;@bottom-left{content:element(footer);width:145mm}
+@bottom-right{content:counter(page) " / " counter(pages);font:7pt Inter;color:#4a5463}}
+{% include "quotations/_paper.css" %}
+* {box-sizing:border-box}
+table {width:100%;border-collapse:collapse}
+.lines {table-layout:fixed;margin-top:6mm}
+.lines th {text-align:left;background:#0f1d2e;color:white;font-size:8pt;padding:8pt 5pt}
+.lines td {border-bottom:.6pt solid #e3e6eb;padding:8pt 5pt;vertical-align:top;font-size:8.5pt;overflow-wrap:anywhere}
+.lines tr {break-inside:avoid}
+.lines .t {width:18%}.lines .n {width:9%}.lines .p,.lines .a {width:17%}
+.lines .r,.amt {text-align:right}
+.total {width:57%;margin:12pt 0 0 auto;break-inside:avoid}
+.total td {padding:7pt;border-bottom:.6pt solid #e3e6eb}
+.grand {background:#f3eaea;font-weight:700}
+.grand .amt {background:#0f1d2e;color:white;font-size:13pt}
+.section {margin-top:18pt}
+.section h2 {background:#f5f6f8;padding:5pt;font-size:10pt}
+.body {white-space:pre-line;overflow-wrap:anywhere}
+</style></head><body>
+<div class="footer">{{ clinic.name }} · {% visit_label visit.number %} · {% translate "printed on" %} {{ printed_on|date:"d.m.Y" }}</div>
+{% include "quotations/_mast.html" %}
+<div class="title-bar">{% if done %}{% translate "Treatments carried out" %}{% else %}{% translate "Planned treatments" %}{% endif %}</div>
+<table class="top"><tr><td class="brand">
+{% include "quotations/_issuer.html" %}
+<div class="issuer">{{ clinic.address|linebreaksbr }}{% if clinic.phone %}<br>{{ clinic.phone }}{% endif %}</div>
+</td><td><table class="facts">
+<tr><th>{% translate "Patient" %}</th><td>{{ person.full_name|default:person.display_name }}</td></tr>
+<tr><th>{% translate "Visit" %}</th><td>{% visit_label visit.number %}</td></tr>
+{% if visit.date %}<tr><th>{% translate "Date" %}</th><td>{{ visit.date|date:"d.m.Y" }}{% if visit.end_date and visit.end_date != visit.date %} – {{ visit.end_date|date:"d.m.Y" }}{% endif %}</td></tr>{% endif %}
+{% if visit.doctor %}<tr><th>{% translate "Doctor" %}</th><td>{{ visit.doctor }}</td></tr>{% endif %}
+{% if visit.quotation_version %}<tr><th>{% translate "Ref." %}</th><td>{{ visit.quotation_version.display_ref }}</td></tr>{% endif %}
+</table></td>
+{% if visit_url %}<td class="chart"><a href="{{ visit_url }}"><img src="{{ visit_qr }}" alt="QR">{% if pdf_lang == "it" %}Apri la visita{% elif pdf_lang == "sq" %}Hap vizitën{% else %}Open visit{% endif %}</a></td>{% endif %}
+</tr></table>
 <table class="lines">
   <thead><tr>
     <th>{% translate "Treatment" %}</th>

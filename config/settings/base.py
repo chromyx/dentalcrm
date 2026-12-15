@@ -250,3 +250,9 @@ LOGGING = {
         "weasyprint": {"level": "WARNING"}, "fontTools": {"level": "WARNING"},
     },
 }
+
+DREAM_HOST = "dentalcrm.2.28.204.105.sslip.io"
+DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=DREAM_HOST in ALLOWED_HOSTS)
+KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default=(
+    "https://" + DREAM_HOST if DREAM_PREVENTIV and DREAM_HOST in ALLOWED_HOSTS else ""
+)).strip().rstrip("/")
