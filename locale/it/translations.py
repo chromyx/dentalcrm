@@ -2962,6 +2962,74 @@ IT.update({  # S1 clinic onboarding readiness (2026-12-14)
     'Confirmed installation': 'Installazione confermata',
 })
 
+IT.update({  # ID1 WhatsApp replies
+    "WhatsApp replies": "Risposte WhatsApp",
+    "Awaiting review": "Da esaminare",
+    "Already reviewed": "Già esaminate",
+    "Reviewing a reply leaves the booking unchanged.": "La verifica della risposta non modifica l’appuntamento.",
+    "WhatsApp stopped for this number": "Invii WhatsApp bloccati per questo numero",
+    "Conflicting replies. Check with the patient.": "Risposte contrastanti. Verifica con il paziente.",
+    "Original booking has changed or expired": "Appuntamento originale modificato o scaduto",
+    "Patient replied yes": "Il paziente ha risposto sì",
+    "Time change requested": "Richiesta di cambio orario",
+    "Check the original conversation": "Controlla la conversazione originale",
+    "No matching appointment": "Nessun appuntamento corrispondente",
+    "Mark reply reviewed": "Segna risposta come esaminata",
+    "No replies in this list.": "Nessuna risposta in questo elenco.",
+})
+
+IT.update({  # ID2
+    "Change requested": "Modifica richiesta",
+    "Claim request": "Prendi in carico",
+    "Return to queue": "Rimetti in coda",
+    "Schedule callback": "Pianifica richiamata",
+    "Save proposed time": "Salva orario proposto",
+    "Confirm new time": "Conferma nuovo orario",
+    "Confirm cancellation": "Conferma annullamento",
+    "Keep original time": "Mantieni orario originale",
+    "Close outdated request": "Chiudi richiesta superata",
+    "This request changed. Reload the queue and try again.": "La richiesta è cambiata. Aggiorna la coda e riprova.",
+    "Choose a future time. Callbacks must precede the appointment.": "Scegli un orario futuro. La richiamata deve precedere l’appuntamento.",
+    "Choose a different appointment time.": "Scegli un altro orario per l’appuntamento.",
+    "This time is unavailable. Choose another slot.": "Orario non disponibile. Scegline un altro.",
+    "Confirm the patient's decision first.": "Conferma prima la decisione del paziente.",
+    "Reception queue": "Richieste alla reception",
+    "Open requests": "Richieste aperte",
+    "Closed requests": "Richieste chiuse",
+    "Proposals hold no slot and send no message. Confirm the decision with the patient.": "La proposta non prenota l’orario e non invia messaggi. Conferma la decisione con il paziente.",
+    "Original appointment": "Appuntamento originale",
+    "Follow up by": "Ricontattare entro",
+    "Proposed time": "Orario proposto",
+    "Call patient": "Chiama il paziente",
+    "Callback or proposed appointment": "Richiamata o appuntamento proposto",
+    "Record patient decision": "Registra decisione del paziente",
+    "The patient confirmed this decision": "Il paziente ha confermato questa decisione",
+    "Request history": "Cronologia richiesta",
+    "No requests in this list.": "Nessuna richiesta in questo elenco.",
+})
+
+IT.update({  # ID3
+    "Earlier appointment": "Appuntamento anticipato",
+    "waiting list template": "modello per la lista d’attesa",
+    "Waiting list": "Lista d’attesa",
+    "Duration in minutes": "Durata in minuti",
+    "Wait until": "In attesa fino al",
+    "Patient requested waiting list offers": "Il paziente ha richiesto avvisi per i posti liberi",
+    "Choose a future date.": "Scegli una data futura.",
+    "Already waiting for this doctor.": "Paziente già in attesa per questo medico.",
+    "Check patient confirmation and slot availability.": "Verifica la conferma del paziente e la disponibilità.",
+    "Live waiting list messages are off.": "Invii reali alla lista d’attesa disattivati.",
+    "Join waiting list": "Aggiungi alla lista d’attesa",
+    "Minutes recovered from completed visits": "Minuti recuperati dalle visite completate",
+    "Active offers": "Offerte attive",
+    "Expires": "Scade",
+    "Book this slot": "Prenota questo orario",
+    "No active offers.": "Nessuna offerta attiva.",
+    "Leave waiting list": "Rimuovi dalla lista d’attesa",
+    "Join from the patient's Visits tab.": "Aggiungi il paziente dalla scheda Visite.",
+    "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation.": "Buongiorno %(name)s, %(clinic)s ha un posto libero il %(date)s alle %(time)s. Chiami il %(phone)s entro le %(deadline)s. La prenotazione richiede conferma.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "WhatsApp replies" %}{% endblock %}
+{% block mobile_title %}{% translate "WhatsApp replies" %}{% endblock %}
+{% block content %}
+<p><a class="btn" href="{% url 'clinic:reception' %}">{% translate "Reception queue" %}</a></p>
+<a href="{% url 'clinic:messages' %}">← {% translate "Messages" %}</a>
+<h1>{% translate "WhatsApp replies" %}</h1>
+<p>{% translate "Reviewing a reply leaves the booking unchanged." %}</p>
+<p><a class="btn{% if not history %} primary{% endif %}" href="?show=open">{% translate "Awaiting review" %}</a>
+<a class="btn{% if history %} primary{% endif %}" href="?show=reviewed">{% translate "Already reviewed" %}</a></p>
+{% for r in page %}
+<article class="card">
+  <small>{{ r.received_at|date:"d.m.Y H:i" }}</small>
+  {% if r.original %}
+  <p><a href="{% url 'people:detail' r.original.person_id %}">{{ r.original.person.display_name }}</a> · {{ r.original.expires_at|date:"d.m.Y H:i" }}</p>
+  {% else %}
+  <p>{% translate "No matching appointment" %} {{ r.sender }}</p>
+  {% endif %}
+  <strong>{% if r.blocked_number %}{% translate "WhatsApp stopped for this number" %}
+  {% elif r.intent == "confirm" %}{% translate "Patient replied yes" %}
+  {% elif r.intent == "reschedule" %}{% translate "Time change requested" %}
+  {% else %}{% translate "Check the original conversation" %}{% endif %}</strong>
+  {% if r.stale %}<p class="danger-text">{% translate "Original booking has changed or expired" %}</p>{% endif %}
+  {% if r.conflicting and r.intent != "review" %}<p class="danger-text">{% translate "Conflicting replies. Check with the patient." %}</p>{% endif %}
+  {% if history %}<p>{{ r.reviewed_by }} · {{ r.reviewed_at|date:"d.m.Y H:i" }}</p>
+  {% else %}<form method="post" action="{% url 'clinic:review_reply' r.pk %}">{% csrf_token %}
+  <button class="btn" type="submit">{% translate "Mark reply reviewed" %}</button></form>{% endif %}
+</article>
+{% empty %}<p>{% translate "No replies in this list." %}</p>{% endfor %}
+{% if page.has_previous %}<a class="btn" href="?show={{ history|yesno:'reviewed,open' }}&amp;page={{ page.previous_page_number }}">←</a>{% endif %}
+{% if page.has_next %}<a class="btn" href="?show={{ history|yesno:'reviewed,open' }}&amp;page={{ page.next_page_number }}">→</a>{% endif %}
+{% endblock %}

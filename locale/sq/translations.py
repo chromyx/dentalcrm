@@ -2842,6 +2842,74 @@ SQ.update({  # S1 clinic onboarding readiness (2026-12-14)
     'Confirmed installation': 'Instalimi i konfirmuar',
 })
 
+SQ.update({  # ID1 WhatsApp replies
+    "WhatsApp replies": "Përgjigjet në WhatsApp",
+    "Awaiting review": "Në pritje të shqyrtimit",
+    "Already reviewed": "Të shqyrtuara",
+    "Reviewing a reply leaves the booking unchanged.": "Shqyrtimi i përgjigjes nuk e ndryshon takimin.",
+    "WhatsApp stopped for this number": "Mesazhet WhatsApp janë ndalur për këtë numër",
+    "Conflicting replies. Check with the patient.": "Përgjigje të kundërta. Verifikoni me pacientin.",
+    "Original booking has changed or expired": "Takimi fillestar ka ndryshuar ose ka kaluar",
+    "Patient replied yes": "Pacienti u përgjigj po",
+    "Time change requested": "Kërkohet ndryshimi i orarit",
+    "Check the original conversation": "Kontrolloni bisedën fillestare",
+    "No matching appointment": "Nuk u gjet takim përkatës",
+    "Mark reply reviewed": "Shënoje përgjigjen si të shqyrtuar",
+    "No replies in this list.": "Nuk ka përgjigje në këtë listë.",
+})
+
+SQ.update({  # ID2
+    "Change requested": "Kërkesë për ndryshim",
+    "Claim request": "Merr përsipër kërkesën",
+    "Return to queue": "Ktheje në radhë",
+    "Schedule callback": "Cakto telefonatën",
+    "Save proposed time": "Ruaj orarin e propozuar",
+    "Confirm new time": "Konfirmo orarin e ri",
+    "Confirm cancellation": "Konfirmo anulimin",
+    "Keep original time": "Mbaj orarin fillestar",
+    "Close outdated request": "Mbyll kërkesën e vjetruar",
+    "This request changed. Reload the queue and try again.": "Kërkesa ka ndryshuar. Rifresko listën dhe provo sërish.",
+    "Choose a future time. Callbacks must precede the appointment.": "Zgjidh një orar të ardhshëm. Telefonata duhet të bëhet para takimit.",
+    "Choose a different appointment time.": "Zgjidh një orar tjetër për takimin.",
+    "This time is unavailable. Choose another slot.": "Ky orar është i zënë. Zgjidh një tjetër.",
+    "Confirm the patient's decision first.": "Konfirmo fillimisht vendimin e pacientit.",
+    "Reception queue": "Kërkesat e recepsionit",
+    "Open requests": "Kërkesa të hapura",
+    "Closed requests": "Kërkesa të mbyllura",
+    "Proposals hold no slot and send no message. Confirm the decision with the patient.": "Propozimi nuk rezervon orarin dhe nuk dërgon mesazh. Konfirmo vendimin me pacientin.",
+    "Original appointment": "Takimi fillestar",
+    "Follow up by": "Kontakto deri më",
+    "Proposed time": "Orari i propozuar",
+    "Call patient": "Telefono pacientin",
+    "Callback or proposed appointment": "Telefonata ose takimi i propozuar",
+    "Record patient decision": "Regjistro vendimin e pacientit",
+    "The patient confirmed this decision": "Pacienti e konfirmoi këtë vendim",
+    "Request history": "Historiku i kërkesës",
+    "No requests in this list.": "Nuk ka kërkesa në këtë listë.",
+})
+
+SQ.update({  # ID3
+    "Earlier appointment": "Takim më i hershëm",
+    "waiting list template": "modeli për listën e pritjes",
+    "Waiting list": "Lista e pritjes",
+    "Duration in minutes": "Kohëzgjatja në minuta",
+    "Wait until": "Në pritje deri më",
+    "Patient requested waiting list offers": "Pacienti kërkoi njoftime për oraret e lira",
+    "Choose a future date.": "Zgjidh një datë të ardhshme.",
+    "Already waiting for this doctor.": "Pacienti është në pritje për këtë doktor.",
+    "Check patient confirmation and slot availability.": "Verifiko konfirmimin e pacientit dhe nëse orari është i lirë.",
+    "Live waiting list messages are off.": "Dërgimi real për listën e pritjes është i çaktivizuar.",
+    "Join waiting list": "Shto në listën e pritjes",
+    "Minutes recovered from completed visits": "Minuta të rikuperuara nga vizitat e kryera",
+    "Active offers": "Oferta aktive",
+    "Expires": "Skadon",
+    "Book this slot": "Rezervo këtë orar",
+    "No active offers.": "Nuk ka oferta aktive.",
+    "Leave waiting list": "Hiq nga lista e pritjes",
+    "Join from the patient's Visits tab.": "Shto pacientin nga skeda Vizitat.",
+    "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation.": "Përshëndetje %(name)s, %(clinic)s ka një orar të lirë më %(date)s në %(time)s. Telefononi në %(phone)s deri në %(deadline)s. Rezervimi kërkon konfirmim.",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

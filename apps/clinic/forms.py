@@ -32,7 +32,7 @@ class WhatsAppForm(forms.ModelForm):
 
     class Meta:
         model = WhatsAppSettings
-        fields = ["phone_number_id", "confirm_template", "reminder_template", "cancel_template", "aftercare_template",
+        fields = ["phone_number_id", "wait_template", "confirm_template", "reminder_template", "cancel_template", "aftercare_template",
                   "checkup_template", "payment_template"]
 
     def save(self, commit=True):

@@ -698,6 +698,53 @@ def whatsapp_settings(request):
 
 # ---------- N1: automatic messages ----------
 
+def visible_replies(request):
+    from .models import WhatsAppReply
+
+    allowed = visible_people(request, Message.objects.all(), "person__")
+    scope = Q(original__in=allowed)
+    if request.user.is_superuser:
+        scope |= Q(original__isnull=True)
+    return WhatsAppReply.objects.filter(scope)
+
+
+def reply_list(request):
+    from django.core.paginator import Paginator
+    from django.db.models import Exists, OuterRef
+    from apps.core import secrets as crypto
+
+    history = request.GET.get("show") == "reviewed"
+    replies = visible_replies(request)
+    other = replies.filter(original__appointment_id=OuterRef("original__appointment_id"),
+                           original__person_id=OuterRef("original__person_id"),
+                           original__expires_at=OuterRef("original__expires_at"),
+                           intent__in=["confirm", "reschedule"]).exclude(intent=OuterRef("intent"))
+    rows = (replies.filter(reviewed_at__isnull=not history)
+            .select_related("original__person", "original__appointment__visit", "reviewed_by")
+            .annotate(conflicting=Exists(other)).order_by("-received_at", "-pk"))
+    page = Paginator(rows, 30).get_page(request.GET.get("page"))
+    now = timezone.now()
+    for row in page:
+        msg = row.original
+        if not msg:
+            if request.user.is_superuser:
+                row.sender = crypto.decrypt(row.sender_encrypted)
+            continue
+        a = msg.appointment
+        row.stale = (not a or a.status != a.Status.PLANNED or a.starts_at != msg.expires_at
+                     or a.starts_at <= now or a.visit.is_archived or a.visit.person_id != msg.person_id
+                     or msg.person.is_archived)
+    return render(request, "clinic/replies.html", {"page": page, "history": history, "nav_active": "clinic"})
+
+
+@require_POST
+def review_reply(request, pk):
+    reply = get_object_or_404(visible_replies(request), pk=pk)
+    visible_replies(request).filter(pk=reply.pk, reviewed_at__isnull=True).update(
+        reviewed_at=timezone.now(), reviewed_by=request.user, sender_encrypted="")
+    return redirect("clinic:replies")
+
+
 def messages_page(request):
     """Klinika → Messages: what the CRM sends by itself, for review. Waiting, sent, problems (failed or result
     unknown) and cancelled with the reason and every try; only patients this login may see."""
@@ -711,6 +758,7 @@ def messages_page(request):
     config = MessagingSettings.get()
     return render(request, "clinic/messages.html", {
         "rows": rows, "counts": counts, "show": show, "config": config, "live": settings.MESSAGES_LIVE,
+        "reply_count": visible_replies(request).filter(reviewed_at__isnull=True).count(),
         "nav_active": "clinic"})
 
 

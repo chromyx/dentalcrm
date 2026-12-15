@@ -197,6 +197,7 @@ if DEMO_SITE:
 # N1: automatic messages to patients really leave the CRM only with MESSAGES_LIVE=true; otherwise (test copies,
 # development, tests) every channel is the test provider and nothing is sent anywhere.
 MESSAGES_LIVE = env.bool("MESSAGES_LIVE", default=False)
+WAITLIST_LIVE = env.bool("WAITLIST_LIVE", default=False)
 
 # E-mail out (health alerts to the Owner, 2.2). EMAIL_URL e.g. smtp+tls://user:app-password@smtp.gmail.com:587;
 # without it e-mails only go to the log.
@@ -263,5 +264,8 @@ LOGGING = {
     },
 }
 
+# Inbound callbacks are disabled until both dedicated secrets are configured.
 DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=False)
 KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default="").strip().rstrip("/")
+WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", default="")
+WHATSAPP_VERIFY_TOKEN = env("WHATSAPP_VERIFY_TOKEN", default="")

@@ -1,10 +1,15 @@
 from django.urls import path
 
-from . import views
+from . import reception, replies, views, waitlist
 
 app_name = "clinic"
 
 urlpatterns = [
+    path("klinika/waiting/", waitlist.index, name="waitlist"),
+    path("klinika/waiting/<int:pk>/", waitlist.decide, name="wait_decide"),
+    path("klinika/reception/", reception.queue, name="reception"),
+    path("klinika/reception/<int:pk>/", reception.update, name="reception_update"),
+    path("webhooks/whatsapp/", replies.webhook, name="whatsapp_webhook"),
     path("klinika/", views.home, name="home"),
     path("klinika/new/", views.register, name="register"),
     path("klinika/prices/", views.prices, name="prices"),
@@ -18,6 +23,8 @@ urlpatterns = [
     path("settings/chairs/", views.chairs, name="chairs"),  # K1b
     path("settings/whatsapp/", views.whatsapp_settings, name="whatsapp"),
     path("settings/messages/", views.messaging_settings, name="messaging"),  # N1
+    path("klinika/messages/replies/", views.reply_list, name="replies"),
+    path("klinika/messages/replies/<int:pk>/review/", views.review_reply, name="review_reply"),
     path("klinika/messages/", views.messages_page, name="messages"),  # N1
     path("klinika/messages/<int:pk>/", views.message_action, name="message_action"),
     path("settings/lab/", views.lab_settings, name="lab"),

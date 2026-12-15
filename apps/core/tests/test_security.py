@@ -35,6 +35,11 @@ def all_named_urls(resolver=None, namespace=""):
 def test_every_page_requires_login_except_the_public_ones(client):
     checked = 0
     for name, url in all_named_urls():
+        if name == "clinic:whatsapp_webhook":
+            # A provider callback has no user session. Missing credentials must never succeed.
+            assert client.get(url).status_code in (403, 404)
+            assert client.post(url).status_code in (403, 404)
+            continue
         if name in PUBLIC:
             continue
         for method in (client.get, client.post):

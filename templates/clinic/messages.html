@@ -5,6 +5,7 @@
 {% block content %}
 <p><a href="{% url 'clinic:home' %}">← Klinika</a>{% if user.is_superuser %} · <a href="{% url 'clinic:messaging' %}">{% translate "Settings" %}</a>{% endif %}</p>
 <h1>{% translate "Messages" %}</h1>
+<p><a class="btn" href="{% url 'clinic:replies' %}">{% translate "WhatsApp replies" %} ({{ reply_count }})</a></p>
 {% if not config.active %}<p><strong>{% translate "Automatic messages are off." %}</strong></p>{% endif %}
 {% if not live %}<p class="muted small">{% translate "Test mode: no message leaves the CRM (MESSAGES_LIVE is off on this server)." %}</p>{% endif %}
 <p class="muted small">{% translate "Each message is checked again just before it goes: a moved or cancelled appointment, a payment or a withdrawn consent stops it. A message whose result is unknown is never sent again by itself." %}</p>

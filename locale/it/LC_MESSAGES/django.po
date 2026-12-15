@@ -11839,3 +11839,239 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 msgid "Background worker"
 msgstr "Processo in background"
+
+#: templates/clinic/replies.html
+msgid "WhatsApp replies"
+msgstr "Risposte WhatsApp"
+
+#: templates/clinic/replies.html
+msgid "Awaiting review"
+msgstr "Da esaminare"
+
+#: templates/clinic/replies.html
+msgid "Already reviewed"
+msgstr "Già esaminate"
+
+#: templates/clinic/replies.html
+msgid "Reviewing a reply leaves the booking unchanged."
+msgstr "La verifica della risposta non modifica l’appuntamento."
+
+#: templates/clinic/replies.html
+msgid "WhatsApp stopped for this number"
+msgstr "Invii WhatsApp bloccati per questo numero"
+
+#: templates/clinic/replies.html
+msgid "Conflicting replies. Check with the patient."
+msgstr "Risposte contrastanti. Verifica con il paziente."
+
+#: templates/clinic/replies.html
+msgid "Original booking has changed or expired"
+msgstr "Appuntamento originale modificato o scaduto"
+
+#: templates/clinic/replies.html
+msgid "Patient replied yes"
+msgstr "Il paziente ha risposto sì"
+
+#: templates/clinic/replies.html
+msgid "Time change requested"
+msgstr "Richiesta di cambio orario"
+
+#: templates/clinic/replies.html
+msgid "Check the original conversation"
+msgstr "Controlla la conversazione originale"
+
+#: templates/clinic/replies.html
+msgid "No matching appointment"
+msgstr "Nessun appuntamento corrispondente"
+
+#: templates/clinic/replies.html
+msgid "Mark reply reviewed"
+msgstr "Segna risposta come esaminata"
+
+#: templates/clinic/replies.html
+msgid "No replies in this list."
+msgstr "Nessuna risposta in questo elenco."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Change requested"
+msgstr "Modifica richiesta"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Claim request"
+msgstr "Prendi in carico"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Return to queue"
+msgstr "Rimetti in coda"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Schedule callback"
+msgstr "Pianifica richiamata"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Save proposed time"
+msgstr "Salva orario proposto"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Confirm new time"
+msgstr "Conferma nuovo orario"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Confirm cancellation"
+msgstr "Conferma annullamento"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Keep original time"
+msgstr "Mantieni orario originale"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Close outdated request"
+msgstr "Chiudi richiesta superata"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "This request changed. Reload the queue and try again."
+msgstr "La richiesta è cambiata. Aggiorna la coda e riprova."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Choose a future time. Callbacks must precede the appointment."
+msgstr "Scegli un orario futuro. La richiamata deve precedere l’appuntamento."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Choose a different appointment time."
+msgstr "Scegli un altro orario per l’appuntamento."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "This time is unavailable. Choose another slot."
+msgstr "Orario non disponibile. Scegline un altro."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Confirm the patient's decision first."
+msgstr "Conferma prima la decisione del paziente."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Reception queue"
+msgstr "Richieste alla reception"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Open requests"
+msgstr "Richieste aperte"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Closed requests"
+msgstr "Richieste chiuse"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Proposals hold no slot and send no message. Confirm the decision with the patient."
+msgstr "La proposta non prenota l’orario e non invia messaggi. Conferma la decisione con il paziente."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Original appointment"
+msgstr "Appuntamento originale"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Follow up by"
+msgstr "Ricontattare entro"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Proposed time"
+msgstr "Orario proposto"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Call patient"
+msgstr "Chiama il paziente"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Callback or proposed appointment"
+msgstr "Richiamata o appuntamento proposto"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Record patient decision"
+msgstr "Registra decisione del paziente"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "The patient confirmed this decision"
+msgstr "Il paziente ha confermato questa decisione"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Request history"
+msgstr "Cronologia richiesta"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "No requests in this list."
+msgstr "Nessuna richiesta in questo elenco."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Earlier appointment"
+msgstr "Appuntamento anticipato"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "waiting list template"
+msgstr "modello per la lista d’attesa"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Waiting list"
+msgstr "Lista d’attesa"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Duration in minutes"
+msgstr "Durata in minuti"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Wait until"
+msgstr "In attesa fino al"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Patient requested waiting list offers"
+msgstr "Il paziente ha richiesto avvisi per i posti liberi"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Choose a future date."
+msgstr "Scegli una data futura."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Already waiting for this doctor."
+msgstr "Paziente già in attesa per questo medico."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Check patient confirmation and slot availability."
+msgstr "Verifica la conferma del paziente e la disponibilità."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Live waiting list messages are off."
+msgstr "Invii reali alla lista d’attesa disattivati."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Join waiting list"
+msgstr "Aggiungi alla lista d’attesa"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Minutes recovered from completed visits"
+msgstr "Minuti recuperati dalle visite completate"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Active offers"
+msgstr "Offerte attive"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Expires"
+msgstr "Scade"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Book this slot"
+msgstr "Prenota questo orario"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "No active offers."
+msgstr "Nessuna offerta attiva."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Leave waiting list"
+msgstr "Rimuovi dalla lista d’attesa"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Join from the patient's Visits tab."
+msgstr "Aggiungi il paziente dalla scheda Visite."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation."
+msgstr "Buongiorno %(name)s, %(clinic)s ha un posto libero il %(date)s alle %(time)s. Chiami il %(phone)s entro le %(deadline)s. La prenotazione richiede conferma."

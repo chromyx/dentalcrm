@@ -113,6 +113,7 @@ class WhatsAppSettings(models.Model):
                                        help_text=_("From WhatsApp Manager → API setup (a number, not the phone number)."))
     token_encrypted = models.TextField(blank=True)
     # N1: one Meta-approved template per kind of message, created in each language used (sq, it, en)
+    wait_template = models.CharField(_("waiting list template"), max_length=100, blank=True)
     confirm_template = models.CharField(_("appointment confirmation template"), max_length=100, default="konfirmim_takimi")
     reminder_template = models.CharField(_("appointment reminder template"), max_length=100, default="kujtese_takimi")
     cancel_template = models.CharField(_("cancelled appointment template"), max_length=100, default="anulim_takimi")
@@ -377,6 +378,7 @@ class Message(models.Model):
     by itself."""
 
     class Kind(models.TextChoices):
+        WAIT = "wait", _("Earlier appointment")
         CONFIRM = "confirm", _("Appointment confirmation")
         REMINDER = "reminder", _("Appointment reminder")
         CANCEL = "cancel", _("Appointment cancelled")
@@ -459,3 +461,75 @@ class MessageAttempt(models.Model):
 
     class Meta:
         ordering = ["at", "pk"]
+
+
+class WhatsAppReply(models.Model):
+    """Inbound intent only. Never store raw chat text or change an appointment here."""
+    provider_id = models.CharField(max_length=255, unique=True)
+    blocked_number = models.CharField(max_length=64, blank=True, db_index=True)
+    sender_encrypted = models.TextField(blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    original = models.ForeignKey(Message, null=True, on_delete=models.SET_NULL, related_name="replies")
+    intent = models.CharField(max_length=12, choices=[
+        ("confirm", "Confirm"), ("reschedule", "Reschedule"), ("review", "Review")])
+    received_at = models.DateTimeField(auto_now_add=True)
+
+
+
+class ReceptionTask(models.Model):
+    """One open scheduling request per patient and original slot, even after multiple replies."""
+    appointment = models.ForeignKey("visits.Appointment", on_delete=models.CASCADE)
+    person = models.ForeignKey("people.Person", on_delete=models.CASCADE)
+    original_start = models.DateTimeField()
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    due_at = models.DateTimeField(db_index=True)
+    proposed_at = models.DateTimeField(null=True)
+    revision = models.PositiveIntegerField(default=0)
+    closed_at = models.DateTimeField(null=True)
+    outcome = models.CharField(max_length=16, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["appointment", "person", "original_start"],
+                        condition=models.Q(closed_at__isnull=True), name="one_open_reception_slot")]
+
+
+class ReceptionEvent(models.Model):
+    task = models.ForeignKey(ReceptionTask, related_name="events", on_delete=models.CASCADE)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    at = models.DateTimeField(auto_now_add=True)
+    action = models.CharField(max_length=16)
+    target = models.DateTimeField(null=True)
+    reply = models.OneToOneField(WhatsAppReply, null=True, on_delete=models.SET_NULL)
+
+
+
+class WaitEntry(models.Model):
+    person = models.ForeignKey("people.Person", on_delete=models.CASCADE)
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE)
+    minutes = models.PositiveIntegerField()
+    until = models.DateField()
+    joined = models.DateTimeField(auto_now_add=True)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["person", "doctor"], condition=models.Q(active=True),
+                                                name="one_wait_per_doctor")]
+
+
+class WaitOffer(models.Model):
+    entry = models.ForeignKey(WaitEntry, on_delete=models.CASCADE)
+    source = models.ForeignKey("visits.Appointment", on_delete=models.CASCADE, related_name="+")
+    start = models.DateTimeField()
+    created = models.DateTimeField()
+    expires = models.DateTimeField()
+    outcome = models.CharField(max_length=12, blank=True)
+    booked = models.OneToOneField("visits.Appointment", null=True, on_delete=models.SET_NULL, related_name="+")
+    handled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["source", "start", "entry"], name="wait_once"),
+            models.UniqueConstraint(fields=["source"], condition=models.Q(outcome=""), name="one_offer_per_slot"),
+            models.UniqueConstraint(fields=["entry"], condition=models.Q(outcome=""), name="one_offer_per_entry"),
+        ]

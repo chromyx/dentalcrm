@@ -11837,3 +11837,239 @@ msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
 
 msgid "Background worker"
 msgstr "Procesi në sfond"
+
+#: templates/clinic/replies.html
+msgid "WhatsApp replies"
+msgstr "Përgjigjet në WhatsApp"
+
+#: templates/clinic/replies.html
+msgid "Awaiting review"
+msgstr "Në pritje të shqyrtimit"
+
+#: templates/clinic/replies.html
+msgid "Already reviewed"
+msgstr "Të shqyrtuara"
+
+#: templates/clinic/replies.html
+msgid "Reviewing a reply leaves the booking unchanged."
+msgstr "Shqyrtimi i përgjigjes nuk e ndryshon takimin."
+
+#: templates/clinic/replies.html
+msgid "WhatsApp stopped for this number"
+msgstr "Mesazhet WhatsApp janë ndalur për këtë numër"
+
+#: templates/clinic/replies.html
+msgid "Conflicting replies. Check with the patient."
+msgstr "Përgjigje të kundërta. Verifikoni me pacientin."
+
+#: templates/clinic/replies.html
+msgid "Original booking has changed or expired"
+msgstr "Takimi fillestar ka ndryshuar ose ka kaluar"
+
+#: templates/clinic/replies.html
+msgid "Patient replied yes"
+msgstr "Pacienti u përgjigj po"
+
+#: templates/clinic/replies.html
+msgid "Time change requested"
+msgstr "Kërkohet ndryshimi i orarit"
+
+#: templates/clinic/replies.html
+msgid "Check the original conversation"
+msgstr "Kontrolloni bisedën fillestare"
+
+#: templates/clinic/replies.html
+msgid "No matching appointment"
+msgstr "Nuk u gjet takim përkatës"
+
+#: templates/clinic/replies.html
+msgid "Mark reply reviewed"
+msgstr "Shënoje përgjigjen si të shqyrtuar"
+
+#: templates/clinic/replies.html
+msgid "No replies in this list."
+msgstr "Nuk ka përgjigje në këtë listë."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Change requested"
+msgstr "Kërkesë për ndryshim"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Claim request"
+msgstr "Merr përsipër kërkesën"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Return to queue"
+msgstr "Ktheje në radhë"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Schedule callback"
+msgstr "Cakto telefonatën"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Save proposed time"
+msgstr "Ruaj orarin e propozuar"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Confirm new time"
+msgstr "Konfirmo orarin e ri"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Confirm cancellation"
+msgstr "Konfirmo anulimin"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Keep original time"
+msgstr "Mbaj orarin fillestar"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Close outdated request"
+msgstr "Mbyll kërkesën e vjetruar"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "This request changed. Reload the queue and try again."
+msgstr "Kërkesa ka ndryshuar. Rifresko listën dhe provo sërish."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Choose a future time. Callbacks must precede the appointment."
+msgstr "Zgjidh një orar të ardhshëm. Telefonata duhet të bëhet para takimit."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Choose a different appointment time."
+msgstr "Zgjidh një orar tjetër për takimin."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "This time is unavailable. Choose another slot."
+msgstr "Ky orar është i zënë. Zgjidh një tjetër."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Confirm the patient's decision first."
+msgstr "Konfirmo fillimisht vendimin e pacientit."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Reception queue"
+msgstr "Kërkesat e recepsionit"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Open requests"
+msgstr "Kërkesa të hapura"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Closed requests"
+msgstr "Kërkesa të mbyllura"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Proposals hold no slot and send no message. Confirm the decision with the patient."
+msgstr "Propozimi nuk rezervon orarin dhe nuk dërgon mesazh. Konfirmo vendimin me pacientin."
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Original appointment"
+msgstr "Takimi fillestar"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Follow up by"
+msgstr "Kontakto deri më"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Proposed time"
+msgstr "Orari i propozuar"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Call patient"
+msgstr "Telefono pacientin"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Callback or proposed appointment"
+msgstr "Telefonata ose takimi i propozuar"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Record patient decision"
+msgstr "Regjistro vendimin e pacientit"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "The patient confirmed this decision"
+msgstr "Pacienti e konfirmoi këtë vendim"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "Request history"
+msgstr "Historiku i kërkesës"
+
+#: apps/clinic/reception.py templates/clinic/reception.html
+msgid "No requests in this list."
+msgstr "Nuk ka kërkesa në këtë listë."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Earlier appointment"
+msgstr "Takim më i hershëm"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "waiting list template"
+msgstr "modeli për listën e pritjes"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Waiting list"
+msgstr "Lista e pritjes"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Duration in minutes"
+msgstr "Kohëzgjatja në minuta"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Wait until"
+msgstr "Në pritje deri më"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Patient requested waiting list offers"
+msgstr "Pacienti kërkoi njoftime për oraret e lira"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Choose a future date."
+msgstr "Zgjidh një datë të ardhshme."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Already waiting for this doctor."
+msgstr "Pacienti është në pritje për këtë doktor."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Check patient confirmation and slot availability."
+msgstr "Verifiko konfirmimin e pacientit dhe nëse orari është i lirë."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Live waiting list messages are off."
+msgstr "Dërgimi real për listën e pritjes është i çaktivizuar."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Join waiting list"
+msgstr "Shto në listën e pritjes"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Minutes recovered from completed visits"
+msgstr "Minuta të rikuperuara nga vizitat e kryera"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Active offers"
+msgstr "Oferta aktive"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Expires"
+msgstr "Skadon"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Book this slot"
+msgstr "Rezervo këtë orar"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "No active offers."
+msgstr "Nuk ka oferta aktive."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Leave waiting list"
+msgstr "Hiq nga lista e pritjes"
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Join from the patient's Visits tab."
+msgstr "Shto pacientin nga skeda Vizitat."
+
+#: apps/clinic/waitlist.py templates/clinic/waitlist.html
+msgid "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation."
+msgstr "Përshëndetje %(name)s, %(clinic)s ka një orar të lirë më %(date)s në %(time)s. Telefononi në %(phone)s deri në %(deadline)s. Rezervimi kërkon konfirmim."

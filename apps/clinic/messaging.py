@@ -10,6 +10,8 @@
    patient agreed to; unknown → staff decide (Klinika → Messages). Nothing here knows treatments or diagnoses.
 """
 
+import hashlib
+import hmac
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -26,7 +28,7 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Appointment, Visit
 
 from . import providers
-from .models import Message, MessageAttempt, MessagingSettings
+from .models import Message, MessageAttempt, MessagingSettings, WhatsAppReply
 
 K, S, R = Message.Kind, Message.Status, Message.Reason
 LATE = timedelta(days=2)  # a check-up, payment or after-treatment message still goes up to 2 days late, never older
@@ -36,6 +38,7 @@ REVIVE = {R.OFF, R.CONSENT, R.CANCELLED, R.MOVED, R.OVER, R.DUPLICATE, R.PAID, R
 APPOINTMENT_KINDS = (K.CONFIRM, K.REMINDER, K.CANCEL)
 
 TEXTS = {
+    K.WAIT: _("Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation."),
     K.CONFIRM: _("Hello %(name)s, your appointment at %(clinic)s is on %(date)s at %(time)s. To change it, contact us "
                  "at %(phone)s."),
     K.REMINDER: _("Hello %(name)s, a reminder of your appointment at %(clinic)s on %(date)s at %(time)s. To change "
@@ -59,12 +62,21 @@ def address(person, channel):
     return f"+{digits}" if len(digits) >= 8 else ""
 
 
+def number_key(phone, config):
+    return hmac.new(config.clinic_key.encode(), phone.encode(), hashlib.sha256).hexdigest()
+
+
+def stopped(phone, config):
+    return WhatsAppReply.objects.filter(blocked_number=number_key(phone, config)).exists()
+
+
 def channels(person, config):
     """The channels a message to this person may use, the preferred first: switched on here, agreed to by the patient
     (unticking stops what is still waiting) and with an address."""
     order = [person.message_channel] + [c for c in Message.Channel.values if c != person.message_channel]
     return [c for c in order if getattr(person, f"consent_{c}", False) and address(person, c)
-            and providers.provider_for(c, config)]
+            and providers.provider_for(c, config)
+            and (c != "whatsapp" or not stopped(address(person, c), config))]
 
 
 def language(person):
@@ -182,6 +194,9 @@ def checkup_rows(person, config, now):
 
 def rows_for(message, config, now):
     """What the message's own source wants now (to check one message again just before it goes)."""
+    if message.kind == K.WAIT:
+        from .waitlist import message_rows
+        return message_rows(message, config, now)
     if message.kind in APPOINTMENT_KINDS:
         return appointment_rows(message.appointment, config, now) if message.appointment else {}
     if message.follow_up_id:
@@ -238,6 +253,8 @@ def plan(now=None):
     config, now = MessagingSettings.get(), now or timezone.now()
     wanted = {}
     if config.active:
+        from .waitlist import plan as wait_plan
+        wanted.update(wait_plan(config, now))
         # shortcut: every future appointment is looked at each run (a few queries each); fine for one clinic's
         # hundreds, add a horizon (the longest reminder) if a copy reaches thousands of future appointments
         for a in (Appointment.objects.filter(starts_at__gt=now, status__in=[Appointment.Status.PLANNED,
@@ -308,7 +325,13 @@ def _values(message, config):
     person = message.person
     values = {"name": person.first_name or person.display_name, "clinic": clinic.name,
               "phone": clinic.phone or clinic.email or clinic.name}
-    if message.kind in APPOINTMENT_KINDS:
+    if message.kind == K.WAIT:
+        from .models import WaitOffer
+        start = _local(config, WaitOffer.objects.get(pk=int(message.key.split(":")[1])).start)
+        values.update(date=f"{start:%d.%m.%Y}", time=f"{start:%H:%M}",
+                      deadline=f"{_local(config, message.expires_at):%H:%M}")
+        params = [values[k] for k in ("name", "clinic", "date", "time", "phone", "deadline")]
+    elif message.kind in APPOINTMENT_KINDS:
         start = _local(config, message.appointment.starts_at)
         values.update(date=f"{start:%d.%m.%Y}", time=f"{start:%H:%M}")
         params = [values[k] for k in ("name", "clinic", "date", "time", "phone")]
@@ -352,6 +375,12 @@ def _claim(config, now):
 
 
 def _deliver(config, message, now):
+    if message.kind == K.WAIT and not rows_for(message, config, now):
+        _change(message.pk, S.SENDING, status=S.CANCELLED, reason=R.GONE)
+        return
+    if message.channel == "whatsapp" and stopped(message.to, config):
+        _change(message.pk, S.SENDING, status=S.CANCELLED, reason=R.CONSENT)
+        return
     provider = providers.provider_for(message.channel, config) or "test"
     key = f"{config.clinic_key}:{message.key}"  # one clinic's keys never meet another's at a shared provider
     try:
@@ -404,8 +433,8 @@ def send_due(now=None, limit=200):
                 if subscription.state()[0] == "paused":
                     _change(message.pk, S.SENDING, status=S.PENDING, tries=max(0, message.tries - 1))
                     break
-                _deliver(config, message, now)
-                handed += 1
+                if _deliver(config, message, now) is not None:
+                    handed += 1
     return handed
 
 

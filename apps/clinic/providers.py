@@ -55,6 +55,8 @@ def _meta(message, key, params=(), **_):
     from .whatsapp import send_template
 
     config = WhatsAppSettings.get()
+    if message.kind == "wait" and not config.wait_template:
+        raise Failed("Waiting list template missing")
     try:
         return send_template(config, message.to, getattr(config, f"{message.kind}_template"), params, message.language)
     except MetaError as exc:
