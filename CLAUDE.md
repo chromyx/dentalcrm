@@ -165,6 +165,10 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+- **2026-12-15 (QR only on faturas)** — Owner: the patient QR stays on the fatura (A4 invoice); never on visit PDFs
+  (`apps/visits/report_link.py` and the `patient_visit` link removed); on preventivi only with `QUOTE_QR=true` in Coolify
+  (off by default; off also closes links already printed). Branch `claude/qr-fatura-only` from `main` `d133355`; 639 tests.
+  Codex mirrors it on `codex/kartela-q1` (`KartelaCRM/Claude_review_ID1-ID3_QR.md`).
 - **2026-12-12 (owner's Klinika notes)** — Klinika: new step **3 Other costs** before Pagesa (Taxi / Food / Hotel /
   Other buttons, own price; `VisitItem.is_extra`, visits 0006; `clinic.forms.extra_rows`): counted in the total and
   printed on the receipt, but never a doctor's work (`finance.services.work_split` leaves their part with the clinic,

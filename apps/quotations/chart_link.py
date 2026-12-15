@@ -30,7 +30,7 @@ def cipher():
 
 
 def enabled(v):
-    return (origin() and not settings.KARTELA_OPERATOR and v.locked_at and v.sent_at
+    return (settings.QUOTE_QR and origin() and not settings.KARTELA_OPERATOR and v.locked_at and v.sent_at
             and v.status in ("sent", "accepted") and v.valid_until and v.valid_until >= timezone.localdate()
             and not v.quotation.is_archived and not v.quotation.person.is_archived)
 

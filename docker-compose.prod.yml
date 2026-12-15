@@ -37,6 +37,7 @@ x-env: &env
   PAID_GRACE_DAYS: ${PAID_GRACE_DAYS:-14}
   KARTELA_CONTROL_KEY: ${KARTELA_CONTROL_KEY:-}                 # 5.2/5.3: the key Kartela's control page uses
   KARTELA_OPERATOR: ${KARTELA_OPERATOR:-false}                  # true only on DREAM's copy (Settings → Kartela clinics)
+  QUOTE_QR: ${QUOTE_QR:-false}                                  # true = QR on preventivi (faturas always have it)
   DEMO_SITE: ${DEMO_SITE:-false}                                # 3.4 demo copy
   DEMO_PASSWORD: ${DEMO_PASSWORD:-}
   SOURCE_COMMIT: ${SOURCE_COMMIT:-}                             # the version shown on Kartela clinics

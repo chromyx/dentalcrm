@@ -12,6 +12,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_patient_document(client, settings):
+    settings.QUOTE_QR = True
     settings.DREAM_PREVENTIV = True
     settings.KARTELA_PUBLIC_ORIGIN = "https://dream.example.invalid"
     v = michele()
@@ -40,6 +41,17 @@ def test_patient_document(client, settings):
     clinic.name = "Other clinic"
     clinic.save()
     assert "K31629026K" not in pdf.render_html(v)
+
+
+def test_off_unless_the_clinic_switches_it_on(client, settings):
+    settings.KARTELA_PUBLIC_ORIGIN = "https://dream.example.invalid"
+    settings.QUOTE_QR = True
+    v = michele()
+    services.mark_sent(v)
+    path = urlsplit(chart_link.context(v, False)["chart_url"]).path
+    settings.QUOTE_QR = False  # switching it off also closes links already printed
+    assert not chart_link.context(v, False) and 'class="chart"' not in pdf.render_html(v)
+    assert client.get(path).status_code == 404
 
 
 def test_no_domain(settings):

@@ -251,6 +251,8 @@ LOGGING = {
     },
 }
 
+# Owner, 2026-12-15: the patient QR is on faturas; on preventivi only when QUOTE_QR=true, never on visit PDFs.
+QUOTE_QR = env.bool("QUOTE_QR", default=False)
 DREAM_HOST = "dentalcrm.2.28.204.105.sslip.io"
 DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=DREAM_HOST in ALLOWED_HOSTS)
 KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default=(

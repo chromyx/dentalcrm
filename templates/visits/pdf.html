@@ -34,7 +34,6 @@ table {width:100%;border-collapse:collapse}
 {% if visit.doctor %}<tr><th>{% translate "Doctor" %}</th><td>{{ visit.doctor }}</td></tr>{% endif %}
 {% if visit.quotation_version %}<tr><th>{% translate "Ref." %}</th><td>{{ visit.quotation_version.display_ref }}</td></tr>{% endif %}
 </table></td>
-{% if visit_url %}<td class="chart"><a href="{{ visit_url }}"><img src="{{ visit_qr }}" alt="QR">{% if pdf_lang == "it" %}Apri la visita{% elif pdf_lang == "sq" %}Hap vizitën{% else %}Open visit{% endif %}</a></td>{% endif %}
 </tr></table>
 <table class="lines">
   <thead><tr>
