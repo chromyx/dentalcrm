@@ -12,7 +12,7 @@ from weasyprint import HTML
 
 from apps.core.models import ClinicSettings
 
-from . import totals as calc
+from . import chart_link, totals as calc
 from .totals import ZERO
 
 
@@ -187,10 +187,13 @@ def render_html(version, draft=False):
             r["savings_pct"] = pct.replace(".", ",") if language == "it" else pct
     date = timezone.localtime(version.sent_at).date() if version.sent_at else timezone.localdate()
     body, closing = closing_texts(version)
+    logo = _logo_data_uri(clinic)
+
     with translation.override(language):
         return render_to_string("quotations/pdf.html", {
+            **chart_link.context(version, draft),
             "version": version, "person": version.quotation.person, "clinic": clinic, "result": result,
-            "texts": body, "closing": closing, "logo": _logo_data_uri(clinic), "draft": draft,
+            "texts": body, "closing": closing, "logo": logo, "draft": draft,
             "date": date, "valid_until": version.valid_until or date + timezone.timedelta(days=version.valid_days),
             "currency": version.currency, "pdf_lang": language, "cents": clinic.pdf_show_cents,
             "multi": result["options"][0]["option"] is not None,  # any option, even just one, uses the option layout

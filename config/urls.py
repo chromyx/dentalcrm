@@ -4,7 +4,10 @@ from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
 from django.views.i18n import set_language
 
+from apps.quotations.chart_link import patient_quotation
+
 urlpatterns = [
+    path("kartela/q/<slug:token>/", patient_quotation, name="patient_quotation"),
     path(settings.ADMIN_URL, admin.site.urls),
     path("accounts/", include("apps.accounts.urls")),
     path("settings/history/", include("apps.audit.urls")),

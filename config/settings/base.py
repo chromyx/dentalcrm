@@ -262,3 +262,6 @@ LOGGING = {
         "weasyprint": {"level": "WARNING"}, "fontTools": {"level": "WARNING"},
     },
 }
+
+DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=False)
+KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default="").strip().rstrip("/")
