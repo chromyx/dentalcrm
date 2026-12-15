@@ -265,7 +265,10 @@ LOGGING = {
 }
 
 # Inbound callbacks are disabled until both dedicated secrets are configured.
-DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=False)
-KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default="").strip().rstrip("/")
+DREAM_HOST = "dentalcrm.2.28.204.105.sslip.io"
+DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=DREAM_HOST in ALLOWED_HOSTS)
+KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default=(
+    "https://" + DREAM_HOST if DREAM_PREVENTIV and DREAM_HOST in ALLOWED_HOSTS else ""
+)).strip().rstrip("/")
 WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", default="")
 WHATSAPP_VERIFY_TOKEN = env("WHATSAPP_VERIFY_TOKEN", default="")

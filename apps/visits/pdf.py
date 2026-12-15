@@ -8,6 +8,7 @@ from django.utils import timezone, translation
 from weasyprint import HTML
 
 from apps.core.models import ClinicSettings
+from .report_link import link
 from apps.quotations.pdf import _logo_data_uri
 
 
@@ -17,7 +18,7 @@ def filename(visit):
     return f"Visit{visit.number}{'-' + name if name else ''}.pdf"
 
 
-def render_html(visit, language=None):
+def render_html(visit, language=None, token=None):
     clinic = ClinicSettings.get()
     language = language or visit.person.preferred_language or "it"
     items = list(visit.items.all())
@@ -27,9 +28,9 @@ def render_html(visit, language=None):
             "subtotal": visit.subtotal, "discount": visit.subtotal - visit.total, "total": visit.total,
             "currency": visit.currency, "cents": clinic.pdf_show_cents, "pdf_lang": language,
             "done": visit.status == visit.Status.DONE, "printed_on": timezone.localdate(),
-            "show_teeth": any(i.teeth for i in items),
+            **link(visit, language, token), "show_teeth": any(i.teeth for i in items),
         })
 
 
-def render_pdf(visit, language=None):
-    return HTML(string=render_html(visit, language)).write_pdf()
+def render_pdf(visit, language=None, token=None):
+    return HTML(string=render_html(visit, language, token)).write_pdf()
