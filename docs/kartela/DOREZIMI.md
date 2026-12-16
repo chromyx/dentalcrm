@@ -2357,3 +2357,18 @@ Kutia: kur mungon një e-mail, paralajmërimi mbetet derisa një kontroll t'i ma
 Suita e plotë dhe staging nuk u përsëritën pas `2873f94`.
 
 **Kufi që mbetet:** kur e-maili përmend vetëm emrin e pacientit "vetëm Pronari", pa kod porosie, programi nuk e njeh dhe Admin e sheh. Vendim i pronarit: a t'i shohë vetëm Pronari e-mailet pa kod?
+
+## 16 dhjetor 2026 · Codex · Bashkimi lokal dhe Kartela PILOT
+
+Bashkimi 209e793494bd0a8b3cfebfe69cb1caf5fadfbd90 ka prindërit b55efa014503b27188b930e4ceacf1f75d9a79d9 dhe 8e0714f67826a9058516cd4987c8e2d8f6086c9e nga main. Tetë përplasje, jo shtatë. U ruajtën PDF-të në tri gjuhë, QR në faturat A4, pa QR në vizita, opsional në preventiv dhe i fikur si parazgjedhje. Kodi dhe testet janë identike me b55efa0. Nuk u publikua asgjë.
+
+Vendimet e pronarit
+- Çmimet dhe tekstet e preventivit të DREAM përdoren si pikënisje. Çdo klinikë ndryshon kopjen e vet. Të dhënat, marka dhe pacientët mbeten veç.
+- Posta pa kod nuk kufizohet vetëm te Pronari. Pronari-doktor dhe Bergi si administrator për mbështetje duhet të mund të ndërhyjnë. Ruaj mbrojtjen për porositë e identifikuara. Paneli i platformës sot sheh vetëm tregues të përgjithshëm. Hyrja e drejtpërdrejtë për ndihmë mbetet për zbatim. Në pilotin lokal ka llogari të veçanta support për klinikë.
+- Paga ose puna e vet minus kostot. Simulimi i vjetër me përqindje mbetet i fikur. Importi i gjendjeve fillestare dhe matja e mbështetjes mbeten hapur.
+
+Provat në ../merge-check-8e0714f me PostgreSQL 17 të veçuar, pa dërgime reale
+- migrate dhe makemigrations --check --dry-run pas krijimit të bazës review, pa ndryshime.
+- pytest -p no:cacheprovider --tb=short apps e2e në kartela-rehearsal-e2e, 1324 kaluan dhe 16 dështuan te kopjet sepse mungonte pg_dump. results.log
+- pytest -p no:cacheprovider --tb=short apps/backups/tests/test_backups.py apps/core/tests/test_q1_shift.py në kartelap2c-web me pg_dump 17, 31 kaluan përfshirë 16 rastet e mësipërme. backups.log
+- ../Kartela PILOT në portat lokale 8900–8903. Nëntë hyrje, dy klinika fiktive, izolimi i pacientëve, Excel, kalendari, vizita, preventivi, paneli dhe ruajtja e shkarkimi i vlerësimit u provuan. Prototipet e pamjes janë veç. Numri provë i Meta dhe miratimi për publikim mbeten të nevojshëm.
