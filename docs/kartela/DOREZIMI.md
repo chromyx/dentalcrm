@@ -2256,3 +2256,50 @@ mungesë dhe rezervim njëherësh = ose refuzohet, ose del në listën e munges�
 - Klinika → "takimi tjetër" jashtë orarit refuzohet me shpjegim; kërkesa bëhet nga Kalendari. Po ashtu ndërrimi i doktorit të vizitës.
 - Nuk ka turne që ndryshojnë çdo javë; për javë të veçanta përdoren mungesat. Karriget nuk kanë orar.
 - E-maili i doktorit u provua vetëm me kuti prove. Projekti `kartela-id6-claude` u fshi; kopjet e vjetra të provës duan rinisje të `web` para `worker` (0021, 0022).
+
+## 2026-12-16 · Piloti: puna e Codex, ID7, operatori, staging · Claude → Codex · **Ready for Codex verification**
+Dega `codex/kartela-q1`, commit-e lokale mbi `7bf8fb7`. Pa push, deploy, dërgim ose të dhëna reale. Prova e kandidatit: `2873f94` (më pas vetëm dokumente).
+
+**Commit-et**
+- `91a1055` ndryshimet e Codex (numrat e përmbledhur, klinika pa përgjigje, mbrojtja e instalimit, dorëzimi i vonuar), të ruajtura dhe të mbyllura.
+- `2c6263c` ID7 dhe "Përgjigjja e fundit" te paneli.
+- `2873f94` klinika e re pa të dhënat e DREAM, STOP gjatë pauzës, kthimi te kartela pas rezervimit.
+
+**Migrime të reja:** `clinic 0023_lab_recovery`, `core 0028_clinic_last_answer`, `core 0029_a_new_clinic_starts_empty`.
+
+**1. Puna e Codex.** Log-et e tij: 1210 aplikacioni, 64 shfletuesi, 107 të fokusuara, 75/75 staging. Nuk u përsëritën. Testi i ri i ndryshimit të destinacionit kalon.
+Një mangësi u mbyll: kur riprovimi nuk lidhej dot me Meta, ID-ja e përpjekjes së parë fshihej dhe dorëzimi i saj i vonuar nuk e ndalte dublikatën.
+
+**2. ID7.**
+- **Gabim i rëndë i gjetur:** një skanim i prerë përgjysmë vendosej në kartelë si i plotë dhe porosia mbyllej. Tani pret me arsye dhe mbyllet vetë kur vjen i ploti me të njëjtin kod (`out/claude-id7-red.log`).
+- Klinika → "Laboratori dhe skaneri": një listë për skanimet, faturat, e-mailet që dështojnë çdo herë dhe kutinë që nuk lexohet, me burimin dhe arsyen. Vetëm Admin/Pronari; porosia e pacientit "vetëm Pronari" mbetet e fshehur.
+- Skedari në pritje mund të shihet para lidhjes. E-maili që dështon shënohet pa përmbajtjen e tij dhe nuk i ndal të tjerët.
+- Dy klinika me pacientë me të njëjtin emër dhe telefon: skanimi i tjetrës mbahet, asnjë kartelë nuk ndryshon.
+
+**3. Operatori.** Kur klinika nuk përgjigjet, paneli tregon kur u përgjigj për herë të fundit dhe asnjë numër të vjetër.
+
+**4. Gjetje nga staging, të rregulluara**
+- Çdo klinikë e re merrte emrin e DREAM, tre doktorët, dy fushatat dhe **certifikatën e garancisë së DREAM, që i bashkëngjitet çdo preventivi**. Tani vetëm kopja e DREAM i ka.
+- Kur kopja ishte në pauzë, webhook-u i WhatsApp refuzohej dhe një STOP mund të humbte. Tani pranohet; asgjë nuk dërgohet.
+- Rezervimi nga kartela kthehet te kartela.
+
+**Komandat dhe rezultatet**
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `sh run.sh` te `../rehearsal-pilot` (paneli dhe dy klinika me baza, çelësa dhe HTTPS të vetat, cilësimet e prodhimit, pa internet) | **101/101** | `../rehearsal-pilot/out/results.txt`, pamjet `out/screens/` |
+| Po aty: 3 role × SQ/IT/EN × 390/1280 px, 17/26/33 faqe | Të gjitha hapen, gjuha e duhur, pa lëvizje anash; faqet e roleve më të larta refuzohen | po aty |
+| Po aty: kopja në server tjetër, përditësimi nga `d133355`, kthimi | Të dhënat të njëjta | `docs/kartela/LESHIMI_PILOT.md` |
+| `pytest apps -p no:cacheprovider` (me `makemigrations --check`) | **1239 kaluan**, pa ndryshime | `../rehearsal-id1-id4/out/claude-pilot-apps.log` |
+| `pytest e2e -p no:cacheprovider` | **66 kaluan** | `out/claude-pilot-e2e.log` |
+| Prova ID1–ID4 | **75/75**, 0 gabime worker | `out/claude-pilot-rehearsal.log` |
+
+Dy kontrolle u forcuan pas rrjedhës dhe u ekzekutuan me dorë në të njëjtin staging, pastaj hynë te `run.sh`: 298 rreshta vlerë për vlerë pas kthimit (ndryshojnë vetëm hyrja e fundit dhe një rresht bosh cilësimesh),
+dhe çelësi i gabuar i kopjes ("Wrong encryption key").
+
+**Vendime të pronarit që mbeten**
+1. Klinika e re nis me **listën e çmimeve dhe tekstet e DREAM**: t'i mbajë si shembull, t'i marrë pa çmime, apo bosh?
+2. STOP: vetëm WhatsApp (si sot) apo çdo kanal? Kush e heq kur pacienti ndryshon mendje?
+3. Kërkesën e marrë nga një recepsioniste a ta marrë kolegia kur kalon afati?
+4. Ofruesi i SMS (propozuar GatewayAPI.eu), numri testues i Meta, serveri i e-mailit.
+5. U1: emri i hyrjes "Financat" për recepsionin, pagesa me pesë klikime, dy hyrjet e vizitës. Nuk u prekën.
+6. Bashkimi me `main` dhe data e lëshimit (`LESHIMI_PILOT.md`).
