@@ -135,11 +135,12 @@ def setup_steps(clinic, user):
     Hidden on the Settings page once everything is done."""
     from apps.accounts.models import User
     from apps.catalogue.models import Service
-    from apps.clinic.models import Doctor
+    from apps.clinic.models import Chair, Doctor
 
     steps = [
         (_("Clinic name, NIPT, address and phone"), bool(clinic.tax_id and clinic.address and clinic.phone), "#details"),
         (_("Clinic logo"), bool(clinic.logo), "#logo"),
+        (_("Chairs"), Chair.objects.filter(active=True).exists(), reverse("clinic:chairs")),
         (_("Doctors"), Doctor.objects.filter(active=True).exists(), reverse("clinic:doctors")),
         (_("Prices in lek for local patients"), Service.objects.filter(price_lek__isnull=False).exists(), reverse("catalogue:services")),
         (_("Euro → lek exchange rate"), ExchangeRate.current() is not None, "#rate"),

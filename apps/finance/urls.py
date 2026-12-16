@@ -26,6 +26,7 @@ urlpatterns = [
     path("payments/<int:pk>/archive/", views.payment_archive, name="payment_archive"),
     path("payments/<int:pk>/receipt/", views.payment_receipt, name="payment_receipt"),
     path("payments/<int:pk>/paid/", views.payment_mark_paid, name="payment_mark_paid"),
+    path("month-close/", views.month_close, name="month_close"),
     path("day/", views.day_close, name="day_close"),  # F1a
     path("visits/<int:pk>/use-credit/", views.use_credit, name="use_credit"),  # F1a
     path("expenses/new/<int:person_pk>/", views.create, name="expense_create"),

@@ -512,15 +512,15 @@ def expected(start, moves):
     return start + moves["cash_in"] - moves["cash_out"] - moves.get("expenses", ZERO)
 
 
-def day_totals(day):
+def day_totals(day, *, since=None):
     """Per currency for one local day: cash in, cash out (refunds), costs paid in cash from the drawer (F1c: only
     those marked so, paid by the clinic, not archived), card, transfer and other, and support's corrections of an
     earlier day (shown apart: no money moved today, the earlier close already counted the cash)."""
     rows = {}
-    costs = [cost for qs in drawer_costs() for cost in qs.filter(paid_day=day)]  # L1: the day it was paid
+    costs = [cost for qs in drawer_costs() for cost in qs.filter(paid_day__range=(since or day, day))]  # L1: the day it was paid
     for cost in costs:
         rows.setdefault(cost.currency, dict.fromkeys(MOVES, ZERO))["expenses"] += cost.amount
-    for p in Payment.objects.filter(date=day, status=Payment.Status.PAID).select_related("corrects"):
+    for p in Payment.objects.filter(date__range=(since or day, day), status=Payment.Status.PAID).select_related("corrects"):
         row = rows.setdefault(p.currency, dict.fromkeys(MOVES, ZERO))
         sign = -1 if p.kind in Payment.NEGATIVE else 1
         if p.corrects_id and p.corrects.date != p.date:
@@ -553,7 +553,7 @@ def first_unclosed_cash_day(after, before):
 
 
 @transaction.atomic
-def close_day(day, counted, *, user, note=""):
+def close_day(day, counted, *, user, note="", monthly=False):
     """Close one local day: expected cash = opening + cash in − cash out − cash costs, per currency; counted cash and the
     difference kept with the reason (required when they differ). Once only; never changed afterwards.
     F1c: days close in order. Never a future day, never a day before the last close, and never past an open day with
@@ -569,12 +569,23 @@ def close_day(day, counted, *, user, note=""):
         raise ValidationError(_("A later day (%(day)s) is already closed: days are closed in order.")
                               % {"day": f"{last.day:%d.%m.%Y}"})
     start = last.day + timedelta(days=1) if last else day
+    if monthly:
+        from calendar import monthrange
+
+        if day.day != monthrange(day.year, day.month)[1]:
+            raise ValidationError(_("Invalid date."))
+        first = day.replace(day=1)
+        if last and start < first:
+            raise ValidationError(_("Close %(day)s first: it has cash that is not in any close yet.")
+                                  % {"day": f"{start:%m.%Y}"})
+        start = max(first, start) if last else first
+    period_start = start if monthly else None
     # a payment or cash cost being saved on any of these days finishes first; later ones see the close and are refused
     lock_days({start + timedelta(days=n) for n in range((day - start).days + 1)})
-    if last and (open_day := first_unclosed_cash_day(last.day, day)):
+    if not monthly and last and (open_day := first_unclosed_cash_day(last.day, day)):
         raise ValidationError(_("Close %(day)s first: it has cash that is not in any close yet.")
                               % {"day": f"{open_day:%d.%m.%Y}"})
-    start, moves = opening(day), day_totals(day)
+    start, moves = opening(day), day_totals(day, since=period_start)
     totals = {}
     for cur in sorted(set(start) | set(moves) | set(counted)):
         m = moves.get(cur, dict.fromkeys(MOVES, ZERO))
@@ -588,6 +599,6 @@ def close_day(day, counted, *, user, note=""):
         raise ValidationError(_("Write the reason for the difference."))
     try:
         with transaction.atomic():
-            return DayClose.objects.create(day=day, totals=totals, note=note.strip()[:300], closed_by=user)
+            return DayClose.objects.create(day=day, period_start=period_start, totals=totals, note=note.strip()[:300], closed_by=user)
     except IntegrityError:
         raise ValidationError(_("This day is already closed."))

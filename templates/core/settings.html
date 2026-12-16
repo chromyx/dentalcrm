@@ -2,8 +2,12 @@
 {% load i18n %}
 {% block title %}{% translate "Settings" %}{% endblock %}
 {% block mobile_title %}{% translate "Settings" %}{% endblock %}
-{% block content %}
+{% block content %}{% get_current_language as LANGUAGE_CODE %}
 <h1>{% translate "Settings" %}</h1>
+{% if request.user.is_superuser %}
+<div class="actions"><a class="btn" href="{% url 'people:patient_import_template' %}" download>↓ {% translate "Download an empty Excel list" %}</a>
+<a class="btn primary" href="{% url 'people:patient_import' %}">↑ {% translate "Import patients" %}</a></div>
+{% endif %}
 
 {% if kartela_plan %}
 <section class="card" id="kartela-plan">
@@ -24,6 +28,7 @@
   <ol class="setup-steps">{% for s in setup.steps %}
     <li class="{% if s.done %}done{% endif %}">{% if s.done %}✓{% else %}○{% endif %} <a href="{{ s.url }}">{{ s.label }}</a></li>
   {% endfor %}</ol>
+  <a class="btn" href="{% url 'clinic:home' %}">{% if LANGUAGE_CODE == "sq" %}Vazhdo më vonë{% elif LANGUAGE_CODE == "it" %}Continua più tardi{% else %}Finish later{% endif %}</a>
 </section>
 {% endif %}
 
@@ -48,7 +53,6 @@
   <a href="{% url 'clinic:lab' %}"><span class="ico">🦷</span><strong>{% translate "Lab mailbox" %}</strong><small>{% translate "Scans from the lab filed on the patient" %}</small></a>
   <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>{% translate "Calendar" %}</strong><small>{% translate "Visits and calls on your phone" %}</small></a>
   <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
-  <a href="{% url 'documents:paper_files' %}"><span class="ico">🗂</span><strong>{% translate "Old paper files" %}</strong><small>{% translate "Upload, read and approve paper cards" %}</small></a>
   <a href="{% url 'accounts:users' %}"><span class="ico">👥</span><strong>{% translate "Users" %}</strong><small>{% translate "Who can log in, and their role" %}</small></a>
   <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% translate "Every night, tested weekly" %}</small></a>
   <a href="{% url 'core:usage' %}"><span class="ico">📊</span><strong>{% translate "Usage" %}</strong><small>{% translate "How much the clinic works in Kartela" %}</small></a>

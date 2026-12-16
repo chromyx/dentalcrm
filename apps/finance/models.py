@@ -174,7 +174,8 @@ def closed_days(days):
     """F1c: the days no payment or cash cost may be written on: a closed day, or an open day between the first and
     the last close (a later close already carried the drawer on; a row there would be skipped). Days before the first
     close are the history before the drawer started (the safe start): imports of old payments keep working there."""
-    span = DayClose.objects.aggregate(first=models.Min("day"), last=models.Max("day"))
+    span = DayClose.objects.aggregate(first=models.Min(models.functions.Coalesce("period_start", "day")),
+                                      last=models.Max("day"))
     return {d for d in days if span["first"] and span["first"] <= d <= span["last"]}
 
 
@@ -703,6 +704,7 @@ class DayClose(models.Model):
     """F1: one close per clinic copy and local day. `totals` per currency: opening and counted cash, cash in and out,
     card / transfer / other (reported apart from cash), expected cash and the difference. Never edited afterwards."""
 
+    period_start = models.DateField(null=True, editable=False)
     day = models.DateField(_("day"), unique=True)
     totals = models.JSONField(default=dict)
     note = models.CharField(_("reason for a difference"), max_length=300, blank=True)

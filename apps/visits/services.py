@@ -429,6 +429,8 @@ def calendar_week(monday, doctor=None, local_only=False):
                         and v.person.international):
                     day["items"].append({"time": None, "kind": "arrives", "obj": v})
     for day in grid.values():
+        scheduled = {item["obj"].visit_id for item in day["items"] if item["kind"] == "appointment"}
+        day["unscheduled"] = [v for v in day["visits"] if v.pk not in scheduled]
         day["items"].sort(key=lambda i: i["time"] or time.min)
     return [grid[d] for d in days]
 

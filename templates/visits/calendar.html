@@ -29,7 +29,7 @@
         {% if day.date >= today %}<a class="day-add" href="{% url 'visits:book' %}?date={{ day.date|date:'Y-m-d' }}{% if doctor %}&amp;doctor={{ doctor.pk }}{% endif %}" aria-label="{% translate 'New appointment' %} {{ day.date|date:'d.m' }}" title="{% translate 'New appointment' %}">+</a>{% endif %}</h2>
       {% for d, text in day.away %}<p class="cal-away">{{ d }} · {{ text }}</p>{% endfor %}
       {% for r in day.asked %}<a class="cal-item asked" href="{% url 'clinic:doctor_requests' %}"><strong>{{ r.starts_at|time:"H:i" }}</strong> {{ r.person.display_name }} <small class="cal-doc">{{ r.doctor }} · {% translate "waiting for the doctor" %}</small></a>{% endfor %}
-      {% for v in day.visits %}
+      {% for v in day.unscheduled %}
         <a class="cal-visit status-{{ v.status }}" href="{% url 'visits:edit' v.pk %}">{{ v.person.display_name }} · {{ v.label }}</a>
       {% endfor %}
       {% for item in day.items %}
@@ -56,7 +56,6 @@
 </div>
 <p><a class="btn" href="{% url 'clinic:absences' %}{% if doctor %}?doctor={{ doctor.pk }}{% endif %}">{% translate "Doctors' absences" %}</a></p>
 {% if key %}<p class="cal-key">{% for d, colour in key %}<span class="cal-item appt doc-{{ colour }}">{{ d }}</span>{% endfor %}</p>{% endif %}
-<p class="muted small">{% translate "+ on a day books an appointment. Drag an appointment onto another day to move it (same time). Tap a day for one column per doctor and to print it. Each doctor has their own colour." %}</p>
 <script>
   // Drag an appointment onto another day: same time, new day.
   var csrf = document.body.dataset.csrf;  // the CSRF cookie is HttpOnly: the page carries the token

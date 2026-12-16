@@ -46,6 +46,8 @@ def overview(request):
     """Finances for the whole clinic: key figures, 12 months, breakdowns, every patient, who still owes.
     Staff open their own doctor's money instead (with the doctor's code)."""
     if not is_admin(request.user):
+        if request.user.has_perm("finance.add_dayclose"):
+            return redirect("finance:month_close")
         return redirect("finance:mine")
     period, start, end = _period(request)
     if request.GET.get("export") == "csv" and request.user.is_superuser:  # downloads are the Owner's
@@ -552,41 +554,70 @@ def use_credit(request, pk):
     return redirect(f"{reverse('people:detail', args=[person.pk])}?tab=visits")
 
 
+def month_close(request):
+    from calendar import monthrange
+    from datetime import timedelta
+
+    from django.core.exceptions import PermissionDenied, ValidationError
+    from django.http import HttpResponseBadRequest
+    from django.utils import timezone
+    from django.utils.translation import get_language
+
+    from . import ledger
+    from .models import DayClose
+
+    if not request.user.has_perm("finance.add_dayclose"):
+        raise PermissionDenied
+    today = timezone.localdate()
+    month = request.GET.get("month", today.strftime("%Y-%m"))
+    try:
+        first = date.fromisoformat(month + "-01")
+        if first.strftime("%Y-%m") != month or first.year < 1900:
+            raise ValueError
+    except ValueError:
+        return HttpResponseBadRequest()
+    day = first.replace(day=monthrange(first.year, first.month)[1])
+    closed = DayClose.objects.filter(day=day).first()
+    prior = DayClose.objects.filter(day__lt=day).order_by("-day").first()
+    since = max(first, prior.day + timedelta(days=1)) if prior else first
+    start = ledger.opening(day)
+    moves = ledger.day_totals(day, since=since)
+    currencies = sorted(set(moves) | set(start) | {ClinicSettings.get().default_currency})
+    zero = dict.fromkeys(ledger.MOVES, Decimal("0"))
+    rows = [{"currency": c, "opening": start.get(c, Decimal("0")), **zero, **moves.get(c, {}),
+             "expected": ledger.expected(start.get(c, Decimal("0")), {**zero, **moves.get(c, {})})} for c in currencies]
+    if request.method == "POST" and not closed:
+        try:
+            counted = {c: Decimal(request.POST.get("counted_" + c, "").replace(",", ".")) for c in currencies}
+            if any(not v.is_finite() or v < 0 or v > Decimal("999999999999") or ledger.rnd(v,c) != v
+                   for c,v in counted.items()):
+                raise InvalidOperation
+            ledger.close_day(day, counted, user=request.user, note=request.POST.get("note", ""), monthly=True)
+        except (InvalidOperation, ValueError):
+            messages.error(request, _("Write the counted cash as a number."))
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+        else:
+            return redirect(f"{reverse('finance:month_close')}?month={month}")
+    title = {"sq": "Mbyll muajin", "it": "Chiudi mese"}.get(get_language(), "Close month")
+    return render(request, "finance/day_close.html", {"day": day, "rows": rows, "closed": closed,
+                  "month": month, "since": since, "title": title, "ready": day <= today, "nav_active": "finance"})
+
+
 @admin_only
+@require_GET
 def day_close(request):
-    """F1a: Finances → Close the day: per currency the opening cash, cash in and out, card / transfer / other apart,
-    the expected cash, what was counted and the difference with its reason. Once per day; never changed afterwards."""
-    from django.core.exceptions import ValidationError
+    """Historical daily reconciliation is read-only. New closes use month_close."""
     from django.utils import timezone
 
     from . import ledger
     from .models import DayClose
 
-    day = timezone.localdate()
-    if request.GET.get("day"):
-        try:
-            day = date.fromisoformat(request.GET["day"])
-        except ValueError:
-            pass
+    try:
+        day = date.fromisoformat(request.GET.get("day", timezone.localdate().isoformat()))
+    except ValueError:
+        day = timezone.localdate()
     closed = DayClose.objects.filter(day=day).first()
-    if request.method == "POST" and not closed:
-        counted, bad = {}, False
-        for key, value in request.POST.items():
-            if key.startswith("counted_") and len(key) == 11:
-                try:
-                    counted[key[8:]] = Decimal(value.strip() or "0")
-                except InvalidOperation:
-                    bad = True
-        if bad:
-            messages.error(request, _("Write the counted cash as a number."))
-        else:
-            try:
-                ledger.close_day(day, counted, user=request.user, note=request.POST.get("note", ""))
-            except ValidationError as exc:
-                messages.error(request, " ".join(exc.messages))
-            else:
-                messages.success(request, _("The day is closed. It can no longer change."))
-                return redirect(f"{reverse('finance:day_close')}?day={day.isoformat()}")
     moves, start = ledger.day_totals(day), ledger.opening(day)
     currencies = sorted(set(moves) | set(start) | {ClinicSettings.get().default_currency})
     zero = dict.fromkeys(ledger.MOVES, Decimal("0"))

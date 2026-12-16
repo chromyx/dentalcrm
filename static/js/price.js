@@ -64,7 +64,14 @@
     var left = Math.max(cents(total - already), 0);
     if (!paidTouched) { paid.value = left ? String(left) : ""; }
     var owes = Math.max(cents(left - number(paid.value)), 0);
-    $("k-total").textContent = money(total);
+    var grand = $("k-total"), display = money(total);
+    if (grand.textContent !== display) {
+      grand.textContent = display;
+      if (grand.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        grand.animate([{transform:"translateY(3px)",color:"#85515b"},{transform:"translateY(0)",color:"#0f1d2e"}],
+                      {duration:240,easing:"ease-out"});
+      }
+    }
     $("k-save-total").textContent = money(number(paid.value));
     $("k-sum-paid").textContent = money(cents(already + number(paid.value)));
     $("k-sum-owes").textContent = money(owes);

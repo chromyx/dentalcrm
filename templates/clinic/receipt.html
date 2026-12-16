@@ -13,11 +13,11 @@
     <div class="k-print">
       <button type="button" class="btn primary k-save-btn" id="k-print-80">🖨 {% translate "Print receipt (80mm)" %}</button>
       <span>{% translate "A4 invoice (PDF)" %}</span>
-      <span role="group" aria-label="{% translate 'PDF language' %}" style="display:inline-flex;gap:.25rem;flex-wrap:wrap"><a class="btn" href="{% url 'clinic:invoice_pdf' receipt.pk %}?lang=sq" target="_blank" rel="noopener" title="Shqip" aria-label="A4 PDF · Shqip"><img src="{% static 'img/pdf-flags/al.svg' %}" width="16" height="12" alt=""> SQ</a>
+      <span role="group" aria-label="{% translate 'PDF language' %}" class="pdf-picker"><a class="btn" href="{% url 'clinic:invoice_pdf' receipt.pk %}?lang=sq" target="_blank" rel="noopener" title="Shqip" aria-label="A4 PDF · Shqip"><img src="{% static 'img/pdf-flags/al.svg' %}" width="16" height="12" alt=""> SQ</a>
 <a class="btn" href="{% url 'clinic:invoice_pdf' receipt.pk %}?lang=it" target="_blank" rel="noopener" title="Italiano" aria-label="A4 PDF · Italiano"><img src="{% static 'img/pdf-flags/it.svg' %}" width="16" height="12" alt=""> IT</a>
 <a class="btn" href="{% url 'clinic:invoice_pdf' receipt.pk %}?lang=en" target="_blank" rel="noopener" title="English" aria-label="A4 PDF · English"><img src="{% static 'img/pdf-flags/gb.svg' %}" width="16" height="12" alt=""> EN</a></span>
     </div>
-    <div class="actions" style="margin:12px 0 16px">
+    <div class="receipt-links">
       <a class="btn" href="{% url 'clinic:register' %}">+ {% translate "New patient" %}</a>
       <a class="btn" href="{% url 'clinic:register_for' person.pk %}">+ {% translate "New visit for this patient" %}</a>
       <a class="btn" href="{% url 'people:detail' person.pk %}">{% translate "Patient file" %}</a>
