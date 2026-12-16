@@ -5,10 +5,10 @@
 {% block spot %}person:{{ person.pk }}{% endblock %}
 {% block content %}
 <div class="file-top">
-  <a href="{% if person.is_patient %}{% url 'people:patient_list' %}{% else %}{% url 'people:lead_list' %}{% endif %}">← {% if person.is_patient %}{% translate "Patients" %}{% else %}{% translate "Leads" %}{% endif %}</a>
+  <a href="{% if person.is_patient or not modules.leads %}{% url 'people:patient_list' %}{% else %}{% url 'people:lead_list' %}{% endif %}">← {% if person.is_patient or not modules.leads %}{% translate "Patients" %}{% else %}{% translate "Leads" %}{% endif %}</a>
   {% if not person.is_archived %}
   <span class="file-actions">
-    {% if person.is_patient %}
+    {% if person.is_patient and modules.leads %}
     <form method="post" action="{% url 'people:remove_as_patient' person.pk %}" data-confirm="{% translate "Remove as patient? They go back to the leads. Notes, preventivi, visits and payments stay." %}" data-ok="{% translate 'Remove as patient' %}">
       {% csrf_token %}<button class="btn small" type="submit">{% translate "Remove as patient" %}</button>
     </form>

@@ -13,6 +13,7 @@
 <section class="card" id="kartela-plan">
   <h2>{% translate "Your Kartela plan" %}: {{ kartela_plan.plan }} · {% if kartela_plan.state == "pilot" %}{% translate "free pilot, nothing is charged" %}{% else %}€{{ kartela_plan.price }} {% translate "a month" %}{% endif %}</h2>
   <p class="small">Klinika{% if kartela_plan.modules %}, {{ kartela_plan.modules|join:", " }}{% endif %}</p>
+  {% if kartela_plan.switched_off %}<p class="small muted">{% translate "Switched off by the clinic" %}: {{ kartela_plan.switched_off|join:", " }}</p>{% endif %}
   <p class="small">{% if kartela_plan.state == "trial" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Free trial until {{ d }}.{% endblocktranslate %}
     {% elif kartela_plan.state == "paid" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Paid until {{ d }}.{% endblocktranslate %}
     {% elif kartela_plan.state == "due" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Renewal due by {{ d }}.{% endblocktranslate %}
@@ -40,10 +41,11 @@
   <a href="{% url 'catalogue:texts' %}"><span class="ico">📝</span><strong>{% translate "Preventiv texts" %}</strong><small>{% translate "English and Italian, used on every PDF" %}</small></a>
   <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
   <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>
-  <a href="#warranty"><span class="ico">🛡</span><strong>{% translate "Warranty PDF" %}</strong><small>{% translate "At the end of every preventiv" %}</small></a>
+  {% if modules.preventiva %}<a href="#warranty"><span class="ico">🛡</span><strong>{% translate "Warranty PDF" %}</strong><small>{% translate "At the end of every preventiv" %}</small></a>{% endif %}
   <a href="#preventiv"><span class="ico">📄</span><strong>{% translate "Preventiv defaults" %}</strong><small>{% translate "Validity, colours, currency" %}</small></a>
   <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
   {% if user.is_superuser %}
+  <a href="{% url 'core:features' %}"><span class="ico">🧩</span><strong>{% translate "Features" %}</strong><small>{% translate "What this clinic uses" %}</small></a>
   <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
   {% if modules.meta %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
   <a href="{% url 'finance:agreements' %}"><span class="ico">🤝</span><strong>{% translate "Doctor agreements" %}</strong><small>{% translate "How doctors are paid: a preview" %}</small></a>
@@ -90,7 +92,7 @@
   </form>
 </section>
 
-<section class="card" id="warranty">
+{% if modules.preventiva %}<section class="card" id="warranty">
   <h2>{% translate "Warranty PDF" %}</h2>
   <p class="muted">{% translate "Added as the last pages of every preventiv PDF, after everything else." %}</p>
   {% if clinic.warranty_pdf %}
@@ -106,7 +108,7 @@
     <p class="muted" style="font-size:.85rem">{% translate "PDF, up to 10 MB." %}</p>
     <button class="btn primary" type="submit">{% if clinic.warranty_pdf %}{% translate "Replace" %}{% else %}{% translate "Upload" %}{% endif %}</button>
   </form>
-</section>
+</section>{% endif %}
 
 {% if user.is_superuser %}<section class="card" id="icon">
   <h2>{% translate "App icon" %}</h2>

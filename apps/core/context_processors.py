@@ -43,11 +43,12 @@ def _counts():
     Called lazily by the template, so pages without the menu pay nothing."""
     from django.utils import timezone
 
+    from apps.people.access import leads_if_on
     from apps.people.models import FollowUp, Lead
 
     return {
-        "dashboard": FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__lte=timezone.localdate(),
-                                             person__owner_only=False).count(),
+        "dashboard": leads_if_on(FollowUp.objects.filter(status=FollowUp.Status.OPEN, due_on__lte=timezone.localdate(),
+                                                         person__owner_only=False), "person__").count(),
         "leads": Lead.objects.filter(stage=Lead.Stage.NEW, converted_at__isnull=True, person__last_contacted_at__isnull=True,
                                      is_old=False).count(),
     }

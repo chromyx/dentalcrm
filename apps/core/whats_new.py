@@ -6,6 +6,7 @@ from datetime import date
 from django.utils.translation import gettext_lazy as _
 
 NEWS = [
+    (date(2026, 12, 16), _("Settings → Features: the Owner switches off what the clinic does not use (quotations, leads, campaigns, Meta, travel). Nothing is deleted.")),
     (date(2026, 12, 12), _("Write a note to Kartela from any page: the link “Note to Kartela” is under your name in the menu.")),
     (date(2026, 12, 12), _("A “?” at the top of every page with a short help for that page.")),
     (date(2026, 12, 12), _("Calendar: drag an appointment to another day; click a day's title for one column per doctor, and print it.")),

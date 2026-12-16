@@ -52,7 +52,7 @@ def check(request, person):
     from apps.core import modules
 
     if not modules.on("leads") and only_a_lead(person):
-        raise PermissionDenied(modules.MODULE)  # P2c: kept, not shown, while Leads is off in the plan
+        raise PermissionDenied(modules.refusal("leads"))  # P2c: kept, not shown, while Leads is off
     return person
 
 
@@ -68,13 +68,21 @@ def visible_people(request, queryset, prefix=""):
     user = request.user
     if not user.is_superuser:
         queryset = queryset.filter(**{f"{prefix}owner_only": False})
+    return without_leads(queryset, prefix) if not is_admin(user) else leads_if_on(queryset, prefix)
+
+
+def without_leads(queryset, prefix=""):
+    """The same list without people who are only a lead."""
+    from django.db.models import Exists, OuterRef
+
+    from .models import Lead
+
+    return queryset.exclude(Exists(Lead.all_objects.filter(person=OuterRef(f"{prefix}pk"))),
+                            **{f"{prefix}patient__isnull": True})
+
+
+def leads_if_on(queryset, prefix=""):
+    """P2c: nobody sees people who are only a lead while Leads is off (lists made without a request: the calendar)."""
     from apps.core import modules
 
-    if not is_admin(user) or not modules.on("leads"):  # P2c: nobody sees lead-only people while Leads is off
-        from django.db.models import Exists, OuterRef
-
-        from .models import Lead
-
-        queryset = queryset.exclude(Exists(Lead.all_objects.filter(person=OuterRef(f"{prefix}pk"))),
-                                    **{f"{prefix}patient__isnull": True})
-    return queryset
+    return queryset if modules.on("leads") else without_leads(queryset, prefix)

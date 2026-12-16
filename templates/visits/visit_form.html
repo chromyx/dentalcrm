@@ -52,7 +52,7 @@
       <p class="muted small">{% translate "Updated when you save." %}</p>
     {% endif %}
   </section>
-  {% else %}
+  {% elif modules.preventiva or visit.quotation_version %}
   <section class="card" id="preventiv">
     <h2>{% translate "Preventiv" %}</h2>
     {% if has_preventivi %}

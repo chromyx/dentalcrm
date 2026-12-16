@@ -11,12 +11,12 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET
 
-from apps.backups.views import staff_member_required
+from apps.backups.views import owner_required, staff_member_required
 from apps.backups import service as backup_service
 
 from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm, WarrantyForm
 from .http import open_stored, served_type
-from .models import ClinicSettings, ExchangeRate, Feedback
+from .models import ClinicModules, ClinicSettings, ExchangeRate, Feedback
 
 SECTIONS = {
     "details": (ClinicDetailsForm, gettext_lazy("Clinic details saved.")),
@@ -122,11 +122,13 @@ def own_plan(user):
     if not is_admin(user) or package["plan"] not in PRICES:
         return None
     price = package["monthly_price_eur"]
-    on = modules.enabled_for(package)
+    included, on = modules.enabled_for(package), modules.enabled()
     name, when = state()
     return {"plan": {"klinika": "Klinika", "pro": "Pro"}[package["plan"]],
             "price": PRICES[package["plan"]] if price is None else price,
-            "modules": [label for key, label in MODULES.items() if key in on], "state": name, "state_date": when,
+            "modules": [MODULES[key] for key in modules.SWITCHES if key in included],  # not analytics: no page yet
+            "switched_off": [MODULES[key] for key in modules.SWITCHES if key in included - on],
+            "state": name, "state_date": when,
             "trial_until": control.trial_until(), "paid_until": control.paid_until()}
 
 
@@ -148,8 +150,77 @@ def setup_steps(clinic, user):
     if user.is_superuser:
         steps.append((_("A login for each person at the clinic"), User.objects.filter(is_active=True).count() > 1,
                       reverse("accounts:users")))
-    return {"steps": [{"label": label, "done": done, "url": url} for label, done, url in steps],
-            "left": sum(not done for _label, done, _url in steps)}
+    left = sum(not done for _label, done, _url in steps)
+    if user.is_superuser:  # a choice, not something missing: it never keeps or brings back the box by itself
+        steps.append((_("Features this clinic uses (optional: all are on)"), ClinicModules.objects.exists(),
+                      reverse("core:features")))
+    return {"steps": [{"label": label, "done": done, "url": url} for label, done, url in steps], "left": left}
+
+
+# What each feature is, what switching it off does, and what switching it on does (Settings → Features).
+FEATURES = {
+    "preventiva": ("📄", gettext_lazy("Quotations made from the price list, sent as a PDF, with the patient's answer."),
+                   gettext_lazy("The menu, the tab in the patient file, packages and new quotations close. Quotations already sent "
+                                "stay readable as PDFs; drafts are kept."),
+                   gettext_lazy("Every quotation and draft is back as it was. Reminders for the reception return too.")),
+    "leads": ("📥", gettext_lazy("People who asked for information and are not patients yet."),
+              gettext_lazy("People who are only a lead leave every list and search, and the leads pages and Excel close. Patients who "
+                           "came from a lead stay as they are."),
+              gettext_lazy("Every lead is back in its stage.")),
+    "campaigns": ("📈", gettext_lazy("What each campaign cost and how many patients it brought."),
+                  gettext_lazy("The Campaigns page closes. The ad spend already recorded is kept."),
+                  gettext_lazy("The Campaigns page opens again with everything recorded before.")),
+    "meta": ("📣", gettext_lazy("Leads and ad spend fetched from Facebook and Instagram."),
+             gettext_lazy("Nothing is fetched from Meta any more. The connection itself is kept."),
+             gettext_lazy("If Meta is connected, fetching starts again within minutes. Leads that arrived in between are marked to "
+                          "check before contacting.")),
+    "travel": ("✈️", gettext_lazy("Flights, hotels and pickups of patients who travel."),
+               gettext_lazy("No new flight, hotel or pickup can be added, and they leave the calendar. Those already recorded stay in "
+                            "the patient's costs and totals."),
+               gettext_lazy("Flights and pickups show in the calendar again, and in Google Calendar if it is connected.")),
+}
+
+
+@owner_required
+def features(request):
+    """The Owner chooses what the clinic uses, inside what its package includes. Nothing is saved before a second page
+    has said what changes, the features that follow another included."""
+    from django.core.exceptions import ValidationError
+
+    from . import modules
+    from .plans import MODULES, NEEDS
+
+    def row(key):
+        icon, about, off, on = FEATURES[key]
+        return {"key": key, "label": MODULES[key], "icon": icon, "about": about, "off": off, "on": on,
+                "needs": MODULES.get(NEEDS.get(key)), "pulled": key in plan["pulled"]}
+
+    plan = modules.resolve(modules.enabled())
+    if request.method == "POST":
+        wanted = request.POST.getlist("on")
+        try:
+            if request.POST.get("token") != modules.token() and "confirm" not in request.POST:
+                raise ValidationError(_("The features changed meanwhile. Check them again."))
+            plan = modules.resolve(wanted)
+            if "confirm" in request.POST or (plan["on"] == plan["now"] and not ClinicModules.objects.exists()):
+                modules.save_choice(wanted, request.POST.get("token"))
+                messages.success(request, _("Features saved."))
+                return redirect("core:features")
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("core:features")
+        if plan["on"] == plan["now"]:
+            messages.info(request, _("Nothing to change: these features are already set like this."))
+            return redirect("core:features")
+        return render(request, "core/features_review.html", {
+            "go_off": [row(k) for k in modules.SWITCHES if k in plan["go_off"]],
+            "go_on": [row(k) for k in modules.SWITCHES if k in plan["go_on"]],
+            "stay_off": [row(k) for k in modules.SWITCHES if k in plan["pulled"] - plan["go_off"] - plan["go_on"]],
+            "on": sorted(plan["on"]), "token": modules.token(), "nav_active": "settings"})
+    return render(request, "core/features.html", {
+        "rows": [{**row(k), "allowed": k in plan["allowed"], "checked": k in plan["now"]} for k in modules.SWITCHES],
+        "menu_hidden": not ClinicSettings.get().international_part and bool({"leads", "campaigns"} & plan["now"]),
+        "token": modules.token(), "nav_active": "settings"})
 
 
 @login_not_required

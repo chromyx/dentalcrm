@@ -13,6 +13,7 @@ urlpatterns = [
     path("section/<slug:slug>/", views.section, name="section"),
     path("health/", views.health, name="health"),
     path("alive/", views.alive, name="alive"),
+    path("settings/features/", views_settings.features, name="features"),
     path("settings/data/", views.data_page, name="data"),
     path("people/<int:pk>/export/", views.patient_export, name="patient_export"),
     path("manifest.webmanifest", views.manifest, name="manifest"),

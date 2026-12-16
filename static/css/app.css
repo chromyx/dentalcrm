@@ -1206,3 +1206,15 @@ ul.k-sum-lines { display: block; list-style: none; padding: 0; margin: 14px 0 0;
 .k-sum-money .k-sum-grand {border-top:2px solid var(--brand-tint);padding-top:12px}
 #k-sum-lines li {padding:8px 0}
 @media(max-width:1080px){.k-print{grid-template-columns:1fr}.k-print .pdf-picker .btn{flex:1}}
+
+/* Settings > Features */
+.features { max-width: 680px; }
+.feature { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+label.feature { cursor: pointer; min-height: 44px; }
+.feature input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--brand); }
+.feature span { min-width: 0; }
+.feature small { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
+.feature small.pill { display: inline-block; font-size: .78rem; color: var(--brand-dark); }
+.feature.locked { cursor: default; }
+.feature.locked strong { color: var(--muted); }
+.features > .btn, .features > p { margin-top: 14px; }

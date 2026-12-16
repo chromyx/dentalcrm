@@ -108,9 +108,10 @@ def error_400(request, exception=None):
 def error_403(request, exception=None):
     from apps.people.access import ADMIN
 
-    from .modules import MODULE
+    from .modules import MODULE, SWITCHED_OFF
 
     return render(request, "errors/error.html", {"code": 403, "ask_admin": str(exception or "") == ADMIN,
+                                                 "switched_off": str(exception or "") == SWITCHED_OFF,
                                                  "not_in_plan": str(exception or "") == MODULE}, status=403)
 
 

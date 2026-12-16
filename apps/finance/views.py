@@ -19,7 +19,7 @@ from apps.core.models import ClinicSettings
 from apps.people.models import Person
 
 from . import pdf, services
-from .forms import ClinicCostForm, DoctorPayoutForm, ExpectedPaymentForm, ExpenseForm, TakePaymentForm
+from .forms import CATEGORY_MODULES, ClinicCostForm, DoctorPayoutForm, ExpectedPaymentForm, ExpenseForm, TakePaymentForm
 from .models import ClinicCost, DoctorPayout, Expense, Payment, to_eur
 from apps.people.access import admin_only, check, is_admin, person_for
 
@@ -490,6 +490,10 @@ def _page(request, person, expense, back=None):
 
 def create(request, person_pk):
     person = person_for(request, person_pk)
+    if module := CATEGORY_MODULES.get(request.GET.get("category")):  # "+ Flight" from an old link or tab
+        from apps.core import modules
+
+        modules.require(module)
     expense = Expense(person=person, is_sample=person.is_sample, currency=ClinicSettings.get().default_currency,
                       category=request.GET.get("category") if request.GET.get("category") in Expense.Category.values else "")
     back, visit_pk = None, request.GET.get("visit", "")

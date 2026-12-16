@@ -438,7 +438,9 @@ def person_archive(request, pk):
             person.archive()
             messages.success(request, _("%(name)s archived. Nothing was deleted: Patients → Archived brings them back.")
                              % {"name": person.display_name})
-            return redirect("people:patient_list" if was_patient else "people:lead_list")
+            from apps.core import modules
+
+            return redirect("people:patient_list" if was_patient or not modules.on("leads") else "people:lead_list")
     return redirect("people:detail", pk=person.pk)
 
 

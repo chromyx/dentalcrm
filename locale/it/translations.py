@@ -2278,7 +2278,6 @@ IT.update({  # 2026-12-12: K0, pay what is owed
 })
 
 IT.update({  # 2026-12-13: P2f/F1a texts (were only in django.po; kept here so a run never clears them)
-    "The Leads Excel file is part of Leads, which is not in this clinic's plan. The full copy below still holds every record.": 'Il file Excel dei lead fa parte di Leads, che non è incluso nel piano della clinica. La copia completa qui sotto contiene ancora ogni dato.',
     'trial until': 'prova fino al',
     'Short name': 'Nome breve',
     'e.g. smile: smile.kartela.al, buckets smile-…': 'es. smile: smile.kartela.al, bucket smile-…',
@@ -3167,6 +3166,56 @@ IT.update({  # free pilot per clinic (2026-12-16)
 
 IT.update({  # ID7 review (Codex, 2026-12-16)
     "The mailbox did not send every e-mail it has. A scan or a bill may be missing.": "La casella non ha inviato tutte le e-mail che contiene. Può mancare una scansione o una fattura.",
+})
+
+IT.update({  # clinic feature switches (step 02, 2026-12-16)
+    'Invalid date.': 'Data non valida.',
+    'Features': 'Funzioni',
+    'clinic features': 'funzioni della clinica',
+    'switched off': 'disattivate',
+    'What this clinic uses': 'Cosa usa questa clinica',
+    'Quotations': 'Preventivi',
+    'Switched off by the clinic': 'Disattivato dalla clinica',
+    'The clinic does not use this part now. Nothing was deleted: it comes back as it was when the Owner switches it on again in Settings → Features.': "La clinica al momento non usa questa parte. Non è stato eliminato nulla: torna com'era quando il Titolare la riattiva in Impostazioni → Funzioni.",
+    'The Leads Excel file is part of Leads, which is off in this clinic. The full copy below still holds every record.': 'Il file Excel dei contatti fa parte di Contatti, che in questa clinica è disattivato. La copia completa qui sotto contiene comunque ogni dato.',
+    'Arrived while Meta was off: check before contacting': 'Arrivato mentre Meta era disattivato: controllare prima di contattare',
+    'Features this clinic uses (optional: all are on)': 'Funzioni che usa questa clinica (facoltativo: sono tutte attive)',
+    'Features saved.': 'Funzioni salvate.',
+    'The features changed meanwhile. Check them again.': 'Nel frattempo le funzioni sono cambiate. Controllale di nuovo.',
+    'Nothing to change: these features are already set like this.': 'Niente da cambiare: le funzioni sono già impostate così.',
+    'Tick what this clinic uses. Patients, visits, the calendar, documents and finances are always on. Switching something off hides it for everyone and deletes nothing.': 'Spunta ciò che usa questa clinica. Pazienti, visite, calendario, documenti e finanze sono sempre attivi. Disattivare una funzione la nasconde a tutti e non elimina nulla.',
+    'Leads and Campaigns are on but hidden from the menu, because “international patients” is off in Clinic details.': 'Contatti e Campagne sono attivi ma nascosti dal menu, perché “pazienti internazionali” è disattivato nei Dati della clinica.',
+    'Not in your Kartela plan': 'Non incluso nel tuo piano Kartela',
+    'Needs %(parent)s.': 'Richiede %(parent)s.',
+    'Continue': 'Continua',
+    'You see what changes before anything is saved.': 'Vedi cosa cambia prima che venga salvato qualcosa.',
+    'Check the changes': 'Controlla le modifiche',
+    'Nothing is saved yet.': 'Non è ancora stato salvato nulla.',
+    'Will be switched off': 'Verranno disattivate',
+    'Will be switched on': 'Verranno attivate',
+    'Stays off': 'Resta disattivato',
+    'Also off, because it needs %(parent)s': 'Si disattiva anche questa, perché richiede %(parent)s',
+    'Also on, because another feature you ticked needs it': "Si attiva anche questa, perché serve a un'altra funzione che hai spuntato",
+    'It needs %(parent)s, which you are switching off.': 'Richiede %(parent)s, che stai disattivando.',
+    "Nothing is deleted. Patients, visits, payments and documents stay as they are, and the Owner's full export always has everything.": "Non viene eliminato nulla. Pazienti, visite, pagamenti e documenti restano come sono e l'esportazione completa del Titolare contiene sempre tutto.",
+    'No message is sent to anyone. Automatic messages keep their own switch in Settings → Messages.': 'Non viene inviato alcun messaggio. I messaggi automatici hanno il loro interruttore in Impostazioni → Messaggi.',
+    'Save these features': 'Salva queste funzioni',
+    "Quotations made from the price list, sent as a PDF, with the patient's answer.": 'Preventivi fatti dal listino, inviati in PDF, con la risposta del paziente.',
+    'The menu, the tab in the patient file, packages and new quotations close. Quotations already sent stay readable as PDFs; drafts are kept.': 'Si chiudono il menu, la scheda nella cartella del paziente, i pacchetti e i nuovi preventivi. I preventivi già inviati restano leggibili in PDF; le bozze vengono conservate.',
+    'Every quotation and draft is back as it was. Reminders for the reception return too.': "Ogni preventivo e bozza torna com'era. Tornano anche i promemoria per la reception.",
+    'People who asked for information and are not patients yet.': 'Persone che hanno chiesto informazioni e non sono ancora pazienti.',
+    'People who are only a lead leave every list and search, and the leads pages and Excel close. Patients who came from a lead stay as they are.': "Chi è solo un contatto esce da ogni elenco e dalla ricerca, e si chiudono le pagine dei contatti e l'Excel. I pazienti arrivati da un contatto restano come sono.",
+    'Every lead is back in its stage.': 'Ogni contatto torna nella sua fase.',
+    'What each campaign cost and how many patients it brought.': 'Quanto è costata ogni campagna e quanti pazienti ha portato.',
+    'The Campaigns page closes. The ad spend already recorded is kept.': 'La pagina Campagne si chiude. La spesa pubblicitaria già registrata viene conservata.',
+    'The Campaigns page opens again with everything recorded before.': 'La pagina Campagne riapre con tutto ciò che era registrato.',
+    'Leads and ad spend fetched from Facebook and Instagram.': 'Contatti e spesa pubblicitaria presi da Facebook e Instagram.',
+    'Nothing is fetched from Meta any more. The connection itself is kept.': 'Da Meta non viene più preso nulla. Il collegamento viene conservato.',
+    'If Meta is connected, fetching starts again within minutes. Leads that arrived in between are marked to check before contacting.': 'Se Meta è collegato, la raccolta riparte entro pochi minuti. I contatti arrivati nel frattempo sono segnati: controllare prima di chiamare.',
+    'Flights, hotels and pickups of patients who travel.': 'Voli, hotel e transfer dei pazienti che viaggiano.',
+    "No new flight, hotel or pickup can be added, and they leave the calendar. Those already recorded stay in the patient's costs and totals.": 'Non si possono aggiungere nuovi voli, hotel o transfer, che escono dal calendario. Quelli già registrati restano nei costi e nei totali del paziente.',
+    'Flights and pickups show in the calendar again, and in Google Calendar if it is connected.': 'Voli e transfer tornano nel calendario, e in Google Calendar se è collegato.',
+    'Settings → Features: the Owner switches off what the clinic does not use (quotations, leads, campaigns, Meta, travel). Nothing is deleted.': 'Impostazioni → Funzioni: il Titolare disattiva ciò che la clinica non usa (preventivi, contatti, campagne, Meta, viaggi). Non viene eliminato nulla.',
 })
 
 if __name__ == "__main__":

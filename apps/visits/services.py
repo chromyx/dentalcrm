@@ -376,10 +376,13 @@ def calendar_week(monday, doctor=None, local_only=False):
     """Everything on the clinic's calendar for the week starting on `monday`, per day: visits (all day), arrivals and
     departures (flights, pickups), appointments, timed calls / video calls and Klinika check-ups that fall due, sorted
     by time. With a doctor: only that doctor's visits, appointments and check-ups (their schedule).
-    local_only (Staff): without the calls, flights and pickups of the Admin work."""
+    local_only (Staff): without the calls, flights and pickups of the Admin work. Flights and pickups show only while
+    Travel is on, calls with people who are only a lead only while Leads is."""
     from datetime import time
 
     from apps.finance.models import Expense
+    from apps.core import modules
+    from apps.people.access import leads_if_on
     from apps.people.models import FollowUp
 
     from .models import Appointment
@@ -408,12 +411,13 @@ def calendar_week(monday, doctor=None, local_only=False):
     for f in checkups:
         grid[f.due_on]["items"].append({"time": None, "kind": "checkup", "obj": f})
     if doctor is None and not local_only:  # calls, flights and pickups: the clinic's international work
-        for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
-                  .select_related("person")):
+        for f in leads_if_on(FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday,
+                                                     due_on__lte=sunday).select_related("person"), "person__"):
             grid[f.due_on]["items"].append({"time": f.time, "kind": f.kind, "obj": f})
+        travel_on = modules.on("travel")
         travel = Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"]).select_related("person")
         flights_in = set()
-        for e in travel:
+        for e in travel if travel_on else travel.none():
             moment = e.ends_at if (e.category == "flight" and e.direction == "arrival") else e.starts_at
             if moment is None:
                 continue
@@ -425,7 +429,7 @@ def calendar_week(monday, doctor=None, local_only=False):
                     flights_in.add((e.person_id, local.date()))
         for day in grid.values():  # a visit starting today without a known flight still shows as an arrival
             for v in day["visits"]:  # (international patients only: local ones do not fly in)
-                if (v.date == day["date"] and (v.person_id, v.date) not in flights_in and v.status != "done"
+                if (travel_on and v.date == day["date"] and (v.person_id, v.date) not in flights_in and v.status != "done"
                         and v.person.international):
                     day["items"].append({"time": None, "kind": "arrives", "obj": v})
     for day in grid.values():

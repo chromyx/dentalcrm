@@ -223,7 +223,7 @@ def test_pilot_001_pro_at_zero_with_every_module_keeps_every_row(django_user_mod
     owner = django_user_model.objects.create_superuser("owner", password="x" * 12)
     staff = django_user_model.objects.create_user("reception", password="x" * 12)
     card = own_plan(owner)
-    assert (card["plan"], card["price"], len(card["modules"])) == ("Pro", Decimal("0.00"), len(plans.MODULES))
+    assert (card["plan"], card["price"], len(card["modules"])) == ("Pro", Decimal("0.00"), len(modules.SWITCHES))
     assert own_plan(staff) is None  # Staff never see the price
 
 

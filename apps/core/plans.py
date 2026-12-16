@@ -145,7 +145,7 @@ def receive(package):
 
 
 def _note_module_changes(row, before, after):
-    """P2f: remember when each module went off and came back on (modules.missed_window reads it)."""
+    """P2f: remember when each module went off and came back on (modules.missed reads it). Also for ClinicModules."""
     moment = timezone.now().isoformat()
     changes = dict(row.module_changes or {})
     for name in before - after:

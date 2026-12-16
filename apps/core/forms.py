@@ -46,7 +46,9 @@ class PreventivDefaultsForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if not self.instance.international_part:
+        from .modules import on
+
+        if not self.instance.international_part or not on("leads"):
             del self.fields["lead_stale_days"]  # leads are part of the international side (3.2)
 
     def clean_default_phone_region(self):

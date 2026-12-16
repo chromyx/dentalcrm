@@ -244,10 +244,8 @@ def calendar(request):
 
     wanted = request.GET["doctor"] if "doctor" in request.GET else str(getattr(doctor_of(request.user), "pk", ""))
     doctor = next((d for d in doctors if str(d.pk) == wanted), None)  # a doctor's own login opens on their schedule
-    from apps.core import modules
-
-    # calls, flights and pickups are the international work: Admins only, and only while Travel is in the plan (P2c)
-    days = services.calendar_week(monday, doctor=doctor, local_only=not is_admin(request.user) or not modules.on("travel"))
+    # calls, flights and pickups are the international work: Admins only (flights and pickups only while Travel is on)
+    days = services.calendar_week(monday, doctor=doctor, local_only=not is_admin(request.user))
     colours = {d.pk: n % 6 for n, d in enumerate(doctors)}  # each doctor keeps one colour on the calendar
     appointments = [i for day in days for i in day["items"] if i["kind"] == "appointment"]
     own = own_doctors({i["obj"].visit.person_id for i in appointments})

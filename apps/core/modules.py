@@ -1,12 +1,19 @@
-"""P2c: which modules this copy may use, from the package it holds (plans.held, checked by plans.effective).
+"""P2c: which modules this copy uses: what its package allows (plans.held, checked by plans.effective) minus what the
+clinic's Owner switched off (ClinicModules, Settings → Features). Both are kept apart; neither changes the other.
 
 Klinika (the core: patients, visits, Klinika, calendar, finances, doctors, documents, users, backups) is always on.
 A copy with no plan (no package received and no KARTELA_PLAN) is a legacy copy: every module stays on, as before.
 Switching a module off hides and blocks it; nothing is deleted, and switching it on again shows everything back."""
 
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 
 MODULE = "module"  # tells the 403 page to say "not in this clinic's plan"
+SWITCHED_OFF = "switched-off"  # in the plan, but the clinic's Owner switched it off
+
+# What the Owner can switch. "analytics" is not offered: it has no page or report yet, so a switch would do nothing.
+SWITCHES = ("preventiva", "leads", "campaigns", "meta", "travel")
 
 # A page's view name, or its whole namespace, and the module it belongs to. A page not listed is core: always open.
 PAGES = {
@@ -17,6 +24,11 @@ PAGES = {
     "people:lead_create": "leads",
     "people:lead_convert": "leads",
     "people:lead_stage": "leads",
+    "people:remove_as_patient": "leads",  # makes them a lead again: they would disappear while Leads is off
+    "catalogue:packages": "preventiva",  # packages only fill in a preventiv
+    "catalogue:package_new": "preventiva",
+    "catalogue:package_edit": "preventiva",
+    "catalogue:package_archive": "preventiva",
     "marketing:campaigns": "campaigns",
     "marketing:spend_new": "campaigns",
     "marketing:spend_edit": "campaigns",
@@ -33,10 +45,14 @@ NAV = {"leads": "leads", "quotations": "preventiva", "campaigns": "campaigns"}  
 
 
 def enabled():
-    """The set of modules switched on here."""
-    from .plans import held
+    """The set of modules switched on here: in the package, not switched off by the Owner, and with what they need on."""
+    from .models import ClinicModules
+    from .plans import NEEDS, held
 
-    return enabled_for(held())
+    on = enabled_for(held())
+    off = ClinicModules.objects.filter(pk=1).values_list("off", flat=True).first()
+    on -= set(off or ())
+    return frozenset(m for m in on if NEEDS.get(m, m) in on)
 
 
 def enabled_for(package):
@@ -57,23 +73,87 @@ def on(name):
     return name in enabled()
 
 
-def missed_window(name):
-    """(off_at, on_at) when this module was switched off and is on again, else None. Work dated inside that window and
-    arriving now (a Meta lead from the gap) is flagged for review, never treated as new or sent again (P2f)."""
+def missed(name, moment):
+    """Was this module off at that moment (in the package or by the Owner) and is it on again? Work from such a gap that
+    arrives now (a Meta lead) is flagged for review, never treated as new or sent again (P2f)."""
     from datetime import datetime
 
-    from .models import ClinicPackage
+    from .models import ClinicModules, ClinicPackage
 
-    row = ClinicPackage.objects.filter(pk=1).only("module_changes").first()
-    change = (row.module_changes or {}).get(name, {}) if row else {}
-    if not (change.get("off_at") and change.get("on_at")) or not on(name):
-        return None
-    return datetime.fromisoformat(change["off_at"]), datetime.fromisoformat(change["on_at"])
+    if not on(name):
+        return False
+    for model in (ClinicPackage, ClinicModules):
+        change = (model.objects.filter(pk=1).values_list("module_changes", flat=True).first() or {}).get(name, {})
+        if change.get("off_at") and change.get("on_at") and (
+                datetime.fromisoformat(change["off_at"]) <= moment < datetime.fromisoformat(change["on_at"])):
+            return True
+    return False
+
+
+def refusal(name):
+    """Why a module that is off is off, for the 403 page."""
+    from .plans import held
+
+    return SWITCHED_OFF if name in enabled_for(held()) else MODULE
 
 
 def require(name):
     if not on(name):
-        raise PermissionDenied(MODULE)
+        raise PermissionDenied(refusal(name))
+
+
+# ---- Settings → Features: the Owner's choice --------------------------------------------------------------------
+
+def token():
+    """What the page was made from: the Owner's choice and the package. Either one changing makes the page old."""
+    from .models import ClinicModules
+    from .plans import held
+
+    version = ClinicModules.objects.filter(pk=1).values_list("version", flat=True).first() or 0
+    return f"{version}.{held()['config_version']}"
+
+
+def resolve(wanted):
+    """What really switches when the Owner asks for exactly `wanted`, with `pulled` the ones that follow another:
+    switching Leads off takes Campaigns and Meta along, switching one of them on brings Leads."""
+    from .plans import NEEDS, held
+
+    allowed = enabled_for(held()) & set(SWITCHES)
+    now = enabled() & set(SWITCHES)
+    wanted = set(wanted) & allowed
+    on = set(wanted)
+    for child, parent in NEEDS.items():
+        if child in on and parent not in on:
+            if parent in now:  # the parent is being switched off on purpose: that wins
+                on.discard(child)
+            else:
+                on.add(parent)
+    return {"allowed": allowed, "now": now, "on": on, "go_on": on - now, "go_off": now - on, "pulled": on ^ wanted}
+
+
+@transaction.atomic
+def save_choice(wanted, seen):
+    """Save the Owner's choice, made on a page with token() == seen. ValidationError when the package or another save
+    changed it meanwhile (the same choice saved twice is fine). Only switches: no connection, message setting or queued
+    message is touched, so nothing starts being sent."""
+    from apps.audit import recorder
+
+    from .models import ClinicModules
+    from .plans import _note_module_changes
+
+    with recorder.system():  # the empty row is not a change anyone made
+        ClinicModules.objects.get_or_create(pk=1)
+    row = ClinicModules.objects.select_for_update().get(pk=1)
+    plan = resolve(wanted)
+    if token() != seen:
+        if row.version and plan["on"] == plan["now"]:
+            return row  # the same press twice
+        raise ValidationError(_("The features changed meanwhile. Check them again."))
+    _note_module_changes(row, plan["now"], plan["on"])
+    row.off = sorted((set(row.off) - plan["allowed"]) | (plan["allowed"] - plan["on"]))
+    row.version += 1
+    row.save()
+    return row
 
 
 def module_of(match):
@@ -81,8 +161,8 @@ def module_of(match):
 
 
 class ModuleMiddleware:
-    """The server check: a page of a module that is off answers 403 "not in this clinic's plan", for every role and
-    every method (GET, POST, PDF, export). Placed after login, so a logged-out visitor still goes to the login page."""
+    """The server check: a page of a module that is off answers 403 (not in the plan, or switched off by the clinic), for
+    every role and every method (GET, POST, PDF, export). Placed after login: a logged-out visitor goes to log in."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -94,7 +174,7 @@ class ModuleMiddleware:
         match = request.resolver_match
         name = match and module_of(match)
         if name and not on(name) and not _history(request, match):
-            raise PermissionDenied(MODULE)
+            raise PermissionDenied(refusal(name))
 
 
 def _history(request, match):

@@ -2158,7 +2158,6 @@ SQ.update({  # 2026-12-12: K0, pay what is owed
 })
 
 SQ.update({  # 2026-12-13: P2f/F1a texts (were only in django.po; kept here so a run never clears them)
-    "The Leads Excel file is part of Leads, which is not in this clinic's plan. The full copy below still holds every record.": 'Skedari Excel i leads-ave është pjesë e Leads, që nuk është në paketën e klinikës. Kopja e plotë më poshtë mban ende çdo të dhënë.',
     'trial until': 'provë deri më',
     'Short name': 'Emër i shkurtër',
     'e.g. smile: smile.kartela.al, buckets smile-…': 'p.sh. smile: smile.kartela.al, kova smile-…',
@@ -3047,6 +3046,56 @@ SQ.update({  # free pilot per clinic (2026-12-16)
 
 SQ.update({  # ID7 review (Codex, 2026-12-16)
     "The mailbox did not send every e-mail it has. A scan or a bill may be missing.": "Kutia postare nuk i dërgoi të gjitha e-mailet që ka. Mund të mungojë një skanim ose një faturë.",
+})
+
+SQ.update({  # clinic feature switches (step 02, 2026-12-16)
+    'Invalid date.': 'Data nuk është e vlefshme.',
+    'Features': 'Funksionet',
+    'clinic features': 'funksionet e klinikës',
+    'switched off': 'të fikura',
+    'What this clinic uses': 'Çfarë përdor kjo klinikë',
+    'Quotations': 'Preventivat',
+    'Switched off by the clinic': 'Fikur nga klinika',
+    'The clinic does not use this part now. Nothing was deleted: it comes back as it was when the Owner switches it on again in Settings → Features.': 'Klinika nuk e përdor tani këtë pjesë. Asgjë nuk u fshi: kthehet siç ishte kur Pronari e ndez sërish te Cilësimet → Funksionet.',
+    'The Leads Excel file is part of Leads, which is off in this clinic. The full copy below still holds every record.': 'Skedari Excel i leadeve është pjesë e Leadeve, që në këtë klinikë janë të fikura. Kopja e plotë më poshtë përmban gjithsesi çdo të dhënë.',
+    'Arrived while Meta was off: check before contacting': 'Erdhi ndërsa Meta ishte e fikur: kontrolloje para se ta kontaktosh',
+    'Features this clinic uses (optional: all are on)': 'Funksionet që përdor klinika (jo e detyrueshme: të gjitha janë të ndezura)',
+    'Features saved.': 'Funksionet u ruajtën.',
+    'The features changed meanwhile. Check them again.': 'Ndërkohë funksionet ndryshuan. Kontrolloji sërish.',
+    'Nothing to change: these features are already set like this.': 'Asgjë për të ndryshuar: funksionet janë tashmë kështu.',
+    'Tick what this clinic uses. Patients, visits, the calendar, documents and finances are always on. Switching something off hides it for everyone and deletes nothing.': 'Shëno çfarë përdor kjo klinikë. Pacientët, vizitat, kalendari, dokumentet dhe financat janë gjithmonë të ndezura. Fikja e fsheh për të gjithë dhe nuk fshin asgjë.',
+    'Leads and Campaigns are on but hidden from the menu, because “international patients” is off in Clinic details.': 'Leadet dhe Fushatat janë të ndezura, por nuk duken në menu, sepse “pacientë ndërkombëtarë” është e fikur te Të dhënat e klinikës.',
+    'Not in your Kartela plan': 'Nuk është në paketën tuaj Kartela',
+    'Needs %(parent)s.': 'Kërkon %(parent)s.',
+    'Continue': 'Vazhdo',
+    'You see what changes before anything is saved.': 'Sheh çfarë ndryshon para se të ruhet diçka.',
+    'Check the changes': 'Kontrollo ndryshimet',
+    'Nothing is saved yet.': 'Ende nuk është ruajtur asgjë.',
+    'Will be switched off': 'Do të fiken',
+    'Will be switched on': 'Do të ndizen',
+    'Stays off': 'Mbetet e fikur',
+    'Also off, because it needs %(parent)s': 'Fiket edhe kjo, sepse kërkon %(parent)s',
+    'Also on, because another feature you ticked needs it': 'Ndizet edhe kjo, sepse i duhet një funksioni tjetër që shënove',
+    'It needs %(parent)s, which you are switching off.': 'Kërkon %(parent)s, që po e fik.',
+    "Nothing is deleted. Patients, visits, payments and documents stay as they are, and the Owner's full export always has everything.": 'Asgjë nuk fshihet. Pacientët, vizitat, pagesat dhe dokumentet mbeten siç janë, dhe eksporti i plotë i Pronarit ka gjithmonë gjithçka.',
+    'No message is sent to anyone. Automatic messages keep their own switch in Settings → Messages.': 'Asnjë mesazh nuk i dërgohet askujt. Mesazhet automatike kanë çelësin e vet te Cilësimet → Mesazhet.',
+    'Save these features': 'Ruaj këto funksione',
+    "Quotations made from the price list, sent as a PDF, with the patient's answer.": 'Preventiva nga lista e çmimeve, të dërguara si PDF, me përgjigjen e pacientit.',
+    'The menu, the tab in the patient file, packages and new quotations close. Quotations already sent stay readable as PDFs; drafts are kept.': 'Mbyllen menuja, skeda te kartela e pacientit, paketat dhe preventivat e reja. Preventivat e dërguara lexohen ende si PDF; draftet ruhen.',
+    'Every quotation and draft is back as it was. Reminders for the reception return too.': 'Çdo preventiv dhe draft kthehet siç ishte. Kthehen edhe kujtesat për recepsionin.',
+    'People who asked for information and are not patients yet.': 'Njerëz që kanë kërkuar informacion dhe nuk janë ende pacientë.',
+    'People who are only a lead leave every list and search, and the leads pages and Excel close. Patients who came from a lead stay as they are.': 'Kush është vetëm lead del nga çdo listë dhe nga kërkimi, dhe mbyllen faqet e leadeve dhe Excel-i. Pacientët që erdhën nga një lead mbeten siç janë.',
+    'Every lead is back in its stage.': 'Çdo lead kthehet në fazën e vet.',
+    'What each campaign cost and how many patients it brought.': 'Sa kushtoi çdo fushatë dhe sa pacientë solli.',
+    'The Campaigns page closes. The ad spend already recorded is kept.': 'Faqja Fushatat mbyllet. Shpenzimi i reklamave i regjistruar ruhet.',
+    'The Campaigns page opens again with everything recorded before.': 'Faqja Fushatat hapet sërish me gjithçka që ishte regjistruar.',
+    'Leads and ad spend fetched from Facebook and Instagram.': 'Leadet dhe shpenzimi i reklamave, të marra nga Facebook dhe Instagram.',
+    'Nothing is fetched from Meta any more. The connection itself is kept.': 'Nga Meta nuk merret më asgjë. Lidhja vetë ruhet.',
+    'If Meta is connected, fetching starts again within minutes. Leads that arrived in between are marked to check before contacting.': 'Nëse Meta është e lidhur, marrja nis sërish brenda pak minutash. Leadet që erdhën ndërkohë shënohen për kontroll para kontaktit.',
+    'Flights, hotels and pickups of patients who travel.': 'Fluturime, hotele dhe transferta të pacientëve që udhëtojnë.',
+    "No new flight, hotel or pickup can be added, and they leave the calendar. Those already recorded stay in the patient's costs and totals.": 'Nuk shtohen dot fluturime, hotele ose transferta të reja dhe ato dalin nga kalendari. Të regjistruarat mbeten te kostot dhe totalet e pacientit.',
+    'Flights and pickups show in the calendar again, and in Google Calendar if it is connected.': 'Fluturimet dhe transfertat duken sërish në kalendar, dhe në Google Calendar nëse është i lidhur.',
+    'Settings → Features: the Owner switches off what the clinic does not use (quotations, leads, campaigns, Meta, travel). Nothing is deleted.': 'Cilësimet → Funksionet: Pronari fik çfarë klinika nuk përdor (preventivat, leadet, fushatat, Meta, udhëtimet). Asgjë nuk fshihet.',
 })
 
 if __name__ == "__main__":

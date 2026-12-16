@@ -301,6 +301,27 @@ class ClinicPackage(models.Model):
         super().save(*args, **kwargs)
 
 
+class ClinicModules(models.Model):
+    """The clinic Owner's own switches (Settings → Features), kept apart from ClinicPackage: the operator's package says
+    what may be on, this says what the clinic wants off. One row (pk 1), made by the Owner's first save; no row = nothing
+    is switched off, as before. A package that comes or goes never changes it."""
+
+    off = models.JSONField(_("switched off"), default=list, blank=True)  # keys of plans.MODULES
+    version = models.PositiveIntegerField(default=0)  # a page opened before another save is refused
+    module_changes = models.JSONField(default=dict, blank=True)  # when each went off and on, like ClinicPackage's
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = _("clinic features")
+
+    def __str__(self):
+        return str(_("Features"))
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+
 class ManagedClinic(models.Model):
     """5.3: one clinic's copy on Kartela's control page (only on the copy with KARTELA_OPERATOR on). The control key
     is the KARTELA_CONTROL_KEY of that copy, stored encrypted (apps.core.secrets)."""

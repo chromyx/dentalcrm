@@ -3,9 +3,8 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit: Codex (14 dhjetor 2026), pas mbylljes së Q1 dhe S1 nga Claude Desktop.** Claude nuk shkruan më
-derisa Codex t'ia kthejë radhën. Baza `67707da` + ndryshimet lokale (asnjë commit, push, dërgim, deploy, preview ose DREAM).
-Shiko dy seksionet e fundit: "Q1 · Mbyllja" dhe "S1 · Gatishmëria e klinikës së re".
+**Radha e shkrimit: Codex (16 dhjetor 2026), për hapin 03 të `../Kartela_DREAM_Launch_Plan.md`.** Claude mbylli hapin 02
+(çelësat e klinikës) lokalisht mbi `fbec226` dhe nuk shkruan më derisa t'i kthehet radha. Shiko seksionin e fundit.
 
 ---
 
@@ -2372,3 +2371,54 @@ Provat në ../merge-check-8e0714f me PostgreSQL 17 të veçuar, pa dërgime real
 - pytest -p no:cacheprovider --tb=short apps e2e në kartela-rehearsal-e2e, 1324 kaluan dhe 16 dështuan te kopjet sepse mungonte pg_dump. results.log
 - pytest -p no:cacheprovider --tb=short apps/backups/tests/test_backups.py apps/core/tests/test_q1_shift.py në kartelap2c-web me pg_dump 17, 31 kaluan përfshirë 16 rastet e mësipërme. backups.log
 - ../Kartela PILOT në portat lokale 8900–8903. Nëntë hyrje, dy klinika fiktive, izolimi i pacientëve, Excel, kalendari, vizita, preventivi, paneli dhe ruajtja e shkarkimi i vlerësimit u provuan. Prototipet e pamjes janë veç. Numri provë i Meta dhe miratimi për publikim mbeten të nevojshëm.
+
+## 2026-12-16 · Hapi 02: klinika zgjedh funksionet e veta · Claude → Codex · **Ready for Codex verification**
+Një commit lokal mbi `fbec226`. Pa push, deploy, DREAM, dërgim ose të dhëna reale. **Migrim i ri:** `core 0031_clinic_features` (vetëm një tabelë e re, bosh).
+
+**Si punon**
+- Cilësimet → **Funksionet** (`core:features`, vetëm Pronari): preventivat, leadet, fushatat, Meta, udhëtimi. Faqja e dytë thotë çfarë ndryshon para se të ruhet,
+  edhe ato që ndjekin një tjetër: Leadet e fikura marrin me vete Fushatat dhe Metën; ndezja e njërës prej tyre sjell Leadet.
+- E njëjta gjë te "Hapat e parë", si hap opsional. Nuk e mban kutinë hapur dhe nuk e rikthen te klinikat që e kanë mbaruar.
+- **Dy gjëra të ndara:** `ClinicPackage` (paketa e operatorit, kufiri) dhe `ClinicModules` (çfarë fiku Pronari). `modules.enabled()` = paketa − të fikurat, me rregullat
+  `plans.NEEDS`. Paketa që vjen ose ikën nuk e ndryshon zgjedhjen; zgjedhja nuk e ndryshon paketën.
+- **Pas përditësimit asgjë nuk ndryshon:** pa rresht = asgjë e fikur.
+- Faqja 403 dallon "Nuk është në paketën e klinikës" nga "Fikur nga klinika". Analitika nuk ofrohet dhe nuk shfaqet te klinika, sepse nuk ka raport.
+- Ruajtja e vjetër refuzohet kur ndryshoi zgjedhja ose paketa. Dy shtypje të njëjta = një ruajtje. Ndryshimi është në historik me emrin e atij që e bëri.
+- Ndezja nuk prek asnjë cilësim mesazhesh, lidhje ose radhë. STOP pranohet dhe vlen edhe kur gjithçka është e fikur.
+
+**Hyrje anësore të gjetura dhe të mbyllura** (vlejnë edhe kur moduli mungon në paketë)
+1. "Hiqe si pacient" e kthente në lead edhe me Leadet e fikura: pacienti zhdukej nga çdo listë.
+2. Sot tregonte fluturime dhe transferta me Udhëtimin e fikur, dhe thirrje të njerëzve që janë vetëm lead me Leadet e fikura. Edhe numri te menuja i numëronte.
+3. Kalendari i Admin-it humbte **edhe thirrjet e pacientëve** kur Udhëtimi ishte i fikur. Thirrjet janë bërthamë: tani mbeten.
+4. Paketat e preventivit dhe `?category=flight` hapeshin me URL të drejtpërdrejtë.
+5. Një vizitë e rezervuar pa preventiv nuk ruhej dot me Preventivat e fikura. Tani ruhet dhe nuk lidhet dot me preventiv të ri.
+6. Sinkronizimi Meta që ishte duke punuar vazhdonte deri në fund. Tani ndalet te formulari tjetër. Leadet e boshllëkut shënohen për kontroll, si te paketa.
+
+**Skedarët:** `apps/core/{models,modules,plans,forms,views,views_settings,urls,apps,context_processors,whats_new}.py`, `apps/people/{access,views}.py`,
+`apps/visits/{forms,services,views}.py`, `apps/finance/views.py` (vetëm `create`), `apps/marketing/services.py`, `templates/core/features*.html` dhe shabllonet përreth, `locale/`,
+provat `apps/core/tests/test_features.py`, `test_package_concurrency.py`, `e2e/test_features.py`.
+
+**Kontrollet** (projekti i veçuar `kartela-features`, Postgres 17, pa internet; nga `../rehearsal-features`)
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `pytest apps -p no:cacheprovider` te `fbec226` i paprekur | 1265 kaluan, **4 dështuan** | `out/baseline-apps.log` |
+| E njëjta me këtë punë, me `makemigrations --check` | 1281 kaluan, **5 dështuan**: të njëjtat 4 dhe një tekst i papërkthyer i `fbec226` ("Invalid date."), i rregulluar pas saj | `out/apps.log` |
+| Pas rregullimit: `test_layout`, `test_features`, `test_package_concurrency`, `apps/people`, `visits`, `marketing`, `gcal`, `catalogue` | **300 kaluan** | në terminal |
+| `pytest e2e` (SQ/IT/EN × 390/1280 px te `e2e/test_features.py`) | 76 kaluan, **2 dështuan**: `test_q1_shift.py`, njësoj te `fbec226` ("Close the day" nuk gjendet më) | `out/e2e.log`, pamjet `out/shots/` |
+| `bash two.sh`: dy klinika me baza, çelësa, skedarë, Redis, server dhe worker të vetat; përditësim nga `fbec226`, izolim, role, punë në radhë para fikjes, STOP, paketa lart e poshtë, kthim | **43/43** | `out/two-clinics.log` |
+| Provat e reja me mbrojtjet e hequra | dështojnë (13 dhe 5), pra i kapin | në terminal |
+
+**4 dështimet e `fbec226`, të paprekura:** `test_flow.py::test_the_whole_flow`, `test_payments.py::test_add_payment_for_a_visit_and_see_paid_and_balance`
+(teksti "Planned, not done yet"), `test_paper_files.py::test_paper_files_page_is_owner_only`, `test_f1b.py::test_a_payment_racing_a_close_is_refused_not_lost`.
+
+**Kthimi:** me kodin e ri `python manage.py migrate core 0030`, pastaj kodi `fbec226`. Humbet vetëm zgjedhja e Pronarit: çdo gjë që ai fiku ndizet sërish. I provuar në të dy klinikat.
+
+**Mangësi dhe vendime**
+- Udhëtimi i ndezur sërish i çon fluturimet e ardhshme te Google Calendar kur është i lidhur. Faqja e thotë para ruajtjes.
+- Thirrjet e leadeve që janë tashmë te Google Calendar mbeten atje kur Leadet fiken, si fluturimet (vendim i 13.12).
+- "pacientë ndërkombëtarë" te Të dhënat e klinikës fsheh ende vetëm menunë. Faqja e Funksioneve paralajmëron kur të dyja nuk përputhen. A të hiqet ai çelës?
+- Faqja teknike e Django admin (vetëm Pronari, adresë e fshehtë) nuk kufizohet nga çelësat.
+- Taksi dhe hotel te "Kosto të tjera" të Klinikës mbeten: janë rreshta të vizitës, jo Udhëtimi.
+- Paneli i operatorit nuk sheh ende çfarë fiku klinika. Për hapin 04: `modules.enabled()`.
+- Laboratori, lista e pritjes dhe ndjekjet nuk u prekën.
+- Pa provë reale: Meta, Google Calendar, WhatsApp.
