@@ -17,6 +17,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.audit import recorder
+
 from . import control, plans
 from .models import ManagedClinic
 
@@ -107,6 +109,13 @@ def clinics(request):
     from .clinic_setup import readiness
 
     rows = [(clinic, st, readiness(clinic, st)) for clinic, st in control.overview()]  # S1: the stage, asked now
+    with recorder.system():
+        for clinic, _st, ready in rows:  # only when it answered: no numbers are kept, they are always asked again
+            if clinic.installation_id and ready["reported"] == clinic.installation_id:
+                row = ManagedClinic.objects.filter(pk=clinic.pk, archived_at=None, installation_id=ready["reported"]).first()
+                if row:  # still that clinic: not archived while the others were answering
+                    row.last_answer_at = timezone.now()
+                    row.save(update_fields=["last_answer_at"])
     return render(request, "core/clinics.html", {"rows": rows, "nav_active": "settings",
                                                  "grace_days": settings.PAID_GRACE_DAYS})
 

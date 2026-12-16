@@ -8,7 +8,7 @@ class ClinicConfig(AppConfig):
     def ready(self):
         from apps.audit import recorder
 
-        from .models import (Absence, Chair, Doctor, DoctorRequest, LabMailbox, LabMessage, Message, MessagingSettings, QuoteTask, Receipt, ReceptionTask,
+        from .models import (Absence, Chair, Doctor, DoctorRequest, LabMailbox, LabMessage, MailTrouble, Message, MessagingSettings, QuoteTask, Receipt, ReceptionTask,
                              ScanIntake, ScanOrder, WaitEntry, WaitOffer, WhatsAppMessage, WhatsAppReply, WhatsAppSettings,
                              WorkingHours)
 
@@ -18,5 +18,5 @@ class ClinicConfig(AppConfig):
         recorder.register(MessagingSettings, exclude=("clinic_key",))  # the key of the stored number hashes
         for model in (QuoteTask, ReceptionTask, WaitEntry, WaitOffer,
                       Receipt, WhatsAppSettings, WhatsAppMessage, LabMessage, ScanOrder, ScanIntake, Chair, Message,
-                      WorkingHours, Absence, DoctorRequest):
+                      WorkingHours, Absence, DoctorRequest, MailTrouble):
             recorder.register(model)

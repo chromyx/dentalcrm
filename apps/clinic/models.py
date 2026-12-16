@@ -259,6 +259,7 @@ class LabMailbox(models.Model):
                                    help_text=_("2 to 5 letters, only this clinic's. Empty: scans wait for a check."))
     last_error = models.CharField(max_length=300, blank=True)
     last_checked = models.DateTimeField(null=True, blank=True)
+    failing_since = models.DateTimeField(null=True, blank=True)  # ID7: the mail server does not answer or refuses us
 
     def __str__(self):
         return "Lab mailbox"
@@ -290,6 +291,23 @@ class LabMailbox(models.Model):
 
     def allowed(self, address):
         return address.strip().lower() in {s.strip().lower() for s in self.senders.split(",") if s.strip()}
+
+
+class MailTrouble(models.Model):
+    """ID7: an e-mail of the lab mailbox that fails while it is read. It stays unread there and is tried again every 5
+    minutes; here a person sees it. Closed by itself when it works, or by a person who handled it in the mailbox."""
+
+    identity = models.CharField(max_length=300, unique=True)  # its Message-ID, else the hash of its bytes
+    sender = models.CharField(max_length=200, blank=True)
+    subject = models.CharField(max_length=300, blank=True)
+    error = models.CharField(max_length=100)  # the kind of error only
+    tries = models.PositiveIntegerField(default=1)
+    first_at = models.DateTimeField(auto_now_add=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    def __str__(self):
+        return f"#{self.pk} · {self.error}"
 
 
 class LabMessage(models.Model):
@@ -360,6 +378,7 @@ class ScanIntake(models.Model):
         "received": _("The order already received its scan."),
         "type": _("No file that can be kept (PDF, JPEG or PNG)."),
         "known": _("This file is already on a chart: check it before it is filed again."),
+        "incomplete": _("A file was cut off or is damaged: ask the lab to send it again with the same code."),
         "resent": _("The same e-mail came again with other attachments."),
         "noid": _("The e-mail has no Message-ID: check it before it is filed."),
         "unlinked": _("The link was undone: choose the right order."),
@@ -373,6 +392,7 @@ class ScanIntake(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.REVIEW)
     reason = models.CharField(max_length=20, blank=True)
     detail = models.CharField(max_length=300, blank=True)  # the code or file concerned, never patient data
+    files = models.PositiveSmallIntegerField(default=0)  # how many files can be looked at while it waits
     order = models.ForeignKey(ScanOrder, null=True, blank=True, on_delete=models.PROTECT, related_name="intakes")
     documents = models.ManyToManyField("documents.Document", blank=True, related_name="+")
     seen_at = models.DateTimeField(null=True, blank=True)  # the order's doctor opened it (the notice shows until then)
@@ -392,6 +412,10 @@ class ScanIntake(models.Model):
     @property
     def reason_text(self):
         return self.REASONS.get(self.reason, "")
+
+    @property
+    def file_numbers(self):
+        return range(1, self.files + 1)
 
 
 # ---------- N1: automatic messages to patients ----------

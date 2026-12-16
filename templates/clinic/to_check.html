@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Lab and scanner" %}{% endblock %}
+{% block mobile_title %}{% translate "Lab and scanner" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
+<h1>{% translate "Lab and scanner" %} <span class="muted h-sub">{% translate "To check" %}</span></h1>
+<p class="muted">{% translate "Everything from the lab and the scanner that waits for a person, the oldest first. Nothing here is on a chart or in Finances yet." %}</p>
+{% for r in rows %}
+<article class="card">
+  <p><span class="pill">{{ r.source }}</span> <span class="muted small">{{ r.when|date:"d.m.Y H:i" }}{% if r.sender %} · {{ r.sender }}{% endif %}</span></p>
+  {% if r.subject %}<p><strong style="overflow-wrap:anywhere">{{ r.subject }}</strong></p>{% endif %}
+  <p>{{ r.reason }}{% if r.detail %} <span class="muted" style="overflow-wrap:anywhere">({{ r.detail }})</span>{% endif %}</p>
+  {% if r.url %}<a class="btn primary" href="{{ r.url }}">{% translate "Open and decide" %}</a>{% endif %}
+  {% if r.trouble %}<form method="post" action="{% url 'clinic:trouble_close' r.trouble %}">{% csrf_token %}<button class="btn" type="submit">{% translate "I handled it in the mailbox" %}</button></form>{% endif %}
+</article>
+{% empty %}<p>{% translate "Nothing waiting." %}</p>{% endfor %}
+{% endblock %}

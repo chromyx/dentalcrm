@@ -241,6 +241,22 @@ def test_two_clinics_have_independent_status_and_keys(client, operator, monkeypa
     assert client.get(reverse("core:clinics")).status_code == 200
 
 
+@override_settings(KARTELA_OPERATOR=True)
+def test_an_offline_clinic_shows_when_it_last_answered_and_no_old_numbers(client, operator, monkeypatch):
+    clinic = control.add_clinic("Smile", "https://smile.kartela.al", KEY)
+    clinic.installation_id = "one"
+    clinic.save()
+    url, report = reverse("core:clinics"), {"now": timezone.now().isoformat(), "installation_id": "one", "operations": dict(
+        appointments_next_7d=13, doctor_requests=0, scan_reviews=0, message_problems=0)}
+    down = {"error": "no answer"}
+    for answer, seen in ((down, False), ({**report, "installation_id": "two"}, False), (report, True), (down, True)):
+        monkeypatch.setattr(control, "fetch", lambda c, answer=answer: dict(answer) if "error" in answer else control.decorate(dict(answer)))
+        page = client.get(url).content.decode()
+        clinic.refresh_from_db()
+        assert bool(clinic.last_answer_at) == seen
+    assert "Last answer" in page and "· 13" not in page
+
+
 @override_settings(KARTELA_CONTROL_KEY=KEY, KARTELA_OPERATOR=True)
 def test_confirmed_clinic_change_checks_destination_twice(client, operator, monkeypatch):
     _route_to_test_client(monkeypatch)

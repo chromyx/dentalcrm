@@ -26,8 +26,10 @@
     · <a href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "Steps" %}</a></p>
   {% if st.error %}
     <p style="color:var(--danger);font-weight:600">{% translate "No answer from this copy" %}: {{ st.error }}</p>
+    {% include "core/_last_answer.html" %}
   {% elif not ready.answer_ok or ready.mismatch %}
     <p class="muted">{% translate "Current clinic report unavailable." %}</p>
+    {% include "core/_last_answer.html" %}
   {% else %}
     <p>
       {% translate "Reported plan" %} · {{ st.plan|default:"—" }} v{{ st.config_version|default_if_none:"—" }}

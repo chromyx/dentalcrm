@@ -2998,6 +2998,23 @@ SQ.update({  # ID6 hours, absences, requests to doctors
     "works %(hours)s": "punon %(hours)s",
 })
 
+SQ.update({  # ID7 lab and scanner recovery, operator last answer
+    "Lab and scanner": "Laboratori dhe skaneri",
+    "Everything to check": "Gjithçka për t'u kontrolluar",
+    "Everything from the lab and the scanner that waits for a person, the oldest first. Nothing here is on a chart or in Finances yet.": "Gjithçka nga laboratori dhe skaneri që pret një person, më të vjetrat të parat. Asgjë këtu nuk është ende në kartelë ose te Financat.",
+    "The mailbox cannot be read. New scans and bills do not arrive until it works again.": "Kutia postare nuk lexohet dot. Skanimet dhe faturat e reja nuk vijnë derisa të punojë sërish.",
+    "This e-mail fails every time. Open it in the mailbox and handle it by hand.": "Ky e-mail dështon çdo herë. Hape në kutinë postare dhe trajtoje me dorë.",
+    "E-mail": "E-mail",
+    "Scan": "Skanim",
+    "Lab bill": "Faturë laboratori",
+    "A file was cut off or is damaged: ask the lab to send it again with the same code.": "Një skedar erdhi i prerë ose i dëmtuar: kërkoji laboratorit ta dërgojë sërish me të njëjtin kod.",
+    "See file": "Shiko skedarin",
+    "Open and decide": "Hape dhe vendos",
+    "I handled it in the mailbox": "E trajtova në kutinë postare",
+    "Last answer": "Përgjigjja e fundit",
+    "It has never answered as the confirmed installation.": "Nuk është përgjigjur kurrë si instalimi i konfirmuar.",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

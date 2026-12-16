@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 15:48+0100\n"
+"POT-Creation-Date: 2026-12-16 18:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -122,7 +122,7 @@ msgid "OK"
 msgstr "OK"
 
 #: apps/backups/models.py:16 apps/backups/models.py:48
-#: apps/clinic/models.py:475 templates/marketing/meta.html:96
+#: apps/clinic/models.py:499 templates/marketing/meta.html:96
 msgid "Failed"
 msgstr "Non riuscito"
 
@@ -131,12 +131,12 @@ msgid "Removed (older than the retention period)"
 msgstr "Rimosso (oltre il periodo di conservazione)"
 
 #: apps/backups/models.py:19 apps/catalogue/models.py:159
-#: apps/clinic/models.py:495 apps/documents/models.py:125
+#: apps/clinic/models.py:519 apps/documents/models.py:125
 msgid "kind"
 msgstr "tipo"
 
-#: apps/backups/models.py:20 apps/clinic/models.py:328
-#: apps/clinic/models.py:503 apps/documents/models.py:84
+#: apps/backups/models.py:20 apps/clinic/models.py:346
+#: apps/clinic/models.py:527 apps/documents/models.py:84
 #: apps/finance/models.py:87 apps/finance/models.py:351
 #: apps/finance/models.py:408 apps/people/models.py:325
 #: apps/quotations/models.py:71 apps/visits/models.py:36
@@ -821,9 +821,9 @@ msgid "Declined. The patient still has to be told."
 msgstr "Rifiutata. Bisogna ancora avvisare il paziente."
 
 #: apps/clinic/hours.py:233 apps/clinic/hours.py:311 apps/clinic/hours.py:360
-#: apps/clinic/reception.py:139 apps/clinic/views.py:468
-#: apps/clinic/views.py:574 apps/clinic/views.py:667 apps/clinic/views.py:686
-#: apps/clinic/views.py:787 apps/clinic/views.py:800
+#: apps/clinic/reception.py:139 apps/clinic/to_check.py:62
+#: apps/clinic/views.py:468 apps/clinic/views.py:574 apps/clinic/views.py:667
+#: apps/clinic/views.py:686 apps/clinic/views.py:787 apps/clinic/views.py:800
 #: apps/clinic/waitlist.py:182 apps/clinic/waitlist.py:229
 #: apps/documents/views.py:94 apps/finance/views.py:302
 #: apps/finance/views.py:318 apps/finance/views.py:639 apps/gcal/views.py:47
@@ -953,7 +953,7 @@ msgstr "poltrone"
 msgid "login"
 msgstr "accesso"
 
-#: apps/clinic/models.py:54 apps/clinic/models.py:422 apps/clinic/models.py:468
+#: apps/clinic/models.py:54 apps/clinic/models.py:446 apps/clinic/models.py:492
 #: apps/people/models.py:64 templates/clinic/doctors.html:14
 msgid "e-mail"
 msgstr "e-mail"
@@ -1102,210 +1102,217 @@ msgstr "prefisso dei codici d'ordine delle scansioni"
 msgid "2 to 5 letters, only this clinic's. Empty: scans wait for a check."
 msgstr "Da 2 a 5 lettere, solo di questa clinica. Vuoto: le scansioni attendono un controllo."
 
-#: apps/clinic/models.py:320
+#: apps/clinic/models.py:338
 msgid "Waiting for the scan"
 msgstr "In attesa della scansione"
 
-#: apps/clinic/models.py:321
+#: apps/clinic/models.py:339
 msgid "Scan received"
 msgstr "Scansione ricevuta"
 
-#: apps/clinic/models.py:322 apps/clinic/models.py:477
+#: apps/clinic/models.py:340 apps/clinic/models.py:501
 #: apps/people/models.py:313 templates/clinic/messages.html:17
 msgid "Cancelled"
 msgstr "Annullato"
 
-#: apps/clinic/models.py:324
+#: apps/clinic/models.py:342
 msgid "order code"
 msgstr "codice d'ordine"
 
-#: apps/clinic/models.py:334
+#: apps/clinic/models.py:352
 msgid "scan order"
 msgstr "ordine di scansione"
 
-#: apps/clinic/models.py:335
+#: apps/clinic/models.py:353
 msgid "scan orders"
 msgstr "ordini di scansione"
 
-#: apps/clinic/models.py:347 templates/clinic/scans.html:26
+#: apps/clinic/models.py:365 templates/clinic/scans.html:27
 msgid "Filed"
 msgstr "Archiviata"
 
-#: apps/clinic/models.py:348 apps/finance/models.py:470
+#: apps/clinic/models.py:366 apps/finance/models.py:470
 #: apps/people/models.py:371 templates/clinic/messages.html:16
-#: templates/clinic/scans.html:10 templates/finance/bills_received.html:10
+#: templates/clinic/scans.html:10 templates/clinic/to_check.html:7
+#: templates/finance/bills_received.html:10
 msgid "To check"
 msgstr "Da controllare"
 
-#: apps/clinic/models.py:349 apps/finance/models.py:471
-#: apps/people/models.py:373 templates/clinic/scans.html:18
+#: apps/clinic/models.py:367 apps/finance/models.py:471
+#: apps/people/models.py:373 templates/clinic/scans.html:19
 #: templates/finance/bills_received.html:20 templates/people/duplicates.html:16
 msgid "Set aside"
 msgstr "Messa da parte"
 
-#: apps/clinic/models.py:352
+#: apps/clinic/models.py:370
 msgid "Not from the verified scan address."
 msgstr "Non proviene dall'indirizzo verificato delle scansioni."
 
-#: apps/clinic/models.py:353
+#: apps/clinic/models.py:371
 msgid "Scan orders are not set up (Settings → Lab mailbox)."
 msgstr "Gli ordini di scansione non sono configurati (Impostazioni → Casella del laboratorio)."
 
-#: apps/clinic/models.py:354
+#: apps/clinic/models.py:372
 msgid "No order code in the e-mail."
 msgstr "Nessun codice d'ordine nell'e-mail."
 
-#: apps/clinic/models.py:355
+#: apps/clinic/models.py:373
 msgid "More than one order code in the e-mail."
 msgstr "Più di un codice d'ordine nell'e-mail."
 
-#: apps/clinic/models.py:356
+#: apps/clinic/models.py:374
 msgid "The order code is not valid (mistyped?)."
 msgstr "Il codice d'ordine non è valido (errore di battitura?)."
 
-#: apps/clinic/models.py:357
+#: apps/clinic/models.py:375
 msgid "The order code is another clinic's."
 msgstr "Il codice d'ordine è di un'altra clinica."
 
-#: apps/clinic/models.py:358 apps/clinic/scans.py:149
+#: apps/clinic/models.py:376 apps/clinic/scans.py:175
 msgid "No order has this code."
 msgstr "Nessun ordine ha questo codice."
 
-#: apps/clinic/models.py:359
+#: apps/clinic/models.py:377
 msgid "The order was cancelled."
 msgstr "L'ordine è stato annullato."
 
-#: apps/clinic/models.py:360
+#: apps/clinic/models.py:378
 msgid "The order already received its scan."
 msgstr "L'ordine ha già ricevuto la sua scansione."
 
-#: apps/clinic/models.py:361
+#: apps/clinic/models.py:379
 msgid "No file that can be kept (PDF, JPEG or PNG)."
 msgstr "Nessun file conservabile (PDF, JPEG o PNG)."
 
-#: apps/clinic/models.py:362
+#: apps/clinic/models.py:380
 msgid "This file is already on a chart: check it before it is filed again."
 msgstr "Questo file è già in una cartella: controllalo prima di archiviarlo di nuovo."
 
-#: apps/clinic/models.py:363 apps/finance/models.py:486
+#: apps/clinic/models.py:381
+msgid ""
+"A file was cut off or is damaged: ask the lab to send it again with the same "
+"code."
+msgstr "Un file è incompleto o danneggiato: chiedi al laboratorio di inviarlo di nuovo con lo stesso codice."
+
+#: apps/clinic/models.py:382 apps/finance/models.py:486
 msgid "The same e-mail came again with other attachments."
 msgstr "Lo stesso e-mail è arrivato di nuovo con altri allegati."
 
-#: apps/clinic/models.py:364
+#: apps/clinic/models.py:383
 msgid "The e-mail has no Message-ID: check it before it is filed."
 msgstr "L'e-mail non ha Message-ID: controllala prima di archiviarla."
 
-#: apps/clinic/models.py:365
+#: apps/clinic/models.py:384
 msgid "The link was undone: choose the right order."
 msgstr "Il collegamento è stato annullato: scegli l'ordine giusto."
 
-#: apps/clinic/models.py:386
+#: apps/clinic/models.py:406
 msgid "lab scan received"
 msgstr "scansione del laboratorio ricevuta"
 
-#: apps/clinic/models.py:387
+#: apps/clinic/models.py:407
 msgid "lab scans received"
 msgstr "scansioni del laboratorio ricevute"
 
-#: apps/clinic/models.py:404
+#: apps/clinic/models.py:428
 msgid "Pro: reception follow-ups 7 and 30 days after a quotation"
 msgstr "Pro: ricontatti alla reception 7 e 30 giorni dopo il preventivo"
 
-#: apps/clinic/models.py:405
+#: apps/clinic/models.py:429
 msgid "automatic messages are on"
 msgstr "i messaggi automatici sono attivi"
 
-#: apps/clinic/models.py:406
+#: apps/clinic/models.py:430
 msgid "confirm each appointment when it is booked or moved"
 msgstr "conferma ogni appuntamento quando viene fissato o spostato"
 
-#: apps/clinic/models.py:407
+#: apps/clinic/models.py:431
 msgid "reminder, hours before the appointment"
 msgstr "promemoria, ore prima dell'appuntamento"
 
-#: apps/clinic/models.py:408
+#: apps/clinic/models.py:432
 msgid "0 = no reminder."
 msgstr "0 = nessun promemoria."
 
-#: apps/clinic/models.py:409
+#: apps/clinic/models.py:433
 msgid "second reminder, hours before"
 msgstr "secondo promemoria, ore prima"
 
-#: apps/clinic/models.py:410
+#: apps/clinic/models.py:434
 msgid "0 = none. For example 2."
 msgstr "0 = nessuno. Ad esempio 2."
 
-#: apps/clinic/models.py:411
+#: apps/clinic/models.py:435
 msgid "tell the patient when an appointment they were told about is cancelled"
 msgstr "avvisa il paziente quando viene annullato un appuntamento che gli era stato comunicato"
 
-#: apps/clinic/models.py:413
+#: apps/clinic/models.py:437
 msgid "after treatment, a message this many days later"
 msgstr "dopo il trattamento, un messaggio dopo questi giorni"
 
-#: apps/clinic/models.py:414
+#: apps/clinic/models.py:438
 msgid "0 = none."
 msgstr "0 = nessuno."
 
-#: apps/clinic/models.py:415
+#: apps/clinic/models.py:439
 msgid "check-up reminders set in Klinika"
 msgstr "promemoria dei controlli impostati in Klinika"
 
-#: apps/clinic/models.py:417
+#: apps/clinic/models.py:441
 msgid "recurring check-up, months after the last finished visit"
 msgstr "controllo periodico, mesi dopo l'ultima visita conclusa"
 
-#: apps/clinic/models.py:418
+#: apps/clinic/models.py:442
 msgid ""
 "0 = only the check-ups set in Klinika. Never while the patient has a planned "
 "appointment."
 msgstr "0 = solo i controlli impostati in Klinika. Mai finché il paziente ha un appuntamento fissato."
 
-#: apps/clinic/models.py:419
+#: apps/clinic/models.py:443
 msgid "payment reminders on the “pays the rest by” date"
 msgstr "promemoria di pagamento alla data “paga il resto entro”"
 
-#: apps/clinic/models.py:423
+#: apps/clinic/models.py:447
 msgid "if a channel surely failed, use another channel the patient agreed to"
 msgstr "se un canale ha fallito con certezza, usa un altro canale accettato dal paziente"
 
-#: apps/clinic/models.py:425
+#: apps/clinic/models.py:449
 msgid "SMS provider"
 msgstr "Fornitore SMS"
 
-#: apps/clinic/models.py:425
+#: apps/clinic/models.py:449
 msgid "Test only"
 msgstr "Solo prova"
 
-#: apps/clinic/models.py:426
+#: apps/clinic/models.py:450
 msgid "A real SMS provider is chosen by the owner and added later."
 msgstr "Un vero fornitore SMS viene scelto dal titolare e aggiunto più avanti."
 
-#: apps/clinic/models.py:427
+#: apps/clinic/models.py:451
 msgid "send from"
 msgstr "invia dalle"
 
-#: apps/clinic/models.py:428
+#: apps/clinic/models.py:452
 msgid "send until"
 msgstr "invia fino alle"
 
-#: apps/clinic/models.py:429
+#: apps/clinic/models.py:453
 msgid "time zone"
 msgstr "fuso orario"
 
-#: apps/clinic/models.py:430
+#: apps/clinic/models.py:454
 msgid "tries per channel"
 msgstr "tentativi per canale"
 
-#: apps/clinic/models.py:432
+#: apps/clinic/models.py:456
 msgid "first retry after (minutes)"
 msgstr "primo nuovo tentativo dopo (minuti)"
 
-#: apps/clinic/models.py:434
+#: apps/clinic/models.py:458
 msgid "Each further retry waits twice as long."
 msgstr "Ogni tentativo successivo attende il doppio."
 
-#: apps/clinic/models.py:438 templates/clinic/home.html:54
+#: apps/clinic/models.py:462 templates/clinic/home.html:54
 #: templates/clinic/messages.html:3 templates/clinic/messages.html:4
 #: templates/clinic/messages.html:7 templates/clinic/messages.html:13
 #: templates/clinic/messaging.html:3 templates/clinic/messaging.html:6
@@ -1314,125 +1321,125 @@ msgstr "Ogni tentativo successivo attende il doppio."
 msgid "Messages"
 msgstr "Messaggi"
 
-#: apps/clinic/models.py:457
+#: apps/clinic/models.py:481
 msgid "Earlier appointment"
 msgstr "Appuntamento anticipato"
 
-#: apps/clinic/models.py:458
+#: apps/clinic/models.py:482
 msgid "Appointment confirmation"
 msgstr "Conferma appuntamento"
 
-#: apps/clinic/models.py:459
+#: apps/clinic/models.py:483
 msgid "Appointment reminder"
 msgstr "Promemoria appuntamento"
 
-#: apps/clinic/models.py:460
+#: apps/clinic/models.py:484
 msgid "Appointment cancelled"
 msgstr "Appuntamento annullato"
 
-#: apps/clinic/models.py:461
+#: apps/clinic/models.py:485
 msgid "After treatment"
 msgstr "Dopo il trattamento"
 
-#: apps/clinic/models.py:462
+#: apps/clinic/models.py:486
 msgid "Check-up"
 msgstr "Controllo"
 
-#: apps/clinic/models.py:463
+#: apps/clinic/models.py:487
 msgid "Payment reminder"
 msgstr "Promemoria di pagamento"
 
-#: apps/clinic/models.py:471 apps/documents/models.py:79
+#: apps/clinic/models.py:495 apps/documents/models.py:79
 #: templates/documents/paper_files.html:15
 msgid "Waiting"
 msgstr "In attesa"
 
-#: apps/clinic/models.py:472
+#: apps/clinic/models.py:496
 msgid "Sending"
 msgstr "In invio"
 
-#: apps/clinic/models.py:473
+#: apps/clinic/models.py:497
 msgid "Accepted by the provider"
 msgstr "Accettato dal fornitore"
 
-#: apps/clinic/models.py:474 apps/finance/models.py:340
+#: apps/clinic/models.py:498 apps/finance/models.py:340
 msgid "Delivered"
 msgstr "Consegnato"
 
-#: apps/clinic/models.py:476
+#: apps/clinic/models.py:500
 msgid "Result unknown"
 msgstr "Esito sconosciuto"
 
-#: apps/clinic/models.py:480 templates/accounts/users.html:20
+#: apps/clinic/models.py:504 templates/accounts/users.html:20
 msgid "switched off"
 msgstr "disattivato"
 
-#: apps/clinic/models.py:481
+#: apps/clinic/models.py:505
 msgid "patient archived"
 msgstr "paziente archiviato"
 
-#: apps/clinic/models.py:482
+#: apps/clinic/models.py:506
 msgid "no consent or no contact"
 msgstr "nessun consenso o nessun contatto"
 
-#: apps/clinic/models.py:483
+#: apps/clinic/models.py:507
 msgid "too late"
 msgstr "troppo tardi"
 
-#: apps/clinic/models.py:484
+#: apps/clinic/models.py:508
 msgid "appointment cancelled"
 msgstr "appuntamento annullato"
 
-#: apps/clinic/models.py:485
+#: apps/clinic/models.py:509
 msgid "appointment moved"
 msgstr "appuntamento spostato"
 
-#: apps/clinic/models.py:486
+#: apps/clinic/models.py:510
 msgid "appointment over"
 msgstr "appuntamento concluso"
 
-#: apps/clinic/models.py:487
+#: apps/clinic/models.py:511
 msgid "another appointment the same day"
 msgstr "un altro appuntamento lo stesso giorno"
 
-#: apps/clinic/models.py:488
+#: apps/clinic/models.py:512
 msgid "nothing left to pay"
 msgstr "nulla da pagare"
 
-#: apps/clinic/models.py:489
+#: apps/clinic/models.py:513
 msgid "reminder closed"
 msgstr "promemoria chiuso"
 
-#: apps/clinic/models.py:490
+#: apps/clinic/models.py:514
 msgid "cancelled by staff"
 msgstr "annullato dal personale"
 
-#: apps/clinic/models.py:491
+#: apps/clinic/models.py:515
 msgid "stopped while sending"
 msgstr "interrotto durante l'invio"
 
-#: apps/clinic/models.py:492
+#: apps/clinic/models.py:516
 msgid "no longer needed"
 msgstr "non più necessario"
 
-#: apps/clinic/models.py:501 apps/people/models.py:322
+#: apps/clinic/models.py:525 apps/people/models.py:322
 #: templates/finance/_tab.html:49
 msgid "due"
 msgstr "scadenza"
 
-#: apps/clinic/models.py:502
+#: apps/clinic/models.py:526
 msgid "not after"
 msgstr "non dopo"
 
-#: apps/clinic/models.py:505 apps/people/models.py:289
+#: apps/clinic/models.py:529 apps/people/models.py:289
 msgid "channel"
 msgstr "canale"
 
-#: apps/clinic/models.py:520
+#: apps/clinic/models.py:544
 msgid "message"
 msgstr "messaggio"
 
-#: apps/clinic/models.py:521
+#: apps/clinic/models.py:545
 msgid "messages"
 msgstr "messaggi"
 
@@ -1527,17 +1534,17 @@ msgstr "Orario non disponibile. Scegline un altro."
 msgid "Confirm the patient's decision first."
 msgstr "Conferma prima la decisione del paziente."
 
-#: apps/clinic/scans.py:49
+#: apps/clinic/scans.py:50
 msgid ""
 "Set up scan orders first: Settings → Lab mailbox (scan addresses and code "
 "prefix)."
 msgstr "Configura prima gli ordini di scansione: Impostazioni → Casella del laboratorio (indirizzi delle scansioni e prefisso del codice)."
 
-#: apps/clinic/scans.py:59
+#: apps/clinic/scans.py:60
 msgid "No free order code: try again."
 msgstr "Nessun codice d'ordine libero: riprova."
 
-#: apps/clinic/scans.py:193
+#: apps/clinic/scans.py:221
 msgid "This file is already on a chart."
 msgstr "Questo file è già in una cartella."
 
@@ -1689,6 +1696,35 @@ msgstr "Lo stesso importo è stato incassato da questo paziente pochi minuti fa.
 msgid "Check the appointment and select it again."
 msgstr "Controlli l'appuntamento e lo scelga di nuovo."
 
+#: apps/clinic/to_check.py:32 templates/clinic/lab.html:3
+#: templates/clinic/lab.html:6 templates/core/settings.html:48
+msgid "Lab mailbox"
+msgstr "Casella del laboratorio"
+
+#: apps/clinic/to_check.py:33
+msgid ""
+"The mailbox cannot be read. New scans and bills do not arrive until it works "
+"again."
+msgstr "La casella non si può leggere. Nuove scansioni e fatture non arrivano finché non funziona di nuovo."
+
+#: apps/clinic/to_check.py:35
+msgid "E-mail"
+msgstr "E-mail"
+
+#: apps/clinic/to_check.py:36
+msgid ""
+"This e-mail fails every time. Open it in the mailbox and handle it by hand."
+msgstr "Questa e-mail dà errore ogni volta. Aprila nella casella e gestiscila a mano."
+
+#: apps/clinic/to_check.py:39
+msgid "Scan"
+msgstr "Scansione"
+
+#: apps/clinic/to_check.py:42 templates/finance/lab_bill.html:3
+#: templates/finance/lab_bill.html:4 templates/finance/lab_bill.html:7
+msgid "Lab bill"
+msgstr "Fattura del laboratorio"
+
 #: apps/clinic/views.py:141
 #, python-format
 msgid "Saved. %(name)s is in Patients; the rest can be filled in later."
@@ -1804,7 +1840,7 @@ msgid "Check patient confirmation and slot availability."
 msgstr "Verifica la conferma del paziente e la disponibilità."
 
 #: apps/core/clinic_setup.py:29 apps/finance/models.py:330
-#: templates/core/clinics.html:79
+#: templates/core/clinics.html:93
 msgid "Clinic"
 msgstr "Clinica"
 
@@ -1816,7 +1852,7 @@ msgstr "Nome breve"
 msgid "e.g. smile: smile.kartela.al, buckets smile-…"
 msgstr "es. smile: smile.kartela.al, bucket smile-…"
 
-#: apps/core/clinic_setup.py:31 templates/core/clinics.html:80
+#: apps/core/clinic_setup.py:31 templates/core/clinics.html:94
 #: templates/documents/paper_file_review.html:87
 #: templates/people/person_detail.html:201
 msgid "Address"
@@ -1847,7 +1883,7 @@ msgid "Main currency"
 msgstr "Valuta principale"
 
 #: apps/core/clinic_setup.py:38 apps/core/plans.py:43
-#: templates/core/clinics.html:21 templates/core/clinics.html:81
+#: templates/core/clinics.html:21 templates/core/clinics.html:95
 msgid "Requested plan"
 msgstr "Piano richiesto"
 
@@ -1860,7 +1896,7 @@ msgid "Free trial (days)"
 msgstr "Prova gratuita (giorni)"
 
 #: apps/core/clinic_setup.py:42 templates/core/clinic_steps.html:44
-#: templates/core/clinics.html:83
+#: templates/core/clinics.html:97
 msgid "Control key"
 msgstr "Chiave di controllo"
 
@@ -2461,8 +2497,8 @@ msgstr "Pacchetto non valido."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s richiede %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:282
-#: apps/core/views_control.py:292
+#: apps/core/plans.py:74 apps/core/views_control.py:293
+#: apps/core/views_control.py:303
 msgid "The package changed. Review it again."
 msgstr "Il pacchetto è cambiato. Verificalo di nuovo."
 
@@ -2474,103 +2510,103 @@ msgstr "Kartela è in pausa. Può consultare i pazienti esistenti."
 msgid "The login page had been open too long. Please log in again."
 msgstr "La pagina di accesso era aperta da troppo tempo. Accedi di nuovo."
 
-#: apps/core/views_control.py:100
+#: apps/core/views_control.py:106
 msgid "Clinic added."
 msgstr "Clinica aggiunta."
 
-#: apps/core/views_control.py:102
+#: apps/core/views_control.py:108
 msgid "Write the clinic's name, its address (https://…) and its control key."
 msgstr "Scrivi il nome della clinica, il suo indirizzo (https://…) e la sua chiave di controllo."
 
-#: apps/core/views_control.py:120 apps/core/views_control.py:137
+#: apps/core/views_control.py:131 apps/core/views_control.py:148
 msgid "Choose a date."
 msgstr "Scegli una data."
 
-#: apps/core/views_control.py:125
+#: apps/core/views_control.py:136
 #, python-format
 msgid "%(clinic)s did not take the date: %(reason)s"
 msgstr "%(clinic)s non ha preso la data: %(reason)s"
 
-#: apps/core/views_control.py:127
+#: apps/core/views_control.py:138
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s ora è pagata fino al %(date)s."
 
-#: apps/core/views_control.py:144
+#: apps/core/views_control.py:155
 #, python-format
 msgid ""
 "%(clinic)s did not take the trial date yet, it is sent again by itself: "
 "%(reason)s"
 msgstr "%(clinic)s non ha ancora ricevuto la data di prova, viene reinviata da sola: %(reason)s"
 
-#: apps/core/views_control.py:147
+#: apps/core/views_control.py:158
 #, python-format
 msgid "%(clinic)s: trial until %(date)s."
 msgstr "%(clinic)s: prova fino al %(date)s."
 
-#: apps/core/views_control.py:157
+#: apps/core/views_control.py:168
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s è stata tolta dalla pagina di controllo (la sua copia continua a funzionare)."
 
-#: apps/core/views_control.py:171
+#: apps/core/views_control.py:182
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s non ha confermato il pacchetto, resta in attesa: %(reason)s"
 
-#: apps/core/views_control.py:174
+#: apps/core/views_control.py:185
 #, python-format
 msgid ""
 "%(clinic)s received package v%(version)s. Access may change immediately."
 msgstr "%(clinic)s ha ricevuto il pacchetto v%(version)s. Gli accessi possono cambiare subito."
 
-#: apps/core/views_control.py:192
+#: apps/core/views_control.py:203
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s è registrata. Il pacchetto viene inviato da solo appena la sua copia risponde."
 
-#: apps/core/views_control.py:195
+#: apps/core/views_control.py:206
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s esisteva già: nulla è stato creato due volte."
 
-#: apps/core/views_control.py:228
+#: apps/core/views_control.py:239
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s è segnata come installata."
 
-#: apps/core/views_control.py:243
+#: apps/core/views_control.py:254
 msgid "The page is out of date. Check the installation again."
 msgstr "La pagina non è aggiornata. Controlli di nuovo l'installazione."
 
-#: apps/core/views_control.py:252
+#: apps/core/views_control.py:263
 msgid "This installation was already confirmed."
 msgstr "Questa installazione era già confermata."
 
-#: apps/core/views_control.py:254
+#: apps/core/views_control.py:265
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Per questa clinica è già confermata un'altra installazione. Non è stato cambiato nulla."
 
-#: apps/core/views_control.py:256
+#: apps/core/views_control.py:267
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "La copia non ha risposto con l'installazione che ha visto. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:258 apps/core/views_control.py:265
+#: apps/core/views_control.py:269 apps/core/views_control.py:276
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Questa installazione è già confermata per un'altra clinica. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:267
+#: apps/core/views_control.py:278
 msgid "Installation confirmed."
 msgstr "Installazione confermata."
 
-#: apps/core/views_control.py:284
+#: apps/core/views_control.py:295
 msgid "Package request saved. No charge was made."
 msgstr "Richiesta salvata. Nessun addebito effettuato."
 
@@ -6208,7 +6244,7 @@ msgid "Yes"
 msgstr "Sì"
 
 #: templates/accounts/auth_base.html:14 templates/base.html:16
-#: templates/clinic/messages.html:32 templates/clinic/scans.html:23
+#: templates/clinic/messages.html:32 templates/clinic/scans.html:24
 #: templates/core/feedback.html:16 templates/core/package.html:18
 msgid "Cancel"
 msgstr "Annulla"
@@ -6626,7 +6662,7 @@ msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
 #: templates/base.html:80 templates/catalogue/service_list.html:15
-#: templates/core/clinics.html:84
+#: templates/core/clinics.html:98
 msgid "Add"
 msgstr "Aggiungi"
 
@@ -7057,34 +7093,6 @@ msgstr "Ordine"
 msgid "Requests to doctors"
 msgstr "Richieste ai medici"
 
-#: templates/core/clinics.html
-msgid "Current clinic report unavailable."
-msgstr "Il rapporto attuale della clinica non è disponibile."
-
-#: templates/core/clinics.html
-msgid "Usage data unavailable."
-msgstr "Dati di utilizzo non disponibili."
-
-#: templates/core/clinics.html
-msgid "Clinic workload"
-msgstr "Carico di lavoro della clinica"
-
-#: templates/core/clinics.html
-msgid "Appointments in the next 7 days"
-msgstr "Appuntamenti nei prossimi 7 giorni"
-
-#: templates/core/clinics.html
-msgid "Awaiting doctor approval"
-msgstr "In attesa di approvazione del medico"
-
-#: templates/core/clinics.html
-msgid "Scans awaiting review"
-msgstr "Scansioni da verificare"
-
-#: templates/core/clinics.html
-msgid "Failed or uncertain messages"
-msgstr "Messaggi non riusciti o con esito incerto"
-
 #: templates/clinic/doctor_requests.html:8
 msgid ""
 "Appointments wanted outside a doctor's hours. Nothing is booked, and the "
@@ -7261,6 +7269,11 @@ msgstr[1] "%(n)s da controllare"
 msgid "Lab scans"
 msgstr "Scansioni del laboratorio"
 
+#: templates/clinic/home.html:55 templates/clinic/to_check.html:3
+#: templates/clinic/to_check.html:4 templates/clinic/to_check.html:7
+msgid "Lab and scanner"
+msgstr "Laboratorio e scanner"
+
 #: templates/clinic/home.html:58
 msgid "New from the lab"
 msgstr "Nuovo dal laboratorio"
@@ -7325,11 +7338,6 @@ msgstr "Gli appuntamenti già fissati restano come sono."
 #: templates/clinic/hours.html:20
 msgid "Add a doctor first."
 msgstr "Aggiungi prima un medico."
-
-#: templates/clinic/lab.html:3 templates/clinic/lab.html:6
-#: templates/core/settings.html:48
-msgid "Lab mailbox"
-msgstr "Casella del laboratorio"
 
 #: templates/clinic/lab.html:7
 msgid ""
@@ -7407,7 +7415,7 @@ msgstr "Tentativi"
 msgid "test"
 msgstr "prova"
 
-#: templates/clinic/messages.html:30 templates/clinic/scans.html:17
+#: templates/clinic/messages.html:30 templates/clinic/scans.html:18
 #: templates/finance/bills_received.html:18
 msgid "Try again"
 msgstr "Riprova"
@@ -7836,6 +7844,10 @@ msgstr "Segna risposta come esaminata"
 msgid "No replies in this list."
 msgstr "Nessuna risposta in questo elenco."
 
+#: templates/clinic/scans.html:6
+msgid "Everything to check"
+msgstr "Tutto da controllare"
+
 #: templates/clinic/scans.html:8
 msgid ""
 "A scan is filed by itself only with this clinic's order code, from the lab's "
@@ -7843,32 +7855,50 @@ msgid ""
 "link it."
 msgstr "Una scansione si archivia da sola solo con il codice d'ordine di questa clinica, dall'indirizzo verificato del laboratorio. Le altre attendono qui: nulla arriva a una cartella finché non la colleghi."
 
-#: templates/clinic/scans.html:15
+#: templates/clinic/scans.html:14
+msgid "See file"
+msgstr "Vedi file"
+
+#: templates/clinic/scans.html:16
 msgid "Order code"
 msgstr "Codice d'ordine"
 
-#: templates/clinic/scans.html:16
+#: templates/clinic/scans.html:17
 msgid "Link to this order"
 msgstr "Collega a questo ordine"
 
-#: templates/clinic/scans.html:19 templates/clinic/scans.html:24
-#: templates/finance/agreements.html:82
+#: templates/clinic/scans.html:20 templates/clinic/scans.html:25
+#: templates/clinic/to_check.html:17 templates/finance/agreements.html:82
 #: templates/finance/bills_received.html:22
 #: templates/finance/obligations.html:69 templates/people/duplicates.html:26
 msgid "Nothing waiting."
 msgstr "Niente in attesa."
 
-#: templates/clinic/scans.html:21
+#: templates/clinic/scans.html:22
 msgid "Orders waiting for a scan"
 msgstr "Ordini in attesa di scansione"
 
-#: templates/clinic/scans.html:28
+#: templates/clinic/scans.html:29
 msgid "Undo the link"
 msgstr "Annulla il collegamento"
 
-#: templates/clinic/scans.html:29 templates/finance/bills_received.html:32
+#: templates/clinic/scans.html:30 templates/finance/bills_received.html:32
 msgid "Nothing received yet."
 msgstr "Ancora nulla ricevuto."
+
+#: templates/clinic/to_check.html:8
+msgid ""
+"Everything from the lab and the scanner that waits for a person, the oldest "
+"first. Nothing here is on a chart or in Finances yet."
+msgstr "Tutto ciò che arriva dal laboratorio e dallo scanner e aspetta una persona, prima i più vecchi. Nulla di questo è ancora in una cartella o nelle Finanze."
+
+#: templates/clinic/to_check.html:14
+msgid "Open and decide"
+msgstr "Apri e decidi"
+
+#: templates/clinic/to_check.html:15
+msgid "I handled it in the mailbox"
+msgstr "L'ho gestita nella casella"
 
 #: templates/clinic/waitlist.html:8
 msgid "Live waiting list messages are off."
@@ -7933,8 +7963,16 @@ msgstr "Invia il messaggio di controllo"
 msgid "Reminders sent before Messages"
 msgstr "Promemoria inviati prima di Messaggi"
 
+#: templates/core/_last_answer.html:1
+msgid "Last answer"
+msgstr "Ultima risposta"
+
+#: templates/core/_last_answer.html:2
+msgid "It has never answered as the confirmed installation."
+msgstr "Non ha mai risposto come installazione confermata."
+
 #: templates/core/clinic_new.html:5 templates/core/clinic_new.html:9
-#: templates/core/clinics.html:71
+#: templates/core/clinics.html:85
 msgid "New clinic"
 msgstr "Nuova clinica"
 
@@ -7995,7 +8033,7 @@ msgstr "Installazione confermata"
 msgid "Done by the panel"
 msgstr "Fatto dal pannello"
 
-#: templates/core/clinic_steps.html:33 templates/core/clinics.html:61
+#: templates/core/clinic_steps.html:33 templates/core/clinics.html:75
 msgid "on its way: tried again by itself"
 msgstr "in corso: viene ritentato da solo"
 
@@ -8054,121 +8092,149 @@ msgstr "Invia di nuovo"
 msgid "Review package"
 msgstr "Verifica pacchetto"
 
-#: templates/core/clinics.html:31
+#: templates/core/clinics.html:31 templates/core/clinics.html:38
+msgid "Current clinic report unavailable."
+msgstr "Il rapporto attuale della clinica non è disponibile."
+
+#: templates/core/clinics.html:35
 msgid "Reported plan"
 msgstr "Piano segnalato"
 
-#: templates/core/clinics.html:32
+#: templates/core/clinics.html:36
 msgid "Last successful backup"
 msgstr "Ultimo backup riuscito"
 
-#: templates/core/clinics.html:33 templates/core/system_check.html:15
+#: templates/core/clinics.html:37 templates/core/system_check.html:15
 #: templates/core/system_check.html:27
 msgid "Not working"
 msgstr "Non funziona"
 
-#: templates/core/clinics.html:34 templates/core/system_check.html:9
+#: templates/core/clinics.html:38 templates/core/system_check.html:9
 msgid "Everything is running."
 msgstr "Tutto funziona."
 
-#: templates/core/clinics.html:35
+#: templates/core/clinics.html:39
 msgid "version"
 msgstr "versione"
 
-#: templates/core/clinics.html:37
+#: templates/core/clinics.html:41
 #, python-format
 msgid ""
 "Last 4 weeks: %(p)s new files, %(v)s visits done, %(r)s receipts, %(l)s "
 "logins."
 msgstr "Ultime 4 settimane: %(p)s nuove cartelle, %(v)s visite fatte, %(r)s ricevute, %(l)s accessi."
 
-#: templates/core/clinics.html:38
+#: templates/core/clinics.html:41 templates/core/clinics.html:53
+msgid "Usage data unavailable."
+msgstr "Dati di utilizzo non disponibili."
+
+#: templates/core/clinics.html:42
 #, python-format
 msgid "Last login %(when)s."
 msgstr "Ultimo accesso %(when)s."
 
-#: templates/core/clinics.html:38
+#: templates/core/clinics.html:42
 msgid "Nobody has logged in yet."
 msgstr "Nessuno è ancora entrato."
 
-#: templates/core/clinics.html:39
+#: templates/core/clinics.html:43
 #, python-format
 msgid "%(n)s open note to Kartela."
 msgid_plural "%(n)s open notes to Kartela."
 msgstr[0] "%(n)s nota aperta a Kartela."
 msgstr[1] "%(n)s note aperte a Kartela."
 
-#: templates/core/clinics.html:42
+#: templates/core/clinics.html:47
+msgid "Clinic workload"
+msgstr "Carico di lavoro della clinica"
+
+#: templates/core/clinics.html:49
+msgid "Appointments in the next 7 days"
+msgstr "Appuntamenti nei prossimi 7 giorni"
+
+#: templates/core/clinics.html:50
+msgid "Awaiting doctor approval"
+msgstr "In attesa di approvazione del medico"
+
+#: templates/core/clinics.html:51
+msgid "Scans awaiting review"
+msgstr "Scansioni da verificare"
+
+#: templates/core/clinics.html:52
+msgid "Failed or uncertain messages"
+msgstr "Messaggi non riusciti o con esito incerto"
+
+#: templates/core/clinics.html:56
 msgid "trial"
 msgstr "prova"
 
-#: templates/core/clinics.html:42 templates/finance/obligations.html:46
+#: templates/core/clinics.html:56 templates/finance/obligations.html:46
 #: templates/people/patient_list.html:47 templates/visits/_tab.html:84
 msgid "paid"
 msgstr "pagato"
 
-#: templates/core/clinics.html:43
+#: templates/core/clinics.html:57
 #, python-format
 msgid "Trial until %(d)s"
 msgstr "Prova fino al %(d)s"
 
-#: templates/core/clinics.html:44
+#: templates/core/clinics.html:58
 #, python-format
 msgid "Paid until %(d)s"
 msgstr "Pagato fino al %(d)s"
 
-#: templates/core/clinics.html:44
+#: templates/core/clinics.html:58
 msgid "No paid-until date: never paused"
 msgstr "Nessuna data di pagamento: mai in pausa"
 
-#: templates/core/clinics.html:45
+#: templates/core/clinics.html:59
 msgid "renewal due"
 msgstr "rinnovo in scadenza"
 
-#: templates/core/clinics.html:46
+#: templates/core/clinics.html:60
 #, python-format
 msgid "grace until %(d)s"
 msgstr "tolleranza fino al %(d)s"
 
-#: templates/core/clinics.html:47
+#: templates/core/clinics.html:61
 msgid "paused"
 msgstr "in pausa"
 
-#: templates/core/clinics.html:52
+#: templates/core/clinics.html:66
 msgid "Paid until"
 msgstr "Pagato fino al"
 
-#: templates/core/clinics.html:54
+#: templates/core/clinics.html:68
 msgid "Set the date"
 msgstr "Imposta la data"
 
-#: templates/core/clinics.html:58
+#: templates/core/clinics.html:72
 msgid "Trial until"
 msgstr "Prova fino al"
 
-#: templates/core/clinics.html:60
+#: templates/core/clinics.html:74
 msgid "Set the trial"
 msgstr "Imposta la prova"
 
-#: templates/core/clinics.html:65
+#: templates/core/clinics.html:79
 msgid "Remove from this page"
 msgstr "Togli da questa pagina"
 
-#: templates/core/clinics.html:69
+#: templates/core/clinics.html:83
 msgid "No other clinic yet: add the first one below."
 msgstr "Ancora nessun'altra clinica: aggiungi la prima qui sotto."
 
-#: templates/core/clinics.html:72
+#: templates/core/clinics.html:86
 msgid ""
 "plan, modules, price, trial, owner, address, language and currency, with the "
 "steps still to do by hand"
 msgstr "piano, moduli, prezzo, prova, titolare, indirizzo, lingua e valuta, con i passi ancora da fare a mano"
 
-#: templates/core/clinics.html:75
+#: templates/core/clinics.html:89
 msgid "Add a clinic"
 msgstr "Aggiungi una clinica"
 
-#: templates/core/clinics.html:76
+#: templates/core/clinics.html:90
 msgid ""
 "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic "
 "writes it into clinics/<name>.env). It is stored encrypted and never shown "
@@ -9901,11 +9967,6 @@ msgstr "Salva spesa"
 #: templates/finance/expense_form.html:61
 msgid "Archive this expense? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa spesa? Non viene cancellato nulla e si può ripristinare."
-
-#: templates/finance/lab_bill.html:3 templates/finance/lab_bill.html:4
-#: templates/finance/lab_bill.html:7
-msgid "Lab bill"
-msgstr "Fattura del laboratorio"
 
 #: templates/finance/lab_bill.html:10
 msgid ""

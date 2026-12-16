@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from apps.audit import recorder
 
-from .models import LabMailbox, LabMessage
+from .models import LabMailbox, LabMessage, MailTrouble
 
 
 def _text(value):
@@ -29,6 +29,13 @@ def verified(msg):
     "Authentication-Results: ... dkim=pass / spf=pass ... dmarc=pass")."""
     results = " ".join(msg.get_all("Authentication-Results") or []).lower()
     return "dmarc=pass" in results or ("dkim=pass" in results and "spf=pass" in results)
+
+
+def identity_of(msg, raw):
+    """Its Message-ID, or the hash of its bytes: kept once, never lost."""
+    from apps.finance import bill_intake
+
+    return (msg.get("Message-ID") or "").strip()[:300] or bill_intake.NO_ID + hashlib.sha256(raw).hexdigest()
 
 
 @transaction.atomic
@@ -47,7 +54,7 @@ def file_message(raw):
         return None  # handled before L2 (history)
     box, sender = LabMailbox.get(), parseaddr(msg.get("From", ""))[1]
     subject = _text(msg.get("Subject"))[:300]
-    identity = message_id or bill_intake.NO_ID + hashlib.sha256(raw).hexdigest()  # kept once by its bytes, never lost
+    identity = identity_of(msg, raw)
     # bills first: everything from a bill address (even unreadable, even unchecked: it waits for a person), anything
     # that looks like a bill from the lab, and any Message-ID a bill already used, never becomes a scan
     if box.bill_sender(sender) or BillIntake.objects.filter(message_id=identity).exists() \
@@ -56,6 +63,34 @@ def file_message(raw):
     if box.allowed(sender) or ScanIntake.objects.filter(message_id=identity).exists():
         return scans.receive(raw, msg, identity, sender, subject)  # verified there; held when not
     return None
+
+
+@transaction.atomic
+def _trouble(raw, exc):
+    """ID7: keep who it is from and how often it failed, for Klinika → To check (never the e-mail itself)."""
+    msg = email.message_from_bytes(raw)
+    try:
+        subject = _text(msg.get("Subject"))[:300]
+    except Exception:  # noqa: BLE001 - the subject itself may be what cannot be read
+        subject = ""
+    row, created = MailTrouble.objects.select_for_update().get_or_create(
+        identity=identity_of(msg, raw), defaults={"sender": parseaddr(msg.get("From", ""))[1][:200], "subject": subject,
+                                                  "error": type(exc).__name__[:100]})
+    if not created:
+        row.tries, row.error = row.tries + 1, type(exc).__name__[:100]
+        row.save()
+
+
+def _handle(raw):
+    """One e-mail of the mailbox: True when something was received. One a person closed is not tried again."""
+    row = MailTrouble.objects.filter(identity=identity_of(email.message_from_bytes(raw), raw)).first()
+    if row and row.closed_by_id:
+        return False
+    done = file_message(raw)
+    if row and row.closed_at is None:
+        row.closed_at = timezone.now()
+        row.save()
+    return bool(done)
 
 
 def read_mailbox():
@@ -72,16 +107,21 @@ def read_mailbox():
             box.last_error = ""
             for num in data[0].split():
                 _status, parts = imap.fetch(num, "(BODY.PEEK[])")  # read without marking it read
-                try:
-                    with recorder.system():
-                        if file_message(parts[0][1]):
-                            handled += 1
-                except Exception as exc:  # noqa: BLE001 - nothing was saved (one transaction): it stays unread, tried again
-                    box.last_error = f"{type(exc).__name__}: {exc}"[:300]
+                if not parts or not isinstance(parts[0], tuple):  # the server sent nothing for it: next time
+                    box.last_error = "The mail server did not send an e-mail it listed."
                     continue
+                with recorder.system():
+                    try:
+                        handled += _handle(parts[0][1])
+                    except Exception as exc:  # noqa: BLE001 - nothing was saved (one transaction): it stays unread, tried again
+                        box.last_error = f"{type(exc).__name__}: {exc}"[:300]
+                        _trouble(parts[0][1], exc)
+                        continue
                 imap.store(num, "+FLAGS", "\\Seen")  # only once handled (or known), so an interruption loses nothing
+        box.failing_since = None
     except (imaplib.IMAP4.error, OSError) as exc:
         box.last_error = str(exc)[:300]
+        box.failing_since = box.failing_since or timezone.now()
     box.last_checked = timezone.now()
     with recorder.system():
         box.save()

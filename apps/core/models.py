@@ -327,6 +327,7 @@ class ManagedClinic(models.Model):
     provisioned_at = models.DateTimeField(null=True, blank=True)
     installation_id = models.CharField(max_length=36, blank=True)
     identity_confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_answer_at = models.DateTimeField(null=True, blank=True)  # the last fresh answer of that installation
 
     UNAPPLIED_AFTER_MINUTES = 60
 

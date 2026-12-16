@@ -6,7 +6,8 @@ its delivery (subject, text or file name). A scan e-mail is filed only when ever
 - the source: a scan address of Settings → Lab mailbox, the top Authentication-Results line from the configured
   receiving server with dmarc=pass for the sender's domain (finance.bill_intake.aligned);
 - exactly one code, of this clinic (prefix), valid (check character), of an open order;
-- at least one file that can be kept (PDF, JPEG, PNG; others are named, never lost silently).
+- at least one file that can be kept (PDF, JPEG, PNG; others are named, never lost silently), each one whole: a file or
+  an e-mail cut off on the way waits, and the full one sent again with the same code is filed and closes it (ID7).
 Then, under the patient's and the order's locks, each file goes into the patient's Documents → X-rays and scans on
 that visit, byte for byte (documents.services.store), the order is received and its doctor sees it once on Klinika.
 Never by a name or a phone number, never a new patient, a finished visit, an appointment, a charge or a bill.
@@ -91,6 +92,30 @@ def _files(msg):
     return kept, [name for name, _data in skipped]
 
 
+def _cut(data):
+    """True when the file's own end is missing. Not by opening it: WeasyPrint lets Pillow open half an image."""
+    if data.startswith(b"%PDF-"):
+        return b"%%EOF" not in data[-2048:]
+    if data.startswith(b"\x89PNG"):
+        return b"IEND\xaeB`\x82" not in data
+    return data.rfind(b"\xff\xd9") < data.rfind(b"\xff\xda")  # JPEG: an end after the start of the (last) picture
+
+
+def _incomplete(msg, kept):
+    """The names of the files that did not arrive whole; every name when the e-mail itself ends in the middle."""
+    from email import errors
+
+    broken = (errors.CloseBoundaryNotFoundDefect, errors.InvalidBase64PaddingDefect, errors.InvalidBase64LengthDefect)
+    if any(isinstance(d, broken) for part in msg.walk() for d in part.defects):
+        return [name for name, _data in kept]
+    return [name for name, data in kept if _cut(data)]
+
+
+def kept_files(intake):
+    """[(name, bytes)] of a scan e-mail, to look at while it waits."""
+    return _files(_message(intake))[0]
+
+
 def receive(raw, msg, message_id, sender, subject):
     """One scan e-mail (inside the mailbox's transaction): the same Message-ID one delivery at a time, kept once by its
     Message-ID and attachment contents, then filed or held. Returns the ScanIntake, or None for the same e-mail
@@ -107,6 +132,7 @@ def receive(raw, msg, message_id, sender, subject):
     except IntegrityError:
         return None
     intake.original.name = _keep("lab-mail", raw, ".eml")
+    intake.files = len(_files(msg)[0])
     if earlier:
         return _hold(intake, "resent", message_id)
     if message_id.startswith(NO_ID):
@@ -174,6 +200,8 @@ def process(intake, user=None, order=None, sees=None):
     kept, skipped = _files(msg)
     if not kept:
         return _hold(intake, "type", ", ".join(skipped))
+    if cut := _incomplete(msg, kept):
+        return _hold(intake, "incomplete", f"{order.code} · {', '.join(cut)}")
     kept = list({hashlib.sha256(data).hexdigest(): (name, data) for name, data in kept}.items())  # one of each file
     ledger._lock_person(order.person)  # patient, then order, then the files: the order of visit saves and payments
     order = ScanOrder.objects.select_for_update().get(pk=order.pk)
@@ -201,6 +229,10 @@ def process(intake, user=None, order=None, sees=None):
     intake.resolved_at, intake.resolved_by = timezone.now(), user
     intake.save()
     intake.documents.set(docs)
+    for half in ScanIntake.objects.select_for_update().filter(status=ScanIntake.Status.REVIEW, reason="incomplete",
+                                                              detail__startswith=f"{order.code} · ").exclude(pk=intake.pk):
+        half.status, half.resolved_at, half.resolved_by = ScanIntake.Status.DISMISSED, timezone.now(), user
+        half.save()  # the full one arrived: nothing left to check
     return intake
 
 

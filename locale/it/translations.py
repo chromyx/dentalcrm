@@ -3118,6 +3118,23 @@ IT.update({  # ID6 hours, absences, requests to doctors
     "works %(hours)s": "lavora %(hours)s",
 })
 
+IT.update({  # ID7 lab and scanner recovery, operator last answer
+    "Lab and scanner": "Laboratorio e scanner",
+    "Everything to check": "Tutto da controllare",
+    "Everything from the lab and the scanner that waits for a person, the oldest first. Nothing here is on a chart or in Finances yet.": "Tutto ciò che arriva dal laboratorio e dallo scanner e aspetta una persona, prima i più vecchi. Nulla di questo è ancora in una cartella o nelle Finanze.",
+    "The mailbox cannot be read. New scans and bills do not arrive until it works again.": "La casella non si può leggere. Nuove scansioni e fatture non arrivano finché non funziona di nuovo.",
+    "This e-mail fails every time. Open it in the mailbox and handle it by hand.": "Questa e-mail dà errore ogni volta. Aprila nella casella e gestiscila a mano.",
+    "E-mail": "E-mail",
+    "Scan": "Scansione",
+    "Lab bill": "Fattura del laboratorio",
+    "A file was cut off or is damaged: ask the lab to send it again with the same code.": "Un file è incompleto o danneggiato: chiedi al laboratorio di inviarlo di nuovo con lo stesso codice.",
+    "See file": "Vedi file",
+    "Open and decide": "Apri e decidi",
+    "I handled it in the mailbox": "L'ho gestita nella casella",
+    "Last answer": "Ultima risposta",
+    "It has never answered as the confirmed installation.": "Non ha mai risposto come installazione confermata.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:
