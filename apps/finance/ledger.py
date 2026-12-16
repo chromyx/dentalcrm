@@ -585,7 +585,7 @@ def close_day(day, counted, *, user, note="", monthly=False):
     if not monthly and last and (open_day := first_unclosed_cash_day(last.day, day)):
         raise ValidationError(_("Close %(day)s first: it has cash that is not in any close yet.")
                               % {"day": f"{open_day:%d.%m.%Y}"})
-    start, moves = opening(day), day_totals(day, since=period_start)
+    start, moves = opening(day), (day_totals(day, since=period_start) if monthly else day_totals(day))
     totals = {}
     for cur in sorted(set(start) | set(moves) | set(counted)):
         m = moves.get(cur, dict.fromkeys(MOVES, ZERO))

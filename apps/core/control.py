@@ -96,6 +96,7 @@ def copy_status(today=None):
     from django.contrib.auth import get_user_model
 
     from .models import ClinicSettings, Feedback
+    from . import modules
     from .plans import held
     from .services.pilot import operational_counts, weekly_usage
     from .services.system_check import check_connections
@@ -120,6 +121,7 @@ def copy_status(today=None):
         "free_pilot": pilot()[0],
         "pilot_review_on": review.isoformat() if (review := pilot()[1]) else None,
         "billing_state": billing_state(today)[0],  # pilot | trial | paid | due | grace | paused | open (no date: never paused)
+        "active_features": sorted(modules.enabled().intersection(modules.SWITCHES)),
         "plan": package["plan"],
         "config_version": package["config_version"],
         "module_overrides": package["module_overrides"],

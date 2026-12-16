@@ -177,6 +177,8 @@ def test_add_a_clinic_see_it_and_set_its_date(client, operator, monkeypatch):
     entry = AuditLog.objects.filter(object_repr="Smile Dental").get()
     assert KEY not in json.dumps(entry.changes) and clinic.token_encrypted not in json.dumps(entry.changes)
 
+    assert "Smile Dental" in client.get(page, {"q": "sMiLe"}).content.decode()
+    assert "Smile Dental" not in client.get(page, {"q": "absent"}).content.decode()
     html = client.get(page).content.decode()
     assert "Pending confirmation" in html and "This copy" not in html
     assert "Smile Dental" in html and "Last 4 weeks" in html and "never paused" in html

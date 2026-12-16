@@ -122,7 +122,17 @@ def clinics(request):
         messages.error(request, _("Write the clinic's name, its address (https://…) and its control key."))
     from .clinic_setup import readiness
 
-    rows = [(clinic, st, readiness(clinic, st)) for clinic, st in control.overview()]  # S1: the stage, asked now
+    from .plans import MODULES
+
+    query = request.GET.get("q", "").strip()[:150]
+    rows = []
+    for clinic, st in control.overview():
+        if query and query.casefold() not in f"{clinic.name} {clinic.url}".casefold():
+            continue
+        keys = st.get("active_features")
+        if isinstance(keys, list):
+            st["feature_labels"] = [label for key, label in MODULES.items() if key in keys]
+        rows.append((clinic, st, readiness(clinic, st)))
     with recorder.system():
         for clinic, _st, ready in rows:  # only when it answered: no numbers are kept, they are always asked again
             if clinic.installation_id and ready["reported"] == clinic.installation_id:
@@ -130,7 +140,7 @@ def clinics(request):
                 if row:  # still that clinic: not archived while the others were answering
                     row.last_answer_at = timezone.now()
                     row.save(update_fields=["last_answer_at"])
-    return render(request, "core/clinics.html", {"rows": rows, "nav_active": "settings",
+    return render(request, "core/clinics.html", {"rows": rows, "query": query, "nav_active": "settings",
                                                  "grace_days": settings.PAID_GRACE_DAYS, "today": timezone.localdate()})
 
 

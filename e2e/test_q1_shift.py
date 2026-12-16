@@ -1,7 +1,7 @@
 """Q1: one continuous shift in Chromium at phone (390 px) and computer (1280 px) size, logged in as the clinic's
-administrator (Today and Close the day are Admin pages). After the login only visible controls are used: no goto.
+administrator with month-end permission. After the login only visible controls are used: no goto.
 Today → find the patient → book from the chart → Today shows it → Klinika → register the visit → take payment →
-receipt → back to the file → upload an x-ray → preventiv (switched on in the package, never skipped) → follow-up → Close the day.
+receipt → back to the file → upload an x-ray → preventiv (switched on in the package, never skipped) → follow-up → Close month.
 Counts clicks, typed fields, how often the patient's name is typed, and machine time (not a human timing:
 docs/kartela/Q1.md). A second test goes Back after a saved payment, Reloads, goes Back again and types another amount
 through the same screens. Synthetic data only. Prints one line per size: Q1SHIFT {...}."""
@@ -72,7 +72,9 @@ def desk(django_user_model, live_server, page, errors, settings):
     Doctor.objects.create(name="Dr. Prova")
     arta = Person.objects.create(first_name="Arta", last_name="Provë", phone="+355691110000")
     make_patient(arta)
-    django_user_model.objects.create_user("desk", password="e2e-only-pass-1", is_staff=True)  # Admin
+    from django.contrib.auth.models import Permission
+    admin = django_user_model.objects.create_user("desk", password="e2e-only-pass-1", is_staff=True)  # Admin
+    admin.user_permissions.add(Permission.objects.get(content_type__app_label="finance", codename="add_dayclose"))
     page.set_default_timeout(10000)
     page.goto(live_server.url + reverse("accounts:login"))  # the only address typed: the login page
     page.fill("[name=username]", "desk")
@@ -113,7 +115,7 @@ def _register_and_pay(w, arta, paid=None):
     w.opened(r"/klinika/receipt/\d+/")
 
 
-def test_one_shift_from_today_to_close_the_day_with_visible_controls_only(desk, size):
+def test_one_shift_from_today_to_close_the_month_with_visible_controls_only(desk, size, monkeypatch):
     from apps.documents.models import Document
     from apps.finance.models import DayClose, Payment
     from apps.people.models import FollowUp, Person
@@ -188,14 +190,20 @@ def test_one_shift_from_today_to_close_the_day_with_visible_controls_only(desk, 
     assert FollowUp.objects.filter(person=arta, reason="Kontroll pas mbushjes").count() == 1
     w.done()
 
-    w.task("close_the_day")
+    # Advance the synthetic shift to the final day, keeping the payment in this month.
+    from calendar import monthrange
+    today = timezone.localdate()
+    end = today.replace(day=monthrange(today.year, today.month)[1])
+    original = timezone.localdate
+    monkeypatch.setattr(timezone, "localdate", lambda *a, **kw: original(*a, **kw) if a or kw else end)
+    w.task("close_the_month")
     w.menu("Finances")
-    w.click(page.locator("a:visible:has-text('Close the day')").first)
-    w.opened(r"/money/day/")
+    w.click(page.locator("a:visible:has-text('Close month')").first)
+    w.opened(r"/money/month-close/")
     for box in page.locator("input[name^=counted_]:visible").all():
         w.type(box, "3000" if box.get_attribute("name") == "counted_ALL" else "0")
     w.no_sideways()
-    w.click(page.get_by_role("button", name="Close the day"))
+    w.click(page.get_by_role("button", name="Close month"))
     assert DayClose.objects.filter(day=timezone.localdate()).count() == 1
     assert Payment.objects.filter(person=arta).count() == 1
     w.done()

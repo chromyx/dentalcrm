@@ -11,6 +11,12 @@
 <h1>{% translate "Kartela clinics" %}</h1>
 <p class="muted">{% blocktranslate with n=grace_days %}Every clinic's copy, asked right now: its connections, the last 4 weeks of work and the date it is paid until. A new date works at once, with no Redeploy. After the date the clinic has {{ n }} days of grace, then its copy can only be read.{% endblocktranslate %}</p>
 
+<form method="get" role="search" class="actions">
+  <label for="clinic-search">{% translate "Clinic" %}</label>
+  <input id="clinic-search" type="search" name="q" value="{{ query }}" maxlength="150">
+  <button class="btn">{% translate "Search" %}</button>
+  {% if query %}<a href="{% url 'core:clinics' %}">{% translate "All" %}</a> · {{ rows|length }}{% endif %}
+</form>
 {% for clinic, st, ready in rows %}
 <section class="card">
   <h2 style="margin-top:0">{{ clinic.name }} <small class="muted"><a href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a></small></h2>
@@ -33,7 +39,8 @@
   {% else %}
     <p>
       {% translate "Reported plan" %} · {{ st.plan|default:"—" }} v{{ st.config_version|default_if_none:"—" }}
-      · {% translate "Last successful backup" %} · {{ st.last_backup|default:"—" }}<br>
+      · {% translate "Features" %} · {% if st.feature_labels == None %}—{% else %}{{ st.feature_labels|join:", "|default:"0" }}{% endif %}<br>
+      {% translate "Last successful backup" %} · {{ st.last_backup|default:"—" }}<br>
       {% if st.red %}<strong style="color:var(--danger)">{% translate "Not working" %}: {{ st.red|join:", " }}</strong>
       {% elif st.checks_complete %}<strong style="color:var(--ok)">{% translate "Everything is running." %}</strong>{% else %}{% translate "Current clinic report unavailable." %}{% endif %}
       {% if st.version %}<small class="muted"> · {% translate "version" %} {{ st.version }}</small>{% endif %}

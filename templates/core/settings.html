@@ -5,7 +5,8 @@
 {% block content %}{% get_current_language as LANGUAGE_CODE %}
 <h1>{% translate "Settings" %}</h1>
 {% if request.user.is_superuser %}
-<div class="actions"><a class="btn" href="{% url 'people:patient_import_template' %}" download>↓ {% translate "Download an empty Excel list" %}</a>
+<div class="actions"><a class="btn" href="{% url 'documents:paper_files' %}">{% translate "Old paper files" %}</a>
+<a class="btn" href="{% url 'people:patient_import_template' %}" download>↓ {% translate "Download an empty Excel list" %}</a>
 <a class="btn primary" href="{% url 'people:patient_import' %}">↑ {% translate "Import patients" %}</a></div>
 {% endif %}
 

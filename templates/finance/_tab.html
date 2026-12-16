@@ -4,7 +4,7 @@
   <tbody>{% for cur, b in balances %}<tr><td>{{ cur }}</td><td class="num">{% money b.total cur %}</td><td class="num">{% money b.paid cur %}</td>
     <td class="num{% if b.remaining %} danger-text{% endif %}"><strong>{% money b.remaining cur %}</strong></td><td class="num">{% money b.credit cur %}</td></tr>{% endfor %}</tbody>
 </table></div>
-{% for cur, b in balances %}{% if b.planned %}<p class="muted small">{{ cur }} · {% translate "Planned" %} {% money b.planned cur %}{% if b.prepaid %} · {% translate "paid ahead" %} {% money b.prepaid cur %}{% endif %}</p>{% endif %}{% endfor %}
+{% for cur, b in balances %}{% if b.planned %}<p class="muted small">{{ cur }} · {% translate "Planned, not done yet" %} {% money b.planned cur %}{% if b.prepaid %} · {% translate "paid ahead" %} {% money b.prepaid cur %}{% endif %}</p>{% endif %}{% endfor %}
 {% if approx and balances|length > 1 and approx.total %}<p class="muted small">{% if approx.total is not None %}≈ {% translate "all currencies together" %}: {% money approx.total approx.currency %}{% else %}{% translate "No approximate total: a rate is missing (never guessed)." %}{% endif %}</p>{% endif %}
 {% else %}<p class="muted">{% translate "No priced visits yet." %}</p>{% endif %}
 

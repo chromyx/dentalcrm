@@ -59,6 +59,8 @@ def test_leads_take_campaigns_and_meta_along_and_the_page_says_so_before_saving(
     assert modules.enabled() >= ALL  # reviewed, not saved
     assert press(owner, *(ALL - {"leads"}))["go_off"] == ["leads", "campaigns", "meta"]
     assert modules.enabled() & ALL == {"preventiva", "travel"}
+    from apps.core.control import copy_status
+    assert copy_status()["active_features"] == ["preventiva", "travel"]
     for name in ("people:lead_board", "people:lead_list", "people:lead_create", "marketing:campaigns", "marketing:meta"):
         assert off_by_clinic(owner.get(reverse(name))), name
     assert not {"leads", "campaigns"} & menu(owner) and "quotations" in menu(owner)
