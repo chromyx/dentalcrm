@@ -4,8 +4,7 @@ Hapat u provuan më 16 dhjetor 2026 me të dhëna fiktive (`../rehearsal-pilot/r
 Asgjë nuk u publikua. Publikimi kërkon miratimin e pronarit.
 
 ## Para lëshimit
-1. **Bashkimi me `main`.** `main` ka një commit që mungon këtu (`d133355`, PDF dhe lidhjet). Përmbajtja e tij është identike me `6bcaf27`, që është në këtë degë,
-   por Git raporton përplasje në 7 skedarë. Zgjidhja: mbaj anën e kësaj dege, sepse përfshin edhe vendimin e pronarit "QR vetëm te faturat". Pastaj `pytest apps` dhe `pytest e2e`.
+1. **Bashkimi me `main`.** Më 16 dhjetor u integrua lokalisht `8e0714f` nga main mbi pilotin `b55efa0`. U zgjidhën 8 përplasje. Para publikimit kontrollo përsëri versionin e main dhe atë të instaluar. Rishiko çdo ndryshim të ri veçmas. Përsërit provën e përditësimit dhe kthimit nga versioni real, me të dhëna fiktive. Publikimi pret miratimin e pronarit.
 2. **Shenjo versionin.** Shkruaj commit-in e gjallë dhe atë të ri. Pa to nuk ka kthim të sigurt.
 3. **Kopje rezervë menjëherë para përditësimit:** Cilësimet → Kopjet rezervë → Bëj kopje tani = OK. Shëno dosjen (p.sh. `manual/…`).
 4. **Ruaj listën e migrimeve të vjetra**, te Terminali i `web`: `python manage.py showmigrations --plan | grep '\[X\]' | awk '{print $2}' > /tmp/old-plan.txt` dhe kopjoje jashtë serverit.

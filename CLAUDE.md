@@ -165,6 +165,8 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+
+- **2026-12-16 · QR merge.** Main 8e0714f includes the 15 December QR decision. A4 invoices keep the selected-language QR. Visits PDFs have none. Preventivi use QUOTE_QR, off by default. Turning it off closes printed quotation links. Preserve the pilot's multilingual PDF handling. See docs/kartela/DOREZIMI.md for the owner's pilot decisions.
 - **2026-12-13 (P2f + F1a, Claude; Codex reviews)** — Owner's decisions recorded (docs/kartela/F1.md §4a, F2 rule).
   P2f: automatic package/trial delivery with waits (`plans.retry_pending`, task `core.package_retry`), red warning
   after 60 min, clinic made from the panel (`core:clinic_new`, `core:clinic_steps`, safe to press twice), billing
