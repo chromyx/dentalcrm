@@ -88,7 +88,7 @@ def copy_status(today=None):
 
     from .models import ClinicSettings, Feedback
     from .plans import held
-    from .services.pilot import weekly_usage
+    from .services.pilot import operational_counts, weekly_usage
     from .services.system_check import check_connections
     from .subscription import state as billing_state, status
 
@@ -102,6 +102,7 @@ def copy_status(today=None):
     last = users.first()
     owners = users.filter(is_superuser=True).values_list("username", "last_login")
     package = held()  # the package received (P2b), else the one in the settings
+    now = timezone.now()
     return {
         "clinic": ClinicSettings.get().name,
         "version": os.environ.get("SOURCE_COMMIT", "")[:7],  # Coolify sets SOURCE_COMMIT on each deploy
@@ -119,11 +120,12 @@ def copy_status(today=None):
         "checks": [{"name": c.name, "ok": c.ok} for c in check_connections()],
         "worker_seen": worker_seen(),
         "weeks": [{**w, "week": w["week"].isoformat()} for w in weekly_usage(weeks=4, today=today)],
+        "operations": operational_counts(now),
         "last_login": last.last_login.isoformat() if last else None,
         "open_notes": Feedback.objects.filter(done_at=None).count(),
         # S1: who answers (installation), when (an old or replayed answer is refused) and whether an owner logged in
         "installation_id": installation_id(),
-        "now": timezone.now().isoformat(),
+        "now": now.isoformat(),
         "owner_logins": {owner_reference(name, settings.KARTELA_CONTROL_KEY): login.isoformat()
                          for name, login in owners} if settings.KARTELA_CONTROL_KEY else {},
     }
@@ -138,6 +140,12 @@ class ControlError(Exception):
 def _call(clinic, path, data=None):
     from .secrets import decrypt
 
+    if data is not None and clinic.installation_id:
+        # Older copies also report their identity. New copies check it again when they receive the change.
+        current = _call(clinic, "/kartela/status/")
+        if not isinstance(current, dict) or current.get("installation_id") != clinic.installation_id:
+            raise ControlError("Clinic installation does not match the confirmed copy")
+        data = {**data, "expected_installation": clinic.installation_id}
     url = clinic.url.rstrip("/") + path
     body = urllib.parse.urlencode(data).encode() if data is not None else None
     request = urllib.request.Request(url, data=body, method="POST" if data is not None else "GET", headers={
@@ -148,7 +156,8 @@ def _call(clinic, path, data=None):
             return json.loads(response.read().decode())
     except urllib.error.HTTPError as exc:
         reason = {404: "wrong key or address", 400: "the copy refused it as invalid",
-                  409: "the copy holds a newer or different package"}.get(exc.code, f"HTTP {exc.code}")
+                  409: "the copy holds a newer or different package",
+                  412: "clinic installation changed"}.get(exc.code, f"HTTP {exc.code}")
         raise ControlError(reason) from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise ControlError(f"no answer ({getattr(exc, 'reason', exc)})") from exc
@@ -180,8 +189,22 @@ def fetch(clinic):
 def decorate(status):
     """What the page shows worked out: the last 4 weeks added up, the names of red connections, dates as dates."""
     weeks = status.get("weeks") or []
-    status["totals"] = {k: sum(w.get(k, 0) for w in weeks) for k in ("patients", "visits", "receipts", "payments", "logins")}
-    status["red"] = [c["name"] for c in status.get("checks") or [] if not c.get("ok")]
+    fields = ("patients", "visits", "receipts", "payments", "logins")
+    def counts(row, keys):
+        return isinstance(row, dict) and all(type(row.get(k)) is int and row[k] >= 0 for k in keys)
+
+    status["totals"] = ({k: sum(w[k] for w in weeks) for k in fields}
+                        if isinstance(weeks, list) and len(weeks) == 4 and all(counts(w, fields) for w in weeks) else None)
+    operations = status.get("operations")
+    keys = ("appointments_next_7d", "doctor_requests", "scan_reviews", "message_problems")
+    status["operations"] = {k: operations[k] for k in keys} if counts(operations, keys) else None
+    checks = status.get("checks") or []
+    from .clinic_setup import REQUIRED_CHECKS
+    status["checks_complete"] = (isinstance(checks, list)
+                                 and all(isinstance(c, dict) and isinstance(c.get("name"), str)
+                                         and type(c.get("ok")) is bool for c in checks)
+                                 and REQUIRED_CHECKS <= {c["name"] for c in checks})
+    status["red"] = [c["name"] for c in checks if isinstance(c, dict) and c.get("ok") is False and "name" in c]
     for key in ("paid_until", "billing_date", "trial_until"):
         if key in status:  # S1: a missing field stays missing (not read as an explicit "none")
             status[key] = date.fromisoformat(status[key]) if status[key] else None

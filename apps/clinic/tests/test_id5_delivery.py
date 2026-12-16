@@ -112,6 +112,34 @@ def test_receipts_of_an_old_attempt_never_change_the_current_one(meta):
     assert message.status == S.DELIVERED and len(meta.calls) == 2
 
 
+def test_delivery_while_a_manual_fallback_is_queued_stops_the_duplicate(meta):
+    meta.script.append(([[status("wamid.A", "failed")]], "wamid.A"))
+    checkup(consent_email=True, email="demo@example.test")
+    messaging.run(NOW)
+    message = Message.objects.get()
+    assert messaging.try_again(message)
+    message.refresh_from_db()
+    assert (message.status, message.channel) == (S.PENDING, "email")
+    hook(status("wamid.A", "read"))
+    assert messaging.run(NOW + timedelta(minutes=5)) == 0
+    message.refresh_from_db()
+    assert (message.status, message.channel) == (S.DELIVERED, "whatsapp")
+    assert message.attempts.count() == 1 and not mail.outbox
+
+
+def test_late_delivery_still_stops_a_retry_that_could_not_connect(meta):
+    """The retry found Meta unreachable and waits again: the first try's ID is kept, so its proof still counts."""
+    meta.script.extend([([[status("wamid.A", "failed")]], "wamid.A"), ([], MetaError("down", status="network"))])
+    checkup()
+    messaging.run(NOW)
+    assert messaging.try_again(Message.objects.get())
+    messaging.run(NOW + timedelta(minutes=5))
+    assert Message.objects.get().status == S.PENDING
+    hook(status("wamid.A", "delivered"))
+    assert messaging.run(NOW + timedelta(minutes=60)) == 0
+    assert Message.objects.get().status == S.DELIVERED and len(meta.calls) == 2
+
+
 def test_a_receipt_never_settles_or_resends_a_lost_answer(meta):
     """No ID came back, so nothing proves the receipt is this message's: staff decide, as before."""
     meta.script.append(([[status("wamid.lost", "delivered")]], MetaError("lost", status="unknown")))

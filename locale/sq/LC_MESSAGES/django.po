@@ -7057,6 +7057,34 @@ msgstr "Renditja"
 msgid "Requests to doctors"
 msgstr "Kërkesat për doktorët"
 
+#: templates/core/clinics.html
+msgid "Current clinic report unavailable."
+msgstr "Raporti aktual i klinikës nuk është i disponueshëm."
+
+#: templates/core/clinics.html
+msgid "Usage data unavailable."
+msgstr "Të dhënat e përdorimit nuk janë të disponueshme."
+
+#: templates/core/clinics.html
+msgid "Clinic workload"
+msgstr "Ngarkesa e klinikës"
+
+#: templates/core/clinics.html
+msgid "Appointments in the next 7 days"
+msgstr "Takime në 7 ditët e ardhshme"
+
+#: templates/core/clinics.html
+msgid "Awaiting doctor approval"
+msgstr "Në pritje të miratimit të doktorit"
+
+#: templates/core/clinics.html
+msgid "Scans awaiting review"
+msgstr "Skanime në pritje të shqyrtimit"
+
+#: templates/core/clinics.html
+msgid "Failed or uncertain messages"
+msgstr "Mesazhe të dështuara ose me rezultat të panjohur"
+
 #: templates/clinic/doctor_requests.html:8
 msgid ""
 "Appointments wanted outside a doctor's hours. Nothing is booked, and the "

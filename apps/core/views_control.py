@@ -27,7 +27,11 @@ def _keyed(view):
     def wrapper(request, *args, **kwargs):
         if not control.authorised(request.headers.get("Authorization")):
             raise Http404
-        response = view(request, *args, **kwargs)
+        expected = request.POST.get("expected_installation") if request.method == "POST" else None
+        if expected is not None and expected != control.installation_id():
+            response = JsonResponse({"error": "installation changed"}, status=412)
+        else:
+            response = view(request, *args, **kwargs)
         response["Cache-Control"] = "no-store"
         return response
     return login_not_required(csrf_exempt(wrapper))

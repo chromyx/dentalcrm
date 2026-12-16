@@ -409,7 +409,9 @@ def _deliver(config, message, now):
         result, error = "sent", ""
     MessageAttempt.objects.create(message=message, channel=message.channel, provider=provider, result=result,
                                   provider_id=provider_id or "", error=error[:300])
-    fields = {"error": error[:300], "provider_id": provider_id or ""}
+    fields = {"error": error[:300]}
+    if result != "retry":  # nothing left: an earlier try's ID stays, its late receipt still stops the next one
+        fields["provider_id"] = provider_id or ""
     if result == "sent":
         fields.update(status=S.SENT, sent_at=now)
     elif result == "unknown":
@@ -438,7 +440,8 @@ def apply_receipts(refs=None):
     config = MessagingSettings.get()
     attempt = MessageAttempt.objects.filter(message=OuterRef("pk"), provider="meta", channel="whatsapp",
                                             provider_id=OuterRef("provider_id"), result="sent")
-    ours = Message.objects.filter(Exists(attempt), channel="whatsapp")
+    ours = Message.objects.filter(Exists(attempt)).filter(
+        Q(channel="whatsapp") | Q(status=S.PENDING, retried_at__isnull=False))
     known = ours.values("provider_id") if refs is None else refs
     for receipt in WhatsAppReceipt.objects.filter(provider_id__in=known).order_by("pk"):
         with transaction.atomic():
@@ -447,7 +450,11 @@ def apply_receipts(refs=None):
             if len(rows) != 1:
                 continue
             message = rows[0]
-            if message.status == S.SENT or (receipt.delivered and message.status == S.FAILED):
+            if receipt.delivered and message.status == S.PENDING and message.retried_at:
+                # Staff queued another attempt, but the original has now arrived. The sender uses the same row lock.
+                message.status, message.channel, message.next_try_at = S.DELIVERED, "whatsapp", None
+                message.save(update_fields=["status", "channel", "next_try_at", "updated_at"])
+            elif message.status == S.SENT or (receipt.delivered and message.status == S.FAILED):
                 message.status = S.DELIVERED if receipt.delivered else S.FAILED
                 message.save(update_fields=["status", "updated_at"])  # the attempt stays as the provider answered
             receipt.delete()

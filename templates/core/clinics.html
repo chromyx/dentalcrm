@@ -19,25 +19,37 @@
     <a class="small" href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "What is still missing" %}</a></p>
   {% if clinic.unapplied_warning %}<p class="card warn small" style="color:var(--danger);font-weight:600">{% blocktranslate with v=clinic.config_version since=clinic.package_requested_at|timesince %}Package v{{ v }} is not applied yet ({{ since }}). It is sent again by itself.{% endblocktranslate %}{% if clinic.last_sync_error %} {% translate "Last try" %}: {{ clinic.last_sync_error }}{% endif %}</p>{% endif %}
   <p>{% translate "Requested plan" %} · {{ clinic.get_plan_display|default:"—" }} v{{ clinic.config_version }}
-    · {% if clinic.package_pending or not st.applied %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %}</p>
+    · {% if clinic.package_pending or not st.applied or not ready.answer_ok or ready.mismatch %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %}</p>
   {% if clinic.plan %}<form method="post" action="{% url 'core:clinic_package_sync' clinic.pk %}">{% csrf_token %}
     <button class="btn small" type="submit">{% if clinic.package_pending %}{% translate "Send the package" %}{% else %}{% translate "Send again" %}{% endif %}</button></form>{% endif %}
   <p>€{{ clinic.requested_price|default_if_none:"—" }} · <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a>
     · <a href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "Steps" %}</a></p>
   {% if st.error %}
     <p style="color:var(--danger);font-weight:600">{% translate "No answer from this copy" %}: {{ st.error }}</p>
+  {% elif not ready.answer_ok or ready.mismatch %}
+    <p class="muted">{% translate "Current clinic report unavailable." %}</p>
   {% else %}
     <p>
       {% translate "Reported plan" %} · {{ st.plan|default:"—" }} v{{ st.config_version|default_if_none:"—" }}
       · {% translate "Last successful backup" %} · {{ st.last_backup|default:"—" }}<br>
       {% if st.red %}<strong style="color:var(--danger)">{% translate "Not working" %}: {{ st.red|join:", " }}</strong>
-      {% else %}<strong style="color:var(--ok)">{% translate "Everything is running." %}</strong>{% endif %}
+      {% elif st.checks_complete %}<strong style="color:var(--ok)">{% translate "Everything is running." %}</strong>{% else %}{% translate "Current clinic report unavailable." %}{% endif %}
       {% if st.version %}<small class="muted"> · {% translate "version" %} {{ st.version }}</small>{% endif %}
     </p>
-    <p class="small">{% blocktranslate with p=st.totals.patients v=st.totals.visits r=st.totals.receipts l=st.totals.logins %}Last 4 weeks: {{ p }} new files, {{ v }} visits done, {{ r }} receipts, {{ l }} logins.{% endblocktranslate %}
+    <p class="small">{% if st.totals %}{% blocktranslate with p=st.totals.patients v=st.totals.visits r=st.totals.receipts l=st.totals.logins %}Last 4 weeks: {{ p }} new files, {{ v }} visits done, {{ r }} receipts, {{ l }} logins.{% endblocktranslate %}{% else %}{% translate "Usage data unavailable." %}{% endif %}
       {% if st.last_login %}{% blocktranslate with when=st.last_login|date:"d.m.Y H:i" %}Last login {{ when }}.{% endblocktranslate %}{% else %}{% translate "Nobody has logged in yet." %}{% endif %}
       {% if st.open_notes %}{% blocktranslate count n=st.open_notes %}{{ n }} open note to Kartela.{% plural %}{{ n }} open notes to Kartela.{% endblocktranslate %}{% endif %}
     </p>
+    {% if clinic.installation_id and ready.reported == clinic.installation_id %}
+    <details class="small" data-pilot-workload>
+      <summary>{% translate "Clinic workload" %}</summary>
+      {% if st.operations %}<ul>
+        <li>{% translate "Appointments in the next 7 days" %} · {{ st.operations.appointments_next_7d }}</li>
+        <li>{% translate "Awaiting doctor approval" %} · {{ st.operations.doctor_requests }}</li>
+        <li>{% translate "Scans awaiting review" %} · {{ st.operations.scan_reviews }}</li>
+        <li>{% translate "Failed or uncertain messages" %} · {{ st.operations.message_problems }}</li>
+      </ul>{% else %}<p>{% translate "Usage data unavailable." %}</p>{% endif %}
+    </details>{% endif %}
     <p>
       {% if st.billing_state == "trial" %}<span class="pill">{% translate "trial" %}</span>{% elif st.billing_state == "paid" %}<span class="pill">{% translate "paid" %}</span>{% endif %}
       {% if st.trial_until %}{% blocktranslate with d=st.trial_until|date:"d.m.Y" %}Trial until {{ d }}{% endblocktranslate %} · {% endif %}

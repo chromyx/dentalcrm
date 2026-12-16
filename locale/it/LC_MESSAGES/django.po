@@ -7057,6 +7057,34 @@ msgstr "Ordine"
 msgid "Requests to doctors"
 msgstr "Richieste ai medici"
 
+#: templates/core/clinics.html
+msgid "Current clinic report unavailable."
+msgstr "Il rapporto attuale della clinica non è disponibile."
+
+#: templates/core/clinics.html
+msgid "Usage data unavailable."
+msgstr "Dati di utilizzo non disponibili."
+
+#: templates/core/clinics.html
+msgid "Clinic workload"
+msgstr "Carico di lavoro della clinica"
+
+#: templates/core/clinics.html
+msgid "Appointments in the next 7 days"
+msgstr "Appuntamenti nei prossimi 7 giorni"
+
+#: templates/core/clinics.html
+msgid "Awaiting doctor approval"
+msgstr "In attesa di approvazione del medico"
+
+#: templates/core/clinics.html
+msgid "Scans awaiting review"
+msgstr "Scansioni da verificare"
+
+#: templates/core/clinics.html
+msgid "Failed or uncertain messages"
+msgstr "Messaggi non riusciti o con esito incerto"
+
 #: templates/clinic/doctor_requests.html:8
 msgid ""
 "Appointments wanted outside a doctor's hours. Nothing is booked, and the "
