@@ -50,6 +50,12 @@ class MessagingForm(forms.ModelForm):
         widgets = {"send_from": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
                    "send_until": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
 
+    def __init__(self, *args, **kwargs):
+        from .quote_queue import pro
+        super().__init__(*args, **kwargs)
+        if not pro():
+            self.fields.pop("quote_tasks", None)
+
     def clean_time_zone(self):
         from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 

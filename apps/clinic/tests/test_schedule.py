@@ -112,6 +112,21 @@ def test_pay_the_rest_by_a_date_prints_on_the_receipt_and_leaves_a_reminder(staf
     assert quote("6.000 Lek") in page and "https://wa.me/355691234567?text=" in page
 
 
+def test_removing_a_visit_removes_its_reminders_and_restoring_brings_them_back(staff, doctor):
+    post(staff, doctor=doctor.pk, paid="4000", pay_by="2026-04-10", remind_months="6")
+    visit = Receipt.objects.get().visit
+    own = add_follow_up(visit.person, date(2026, 4, 11), reason="written by hand")
+    file = reverse("people:detail", args=[visit.person_id])
+    assert FollowUp.objects.filter(rule_key__startswith="klinika").count() == 2
+    assert staff.get(file).context["open_follow_ups"].count() == 3
+    url = reverse("visits:archive", args=[visit.pk])
+    staff.post(url)
+    assert list(FollowUp.objects.all()) == [own]  # the one about the patient stays
+    assert list(staff.get(file).context["open_follow_ups"]) == [own]
+    staff.post(url, {"restore": "1"})
+    assert FollowUp.objects.filter(rule_key__startswith="klinika", status="open").count() == 2
+
+
 def test_paid_in_full_needs_no_pay_by_date(staff):
     post(staff, paid="10000", pay_by="2026-04-10")
     assert Receipt.objects.get().pay_by is None and not FollowUp.objects.exists()

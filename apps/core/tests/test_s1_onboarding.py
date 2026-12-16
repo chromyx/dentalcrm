@@ -50,34 +50,36 @@ def test_a_healthy_answer_is_ready_and_explicit_null_means_no_trial():
     assert readiness(_clinic(), _answer(checks=meta_ok))["stage"] == "ready"
 
 
-@pytest.mark.parametrize("answer", [
-    _answer(last_backup=(timezone.now() + timedelta(days=2)).isoformat()),  # a backup in the future
-    _answer(owner_login=(timezone.now() + timedelta(days=2)).isoformat()),  # a login in the future
-    _answer(owner_login=(timezone.now() - timedelta(days=100)).isoformat()),  # before provisioning
-    _answer(last_backup=(timezone.now() - timedelta(days=3)).isoformat()),  # too old
-    _answer(last_backup=(timezone.now() - timedelta(days=2)).isoformat()),  # before provisioning
-    _without("trial_until"),  # no trial expected, but the field is missing: not an answer
-    _answer(billing_state="paused"), _answer(billing_state="grace"), _without("billing_state"),
-    _answer(applied=False), _without("owner_login"), _without("last_backup"), _without("checks"),
-    _answer(checks=_answer()["checks"] + [{"name": "Meta", "ok": False}]), _answer(checks="ok"), _answer(checks=[]),
-    _answer(checks=[{"name": "Backups", "ok": True}]), _answer(checks=[{"name": "Restore test", "ok": True}]),
-    _answer(last_backup="yesterday"), _answer(owner_login=(timezone.now() - timedelta(hours=1)).replace(tzinfo=None).isoformat()),
-    _answer(trial_until="2027-01-31"),  # the copy has a trial the panel never asked for
+# Build time-sensitive replies at execution, even if collection happened over ten minutes ago.
+@pytest.mark.parametrize("make_answer", [
+    lambda: _answer(last_backup=(timezone.now() + timedelta(days=2)).isoformat()),  # a backup in the future
+    lambda: _answer(owner_login=(timezone.now() + timedelta(days=2)).isoformat()),  # a login in the future
+    lambda: _answer(owner_login=(timezone.now() - timedelta(days=100)).isoformat()),  # before provisioning
+    lambda: _answer(last_backup=(timezone.now() - timedelta(days=3)).isoformat()),  # too old
+    lambda: _answer(last_backup=(timezone.now() - timedelta(days=2)).isoformat()),  # before provisioning
+    lambda: _without("trial_until"),  # no trial expected, but the field is missing: not an answer
+    lambda: _answer(billing_state="paused"), lambda: _answer(billing_state="grace"), lambda: _without("billing_state"),
+    lambda: _answer(applied=False), lambda: _without("owner_login"), lambda: _without("last_backup"), lambda: _without("checks"),
+    lambda: _answer(checks=_answer()["checks"] + [{"name": "Meta", "ok": False}]), lambda: _answer(checks="ok"), lambda: _answer(checks=[]),
+    lambda: _answer(checks=[{"name": "Backups", "ok": True}]), lambda: _answer(checks=[{"name": "Restore test", "ok": True}]),
+    lambda: _answer(last_backup="yesterday"), lambda: _answer(owner_login=(timezone.now() - timedelta(hours=1)).replace(tzinfo=None).isoformat()),
+    lambda: _answer(trial_until="2027-01-31"),  # the copy has a trial the panel never asked for
 ], ids=["future_backup", "future_login", "login_before_provisioning", "old_backup", "backup_before_provisioning",
         "missing_trial_field", "paused", "grace", "missing_billing", "stale_package", "missing_owner_login",
         "missing_backup", "missing_checks", "red_check", "checks_not_a_list", "empty_checks", "no_restore_check",
         "no_backup_check", "unreadable_backup", "naive_login",
         "unexpected_trial"])
-def test_verified_but_never_ready_on_missing_wrong_or_future_data(answer):
-    assert readiness(_clinic(), answer)["stage"] == "verified"
+def test_verified_but_never_ready_on_missing_wrong_or_future_data(make_answer):
+    assert readiness(_clinic(), make_answer())["stage"] == "verified"
 
 
-@pytest.mark.parametrize("answer", [
-    _answer(now=(timezone.now() - timedelta(hours=1)).isoformat()),  # an old (or replayed) answer
-    _answer(now=(timezone.now() + timedelta(hours=1)).isoformat()), _without("now"), {"error": "no answer"}, None,
-    _answer(installation_id="inst-2"), _without("installation_id"),
+@pytest.mark.parametrize("make_answer", [
+    lambda: _answer(now=(timezone.now() - timedelta(hours=1)).isoformat()),  # an old (or replayed) answer
+    lambda: _answer(now=(timezone.now() + timedelta(hours=1)).isoformat()), lambda: _without("now"), lambda: {"error": "no answer"}, lambda: None,
+    lambda: _answer(installation_id="inst-2"), lambda: _without("installation_id"),
 ], ids=["old_answer", "future_answer", "no_time", "no_answer", "nothing", "mismatched_installation", "no_identity"])
-def test_provisioned_but_not_verified_without_a_fresh_answer_from_the_confirmed_installation(answer):
+def test_provisioned_but_not_verified_without_a_fresh_answer_from_the_confirmed_installation(make_answer):
+    answer = make_answer()
     result = readiness(_clinic(), answer)
     assert result["stage"] == "provisioned"
     assert result["mismatch"] == (isinstance(answer, dict) and answer.get("installation_id") == "inst-2")
@@ -206,9 +208,10 @@ def test_a_mismatched_installation_is_shown_and_never_replaces_the_confirmed_one
     assert ManagedClinic.objects.get(pk=smile.pk).installation_id == confirmed
 
 
-@pytest.mark.parametrize("seen", [None, "unknown", (timezone.now() - timedelta(minutes=6)).isoformat(),
-                                  (timezone.now() + timedelta(minutes=1)).isoformat()])
+@pytest.mark.parametrize("seen", [None, "unknown", timedelta(minutes=-6), timedelta(minutes=1)])
 def test_missing_or_stale_worker_blocks_readiness(seen):
+    if isinstance(seen, timedelta):
+        seen = (timezone.now() + seen).isoformat()
     assert readiness(_clinic(), _answer(worker_seen=seen))["stage"] == "verified"
 
 
@@ -238,3 +241,8 @@ def test_the_onboarding_pages_are_the_operators_only(client, django_user_model, 
         assert client.post(reverse(name, args=[smile.pk])).status_code == 404
     smile.refresh_from_db()
     assert smile.provisioned_at is None and smile.installation_id == ""
+
+
+@pytest.mark.parametrize("state", [[], {"state": "paid"}])
+def test_malformed_billing_cannot_crash_the_operator_page_or_mark_ready(state):
+    assert readiness(_clinic(), _answer(billing_state=state))["stage"] == "verified"

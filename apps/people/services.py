@@ -390,18 +390,22 @@ def merge(keep, drop, user=None):
     attribution and the history stay as they were; Owner-only stays Owner-only. Nothing is deleted; each move and the
     merge itself are in the history."""
     from apps.audit import recorder
+    from apps.clinic import waitlist
     from apps.finance import ledger
 
     from .models import NotDuplicate
 
     if keep.pk == drop.pk:
         raise ValidationError(_("Choose two different patients."))
+    # Match the waiting-list booking order: settings, then the patient files.
+    waitlist.lock_settings()
     for person in sorted((keep, drop), key=lambda p: p.pk):
         ledger._lock_person(person)
     keep, drop = Person.all_objects.get(pk=keep.pk), Person.all_objects.get(pk=drop.pk)  # as they are now, under the lock
     if keep.merged_into_id or drop.merged_into_id:
         raise ValidationError(_("One of them was already merged."))
     _no_double_booking(keep, drop)
+    waitlist.reconcile_merge(keep, drop, user)
     for rel in Person._meta.related_objects:
         if rel.one_to_one or rel.related_model is NotDuplicate:
             continue  # the patient profile: handled below; "not the same" decisions stay with the file they were about

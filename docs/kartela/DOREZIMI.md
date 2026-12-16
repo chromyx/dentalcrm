@@ -1933,3 +1933,259 @@ ose pa backup/restore, faqet vetëm për operatorin). `apps/core` **170 kaluan, 
 shabllonet, `installation_id`/`now`/`owner_login` te `copy_status`, bloqet "S1" te `locale/*/translations.py` (rigjenero).
 
 **Radha te Codex** për kontrollin e pavarur të Q1-8…Q1-10 dhe S1.
+
+## 2026-12-15 · Codex · Kontrolli para U1
+
+Baza lokale `94119e8`, dega `codex/kartela-q1`. Radha mbetet te Codex. Ndalemi për shqyrtim me pronarin para U1.
+Claude arriti kufirin javor pa kryer rishikimin e ri. Asnjë commit, push ose publikim.
+
+- Q1-8 deri Q1-10 dhe S1 kaluan në Docker të izoluar me të dhëna sintetike. Në ekzekutimin përfundimtar
+  `pytest apps` kaloi 1084/1084 dhe `pytest e2e` kaloi 50/50 në Chromium (390 dhe 1280 px).
+  `makemigrations --check --dry-run` nuk gjeti ndryshime.
+- `apps/core/clinic_setup.py` refuzon përgjigjet ku gjendja e faturimit është listë ose objekt.
+  `apps/core/tests/test_s1_onboarding.py` mbulon të dy rastet dhe llogarit kohët gjatë provës për të shmangur
+  skadimin gjatë pritjes. `e2e/test_s1_operator.py` provon katër fazat dhe kthimin te Provisioned kur kopja e simuluar nuk përgjigjet.
+- Pa migrim të ri. Për kthim mjafton të zhbëhen ndryshimet e këtij hapi në këta tre skedarë.
+- Mbeten rishikimi me pronarin dhe matja e kohës nga përdorues realë. Për U1 shqyrto kthimin pas takimit,
+  thjeshtimin e vizitës me pagesë dhe emërtimin e financave për recepsionin. Piloti dhe publikimi nuk janë miratuar.
+
+## 2026-12-15 · ID1 · Përgjigjet hyrëse WhatsApp · Codex
+Pas kontrollit para U1, pronari kërkoi ID1 veçmas. Radha mbetet te Codex. Shih ../Kartela_Rundown_2026-12-15/01_Start_here.html.
+Baza lokale 94119e8. apps/clinic/replies.py, urls.py, models.py, clinic 0016, config/settings/base.py,
+test_id1_replies.py dhe test_security.py. Marrësi verifikon nënshkrimin dhe numrin, regjistron një herë
+përgjigjen dhe nuk ndryshon orarin. Pa tekst të lirë. Pa aktivizim, dërgim, commit ose deploy.
+33 prova mesazhesh, 17 për hyrjen dhe sigurinë (mbivendosen), 1093/1093 në pytest apps me të dhëna sintetike.
+Pa migrime të munguara. Për çaktivizim hiq konfigurimin hyrës dhe rinis aplikacionin. Ruaj tabelën.
+Mbeten pamja për stafin, trajtimi i përgjigjeve të paqarta dhe tërheqjes së pëlqimit, prova me Meta në mjedis prove.
+ID2 nuk ka nisur. Mos aktivizo para verifikimit.
+
+## 2026-12-15 · ID1 · Shqyrtimi në recepsion · Codex
+Lokalisht mbi 94119e8. Radha te Codex. Pa aktivizim, deploy ose dërgim. Shih ../Kartela_Rundown_2026-12-15/04_ID1_Inbox_update.html.
+Klinika → Mesazhet → Përgjigjet në WhatsApp. Historiku, konflikti, takimi i ndryshuar dhe lejet e kartelës.
+Pa përputhje vetëm pronari sheh numrin e enkriptuar deri në shqyrtim. STOP bllokon WhatsApp sipas numrit.
+clinic 0017, views, replies, messaging, models, urls, templates/clinic, përkthimet SQ/IT, testet ID1.
+1095/1095 apps. Pas rregullimit të numërimit, 37/37 për mesazhet dhe Chromium 390/1280. Migrimet pa mangësi.
+Mbeten prova Meta, autorizimi i ripëlqimit, numrat familjarë dhe afati i mbajtjes. Mos ndërro clinic_key pa ruajtur bllokimet.
+Për kthim ndal marrjen dhe dërgimet, ruaj tabelat dhe bllokimet. ID2 nuk ka nisur.
+
+## 2026-12-15 · Preventivi DREAM dhe ID1 · Codex
+Baza 94119e8, pa publikim. apps/quotations/chart_link.py, pdf.py, tests/test_chart_link.py,
+templates/quotations/pdf.html, config/urls.py dhe config/settings/base.py. Pa migrim të ri për QR.
+Për DREAM cakto DREAM_PREVENTIV=true dhe DREAM_KARTELA_ORIGIN me origjinën reale HTTPS pa shteg.
+Verifiko emrin DREAM DENTAL CLINIC, Enkeleda Jemin, NIPT K31629026K dhe logon e klinikës. Flag vetëm në DREAM.
+QR hap kartelën pas autentikimit dhe kontrollit të të drejtave. Ndryshimi i origjinës ose çelësit zhvlerëson lidhjet.
+Mos ndrysho PDF të dërguara. Për çaktivizim hiq flag-un. PDF demo me adresë .invalid dhe pacient fiktiv.
+139 prova të fokusuara kaluan dhe QR u lexua nga PDF. Asnjë lidhje live e konfirmuar.
+ID1 mbetet në pritje të HTTPS, konfigurimit të Meta, numrit provë dhe provës reale të webhook-ut.
+WHATSAPP_APP_SECRET dhe WHATSAPP_VERIFY_TOKEN në konfigurim privat, ID e numrit te Settings → WhatsApp.
+Mos aktivizo MESSAGES_LIVE për të testuar vetëm marrjen. Mbaj radhën te Codex.
+
+## 2026-12-15 · ID2 · Kërkesat e recepsionit · Codex
+Baza lokale 94119e8. Me kërkesën e pronarit aktivizimi ID1 dhe QR shtyhen. QR është për pacientin pa hyrjen
+e stafit. Mos aktivizo lidhjen e tanishme për stafin. Për më vonë propozo te cilësimet e klinikës domenin e verifikuar,
+adresën e klinikës dhe provën e lidhjes. Lidhja e pacientit me token të rastësishëm të revokueshëm vetëm për preventivin,
+pa emër në URL dhe pa ekspozuar kartelën. Kjo pjesë s’është zbatuar.
+ID2 në apps/clinic/{reception,replies,models,urls}.py, clinic 0018, templates/clinic/{home,replies,reception}.html,
+locale SQ/IT, testet test_id2_reception në apps/clinic/tests dhe e2e. Pa deploy, push, aktivizim ose dërgime reale.
+Për çdo takim dhe orar fillestar një kërkesë e hapur. Afati i propozuar është më i hershmi mes 2 orësh
+dhe fillimit të takimit. Recepsioni e merr përsipër, cakton telefonatën ose një orar të propozuar pa rezervim,
+konfirmon vendimin dhe ruan historikun. Shqyrtimi i mesazhit është veprim më vete. Konfliktet kontrollohen në ruajtje.
+47 prova të fokusuara dhe 4 Chromium kaluan, edhe dy kërkesa për marrjen përsipër njëkohësisht. Pa migrime të munguara.
+Për kthim përdor kodin para ID2 dhe ruaj tabelat e 0018. Radhën e ka Codex. ID3 lista e pritjes ende s’ka nisur.
+
+## 2026-12-15 · PDF dhe ID3 · Codex
+PDF te codex/kartela-q1, commit 63ef99f i verifikuar në GitHub. Pa deploy. Zëvendëson shënimin e mëparshëm për QR.
+Inter dhe shenja Kartela në preventiv dhe faturën A4. KARTELA_PUBLIC_ORIGIN duhet të jetë origjina HTTPS e klinikës;
+DREAM_PREVENTIV=true vetëm te DREAM për të dhënat e subjektit. Kushdo me lidhjen mund të lexojë dokumentin pa login.
+Preventivi hap vetëm PDF e ruajtur deri në afat dhe vetëm për versionin e dërguar ose të pranuar. Fatura ndjek receipt.public.
+136 prova të fokusuara kaluan. Të dy QR u lexuan në PDF demo me adresë .invalid.
+
+ID3 lokalisht, pa push. clinic 0019 pas 0016–0018. Nga Vizitat regjistro kërkesën e pacientit te Lista e pritjes.
+Puna clinic.messages kërkon orare të anuluara me doktor, kohëzgjatje të mjaftueshme, pa përplasje dhe me pëlqim.
+Një ofertë në radhë për 30 minuta ose deri te fillimi. Stafi konfirmon përgjigjen dhe rishikon orarin para rezervimit.
+Mat minutat vetëm për takime dhe vizita të kryera. 51 prova backend dhe 6 Chromium (390, 1280) kaluan me të dhëna sintetike.
+Nuk u provuan dërgime reale. WAITLIST_LIVE dhe MESSAGES_LIVE mbeten të fikura. Para aktivizimit provo shabllonin e ofertës,
+pëlqimin dhe kanalet me llogari prove. Për kthim fik dërgimin dhe ruaj tabelat. ID4 nuk ka nisur.
+
+## 2026-12-15 · Gjuhët e PDF-ve dhe ID4 · Codex
+Prodhimi mori PDF-të me main d133355. Dega codex/kartela-q1 përmban ID1–ID3 (2eb8eba) dhe PDF-të (6bcaf27).
+Tre butona SQ/IT/EN për preview të preventivit dhe faturën A4. Drafti përdor gjuhën e zgjedhur dhe kursen formularin.
+Preventivat e dërguar ruajnë PDF-në origjinale. Fatura A4 dhe lidhja nga QR ruajnë gjuhën e zgjedhur.
+ID4 me migrimin clinic 0020 është lokal. Opsioni Pro te Settings → Messages krijon detyra recepsioni 7 dhe 30 ditë
+pas dërgimit. Detyrat mbyllen sipas përgjigjes, rezervimit, vendimit ose pëlqimit. Nuk dërgohen mesazhe automatike.
+139 prova të fokusuara kaluan. Përkthimet SQ/IT u kompiluan. Makemigrations nuk gjeti ndryshime të tjera.
+Hapi tjetër i propozuar: një ditë prove ID1–ID4 në kopje të ndarë, përfshirë numrin testues Meta, para ID5 dhe U1.
+
+## 2026-12-16 · Prova e plotë ID1–ID4 dhe gjuhët e PDF-ve · Claude → Codex
+Mbi `6bcaf27` + ndryshimet lokale (ID4, PDF, S1 të ruajtura). Pa commit, push, deploy ose dërgim. Radha kthehet te Codex. ID5 nuk ka nisur.
+
+**Prova:** `../rehearsal-id1-id4/` (compose `kartela-rehearsal`): cilësimet e prodhimit, gunicorn, Celery worker, PostgreSQL dhe Redis të veta,
+rrjet pa internet, kodi vetëm për lexim, pacientë fiktivë, WhatsApp i simuluar. Koha lëviz duke zhvendosur datat e ruajtura.
+Ribërje: `docker compose down -v`, `docker compose up -d web worker`, `docker compose run --rm run`.
+
+**Rezultati:** prova **60/60** në bazë bosh, 0 gabime faqeje (`out/final-clean-db.log`, `out/results.json`, pamjet në `out/`).
+`pytest apps` **1114 kaluan**, `pytest e2e` **60 kaluan** (390 dhe 1280 px), `makemigrations --check` pa ndryshime.
+- PDF: draftet SQ/IT/EN; PDF i dërguar i pandryshuar (SHA-256); QR i A4 u lexua nga imazhi dhe hap faturën në gjuhën e zgjedhur pa hyrje; i fikur jep 404.
+- ID1/ID2: e njëjta përgjigje 7 herë (4 njëkohësisht) = 1 përgjigje, 1 kërkesë; takimi lëviz vetëm pas konfirmimit nga stafi.
+- ID3: oferta skadon, kalon te tjetri; dy pranime njëkohësisht = 1 takim.
+- ID4: detyra në ditën 7 dhe 30; "nuk u përgjigj" e lë të hapur 30; përgjigja, rezervimi, refuzimi, tërheqja e pëlqimit dhe STOP i mbyllin.
+
+**U rregullua (me teste):**
+1. `clinic/providers.py`: ID-të e simuluara (`test-1`…) përsëriteshin pas rinisjes së worker-it, ndaj përgjigjja nuk gjente mesazhin dhe kërkesa humbte.
+   Tani ID-ja del nga çelësi i mesazhit. Prek vetëm dërguesin e provës, jo Meta.
+2. `docker-compose.prod.yml`: `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WAITLIST_LIVE` nuk kalonin nga Coolify. U shtuan, të fikura si parazgjedhje.
+3. `static/js/rows.js`: te "Ndrysho vizitën" me trajtim të shkruar me dorë skripti ndalej dhe "+ Shto trajtim" nuk punonte (edhe në `main` d133355).
+   Shuma e rreshtit tregonte € për preventivat në lekë. Test i ri `e2e/test_rows.py`.
+4. `quotations/views.py`: thoshte "U planifikua një ndjekje" edhe kur nuk u planifikua (p.sh. pacient pa pëlqim). Tani thotë të vërtetën.
+5. `static/css/app.css`: skeda aktive te Kërkesat dhe Përgjigjet ishte e palexueshme. 6 tekste SQ/IT që mungonin.
+6. Kërkesë e pronarit (15 dhjetor): heqja e vizitës heq edhe kujtesat e saj (`klinika:`, `klinika-pay:`) nga Ndjekjet/Richiami; rikthimi i kthen
+   (`Visit.archive/restore`). Kujtesat e vizitave të hequra më parë mbeten derisa të shtypet "Bërë".
+
+**E hapur, nuk u prek:**
+- Para bashkimit në `main`: vendimi i pronarit për QR (vetëm faturat; preventivi me `QUOTE_QR`, i fikur) mungon në këtë degë. Me origjinë të vendosur,
+  preventivi i dërguar ka lidhje publike (u pa në provë) dhe `visits/report_link.py` ekziston ende. Shih `../Claude_review_ID1-ID3_QR.md`, dega `claude/qr-fatura-only`.
+- ID4: mesazhi i lirë në WhatsApp (jo përgjigje ndaj mesazhit tonë) nuk i mbyll detyrat dhe e sheh vetëm pronari. Duhet vendim.
+- ID4: pacienti pa asnjë pëlqim nuk merr as detyrë, as kujtesën e vjetër. Duhet vendim.
+- ID3, gjetja 5: `waitlist.available` kërkon ende kanal mesazhi edhe kur pacienti pranon me telefon (lexuar në kod, jo provuar).
+- Gjetja 4: modelet ID1–ID4 nuk janë në historik (`audit.recorder`).
+- `e2e/test_zz_probe.py` është bosh; Codex vendos nëse hiqet.
+- Pa provë: Meta me numër testues, shabllonet e miratuara, webhook me HTTPS, dërgim real. `MESSAGES_LIVE` dhe `WAITLIST_LIVE` mbeten të fikura.
+
+## 2026-12-16 · Mbyllja e mangësive të provës ID1–ID4 · Claude → Codex · **Ready for Codex verification**
+Zëvendëson listën "E hapur" të hyrjes së mësipërme. Claude ndalet këtu; ID5 e vendos Codex pas verifikimit.
+
+**Rishikimi:** dega `codex/kartela-q1`, HEAD `6bcaf27` + ndryshimet lokale (47 skedarë të ndjekur, 9 hyrje të reja në `git status`). Pa commit, push ose deploy.
+Gjurma e kodit pa këtë skedar: tree `bf6f644e751b95ff4c70c7447c0ffa4d875c38db`. Për ta kontrolluar pa prekur index-in:
+`cp .git/index /tmp/i; GIT_INDEX_FILE=/tmp/i git add -A; GIT_INDEX_FILE=/tmp/i git reset -q HEAD -- docs/kartela/DOREZIMI.md; GIT_INDEX_FILE=/tmp/i git write-tree`
+Migrime: vetëm `clinic 0020` (ID4, i mëparshëm). Asnjë migrim i ri.
+
+**Çfarë ndryshoi**
+1. QR (vendimi i pronarit 15 dhjetor, si `8e0714f` te `claude/qr-fatura-only`): A4 SQ/IT/EN me QR në të njëjtën gjuhë. U hoq `visits/report_link.py` dhe
+   `/kartela/v/…`. Preventivi ka QR vetëm me `QUOTE_QR=true` (i fikur; kalon te `docker-compose.prod.yml`). PDF-të e dërguara mbeten bajt për bajt;
+   QR e printuar më parë në to nuk hapet kur opsioni është i fikur.
+2. ID3: oferta që i është dërguar pacientit mbetet e tij deri në skadim edhe pas heqjes së pëlqimit ose STOP, dhe stafi e pranon me telefon.
+   Skadimi, përplasjet dhe kutia e konfirmimit vlejnë. Pa mesazh të ri, pëlqimi mbetet i hequr. Oferta ende e padërguar kalon te tjetri.
+3. ID4: detyrat i mbyll vetëm përgjigjja ndaj një mesazhi tonë, nga numër që s'e ka kartelë tjetër (`phone` ose `phone_alt`, edhe e arkivuar).
+   Numri i përbashkët shkon te Përgjigjet me paralajmërim. Teksti i lirë, mesazhi i panjohur dhe numri tjetër shkojnë te shqyrtimi i pronarit. Detyrat mbeten të hapura.
+   Pacienti pa pëlqim: si më parë, pa detyrë. Kujtesa e brendshme mbetet vendim i pronarit.
+4. Historiku (gjetja 4): `QuoteTask`, `ReceptionTask`, `WaitEntry`, `WaitOffer`, `WhatsAppReply` regjistrohen; `.update()` u bënë ruajtje me kyçje.
+   Puna e vetë CRM-së dhe webhook-u mbeten jashtë. Pa numër, pa tekst dhe pa emër pacienti në emërtim. `ReceptionEvent` është vetë historik, nuk u regjistrua.
+5. ID1 dhe ID2: kodi nuk kërkoi ndryshim për STOP, përgjigjet e paqarta, përplasjet ose veprimet njëkohësisht. U shtua prova "lëviz" dhe "anulo" në të njëjtin çast.
+
+**Komandat dhe rezultatet** (nga `../rehearsal-id1-id4`, të dhëna fiktive, dërgues i simuluar, rrjet pa internet)
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `docker compose run --rm tests pytest -p no:cacheprovider apps/clinic/tests/test_id{1_replies,2_reception,3_waitlist,4_quote_queue}.py apps/visits/tests/test_pdf_qr.py apps/quotations/tests/test_chart_link.py apps/core/tests/test_security.py apps/audit` | **67 kaluan** | `out/focused.log` |
+| Të njëjtat prova ID3/ID4 me `waitlist.py` dhe `quote_queue.py` të vjetër | **5 dështuan, 17 kaluan** (provat kapin gabimin) | pa log të ruajtur |
+| `docker compose run --rm tests sh -c "python manage.py makemigrations --check --dry-run; pytest apps -p no:cacheprovider"` | **No changes detected; 1132 kaluan** | `out/round2-pytest-apps.log` |
+| `TEST_IMAGE=kartela-rehearsal-e2e docker compose run --rm tests pytest e2e -p no:cacheprovider` | **60 kaluan** | `out/round2-pytest-e2e.log` |
+| `docker compose --profile run down -v`, `docker compose up -d web worker`, `docker compose run --rm run` | **75/75**, 0 gabime faqeje | `out/round2-clean-db.log`, `out/results.json`, pamjet dhe PDF-të në `out/` |
+
+`out/round2-run1.log` (71/75) ishte gabim i skenarit: pacienti i dytë i provës me telefon mbeti në listë dhe mori me të drejtë orarin tjetër. U ndryshua vetëm radha e skenarëve.
+
+**Vetëm me Meta (nuk u provuan):** numri testues dhe webhook-u me HTTPS (verifikimi GET, nënshkrimi real); forma reale e përgjigjes me buton dhe e `context.id`;
+miratimi i shablloneve, edhe i ofertës; gjendjet delivered/failed; STOP real; ridërgimet e Meta. `MESSAGES_LIVE` dhe `WAITLIST_LIVE` mbeten të fikura.
+
+**Për t'u ditur, jo pengesë për verifikimin**
+- Kujtesa për pacientët pa pëlqim: vendim i pronarit.
+- Teksti i lirë në WhatsApp shihet vetëm nga pronari, ndaj recepsioni nuk e merr vesh që pacienti shkroi.
+- Bashkimi i dy kartelave që presin të njëjtin doktor mund të përplaset me `one_wait_per_doctor` (lexuar në kod, jo provuar).
+- `KARTELA_PUBLIC_ORIGIN` dhe `DREAM_PREVENTIV` ende nuk kalojnë nga Coolify. `e2e/test_zz_probe.py` është bosh.
+
+## 2026-12-16 · Verifikimi i pavarur i Codex · ID5 në pritje
+
+Codex verifikoi `codex/kartela-q1`, HEAD `6bcaf271abc8def6a55c375b32a154f33c1e059b` me ndryshimet lokale të Claude. Gjurma e pemës pa këtë regjistër përputhet me dorëzimin e Claude, `bf6f644e751b95ff4c70c7447c0ffa4d875c38db`. U shtua vetëm ky shënim. Prova përdori projektin e ri `kartela-id14-codex`, me të dhëna fiktive dhe dërgues të simuluar.
+
+| Komanda nga `../rehearsal-id1-id4` | Rezultati |
+|---|---|
+| `docker compose -p kartela-id14-codex --profile run up -d --pull never web worker` | Projekt i veçantë me bazë të re |
+| `docker compose -p kartela-id14-codex run --rm --no-deps --volume './out/codex:/reh/out' run` | **75/75**, pa gabime JavaScript. `out/codex-verification-rehearsal.log`, `out/codex/results.json`, pamjet dhe PDF-të te `out/codex/` |
+| `docker compose -p kartela-id14-codex run --rm --no-deps -e DATABASE_URL=postgres://rehearsal:rehearsal@db:5432/rehearsal_verify_apps tests pytest apps -p no:cacheprovider` | **1132 kaluan** në imazhin e aplikacionit. `out/codex-verification-apps.log` |
+| `TEST_IMAGE=kartela-rehearsal-e2e docker compose -p kartela-id14-codex run --rm --no-deps -e DATABASE_URL=postgres://rehearsal:rehearsal@db:5432/rehearsal_verify_e2e tests pytest e2e -p no:cacheprovider` | **60 kaluan**. `out/codex-verification-e2e.log` |
+| Me `TEST_IMAGE=kartela-rehearsal-e2e`, `docker compose -p kartela-id14-codex run --rm --no-deps tests sh -ec 'python manage.py makemigrations --check --dry-run && pytest apps e2e -p no:cacheprovider'` | Pa migrime të reja. 1176 kaluan, 16 dështime të backup/restore sepse imazhit të shfletuesit i mungon `pg_dump`. Të dy grupet kaluan veçmas si më sipër. `out/codex-verification-tests.log` |
+
+**Blocked për ID5.** U riprodhua gjetja e Claude për bashkimin e kartelave. Me `docker compose -p kartela-id14-codex exec -T web python manage.py shell`, në një transaksion prove u krijuan dy pacientë fiktivë me nga një `WaitEntry` aktiv për të njëjtin doktor, 30 minuta dhe afat dy ditë. `apps.people.services.merge(a,b)` dështoi me `IntegrityError` nga `one_wait_per_doctor`. Bashkimi u kthye pas. Pamja e stafit kap vetëm `ValidationError`, kështu ky rast e ndërpret rrjedhën e bashkimit. Prova te `out/codex-verification-merge.log`. Përpara ID5 rregullo bashkimin që të lërë një hyrje aktive për doktor dhe të ruajë historikun e ofertave, pastaj riprovo bashkimin dhe ID3.
+
+Provat me numër Meta, webhook HTTPS, shabllonet e miratuara, statuset dhe ridërgimet mbeten përpara aktivizimit real. Prova nuk përdori prodhimin ose dërgime reale. ID5 mbetet i paprekur.
+
+## 2026-12-16 · Bashkimi i kartelave në listën e pritjes · ID5 gati për të nisur
+
+U korrigjua pengesa nga verifikimi i mësipërm. Bashkimi mban një hyrje aktive për doktor dhe i kalon të dyja hyrjet me historikun e ofertave te kartela që mbetet. I jep përparësi një oferte ende të hapur që i është komunikuar pacientit, ose kërkesës më të hershme ende në afat. Kur të dyja kartelat kanë oferta të hapura që mund t'i jenë komunikuar pacientit, stafi merr udhëzim në SQ/IT/EN për ta zgjidhur njërën përpara bashkimit. Asnjëra ofertë nuk mbyllet nga një bashkim i refuzuar.
+
+HEAD `6bcaf271abc8def6a55c375b32a154f33c1e059b` me ndryshime lokale. Pema pa këtë regjistër është `29d369c0d78d18cb385dd0da23621c0a8c7761ff`. Skedarët kryesorë janë `apps/people/services.py`, `apps/clinic/waitlist.py`, `apps/clinic/tests/test_id3_waitlist.py` dhe përkthimet. Pa migrim të ri.
+
+- `docker compose -p kartela-id14-codex run --rm --no-deps -e DATABASE_URL=postgres://rehearsal:rehearsal@db:5432/rehearsal_id14_merge tests pytest apps/clinic/tests/test_id3_waitlist.py apps/clinic/tests/test_n1_messages.py apps/people/tests -p no:cacheprovider` → **149 kaluan**, duke përfshirë tre rastet e reja. `out/codex-merge-fix-tests.log`.
+- Nga `../rehearsal-id1-id4`, `docker compose -p kartela-id14-merge --profile run up -d --pull never web worker`, pastaj `docker compose -p kartela-id14-merge run --rm --no-deps --volume './out/codex-merge:/reh/out' run` → **75/75**, pa gabime JavaScript. `out/codex-merge-fix-rehearsal.log`, `out/codex-merge/results.json`.
+- Katalogët SQ dhe IT kaluan `msgfmt --check-format`. Prova përdori bazë të veçuar, pacientë fiktivë dhe dërgues të simuluar.
+
+**Vendimi i Codex**. Hiqet pengesa për nisjen e zhvillimit të ID5. ID5 nuk është nisur. Prova me numër Meta mbetet përpara aktivizimit të WhatsApp real. Pa publikim ose ndryshim në degët e largëta.
+
+## 2026-12-16 · ID5 · Gjendja e dërgesave · Codex
+
+Filloi ID5 sipas rundës `../Kartela_Rundown_2026-12-15/02_Work_by_ID.html` dhe rregullave N1 në ROADMAP. Dega `codex/kartela-q1` mbi `6bcaf271abc8def6a55c375b32a154f33c1e059b` me ndryshimet lokale të mëparshme. Pa migrim të ri ose aktivizim real.
+
+- Webhook-u me nënshkrim pranon gjendjet `delivered`, `read` dhe `failed` për numrin e klinikës, me përputhje të marrësit dhe identifikuesit të përpjekjes Meta aktuale. Përsëritjet nuk e ndryshojnë rezultatin, dhe një dështim i vonuar nuk e heq provën e dorëzimit. Një gjendje e ardhur nga një përpjekje e vjetër nuk e ndryshon riprovimin në radhë. Për këtë hap, një dështim nga webhook-u shfaqet për shqyrtim pa nisur dërgim tjetër.
+- Koha e mbaruar ose përgjigjja pa identifikues të vlefshëm lë rezultatin të panjohur. Nuk riprovohet ose kalohet automatikisht në e-mail. Dështimet e lidhjes të konfirmuara mbajnë sjelljen e mëparshme të riprovimit.
+- Referencë për formatin e webhook-ut. [Koleksioni WhatsApp Cloud API i Meta](https://www.postman.com/meta/whatsapp-business-platform/documentation/wlk6lh4/whatsapp-cloud-api?entity=request-13382743-c3aa76a8-be80-43e1-9722-24c5c8fc3fc5).
+
+Nga `../rehearsal-id1-id4`, me rrjet të izoluar dhe të dhëna fiktive:
+
+- `docker compose -p kartela-id14-merge run --rm --no-deps -e DATABASE_URL=postgres://rehearsal:rehearsal@db:5432/rehearsal_id5 tests sh -ec 'python manage.py makemigrations --check --dry-run && pytest apps/clinic/tests apps/marketing/tests -p no:cacheprovider'` → **253 kaluan**. `out/codex-id5-delivery-tests.log`.
+- `docker compose -p kartela-id14-merge run --rm --no-deps tests sh -ec 'python manage.py makemigrations --check --dry-run && pytest apps/clinic/tests/test_id1_replies.py apps/clinic/tests/test_whatsapp.py -p no:cacheprovider'` → **24 kaluan** në kodin final, pa ndryshime migrimesh. `out/codex-id5-final-focused.log`.
+
+Hapi tjetër është trajtimi i gjendjeve që mbërrijnë para se të ruhet identifikuesi nga Meta, pastaj prova e shablloneve me numër testues, kontrolli fund më fund i e-mailit dhe zgjedhja e ofruesit SMS. Dërgimet reale WhatsApp mbeten të fikura.
+
+## 2026-12-16 · ID5 · Gjendja që vjen para ID-së, e-maili rezervë dhe SMS · Claude → Codex · **Ready for Codex verification**
+Vazhdon hyrjen e mësipërme të Codex. Dega `codex/kartela-q1`, HEAD `6bcaf27` + ndryshimet lokale. Pa commit, push, deploy ose dërgim real. Claude ndalet këtu.
+Gjurma e kodit pa këtë skedar: tree `910c2b76e95d5a8b6440a263e24f12f17eda8b7f` (e njëjta komandë si te "Mbyllja e mangësive").
+**Migrim i ri: `clinic 0021_delivery_receipts`** (vetëm një tabelë e re). U provua 0020 → 0021 → 0020 → 0021 mbi bazën e provës.
+
+**1. Gjendja para ID-së.** U riprodhua: Meta e thirri webhook-un ndërsa dërgimi ishte ende i hapur dhe gjendja humbte (6 nga 7 rastet dështuan, `out/claude-id5-red.log`).
+- Webhook-u e ruan gjendjen (`WhatsAppReceipt`) dhe e mbyll ruajtjen para se ta zbatojë; dërgimi ruan ID-në, pastaj kërkon gjendjet. Kush mbaron i fundit e gjen tjetrin.
+  Nëse procesi ndalet në mes, e mbyll puna e çdo 5 minutave (`messaging.apply_receipts` te `recover`).
+- Përputhja: numri i klinikës, ID-ja e dërgimit aktual Meta dhe marrësi. Numri ruhet vetëm si hash. Çka nuk gjen mesazhin fshihet pas 2 ditësh.
+- `sent` mbetet "pranuar nga ofruesi"; vetëm `delivered`/`read` e bëjnë "dorëzuar". Dorëzimi fiton ndaj `failed` në çdo radhë. Asnjë gjendje nuk nis dërgim tjetër.
+- Përgjigja e humbur mbetet "e panjohur" edhe kur vjen një gjendje pa ID të njohur: nuk provohet që është e këtij mesazhi. Vendos stafi.
+- `test_id1_replies.py`: u shtua një rresht që fshin gjendjen në pritje, sepse prova e kthen të njëjtën përpjekje nga "test" në "meta".
+
+**2. E-maili rezervë** (SMTP i simuluar, `test_id5_email.py`). Sjellja e rezervës ishte e saktë: vetëm pas refuzimit të sigurt, me pëlqim, brenda orëve. U gjetën dhe u rregulluan:
+- Refuzimi i përkohshëm (4xx, p.sh. greylisting) merrej si përfundimtar. Tani riprovohet; 5xx dështon si më parë.
+- Pa `EMAIL_TIMEOUT` një server që nuk përgjigjet e mbante worker-in pa fund. Tani 30 sekonda, për të gjithë e-mailet e CRM-së.
+- `Message-ID` nxirrte jashtë `clinic_key`, çelësin e hash-eve të numrave. Tani del vetëm hash-i.
+- Kufi: "pranuar" për e-mailin do të thotë pranuar nga serveri. E-mailet e kthyera (bounce) nuk lexohen.
+
+**3. SMS, propozim për pronarin. Asgjë nuk u lidh, asnjë llogari nuk u hap.** Çmimet u lexuan më 16 dhjetor 2026, pa TVSH, për segment ku thuhet.
+| Ofruesi | Shqipëri | Itali | Dorëzimi | Privatësia |
+|---|---|---|---|---|
+| **GatewayAPI.eu** (i propozuar) | €0.0881 | €0.0401 | Webhook i nënshkruar; kthen referencën tonë, ndaj gjendja e hershme gjen mesazhin pa ID | Hetzner DE/FI, fshirje pas 30 ditësh, DPA |
+| seven.io (rezervë) | €0.075 | €0.075 | Webhook i nënshkruar, `foreign_id` | Vendi i të dhënave dhe DPA nuk u gjetën në dokumentacion |
+| Twilio | $0.1419 | $0.0927 | Webhook i nënshkruar, pa referencë tonën | Opsion Irlandë; operatorët mund të ruajnë jashtë BE |
+
+- Burimet: [çmimet GatewayAPI (CSV)](https://gatewayapi.com/api/prices/list/sms/csv), [API](https://gatewayapi.com/docs/message/overview/), [DPA .eu](https://onlinecity.io/legal-documents/gatewayapi/dpa-eu), [çmimet seven](https://www.seven.io/en/full-sms-pricelist/), [webhook seven](https://docs.seven.io/en/rest-api/webhooks), [Twilio AL](https://www.twilio.com/en-us/sms/pricing/al), [Twilio IT](https://www.twilio.com/en-us/sms/pricing/it), [Twilio BE](https://www.twilio.com/docs/global-infrastructure/sms-eu-data-residency).
+- **Duhet versioni `.eu`**: [DPA e `.com`](https://onlinecity.io/legal-documents/gatewayapi/dpa) lejon mbështetje nga Vietnami.
+- **Shkronja "ë" e trefishon koston.** 6 nga 7 tekstet shqip dalin 3 SMS (pagesa 2), rreth €0.26 në vend të €0.09; me "e/c" të thjeshta 1 SMS. Matja te `out/claude-id5-segments.log`. Vendim i pronarit.
+- **Itali:** propozohet pa SMS, me WhatsApp dhe e-mail. Emri i klinikës si dërgues kërkon regjistrim AGCOM; [Sinch](https://support.app.sinch.com/hc/en-us/articles/15409043548303-Italy-Sending-Requirements) e kufizon te bizneset në Itali, [LINK](https://docs.linkmobility.com/regulatory-guidelines/sender-id/italy) kërkon kompani evropiane ose zyrë në Itali.
+- **Shqipëri:** burimet nuk përputhen për regjistrimin e emrit ([Messente](https://support.messente.com/albania-sms-regulations) po, [Miatel](https://docs.miatel.com/docs/country-specific-features-and-restrictions/europe/albania) vetëm Vodafone, [Twilio](https://www.twilio.com/en-us/guidelines/al/sms) jo). Pyetje me shkrim për ofruesin para kontratës: emri te Vodafone dhe One, dorëzimi nga telefoni apo operatori, klient jashtë BE, çmimi në `.eu`.
+
+**Komandat dhe rezultatet** (nga `../rehearsal-id1-id4`, pacientë fiktivë, rrjet pa internet)
+`T` = `docker compose -p kartela-id14-merge run --rm --no-deps -e DATABASE_URL=postgres://rehearsal:rehearsal@db:5432/rehearsal_id5_claude tests`
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `T pytest apps -p no:cacheprovider` | **1164 kaluan** (para provës së fundit të rezervimit të vonë; kodi i aplikacionit i njëjtë) | `out/claude-id5-apps.log` |
+| `T pytest apps/clinic/tests/test_id5_email.py apps/clinic/tests/test_id5_delivery.py apps/clinic/tests/test_id1_replies.py apps/clinic/tests/test_whatsapp.py apps/clinic/tests/test_n1_messages.py -p no:cacheprovider` | **73 kaluan**, kodi final | `out/claude-id5-final-focused.log` |
+| `docker compose -p kartela-id5-claude --profile run up -d --pull never web worker`, pastaj `docker compose -p kartela-id5-claude run --rm --no-deps --volume './out/claude-id5:/reh/out' run` | **75/75**, 0 gabime faqeje | `out/claude-id5-rehearsal.log`, `out/claude-id5/` |
+| `TEST_IMAGE=kartela-rehearsal-e2e docker compose -p kartela-id5-claude run --rm --no-deps -e DATABASE_URL=postgres://rehearsal:rehearsal@db:5432/rehearsal_id5_e2e tests pytest e2e -p no:cacheprovider` | **60 kaluan** | `out/claude-id5-e2e.log` |
+| `docker compose -p kartela-id5-claude exec -T web python manage.py` me `makemigrations --check --dry-run`, `migrate clinic 0020`, `migrate clinic` | Pa ndryshime; të dy drejtimet OK | `out/claude-id5-migrations.log` |
+
+Projekti `kartela-id5-claude` u fshi. `kartela-id14-merge` dhe `kartela-id14-codex` punojnë ende me kodin e vjetër: rinis `web` para `worker`, që të zbatohet 0021.
+
+**E hapur**
+- Meta me numër testues: webhook HTTPS, shabllonet, gjendjet reale. Aty kontrollo edhe nëse `biz_opaque_callback_data` kthehet te gjendjet; do të zgjidhte përgjigjet e humbura. Nuk u provua.
+- Server SMTP real dhe zgjedhja e SMS-së (pronari). `MESSAGES_LIVE` dhe `WAITLIST_LIVE` mbeten të fikura.
+- Si më parë: `failed` nga webhook-u shfaqet për shqyrtim dhe nuk kalon vetë në e-mail.
+
+## 2026-12-16 · Ruajtje lokale në Git dhe rishikim ID1–ID5 · Claude → Codex
+Me kërkesën e pronarit, sa Codex nuk është i disponueshëm. **Puna nuk është më e pacommituar:** ID4, ID5, PDF/QR, S1 dhe bashkimi i kartelave janë në një commit lokal
+te `codex/kartela-q1`, me titull "Checkpoint: ID4, ID5, PDF languages and QR (local, for Codex)". Asnjë push. Ndryshimet e rishikimit vijnë në commit-in pas tij, ndaj
+`git log --oneline -5` dhe `git show HEAD` i tregojnë veçmas.
+**Vendimet e pronarit:** SMS me "e/c" të thjeshta (WhatsApp, e-maili dhe PDF mbajnë "ë/ç"); mesazhi i pranuar që dështon më vonë mbetet për stafin, pa dërgim automatik.

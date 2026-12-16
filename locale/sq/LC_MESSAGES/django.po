@@ -12073,3 +12073,59 @@ msgstr "Shto pacientin nga skeda Vizitat."
 #: apps/clinic/waitlist.py templates/clinic/waitlist.html
 msgid "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation."
 msgstr "Përshëndetje %(name)s, %(clinic)s ka një orar të lirë më %(date)s në %(time)s. Telefononi në %(phone)s deri në %(deadline)s. Rezervimi kërkon konfirmim."
+
+msgid "PDF language"
+msgstr "Gjuha e PDF-së"
+
+msgid "Quotation follow-ups"
+msgstr "Ndjekja e preventivëve"
+
+msgid "Pro: reception follow-ups 7 and 30 days after a quotation"
+msgstr "Pro: ndjekje nga recepsioni 7 dhe 30 ditë pas preventivit"
+
+msgid "Patient responded"
+msgstr "Pacienti u përgjigj"
+
+msgid "No contact consent"
+msgstr "Pa pëlqim për kontakt"
+
+msgid "Choose a future date before the next follow-up."
+msgstr "Zgjidh një datë të ardhshme para ndjekjes së radhës."
+
+msgid "Day %(day)s"
+msgstr "Dita %(day)s"
+
+msgid "Defer"
+msgstr "Shtyje"
+
+#: apps/clinic/quote_queue.py:25
+msgid "Appointment booked"
+msgstr "Takimi u rezervua"
+
+#: apps/clinic/quote_queue.py:27 templates/clinic/quote_queue.html:11
+msgid "Closed"
+msgstr "Mbyllur"
+
+#: apps/clinic/quote_queue.py:28
+msgid "Replaced"
+msgstr "Zëvendësuar"
+
+#: templates/clinic/quote_queue.html:9 templates/clinic/quote_queue.html:38
+msgid "Due"
+msgstr "Për t'u bërë"
+
+#: templates/clinic/quote_queue.html:15
+msgid "Collected"
+msgstr "Arkëtuar"
+
+#: apps/quotations/views.py:184
+msgid "Preventiv marked as sent and locked. No follow-up was planned."
+msgstr "Preventivi u shënua si i dërguar dhe u kyç. Nuk u planifikua asnjë ndjekje."
+
+#: templates/clinic/replies.html
+msgid "Several patients use this number. Check who replied."
+msgstr "Disa pacientë e përdorin këtë numër. Verifiko kush u përgjigj."
+
+#: apps/clinic/waitlist.py
+msgid "Both files have a waiting-list offer. Resolve one in the waiting list, then merge again."
+msgstr "Të dyja kartelat kanë nga një ofertë nga lista e pritjes. Zgjidh njërën në listën e pritjes dhe provo sërish t'i bashkosh kartelat."

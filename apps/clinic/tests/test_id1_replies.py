@@ -7,7 +7,7 @@ import pytest
 from django.urls import reverse
 
 from apps.clinic import messaging
-from apps.clinic.models import WhatsAppReply, WhatsAppSettings
+from apps.clinic.models import WhatsAppReceipt, WhatsAppReply, WhatsAppSettings
 from .test_n1_messages import NOW, book, clean_provider, config, patient, sent  # noqa: F401
 
 pytestmark = pytest.mark.django_db
@@ -28,8 +28,8 @@ def original(config):
     return sent("confirm")[0]
 
 
-def post(client, url, *events, number="123", secret=b"synthetic"):
-    value = {"metadata": {"phone_number_id": number}, "messages": events}
+def post(client, url, *events, number="123", secret=b"synthetic", statuses=()):
+    value = {"metadata": {"phone_number_id": number}, "messages": events, "statuses": statuses}
     body = json.dumps({"object": "whatsapp_business_account", "entry": [
         {"changes": [{"field": "messages", "value": value}]}]}).encode()
     sig = hmac.new(secret, body, hashlib.sha256).hexdigest()
@@ -39,6 +39,73 @@ def post(client, url, *events, number="123", secret=b"synthetic"):
 def event(m, **changes):
     return {"from": m.to[1:], "context": {"id": m.provider_id}, "id": "in-1",
             "type": "text", "text": {"body": "Po"}, **changes}
+
+
+def receipt(m, status, **changes):
+    return {"id": m.provider_id, "recipient_id": m.to[1:], "status": status, **changes}
+
+
+def test_delivery_statuses_are_signed_scoped_and_idempotent(client, url, original):
+    delivered = receipt(original, "delivered")
+    # A callback cannot make a test-provider attempt look like a real delivery.
+    assert post(client, url, statuses=[delivered]).status_code == 200
+    original.refresh_from_db()
+    assert original.status == "sent"
+    WhatsAppReceipt.objects.all().delete()  # kept for a send not known yet; below the same attempt becomes Meta's
+    original.attempts.update(provider="meta")
+
+    assert post(client, url, secret=b"wrong", statuses=[delivered]).status_code == 403
+    assert post(client, url, number="999", statuses=[delivered]).status_code == 200
+    post(client, url, statuses=[receipt(original, "delivered", recipient_id="355690000000"),
+                                receipt(original, "delivered", id="other"), receipt(original, ["delivered"]),
+                                receipt(original, "sent")])
+    original.refresh_from_db()
+    assert original.status == "sent"
+
+    for _ in range(2):
+        assert post(client, url, statuses=[receipt(original, "read"), delivered]).status_code == 200
+    post(client, url, statuses=[receipt(original, "failed"), receipt(original, "sent")])
+    original.refresh_from_db()
+    assert original.status == "delivered"
+    assert original.attempts.count() == 1
+    assert not WhatsAppReply.objects.exists()
+
+
+def test_failed_receipt_stops_at_failed_and_old_receipts_cannot_change_a_retry(client, url, original):
+    original.attempts.update(provider="meta")
+    failed = receipt(original, "failed")
+    for _ in range(2):
+        assert post(client, url, statuses=[failed]).status_code == 200
+    original.refresh_from_db()
+    assert original.status == "failed"
+    assert messaging.send_due(NOW + timedelta(minutes=5)) == 0
+    post(client, url, statuses=[receipt(original, "delivered")])
+    original.refresh_from_db()
+    assert original.status == "delivered"  # positive delivery proof can arrive late
+
+    original.status = "pending"
+    original.save(update_fields=["status"])
+    post(client, url, statuses=[receipt(original, "delivered")])
+    original.refresh_from_db()
+    assert original.status == "pending"
+    original.status, original.provider_id = "sent", "current-provider-id"
+    original.save(update_fields=["status", "provider_id"])
+    post(client, url, statuses=[failed])
+    original.refresh_from_db()
+    assert original.status == "sent"
+
+
+def test_a_restarted_worker_never_repeats_a_simulated_id(client, url, original):
+    """The rehearsal of 2026-12-15: after a restart the counter began again at test-1, so a reply matched two
+    messages and the reschedule request was lost."""
+    from apps.clinic import providers
+
+    providers.TEST_SENT.clear()  # what a restart does
+    book(patient("Besa", phone="+355691110009"), NOW + timedelta(days=3))
+    messaging.run(NOW)
+    assert len({m.provider_id for m in sent("confirm")}) == 2
+    post(client, url, event(original, text={"body": "reschedule"}))
+    assert WhatsAppReply.objects.get().intent == "reschedule"
 
 
 def test_access(client, url, settings):

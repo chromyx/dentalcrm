@@ -346,3 +346,12 @@ def test_write_your_own_treatment_with_standard_and_promo_price(logged_in, versi
 def test_own_treatment_needs_a_name(logged_in, version):
     r = save(logged_in, version, lines=[{"service": "own", "name": "", "quantity": 1, "unit_price": "50"}])
     assert r.status_code == 200 and "Write your own" in r.content.decode() and not version.lines.exists()
+
+
+def test_pdf_language_flag_saves_builder_and_previews(logged_in, version):
+    for code in ("sq", "it", "en"):
+        result = save(logged_in, version, action=f"save_preview_{code}", lines=[row("Zirconia crown")])
+        assert result.url == reverse("quotations:pdf", args=[version.pk])
+        version.refresh_from_db()
+        assert version.language == code
+        assert not version.is_locked

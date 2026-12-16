@@ -5,6 +5,7 @@ Tests replace `get` with fake answers, so nothing here ever talks to Meta during
 
 import http.client
 import json
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -59,8 +60,11 @@ def post(path, token, payload):
         except ValueError:
             message = ""
         raise MetaError(message or f"Meta answered with error {exc.code}.", status=exc.code) from None
-    except urllib.error.URLError as exc:  # raised before the request was written whole: Meta got nothing
-        raise MetaError(f"Meta could not be reached ({exc.__class__.__name__}).", status="network") from None
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, (socket.gaierror, ConnectionRefusedError)):
+            raise MetaError(f"Meta could not be reached ({exc.reason.__class__.__name__}).", status="network") from None
+        # urllib also wraps some connection failures with an uncertain outcome. Sending again could duplicate it.
+        raise MetaError(f"Meta's answer was lost ({exc.__class__.__name__}).", status="unknown") from None
     except (OSError, http.client.HTTPException, ValueError) as exc:  # sent, but the answer was lost or unreadable
         raise MetaError(f"Meta's answer was lost ({exc.__class__.__name__}).", status="unknown") from None
 

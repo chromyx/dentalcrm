@@ -1,6 +1,7 @@
 """N1: automatic messages to patients (ROADMAP N1, PROVAT N01–N02). Every 5 minutes `run()` does three safe steps:
 
 1. recover(): a message left "sending" by a worker that stopped becomes "result unknown": never sent again by itself.
+   Delivery receipts still waiting for their message are applied (apply_receipts).
 2. plan(): what should go is worked out from the calendar, finished visits and Klinika's reminders, one row per
    deadline (`key`: the appointment and its time, the visit, the reminder). What no longer should is cancelled, with the
    reason (moved, cancelled, paid, consent withdrawn…); a cancelled message that was never tried comes back by itself if
@@ -16,7 +17,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
@@ -28,12 +29,13 @@ from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Appointment, Visit
 
 from . import providers
-from .models import Message, MessageAttempt, MessagingSettings, WhatsAppReply
+from .models import Message, MessageAttempt, MessagingSettings, WhatsAppReceipt, WhatsAppReply
 
 K, S, R = Message.Kind, Message.Status, Message.Reason
 LATE = timedelta(days=2)  # a check-up, payment or after-treatment message still goes up to 2 days late, never older
 GRACE = timedelta(minutes=10)  # a reminder whose time passed more than this before it was planned is not sent
 STUCK = timedelta(minutes=10)  # "sending" for longer than this: the worker stopped
+RECEIPT_KEEP = timedelta(days=2)  # a receipt whose message is still not known by then is not one of ours
 REVIVE = {R.OFF, R.CONSENT, R.CANCELLED, R.MOVED, R.OVER, R.DUPLICATE, R.PAID, R.CLOSED, R.GONE, R.ARCHIVED}
 APPOINTMENT_KINDS = (K.CONFIRM, K.REMINDER, K.CANCEL)
 
@@ -68,6 +70,13 @@ def number_key(phone, config):
 
 def stopped(phone, config):
     return WhatsAppReply.objects.filter(blocked_number=number_key(phone, config)).exists()
+
+
+def shared(phone, person):
+    """Another file has this number too (a family phone): who wrote from it is not certain."""
+    from apps.people.services import find_duplicates
+
+    return find_duplicates(phone, "", person.pk).exists()
 
 
 def channels(person, config):
@@ -254,7 +263,8 @@ def plan(now=None):
     wanted = {}
     if config.active:
         from .waitlist import plan as wait_plan
-        wanted.update(wait_plan(config, now))
+        with recorder.system():
+            wanted.update(wait_plan(config, now))
         # shortcut: every future appointment is looked at each run (a few queries each); fine for one clinic's
         # hundreds, add a horizon (the longest reminder) if a copy reaches thousands of future appointments
         for a in (Appointment.objects.filter(starts_at__gt=now, status__in=[Appointment.Status.PLANNED,
@@ -412,7 +422,31 @@ def _deliver(config, message, now):
         else:
             fields.update(status=S.FAILED)
     _change(message.pk, S.SENDING, **fields)
+    if provider_id:
+        apply_receipts([provider_id])  # one that arrived before this ID was stored
     return result
+
+
+def apply_receipts(refs=None):
+    """Apply the stored Meta receipts whose current send is known, each once. The webhook commits a receipt, and a
+    send commits its ID, before calling this, so whichever comes last finds the other. It never queues another send,
+    and proof of delivery wins over "failed" in any order."""
+    config = MessagingSettings.get()
+    attempt = MessageAttempt.objects.filter(message=OuterRef("pk"), provider="meta", channel="whatsapp",
+                                            provider_id=OuterRef("provider_id"), result="sent")
+    ours = Message.objects.filter(Exists(attempt), channel="whatsapp")
+    known = ours.values("provider_id") if refs is None else refs
+    for receipt in WhatsAppReceipt.objects.filter(provider_id__in=known).order_by("pk"):
+        with transaction.atomic():
+            rows = [m for m in ours.select_for_update(of=("self",)).filter(provider_id=receipt.provider_id)
+                    if number_key(m.to, config) == receipt.recipient]
+            if len(rows) != 1:
+                continue
+            message = rows[0]
+            if message.status == S.SENT or (receipt.delivered and message.status == S.FAILED):
+                message.status = S.DELIVERED if receipt.delivered else S.FAILED
+                message.save(update_fields=["status", "updated_at"])  # the attempt stays as the provider answered
+            receipt.delete()
 
 
 def send_due(now=None, limit=200):
@@ -448,6 +482,8 @@ def recover(now=None):
         for pk in Message.objects.filter(status=S.SENDING, updated_at__lt=now - STUCK).values_list("pk", flat=True):
             if _change(pk, S.SENDING, status=S.UNKNOWN, reason=R.STOPPED):
                 count += 1
+        apply_receipts()  # a process stopped between storing and applying
+        WhatsAppReceipt.objects.filter(received_at__lt=now - RECEIPT_KEEP).delete()
     return count
 
 

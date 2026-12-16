@@ -7,6 +7,8 @@ def messages():
     Messages is switched on; real sending only with MESSAGES_LIVE=true)."""
     from .messaging import run
 
+    from .quote_queue import refresh
+    refresh()
     return run()
 
 

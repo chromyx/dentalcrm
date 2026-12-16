@@ -38,9 +38,13 @@ x-env: &env
   KARTELA_CONTROL_KEY: ${KARTELA_CONTROL_KEY:-}                 # 5.2/5.3: the key Kartela's control page uses
   KARTELA_OPERATOR: ${KARTELA_OPERATOR:-false}
   MESSAGES_LIVE: ${MESSAGES_LIVE:-false}                        # N1: real WhatsApp/e-mail to patients only when true
+  WAITLIST_LIVE: ${WAITLIST_LIVE:-false}                        # ID3: waiting list offers, needs MESSAGES_LIVE too
+  WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}                 # ID1: patients' replies; off until both are filled
+  WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
   KARTELA_OPERATOR_ID: ${KARTELA_OPERATOR_ID:-0}
   KARTELA_PLAN: ${KARTELA_PLAN:-}
   KARTELA_CONFIG_VERSION: ${KARTELA_CONFIG_VERSION:-0}
+  QUOTE_QR: ${QUOTE_QR:-false}                                  # true = QR on preventivi (faturas always have it)
   DEMO_SITE: ${DEMO_SITE:-false}                                # 3.4 demo copy
   DEMO_PASSWORD: ${DEMO_PASSWORD:-}
   SOURCE_COMMIT: ${SOURCE_COMMIT:-}                             # the version shown on Kartela clinics

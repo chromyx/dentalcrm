@@ -1,5 +1,5 @@
 {% load i18n money paper %}{% branding clinic logo receipt public_url as paper %}<!doctype html>
-<html lang="sq"><head><meta charset="utf-8">
+<html lang="{{ pdf_lang }}"><head><meta charset="utf-8">
 <title>{% translate "Receipt" %} {{ receipt.number }}</title>
 <style>
 @page {size:A4;margin:14mm 14mm 18mm;@bottom-left{content:element(footer);width:145mm}@bottom-right{content:counter(page) " / " counter(pages);font:7pt Inter;color:#4a5463}}
@@ -18,7 +18,7 @@
 </style></head><body>
 <div class="footer">{{ clinic.name }} · {{ receipt.number }} · {{ clinic.website }}</div>
 {% include "quotations/_mast.html" %}
-<div class="title-bar">Përmbledhja e vizitës</div>
+<div class="title-bar">{% if pdf_lang == "it" %}Riepilogo della visita{% elif pdf_lang == "en" %}Visit summary{% else %}Përmbledhja e vizitës{% endif %}</div>
 <table class="top"><tr><td class="brand">{% include "quotations/_issuer.html" %}
 <div class="issuer">{{ clinic.address|linebreaksbr }}{% if clinic.phone %}<br>{{ clinic.phone }}{% endif %}</div></td>
 <td><table class="facts">
@@ -27,7 +27,7 @@
 <tr><th>{% translate "Date" %}</th><td>{{ visit.date|date:"d/m/Y" }}</td></tr>
 <tr><th>{% translate "Receipt" %}</th><td>{{ receipt.number }}</td></tr>
 </table></td>
-{% if paper.url %}<td class="chart"><a href="{{ paper.url }}"><img src="{{ paper.qr }}" alt="QR">Hap vizitën</a></td>{% endif %}
+{% if paper.url %}<td class="chart"><a href="{{ paper.url }}"><img src="{{ paper.qr }}" alt="QR">{% if pdf_lang == "it" %}Apri la visita{% elif pdf_lang == "en" %}Open visit{% else %}Hap vizitën{% endif %}</a></td>{% endif %}
 </tr></table>
 {% include "clinic/_receipt_body.html" %}
 </body></html>

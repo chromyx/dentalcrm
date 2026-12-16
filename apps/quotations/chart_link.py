@@ -4,6 +4,7 @@ import hashlib
 import re
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import segno
 from cryptography.fernet import Fernet, InvalidToken
@@ -30,7 +31,7 @@ def cipher():
 
 
 def enabled(v):
-    return (origin() and not settings.KARTELA_OPERATOR and v.locked_at and v.sent_at
+    return (settings.QUOTE_QR and origin() and not settings.KARTELA_OPERATOR and v.locked_at and v.sent_at
             and v.status in ("sent", "accepted") and v.valid_until and v.valid_until >= timezone.localdate()
             and not v.quotation.is_archived and not v.quotation.person.is_archived)
 
@@ -94,5 +95,8 @@ def branding(clinic, logo, receipt=None, public_url=""):
     if receipt and receipt.public:
         url = origin() + reverse("clinic:public_receipt", args=[receipt.token]) if origin() else public_url
         if url:
+            query = urlsplit(public_url).query
+            if origin() and query in ("lang=it", "lang=en"):
+                url += f"?{query}"
             data.update(url=url, qr=qr(url))
     return data

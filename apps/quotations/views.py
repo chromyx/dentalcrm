@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.catalogue.models import Service, TextBlock
 from apps.core import live
 from apps.core.http import next_url, open_stored
-from apps.people.models import Person
+from apps.people.models import FollowUp, Person
 
 from . import pdf, services
 from . import totals as calc
@@ -113,10 +113,13 @@ def _context(version, forms=None):
     return ctx
 
 
-def _save(request, version):
+def _save(request, version, pdf_language=None):
     """Validate the whole page; save everything at once or nothing. Returns the bound forms when invalid."""
     services_qs = _services_for(version)
-    builder = BuilderForm(request.POST, instance=version)
+    data = request.POST.copy() if pdf_language else request.POST
+    if pdf_language:
+        data["language"] = pdf_language
+    builder = BuilderForm(data, instance=version)
     lines = LineFormSet(request.POST, prefix="lines", initial=line_initial(version), form_kwargs={"services_qs": services_qs})
     texts = TextFormSet(request.POST, prefix="texts", initial=text_initial(version))
     # A page opened before extra costs existed has no extras section: leave the extras as they are.
@@ -157,8 +160,13 @@ def _handle(request, version):
 
     if request.POST.get("add_block"):  # "Add it" on a suggestion also saves what was typed
         action = "save"
+    pdf_language = action.removeprefix("save_preview_") if action.startswith("save_preview_") else None
+    if pdf_language in QuotationVersion.Language.values:
+        action = "save_preview"
+    else:
+        pdf_language = None
     if action in {"save", "save_preview", "save_send"}:
-        failed = _save(request, version)
+        failed = _save(request, version, pdf_language)
         if failed:
             return None, failed
         version.refresh_from_db()
@@ -170,7 +178,10 @@ def _handle(request, version):
             return redirect(reverse("quotations:pdf", args=[version.pk])), None
         if action == "save_send":
             services.mark_sent(version)
-            messages.success(request, _("Preventiv marked as sent and locked. A follow-up was planned."))
+            planned = (version.reception_tasks.exists()
+                       or FollowUp.objects.filter(rule_key=f"quote-sent:{version.pk}").exists())
+            messages.success(request, _("Preventiv marked as sent and locked. A follow-up was planned.") if planned
+                             else _("Preventiv marked as sent and locked. No follow-up was planned."))
         else:
             messages.success(request, _("Saved."))
         return redirect(_builder_url(version)), None

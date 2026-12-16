@@ -202,6 +202,7 @@ WAITLIST_LIVE = env.bool("WAITLIST_LIVE", default=False)
 # E-mail out (health alerts to the Owner, 2.2). EMAIL_URL e.g. smtp+tls://user:app-password@smtp.gmail.com:587;
 # without it e-mails only go to the log.
 vars().update(env.email_url("EMAIL_URL", default="consolemail://"))
+EMAIL_TIMEOUT = 30  # seconds: without it a mail server that stops answering holds the worker for good
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="crm@localhost")
 
 # Who built and supports this CRM: shown at the bottom of every page (and reused when installing it for another clinic).
@@ -266,6 +267,8 @@ LOGGING = {
 
 # Inbound callbacks are disabled until both dedicated secrets are configured.
 DREAM_HOST = "dentalcrm.2.28.204.105.sslip.io"
+# Owner, 2026-12-15: the patient QR is on faturas; on preventivi only when QUOTE_QR=true, never on visit PDFs.
+QUOTE_QR = env.bool("QUOTE_QR", default=False)
 DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=DREAM_HOST in ALLOWED_HOSTS)
 KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default=(
     "https://" + DREAM_HOST if DREAM_PREVENTIV and DREAM_HOST in ALLOWED_HOSTS else ""

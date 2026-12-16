@@ -12075,3 +12075,59 @@ msgstr "Aggiungi il paziente dalla scheda Visite."
 #: apps/clinic/waitlist.py templates/clinic/waitlist.html
 msgid "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation."
 msgstr "Buongiorno %(name)s, %(clinic)s ha un posto libero il %(date)s alle %(time)s. Chiami il %(phone)s entro le %(deadline)s. La prenotazione richiede conferma."
+
+msgid "PDF language"
+msgstr "Lingua del PDF"
+
+msgid "Quotation follow-ups"
+msgstr "Contatti per i preventivi"
+
+msgid "Pro: reception follow-ups 7 and 30 days after a quotation"
+msgstr "Pro: ricontatti alla reception 7 e 30 giorni dopo il preventivo"
+
+msgid "Patient responded"
+msgstr "Il paziente ha risposto"
+
+msgid "No contact consent"
+msgstr "Consenso al contatto assente"
+
+msgid "Choose a future date before the next follow-up."
+msgstr "Scegli una data futura prima del prossimo ricontatto."
+
+msgid "Day %(day)s"
+msgstr "Giorno %(day)s"
+
+msgid "Defer"
+msgstr "Rimanda"
+
+#: apps/clinic/quote_queue.py:25
+msgid "Appointment booked"
+msgstr "Appuntamento fissato"
+
+#: apps/clinic/quote_queue.py:27 templates/clinic/quote_queue.html:11
+msgid "Closed"
+msgstr "Chiuso"
+
+#: apps/clinic/quote_queue.py:28
+msgid "Replaced"
+msgstr "Sostituito"
+
+#: templates/clinic/quote_queue.html:9 templates/clinic/quote_queue.html:38
+msgid "Due"
+msgstr "Da fare"
+
+#: templates/clinic/quote_queue.html:15
+msgid "Collected"
+msgstr "Incassato"
+
+#: apps/quotations/views.py:184
+msgid "Preventiv marked as sent and locked. No follow-up was planned."
+msgstr "Preventivo segnato come inviato e bloccato. Nessun richiamo pianificato."
+
+#: templates/clinic/replies.html
+msgid "Several patients use this number. Check who replied."
+msgstr "Più pazienti usano questo numero. Verifica chi ha risposto."
+
+#: apps/clinic/waitlist.py
+msgid "Both files have a waiting-list offer. Resolve one in the waiting list, then merge again."
+msgstr "Entrambe le schede hanno un'offerta dalla lista d'attesa. Gestiscine una nella lista d'attesa, poi riprova a unire le schede."

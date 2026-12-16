@@ -2,6 +2,7 @@
 replaced; e-mail goes to Django's in-memory test mailbox. Synthetic patients only."""
 
 from datetime import datetime, time, timedelta
+from urllib.error import URLError
 
 import pytest
 from django.core import mail
@@ -106,6 +107,33 @@ def test_meta_unreachable_is_retried_and_a_lost_answer_is_not(monkeypatch, sent,
     assert Message.objects.get().status == Message.Status.UNKNOWN
     messaging.run(NOW + timedelta(minutes=60))
     assert Message.objects.get().attempts.count() == 2  # never a third try by itself
+
+
+@pytest.mark.parametrize(("failure", "expected"), [
+    (URLError(ConnectionRefusedError()), "pending"),
+    (URLError(TimeoutError()), "unknown"),
+])
+def test_real_transport_error_classification(monkeypatch, config, settings, failure, expected):
+    settings.MESSAGES_LIVE = True
+
+    def fail_locally(*args, **kwargs):
+        raise failure
+
+    monkeypatch.setattr(whatsapp.meta.urllib.request, "urlopen", fail_locally)
+    checkup(consent_email=True, email="besa@example.test")
+    messaging.run(NOW)
+    assert Message.objects.get().status == expected
+    assert not getattr(mail, "outbox", [])
+
+
+def test_missing_meta_message_id_does_not_retry_or_fall_back(monkeypatch, sent, config):
+    monkeypatch.setattr(whatsapp.meta, "post", lambda *args: {"messages": [{}]})
+    checkup(consent_email=True, email="besa@example.test")
+    messaging.run(NOW)
+    assert Message.objects.get().status == Message.Status.UNKNOWN
+    assert messaging.run(NOW + timedelta(minutes=20)) == 0
+    assert Message.objects.get().attempts.count() == 1
+    assert not getattr(mail, "outbox", [])
 
 
 def test_pay_the_rest_sends_the_amount(sent, config, staff):

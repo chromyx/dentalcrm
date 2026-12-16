@@ -326,6 +326,7 @@ class MessagingSettings(models.Model):
     Only one row; everything is off until switched on. Real sending also needs MESSAGES_LIVE=true on the server:
     without it every channel is the test channel and no message leaves the CRM."""
 
+    quote_tasks = models.BooleanField(_("Pro: reception follow-ups 7 and 30 days after a quotation"), default=False)
     active = models.BooleanField(_("automatic messages are on"), default=False)
     confirm = models.BooleanField(_("confirm each appointment when it is booked or moved"), default=True)
     reminder_hours = models.PositiveSmallIntegerField(_("reminder, hours before the appointment"), default=24,
@@ -463,6 +464,21 @@ class MessageAttempt(models.Model):
         ordering = ["at", "pk"]
 
 
+class WhatsAppReceipt(models.Model):
+    """ID5: a signed Meta receipt until it is applied to its message: it may arrive before the send's answer, which
+    carries the ID. The number only as messaging.number_key; a receipt that never finds its message is deleted."""
+    provider_id = models.CharField(max_length=120)
+    recipient = models.CharField(max_length=64)
+    delivered = models.BooleanField()  # False: failed
+    received_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["provider_id", "recipient", "delivered"], name="one_receipt")]
+
+    def __str__(self):
+        return f"{'delivered' if self.delivered else 'failed'} · {self.received_at:%d.%m.%Y %H:%M}"
+
+
 class WhatsAppReply(models.Model):
     """Inbound intent only. Never store raw chat text or change an appointment here."""
     provider_id = models.CharField(max_length=255, unique=True)
@@ -475,6 +491,8 @@ class WhatsAppReply(models.Model):
         ("confirm", "Confirm"), ("reschedule", "Reschedule"), ("review", "Review")])
     received_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f"{self.intent} · {self.received_at:%d.%m.%Y %H:%M}"
 
 
 class ReceptionTask(models.Model):
@@ -492,6 +510,9 @@ class ReceptionTask(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["appointment", "person", "original_start"],
                         condition=models.Q(closed_at__isnull=True), name="one_open_reception_slot")]
+
+    def __str__(self):
+        return f"#{self.person_id} · {self.original_start:%d.%m.%Y %H:%M}"
 
 
 class ReceptionEvent(models.Model):
@@ -516,6 +537,9 @@ class WaitEntry(models.Model):
         constraints = [models.UniqueConstraint(fields=["person", "doctor"], condition=models.Q(active=True),
                                                 name="one_wait_per_doctor")]
 
+    def __str__(self):
+        return f"#{self.person_id} · {self.doctor}"
+
 
 class WaitOffer(models.Model):
     entry = models.ForeignKey(WaitEntry, on_delete=models.CASCADE)
@@ -533,3 +557,23 @@ class WaitOffer(models.Model):
             models.UniqueConstraint(fields=["source"], condition=models.Q(outcome=""), name="one_offer_per_slot"),
             models.UniqueConstraint(fields=["entry"], condition=models.Q(outcome=""), name="one_offer_per_entry"),
         ]
+
+    def __str__(self):
+        return f"#{self.entry.person_id} · {self.start:%d.%m.%Y %H:%M}"
+
+
+class QuoteTask(models.Model):
+    version = models.ForeignKey("quotations.QuotationVersion", on_delete=models.CASCADE, related_name="reception_tasks")
+    day = models.PositiveSmallIntegerField()
+    channel = models.CharField(max_length=12)
+    due = models.DateField(db_index=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    outcome = models.CharField(max_length=20, blank=True)
+    closed_at = models.DateTimeField(null=True)
+    revision = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["version", "day"], name="one_task_per_quote_day")]
+
+    def __str__(self):
+        return f"{self.version.display_ref} · {self.day}"

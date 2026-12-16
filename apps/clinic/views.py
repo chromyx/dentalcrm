@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.core import signing
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Q
 from django.forms import modelformset_factory
 from django.http import HttpResponse
@@ -38,7 +39,7 @@ from . import services
 from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, MessagingForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
                     RegisterForm, WhatsAppForm, extra_rows, posted, posted_amounts, posted_extras, treatment_rows)
 from .models import (Doctor, LabMailbox, LabMessage, Message, MessagingSettings, Receipt, WhatsAppMessage,
-                     WhatsAppSettings, doctor_of)
+                     WhatsAppReply, WhatsAppSettings, doctor_of)
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
 
@@ -433,14 +434,21 @@ def receipt_lines(visit):
     return [one, *(i for i in items if i.is_extra)]
 
 
-def receipt_context(request, receipt):
+def invoice_language(request):
+    requested = request.GET.get("lang")
+    return requested if requested in ("sq", "it", "en") else PRINT_LANGUAGE
+
+
+def receipt_context(request, receipt, language=PRINT_LANGUAGE):
     visit = receipt.visit
     clinic = ClinicSettings.get()
     paid = services.paid_for(visit)
     url = request.build_absolute_uri(reverse("clinic:public_receipt", args=[receipt.token]))
+    if language != PRINT_LANGUAGE:
+        url += f"?lang={language}"
     return {"receipt": receipt, "visit": visit, "person": visit.person, "items": receipt_lines(visit),
             "clinic": clinic, "currency": visit.currency, "total": visit.total, "paid": paid,
-            "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": PRINT_LANGUAGE,
+            "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": language,
             "next": services.next_appointment(visit.person, receipt.created_at)}
 
 
@@ -513,9 +521,9 @@ def receipt_80mm(request, pk):
 
 def invoice_pdf(request, pk):
     receipt = _receipt(request, pk)
-    context = receipt_context(request, receipt)
+    context = receipt_context(request, receipt, invoice_language(request))
     context["logo"] = _logo_data_uri(context["clinic"])
-    with translation.override(PRINT_LANGUAGE):
+    with translation.override(context["pdf_lang"]):
         html = render(request, "clinic/invoice_pdf.html", context).content.decode()
     response = HttpResponse(HTML(string=html).write_pdf(), content_type="application/pdf")
     disposition = "attachment" if request.GET.get("download") else "inline"
@@ -528,9 +536,9 @@ def invoice_pdf(request, pk):
 def public_receipt(request, token):
     """What the QR opens, without a login: the full receipt (owner's choice, 2026-12-09), never indexed."""
     receipt = get_object_or_404(Receipt.objects.select_related("visit__person", "visit__doctor"), token=token, public=True)
-    context = receipt_context(request, receipt)
+    context = receipt_context(request, receipt, invoice_language(request))
     context["logo"] = _logo_data_uri(context["clinic"])
-    with translation.override(PRINT_LANGUAGE):
+    with translation.override(context["pdf_lang"]):
         response = render(request, "clinic/public_receipt.html", context)
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Cache-Control"] = "private, no-store"
@@ -699,8 +707,6 @@ def whatsapp_settings(request):
 # ---------- N1: automatic messages ----------
 
 def visible_replies(request):
-    from .models import WhatsAppReply
-
     allowed = visible_people(request, Message.objects.all(), "person__")
     scope = Q(original__in=allowed)
     if request.user.is_superuser:
@@ -712,6 +718,8 @@ def reply_list(request):
     from django.core.paginator import Paginator
     from django.db.models import Exists, OuterRef
     from apps.core import secrets as crypto
+
+    from .messaging import shared
 
     history = request.GET.get("show") == "reviewed"
     replies = visible_replies(request)
@@ -731,6 +739,7 @@ def reply_list(request):
                 row.sender = crypto.decrypt(row.sender_encrypted)
             continue
         a = msg.appointment
+        row.shared = shared(msg.to, msg.person)
         row.stale = (not a or a.status != a.Status.PLANNED or a.starts_at != msg.expires_at
                      or a.starts_at <= now or a.visit.is_archived or a.visit.person_id != msg.person_id
                      or msg.person.is_archived)
@@ -740,8 +749,11 @@ def reply_list(request):
 @require_POST
 def review_reply(request, pk):
     reply = get_object_or_404(visible_replies(request), pk=pk)
-    visible_replies(request).filter(pk=reply.pk, reviewed_at__isnull=True).update(
-        reviewed_at=timezone.now(), reviewed_by=request.user, sender_encrypted="")
+    with transaction.atomic():
+        reply = WhatsAppReply.objects.select_for_update().get(pk=reply.pk)
+        if reply.reviewed_at is None:
+            reply.reviewed_at, reply.reviewed_by, reply.sender_encrypted = timezone.now(), request.user, ""
+            reply.save(update_fields=["reviewed_at", "reviewed_by", "sender_encrypted"])
     return redirect("clinic:replies")
 
 

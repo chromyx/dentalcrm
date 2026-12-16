@@ -117,3 +117,36 @@ def test_simultaneous_claims(task, django_user_model):
     task.refresh_from_db()
     assert task.owner.username in ("desk_a", "desk_b")
     assert task.events.filter(action="claim").count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_two_different_decisions_at_the_same_moment(client, task):
+    """The same desk in two tabs: move in one, cancel in the other. One decision counts, whole."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from django.db import connections
+    from django.test import Client
+
+    act(client, task, "claim")
+    new = task.original_start + timedelta(hours=3)
+    act(client, task, "offer", new)
+    data = {"revision": task.revision, "slot": version(task.appointment), "confirmed": "yes"}
+    tabs, barrier = [Client(), Client()], Barrier(2)
+    for tab in tabs:
+        tab.cookies = client.cookies.copy()
+
+    def decide(job):
+        tab, action = job
+        try:
+            barrier.wait(timeout=10)
+            return tab.post(reverse("clinic:reception_update", args=[task.pk]), {**data, "action": action}).status_code
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert list(pool.map(decide, zip(tabs, ["move", "cancel"]))) == [302, 302]
+    task.refresh_from_db()
+    a = task.appointment
+    a.refresh_from_db()
+    assert task.events.filter(action__in=["move", "cancel"]).count() == 1
+    assert (task.outcome, a.status, a.starts_at) in [("move", "planned", new), ("cancel", "cancelled", task.original_start)]

@@ -3030,6 +3030,25 @@ IT.update({  # ID3
     "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation.": "Buongiorno %(name)s, %(clinic)s ha un posto libero il %(date)s alle %(time)s. Chiami il %(phone)s entro le %(deadline)s. La prenotazione richiede conferma.",
 })
 
+IT.update({
+    "PDF language": "Lingua del PDF",
+    "Quotation follow-ups": "Contatti per i preventivi",
+    "Due": "Da fare",
+    "Closed": "Chiuso",
+    "Several patients use this number. Check who replied.": "Più pazienti usano questo numero. Verifica chi ha risposto.",
+    "Both files have a waiting-list offer. Resolve one in the waiting list, then merge again.": "Entrambe le schede hanno un'offerta dalla lista d'attesa. Gestiscine una nella lista d'attesa, poi riprova a unire le schede.",
+    "Appointment booked": "Appuntamento fissato",
+    "Replaced": "Sostituito",
+    "Collected": "Incassato",
+    "Preventiv marked as sent and locked. No follow-up was planned.": "Preventivo segnato come inviato e bloccato. Nessun richiamo pianificato.",
+    "Pro: reception follow-ups 7 and 30 days after a quotation": "Pro: ricontatti alla reception 7 e 30 giorni dopo il preventivo",
+    "Patient responded": "Il paziente ha risposto",
+    "No contact consent": "Consenso al contatto assente",
+    "Choose a future date before the next follow-up.": "Scegli una data futura prima del prossimo ricontatto.",
+    "Day %(day)s": "Giorno %(day)s",
+    "Defer": "Rimanda",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

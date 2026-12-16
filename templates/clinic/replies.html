@@ -22,6 +22,7 @@
   {% elif r.intent == "reschedule" %}{% translate "Time change requested" %}
   {% else %}{% translate "Check the original conversation" %}{% endif %}</strong>
   {% if r.stale %}<p class="danger-text">{% translate "Original booking has changed or expired" %}</p>{% endif %}
+  {% if r.shared %}<p class="danger-text">{% translate "Several patients use this number. Check who replied." %}</p>{% endif %}
   {% if r.conflicting and r.intent != "review" %}<p class="danger-text">{% translate "Conflicting replies. Check with the patient." %}</p>{% endif %}
   {% if history %}<p>{{ r.reviewed_by }} · {{ r.reviewed_at|date:"d.m.Y H:i" }}</p>
   {% else %}<form method="post" action="{% url 'clinic:review_reply' r.pk %}">{% csrf_token %}

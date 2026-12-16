@@ -195,7 +195,8 @@ def readiness(clinic, st, now=None):
         (_("The trial date is confirmed by the copy") if clinic.trial_until else _("No trial: the copy has none either"),
          trial_ok),
         (_("The clinic owner has logged in"), after_provisioning(st.get("owner_login"))),
-        (_("Billing is active (trial or paid)"), st.get("billing_state") in ACTIVE_BILLING),
+        (_("Billing is active (trial or paid)"),
+         isinstance(st.get("billing_state"), str) and st["billing_state"] in ACTIVE_BILLING),
         (_("Background worker"), answer_ok and worker is not None
          and timedelta(0) <= answered - worker <= timedelta(minutes=5)),
         (_("Every connection is working, backups and the restore test included"),

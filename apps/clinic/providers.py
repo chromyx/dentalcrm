@@ -6,6 +6,7 @@ Without MESSAGES_LIVE=true on the server every channel uses the test provider: n
 isolated test copy only ever use it. A real SMS provider is not chosen yet (owner's decision), so SMS works only there.
 """
 
+import hashlib
 import smtplib
 import threading
 
@@ -40,13 +41,12 @@ def _test(message, key, **_):
             raise Retry("test provider: not reachable")
         if outcome == "failed":
             raise Failed("test provider: refused the number")
-        known = next((n for n, m in enumerate(TEST_SENT) if m["key"] == key), None)
-        if known is None:  # like a provider that takes an idempotency key: the same key never goes twice
+        if not any(m["key"] == key for m in TEST_SENT):  # like a provider's idempotency key
             TEST_SENT.append({"channel": message.channel, "to": message.to, "text": message.text, "key": key})
-            known = len(TEST_SENT) - 1
         if outcome == "unknown":
             raise Unknown("test provider: the answer was lost")
-        return f"test-{known + 1}"
+        # from the key, not a counter: worker processes and restarts never repeat an ID, so replies find their message
+        return "test-" + hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
 # ---------- WhatsApp: Meta's Cloud API ----------
@@ -76,9 +76,13 @@ def _smtp(message, key, subject="", **_):
         raise Retry(exc.__class__.__name__) from None
     try:
         EmailMessage(subject, message.text, None, [message.to], connection=connection,
-                     headers={"Message-ID": f"<{key}@kartela>"}).send()
+                     # hashed: the key holds clinic_key, which also protects the stored number hashes
+                     headers={"Message-ID": f"<{hashlib.sha256(key.encode()).hexdigest()}@kartela>"}).send()
     except (smtplib.SMTPRecipientsRefused, smtplib.SMTPSenderRefused, smtplib.SMTPDataError) as exc:
-        raise Failed(exc.__class__.__name__) from None
+        refused = getattr(exc, "recipients", None)
+        codes = [code for code, _text in refused.values()] if refused else [exc.smtp_code]
+        # 4xx: refused for now (greylisting, busy), nothing was accepted; 5xx: refused for good
+        raise (Retry if all(400 <= c < 500 for c in codes) else Failed)(exc.__class__.__name__) from None
     except OSError as exc:  # SMTP errors included: the server may have taken it
         raise Unknown(exc.__class__.__name__) from None
     finally:

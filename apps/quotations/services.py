@@ -327,7 +327,8 @@ def mark_sent(version):
         older.save()
 
     person = version.quotation.person
-    days = ClinicSettings.get().followup_after_quote_days
+    from apps.clinic.quote_queue import schedule
+    days = 0 if schedule(version) else ClinicSettings.get().followup_after_quote_days
     if days:  # 0 = off (the clinic's choice since 2026-10-25: follow-ups are planned by hand)
         people.add_follow_up(person, timezone.localdate() + timedelta(days=days),
                              _("Preventiv %(ref)s sent: any questions?") % {"ref": version.display_ref},

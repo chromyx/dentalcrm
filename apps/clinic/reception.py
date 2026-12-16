@@ -53,6 +53,9 @@ def current(task, now):
 
 
 def queue(request):
+    from .quote_queue import pro
+    from .models import MessagingSettings
+    quote_tasks = pro() and MessagingSettings.get().quote_tasks
     history = request.GET.get("show") == "closed"
     rows = visible(request).filter(closed_at__isnull=not history).prefetch_related("events__actor")
     rows = rows.order_by("-closed_at" if history else "due_at", "pk")
@@ -68,7 +71,7 @@ def queue(request):
         task.log = sorted(task.events.all(), key=lambda e: e.pk)
         for event in task.log:
             event.label = LABELS[event.action]
-    return render(request, "clinic/reception.html", {"page": page, "history": history, "nav_active": "clinic"})
+    return render(request, "clinic/reception.html", {"page": page, "history": history, "nav_active": "clinic", "quote_tasks": quote_tasks})
 
 
 @transaction.atomic

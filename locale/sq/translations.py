@@ -2910,6 +2910,25 @@ SQ.update({  # ID3
     "Hello %(name)s, %(clinic)s has a free slot on %(date)s at %(time)s. Call %(phone)s by %(deadline)s. Booking requires confirmation.": "Përshëndetje %(name)s, %(clinic)s ka një orar të lirë më %(date)s në %(time)s. Telefononi në %(phone)s deri në %(deadline)s. Rezervimi kërkon konfirmim.",
 })
 
+SQ.update({
+    "PDF language": "Gjuha e PDF-së",
+    "Quotation follow-ups": "Ndjekja e preventivëve",
+    "Due": "Për t'u bërë",
+    "Closed": "Mbyllur",
+    "Several patients use this number. Check who replied.": "Disa pacientë e përdorin këtë numër. Verifiko kush u përgjigj.",
+    "Both files have a waiting-list offer. Resolve one in the waiting list, then merge again.": "Të dyja kartelat kanë nga një ofertë nga lista e pritjes. Zgjidh njërën në listën e pritjes dhe provo sërish t'i bashkosh kartelat.",
+    "Appointment booked": "Takimi u rezervua",
+    "Replaced": "Zëvendësuar",
+    "Collected": "Arkëtuar",
+    "Preventiv marked as sent and locked. No follow-up was planned.": "Preventivi u shënua si i dërguar dhe u kyç. Nuk u planifikua asnjë ndjekje.",
+    "Pro: reception follow-ups 7 and 30 days after a quotation": "Pro: ndjekje nga recepsioni 7 dhe 30 ditë pas preventivit",
+    "Patient responded": "Pacienti u përgjigj",
+    "No contact consent": "Pa pëlqim për kontakt",
+    "Choose a future date before the next follow-up.": "Zgjidh një datë të ardhshme para ndjekjes së radhës.",
+    "Day %(day)s": "Dita %(day)s",
+    "Defer": "Shtyje",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

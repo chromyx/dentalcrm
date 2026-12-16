@@ -14,4 +14,8 @@ def send_template(config, phone, template, params, language="sq"):
                      "components": [{"type": "body", "parameters": [{"type": "text", "text": str(p)} for p in params]}]},
     }
     answer = meta.post(f"{config.phone_number_id}/messages", config.token, payload)
-    return ((answer.get("messages") or [{}])[0]).get("id", "")
+    messages = answer.get("messages") if isinstance(answer, dict) else None
+    provider_id = messages[0].get("id") if isinstance(messages, list) and messages and isinstance(messages[0], dict) else None
+    if not isinstance(provider_id, str) or not provider_id.strip() or len(provider_id) > 120 or "\x00" in provider_id:
+        raise meta.MetaError("Meta answered without a usable message ID.", status="unknown")
+    return provider_id

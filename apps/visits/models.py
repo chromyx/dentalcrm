@@ -7,7 +7,7 @@ Travel (flights, hotels) attaches to a visit in step D3.
 """
 
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -75,6 +75,25 @@ class Visit(ArchivableModel, SampleDataMixin):
             kwargs["update_fields"] = [f.name for f in self._meta.concrete_fields if not f.primary_key and f.name != "phase"]
             self.phase_id = type(self)._base_manager.filter(pk=self.pk).values_list("phase_id", flat=True).first()
         super().save(*args, **kwargs)
+
+    def _reminders(self):
+        """Klinika's reminders about this visit (the check-up and "pays the rest by"), archived ones too."""
+        from apps.people.models import FollowUp
+
+        return FollowUp.all_objects.filter(rule_key__in=[f"klinika:{self.pk}", f"klinika-pay:{self.pk}"])
+
+    @transaction.atomic
+    def archive(self):
+        """Removing a visit takes its reminders off the patient's file, Klinika and the calendar with it."""
+        super().archive()
+        for reminder in self._reminders():
+            reminder.archive()
+
+    @transaction.atomic
+    def restore(self):
+        super().restore()
+        for reminder in self._reminders():
+            reminder.restore()
 
     @property
     def label(self):

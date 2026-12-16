@@ -12,10 +12,11 @@ from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
+from apps.audit import recorder
 from apps.core import secrets as crypto
 from .reception import enqueue
-from .messaging import address, number_key
-from .models import Message, MessagingSettings, WhatsAppReply, WhatsAppSettings
+from .messaging import address, apply_receipts, number_key
+from .models import Message, MessagingSettings, WhatsAppReceipt, WhatsAppReply, WhatsAppSettings
 
 
 def obj(value):
@@ -24,6 +25,16 @@ def obj(value):
 
 def items(value):
     return (v for v in value if isinstance(v, dict)) if isinstance(value, list) else ()
+
+
+def delivery_receipt(event, config):
+    """The receipt to keep, or None. Read also proves delivery."""
+    ref, recipient, status = event.get("id"), event.get("recipient_id"), event.get("status")
+    if (not isinstance(ref, str) or not ref or len(ref) > 120 or "\x00" in ref
+            or not isinstance(recipient, str) or not re.fullmatch("[0-9]{8,15}", recipient)
+            or status not in ("delivered", "read", "failed")):
+        return None
+    return WhatsAppReceipt(provider_id=ref, recipient=number_key("+" + recipient, config), delivered=status != "failed")
 
 
 def intent(event):
@@ -71,31 +82,43 @@ def match(event):
     return msg
 
 
-@transaction.atomic
 def receive(payload, phone_id):
     if obj(payload).get("object") != "whatsapp_business_account":
         return
+    changes = []
     for entry in items(payload.get("entry")):
         for change in items(entry.get("changes")):
             value = obj(change.get("value"))
-            if change.get("field") != "messages" or obj(value.get("metadata")).get("phone_number_id") != phone_id:
+            if change.get("field") == "messages" and obj(value.get("metadata")).get("phone_number_id") == phone_id:
+                changes.append(value)
+    config = MessagingSettings.get()
+    receipts = [r for value in changes for event in items(value.get("statuses")) if (r := delivery_receipt(event, config))]
+    if receipts:  # sorted: two batches at once take their rows in the same order
+        receipts.sort(key=lambda r: (r.provider_id, r.recipient, r.delivered))
+        WhatsAppReceipt.objects.bulk_create(receipts, ignore_conflicts=True)  # committed first: see apply_receipts
+        apply_receipts([r.provider_id for r in receipts])
+    receive_replies(changes, config)
+
+
+@transaction.atomic
+def receive_replies(changes, config):
+    for value in changes:
+        for event in items(value.get("messages")):
+            uid = event.get("id")
+            if not isinstance(uid, str) or not uid.strip() or len(uid) > 255 or "\x00" in uid:
                 continue
-            for event in items(value.get("messages")):
-                uid = event.get("id")
-                if not isinstance(uid, str) or not uid.strip() or len(uid) > 255 or "\x00" in uid:
-                    continue
-                original = match(event)
-                sender = event.get("from")
-                phone = "+" + sender if isinstance(sender, str) and re.fullmatch("[0-9]{8,15}", sender) else ""
-                choice = intent(event)
-                blocked = number_key(phone, MessagingSettings.get()) if choice == "stop" and phone else ""
-                reply, created = WhatsAppReply.objects.get_or_create(provider_id=uid, defaults={
-                    "original": original, "intent": choice if original and not blocked else "review",
-                    "blocked_number": blocked,
-                    "sender_encrypted": crypto.encrypt(phone) if not original else "",
-                })
-                if created:
-                    enqueue(reply)
+            original = match(event)
+            sender = event.get("from")
+            phone = "+" + sender if isinstance(sender, str) and re.fullmatch("[0-9]{8,15}", sender) else ""
+            choice = intent(event)
+            blocked = number_key(phone, config) if choice == "stop" and phone else ""
+            reply, created = WhatsAppReply.objects.get_or_create(provider_id=uid, defaults={
+                "original": original, "intent": choice if original and not blocked else "review",
+                "blocked_number": blocked,
+                "sender_encrypted": crypto.encrypt(phone) if not original else "",
+            })
+            if created:
+                enqueue(reply)
 
 
 @csrf_exempt
@@ -124,5 +147,6 @@ def webhook(request):
     phone_id = WhatsAppSettings.objects.values_list("phone_number_id", flat=True).first()
     if not phone_id:
         return HttpResponse(status=503)
-    receive(payload, phone_id)
+    with recorder.system():  # the history is what people did: the review is in it, the delivery is not
+        receive(payload, phone_id)
     return HttpResponse(status=200)

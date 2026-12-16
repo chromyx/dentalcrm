@@ -1,10 +1,12 @@
 from django.urls import path
 
-from . import reception, replies, views, waitlist
+from . import quote_queue, reception, replies, views, waitlist
 
 app_name = "clinic"
 
 urlpatterns = [
+    path("klinika/quotes/", quote_queue.inbox, name="quote_queue"),
+    path("klinika/quotes/<int:pk>/", quote_queue.action, name="quote_action"),
     path("klinika/waiting/", waitlist.index, name="waitlist"),
     path("klinika/waiting/<int:pk>/", waitlist.decide, name="wait_decide"),
     path("klinika/reception/", reception.queue, name="reception"),
