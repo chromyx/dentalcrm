@@ -132,7 +132,7 @@ def receive(raw, msg, message_id, sender, subject):
     except IntegrityError:
         return None
     intake.original.name = _keep("lab-mail", raw, ".eml")
-    intake.files = len(_files(msg)[0])
+    intake.files, intake.mentions = len(_files(msg)[0]), mentions(msg, subject)
     if earlier:
         return _hold(intake, "resent", message_id)
     if message_id.startswith(NO_ID):
@@ -153,6 +153,46 @@ def _message(intake):
 
     with private_storage().open(intake.original.name, "rb") as fh:
         return email.message_from_bytes(fh.read())
+
+
+# ---------- who may see what waits ----------
+
+def _plain(text):
+    return re.sub(r"[^A-Z0-9]", "", text.upper())
+
+
+def mentions(msg, subject):
+    """The codes of this clinic's orders named anywhere in an e-mail (subject, text, HTML, file names), however the dashes
+    were typed. Kept when it arrives: filing may stop before an order is matched, and who may look depends on them."""
+    html = [(p.get_payload(decode=True) or b"").decode(p.get_content_charset() or "utf-8", "replace")
+            for p in msg.walk() if p.get_content_type() == "text/html" and not p.get_filename()]
+    text = _plain(" ".join([_texts(msg, subject), *html]))
+    return [code for code in ScanOrder.objects.values_list("code", flat=True) if _plain(code) in text]
+
+
+def hidden_codes(request):
+    """The orders of patients this login may not see (Owner-only ones, for everybody but the Owner)."""
+    from apps.people.access import visible_people
+
+    seen = visible_people(request, ScanOrder.objects.all(), "person__")
+    return set(ScanOrder.objects.exclude(pk__in=seen.values("pk")).values_list("code", flat=True))
+
+
+def is_hidden(row, hidden):
+    """A scan, bill or failing e-mail that names a hidden order is the Owner's. One that cannot be read is too."""
+    from apps.audit import recorder
+
+    if not hidden:
+        return False
+    if row.mentions is None and getattr(row, "original", None):  # received before this was kept: read it once
+        try:
+            row.mentions = mentions(_message(row), row.subject)
+        except Exception:  # noqa: BLE001 - the original is gone or unreadable: only the Owner looks at it
+            return True
+        with recorder.system():
+            row.save(update_fields=["mentions"])
+    order = getattr(row, "order", None)
+    return row.mentions is None or bool(hidden & set(row.mentions)) or bool(order and order.code in hidden)
 
 
 def _order_for(codes, prefix):

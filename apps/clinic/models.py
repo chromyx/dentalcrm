@@ -301,6 +301,7 @@ class MailTrouble(models.Model):
     sender = models.CharField(max_length=200, blank=True)
     subject = models.CharField(max_length=300, blank=True)
     error = models.CharField(max_length=100)  # the kind of error only
+    mentions = models.JSONField(null=True, blank=True)  # scan orders it names (scans.mentions); None: not read yet
     tries = models.PositiveIntegerField(default=1)
     first_at = models.DateTimeField(auto_now_add=True)
     closed_at = models.DateTimeField(null=True, blank=True)
@@ -393,6 +394,7 @@ class ScanIntake(models.Model):
     reason = models.CharField(max_length=20, blank=True)
     detail = models.CharField(max_length=300, blank=True)  # the code or file concerned, never patient data
     files = models.PositiveSmallIntegerField(default=0)  # how many files can be looked at while it waits
+    mentions = models.JSONField(null=True, blank=True)  # scan orders it names (scans.mentions); None: not read yet
     order = models.ForeignKey(ScanOrder, null=True, blank=True, on_delete=models.PROTECT, related_name="intakes")
     documents = models.ManyToManyField("documents.Document", blank=True, related_name="+")
     seen_at = models.DateTimeField(null=True, blank=True)  # the order's doctor opened it (the notice shows until then)
@@ -407,7 +409,7 @@ class ScanIntake(models.Model):
         verbose_name_plural = _("lab scans received")
 
     def __str__(self):
-        return self.subject or self.message_id
+        return f"#{self.pk}"  # in the history: never the subject, it may name an Owner-only patient
 
     @property
     def reason_text(self):

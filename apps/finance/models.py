@@ -499,6 +499,7 @@ class BillIntake(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.REVIEW)
     reason = models.CharField(max_length=20, blank=True)
     detail = models.CharField(max_length=300, blank=True)  # the line or number concerned, never patient data
+    mentions = models.JSONField(null=True, blank=True)  # scan orders it names (scans.mentions); None: not read yet
     data = models.JSONField(default=dict, blank=True)  # what was read: supplier, number, date, currency, total, lines
     invoice = models.ForeignKey(SupplierInvoice, null=True, blank=True, on_delete=models.PROTECT, related_name="intakes")
     received_at = models.DateTimeField(auto_now_add=True)
@@ -512,7 +513,7 @@ class BillIntake(models.Model):
         verbose_name_plural = _("lab bills received")
 
     def __str__(self):
-        return self.subject or self.message_id
+        return f"#{self.pk}"  # in the history: never the subject, it may name an Owner-only patient
 
     @property
     def reason_text(self):

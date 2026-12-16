@@ -63,7 +63,7 @@ class Imap:
     def __init__(self, mails):
         self.mails, self.seen, self.down = mails, set(), False
 
-    def __call__(self, host):
+    def __call__(self, host, timeout=None):
         return self
 
     def __enter__(self):

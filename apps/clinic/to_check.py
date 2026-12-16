@@ -16,6 +16,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.people.access import admin_only
 
+from . import scans
+from .lab import NOT_SENT
 from .models import LabMailbox, MailTrouble
 
 SILENT = timedelta(minutes=30)  # the mailbox is read every 5 minutes: longer without it means the worker stopped
@@ -26,12 +28,16 @@ def rows(request):
 
     from .views import _scans_for
 
-    box, now, out = LabMailbox.get(), timezone.now(), []
+    box, now, out, hidden = LabMailbox.get(), timezone.now(), [], scans.hidden_codes(request)
     since = box.failing_since or (box.last_checked if box.last_checked and box.last_checked < now - SILENT else None)
     if box.ready and since:
         out.append({"source": _("Lab mailbox"), "when": since, "detail": "", "subject": "", "sender": "",
-                    "reason": _("The mailbox cannot be read. New scans and bills do not arrive until it works again.")})
+                    "reason": _("The mailbox did not send every e-mail it has. A scan or a bill may be missing.")
+                    if box.last_error == NOT_SENT else
+                    _("The mailbox cannot be read. New scans and bills do not arrive until it works again.")})
     for t in MailTrouble.objects.filter(closed_at=None):
+        if scans.is_hidden(t, hidden):
+            continue
         out.append({"source": _("E-mail"), "when": t.first_at, "subject": t.subject, "sender": t.sender, "trouble": t.pk,
                     "reason": _("This e-mail fails every time. Open it in the mailbox and handle it by hand."),
                     "detail": f"{t.error} · {t.tries}×"})
@@ -39,6 +45,8 @@ def rows(request):
         out.append({"source": _("Scan"), "when": i.received_at, "subject": i.subject, "sender": i.sender,
                     "reason": i.reason_text, "detail": i.detail, "url": reverse("clinic:scans") + f"#scan-{i.pk}"})
     for b in BillIntake.objects.filter(status=BillIntake.Status.REVIEW):
+        if scans.is_hidden(b, hidden):
+            continue
         out.append({"source": _("Lab bill"), "when": b.received_at, "subject": b.subject, "sender": b.sender,
                     "reason": b.reason_text, "detail": b.detail, "url": reverse("finance:bills_received")})
     return sorted(out, key=lambda r: r["when"])
@@ -56,6 +64,8 @@ def page(request):
 def close_trouble(request, pk):
     """A person dealt with this e-mail in the mailbox: it is not tried again (marked read at the next check)."""
     row = get_object_or_404(MailTrouble.objects.select_for_update(), pk=pk)
+    if scans.is_hidden(row, scans.hidden_codes(request)):
+        raise Http404
     if row.closed_at is None:
         row.closed_at, row.closed_by = timezone.now(), request.user
         row.save()
@@ -67,7 +77,6 @@ def close_trouble(request, pk):
 @require_GET
 def scan_file(request, pk, n):
     """Look at a file of a scan still waiting, before linking it to an order."""
-    from . import scans
     from .views import _scans_for
 
     intake = next((i for i in _scans_for(request)[0] if i.pk == pk), None)

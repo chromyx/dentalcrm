@@ -221,6 +221,9 @@ def bills_received(request):
     from . import lab_bill as bill
     from .models import BillIntake, CostMethod, SupplierInvoice
 
+    from apps.clinic import scans
+
+    hidden = scans.hidden_codes(request)  # ID7: a bill that names an Owner-only patient's order is the Owner's
     if request.method == "POST":
         action = request.POST.get("action", "")
         if action == "pay":
@@ -229,6 +232,8 @@ def bills_received(request):
             messages.success(request, _("Bill %(bill)s paid by bank transfer: %(n)s costs.") % {"bill": invoice, "n": changed})
             return redirect("finance:bills_received")
         intake = get_object_or_404(BillIntake, pk=request.POST.get("intake") or 0)  # a second press finds it done
+        if scans.is_hidden(intake, hidden):
+            raise Http404
         if action == "retry":
             intake = bill_intake.retry(intake, request.user)
             if intake.status == BillIntake.Status.REVIEW:
@@ -256,8 +261,9 @@ def bills_received(request):
                            Decimal(0))
         owed.append(invoice)
     return render(request, "finance/bills_received.html", {
-        "waiting": BillIntake.objects.filter(status=BillIntake.Status.REVIEW),
-        "recent": BillIntake.objects.exclude(status=BillIntake.Status.REVIEW).select_related("invoice")[:30],
+        "waiting": [b for b in BillIntake.objects.filter(status=BillIntake.Status.REVIEW) if not scans.is_hidden(b, hidden)],
+        "recent": [b for b in BillIntake.objects.exclude(status=BillIntake.Status.REVIEW).select_related("invoice")[:30]
+                   if not scans.is_hidden(b, hidden)],
         "owed": owed, "nav_active": "finance"})
 
 
@@ -265,8 +271,10 @@ def bills_received(request):
 def bill_received_document(request, pk):
     from .models import BillIntake
 
+    from apps.clinic import scans
+
     intake = get_object_or_404(BillIntake, pk=pk)
-    if not intake.document:
+    if not intake.document or scans.is_hidden(intake, scans.hidden_codes(request)):
         raise Http404
     response = FileResponse(open_stored(intake.document), content_type="application/pdf")
     response["Cache-Control"] = "private, no-store"

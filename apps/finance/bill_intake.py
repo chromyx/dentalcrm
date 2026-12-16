@@ -123,6 +123,9 @@ def receive(raw, msg, message_id, sender, subject):
     except IntegrityError:
         return None
     intake.original.name = _keep("lab-mail", raw, ".eml")
+    from apps.clinic.scans import mentions
+
+    intake.mentions = mentions(msg, subject)
     pdfs = _pdfs(msg)
     if len(pdfs) == 1 and pdfs[0].startswith(b"%PDF-"):
         intake.document.name = lab_bill.keep_pdf(pdfs[0])

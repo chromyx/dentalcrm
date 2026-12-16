@@ -31,6 +31,9 @@ def verified(msg):
     return "dmarc=pass" in results or ("dkim=pass" in results and "spf=pass" in results)
 
 
+NOT_SENT = "The mail server did not send an e-mail it listed."
+
+
 def identity_of(msg, raw):
     """Its Message-ID, or the hash of its bytes: kept once, never lost."""
     from apps.finance import bill_intake
@@ -73,9 +76,15 @@ def _trouble(raw, exc):
         subject = _text(msg.get("Subject"))[:300]
     except Exception:  # noqa: BLE001 - the subject itself may be what cannot be read
         subject = ""
+    try:
+        from .scans import mentions
+
+        named = mentions(msg, subject)
+    except Exception:  # noqa: BLE001 - not known whose it is: only the Owner sees it while there are Owner-only orders
+        named = None
     row, created = MailTrouble.objects.select_for_update().get_or_create(
         identity=identity_of(msg, raw), defaults={"sender": parseaddr(msg.get("From", ""))[1][:200], "subject": subject,
-                                                  "error": type(exc).__name__[:100]})
+                                                  "mentions": named, "error": type(exc).__name__[:100]})
     if not created:
         row.tries, row.error = row.tries + 1, type(exc).__name__[:100]
         row.save()
@@ -100,15 +109,17 @@ def read_mailbox():
         return 0
     handled = 0
     try:
-        with imaplib.IMAP4_SSL(box.host) as imap:
+        with imaplib.IMAP4_SSL(box.host, timeout=60) as imap:  # a silent server never holds the worker
             imap.login(box.username, box.password)
             imap.select("INBOX")
-            _status, data = imap.search(None, "UNSEEN")
-            box.last_error = ""
+            status, data = imap.search(None, "UNSEEN")
+            if status != "OK" or not data or not isinstance(data[0], bytes):
+                raise imaplib.IMAP4.error("The mailbox did not return the unread list.")
+            box.last_error, missing = "", False
             for num in data[0].split():
-                _status, parts = imap.fetch(num, "(BODY.PEEK[])")  # read without marking it read
-                if not parts or not isinstance(parts[0], tuple):  # the server sent nothing for it: next time
-                    box.last_error = "The mail server did not send an e-mail it listed."
+                status, parts = imap.fetch(num, "(BODY.PEEK[])")  # read without marking it read
+                if status != "OK" or not parts or not isinstance(parts[0], tuple) or not parts[0][1]:  # nothing: next time
+                    missing = True
                     continue
                 with recorder.system():
                     try:
@@ -118,7 +129,9 @@ def read_mailbox():
                         _trouble(parts[0][1], exc)
                         continue
                 imap.store(num, "+FLAGS", "\\Seen")  # only once handled (or known), so an interruption loses nothing
-        box.failing_since = None
+        if missing:
+            box.last_error = NOT_SENT
+        box.failing_since = (box.failing_since or timezone.now()) if missing else None  # until a check gets them all
     except (imaplib.IMAP4.error, OSError) as exc:
         box.last_error = str(exc)[:300]
         box.failing_since = box.failing_since or timezone.now()

@@ -609,10 +609,12 @@ def _scans_for(request):
     held scan whose reason names one of their order codes."""
     from .models import ScanIntake, ScanOrder
 
+    from . import scans
+
     orders = visible_people(request, ScanOrder.objects.select_related("person", "visit", "doctor"), "person__")
-    hidden = list(ScanOrder.objects.exclude(pk__in=orders.values("pk")).values_list("code", flat=True))
-    waiting = [i for i in ScanIntake.objects.filter(status=ScanIntake.Status.REVIEW)
-               if not (i.order_id and i.order.code in hidden) and not any(code in i.detail for code in hidden)]
+    hidden = scans.hidden_codes(request)
+    waiting = [i for i in ScanIntake.objects.filter(status=ScanIntake.Status.REVIEW).select_related("order")
+               if not scans.is_hidden(i, hidden)]
     filed = visible_people(request, ScanIntake.objects.filter(status=ScanIntake.Status.FILED)
                            .select_related("order__person"), "order__person__")
     return waiting, filed, orders.filter(status=ScanOrder.Status.OPEN)

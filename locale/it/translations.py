@@ -3165,6 +3165,10 @@ IT.update({  # free pilot per clinic (2026-12-16)
     "free pilot, nothing is charged": "pilota gratuito, nessun addebito",
 })
 
+IT.update({  # ID7 review (Codex, 2026-12-16)
+    "The mailbox did not send every e-mail it has. A scan or a bill may be missing.": "La casella non ha inviato tutte le e-mail che contiene. Può mancare una scansione o una fattura.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

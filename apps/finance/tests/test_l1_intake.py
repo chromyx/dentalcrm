@@ -234,7 +234,7 @@ class FakeImap:
     def __init__(self, messages):
         self.messages, self.seen = messages, set()
 
-    def __call__(self, host):
+    def __call__(self, host, timeout=None):
         return self
 
     def __enter__(self):

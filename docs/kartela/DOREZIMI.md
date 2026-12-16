@@ -2330,3 +2330,30 @@ Nuk u përsërit staging me instalime të ndara; klinika e simuluar përgjigjet 
 - **Pagesa e doktorëve (vetëm pamje paraprake):** vendimi i pronarit (16 dhjetor, për më vonë): doktori merr **punën e vet pa kostot që i takojnë asaj, ose pagë; kurrë përqindje**.
   Pamja e sotme (`finance/agreements.py`, metodat "Percentage…") nuk përputhet me këtë dhe nuk duhet ndezur. Zëvendëson shembullin me 30% te `Kartela_Pilot_Decisions.md`. ID8 nuk ka nisur.
 - **Mbështetja:** ka vetëm shënimet "Shënim për Kartelën". Nuk regjistrohen minutat e ngritjes, trajnimit dhe mbështetjes, as kostot për klinikë.
+
+## 2026-12-16 · ID7, gjetjet e rishikimit të Codex · Claude → Codex · **Ready for Codex verification**
+Commit lokal mbi `60b702b`. Burimi: `../Kartela-UI/verify/REVIEW.md` (te `2873f94`). Skedarët e prototipit nuk u prekën. **Migrime të reja:** `clinic 0024_intake_mentions`, `finance 0021_intake_mentions`.
+
+**Të katër gjetjet ishin të sakta** dhe u riprodhuan këtu para rregullimit (`out/claude-id7review-red.log`). Provat e Codex janë te `apps/clinic/tests/test_id7_review.py`.
+1, 2. Skanimi i një pacienti "vetëm Pronari" i dukej Admin-it kur ndalej para lidhjes me porosinë (burim i paverifikuar, skedar i papranuar).
+3. Kërkimi i refuzuar i kutisë ngrinte gabim pa lënë paralajmërim. 4. E-maili i listuar, por i padërguar, nuk shfaqej askund.
+
+**Ndryshimi nga `ID7-review.patch`.** Nuk lexohet e-maili i ruajtur në çdo hapje të listës: porositë që përmend (subjekti, teksti, HTML, emrat e skedarëve; edhe pa viza ose me shkronja të vogla)
+ruhen kur vjen (`scans.mentions`). Rreshtat e vjetër lexohen një herë; ai që nuk lexohet dot i shfaqet vetëm Pronarit. I njëjti rregull (`scans.is_hidden`) vlen për:
+- listën e përbashkët, numrin te Klinika, faqen e skanimeve dhe pamjen e skedarit;
+- **e-mailet që dështojnë** (`MailTrouble`), edhe kur adresa e veprimit shkruhet me dorë;
+- **faturat e laboratorit**: lista, veprimet dhe PDF-ja te Financat;
+- **historikun**: skanimet dhe faturat shënohen me numër, jo me subjektin e e-mailit. Rreshtat e vjetër të historikut nuk u prekën.
+
+Kutia: kur mungon një e-mail, paralajmërimi mbetet derisa një kontroll t'i marrë të gjitha, me tekst të vetin. U shtua edhe një kufi 60 sekonda për serverin që nuk përgjigjet.
+
+**Kontrollet** (projekti i veçuar `kartela-freepilot`, i fshirë; nga `../rehearsal-id1-id4`)
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `pytest apps/clinic/tests/test_id7_review.py apps/clinic/tests/test_id7_recovery.py apps/clinic/tests/test_l2_scans.py apps/clinic/tests/test_lab.py apps/finance/tests/test_l1_intake.py apps/finance/tests/test_l1b.py apps/finance/tests/test_l1_review.py apps/audit apps/accounts/tests/test_roles.py apps/core/tests/test_free_pilot.py apps/core/tests/test_security.py` me `makemigrations --check` | **177 kaluan**, pa ndryshime | `out/claude-id7review-focused.log` |
+| `pytest e2e/test_id7_to_check.py e2e/test_l2_scans.py e2e/test_l1_intake.py` | **6 kaluan** (390 dhe 1280 px) | `out/claude-id7review-e2e.log` |
+| `migrate clinic 0023`, `finance 0020`, `core 0029`, pastaj `migrate` | Të dy drejtimet OK | në terminal |
+
+Suita e plotë dhe staging nuk u përsëritën pas `2873f94`.
+
+**Kufi që mbetet:** kur e-maili përmend vetëm emrin e pacientit "vetëm Pronari", pa kod porosie, programi nuk e njeh dhe Admin e sheh. Vendim i pronarit: a t'i shohë vetëm Pronari e-mailet pa kod?

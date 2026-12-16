@@ -3045,6 +3045,10 @@ SQ.update({  # free pilot per clinic (2026-12-16)
     "free pilot, nothing is charged": "pilot falas, asgjë nuk faturohet",
 })
 
+SQ.update({  # ID7 review (Codex, 2026-12-16)
+    "The mailbox did not send every e-mail it has. A scan or a bill may be missing.": "Kutia postare nuk i dërgoi të gjitha e-mailet që ka. Mund të mungojë një skanim ose një faturë.",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)
