@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
@@ -147,8 +148,10 @@ class ClinicSettings(models.Model):
         return obj
 
     def seed_warranty(self):
-        """The clinic's 10-year implant warranty PDF (apps/core/seed), when none is set. A storage problem never
-        stops anything: it can be uploaded in Settings."""
+        """DREAM's 10-year implant warranty PDF (apps/core/seed), when none is set. Never in another clinic's copy: it
+        is in DREAM's name; they upload their own. A storage problem never stops anything: Settings takes it later."""
+        if settings.OTHER_CLINIC:
+            return
         import logging
         from pathlib import Path
 

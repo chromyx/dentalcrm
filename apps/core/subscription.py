@@ -65,6 +65,8 @@ OPEN_WHEN_PAUSED = {
     "core:control_paid_until", "core:control_package",
     # Q1-2/3 (Claude): Kartela's status call, the hosting check and the logo/icons the login page and menu show
     "core:control_status", "core:health", "core:manifest", "core:app_icon", "core:clinic_logo",
+    # WhatsApp's signed calls only come in (delivery, STOP): a withdrawn consent is never lost; nothing is sent
+    "clinic:whatsapp_webhook",
 }
 PATIENT_READS = {
     "people:patient_list", "people:detail", "people:photo", "documents:detail", "documents:preview",

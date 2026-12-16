@@ -319,7 +319,7 @@ def book(request):
         else:
             messages.success(request, _("Appointment saved."))
             when = timezone.localtime(form.cleaned_data["starts_at"]).date()
-            return redirect(f"{reverse('visits:calendar')}?week={when:%Y-%m-%d}")
+            return redirect(next_url(request, f"{reverse('visits:calendar')}?week={when:%Y-%m-%d}"))  # from a chart: back to it
     return render(request, "visits/book.html", {"day": day, "person": person, "form": form, "outside": outside,
                                                 "nav_active": "calendar"})
 

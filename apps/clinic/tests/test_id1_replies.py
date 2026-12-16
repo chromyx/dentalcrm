@@ -120,6 +120,19 @@ def test_access(client, url, settings):
     assert post(client, url).status_code == 404
 
 
+def test_a_stop_still_arrives_while_the_copy_is_paused(client, url, original, config):
+    from datetime import date
+
+    from apps.core import control
+    from apps.core.subscription import status
+
+    control.set_paid_until(date(2020, 1, 1))
+    assert status()[0] == "paused"
+    assert post(client, url, event(original, text={"body": "STOP"})).status_code == 200
+    assert "whatsapp" not in messaging.channels(original.person, config)
+    assert client.get(reverse("clinic:replies")).status_code == 302  # everything else stays closed
+
+
 def test_batch_and_replay(client, url, original):
     a = original.appointment
     start = a.starts_at

@@ -42,7 +42,7 @@ def decrypt_file(src, dst, key=None):
     f = _fernet(key)
     with open(src, "rb") as fin, open(dst, "wb") as fout:
         if fin.read(len(MAGIC)) != MAGIC:
-            raise BackupKeyError("Not a DREAM DENTAL backup file.")
+            raise BackupKeyError("This is not a backup file of this program.")
         while header := fin.read(4):
             (length,) = struct.unpack(">I", header)
             try:

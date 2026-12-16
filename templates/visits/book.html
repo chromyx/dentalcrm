@@ -3,7 +3,7 @@
 {% block title %}{% translate "New appointment" %}{% endblock %}
 {% block mobile_title %}{% translate "New appointment" %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'visits:calendar' %}?week={{ day|date:'Y-m-d' }}">← {% translate "Calendar" %}</a></p>
+<p>{% if person and request.GET.next %}<a href="{% url 'people:detail' person.pk %}?tab=visits">← {{ person.display_name }}</a>{% else %}<a href="{% url 'visits:calendar' %}?week={{ day|date:'Y-m-d' }}">← {% translate "Calendar" %}</a>{% endif %}</p>
 <h1>{% translate "New appointment" %}{% if person %}: {{ person.display_name }}{% endif %}</h1>
 {% if person %}
   {% if person.allergies %}<p class="med-alert"><strong>⚠ {% translate "Allergies" %}:</strong> {{ person.allergies }}</p>{% endif %}

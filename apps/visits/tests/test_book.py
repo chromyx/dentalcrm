@@ -80,3 +80,16 @@ def test_calendar_says_whose_patient_it_is(client, django_user_model):
     assert "patient of Eda Jemin" in week and 'class="cal-key"' in week
     day_view = client.get(reverse("visits:calendar"), {"day": "1", "week": day.isoformat()}).content.decode()
     assert "patient of Eda Jemin" in day_view
+
+
+def test_booking_from_the_chart_goes_back_to_the_chart_and_nowhere_else(client, django_user_model):
+    client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
+    arta = Person.objects.create(first_name="Arta", last_name="Kthimi")
+    make_patient(arta)
+    chart = reverse("people:detail", args=[arta.pk]) + "?tab=visits"
+    link = re.search(r'href="([^"]*appointments/book/[^"]*)"', client.get(chart).content.decode()).group(1).replace("&amp;", "&")
+    day, doctor = timezone.localdate() + timedelta(days=7), Doctor.objects.get(name="Gelda Lilo")
+    data = {"doctor": doctor.pk, "starts_at": f"{day}T11:30", "duration_minutes": "30", "what": ""}
+    assert client.post(link, data).url == chart
+    away = client.post(reverse("visits:book") + f"?person={arta.pk}&next=https://evil.example/", {**data, "starts_at": f"{day}T15:30"})
+    assert away.url.startswith(reverse("visits:calendar"))

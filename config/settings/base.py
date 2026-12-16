@@ -274,5 +274,7 @@ DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV") if env("DREAM_PREVENTIV", default=
 KARTELA_PUBLIC_ORIGIN = (env("KARTELA_PUBLIC_ORIGIN", default="") or (
     "https://" + DREAM_HOST if DREAM_PREVENTIV and DREAM_HOST in ALLOWED_HOSTS else ""
 )).strip().rstrip("/")
+# A copy made for another clinic (new_clinic gives it the panel's key), or the panel itself: never starts with DREAM's data
+OTHER_CLINIC = bool(KARTELA_CONTROL_KEY or KARTELA_OPERATOR_ID) and not DREAM_PREVENTIV
 WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", default="")
 WHATSAPP_VERIFY_TOKEN = env("WHATSAPP_VERIFY_TOKEN", default="")
