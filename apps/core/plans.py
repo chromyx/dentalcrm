@@ -278,8 +278,8 @@ def retry_pending(now=None):
     if not settings.KARTELA_OPERATOR:
         return result
     now = now or timezone.now()
-    for clinic in ManagedClinic.objects.filter(archived_at=None).exclude(plan=""):
-        if not (clinic.package_pending or clinic.trial_pending):
+    for clinic in ManagedClinic.objects.filter(archived_at=None).exclude(plan="", pilot_pending=False):
+        if not (clinic.package_pending or clinic.trial_pending or clinic.pilot_pending):
             continue
         if clinic.sync_attempts and clinic.last_sync_at and \
                 now - clinic.last_sync_at < timedelta(minutes=wait_minutes(clinic.sync_attempts)):
@@ -290,6 +290,8 @@ def retry_pending(now=None):
                 sync(clinic.pk)
             if clinic.trial_pending:
                 send_trial(clinic.pk)
+            if clinic.pilot_pending:  # last: an older copy that does not know pilots still gets its package
+                send_pilot(clinic.pk)
         except (control.ControlError, ManagedClinic.DoesNotExist):
             result["failed"] += 1
         else:
@@ -314,4 +316,40 @@ def send_trial(pk):
         if clinic.trial_pending and clinic.trial_until == sent:  # not if the date was changed meanwhile
             clinic.trial_pending, clinic.last_sync_error, clinic.sync_attempts = False, "", 0
             clinic.save(update_fields=["trial_pending", "last_sync_error", "sync_attempts"])
+    return clinic
+
+
+def send_pilot(pk):
+    """Send a clinic's free pilot and review date; confirmed only when the copy repeats them."""
+    from . import control
+
+    clinic = ManagedClinic.objects.get(pk=pk, archived_at=None)
+    sent = (clinic.free_pilot, clinic.pilot_review_on)
+    if not sent[0]:
+        raise control.ControlError("no free pilot to send")  # ending one is never sent by itself: end_pilot
+    try:
+        control.push_pilot(clinic, *sent)
+    except control.ControlError as exc:
+        _failed(pk, exc)
+        raise
+    with transaction.atomic():
+        clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
+        if clinic.pilot_pending and (clinic.free_pilot, clinic.pilot_review_on) == sent:  # not if changed meanwhile
+            clinic.pilot_pending, clinic.last_sync_error, clinic.sync_attempts = False, "", 0
+            clinic.save(update_fields=["pilot_pending", "last_sync_error", "sync_attempts"])
+    return clinic
+
+
+def end_pilot(pk, paid_until):
+    """The operator starts charging this clinic: the pilot ends and its paid-until date is set in the same step, so a
+    trial or paid date that ran out during the pilot never pauses it at once. Only while the copy answers: without its
+    confirmation the clinic stays free on the panel, and nothing is tried again by itself."""
+    from . import control
+
+    clinic = ManagedClinic.objects.get(pk=pk, archived_at=None)
+    control.push_pilot(clinic, False, None, paid_until=paid_until)
+    with transaction.atomic():
+        clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
+        clinic.free_pilot, clinic.pilot_review_on, clinic.pilot_pending = False, None, False
+        clinic.save(update_fields=["free_pilot", "pilot_review_on", "pilot_pending"])
     return clinic

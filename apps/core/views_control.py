@@ -48,7 +48,8 @@ def control_status(request):
 @_keyed
 @require_POST
 def control_paid_until(request):
-    """The paid-until date and (P2f) the trial end. A field that is not sent stays as it is; an empty one is cleared."""
+    """The paid-until date, (P2f) the trial end and the free pilot with its review date. A field that is not sent stays
+    as it is; an empty date is cleared. All of it at once or nothing."""
     dates = {}
     for field in ("paid_until", "trial_until"):
         if field not in request.POST:
@@ -59,11 +60,24 @@ def control_paid_until(request):
             dates[field] = date.fromisoformat(value) if value else None
         except ValueError:
             return JsonResponse({"error": f"{field} must be YYYY-MM-DD"}, status=400)
-    if dates["paid_until"] is control.KEEP and dates["trial_until"] is control.KEEP:
+    pilot = control.KEEP
+    if "free_pilot" in request.POST or "pilot_review_on" in request.POST:
+        free, value = request.POST.get("free_pilot"), request.POST.get("pilot_review_on", "").strip()
+        try:
+            pilot = {"1": True, "0": False}[free], date.fromisoformat(value) if value else None
+        except (KeyError, ValueError):
+            return JsonResponse({"error": "free_pilot must be 1 or 0, pilot_review_on YYYY-MM-DD"}, status=400)
+        if pilot[1] and not pilot[0]:
+            return JsonResponse({"error": "a review date needs a free pilot"}, status=400)
+    if all(v is control.KEEP for v in (*dates.values(), pilot)):
         return JsonResponse({"error": "nothing to set"}, status=400)
-    now = control.set_paid_until(dates["paid_until"], trial=dates["trial_until"])
+    now = control.set_paid_until(dates["paid_until"], trial=dates["trial_until"], pilot=pilot)
     trial = control.trial_until()
-    return JsonResponse({"paid_until": now.isoformat() if now else None, "trial_until": trial.isoformat() if trial else None})
+    answer = {"paid_until": now.isoformat() if now else None, "trial_until": trial.isoformat() if trial else None}
+    if pilot is not control.KEEP:
+        free, review = control.pilot()
+        answer.update(free_pilot=free, pilot_review_on=review.isoformat() if review else None)
+    return JsonResponse(answer)
 
 
 @_keyed
@@ -117,7 +131,7 @@ def clinics(request):
                     row.last_answer_at = timezone.now()
                     row.save(update_fields=["last_answer_at"])
     return render(request, "core/clinics.html", {"rows": rows, "nav_active": "settings",
-                                                 "grace_days": settings.PAID_GRACE_DAYS})
+                                                 "grace_days": settings.PAID_GRACE_DAYS, "today": timezone.localdate()})
 
 
 @operator_required
@@ -159,6 +173,42 @@ def _set_trial(request, clinic):
     else:
         messages.success(request, _("%(clinic)s: trial until %(date)s.") % {
             "clinic": clinic.name, "date": clinic.trial_until.strftime("%d.%m.%Y") if clinic.trial_until else "-"})
+    return redirect("core:clinics")
+
+
+@operator_required
+@require_POST
+def clinic_pilot(request, pk):
+    """Start or edit one clinic's free pilot (delivered now, and again by itself while the copy is offline), or end it
+    by starting to charge: that needs the tick and a paid-until date, and happens only while the copy answers."""
+    clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
+    charge = request.POST.get("action") == "charge"
+    value = request.POST.get("paid_until" if charge else "pilot_review_on", "").strip()
+    try:
+        day = date.fromisoformat(value) if value else None
+    except ValueError:
+        messages.error(request, _("Choose a date."))
+        return redirect("core:clinics")
+    if charge and (request.POST.get("confirm") != "yes" or day is None or day < timezone.localdate()):
+        messages.error(request, _("To start charging, tick the box and choose a paid-until date that has not passed."))
+        return redirect("core:clinics")
+    try:
+        if charge:
+            plans.end_pilot(pk, day)
+        else:
+            with transaction.atomic():
+                clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
+                clinic.free_pilot, clinic.pilot_review_on, clinic.pilot_pending = True, day, True
+                clinic.save(update_fields=["free_pilot", "pilot_review_on", "pilot_pending"])
+            plans.send_pilot(pk)
+    except control.ControlError as exc:
+        messages.error(request, (_("%(clinic)s did not confirm. It stays a free pilot and nothing is charged: %(reason)s") if charge
+                                 else _("%(clinic)s did not take the free pilot yet, it is sent again by itself: %(reason)s"))
+                       % {"clinic": clinic.name, "reason": exc})
+    else:
+        messages.success(request, (_("%(clinic)s: charging starts. Paid until %(date)s.") % {
+            "clinic": clinic.name, "date": day.strftime("%d.%m.%Y")}) if charge else
+            _("%(clinic)s is a free pilot.") % {"clinic": clinic.name})
     return redirect("core:clinics")
 
 

@@ -36,9 +36,16 @@ def trial_until():
     return Subscription.objects.filter(pk=1).values_list("trial_until", flat=True).first()
 
 
-def set_paid_until(value, trial=KEEP):
-    """Store the date (a date or None = back to PAID_UNTIL), and the trial end when given. Recorded in the History of
-    changes as "system"."""
+def pilot():
+    """(free pilot?, its review date) as set from the platform."""
+    from .models import Subscription
+
+    return Subscription.objects.filter(pk=1).values_list("free_pilot", "pilot_review_on").first() or (False, None)
+
+
+def set_paid_until(value, trial=KEEP, pilot=KEEP):
+    """Store the date (a date or None = back to PAID_UNTIL), the trial end and the free pilot (free?, review date) when
+    given, all at once. Recorded in the History of changes as "system"."""
     from .models import Subscription
 
     with transaction.atomic():
@@ -47,6 +54,8 @@ def set_paid_until(value, trial=KEEP):
             row.paid_until = value
         if trial is not KEEP:
             row.trial_until = trial
+        if pilot is not KEEP:
+            row.free_pilot, row.pilot_review_on = pilot
         row.save()
     return paid_until()
 
@@ -108,7 +117,9 @@ def copy_status(today=None):
         "version": os.environ.get("SOURCE_COMMIT", "")[:7],  # Coolify sets SOURCE_COMMIT on each deploy
         "paid_until": paid.isoformat() if paid else None,
         "trial_until": trial.isoformat() if (trial := trial_until()) else None,
-        "billing_state": billing_state(today)[0],  # trial | paid | due | grace | paused | open (no date: never paused)
+        "free_pilot": pilot()[0],
+        "pilot_review_on": review.isoformat() if (review := pilot()[1]) else None,
+        "billing_state": billing_state(today)[0],  # pilot | trial | paid | due | grace | paused | open (no date: never paused)
         "plan": package["plan"],
         "config_version": package["config_version"],
         "module_overrides": package["module_overrides"],
@@ -205,7 +216,7 @@ def decorate(status):
                                          and type(c.get("ok")) is bool for c in checks)
                                  and REQUIRED_CHECKS <= {c["name"] for c in checks})
     status["red"] = [c["name"] for c in checks if isinstance(c, dict) and c.get("ok") is False and "name" in c]
-    for key in ("paid_until", "billing_date", "trial_until"):
+    for key in ("paid_until", "billing_date", "trial_until", "pilot_review_on"):
         if key in status:  # S1: a missing field stays missing (not read as an explicit "none")
             status[key] = date.fromisoformat(status[key]) if status[key] else None
     if status.get("last_login"):
@@ -240,6 +251,16 @@ def push_trial(clinic, value):
         return date.fromisoformat(answer["trial_until"]) if answer.get("trial_until") else None
     except (TypeError, ValueError) as exc:
         raise ControlError("the copy answered without a trial date") from exc
+
+
+def push_pilot(clinic, free, review, **also):
+    """Set a clinic's free pilot and review date (with `also`: its paid-until date in the same step). ControlError
+    unless the copy repeats exactly what was sent; an older copy that does not know pilots refuses or answers without."""
+    sent = {"free_pilot": free, "pilot_review_on": review.isoformat() if review else None,
+            **{k: v.isoformat() for k, v in also.items()}}
+    answer = _call(clinic, "/kartela/paid-until/", {**{k: v or "" for k, v in sent.items()}, "free_pilot": "1" if free else "0"})
+    if not isinstance(answer, dict) or any(answer.get(k, "missing") != v for k, v in sent.items()):
+        raise ControlError("the copy did not confirm the pilot")
 
 
 def push_package(clinic, package):
@@ -293,7 +314,7 @@ class PlatformBoundary:
             raise Http404
         if name in {"core:home", "clinic:home"} and request.method == "GET":
             return redirect("core:clinics")
-        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package",
+        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package", "core:clinic_pilot",
                         "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps",
                         "core:clinic_provisioned", "core:clinic_identity"}:
             raise Http404

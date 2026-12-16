@@ -3015,6 +3015,36 @@ SQ.update({  # ID7 lab and scanner recovery, operator last answer
     "It has never answered as the confirmed installation.": "Nuk është përgjigjur kurrë si instalimi i konfirmuar.",
 })
 
+SQ.update({  # free pilot per clinic (2026-12-16)
+    "free pilot": "pilot falas",
+    "Free pilot": "Pilot falas",
+    "pilot review": "rishikimi i pilotit",
+    "Free until you start charging this clinic yourself. No date pauses it.": "Falas derisa ta nisësh vetë pagesën për këtë klinikë. Asnjë datë nuk e ndalon.",
+    "Pilot review date": "Data e rishikimit të pilotit",
+    "Optional: a reminder for you. It never charges or pauses the clinic.": "Opsionale: një kujtesë për ty. Nuk faturon dhe nuk e ndalon kurrë klinikën.",
+    "Choose a free pilot or a trial that ends, not both.": "Zgjidh pilotin falas ose provën me afat, jo të dyja.",
+    "A review date belongs to a free pilot.": "Data e rishikimit vlen vetëm për një pilot falas.",
+    "Free pilot delivered to the copy: no charge and no pause": "Piloti falas arriti te kopja: pa pagesë dhe pa ndalim",
+    "The free pilot is the same on the panel and in the copy": "Piloti falas është njësoj te paneli dhe te kopja",
+    "No free pilot: the copy has none either": "Pa pilot falas: as kopja nuk ka",
+    "To start charging, tick the box and choose a paid-until date that has not passed.": "Për të nisur pagesën, shëno kutinë dhe zgjidh një datë pagese që nuk ka kaluar.",
+    "%(clinic)s did not confirm. It stays a free pilot and nothing is charged: %(reason)s": "%(clinic)s nuk e konfirmoi. Mbetet pilot falas dhe asgjë nuk faturohet: %(reason)s",
+    "%(clinic)s did not take the free pilot yet, it is sent again by itself: %(reason)s": "%(clinic)s nuk e mori ende pilotin falas, dërgohet sërish vetë: %(reason)s",
+    "%(clinic)s: charging starts. Paid until %(date)s.": "%(clinic)s: nis pagesa. E paguar deri më %(date)s.",
+    "%(clinic)s is a free pilot.": "%(clinic)s është pilot falas.",
+    "nothing is charged and no date pauses this clinic until you start charging it": "asgjë nuk faturohet dhe asnjë datë nuk e ndalon këtë klinikë derisa ta nisësh vetë pagesën",
+    "Review": "Rishikimi",
+    "review date passed: nothing changed by itself": "data e rishikimit kaloi: asgjë nuk ndryshoi vetë",
+    "The clinic's copy says something else about the pilot. Save it again.": "Kopja e klinikës thotë diçka tjetër për pilotin. Ruaje sërish.",
+    "The clinic's copy says it is a free pilot, this panel does not.": "Kopja e klinikës thotë se është pilot falas, ky panel jo.",
+    "Save the pilot": "Ruaj pilotin",
+    "Make it a free pilot": "Bëje pilot falas",
+    "Start charging this clinic": "Nis pagesën për këtë klinikë",
+    "End the free pilot of this clinic. After the date above the usual grace and pause rules apply.": "Mbyll pilotin falas të kësaj klinike. Pas datës më sipër vlejnë rregullat e zakonshme të afatit shtesë dhe ndalimit.",
+    "End the pilot and start charging": "Mbyll pilotin dhe nis pagesën",
+    "free pilot, nothing is charged": "pilot falas, asgjë nuk faturohet",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

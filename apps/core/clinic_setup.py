@@ -39,6 +39,11 @@ class NewClinicForm(forms.Form):
     price = forms.DecimalField(label=_("Manual monthly price in EUR"), decimal_places=2, max_digits=8,
                                min_value=Decimal("0"), required=False)
     trial_days = forms.IntegerField(label=_("Free trial (days)"), min_value=0, max_value=90, initial=0)
+    free_pilot = forms.BooleanField(label=_("Free pilot"), required=False,
+                                    help_text=_("Free until you start charging this clinic yourself. No date pauses it."))
+    pilot_review_on = forms.DateField(label=_("Pilot review date"), required=False,
+                                      widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                                      help_text=_("Optional: a reminder for you. It never charges or pauses the clinic."))
     control_key = forms.CharField(label=_("Control key"), required=False, widget=forms.PasswordInput,
                                   help_text=_("Empty = the panel makes one. Or paste KARTELA_CONTROL_KEY from new_clinic."))
 
@@ -60,6 +65,12 @@ class NewClinicForm(forms.Form):
     def clean(self):
         data = super().clean()
         if self.errors:
+            return data
+        if data["free_pilot"] and data["trial_days"]:
+            self.add_error("trial_days", _("Choose a free pilot or a trial that ends, not both."))
+            return data
+        if data["pilot_review_on"] and not data["free_pilot"]:
+            self.add_error("pilot_review_on", _("A review date belongs to a free pilot."))
             return data
         domain = (data["domain"].strip().lower() or f"{data['slug']}.{KARTELA_DOMAIN}").removeprefix("https://").rstrip("/")
         url = f"https://{domain}"
@@ -102,6 +113,7 @@ def _new(data):
         token_encrypted=encrypt(data["control_key"] or secrets.token_urlsafe(32)),
         plan=data["plan"], module_overrides=data["overrides"], monthly_price_eur=data["price"],
         config_version=1, package_requested_at=timezone.now(), trial_until=trial, trial_pending=bool(trial),
+        free_pilot=data["free_pilot"], pilot_review_on=data["pilot_review_on"], pilot_pending=data["free_pilot"],
         language=data["language"], currency=data["currency"], admin_username=data["admin_username"].strip(),
         admin_email=data["admin_email"], contact=data["contact"].strip())
 
@@ -120,6 +132,8 @@ def steps(clinic):
     if clinic.trial_until:
         automatic.append((_("Free trial until %(d)s delivered to the copy") % {"d": clinic.trial_until.strftime("%d.%m.%Y")},
                           not clinic.trial_pending))
+    if clinic.free_pilot:
+        automatic.append((_("Free pilot delivered to the copy: no charge and no pause"), not clinic.pilot_pending))
     manual = [
         _("On the computer: python manage.py new_clinic %(slug)s --domain %(domain)s --owner %(owner)s --plan %(plan)s")
         % {"slug": slug, "domain": domain, "owner": clinic.admin_username or "owner", "plan": clinic.plan},
@@ -150,7 +164,7 @@ def steps(clinic):
 FRESH_ANSWER = timedelta(minutes=10)
 FRESH_BACKUP = timedelta(hours=26)
 REQUIRED_CHECKS = {"Backups", "Restore test"}  # every copy reports both (system_check.check_connections)
-ACTIVE_BILLING = {"trial", "paid", "due", "open"}  # not grace or paused (subscription.state); "open" = no date set
+ACTIVE_BILLING = {"pilot", "trial", "paid", "due", "open"}  # not grace or paused (subscription.state); "open" = no date set
 STAGES = {"registered": _("Registered"), "provisioned": _("Provisioned"), "verified": _("Verified"),
           "ready": _("Ready")}
 
@@ -189,7 +203,13 @@ def readiness(clinic, st, now=None):
     # the field must be there: an explicit null means "no trial", a missing one is not an answer
     trial_ok = ("trial_until" in st and not clinic.trial_pending
                 and trial_seen == (clinic.trial_until.isoformat() if clinic.trial_until else None))
+    review = st.get("pilot_review_on")
+    pilot_ok = (not clinic.pilot_pending and st.get("free_pilot", False) is clinic.free_pilot
+                and (review.isoformat() if hasattr(review, "isoformat") else review)
+                == (clinic.pilot_review_on.isoformat() if clinic.pilot_review_on else None))
     ready_checks = [
+        (_("The free pilot is the same on the panel and in the copy") if clinic.free_pilot else
+         _("No free pilot: the copy has none either"), pilot_ok),
         (_("The current package (v%(v)s) is confirmed by the copy") % {"v": clinic.config_version},
          bool(clinic.plan) and not clinic.package_pending and st.get("applied") is True),
         (_("The trial date is confirmed by the copy") if clinic.trial_until else _("No trial: the copy has none either"),
@@ -218,4 +238,4 @@ def readiness(clinic, st, now=None):
         stage = "ready"
     mismatch = bool(clinic.installation_id and reported and reported != clinic.installation_id)
     return {"stage": stage, "label": STAGES[stage], "checks": checks, "answer_ok": answer_ok, "reported": reported,
-            "mismatch": mismatch}
+            "mismatch": mismatch, "pilot_ok": pilot_ok}

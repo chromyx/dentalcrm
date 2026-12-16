@@ -3135,6 +3135,36 @@ IT.update({  # ID7 lab and scanner recovery, operator last answer
     "It has never answered as the confirmed installation.": "Non ha mai risposto come installazione confermata.",
 })
 
+IT.update({  # free pilot per clinic (2026-12-16)
+    "free pilot": "pilota gratuito",
+    "Free pilot": "Pilota gratuito",
+    "pilot review": "revisione del pilota",
+    "Free until you start charging this clinic yourself. No date pauses it.": "Gratis finché non inizi tu a far pagare questa clinica. Nessuna data la mette in pausa.",
+    "Pilot review date": "Data di revisione del pilota",
+    "Optional: a reminder for you. It never charges or pauses the clinic.": "Facoltativa: un promemoria per te. Non addebita nulla e non mette in pausa la clinica.",
+    "Choose a free pilot or a trial that ends, not both.": "Scegli un pilota gratuito o una prova con scadenza, non entrambi.",
+    "A review date belongs to a free pilot.": "La data di revisione vale solo per un pilota gratuito.",
+    "Free pilot delivered to the copy: no charge and no pause": "Pilota gratuito consegnato alla copia: nessun addebito e nessuna pausa",
+    "The free pilot is the same on the panel and in the copy": "Il pilota gratuito è uguale nel pannello e nella copia",
+    "No free pilot: the copy has none either": "Nessun pilota gratuito: neanche nella copia",
+    "To start charging, tick the box and choose a paid-until date that has not passed.": "Per iniziare a far pagare, spunta la casella e scegli una data di pagamento non ancora passata.",
+    "%(clinic)s did not confirm. It stays a free pilot and nothing is charged: %(reason)s": "%(clinic)s non ha confermato. Resta un pilota gratuito e nulla viene addebitato: %(reason)s",
+    "%(clinic)s did not take the free pilot yet, it is sent again by itself: %(reason)s": "%(clinic)s non ha ancora ricevuto il pilota gratuito, verrà inviato di nuovo da solo: %(reason)s",
+    "%(clinic)s: charging starts. Paid until %(date)s.": "%(clinic)s: inizia il pagamento. Pagato fino al %(date)s.",
+    "%(clinic)s is a free pilot.": "%(clinic)s è un pilota gratuito.",
+    "nothing is charged and no date pauses this clinic until you start charging it": "nulla viene addebitato e nessuna data mette in pausa questa clinica finché non inizi a farla pagare",
+    "Review": "Revisione",
+    "review date passed: nothing changed by itself": "data di revisione passata: nulla è cambiato da solo",
+    "The clinic's copy says something else about the pilot. Save it again.": "La copia della clinica dice altro sul pilota. Salvalo di nuovo.",
+    "The clinic's copy says it is a free pilot, this panel does not.": "La copia della clinica dice che è un pilota gratuito, questo pannello no.",
+    "Save the pilot": "Salva il pilota",
+    "Make it a free pilot": "Rendila un pilota gratuito",
+    "Start charging this clinic": "Inizia a far pagare questa clinica",
+    "End the free pilot of this clinic. After the date above the usual grace and pause rules apply.": "Termina il pilota gratuito di questa clinica. Dopo la data qui sopra valgono le normali regole di tolleranza e pausa.",
+    "End the pilot and start charging": "Termina il pilota e inizia a far pagare",
+    "free pilot, nothing is charged": "pilota gratuito, nessun addebito",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

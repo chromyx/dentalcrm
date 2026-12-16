@@ -2303,3 +2303,30 @@ dhe çelësi i gabuar i kopjes ("Wrong encryption key").
 4. Ofruesi i SMS (propozuar GatewayAPI.eu), numri testues i Meta, serveri i e-mailit.
 5. U1: emri i hyrjes "Financat" për recepsionin, pagesa me pesë klikime, dy hyrjet e vizitës. Nuk u prekën.
 6. Bashkimi me `main` dhe data e lëshimit (`LESHIMI_PILOT.md`).
+
+## 2026-12-16 · Piloti falas për çdo klinikë · Claude → Codex · **Ready for Codex verification**
+Commit lokal mbi `a71db0a`. **Migrim i ri:** `core 0030_free_pilot`. Vendimi: `../Kartela_Pilot_Decisions.md`. Pa push, faturim ose dërgim real.
+
+**Si punon**
+- Paneli → Klinikë e re, ose karta e klinikës: "Pilot falas", me datë rishikimi opsionale. Piloti vjen para çdo date: asnjë kujtesë, paralajmërim ose ndalim.
+  Data e rishikimit nuk bën asgjë vetë; kur kalon, paneli shkruan "asgjë nuk ndryshoi vetë".
+- Mbyllet vetëm me "Nis pagesën për këtë klinikë": kutia e konfirmimit dhe një datë "Paguar deri më" që nuk ka kaluar. Të dyja shkojnë bashkë te kopja,
+  që një provë e skaduar gjatë pilotit të mos e ndalë menjëherë. Pa përgjigje nga kopja klinika mbetet falas dhe mbyllja nuk provohet vetë sërish.
+- Kopja e përsërit atë që mori; paneli e shënon të konfirmuar vetëm kur përputhet, dhe e tregon kur të dyja nuk thonë njësoj. Klinika sheh "pilot falas, asgjë nuk faturohet" në vend të çmimit.
+- Vetëm operatori. Ndryshimet janë në historik te paneli (operatori) dhe te kopja. Mbrojtja e instalimit të konfirmuar vlen edhe këtu.
+- Klinikat pa pilot: rregullat e pagesës dhe provës si më parë; përgjigjja e kopjes për to është e pandryshuar.
+
+**Kontrollet** (projekti i veçuar `kartela-freepilot`, nga `../rehearsal-id1-id4`)
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `pytest apps/core/tests/test_free_pilot.py apps/core/tests/test_p2f.py apps/core/tests/test_control.py apps/core/tests/test_s1_onboarding.py apps/core/tests/test_security.py apps/core/tests/test_subscription.py` me `makemigrations --check` | **95 kaluan** (14 të reja), pa ndryshime | `out/claude-freepilot-focused.log` |
+| `pytest e2e/test_free_pilot.py e2e/test_s1_operator.py` | **8 kaluan**: SQ/IT/EN × 390/1280 px | `out/claude-freepilot-e2e.log`, `out/claude-freepilot-shots/` |
+
+Nuk u përsërit staging me instalime të ndara; klinika e simuluar përgjigjet brenda të njëjtit proces.
+
+**Mangësi të dokumentuara, të pandërtuara**
+- **Importi dhe balancat fillestare:** paradhënia shkruhet vetëm si shënim dhe borxhi si vizitë e kryer (`apps/people/importer.py`), ndaj hyn te prodhimi dhe raportet.
+  Duhen balanca fillestare të ndara dhe një pasqyrë rresht për rresht: krijohet, plotësohet, anashkalohet, mbahet, me arsyen.
+- **Pagesa e doktorëve (vetëm pamje paraprake):** vendimi i pronarit (16 dhjetor, për më vonë): doktori merr **punën e vet pa kostot që i takojnë asaj, ose pagë; kurrë përqindje**.
+  Pamja e sotme (`finance/agreements.py`, metodat "Percentage…") nuk përputhet me këtë dhe nuk duhet ndezur. Zëvendëson shembullin me 30% te `Kartela_Pilot_Decisions.md`. ID8 nuk ka nisur.
+- **Mbështetja:** ka vetëm shënimet "Shënim për Kartelën". Nuk regjistrohen minutat e ngritjes, trajnimit dhe mbështetjes, as kostot për klinikë.

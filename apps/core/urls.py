@@ -33,6 +33,7 @@ urlpatterns = [
     path("settings/clinics/<int:pk>/provisioned/", views_control.clinic_provisioned, name="clinic_provisioned"),  # S1
     path("settings/clinics/<int:pk>/identity/", views_control.clinic_identity, name="clinic_identity"),  # S1
     path("settings/clinics/<int:pk>/paid-until/", views_control.clinic_paid_until, name="clinic_paid_until"),
+    path("settings/clinics/<int:pk>/pilot/", views_control.clinic_pilot, name="clinic_pilot"),
     path("settings/clinics/<int:pk>/package/", views_control.clinic_package, name="clinic_package"),
     path("settings/clinics/<int:pk>/package/sync/", views_control.clinic_package_sync, name="clinic_package_sync"),
     path("settings/clinics/<int:pk>/archive/", views_control.clinic_archive, name="clinic_archive"),

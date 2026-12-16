@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 18:22+0100\n"
+"POT-Creation-Date: 2026-12-16 19:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -346,7 +346,7 @@ msgid "services"
 msgstr "shërbimet"
 
 #: apps/catalogue/models.py:110 apps/clinic/models.py:32
-#: apps/clinic/models.py:49 apps/core/models.py:173
+#: apps/clinic/models.py:49 apps/core/models.py:176
 #: apps/marketing/models.py:147 apps/people/models.py:22
 msgid "name"
 msgstr "emri"
@@ -604,7 +604,7 @@ msgstr "Shkruani emrin e pacientit."
 msgid "last name"
 msgstr "mbiemri"
 
-#: apps/clinic/forms.py:117 apps/core/models.py:77 apps/people/forms.py:121
+#: apps/clinic/forms.py:117 apps/core/models.py:78 apps/people/forms.py:121
 #: apps/people/models.py:44
 msgid "phone"
 msgstr "telefoni"
@@ -1840,7 +1840,7 @@ msgid "Check patient confirmation and slot availability."
 msgstr "Verifiko konfirmimin e pacientit dhe nëse orari është i lirë."
 
 #: apps/core/clinic_setup.py:29 apps/finance/models.py:330
-#: templates/core/clinics.html:93
+#: templates/core/clinics.html:111
 msgid "Clinic"
 msgstr "Klinika"
 
@@ -1852,7 +1852,7 @@ msgstr "Emër i shkurtër"
 msgid "e.g. smile: smile.kartela.al, buckets smile-…"
 msgstr "p.sh. smile: smile.kartela.al, kova smile-…"
 
-#: apps/core/clinic_setup.py:31 templates/core/clinics.html:94
+#: apps/core/clinic_setup.py:31 templates/core/clinics.html:112
 #: templates/documents/paper_file_review.html:87
 #: templates/people/person_detail.html:201
 msgid "Address"
@@ -1883,7 +1883,7 @@ msgid "Main currency"
 msgstr "Monedha kryesore"
 
 #: apps/core/clinic_setup.py:38 apps/core/plans.py:43
-#: templates/core/clinics.html:21 templates/core/clinics.html:95
+#: templates/core/clinics.html:21 templates/core/clinics.html:113
 msgid "Requested plan"
 msgstr "Plani i kërkuar"
 
@@ -1895,175 +1895,211 @@ msgstr "Çmimi mujor i dakordësuar në euro"
 msgid "Free trial (days)"
 msgstr "Provë falas (ditë)"
 
-#: apps/core/clinic_setup.py:42 templates/core/clinic_steps.html:44
-#: templates/core/clinics.html:97
+#: apps/core/clinic_setup.py:42 templates/core/clinics.html:65
+msgid "Free pilot"
+msgstr "Pilot falas"
+
+#: apps/core/clinic_setup.py:43
+msgid "Free until you start charging this clinic yourself. No date pauses it."
+msgstr "Falas derisa ta nisësh vetë pagesën për këtë klinikë. Asnjë datë nuk e ndalon."
+
+#: apps/core/clinic_setup.py:44 templates/core/clinics.html:71
+msgid "Pilot review date"
+msgstr "Data e rishikimit të pilotit"
+
+#: apps/core/clinic_setup.py:46
+msgid "Optional: a reminder for you. It never charges or pauses the clinic."
+msgstr "Opsionale: një kujtesë për ty. Nuk faturon dhe nuk e ndalon kurrë klinikën."
+
+#: apps/core/clinic_setup.py:47 templates/core/clinic_steps.html:44
+#: templates/core/clinics.html:115
 msgid "Control key"
 msgstr "Çelësi i kontrollit"
 
-#: apps/core/clinic_setup.py:43
+#: apps/core/clinic_setup.py:48
 msgid ""
 "Empty = the panel makes one. Or paste KARTELA_CONTROL_KEY from new_clinic."
 msgstr "Bosh = e krijon paneli. Ose ngjit KARTELA_CONTROL_KEY nga new_clinic."
 
-#: apps/core/clinic_setup.py:49 apps/core/plans.py:52
+#: apps/core/clinic_setup.py:54 apps/core/plans.py:52
 msgid "Plan default"
 msgstr "Sipas paketës"
 
-#: apps/core/clinic_setup.py:49 apps/core/plans.py:52
+#: apps/core/clinic_setup.py:54 apps/core/plans.py:52
 #: templates/core/package.html:14
 msgid "Enabled"
 msgstr "Aktivizuar"
 
-#: apps/core/clinic_setup.py:49 apps/core/plans.py:52
+#: apps/core/clinic_setup.py:54 apps/core/plans.py:52
 msgid "Disabled"
 msgstr "Çaktivizuar"
 
-#: apps/core/clinic_setup.py:57
+#: apps/core/clinic_setup.py:62
 msgid "A control key has at least 32 characters."
 msgstr "Çelësi i kontrollit ka të paktën 32 shenja."
 
-#: apps/core/clinic_setup.py:69 apps/core/clinic_setup.py:72
+#: apps/core/clinic_setup.py:70
+msgid "Choose a free pilot or a trial that ends, not both."
+msgstr "Zgjidh pilotin falas ose provën me afat, jo të dyja."
+
+#: apps/core/clinic_setup.py:73
+msgid "A review date belongs to a free pilot."
+msgstr "Data e rishikimit vlen vetëm për një pilot falas."
+
+#: apps/core/clinic_setup.py:80 apps/core/clinic_setup.py:83
 msgid "Write an address such as crm.smileclinic.al."
 msgstr "Shkruani një adresë si crm.smileclinic.al."
 
-#: apps/core/clinic_setup.py:86 apps/core/clinic_setup.py:93
+#: apps/core/clinic_setup.py:97 apps/core/clinic_setup.py:104
 msgid "This short name is already used by another clinic."
 msgstr "Ky emër i shkurtër përdoret nga një klinikë tjetër."
 
-#: apps/core/clinic_setup.py:115
+#: apps/core/clinic_setup.py:127
 msgid "Registered on this panel, with its own control key (stored encrypted)"
 msgstr "E regjistruar në këtë panel, me çelësin e vet të kontrollit (të ruajtur të enkriptuar)"
 
-#: apps/core/clinic_setup.py:116
+#: apps/core/clinic_setup.py:128
 #, python-format
 msgid ""
 "Package v%(v)s (%(plan)s, €%(price)s) delivered and confirmed by the "
 "clinic's copy"
 msgstr "Paketa v%(v)s (%(plan)s, €%(price)s) u dorëzua dhe u konfirmua nga kopja e klinikës"
 
-#: apps/core/clinic_setup.py:121
+#: apps/core/clinic_setup.py:133
 #, python-format
 msgid "Free trial until %(d)s delivered to the copy"
 msgstr "Prova falas deri më %(d)s u dorëzua te kopja"
 
-#: apps/core/clinic_setup.py:124
+#: apps/core/clinic_setup.py:136
+msgid "Free pilot delivered to the copy: no charge and no pause"
+msgstr "Piloti falas arriti te kopja: pa pagesë dhe pa ndalim"
+
+#: apps/core/clinic_setup.py:138
 #, python-format
 msgid ""
 "On the computer: python manage.py new_clinic %(slug)s --domain %(domain)s --"
 "owner %(owner)s --plan %(plan)s"
 msgstr "Në kompjuter: python manage.py new_clinic %(slug)s --domain %(domain)s --owner %(owner)s --plan %(plan)s"
 
-#: apps/core/clinic_setup.py:126
+#: apps/core/clinic_setup.py:140
 #, python-format
 msgid ""
 "In clinics/%(slug)s.env replace KARTELA_CONTROL_KEY with the key below (the "
 "panel's key)"
 msgstr "Te clinics/%(slug)s.env zëvendësoni KARTELA_CONTROL_KEY me çelësin më poshtë (atë të panelit)"
 
-#: apps/core/clinic_setup.py:127
+#: apps/core/clinic_setup.py:141
 #, python-format
 msgid ""
 "Server, Cloudflare R2 and Backblaze B2 buckets, Coolify database and Redis: "
 "steps 1–4 of clinics/%(slug)s.md"
 msgstr "Serveri, kovat Cloudflare R2 dhe Backblaze B2, baza dhe Redis në Coolify: hapat 1–4 te clinics/%(slug)s.md"
 
-#: apps/core/clinic_setup.py:129
+#: apps/core/clinic_setup.py:143
 #, python-format
 msgid "Coolify: paste the .env lines and deploy; DNS: %(domain)s → the server"
 msgstr "Coolify: ngjitni rreshtat e .env dhe publikoni; DNS: %(domain)s → serveri"
 
-#: apps/core/clinic_setup.py:130 templates/core/clinic_steps.html:20
+#: apps/core/clinic_setup.py:144 templates/core/clinic_steps.html:20
 msgid "The server is installed: mark as provisioned"
 msgstr "Serveri është instaluar: shëno si e instaluar"
 
-#: apps/core/clinic_setup.py:131
+#: apps/core/clinic_setup.py:145
 #, python-format
 msgid ""
 "First login: the owner runs ensure_admin as %(owner)s (password typed by the "
 "owner)"
 msgstr "Hyrja e parë: pronari ekzekuton ensure_admin si %(owner)s (fjalëkalimin e shkruan pronari)"
 
-#: apps/core/clinic_setup.py:133
+#: apps/core/clinic_setup.py:147
 #, python-format
 msgid ""
 "Settings → Clinic details: main currency %(currency)s; the team picks "
 "%(language)s on the login page"
 msgstr "Cilësimet → Të dhënat e klinikës: monedha kryesore %(currency)s; ekipi zgjedh %(language)s në faqen e hyrjes"
 
-#: apps/core/clinic_setup.py:135
+#: apps/core/clinic_setup.py:149
 msgid "Settings → System check all green, Backups → Back up now = OK"
 msgstr "Cilësimet → Kontrolli i sistemit krejt jeshil, Kopjet rezervë → Bëj kopje tani = OK"
 
-#: apps/core/clinic_setup.py:154
+#: apps/core/clinic_setup.py:168
 msgid "Registered"
 msgstr "E regjistruar"
 
-#: apps/core/clinic_setup.py:154
+#: apps/core/clinic_setup.py:168
 msgid "Provisioned"
 msgstr "E instaluar"
 
-#: apps/core/clinic_setup.py:154
+#: apps/core/clinic_setup.py:168
 msgid "Verified"
 msgstr "E verifikuar"
 
-#: apps/core/clinic_setup.py:155
+#: apps/core/clinic_setup.py:169
 msgid "Ready"
 msgstr "Gati"
 
-#: apps/core/clinic_setup.py:193
+#: apps/core/clinic_setup.py:211
+msgid "The free pilot is the same on the panel and in the copy"
+msgstr "Piloti falas është njësoj te paneli dhe te kopja"
+
+#: apps/core/clinic_setup.py:212
+msgid "No free pilot: the copy has none either"
+msgstr "Pa pilot falas: as kopja nuk ka"
+
+#: apps/core/clinic_setup.py:213
 #, python-format
 msgid "The current package (v%(v)s) is confirmed by the copy"
 msgstr "Paketa aktuale (v%(v)s) është konfirmuar nga kopja"
 
-#: apps/core/clinic_setup.py:195
+#: apps/core/clinic_setup.py:215
 msgid "The trial date is confirmed by the copy"
 msgstr "Data e provës është konfirmuar nga kopja"
 
-#: apps/core/clinic_setup.py:195
+#: apps/core/clinic_setup.py:215
 msgid "No trial: the copy has none either"
 msgstr "Pa provë: as kopja nuk ka"
 
-#: apps/core/clinic_setup.py:197
+#: apps/core/clinic_setup.py:217
 msgid "The clinic owner has logged in"
 msgstr "Pronari i klinikës ka hyrë"
 
-#: apps/core/clinic_setup.py:198
+#: apps/core/clinic_setup.py:218
 msgid "Billing is active (trial or paid)"
 msgstr "Faturimi është aktiv (provë ose i paguar)"
 
-#: apps/core/clinic_setup.py:200
+#: apps/core/clinic_setup.py:220
 msgid "Background worker"
 msgstr "Procesi në sfond"
 
-#: apps/core/clinic_setup.py:202
+#: apps/core/clinic_setup.py:222
 msgid "Every connection is working, backups and the restore test included"
 msgstr "Çdo lidhje punon, përfshirë kopjet rezervë dhe provën e rikthimit"
 
-#: apps/core/clinic_setup.py:205
+#: apps/core/clinic_setup.py:225
 msgid "A backup succeeded after provisioning, in the last 26 hours"
 msgstr "Një kopje rezervë doli me sukses pas instalimit, në 26 orët e fundit"
 
-#: apps/core/clinic_setup.py:208
+#: apps/core/clinic_setup.py:228
 msgid "Installed and marked as provisioned by hand"
 msgstr "Instaluar dhe shënuar me dorë si e instaluar"
 
-#: apps/core/clinic_setup.py:209
+#: apps/core/clinic_setup.py:229
 msgid "The copy answers now"
 msgstr "Kopja përgjigjet tani"
 
-#: apps/core/clinic_setup.py:210
+#: apps/core/clinic_setup.py:230
 msgid "It answers as the confirmed installation"
 msgstr "Përgjigjet si instalimi i konfirmuar"
 
-#: apps/core/forms.py:16 apps/core/models.py:79
+#: apps/core/forms.py:16 apps/core/models.py:80
 msgid "website"
 msgstr "faqja e internetit"
 
-#: apps/core/forms.py:17 apps/core/models.py:81
+#: apps/core/forms.py:17 apps/core/models.py:82
 msgid "Google Maps link"
 msgstr "Lidhja e Google Maps"
 
-#: apps/core/forms.py:18 apps/core/models.py:82
+#: apps/core/forms.py:18 apps/core/models.py:83
 msgid ""
 "The clinic on Google Maps: reviews and location. Printed as a link at the "
 "end of every preventiv."
@@ -2133,173 +2169,173 @@ msgid ""
 "your changes are still here. Check what changed, then save again."
 msgstr "Dikush tjetër e ruajti këtë pasi e hapët ju. Asgjë e juaja nuk është ruajtur ende: ndryshimet tuaja janë ende këtu. Shikoni çfarë ndryshoi, pastaj ruajeni përsëri."
 
-#: apps/core/models.py:13
+#: apps/core/models.py:14
 msgid "Use a colour like #967E80."
 msgstr "Përdorni një ngjyrë si #967E80."
 
-#: apps/core/models.py:28 templates/people/_duplicates.html:7
+#: apps/core/models.py:29 templates/people/_duplicates.html:7
 msgid "archived"
 msgstr "arkivuar"
 
-#: apps/core/models.py:52
+#: apps/core/models.py:53
 msgid "Records are archived, not deleted. Use archive() instead."
 msgstr "Të dhënat arkivohen, nuk fshihen. Përdorni archive()."
 
-#: apps/core/models.py:61
+#: apps/core/models.py:62
 msgid "sample data"
 msgstr "të dhëna shembull"
 
-#: apps/core/models.py:73
+#: apps/core/models.py:74
 msgid "clinic name"
 msgstr "emri i klinikës"
 
-#: apps/core/models.py:74
+#: apps/core/models.py:75
 msgid "legal / company name"
 msgstr "emri ligjor / i shoqërisë"
 
-#: apps/core/models.py:75
+#: apps/core/models.py:76
 msgid "tax number (NIPT)"
 msgstr "numri tatimor (NIPT)"
 
-#: apps/core/models.py:76 apps/core/models.py:302 apps/people/models.py:61
+#: apps/core/models.py:77 apps/core/models.py:309 apps/people/models.py:61
 msgid "address"
 msgstr "adresa"
 
-#: apps/core/models.py:78 apps/people/forms.py:122 apps/people/models.py:46
+#: apps/core/models.py:79 apps/people/forms.py:122 apps/people/models.py:46
 msgid "email"
 msgstr "email"
 
-#: apps/core/models.py:83
+#: apps/core/models.py:84
 msgid "logo"
 msgstr "logoja"
 
-#: apps/core/models.py:84
+#: apps/core/models.py:85
 msgid "app icon"
 msgstr "ikona e aplikacionit"
 
-#: apps/core/models.py:85
+#: apps/core/models.py:86
 msgid "The picture in the browser tab and on the phone's home screen."
 msgstr "Figura në skedën e shfletuesit dhe në ekranin kryesor të telefonit."
 
-#: apps/core/models.py:86
+#: apps/core/models.py:87
 msgid "warranty PDF"
 msgstr "PDF e garancisë"
 
-#: apps/core/models.py:87
+#: apps/core/models.py:88
 msgid "Added as the last pages of every preventiv PDF."
 msgstr "Shtohet si faqet e fundit të çdo PDF-je preventivi."
 
-#: apps/core/models.py:90
+#: apps/core/models.py:91
 msgid "default phone country"
 msgstr "shteti parazgjedhur i telefonit"
 
-#: apps/core/models.py:91
+#: apps/core/models.py:92
 msgid ""
 "Used when a phone number is typed without +country code. Two letters, e.g. "
 "IT, AL."
 msgstr "Përdoret kur një numër telefoni shkruhet pa +kodin e shtetit. Dy shkronja, p.sh. IT, AL."
 
-#: apps/core/models.py:94
+#: apps/core/models.py:95
 msgid "lead turns red after (days without contact)"
 msgstr "leadi bëhet i kuq pas (ditësh pa kontakt)"
 
-#: apps/core/models.py:95
+#: apps/core/models.py:96
 msgid "On the lead board and the Today page."
 msgstr "Në tabelën e leadeve dhe në faqen Sot."
 
-#: apps/core/models.py:98
+#: apps/core/models.py:99
 msgid "default preventiv currency"
 msgstr "monedha parazgjedhur e preventivit"
 
-#: apps/core/models.py:101
+#: apps/core/models.py:102
 msgid "approximate total shown in"
 msgstr "totali i përafërt tregohet në"
 
-#: apps/core/models.py:103
+#: apps/core/models.py:104
 msgid ""
 "Balances stay apart per currency; this only adds an approximate total, when "
 "every rate is known."
 msgstr "Bilancet mbeten të ndara sipas monedhës; këtu shtohet vetëm një total i përafërt, kur dihet çdo kurs."
 
-#: apps/core/models.py:104
+#: apps/core/models.py:105
 msgid "preventiv validity (days)"
 msgstr "vlefshmëria e preventivit (ditë)"
 
-#: apps/core/models.py:106
+#: apps/core/models.py:107
 msgid "international patients (Leads, Campaigns, Meta)"
 msgstr "pacientë ndërkombëtarë (Leadet, Fushatat, Meta)"
 
-#: apps/core/models.py:107
+#: apps/core/models.py:108
 msgid ""
 "Switch off for a clinic that works only with local patients: Leads and "
 "Campaigns leave the menu."
 msgstr "Fikeni për një klinikë që punon vetëm me pacientë vendas: Leadet dhe Fushatat dalin nga menuja."
 
-#: apps/core/models.py:109
+#: apps/core/models.py:110
 msgid "preventiv reference prefix"
 msgstr "prefiksi i referencës së preventivit"
 
-#: apps/core/models.py:110
+#: apps/core/models.py:111
 msgid ""
 "References look like DDC1026-MF: prefix, month and year, patient initials."
 msgstr "Referencat duken si DDC1026-MF: prefiksi, muaji dhe viti, inicialet e pacientit."
 
-#: apps/core/models.py:113
+#: apps/core/models.py:114
 msgid "follow up a sent preventiv after (days)"
 msgstr "ndiq një preventiv të dërguar pas (ditësh)"
 
-#: apps/core/models.py:114
+#: apps/core/models.py:115
 msgid ""
 "0 = off. Otherwise a follow-up is planned automatically when a preventiv is "
 "marked as sent."
 msgstr "0 = fikur. Përndryshe një ndjekje planifikohet automatikisht kur preventivi shënohet si i dërguar."
 
-#: apps/core/models.py:117
+#: apps/core/models.py:118
 msgid "suggest 'included services' above (EUR)"
 msgstr "sugjero 'shërbime të përfshira' mbi (EUR)"
 
-#: apps/core/models.py:119
+#: apps/core/models.py:120
 msgid ""
 "Only a suggestion when building a preventiv. Nothing is added automatically."
 msgstr "Vetëm sugjerim kur ndërtohet një preventiv. Asgjë nuk shtohet automatikisht."
 
-#: apps/core/models.py:122
+#: apps/core/models.py:123
 msgid "PDF header colour"
 msgstr "ngjyra e kokës së PDF-së"
 
-#: apps/core/models.py:123
+#: apps/core/models.py:124
 msgid "PDF section colour"
 msgstr "ngjyra e seksioneve të PDF-së"
 
-#: apps/core/models.py:124
+#: apps/core/models.py:125
 msgid "PDF total colour"
 msgstr "ngjyra e totalit të PDF-së"
 
-#: apps/core/models.py:125
+#: apps/core/models.py:126
 msgid "show cents on PDFs"
 msgstr "shfaq qindarkat në PDF"
 
-#: apps/core/models.py:127
+#: apps/core/models.py:128
 msgid "doctor pay methods"
 msgstr "mënyrat e pagesës së doktorëve"
 
-#: apps/core/models.py:132 apps/core/models.py:133
+#: apps/core/models.py:133 apps/core/models.py:134
 msgid "clinic settings"
 msgstr "cilësimet e klinikës"
 
-#: apps/core/models.py:174
+#: apps/core/models.py:177
 msgid "colour"
 msgstr "ngjyra"
 
-#: apps/core/models.py:205
+#: apps/core/models.py:208
 msgid "lek per 1 euro"
 msgstr "lek për 1 euro"
 
-#: apps/core/models.py:207 apps/finance/models.py:620
+#: apps/core/models.py:210 apps/finance/models.py:620
 msgid "valid from"
 msgstr "i vlefshëm nga"
 
-#: apps/core/models.py:208 apps/core/models.py:238 apps/finance/forms.py:160
+#: apps/core/models.py:211 apps/core/models.py:241 apps/finance/forms.py:160
 #: apps/finance/forms.py:195 apps/finance/models.py:100
 #: apps/finance/models.py:534 apps/finance/models.py:636
 #: apps/marketing/models.py:98 apps/people/forms.py:37
@@ -2308,39 +2344,48 @@ msgstr "i vlefshëm nga"
 msgid "note"
 msgstr "shënim"
 
-#: apps/core/models.py:235 apps/people/models.py:204
+#: apps/core/models.py:238 apps/people/models.py:204
 msgid "written"
 msgstr "shkruar më"
 
-#: apps/core/models.py:237
+#: apps/core/models.py:240
 msgid "page"
 msgstr "faqja"
 
-#: apps/core/models.py:240
+#: apps/core/models.py:243
 msgid "handled"
 msgstr "zgjidhur"
 
-#: apps/core/models.py:253
+#: apps/core/models.py:256
 msgid "paid until"
 msgstr "paguar deri më"
 
-#: apps/core/models.py:255
+#: apps/core/models.py:258
 msgid "trial until"
 msgstr "provë deri më"
 
-#: apps/core/models.py:259
+#: apps/core/models.py:261 apps/core/models.py:327
+#: templates/core/clinics.html:56
+msgid "free pilot"
+msgstr "pilot falas"
+
+#: apps/core/models.py:262 apps/core/models.py:328
+msgid "pilot review"
+msgstr "rishikimi i pilotit"
+
+#: apps/core/models.py:266
 msgid "Kartela subscription"
 msgstr "abonimi Kartela"
 
-#: apps/core/models.py:287
+#: apps/core/models.py:294
 msgid "Kartela package"
 msgstr "Paketa e Kartelës"
 
-#: apps/core/models.py:301
+#: apps/core/models.py:308
 msgid "clinic"
 msgstr "klinika"
 
-#: apps/core/models.py:302
+#: apps/core/models.py:309
 msgid "e.g. https://smile.kartela.al"
 msgstr "p.sh. https://smile.kartela.al"
 
@@ -2497,12 +2542,12 @@ msgstr "Paketa nuk është e vlefshme."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s kërkon %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:293
-#: apps/core/views_control.py:303
+#: apps/core/plans.py:74 apps/core/views_control.py:345
+#: apps/core/views_control.py:355
 msgid "The package changed. Review it again."
 msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
 
-#: apps/core/subscription.py:92 templates/base.html:59
+#: apps/core/subscription.py:99 templates/base.html:59
 msgid "Kartela is paused. You can view existing patients."
 msgstr "Kartela është në pauzë. Mund të shikoni pacientët ekzistues."
 
@@ -2510,103 +2555,134 @@ msgstr "Kartela është në pauzë. Mund të shikoni pacientët ekzistues."
 msgid "The login page had been open too long. Please log in again."
 msgstr "Faqja e hyrjes ishte e hapur shumë gjatë. Ju lutem hyni përsëri."
 
-#: apps/core/views_control.py:106
+#: apps/core/views_control.py:120
 msgid "Clinic added."
 msgstr "Klinika u shtua."
 
-#: apps/core/views_control.py:108
+#: apps/core/views_control.py:122
 msgid "Write the clinic's name, its address (https://…) and its control key."
 msgstr "Shkruani emrin e klinikës, adresën e saj (https://…) dhe çelësin e kontrollit."
 
-#: apps/core/views_control.py:131 apps/core/views_control.py:148
+#: apps/core/views_control.py:147 apps/core/views_control.py:164
+#: apps/core/views_control.py:190
 msgid "Choose a date."
 msgstr "Zgjidhni një datë."
 
-#: apps/core/views_control.py:136
+#: apps/core/views_control.py:152
 #, python-format
 msgid "%(clinic)s did not take the date: %(reason)s"
 msgstr "%(clinic)s nuk e mori datën: %(reason)s"
 
-#: apps/core/views_control.py:138
+#: apps/core/views_control.py:154
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s tani është paguar deri më %(date)s."
 
-#: apps/core/views_control.py:155
+#: apps/core/views_control.py:171
 #, python-format
 msgid ""
 "%(clinic)s did not take the trial date yet, it is sent again by itself: "
 "%(reason)s"
 msgstr "%(clinic)s nuk e mori ende datën e provës, ajo dërgohet përsëri vetë: %(reason)s"
 
-#: apps/core/views_control.py:158
+#: apps/core/views_control.py:174
 #, python-format
 msgid "%(clinic)s: trial until %(date)s."
 msgstr "%(clinic)s: provë deri më %(date)s."
 
-#: apps/core/views_control.py:168
+#: apps/core/views_control.py:193
+msgid ""
+"To start charging, tick the box and choose a paid-until date that has not "
+"passed."
+msgstr "Për të nisur pagesën, shëno kutinë dhe zgjidh një datë pagese që nuk ka kaluar."
+
+#: apps/core/views_control.py:205
+#, python-format
+msgid ""
+"%(clinic)s did not confirm. It stays a free pilot and nothing is charged: "
+"%(reason)s"
+msgstr "%(clinic)s nuk e konfirmoi. Mbetet pilot falas dhe asgjë nuk faturohet: %(reason)s"
+
+#: apps/core/views_control.py:206
+#, python-format
+msgid ""
+"%(clinic)s did not take the free pilot yet, it is sent again by itself: "
+"%(reason)s"
+msgstr "%(clinic)s nuk e mori ende pilotin falas, dërgohet sërish vetë: %(reason)s"
+
+#: apps/core/views_control.py:209
+#, python-format
+msgid "%(clinic)s: charging starts. Paid until %(date)s."
+msgstr "%(clinic)s: nis pagesa. E paguar deri më %(date)s."
+
+#: apps/core/views_control.py:211
+#, python-format
+msgid "%(clinic)s is a free pilot."
+msgstr "%(clinic)s është pilot falas."
+
+#: apps/core/views_control.py:220
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s u hoq nga faqja e kontrollit (kopja e saj vazhdon të punojë)."
 
-#: apps/core/views_control.py:182
+#: apps/core/views_control.py:234
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s nuk e konfirmoi paketën, mbetet në pritje: %(reason)s"
 
-#: apps/core/views_control.py:185
+#: apps/core/views_control.py:237
 #, python-format
 msgid ""
 "%(clinic)s received package v%(version)s. Access may change immediately."
 msgstr "%(clinic)s mori paketën v%(version)s. Aksesi mund të ndryshojë menjëherë."
 
-#: apps/core/views_control.py:203
+#: apps/core/views_control.py:255
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s u regjistrua. Paketa dërgohet vetë sapo kopja e saj të përgjigjet."
 
-#: apps/core/views_control.py:206
+#: apps/core/views_control.py:258
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s ekzistonte: asgjë nuk u krijua dy herë."
 
-#: apps/core/views_control.py:239
+#: apps/core/views_control.py:291
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s u shënua si e instaluar."
 
-#: apps/core/views_control.py:254
+#: apps/core/views_control.py:306
 msgid "The page is out of date. Check the installation again."
 msgstr "Faqja është e vjetër. Kontrolloni sërish instalimin."
 
-#: apps/core/views_control.py:263
+#: apps/core/views_control.py:315
 msgid "This installation was already confirmed."
 msgstr "Ky instalim ishte konfirmuar tashmë."
 
-#: apps/core/views_control.py:265
+#: apps/core/views_control.py:317
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Për këtë klinikë është konfirmuar tashmë një instalim tjetër. Asgjë nuk ndryshoi."
 
-#: apps/core/views_control.py:267
+#: apps/core/views_control.py:319
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "Kopja nuk u përgjigj me instalimin që patë. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:269 apps/core/views_control.py:276
+#: apps/core/views_control.py:321 apps/core/views_control.py:328
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Ky instalim është konfirmuar tashmë për një klinikë tjetër. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:278
+#: apps/core/views_control.py:330
 msgid "Installation confirmed."
 msgstr "Instalimi u konfirmua."
 
-#: apps/core/views_control.py:295
+#: apps/core/views_control.py:347
 msgid "Package request saved. No charge was made."
 msgstr "Kërkesa për paketën u ruajt. Nuk u krye asnjë pagesë."
 
@@ -6662,7 +6738,7 @@ msgid "Quick navigation"
 msgstr "Lëvizje e shpejtë"
 
 #: templates/base.html:80 templates/catalogue/service_list.html:15
-#: templates/core/clinics.html:98
+#: templates/core/clinics.html:116
 msgid "Add"
 msgstr "Shto"
 
@@ -7972,7 +8048,7 @@ msgid "It has never answered as the confirmed installation."
 msgstr "Nuk është përgjigjur kurrë si instalimi i konfirmuar."
 
 #: templates/core/clinic_new.html:5 templates/core/clinic_new.html:9
-#: templates/core/clinics.html:85
+#: templates/core/clinics.html:103
 msgid "New clinic"
 msgstr "Klinikë e re"
 
@@ -8033,7 +8109,8 @@ msgstr "Instalimi i konfirmuar"
 msgid "Done by the panel"
 msgstr "Bërë nga paneli"
 
-#: templates/core/clinic_steps.html:33 templates/core/clinics.html:75
+#: templates/core/clinic_steps.html:33 templates/core/clinics.html:67
+#: templates/core/clinics.html:93
 msgid "on its way: tried again by itself"
 msgstr "në rrugë: provohet përsëri vetë"
 
@@ -8200,41 +8277,93 @@ msgstr "kohë shtesë deri më %(d)s"
 msgid "paused"
 msgstr "e ndalur"
 
+#: templates/core/clinics.html:65
+msgid ""
+"nothing is charged and no date pauses this clinic until you start charging it"
+msgstr "asgjë nuk faturohet dhe asnjë datë nuk e ndalon këtë klinikë derisa ta nisësh vetë pagesën"
+
 #: templates/core/clinics.html:66
+msgid "Review"
+msgstr "Rishikimi"
+
+#: templates/core/clinics.html:66
+msgid "review date passed: nothing changed by itself"
+msgstr "data e rishikimit kaloi: asgjë nuk ndryshoi vetë"
+
+#: templates/core/clinics.html:68
+msgid "The clinic's copy says something else about the pilot. Save it again."
+msgstr "Kopja e klinikës thotë diçka tjetër për pilotin. Ruaje sërish."
+
+#: templates/core/clinics.html:69
+msgid "The clinic's copy says it is a free pilot, this panel does not."
+msgstr "Kopja e klinikës thotë se është pilot falas, ky panel jo."
+
+#: templates/core/clinics.html:71 templates/finance/_field.html:2
+#: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
+#: templates/people/log_contact.html:18 templates/people/log_contact.html:24
+#: templates/people/person_form.html:18 templates/quotations/version.html:73
+#: templates/quotations/version.html:88 templates/quotations/version.html:92
+#: templates/quotations/version.html:129 templates/visits/visit_form.html:81
+msgid "optional"
+msgstr "jo e detyrueshme"
+
+#: templates/core/clinics.html:73
+msgid "Save the pilot"
+msgstr "Ruaj pilotin"
+
+#: templates/core/clinics.html:73
+msgid "Make it a free pilot"
+msgstr "Bëje pilot falas"
+
+#: templates/core/clinics.html:75
+msgid "Start charging this clinic"
+msgstr "Nis pagesën për këtë klinikë"
+
+#: templates/core/clinics.html:77 templates/core/clinics.html:84
 msgid "Paid until"
 msgstr "Paguar deri më"
 
-#: templates/core/clinics.html:68
+#: templates/core/clinics.html:78
+msgid ""
+"End the free pilot of this clinic. After the date above the usual grace and "
+"pause rules apply."
+msgstr "Mbyll pilotin falas të kësaj klinike. Pas datës më sipër vlejnë rregullat e zakonshme të afatit shtesë dhe ndalimit."
+
+#: templates/core/clinics.html:79
+msgid "End the pilot and start charging"
+msgstr "Mbyll pilotin dhe nis pagesën"
+
+#: templates/core/clinics.html:86
 msgid "Set the date"
 msgstr "Vendos datën"
 
-#: templates/core/clinics.html:72
+#: templates/core/clinics.html:90
 msgid "Trial until"
 msgstr "Provë deri më"
 
-#: templates/core/clinics.html:74
+#: templates/core/clinics.html:92
 msgid "Set the trial"
 msgstr "Vendos provën"
 
-#: templates/core/clinics.html:79
+#: templates/core/clinics.html:97
 msgid "Remove from this page"
 msgstr "Hiqe nga kjo faqe"
 
-#: templates/core/clinics.html:83
+#: templates/core/clinics.html:101
 msgid "No other clinic yet: add the first one below."
 msgstr "Ende asnjë klinikë tjetër: shtoni të parën më poshtë."
 
-#: templates/core/clinics.html:86
+#: templates/core/clinics.html:104
 msgid ""
 "plan, modules, price, trial, owner, address, language and currency, with the "
 "steps still to do by hand"
 msgstr "paketa, modulet, çmimi, prova, pronari, adresa, gjuha dhe monedha, me hapat që mbeten për t'u bërë me dorë"
 
-#: templates/core/clinics.html:89
+#: templates/core/clinics.html:107
 msgid "Add a clinic"
 msgstr "Shto një klinikë"
 
-#: templates/core/clinics.html:90
+#: templates/core/clinics.html:108
 msgid ""
 "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic "
 "writes it into clinics/<name>.env). It is stored encrypted and never shown "
@@ -8475,6 +8604,10 @@ msgstr "Asgjë këtu nuk funksionon ende, ndaj në këtë faqe nuk mund të fute
 #: templates/core/settings.html:10
 msgid "Your Kartela plan"
 msgstr "Paketa juaj Kartela"
+
+#: templates/core/settings.html:10
+msgid "free pilot, nothing is charged"
+msgstr "pilot falas, asgjë nuk faturohet"
 
 #: templates/core/settings.html:10
 msgid "a month"
@@ -9420,15 +9553,6 @@ msgstr "Kthehu te Klinika"
 #: templates/errors/error.html:19
 msgid "Back to Today"
 msgstr "Kthehu te Sot"
-
-#: templates/finance/_field.html:2 templates/partials/form_fields.html:4
-#: templates/people/lead_form.html:15 templates/people/log_contact.html:18
-#: templates/people/log_contact.html:24 templates/people/person_form.html:18
-#: templates/quotations/version.html:73 templates/quotations/version.html:88
-#: templates/quotations/version.html:92 templates/quotations/version.html:129
-#: templates/visits/visit_form.html:81
-msgid "optional"
-msgstr "jo e detyrueshme"
 
 #: templates/finance/_tab.html:3
 msgid "Credit"

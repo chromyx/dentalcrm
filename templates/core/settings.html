@@ -7,7 +7,7 @@
 
 {% if kartela_plan %}
 <section class="card" id="kartela-plan">
-  <h2>{% translate "Your Kartela plan" %}: {{ kartela_plan.plan }} · €{{ kartela_plan.price }} {% translate "a month" %}</h2>
+  <h2>{% translate "Your Kartela plan" %}: {{ kartela_plan.plan }} · {% if kartela_plan.state == "pilot" %}{% translate "free pilot, nothing is charged" %}{% else %}€{{ kartela_plan.price }} {% translate "a month" %}{% endif %}</h2>
   <p class="small">Klinika{% if kartela_plan.modules %}, {{ kartela_plan.modules|join:", " }}{% endif %}</p>
   <p class="small">{% if kartela_plan.state == "trial" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Free trial until {{ d }}.{% endblocktranslate %}
     {% elif kartela_plan.state == "paid" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Paid until {{ d }}.{% endblocktranslate %}

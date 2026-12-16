@@ -256,6 +256,10 @@ class Subscription(models.Model):
     paid_until = models.DateField(_("paid until"), null=True, blank=True)
     # P2f: a free trial until this day (set from the platform); it counts like a paid period, shown as "trial"
     trial_until = models.DateField(_("trial until"), null=True, blank=True)
+    # Free until the operator starts charging this clinic (owner, 2026-12-16): no date pauses or warns meanwhile. The
+    # review date is only a note of when to talk; nothing happens on it.
+    free_pilot = models.BooleanField(_("free pilot"), default=False)
+    pilot_review_on = models.DateField(_("pilot review"), null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -320,6 +324,9 @@ class ManagedClinic(models.Model):
     slug = models.SlugField(max_length=50, unique=True, null=True, blank=True)
     trial_until = models.DateField(null=True, blank=True)
     trial_pending = models.BooleanField(default=False)  # the trial date still has to reach the copy
+    free_pilot = models.BooleanField(_("free pilot"), default=False)  # ended only by "start charging" (control.end_pilot)
+    pilot_review_on = models.DateField(_("pilot review"), null=True, blank=True)  # a note: never charges or pauses
+    pilot_pending = models.BooleanField(default=False)  # the pilot still has to reach the copy
     language = models.CharField(max_length=5, blank=True)
     currency = models.CharField(max_length=3, blank=True)
     admin_username = models.CharField(max_length=150, blank=True)

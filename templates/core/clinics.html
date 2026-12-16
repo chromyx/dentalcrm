@@ -53,7 +53,7 @@
       </ul>{% else %}<p>{% translate "Usage data unavailable." %}</p>{% endif %}
     </details>{% endif %}
     <p>
-      {% if st.billing_state == "trial" %}<span class="pill">{% translate "trial" %}</span>{% elif st.billing_state == "paid" %}<span class="pill">{% translate "paid" %}</span>{% endif %}
+      {% if st.billing_state == "pilot" %}<span class="pill">{% translate "free pilot" %}</span>{% elif st.billing_state == "trial" %}<span class="pill">{% translate "trial" %}</span>{% elif st.billing_state == "paid" %}<span class="pill">{% translate "paid" %}</span>{% endif %}
       {% if st.trial_until %}{% blocktranslate with d=st.trial_until|date:"d.m.Y" %}Trial until {{ d }}{% endblocktranslate %} · {% endif %}
       {% if st.paid_until %}{% blocktranslate with d=st.paid_until|date:"d.m.Y" %}Paid until {{ d }}{% endblocktranslate %}{% else %}{% translate "No paid-until date: never paused" %}{% endif %}
       {% if st.billing == "due" %}<span class="pill">{% translate "renewal due" %}</span>
@@ -61,6 +61,24 @@
       {% elif st.billing == "paused" %}<span class="pill" style="background:#fee2e2;color:#991b1b">{% translate "paused" %}</span>{% endif %}
     </p>
   {% endif %}
+  <div class="card" style="margin:10px 0" data-pilot="{{ clinic.free_pilot|yesno:'on,off' }}">
+    {% if clinic.free_pilot %}<p style="margin-top:0"><strong>{% translate "Free pilot" %}</strong> · {% translate "nothing is charged and no date pauses this clinic until you start charging it" %}</p>
+    {% if clinic.pilot_review_on %}<p>{% translate "Review" %}: {{ clinic.pilot_review_on|date:"d.m.Y" }}{% if clinic.pilot_review_on < today %} · <strong>{% translate "review date passed: nothing changed by itself" %}</strong>{% endif %}</p>{% endif %}
+    {% if clinic.pilot_pending %}<p class="muted small">{% translate "on its way: tried again by itself" %}</p>
+    {% elif ready.answer_ok and not ready.mismatch and not ready.pilot_ok %}<p style="color:var(--danger);font-weight:600">{% translate "The clinic's copy says something else about the pilot. Save it again." %}</p>{% endif %}
+    {% elif ready.answer_ok and not ready.mismatch and not ready.pilot_ok %}<p style="margin-top:0;color:var(--danger);font-weight:600">{% translate "The clinic's copy says it is a free pilot, this panel does not." %}</p>{% endif %}
+    <form method="post" action="{% url 'core:clinic_pilot' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">{% csrf_token %}
+      <div class="field" style="margin:0"><label for="review-{{ clinic.pk }}">{% translate "Pilot review date" %} <span class="muted">({% translate "optional" %})</span></label>
+        <input id="review-{{ clinic.pk }}" type="date" name="pilot_review_on" value="{{ clinic.pilot_review_on|date:'Y-m-d' }}"></div>
+      <button class="btn" type="submit">{% if clinic.free_pilot %}{% translate "Save the pilot" %}{% else %}{% translate "Make it a free pilot" %}{% endif %}</button>
+    </form>
+    {% if clinic.free_pilot or st.free_pilot %}<details style="margin-top:8px"><summary>{% translate "Start charging this clinic" %}</summary>
+      <form method="post" action="{% url 'core:clinic_pilot' clinic.pk %}" class="form">{% csrf_token %}<input type="hidden" name="action" value="charge">
+        <div class="field"><label for="charge-{{ clinic.pk }}">{% translate "Paid until" %}</label><input id="charge-{{ clinic.pk }}" type="date" name="paid_until" min="{{ today|date:'Y-m-d' }}" required></div>
+        <div class="field check"><label><input type="checkbox" name="confirm" value="yes" required> {% translate "End the free pilot of this clinic. After the date above the usual grace and pause rules apply." %}</label></div>
+        <button class="btn primary" type="submit">{% translate "End the pilot and start charging" %}</button>
+      </form></details>{% endif %}
+  </div>
   <form method="post" action="{% url 'core:clinic_paid_until' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
     {% csrf_token %}
     <div class="field" style="margin:0"><label for="paid-{{ clinic.pk|default:'own' }}">{% translate "Paid until" %}</label>

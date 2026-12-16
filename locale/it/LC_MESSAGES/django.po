@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 18:22+0100\n"
+"POT-Creation-Date: 2026-12-16 19:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -346,7 +346,7 @@ msgid "services"
 msgstr "servizi"
 
 #: apps/catalogue/models.py:110 apps/clinic/models.py:32
-#: apps/clinic/models.py:49 apps/core/models.py:173
+#: apps/clinic/models.py:49 apps/core/models.py:176
 #: apps/marketing/models.py:147 apps/people/models.py:22
 msgid "name"
 msgstr "nome"
@@ -604,7 +604,7 @@ msgstr "Scrivi il nome del paziente."
 msgid "last name"
 msgstr "cognome"
 
-#: apps/clinic/forms.py:117 apps/core/models.py:77 apps/people/forms.py:121
+#: apps/clinic/forms.py:117 apps/core/models.py:78 apps/people/forms.py:121
 #: apps/people/models.py:44
 msgid "phone"
 msgstr "telefono"
@@ -1840,7 +1840,7 @@ msgid "Check patient confirmation and slot availability."
 msgstr "Verifica la conferma del paziente e la disponibilità."
 
 #: apps/core/clinic_setup.py:29 apps/finance/models.py:330
-#: templates/core/clinics.html:93
+#: templates/core/clinics.html:111
 msgid "Clinic"
 msgstr "Clinica"
 
@@ -1852,7 +1852,7 @@ msgstr "Nome breve"
 msgid "e.g. smile: smile.kartela.al, buckets smile-…"
 msgstr "es. smile: smile.kartela.al, bucket smile-…"
 
-#: apps/core/clinic_setup.py:31 templates/core/clinics.html:94
+#: apps/core/clinic_setup.py:31 templates/core/clinics.html:112
 #: templates/documents/paper_file_review.html:87
 #: templates/people/person_detail.html:201
 msgid "Address"
@@ -1883,7 +1883,7 @@ msgid "Main currency"
 msgstr "Valuta principale"
 
 #: apps/core/clinic_setup.py:38 apps/core/plans.py:43
-#: templates/core/clinics.html:21 templates/core/clinics.html:95
+#: templates/core/clinics.html:21 templates/core/clinics.html:113
 msgid "Requested plan"
 msgstr "Piano richiesto"
 
@@ -1895,175 +1895,211 @@ msgstr "Prezzo mensile concordato in euro"
 msgid "Free trial (days)"
 msgstr "Prova gratuita (giorni)"
 
-#: apps/core/clinic_setup.py:42 templates/core/clinic_steps.html:44
-#: templates/core/clinics.html:97
+#: apps/core/clinic_setup.py:42 templates/core/clinics.html:65
+msgid "Free pilot"
+msgstr "Pilota gratuito"
+
+#: apps/core/clinic_setup.py:43
+msgid "Free until you start charging this clinic yourself. No date pauses it."
+msgstr "Gratis finché non inizi tu a far pagare questa clinica. Nessuna data la mette in pausa."
+
+#: apps/core/clinic_setup.py:44 templates/core/clinics.html:71
+msgid "Pilot review date"
+msgstr "Data di revisione del pilota"
+
+#: apps/core/clinic_setup.py:46
+msgid "Optional: a reminder for you. It never charges or pauses the clinic."
+msgstr "Facoltativa: un promemoria per te. Non addebita nulla e non mette in pausa la clinica."
+
+#: apps/core/clinic_setup.py:47 templates/core/clinic_steps.html:44
+#: templates/core/clinics.html:115
 msgid "Control key"
 msgstr "Chiave di controllo"
 
-#: apps/core/clinic_setup.py:43
+#: apps/core/clinic_setup.py:48
 msgid ""
 "Empty = the panel makes one. Or paste KARTELA_CONTROL_KEY from new_clinic."
 msgstr "Vuoto = la crea il pannello. Oppure incolla KARTELA_CONTROL_KEY da new_clinic."
 
-#: apps/core/clinic_setup.py:49 apps/core/plans.py:52
+#: apps/core/clinic_setup.py:54 apps/core/plans.py:52
 msgid "Plan default"
 msgstr "Come da piano"
 
-#: apps/core/clinic_setup.py:49 apps/core/plans.py:52
+#: apps/core/clinic_setup.py:54 apps/core/plans.py:52
 #: templates/core/package.html:14
 msgid "Enabled"
 msgstr "Attivato"
 
-#: apps/core/clinic_setup.py:49 apps/core/plans.py:52
+#: apps/core/clinic_setup.py:54 apps/core/plans.py:52
 msgid "Disabled"
 msgstr "Disattivato"
 
-#: apps/core/clinic_setup.py:57
+#: apps/core/clinic_setup.py:62
 msgid "A control key has at least 32 characters."
 msgstr "Una chiave di controllo ha almeno 32 caratteri."
 
-#: apps/core/clinic_setup.py:69 apps/core/clinic_setup.py:72
+#: apps/core/clinic_setup.py:70
+msgid "Choose a free pilot or a trial that ends, not both."
+msgstr "Scegli un pilota gratuito o una prova con scadenza, non entrambi."
+
+#: apps/core/clinic_setup.py:73
+msgid "A review date belongs to a free pilot."
+msgstr "La data di revisione vale solo per un pilota gratuito."
+
+#: apps/core/clinic_setup.py:80 apps/core/clinic_setup.py:83
 msgid "Write an address such as crm.smileclinic.al."
 msgstr "Scrivi un indirizzo come crm.smileclinic.al."
 
-#: apps/core/clinic_setup.py:86 apps/core/clinic_setup.py:93
+#: apps/core/clinic_setup.py:97 apps/core/clinic_setup.py:104
 msgid "This short name is already used by another clinic."
 msgstr "Questo nome breve è già usato da un'altra clinica."
 
-#: apps/core/clinic_setup.py:115
+#: apps/core/clinic_setup.py:127
 msgid "Registered on this panel, with its own control key (stored encrypted)"
 msgstr "Registrata in questo pannello, con la propria chiave di controllo (salvata cifrata)"
 
-#: apps/core/clinic_setup.py:116
+#: apps/core/clinic_setup.py:128
 #, python-format
 msgid ""
 "Package v%(v)s (%(plan)s, €%(price)s) delivered and confirmed by the "
 "clinic's copy"
 msgstr "Pacchetto v%(v)s (%(plan)s, €%(price)s) consegnato e confermato dalla copia della clinica"
 
-#: apps/core/clinic_setup.py:121
+#: apps/core/clinic_setup.py:133
 #, python-format
 msgid "Free trial until %(d)s delivered to the copy"
 msgstr "Prova gratuita fino al %(d)s consegnata alla copia"
 
-#: apps/core/clinic_setup.py:124
+#: apps/core/clinic_setup.py:136
+msgid "Free pilot delivered to the copy: no charge and no pause"
+msgstr "Pilota gratuito consegnato alla copia: nessun addebito e nessuna pausa"
+
+#: apps/core/clinic_setup.py:138
 #, python-format
 msgid ""
 "On the computer: python manage.py new_clinic %(slug)s --domain %(domain)s --"
 "owner %(owner)s --plan %(plan)s"
 msgstr "Sul computer: python manage.py new_clinic %(slug)s --domain %(domain)s --owner %(owner)s --plan %(plan)s"
 
-#: apps/core/clinic_setup.py:126
+#: apps/core/clinic_setup.py:140
 #, python-format
 msgid ""
 "In clinics/%(slug)s.env replace KARTELA_CONTROL_KEY with the key below (the "
 "panel's key)"
 msgstr "In clinics/%(slug)s.env sostituisci KARTELA_CONTROL_KEY con la chiave qui sotto (quella del pannello)"
 
-#: apps/core/clinic_setup.py:127
+#: apps/core/clinic_setup.py:141
 #, python-format
 msgid ""
 "Server, Cloudflare R2 and Backblaze B2 buckets, Coolify database and Redis: "
 "steps 1–4 of clinics/%(slug)s.md"
 msgstr "Server, bucket Cloudflare R2 e Backblaze B2, database e Redis su Coolify: passi 1–4 di clinics/%(slug)s.md"
 
-#: apps/core/clinic_setup.py:129
+#: apps/core/clinic_setup.py:143
 #, python-format
 msgid "Coolify: paste the .env lines and deploy; DNS: %(domain)s → the server"
 msgstr "Coolify: incolla le righe del .env e pubblica; DNS: %(domain)s → il server"
 
-#: apps/core/clinic_setup.py:130 templates/core/clinic_steps.html:20
+#: apps/core/clinic_setup.py:144 templates/core/clinic_steps.html:20
 msgid "The server is installed: mark as provisioned"
 msgstr "Il server è installato: segna come installata"
 
-#: apps/core/clinic_setup.py:131
+#: apps/core/clinic_setup.py:145
 #, python-format
 msgid ""
 "First login: the owner runs ensure_admin as %(owner)s (password typed by the "
 "owner)"
 msgstr "Primo accesso: il titolare esegue ensure_admin come %(owner)s (password scritta dal titolare)"
 
-#: apps/core/clinic_setup.py:133
+#: apps/core/clinic_setup.py:147
 #, python-format
 msgid ""
 "Settings → Clinic details: main currency %(currency)s; the team picks "
 "%(language)s on the login page"
 msgstr "Impostazioni → Dati della clinica: valuta principale %(currency)s; il team sceglie %(language)s nella pagina di accesso"
 
-#: apps/core/clinic_setup.py:135
+#: apps/core/clinic_setup.py:149
 msgid "Settings → System check all green, Backups → Back up now = OK"
 msgstr "Impostazioni → Controllo sistema tutto verde, Backup → Esegui ora = OK"
 
-#: apps/core/clinic_setup.py:154
+#: apps/core/clinic_setup.py:168
 msgid "Registered"
 msgstr "Registrata"
 
-#: apps/core/clinic_setup.py:154
+#: apps/core/clinic_setup.py:168
 msgid "Provisioned"
 msgstr "Installata"
 
-#: apps/core/clinic_setup.py:154
+#: apps/core/clinic_setup.py:168
 msgid "Verified"
 msgstr "Verificata"
 
-#: apps/core/clinic_setup.py:155
+#: apps/core/clinic_setup.py:169
 msgid "Ready"
 msgstr "Pronta"
 
-#: apps/core/clinic_setup.py:193
+#: apps/core/clinic_setup.py:211
+msgid "The free pilot is the same on the panel and in the copy"
+msgstr "Il pilota gratuito è uguale nel pannello e nella copia"
+
+#: apps/core/clinic_setup.py:212
+msgid "No free pilot: the copy has none either"
+msgstr "Nessun pilota gratuito: neanche nella copia"
+
+#: apps/core/clinic_setup.py:213
 #, python-format
 msgid "The current package (v%(v)s) is confirmed by the copy"
 msgstr "Il pacchetto attuale (v%(v)s) è confermato dalla copia"
 
-#: apps/core/clinic_setup.py:195
+#: apps/core/clinic_setup.py:215
 msgid "The trial date is confirmed by the copy"
 msgstr "La data della prova è confermata dalla copia"
 
-#: apps/core/clinic_setup.py:195
+#: apps/core/clinic_setup.py:215
 msgid "No trial: the copy has none either"
 msgstr "Nessuna prova: neanche la copia ne ha una"
 
-#: apps/core/clinic_setup.py:197
+#: apps/core/clinic_setup.py:217
 msgid "The clinic owner has logged in"
 msgstr "Il titolare della clinica ha effettuato l'accesso"
 
-#: apps/core/clinic_setup.py:198
+#: apps/core/clinic_setup.py:218
 msgid "Billing is active (trial or paid)"
 msgstr "La fatturazione è attiva (prova o pagata)"
 
-#: apps/core/clinic_setup.py:200
+#: apps/core/clinic_setup.py:220
 msgid "Background worker"
 msgstr "Processo in background"
 
-#: apps/core/clinic_setup.py:202
+#: apps/core/clinic_setup.py:222
 msgid "Every connection is working, backups and the restore test included"
 msgstr "Ogni collegamento funziona, compresi i backup e la prova di ripristino"
 
-#: apps/core/clinic_setup.py:205
+#: apps/core/clinic_setup.py:225
 msgid "A backup succeeded after provisioning, in the last 26 hours"
 msgstr "Un backup è riuscito dopo l'installazione, nelle ultime 26 ore"
 
-#: apps/core/clinic_setup.py:208
+#: apps/core/clinic_setup.py:228
 msgid "Installed and marked as provisioned by hand"
 msgstr "Installata e segnata a mano come installata"
 
-#: apps/core/clinic_setup.py:209
+#: apps/core/clinic_setup.py:229
 msgid "The copy answers now"
 msgstr "La copia risponde adesso"
 
-#: apps/core/clinic_setup.py:210
+#: apps/core/clinic_setup.py:230
 msgid "It answers as the confirmed installation"
 msgstr "Risponde come l'installazione confermata"
 
-#: apps/core/forms.py:16 apps/core/models.py:79
+#: apps/core/forms.py:16 apps/core/models.py:80
 msgid "website"
 msgstr "sito web"
 
-#: apps/core/forms.py:17 apps/core/models.py:81
+#: apps/core/forms.py:17 apps/core/models.py:82
 msgid "Google Maps link"
 msgstr "Link Google Maps"
 
-#: apps/core/forms.py:18 apps/core/models.py:82
+#: apps/core/forms.py:18 apps/core/models.py:83
 msgid ""
 "The clinic on Google Maps: reviews and location. Printed as a link at the "
 "end of every preventiv."
@@ -2133,173 +2169,173 @@ msgid ""
 "your changes are still here. Check what changed, then save again."
 msgstr "Qualcun altro ha salvato questa pagina dopo che l'hai aperta. Le tue modifiche non sono ancora salvate ma sono ancora qui. Controlla cosa è cambiato, poi salva di nuovo."
 
-#: apps/core/models.py:13
+#: apps/core/models.py:14
 msgid "Use a colour like #967E80."
 msgstr "Usa un colore come #967E80."
 
-#: apps/core/models.py:28 templates/people/_duplicates.html:7
+#: apps/core/models.py:29 templates/people/_duplicates.html:7
 msgid "archived"
 msgstr "archiviato"
 
-#: apps/core/models.py:52
+#: apps/core/models.py:53
 msgid "Records are archived, not deleted. Use archive() instead."
 msgstr "I record vengono archiviati, non eliminati. Usa archive()."
 
-#: apps/core/models.py:61
+#: apps/core/models.py:62
 msgid "sample data"
 msgstr "dati di esempio"
 
-#: apps/core/models.py:73
+#: apps/core/models.py:74
 msgid "clinic name"
 msgstr "nome della clinica"
 
-#: apps/core/models.py:74
+#: apps/core/models.py:75
 msgid "legal / company name"
 msgstr "ragione sociale"
 
-#: apps/core/models.py:75
+#: apps/core/models.py:76
 msgid "tax number (NIPT)"
 msgstr "codice fiscale (NIPT)"
 
-#: apps/core/models.py:76 apps/core/models.py:302 apps/people/models.py:61
+#: apps/core/models.py:77 apps/core/models.py:309 apps/people/models.py:61
 msgid "address"
 msgstr "indirizzo"
 
-#: apps/core/models.py:78 apps/people/forms.py:122 apps/people/models.py:46
+#: apps/core/models.py:79 apps/people/forms.py:122 apps/people/models.py:46
 msgid "email"
 msgstr "email"
 
-#: apps/core/models.py:83
+#: apps/core/models.py:84
 msgid "logo"
 msgstr "logo"
 
-#: apps/core/models.py:84
+#: apps/core/models.py:85
 msgid "app icon"
 msgstr "icona dell'app"
 
-#: apps/core/models.py:85
+#: apps/core/models.py:86
 msgid "The picture in the browser tab and on the phone's home screen."
 msgstr "L'immagine nella scheda del browser e nella schermata home del telefono."
 
-#: apps/core/models.py:86
+#: apps/core/models.py:87
 msgid "warranty PDF"
 msgstr "PDF della garanzia"
 
-#: apps/core/models.py:87
+#: apps/core/models.py:88
 msgid "Added as the last pages of every preventiv PDF."
 msgstr "Aggiunto come ultime pagine di ogni PDF del preventivo."
 
-#: apps/core/models.py:90
+#: apps/core/models.py:91
 msgid "default phone country"
 msgstr "paese predefinito del telefono"
 
-#: apps/core/models.py:91
+#: apps/core/models.py:92
 msgid ""
 "Used when a phone number is typed without +country code. Two letters, e.g. "
 "IT, AL."
 msgstr "Usato quando un numero è scritto senza +prefisso internazionale. Due lettere, es. IT, AL."
 
-#: apps/core/models.py:94
+#: apps/core/models.py:95
 msgid "lead turns red after (days without contact)"
 msgstr "il contatto diventa rosso dopo (giorni senza contatto)"
 
-#: apps/core/models.py:95
+#: apps/core/models.py:96
 msgid "On the lead board and the Today page."
 msgstr "Nella bacheca dei contatti e nella pagina Oggi."
 
-#: apps/core/models.py:98
+#: apps/core/models.py:99
 msgid "default preventiv currency"
 msgstr "valuta predefinita del preventivo"
 
-#: apps/core/models.py:101
+#: apps/core/models.py:102
 msgid "approximate total shown in"
 msgstr "totale approssimativo mostrato in"
 
-#: apps/core/models.py:103
+#: apps/core/models.py:104
 msgid ""
 "Balances stay apart per currency; this only adds an approximate total, when "
 "every rate is known."
 msgstr "I saldi restano separati per valuta; qui si aggiunge solo un totale approssimativo, quando ogni cambio è noto."
 
-#: apps/core/models.py:104
+#: apps/core/models.py:105
 msgid "preventiv validity (days)"
 msgstr "validità del preventivo (giorni)"
 
-#: apps/core/models.py:106
+#: apps/core/models.py:107
 msgid "international patients (Leads, Campaigns, Meta)"
 msgstr "pazienti internazionali (Contatti, Campagne, Meta)"
 
-#: apps/core/models.py:107
+#: apps/core/models.py:108
 msgid ""
 "Switch off for a clinic that works only with local patients: Leads and "
 "Campaigns leave the menu."
 msgstr "Disattiva per una clinica che lavora solo con pazienti locali: Contatti e Campagne escono dal menu."
 
-#: apps/core/models.py:109
+#: apps/core/models.py:110
 msgid "preventiv reference prefix"
 msgstr "prefisso del riferimento"
 
-#: apps/core/models.py:110
+#: apps/core/models.py:111
 msgid ""
 "References look like DDC1026-MF: prefix, month and year, patient initials."
 msgstr "I riferimenti sono come DDC1026-MF: prefisso, mese e anno, iniziali del paziente."
 
-#: apps/core/models.py:113
+#: apps/core/models.py:114
 msgid "follow up a sent preventiv after (days)"
 msgstr "richiamare dopo l'invio del preventivo (giorni)"
 
-#: apps/core/models.py:114
+#: apps/core/models.py:115
 msgid ""
 "0 = off. Otherwise a follow-up is planned automatically when a preventiv is "
 "marked as sent."
 msgstr "0 = disattivato. Altrimenti un richiamo viene pianificato automaticamente quando un preventivo è segnato come inviato."
 
-#: apps/core/models.py:117
+#: apps/core/models.py:118
 msgid "suggest 'included services' above (EUR)"
 msgstr "suggerisci 'servizi inclusi' sopra (EUR)"
 
-#: apps/core/models.py:119
+#: apps/core/models.py:120
 msgid ""
 "Only a suggestion when building a preventiv. Nothing is added automatically."
 msgstr "Solo un suggerimento durante la creazione del preventivo. Nulla viene aggiunto automaticamente."
 
-#: apps/core/models.py:122
+#: apps/core/models.py:123
 msgid "PDF header colour"
 msgstr "colore intestazione PDF"
 
-#: apps/core/models.py:123
+#: apps/core/models.py:124
 msgid "PDF section colour"
 msgstr "colore sezioni PDF"
 
-#: apps/core/models.py:124
+#: apps/core/models.py:125
 msgid "PDF total colour"
 msgstr "colore totale PDF"
 
-#: apps/core/models.py:125
+#: apps/core/models.py:126
 msgid "show cents on PDFs"
 msgstr "mostra i centesimi nei PDF"
 
-#: apps/core/models.py:127
+#: apps/core/models.py:128
 msgid "doctor pay methods"
 msgstr "modalità di compenso dei medici"
 
-#: apps/core/models.py:132 apps/core/models.py:133
+#: apps/core/models.py:133 apps/core/models.py:134
 msgid "clinic settings"
 msgstr "impostazioni della clinica"
 
-#: apps/core/models.py:174
+#: apps/core/models.py:177
 msgid "colour"
 msgstr "colore"
 
-#: apps/core/models.py:205
+#: apps/core/models.py:208
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:207 apps/finance/models.py:620
+#: apps/core/models.py:210 apps/finance/models.py:620
 msgid "valid from"
 msgstr "valido dal"
 
-#: apps/core/models.py:208 apps/core/models.py:238 apps/finance/forms.py:160
+#: apps/core/models.py:211 apps/core/models.py:241 apps/finance/forms.py:160
 #: apps/finance/forms.py:195 apps/finance/models.py:100
 #: apps/finance/models.py:534 apps/finance/models.py:636
 #: apps/marketing/models.py:98 apps/people/forms.py:37
@@ -2308,39 +2344,48 @@ msgstr "valido dal"
 msgid "note"
 msgstr "nota"
 
-#: apps/core/models.py:235 apps/people/models.py:204
+#: apps/core/models.py:238 apps/people/models.py:204
 msgid "written"
 msgstr "scritta"
 
-#: apps/core/models.py:237
+#: apps/core/models.py:240
 msgid "page"
 msgstr "pagina"
 
-#: apps/core/models.py:240
+#: apps/core/models.py:243
 msgid "handled"
 msgstr "gestita"
 
-#: apps/core/models.py:253
+#: apps/core/models.py:256
 msgid "paid until"
 msgstr "pagato fino al"
 
-#: apps/core/models.py:255
+#: apps/core/models.py:258
 msgid "trial until"
 msgstr "prova fino al"
 
-#: apps/core/models.py:259
+#: apps/core/models.py:261 apps/core/models.py:327
+#: templates/core/clinics.html:56
+msgid "free pilot"
+msgstr "pilota gratuito"
+
+#: apps/core/models.py:262 apps/core/models.py:328
+msgid "pilot review"
+msgstr "revisione del pilota"
+
+#: apps/core/models.py:266
 msgid "Kartela subscription"
 msgstr "abbonamento Kartela"
 
-#: apps/core/models.py:287
+#: apps/core/models.py:294
 msgid "Kartela package"
 msgstr "Pacchetto Kartela"
 
-#: apps/core/models.py:301
+#: apps/core/models.py:308
 msgid "clinic"
 msgstr "clinica"
 
-#: apps/core/models.py:302
+#: apps/core/models.py:309
 msgid "e.g. https://smile.kartela.al"
 msgstr "es. https://smile.kartela.al"
 
@@ -2497,12 +2542,12 @@ msgstr "Pacchetto non valido."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s richiede %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:293
-#: apps/core/views_control.py:303
+#: apps/core/plans.py:74 apps/core/views_control.py:345
+#: apps/core/views_control.py:355
 msgid "The package changed. Review it again."
 msgstr "Il pacchetto è cambiato. Verificalo di nuovo."
 
-#: apps/core/subscription.py:92 templates/base.html:59
+#: apps/core/subscription.py:99 templates/base.html:59
 msgid "Kartela is paused. You can view existing patients."
 msgstr "Kartela è in pausa. Può consultare i pazienti esistenti."
 
@@ -2510,103 +2555,134 @@ msgstr "Kartela è in pausa. Può consultare i pazienti esistenti."
 msgid "The login page had been open too long. Please log in again."
 msgstr "La pagina di accesso era aperta da troppo tempo. Accedi di nuovo."
 
-#: apps/core/views_control.py:106
+#: apps/core/views_control.py:120
 msgid "Clinic added."
 msgstr "Clinica aggiunta."
 
-#: apps/core/views_control.py:108
+#: apps/core/views_control.py:122
 msgid "Write the clinic's name, its address (https://…) and its control key."
 msgstr "Scrivi il nome della clinica, il suo indirizzo (https://…) e la sua chiave di controllo."
 
-#: apps/core/views_control.py:131 apps/core/views_control.py:148
+#: apps/core/views_control.py:147 apps/core/views_control.py:164
+#: apps/core/views_control.py:190
 msgid "Choose a date."
 msgstr "Scegli una data."
 
-#: apps/core/views_control.py:136
+#: apps/core/views_control.py:152
 #, python-format
 msgid "%(clinic)s did not take the date: %(reason)s"
 msgstr "%(clinic)s non ha preso la data: %(reason)s"
 
-#: apps/core/views_control.py:138
+#: apps/core/views_control.py:154
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s ora è pagata fino al %(date)s."
 
-#: apps/core/views_control.py:155
+#: apps/core/views_control.py:171
 #, python-format
 msgid ""
 "%(clinic)s did not take the trial date yet, it is sent again by itself: "
 "%(reason)s"
 msgstr "%(clinic)s non ha ancora ricevuto la data di prova, viene reinviata da sola: %(reason)s"
 
-#: apps/core/views_control.py:158
+#: apps/core/views_control.py:174
 #, python-format
 msgid "%(clinic)s: trial until %(date)s."
 msgstr "%(clinic)s: prova fino al %(date)s."
 
-#: apps/core/views_control.py:168
+#: apps/core/views_control.py:193
+msgid ""
+"To start charging, tick the box and choose a paid-until date that has not "
+"passed."
+msgstr "Per iniziare a far pagare, spunta la casella e scegli una data di pagamento non ancora passata."
+
+#: apps/core/views_control.py:205
+#, python-format
+msgid ""
+"%(clinic)s did not confirm. It stays a free pilot and nothing is charged: "
+"%(reason)s"
+msgstr "%(clinic)s non ha confermato. Resta un pilota gratuito e nulla viene addebitato: %(reason)s"
+
+#: apps/core/views_control.py:206
+#, python-format
+msgid ""
+"%(clinic)s did not take the free pilot yet, it is sent again by itself: "
+"%(reason)s"
+msgstr "%(clinic)s non ha ancora ricevuto il pilota gratuito, verrà inviato di nuovo da solo: %(reason)s"
+
+#: apps/core/views_control.py:209
+#, python-format
+msgid "%(clinic)s: charging starts. Paid until %(date)s."
+msgstr "%(clinic)s: inizia il pagamento. Pagato fino al %(date)s."
+
+#: apps/core/views_control.py:211
+#, python-format
+msgid "%(clinic)s is a free pilot."
+msgstr "%(clinic)s è un pilota gratuito."
+
+#: apps/core/views_control.py:220
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s è stata tolta dalla pagina di controllo (la sua copia continua a funzionare)."
 
-#: apps/core/views_control.py:182
+#: apps/core/views_control.py:234
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s non ha confermato il pacchetto, resta in attesa: %(reason)s"
 
-#: apps/core/views_control.py:185
+#: apps/core/views_control.py:237
 #, python-format
 msgid ""
 "%(clinic)s received package v%(version)s. Access may change immediately."
 msgstr "%(clinic)s ha ricevuto il pacchetto v%(version)s. Gli accessi possono cambiare subito."
 
-#: apps/core/views_control.py:203
+#: apps/core/views_control.py:255
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s è registrata. Il pacchetto viene inviato da solo appena la sua copia risponde."
 
-#: apps/core/views_control.py:206
+#: apps/core/views_control.py:258
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s esisteva già: nulla è stato creato due volte."
 
-#: apps/core/views_control.py:239
+#: apps/core/views_control.py:291
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s è segnata come installata."
 
-#: apps/core/views_control.py:254
+#: apps/core/views_control.py:306
 msgid "The page is out of date. Check the installation again."
 msgstr "La pagina non è aggiornata. Controlli di nuovo l'installazione."
 
-#: apps/core/views_control.py:263
+#: apps/core/views_control.py:315
 msgid "This installation was already confirmed."
 msgstr "Questa installazione era già confermata."
 
-#: apps/core/views_control.py:265
+#: apps/core/views_control.py:317
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Per questa clinica è già confermata un'altra installazione. Non è stato cambiato nulla."
 
-#: apps/core/views_control.py:267
+#: apps/core/views_control.py:319
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "La copia non ha risposto con l'installazione che ha visto. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:269 apps/core/views_control.py:276
+#: apps/core/views_control.py:321 apps/core/views_control.py:328
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Questa installazione è già confermata per un'altra clinica. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:278
+#: apps/core/views_control.py:330
 msgid "Installation confirmed."
 msgstr "Installazione confermata."
 
-#: apps/core/views_control.py:295
+#: apps/core/views_control.py:347
 msgid "Package request saved. No charge was made."
 msgstr "Richiesta salvata. Nessun addebito effettuato."
 
@@ -6662,7 +6738,7 @@ msgid "Quick navigation"
 msgstr "Navigazione rapida"
 
 #: templates/base.html:80 templates/catalogue/service_list.html:15
-#: templates/core/clinics.html:98
+#: templates/core/clinics.html:116
 msgid "Add"
 msgstr "Aggiungi"
 
@@ -7972,7 +8048,7 @@ msgid "It has never answered as the confirmed installation."
 msgstr "Non ha mai risposto come installazione confermata."
 
 #: templates/core/clinic_new.html:5 templates/core/clinic_new.html:9
-#: templates/core/clinics.html:85
+#: templates/core/clinics.html:103
 msgid "New clinic"
 msgstr "Nuova clinica"
 
@@ -8033,7 +8109,8 @@ msgstr "Installazione confermata"
 msgid "Done by the panel"
 msgstr "Fatto dal pannello"
 
-#: templates/core/clinic_steps.html:33 templates/core/clinics.html:75
+#: templates/core/clinic_steps.html:33 templates/core/clinics.html:67
+#: templates/core/clinics.html:93
 msgid "on its way: tried again by itself"
 msgstr "in corso: viene ritentato da solo"
 
@@ -8200,41 +8277,93 @@ msgstr "tolleranza fino al %(d)s"
 msgid "paused"
 msgstr "in pausa"
 
+#: templates/core/clinics.html:65
+msgid ""
+"nothing is charged and no date pauses this clinic until you start charging it"
+msgstr "nulla viene addebitato e nessuna data mette in pausa questa clinica finché non inizi a farla pagare"
+
 #: templates/core/clinics.html:66
+msgid "Review"
+msgstr "Revisione"
+
+#: templates/core/clinics.html:66
+msgid "review date passed: nothing changed by itself"
+msgstr "data di revisione passata: nulla è cambiato da solo"
+
+#: templates/core/clinics.html:68
+msgid "The clinic's copy says something else about the pilot. Save it again."
+msgstr "La copia della clinica dice altro sul pilota. Salvalo di nuovo."
+
+#: templates/core/clinics.html:69
+msgid "The clinic's copy says it is a free pilot, this panel does not."
+msgstr "La copia della clinica dice che è un pilota gratuito, questo pannello no."
+
+#: templates/core/clinics.html:71 templates/finance/_field.html:2
+#: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
+#: templates/people/log_contact.html:18 templates/people/log_contact.html:24
+#: templates/people/person_form.html:18 templates/quotations/version.html:73
+#: templates/quotations/version.html:88 templates/quotations/version.html:92
+#: templates/quotations/version.html:129 templates/visits/visit_form.html:81
+msgid "optional"
+msgstr "facoltativo"
+
+#: templates/core/clinics.html:73
+msgid "Save the pilot"
+msgstr "Salva il pilota"
+
+#: templates/core/clinics.html:73
+msgid "Make it a free pilot"
+msgstr "Rendila un pilota gratuito"
+
+#: templates/core/clinics.html:75
+msgid "Start charging this clinic"
+msgstr "Inizia a far pagare questa clinica"
+
+#: templates/core/clinics.html:77 templates/core/clinics.html:84
 msgid "Paid until"
 msgstr "Pagato fino al"
 
-#: templates/core/clinics.html:68
+#: templates/core/clinics.html:78
+msgid ""
+"End the free pilot of this clinic. After the date above the usual grace and "
+"pause rules apply."
+msgstr "Termina il pilota gratuito di questa clinica. Dopo la data qui sopra valgono le normali regole di tolleranza e pausa."
+
+#: templates/core/clinics.html:79
+msgid "End the pilot and start charging"
+msgstr "Termina il pilota e inizia a far pagare"
+
+#: templates/core/clinics.html:86
 msgid "Set the date"
 msgstr "Imposta la data"
 
-#: templates/core/clinics.html:72
+#: templates/core/clinics.html:90
 msgid "Trial until"
 msgstr "Prova fino al"
 
-#: templates/core/clinics.html:74
+#: templates/core/clinics.html:92
 msgid "Set the trial"
 msgstr "Imposta la prova"
 
-#: templates/core/clinics.html:79
+#: templates/core/clinics.html:97
 msgid "Remove from this page"
 msgstr "Togli da questa pagina"
 
-#: templates/core/clinics.html:83
+#: templates/core/clinics.html:101
 msgid "No other clinic yet: add the first one below."
 msgstr "Ancora nessun'altra clinica: aggiungi la prima qui sotto."
 
-#: templates/core/clinics.html:86
+#: templates/core/clinics.html:104
 msgid ""
 "plan, modules, price, trial, owner, address, language and currency, with the "
 "steps still to do by hand"
 msgstr "piano, moduli, prezzo, prova, titolare, indirizzo, lingua e valuta, con i passi ancora da fare a mano"
 
-#: templates/core/clinics.html:89
+#: templates/core/clinics.html:107
 msgid "Add a clinic"
 msgstr "Aggiungi una clinica"
 
-#: templates/core/clinics.html:90
+#: templates/core/clinics.html:108
 msgid ""
 "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic "
 "writes it into clinics/<name>.env). It is stored encrypted and never shown "
@@ -8475,6 +8604,10 @@ msgstr "Qui non funziona ancora nulla, quindi nessun dato può essere inserito o
 #: templates/core/settings.html:10
 msgid "Your Kartela plan"
 msgstr "Il vostro piano Kartela"
+
+#: templates/core/settings.html:10
+msgid "free pilot, nothing is charged"
+msgstr "pilota gratuito, nessun addebito"
 
 #: templates/core/settings.html:10
 msgid "a month"
@@ -9420,15 +9553,6 @@ msgstr "Torna a Klinika"
 #: templates/errors/error.html:19
 msgid "Back to Today"
 msgstr "Torna a Oggi"
-
-#: templates/finance/_field.html:2 templates/partials/form_fields.html:4
-#: templates/people/lead_form.html:15 templates/people/log_contact.html:18
-#: templates/people/log_contact.html:24 templates/people/person_form.html:18
-#: templates/quotations/version.html:73 templates/quotations/version.html:88
-#: templates/quotations/version.html:92 templates/quotations/version.html:129
-#: templates/visits/visit_form.html:81
-msgid "optional"
-msgstr "facoltativo"
 
 #: templates/finance/_tab.html:3
 msgid "Credit"
