@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kartela · Test checkout</title>
+<style>body{font:18px/1.55 system-ui;color:#123e46;background:#f0f8f8;margin:12vh auto;padding:2em;max-width:34em}small{font-weight:bold;color:#08655e}h1{letter-spacing:-.04em;line-height:1.2}</style>
+<small>KARTELA / SANDBOX</small>
+<h1>Test clinic subscription</h1>
+<p id="message" role="status">Test cards only. No real payment will be collected.</p>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+const token = "REPLACE_WITH_PUBLIC_SANDBOX_CLIENT_TOKEN";
+const message = document.querySelector("#message");
+if (!token.startsWith("test_") || !window.Paddle) {
+  message.textContent = "Sandbox checkout is not configured.";
+} else if (!/^txn_[a-z0-9]{26}$/.test(new URLSearchParams(location.search).get("_ptxn"))) {
+  message.textContent = "Open the checkout link created for your test clinic.";
+} else {
+  Paddle.Environment.set("sandbox");
+  Paddle.Initialize({token, eventCallback(event) {
+    if (event.name === "checkout.completed") {
+      message.textContent = "Checkout finished. Wait for Kartela to verify the payment before signing in.";
+    }
+  }});
+}
+</script>
+</html>

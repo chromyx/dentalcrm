@@ -1,10 +1,12 @@
 from django.urls import path
 
-from . import views, views_control, views_pilot, views_settings
+from . import paddle_sandbox, views, views_control, views_pilot, views_settings
 
 app_name = "core"
 
 urlpatterns = [
+    path("sandbox/paddle/events/", paddle_sandbox.webhook, name="sandbox_event"),
+    path("sandbox/paddle/<int:pk>/checkout/", paddle_sandbox.checkout, name="sandbox_checkout"),
     path("", views.home, name="home"),
     path("settings/", views_settings.settings_page, name="settings"),
     path("settings/logo/", views_settings.clinic_logo, name="clinic_logo"),
