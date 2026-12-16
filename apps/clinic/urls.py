@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import quote_queue, reception, replies, views, waitlist
+from . import hours, quote_queue, reception, replies, views, waitlist
 
 app_name = "clinic"
 
@@ -23,6 +23,11 @@ urlpatterns = [
     path("klinika/receipt/<int:pk>/a4.pdf", views.invoice_pdf, name="invoice_pdf"),
     path("settings/doctors/", views.doctors, name="doctors"),
     path("settings/chairs/", views.chairs, name="chairs"),  # K1b
+    path("settings/hours/", hours.hours_page, name="hours"),  # ID6
+    path("calendar/absences/", hours.absences_page, name="absences"),
+    path("calendar/absences/<int:pk>/remove/", hours.absence_remove, name="absence_remove"),
+    path("klinika/doctor-requests/", hours.requests_page, name="doctor_requests"),
+    path("klinika/doctor-requests/<int:pk>/", hours.request_action, name="doctor_request_action"),
     path("settings/whatsapp/", views.whatsapp_settings, name="whatsapp"),
     path("settings/messages/", views.messaging_settings, name="messaging"),  # N1
     path("klinika/messages/replies/", views.reply_list, name="replies"),

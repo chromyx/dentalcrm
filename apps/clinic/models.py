@@ -10,9 +10,11 @@ from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import secrets as crypto
+from apps.core.models import ArchivableModel
 from apps.core.storage import private_storage
 
 
@@ -49,6 +51,7 @@ class Doctor(models.Model):
                                 related_name="doctor", verbose_name=_("login"))
     # The doctor's own code for their money on Finances (owner, 2026-12-11), stored hashed like a password.
     code = models.CharField(max_length=128, blank=True, editable=False)
+    email = models.EmailField(_("e-mail"), blank=True)  # ID6: told about requests outside their hours
     active = models.BooleanField(_("active"), default=True)
     order = models.PositiveSmallIntegerField(_("order"), default=0)
 
@@ -70,6 +73,78 @@ class Doctor(models.Model):
         if not code:
             return None
         return next((d for d in cls.objects.filter(active=True).exclude(code="") if check_password(code, d.code)), None)
+
+
+class WorkingHours(models.Model):
+    """ID6: one block of a doctor's week; two blocks on a day leave a break between them. No rows at all: any time."""
+
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name="hours")
+    weekday = models.PositiveSmallIntegerField()  # 0 = Monday
+    start = models.TimeField()
+    end = models.TimeField()
+
+    class Meta:
+        ordering = ["weekday", "start"]
+        verbose_name = _("working hours")
+        verbose_name_plural = _("working hours")
+
+    def __str__(self):
+        return f"{self.doctor} · {self.weekday + 1} · {self.start:%H:%M}–{self.end:%H:%M}"
+
+
+class Absence(ArchivableModel):
+    """ID6: a doctor away, for whole days or some hours of one day. No reason is kept: it is often about health."""
+
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name="absences")
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField(db_index=True)  # whole days: the midnight after the last one
+
+    class Meta(ArchivableModel.Meta):
+        abstract = False
+        ordering = ["starts_at", "id"]
+        verbose_name = _("absence")
+        verbose_name_plural = _("absences")
+
+    def __str__(self):
+        return f"{self.doctor} · {self.when}"
+
+    @property
+    def when(self):
+        from datetime import time, timedelta
+
+        start, end = timezone.localtime(self.starts_at), timezone.localtime(self.ends_at)
+        if start.time() == end.time() == time.min:
+            last = end.date() - timedelta(days=1)
+            return f"{start:%d.%m}" if start.date() == last else f"{start:%d.%m}–{last:%d.%m}"
+        return f"{start:%d.%m %H:%M}–{end:%H:%M}"
+
+
+class DoctorRequest(models.Model):
+    """ID6: an appointment wanted outside the doctor's hours (apps/clinic/hours.py). It is not an appointment until the
+    doctor agrees: a new one (in `visit`, or in a new visit), or a new time for `appointment`."""
+
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name="requests")
+    person = models.ForeignKey("people.Person", on_delete=models.CASCADE, related_name="doctor_requests")
+    visit = models.ForeignKey("visits.Visit", null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    appointment = models.ForeignKey("visits.Appointment", null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    appointment_version = models.CharField(max_length=32, blank=True)
+    starts_at = models.DateTimeField(db_index=True)
+    duration_minutes = models.PositiveSmallIntegerField()
+    chair = models.ForeignKey(Chair, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    what = models.CharField(max_length=200, blank=True)
+    notes = models.CharField(max_length=250, blank=True)
+    asked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    asked_at = models.DateTimeField(auto_now_add=True)
+    outcome = models.CharField(max_length=10, blank=True, choices=[
+        ("agreed", _("Agreed")), ("declined", _("Declined")), ("withdrawn", _("Withdrawn")),
+        ("expired", _("Not answered in time"))])
+    answered_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    answered_at = models.DateTimeField(null=True, blank=True)
+    by_doctor = models.BooleanField(default=False)  # their own login or code; else an administrator answered for them
+    told_at = models.DateTimeField(null=True, blank=True)  # staff told the patient it is not possible
+
+    def __str__(self):
+        return f"#{self.person_id} · {self.doctor} · {self.starts_at:%d.%m.%Y %H:%M}"
 
 
 def new_token():

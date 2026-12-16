@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from apps.people.access import visible_people
 from apps.visits import services
+from . import hours
 from .models import ReceptionTask
 
 LABELS = {
@@ -106,6 +107,7 @@ def apply(request, pk):
             a.starts_at = target
             if services.clashes(a):
                 raise ValidationError(_("This time is unavailable. Choose another slot."))
+            hours.check(a.visit.doctor, target, a.duration_minutes)  # ID6
             task.proposed_at = target
     elif action in ("move", "cancel", "keep"):
         if data.get("confirmed") != "yes":

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Doctors' absences" %}{% endblock %}
+{% block mobile_title %}{% translate "Doctors' absences" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'visits:calendar' %}">← {% translate "Calendar" %}</a></p>
+<h1>{% translate "Doctors' absences" %}</h1>
+<form method="post" class="form card" style="max-width:560px">{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <button class="btn primary" type="submit">{% translate "Add the absence" %}</button>
+</form>
+{% for a in rows %}
+<article class="card">
+  <h2>{{ a.doctor }} · {{ a.when }}</h2>
+  {% if a.seen or a.hidden %}<p class="danger-text">{% translate "Appointments to move or cancel. They stay booked until you do." %}</p>
+  {% for x in a.seen %}<p><a href="{% url 'visits:appointment_edit' x.pk %}?next={{ request.path|urlencode }}">{{ x.starts_at|date:"d.m.Y H:i" }} · {{ x.visit.person.display_name }}</a>{% if x.visit.person.phone %} · <a href="tel:{{ x.visit.person.phone|urlencode }}">{{ x.visit.person.phone }}</a>{% endif %}</p>{% endfor %}
+  {% if a.hidden %}<p>{% translate "Only the Owner sees" %}: {{ a.hidden }}</p>{% endif %}{% endif %}
+  <form method="post" action="{% url 'clinic:absence_remove' a.pk %}">{% csrf_token %}<button class="btn" type="submit">{% translate "Remove the absence" %}</button></form>
+</article>
+{% empty %}<p class="muted">{% translate "No absences ahead." %}</p>{% endfor %}
+{% endblock %}

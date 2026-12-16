@@ -301,7 +301,7 @@ class DoctorForm(forms.ModelForm):
 
     class Meta:
         model = Doctor
-        fields = ["name", "active", "order"]
+        fields = ["name", "email", "active", "order"]
 
     def save(self, commit=True):
         if self.cleaned_data.get("new_code"):

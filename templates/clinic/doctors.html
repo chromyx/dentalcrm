@@ -6,16 +6,18 @@
 <h1>{% translate "Doctors" %}</h1>
 <p class="muted">{% translate "The names staff pick in Klinika and see on the receipt. A doctor who left is switched off, never deleted." %}</p>
 <p class="muted small">{% translate "Code: 4 to 8 digits only this doctor knows. With it they open their own money on Finances, from any login. Type a new one to change it; empty keeps the code there is." %}</p>
+<p class="muted small">{% translate "E-mail (optional): tells the doctor when someone asks for an appointment outside their hours. It never names the patient." %} <a href="{% url 'clinic:hours' %}">{% translate "Working hours" %}</a></p>
 <form method="post" class="form card">
   {% csrf_token %}
   {{ formset.management_form }}
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Code" %}</th><th>{% translate "Active" %}</th><th>{% translate "Order" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Code" %}</th><th>{% translate "e-mail" %}</th><th>{% translate "Active" %}</th><th>{% translate "Order" %}</th></tr></thead>
     <tbody>
     {% for f in formset %}
       <tr>
         <td>{{ f.id }}{{ f.name }}{% for e in f.name.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
         <td style="max-width:130px">{{ f.new_code }}{% if f.instance.code %}<small class="muted">✓ {% translate "set" %}</small>{% endif %}{% for e in f.new_code.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
+        <td>{{ f.email }}{% for e in f.email.errors %}<div class="error">{{ e }}</div>{% endfor %}</td>
         <td>{{ f.active }}</td>
         <td style="max-width:90px">{{ f.order }}</td>
       </tr>

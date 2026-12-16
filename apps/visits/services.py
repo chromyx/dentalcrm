@@ -267,51 +267,63 @@ def _calendar_lock(keys):
 
 
 def check_new_doctor(visit):
-    """K1b: a visit given to another doctor keeps its planned appointments only if that doctor is free at those times
-    (under the new doctor's calendar lock); otherwise nothing is saved."""
+    """K1b: a visit given to another doctor keeps its planned appointments only if that doctor is free and at work at
+    those times (under the patient's and the new doctor's calendar locks); otherwise nothing is saved."""
+    from apps.clinic import hours
+
     old = Visit.all_objects.filter(pk=visit.pk).values_list("doctor_id", flat=True).first() if visit.pk else None
     if not visit.pk or not visit.doctor_id or visit.doctor_id == old:
         return
-    _calendar_lock({f"doctor:{visit.doctor_id}"})
+    _calendar_lock({f"doctor:{visit.doctor_id}", f"person:{visit.person_id}"})
     for appointment in visit.appointments.filter(status="planned"):
         appointment.visit = visit  # as it will be: with the new doctor
         if others := clashes(appointment):
             raise ValidationError(_clash_text(appointment, others))
+        hours.check(visit.doctor, appointment.starts_at, appointment.duration_minutes)
 
 
 @transaction.atomic
-def save_appointment(appointment, page_version=None):
+def save_appointment(appointment, page_version=None, agreed=False):
     """Every way an appointment is booked, moved, edited, cancelled or planned again. Under the calendar locks of its
     patient, doctor and chair (two desks booking the same time wait for each other, then the second sees the first):
     a planned appointment never overlaps another one of the same patient, doctor or chair. A page opened before
-    someone else changed this appointment saves nothing (page_version). Returns the visit."""
+    someone else changed this appointment saves nothing (page_version). Outside the doctor's hours or during an
+    absence it is refused (hours.OutsideHours) unless the doctor agreed (ID6). Returns the visit."""
+    from apps.clinic import hours
+
     from .models import Appointment
 
-    visit = appointment.visit
+    visit, current = appointment.visit, None
     _calendar_lock({f"person:{visit.person_id}"} | ({f"doctor:{visit.doctor_id}"} if visit.doctor_id else set()) | (
         {f"chair:{appointment.chair_id}"} if appointment.chair_id else set()))
     from apps.people.models import Person
 
     if Person.all_objects.filter(pk=visit.person_id, merged_into__isnull=False).exists():  # merged while this desk waited
         raise ValidationError(_("This file was merged into another one. Open the patient again: nothing was saved."))
+    if Visit.all_objects.filter(pk=visit.pk).exclude(doctor_id=visit.doctor_id).exists():  # another desk changed the doctor
+        raise ValidationError(_("Someone changed this appointment meanwhile. Open it again: nothing was saved."))
     if appointment.pk:
         current = Appointment.objects.select_for_update().get(pk=appointment.pk)
         if page_version is not None and version(current) != page_version:
             raise ValidationError(_("Someone changed this appointment meanwhile. Open it again: nothing was saved."))
     if appointment.status == Appointment.Status.PLANNED and (others := clashes(appointment)):
         raise ValidationError(_clash_text(appointment, others))
+    kept = (current and current.status == Appointment.Status.PLANNED and appointment.starts_at >= current.starts_at
+            and appointment.ends_at <= current.ends_at)  # its own time, or less of it: already settled
+    if appointment.status == Appointment.Status.PLANNED and not agreed and not kept:
+        hours.check(visit.doctor, appointment.starts_at, appointment.duration_minutes)
     appointment.save()
     return appointment_saved(appointment)
 
 
 @transaction.atomic
-def book(person, appointment, doctor=None):
+def book(person, appointment, doctor=None, agreed=False):
     """Calendar → "+": the appointment goes into a new visit under the doctor, like Klinika's next appointment;
     coming that day, Klinika fills in that visit. A clash saves neither."""
     visit = Visit.objects.create(person=person, number=next_number(person), status=Visit.Status.PROJECTED, doctor=doctor,
                                  currency="EUR" if person.international else "ALL", is_sample=person.is_sample)
     appointment.visit = visit
-    return save_appointment(appointment)
+    return save_appointment(appointment, agreed=agreed)
 
 
 @transaction.atomic

@@ -1,0 +1,5 @@
+{% load i18n %}<h2><a href="{% url 'people:detail' r.person_id %}">{{ r.person.display_name }}</a></h2>
+<p><strong>{{ r.starts_at|date:"D d.m.Y H:i" }}</strong> · {{ r.duration_minutes }} min · {{ r.doctor }}{% if r.chair %} · {{ r.chair }}{% endif %}{% if r.what %} · {{ r.what }}{% endif %}</p>
+{% if r.appointment and r.outcome != "agreed" %}<p>{% translate "Instead of" %} {{ r.appointment.starts_at|date:"d.m.Y H:i" }}</p>{% endif %}
+{% if r.notes %}<p class="small">{{ r.notes }}</p>{% endif %}
+<p class="muted small">{% translate "Asked" %} {{ r.asked_at|date:"d.m.Y H:i" }}{% if r.asked_by %} · {{ r.asked_by }}{% endif %}</p>

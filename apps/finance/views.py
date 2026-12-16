@@ -743,27 +743,34 @@ def _unlocked_doctor(request):
     return None
 
 
-def my_money(request):
-    """Finances for one doctor (owner, 2026-12-11): any login types the doctor's code (Settings → Doctors) and sees
-    only that doctor's work, earnings, payments and what other doctors owe them. Closes by itself after 15 minutes."""
+def try_code(request):
+    """(the doctor whose code was typed or None, the error): at most MAX_TRIES wrong codes per login in 15 minutes."""
     from django.core.cache import cache
 
     from apps.clinic.models import Doctor
 
-    tries_key = f"doctor-code-tries:{request.user.pk}"
+    key = f"doctor-code-tries:{request.user.pk}"
+    tries = cache.get(key, 0)
+    doctor = Doctor.by_code(request.POST.get("code")) if tries < MAX_TRIES else None
+    if doctor:
+        cache.delete(key)
+        return doctor, ""
+    cache.set(key, tries + 1, 15 * 60)
+    return None, _("Too many wrong codes. Try again in 15 minutes.") if tries + 1 >= MAX_TRIES else _("Wrong code.")
+
+
+def my_money(request):
+    """Finances for one doctor (owner, 2026-12-11): any login types the doctor's code (Settings → Doctors) and sees
+    only that doctor's work, earnings, payments and what other doctors owe them. Closes by itself after 15 minutes."""
     if request.method == "POST":
         if request.POST.get("action") == "lock":
             request.session.pop("doctor_money", None)
             return redirect("finance:mine")
-        tries = cache.get(tries_key, 0)
-        doctor = Doctor.by_code(request.POST.get("code")) if tries < MAX_TRIES else None
+        doctor, error = try_code(request)
         if doctor:
-            cache.delete(tries_key)
             request.session["doctor_money"] = [doctor.pk, time.time() + UNLOCK_MINUTES * 60]
-            return redirect("finance:mine")
-        cache.set(tries_key, tries + 1, 15 * 60)
-        messages.error(request, _("Too many wrong codes. Try again in 15 minutes.") if tries + 1 >= MAX_TRIES
-                       else _("Wrong code."))
+        else:
+            messages.error(request, error)
         return redirect("finance:mine")
     doctor = _unlocked_doctor(request)
     if doctor is None:

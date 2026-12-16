@@ -35,7 +35,7 @@ from apps.quotations.pdf import _logo_data_uri
 from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
-from . import services
+from . import hours, services
 from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, MessagingForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
                     RegisterForm, WhatsAppForm, extra_rows, posted, posted_amounts, posted_extras, treatment_rows)
 from .models import (Doctor, LabMailbox, LabMessage, Message, MessagingSettings, Receipt, WhatsAppMessage,
@@ -77,6 +77,7 @@ def home(request):
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
                                                 "rate_old": rate_old, "lab": lab, "awaiting": awaiting,
+                                                "doctor_requests": hours.waiting(request).count() + hours.to_tell(request).count(),
                                                 "message_problems": visible_people(request, Message.objects.filter(
                                                     status__in=["failed", "unknown"]), "person__").count(),
                                                 "scans_waiting": len(_scans_for(request)[0]) if is_admin(request.user) else None})

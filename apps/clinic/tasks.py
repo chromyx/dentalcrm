@@ -12,6 +12,14 @@ def messages():
     return run()
 
 
+@shared_task(name="clinic.tell_doctor")
+def tell_doctor(pk):
+    """ID6: e-mail a doctor about a request outside their hours (only with MESSAGES_LIVE and an address)."""
+    from .hours import tell_doctor as tell
+
+    return tell(pk)
+
+
 @shared_task(name="clinic.lab_mailbox")
 def lab_mailbox():
     """1.5: file the lab's scans on the patients (off until Settings → Lab mailbox is filled)."""

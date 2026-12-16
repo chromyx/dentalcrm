@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 from apps.people.access import person_for, visible_people
 from apps.visits import services
 from apps.visits.models import Appointment, Visit
+from .hours import problem
 from .models import Doctor, Message, MessagingSettings, WaitEntry, WaitOffer
 
 
@@ -39,6 +40,8 @@ def available(entry, slot, config, now, by_message=True):
             or slot.visit.doctor_id != entry.doctor_id or entry.minutes > slot.duration_minutes
             or timezone.localdate(slot.starts_at) > entry.until or (slot.chair_id and not slot.chair.active)
             or not config.active or (by_message and not channels(entry.person, config))):
+        return False
+    if problem(entry.doctor, slot.starts_at, entry.minutes):  # ID6: never offer a time the doctor is away
         return False
     trial = Appointment(visit=Visit(person=entry.person, doctor=entry.doctor), chair=slot.chair,
                         starts_at=slot.starts_at, duration_minutes=entry.minutes)

@@ -484,6 +484,13 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .cal-item.no_show, .cal-item.cancelled { opacity: .6; }
 .cal-item.doc-0 { border-left-color: #0e7490; } .cal-item.doc-1 { border-left-color: #c2410c; } .cal-item.doc-2 { border-left-color: #15803d; }
 .cal-item.doc-3 { border-left-color: #be185d; } .cal-item.doc-4 { border-left-color: #4338ca; } .cal-item.doc-5 { border-left-color: #a16207; }
+.cal-item.asked { border-left-style: dashed; border-left-color: #a16207; }
+.hours-day { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; border: 0; padding: 0; margin: 0 0 10px; }
+.hours-day legend { text-transform: capitalize; }
+.hours-day span { display: flex; align-items: center; gap: 6px; }
+.form .hours-day.hours-day span input[type=time] { width: 9rem; min-width: 0; flex: 0 1 auto; }
+.doctor-code { width: 130px; min-height: 44px; padding: 8px 10px; font-size: 1rem; border: 1px solid var(--muted); border-radius: var(--radius-sm); }
+.cal-away { margin: 2px 0; padding: 4px 6px; font-size: .8rem; background: var(--danger-soft); color: #991b1b; border-radius: 4px; }
 .cal-doc { display: block; color: var(--muted); font-size: .72rem; }
 .cal-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 4px; }
 .cal-key .cal-item { margin: 0; padding: 2px 8px; font-size: .82rem; }

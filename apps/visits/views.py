@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalogue.models import Service
+from apps.clinic import hours
 from apps.core import live
 from apps.core.http import next_url
 from apps.core.models import ClinicSettings
@@ -158,10 +159,20 @@ def appointment_edit(request, visit_pk=None, pk=None):
     appointment = get_object_or_404(Appointment.objects.select_related("visit__person"), pk=pk) if pk else None
     visit = appointment.visit if appointment else get_object_or_404(Visit, pk=visit_pk)
     check(request, visit.person)
-    form = AppointmentForm(request.POST or None, instance=appointment or Appointment(visit=visit))
+    form, outside = AppointmentForm(request.POST or None, instance=appointment or Appointment(visit=visit)), False
     if request.method == "POST" and form.is_valid():
+        page_version = request.POST.get("version") if appointment else None
         try:  # K1b: no double booking; a page opened before another desk changed it saves nothing
-            services.save_appointment(form.save(commit=False), request.POST.get("version") if appointment else None)
+            wanted = form.save(commit=False)
+            try:
+                services.save_appointment(wanted, page_version)
+            except hours.OutsideHours:  # ID6: only the doctor can agree to it
+                outside = True
+                if "ask" not in request.POST:
+                    raise
+                hours.ask(visit.person, visit.doctor, wanted, request.user, visit=visit, page_version=page_version)
+                messages.success(request, _("Sent to the doctor. Nothing is booked until the doctor agrees."))
+                return redirect("clinic:doctor_requests")
         except ValidationError as exc:
             form.add_error(None, exc)
         else:
@@ -169,6 +180,7 @@ def appointment_edit(request, visit_pk=None, pk=None):
             return redirect(next_url(request, reverse("visits:edit", args=[visit.pk]) + "#appointments"))
     return render(request, "visits/appointment_form.html", {"form": form, "visit": visit, "appointment": appointment,
                                                             "person": visit.person, "next": request.GET.get("next", ""),
+                                                            "outside": outside,
                                                             "version": services.version(appointment) if appointment else ""})
 
 
@@ -184,7 +196,15 @@ def appointment_move(request, pk):
     except ValueError:
         return HttpResponse(status=400)
     try:
-        services.move_appointment(appointment, day)
+        try:
+            services.move_appointment(appointment, day)
+        except hours.OutsideHours as exc:  # ID6: the calendar offers to ask the doctor
+            if "ask" not in request.POST:
+                return HttpResponse(" ".join(exc.messages), status=409, headers={"X-Ask-Doctor": "1"},
+                                    content_type="text/plain; charset=utf-8")
+            hours.ask(appointment.visit.person, appointment.visit.doctor, appointment, request.user, visit=appointment.visit)
+            return HttpResponse(_("Sent to the doctor. Nothing is booked until the doctor agrees."), status=202,
+                                content_type="text/plain; charset=utf-8")
     except ValidationError as exc:  # K1b: a clash: not moved, the calendar says why
         return HttpResponse(" ".join(exc.messages), status=409, content_type="text/plain; charset=utf-8")
     return HttpResponse(status=204)
@@ -237,9 +257,16 @@ def calendar(request):
         item["colour"] = colours.get(visit.doctor_id)
         if own.get(visit.person_id) not in (None, visit.doctor_id):  # owner, 2026-12-12: whose patient it is
             item["own_doctor"] = own_names[own[visit.person_id]]
+    notes = hours.day_notes(doctors, [day["date"] for day in days])  # ID6: hours, absences, requests to the doctor
+    asked = [r for r in hours.waiting(request).order_by("starts_at") if doctor is None or r.doctor_id == doctor.pk]
+    for day in days:
+        day["away"] = [(d, notes[day["date"]][d.pk]["text"]) for d in ([doctor] if doctor else doctors)
+                       if notes[day["date"]].get(d.pk, {}).get("away")]
+        day["asked"] = [r for r in asked if timezone.localtime(r.starts_at).date() == day["date"]]
     if "day" in request.GET:  # one day, one column per doctor (for the reception desk, and to print)
         one = next(d for d in days if d["date"] == start)
-        columns = [{"doctor": d, "colour": colours[d.pk], "items": [i for i in one["items"] if i["kind"] == "appointment"
+        columns = [{"doctor": d, "colour": colours[d.pk], "note": notes[start].get(d.pk),
+                    "asked": [r for r in one["asked"] if r.doctor_id == d.pk], "items": [i for i in one["items"] if i["kind"] == "appointment"
                                                                      and i["obj"].visit.doctor_id == d.pk]}
                    for d in ([doctor] if doctor else doctors)]
         rest = [i for i in one["items"] if i["kind"] != "appointment" or i["obj"].visit.doctor_id not in colours
@@ -250,6 +277,7 @@ def calendar(request):
     return render(request, "visits/calendar.html", {
         "days": days, "monday": monday, "today": timezone.localdate(),
         "prev": monday - timedelta(days=7), "next": monday + timedelta(days=7), "nav_active": "calendar",
+        "requests_waiting": hours.waiting(request).count(), "requests_to_tell": hours.to_tell(request).count(),
         "doctors": doctors, "doctor": doctor, "key": [(d, colours[d.pk]) for d in doctors] if len(doctors) > 1 else [],
     })
 
@@ -273,16 +301,27 @@ def book(request):
         return render(request, "visits/book.html", {"day": day, "q": q, "found": found, "nav_active": "calendar"})
     start = timezone.make_aware(datetime.combine(day, datetime.strptime("09:00", "%H:%M").time()))
     form = BookForm(request.POST or None, initial={"starts_at": start, "doctor": request.GET.get("doctor") or None})
+    outside = False
     if request.method == "POST" and form.is_valid():
         try:
-            services.book(person, form.save(commit=False), form.cleaned_data["doctor"])
+            wanted = form.save(commit=False)
+            try:
+                services.book(person, wanted, form.cleaned_data["doctor"])
+            except hours.OutsideHours:  # ID6: only the doctor can agree to it
+                outside = True
+                if "ask" not in request.POST:
+                    raise
+                hours.ask(person, form.cleaned_data["doctor"], wanted, request.user)
+                messages.success(request, _("Sent to the doctor. Nothing is booked until the doctor agrees."))
+                return redirect("clinic:doctor_requests")
         except ValidationError as exc:  # K1b: the time is taken (doctor, chair or patient): nothing was saved
             form.add_error(None, exc)
         else:
             messages.success(request, _("Appointment saved."))
             when = timezone.localtime(form.cleaned_data["starts_at"]).date()
             return redirect(f"{reverse('visits:calendar')}?week={when:%Y-%m-%d}")
-    return render(request, "visits/book.html", {"day": day, "person": person, "form": form, "nav_active": "calendar"})
+    return render(request, "visits/book.html", {"day": day, "person": person, "form": form, "outside": outside,
+                                                "nav_active": "calendar"})
 
 
 @require_POST

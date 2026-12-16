@@ -11,6 +11,8 @@
     {% csrf_token %}
     {% include "partials/form_fields.html" %}
     <button class="btn primary" type="submit">{% translate "Save the appointment" %}</button>
+    {% if outside %}<button class="btn" type="submit" name="ask" value="1">{% translate "Ask the doctor" %}</button>
+    <p class="muted small">{% translate "The doctor gets this time as a request and agrees or declines. Nothing is booked, and the patient gets no message, until then." %}</p>{% endif %}
     <a class="btn" href="?date={{ day|date:'Y-m-d' }}">{% translate "Another patient" %}</a>
   </form>
 {% else %}

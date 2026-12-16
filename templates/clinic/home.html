@@ -49,7 +49,8 @@
   {% endfor %}
 </section>
 {% endif %}
-<p><a class="btn" href="{% url 'clinic:reception' %}">{% translate "Reception queue" %}</a></p>
+<p><a class="btn" href="{% url 'clinic:reception' %}">{% translate "Reception queue" %}</a>
+<a class="btn" href="{% url 'clinic:doctor_requests' %}">{% translate "Requests to doctors" %}{% if doctor_requests %} ({{ doctor_requests }}){% endif %}</a></p>
 <p class="small"><a href="{% url 'clinic:messages' %}">{% translate "Messages" %}</a>{% if message_problems %} · <a class="pill" href="{% url 'clinic:messages' %}?show=problems">{% blocktranslate count n=message_problems %}{{ n }} to check{% plural %}{{ n }} to check{% endblocktranslate %}</a>{% endif %}</p>
 {% if scans_waiting is not None %}<p class="small"><a href="{% url 'clinic:scans' %}">{% translate "Lab scans" %}</a>{% if scans_waiting %} · <span class="pill">{% blocktranslate count n=scans_waiting %}{{ n }} to check{% plural %}{{ n }} to check{% endblocktranslate %}</span>{% endif %}</p>{% endif %}
 {% if lab %}

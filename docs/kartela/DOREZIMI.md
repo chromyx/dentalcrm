@@ -2216,3 +2216,43 @@ U lexua kodi i ID1–ID5; pjesën e gjendjeve e kontrolloi edhe një rishikues i
 - Pronari: STOP bllokon vetëm WhatsApp-in; mesazhi në pritje kalon në e-mail kur ka pëlqim. Nuk ka buton për ta hequr STOP-in kur pacienti ndryshon mendje.
 - Pronari: kërkesën e marrë nga një recepsioniste nuk e merr dot kolegia derisa ajo ta kthejë në radhë.
 - Me numrin testues: `meta.post` nuk e ruan kodin e gabimit të Meta. Kontrollo nëse kufizimi i shpejtësisë vjen si HTTP 429; përndryshe mesazhi dështon pa riprovim.
+
+## 2026-12-16 · ID6 · Orari, mungesat dhe kërkesat për doktorin · Claude → Codex · **Ready for Codex verification**
+Nisur me kërkesën e pronarit sa Codex nuk është i disponueshëm. Dega `codex/kartela-q1`, commit lokal mbi `171b506` (`git show HEAD`). Pa push, deploy ose dërgim real.
+**Migrim i ri: `clinic 0022_doctor_hours`** (tri tabela dhe `Doctor.email`). U provua 0022 → 0021 → 0022.
+
+**Vendimet e pronarit (16 dhjetor)**
+- Jashtë orarit, në pushim ose gjatë mungesës asgjë nuk rezervohet vetë: i shkon doktorit si **kërkesë** dhe ai pranon ose refuzon.
+- Çdo doktor ka orarin e vet. Orarin e vendos Admin/Pronari; mungesën e shton edhe recepsioni.
+- Google mbetet siç është: Kartela dërgon, nuk lexon orë të zëna. Planet private të doktorit shënohen si mungesë.
+
+**Çfarë u ndërtua** (`apps/clinic/hours.py`)
+1. Cilësimet → Orari i punës: i njëjti çdo javë, dy pjesë në ditë (pushimi është koha mes tyre). **Doktori pa orar rezervohet si më parë**, ndaj asgjë nuk ndryshon pas përditësimit derisa të plotësohet.
+2. Kalendari → Mungesat e doktorëve: ditë të plota ose orë. Nuk ruhet arsyeja (shpesh është shëndeti). Takimet brenda mungesës listohen për stafin dhe nuk lëvizin vetë.
+3. Kontrolli është te porta e vetme `visits.services.save_appointment`, te ndërrimi i doktorit të vizitës, lista e pritjes dhe propozimet e recepsionit.
+   Takimi i vjetër mund të ndryshohet ose anulohet edhe kur doktori mungon, por nuk zgjatet jashtë orarit.
+4. Kërkesa nuk është takim: pacienti nuk merr mesazh dhe takimi i vjetër mban orën derisa doktori të pranojë. Pranimi kontrollon sërish përplasjet nën kyçet e kalendarit.
+   Kërkesa nuk e mban orarin: nëse dy kërkesa përplasen, fiton e para që pranohet.
+5. Doktori përgjigjet me hyrjen e vet ose me kodin e vet (i njëjti kufi: 5 gabime në 15 minuta, `finance.views.try_code`). Admin mund të përgjigjet për të dhe kjo shënohet.
+   Refuzimi ose mungesa e përgjigjes mbetet në listë derisa stafi të shënojë "Pacienti u njoftua".
+6. Njoftimi: te Klinika dhe Kalendari; e-mail vetëm kur doktori ka adresë dhe `MESSAGES_LIVE` është i ndezur, pa emrin e pacientit.
+
+**Gabim i gjetur dhe i rregulluar (dy recepsioniste):** njëra i jepte vizitën një doktori tjetër ndërsa tjetra lëvizte takimin me faqen e vjetër; doktori i ri mund të rezervohej dy herë.
+Testi dështon pa rregullimin (`test_a_desk_moving_while_another_gives_the_visit_to_a_busy_doctor`).
+
+**Prova njëkohësisht:** tri tavolina për të njëjtën orë = 1 takim; e njëjta kërkesë nga dy tavolina = 1; dy përgjigje njëherësh = 1 takim; dy kërkesa që përplasen = 1 takim;
+mungesë dhe rezervim njëherësh = ose refuzohet, ose del në listën e mungesës.
+
+**Komandat dhe rezultatet** (nga `../rehearsal-id1-id4`; `T` si në hyrjen e ID5, me bazën `rehearsal_id6_claude`)
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `T sh -ec 'python manage.py makemigrations --check --dry-run; pytest apps -p no:cacheprovider'` | Pa ndryshime; **1210 kaluan** (31 të reja) | `out/claude-id6-apps.log` |
+| `pytest e2e -p no:cacheprovider` me `TEST_IMAGE=kartela-rehearsal-e2e`, projekti `kartela-id6-claude` | **64 kaluan** (4 të reja, 390 dhe 1280 px) | `out/claude-id6-e2e.log`, pamjet `out/claude-id6-shots/` |
+| Prova e plotë në projekt të ri `kartela-id6-claude` | **75/75**, 0 gabime faqeje, 0 gabime worker | `out/claude-id6-rehearsal.log` |
+| `migrate clinic 0021`, `migrate clinic` | Të dy drejtimet OK | `out/claude-id6-migrations.log` |
+| `catalogs.sh` (msgfmt) | SQ dhe IT pa gabime formati, tekstet e reja të përkthyera | `out/claude-id6-catalogs.log` |
+
+**Për t'u ditur**
+- Klinika → "takimi tjetër" jashtë orarit refuzohet me shpjegim; kërkesa bëhet nga Kalendari. Po ashtu ndërrimi i doktorit të vizitës.
+- Nuk ka turne që ndryshojnë çdo javë; për javë të veçanta përdoren mungesat. Karriget nuk kanë orar.
+- E-maili i doktorit u provua vetëm me kuti prove. Projekti `kartela-id6-claude` u fshi; kopjet e vjetra të provës duan rinisje të `web` para `worker` (0021, 0022).
