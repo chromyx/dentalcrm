@@ -137,6 +137,23 @@ def test_a_stop_before_applying_is_finished_by_the_next_run(meta, monkeypatch):
     assert Message.objects.get().status == S.DELIVERED and not WhatsAppReceipt.objects.exists()
 
 
+@pytest.mark.parametrize(("consent", "fallback", "channel"), [
+    (True, True, "email"), (False, True, "whatsapp"), (True, False, "whatsapp")])
+def test_staff_try_again_after_a_reported_failure_uses_another_agreed_channel(meta, config, consent, fallback, channel):
+    """WhatsApp reports "not on WhatsApp" only after accepting: trying it again there would fail the same way."""
+    config.fallback = fallback
+    config.save()
+    meta.script.extend([([[status("wamid.A", "failed")]], "wamid.A"), ([], "wamid.B")])
+    checkup(consent_email=consent, email="besa@example.test")
+    messaging.run(NOW)
+    assert messaging.run(NOW + timedelta(minutes=5)) == 0 and not mail.outbox  # only when staff ask
+    assert messaging.try_again(Message.objects.get())
+    messaging.run(NOW + timedelta(minutes=10))
+    message = Message.objects.get()
+    assert (message.status, message.channel) == (S.SENT, channel)
+    assert len(mail.outbox) == (channel == "email") and len(meta.calls) == (1 if channel == "email" else 2)
+
+
 def test_a_late_booking_gets_only_its_confirmation_and_a_night_receipt_sends_nothing(meta):
     meta.script.append(([[status("wamid.A", "delivered")]], "wamid.A"))
     person = checkup().person
@@ -148,6 +165,42 @@ def test_a_late_booking_gets_only_its_confirmation_and_a_night_receipt_sends_not
     hook(status("wamid.A", "failed"))
     assert messaging.run(NOW + timedelta(hours=12)) == 0  # 22:00
     assert Message.objects.get().status == S.DELIVERED and len(meta.calls) == 1
+
+
+def test_a_stop_after_the_answer_keeps_its_id_and_receipt(meta, monkeypatch):
+    """The worker died after recording the accepted try, before the message itself: known to be accepted, not unknown."""
+    meta.script.append(([[status("wamid.A", "delivered")]], "wamid.A"))
+    checkup()
+    messaging.plan(NOW)
+    with monkeypatch.context() as m:
+        m.setattr(messaging, "_change", lambda *args, **fields: False)
+        messaging.send_due(NOW)
+    message = Message.objects.get()
+    assert (message.status, message.provider_id) == (S.SENDING, "")
+    messaging.run(NOW + timedelta(minutes=15))
+    message.refresh_from_db()
+    assert (message.status, message.provider_id) == (S.DELIVERED, "wamid.A") and message.sent_at
+    assert len(meta.calls) == 1
+
+
+@pytest.mark.parametrize("change", ["evening", "switched off"])
+def test_a_long_run_stops_when_the_hours_end_or_it_is_switched_off(meta, monkeypatch, config, change):
+    clock = [NOW]
+    monkeypatch.setattr(messaging.timezone, "now", lambda: clock[0])
+
+    def slow(path, token, payload):
+        meta.calls.append(payload["to"])
+        if change == "evening":
+            clock[0] = NOW.replace(hour=20, minute=1)
+        else:
+            type(config).objects.update(active=False)
+        return {"messages": [{"id": f"wamid.{len(meta.calls)}"}]}
+
+    monkeypatch.setattr(whatsapp.meta, "post", slow)
+    for n in range(3):
+        checkup(phone=f"+35569444000{n}")
+    assert messaging.run() == 1 and len(meta.calls) == 1
+    assert Message.objects.filter(status=S.PENDING).count() == 2
 
 
 @pytest.mark.django_db(transaction=True)

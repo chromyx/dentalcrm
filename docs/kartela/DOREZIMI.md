@@ -2189,3 +2189,30 @@ Me kërkesën e pronarit, sa Codex nuk është i disponueshëm. **Puna nuk ësht
 te `codex/kartela-q1`, me titull "Checkpoint: ID4, ID5, PDF languages and QR (local, for Codex)". Asnjë push. Ndryshimet e rishikimit vijnë në commit-in pas tij, ndaj
 `git log --oneline -5` dhe `git show HEAD` i tregojnë veçmas.
 **Vendimet e pronarit:** SMS me "e/c" të thjeshta (WhatsApp, e-maili dhe PDF mbajnë "ë/ç"); mesazhi i pranuar që dështon më vonë mbetet për stafin, pa dërgim automatik.
+
+### Rishikimi ID1–ID5 · rezultati · Claude → Codex · **Ready for Codex verification**
+Ruajtja: commit lokal `2762a4e` (gjithçka deri te ID5). Rregullimet më poshtë janë në commit-in pas tij: `git show HEAD`. Pa push, deploy ose dërgim real. Pa migrim të ri pas 0021.
+U lexua kodi i ID1–ID5; pjesën e gjendjeve e kontrolloi edhe një rishikues i pavarur. Çdo gabim u riprodhua me test para rregullimit (`out/claude-review-red.log`, `out/claude-review-red2.log`).
+
+**U rregullua**
+1. `messaging.recover`: nëse worker-i ndalej pasi u ruajt përpjekja e pranuar, por para mesazhit, ID-ja dhe gjendja humbnin dhe mesazhi dilte "i panjohur". Tani merr ID-në nga përpjekja.
+2. `messaging.send_due`: ora dhe cilësimet lexoheshin një herë për deri 200 mesazhe. Një dërgim i ngadaltë mund të kalonte orët e qetësisë. Tani kontrollohen për çdo mesazh, edhe fikja.
+3. "Provo përsëri" pas një dështimi të raportuar nga WhatsApp e dërgonte sërish në WhatsApp. Tani provon së pari kanalin tjetër me pëlqim (kur rezerva është e ndezur). Vetëm kur e shtyp stafi.
+4. SMTP: përgjigjja që nuk është as 4xx as 5xx merrej si refuzim i sigurt. Tani është "e panjohur", pa kaluar në kanal tjetër.
+5. `clinic_key` hynte në historik me `MessagingSettings`. Tani përjashtohet. Rreshtat e vjetër të historikut në kopjet ekzistuese nuk u prekën.
+6. SMS: "ë/ç" bëhen "e/c" (vendim i pronarit). Kanalet e tjera nuk ndryshojnë.
+7. `KARTELA_PUBLIC_ORIGIN` dhe `DREAM_PREVENTIV` kalojnë nga Coolify. Bosh do të thotë parazgjedhja, që DREAM të mos humbasë adresën e vet.
+8. U hoq `e2e/test_zz_probe.py` (bosh).
+
+**Komandat dhe rezultatet** (nga `../rehearsal-id1-id4`; `T` si në hyrjen e ID5)
+| Komanda | Rezultati | Prova |
+|---|---|---|
+| `T sh -ec 'python manage.py makemigrations --check --dry-run; pytest apps -p no:cacheprovider'` | Pa ndryshime; **1179 kaluan** | `out/claude-review-apps.log` |
+| Prova e plotë në projekt të ri `kartela-id5-claude`, me `--volume './out/claude-review:/reh/out'` | **75/75**, 0 gabime faqeje, 0 gabime worker | `out/claude-review-rehearsal.log` |
+| `pytest e2e` me `TEST_IMAGE=kartela-rehearsal-e2e`, i njëjti projekt | **60 kaluan** | `out/claude-review-e2e.log` |
+
+**Për vendim, nuk u prekën**
+- Codex: kur stafi ka shtypur "Provo përsëri" dhe mesazhi pret në radhë, një `delivered` i vonuar për përpjekjen e vjetër nuk e ndal ridërgimin (sjellje e zgjedhur, me test). Ndalja do të shmangte një mesazh të dyfishtë.
+- Pronari: STOP bllokon vetëm WhatsApp-in; mesazhi në pritje kalon në e-mail kur ka pëlqim. Nuk ka buton për ta hequr STOP-in kur pacienti ndryshon mendje.
+- Pronari: kërkesën e marrë nga një recepsioniste nuk e merr dot kolegia derisa ajo ta kthejë në radhë.
+- Me numrin testues: `meta.post` nuk e ruan kodin e gabimit të Meta. Kontrollo nëse kufizimi i shpejtësisë vjen si HTTP 429; përndryshe mesazhi dështon pa riprovim.

@@ -325,6 +325,24 @@ def test_each_patient_in_their_language(config):
     assert {m.person.first_name: m.language for m in sent()} == {"Arta": "sq", "Giulia": "it", "Kate": "en"}
 
 
+def test_sms_uses_plain_letters_and_the_other_channels_keep_theirs(config):
+    """Owner, 2026-12-16: one "ë" makes an SMS cost three."""
+    book(patient("Zoë", consent_whatsapp=False, consent_sms=True), NOW + timedelta(days=2))
+    book(patient("Besë", phone="+355692220000"), NOW + timedelta(days=2, hours=2))
+    messaging.run(NOW)
+    texts = {m["channel"]: m["text"] for m in providers.TEST_SENT}
+    assert "Zoe" in texts["sms"] and not set(texts["sms"]) & set("ëËçÇ") and len(texts["sms"]) <= 160
+    assert "Besë" in texts["whatsapp"]
+
+
+def test_the_key_of_the_number_hashes_never_enters_the_history():
+    from apps.audit.models import AuditLog
+
+    key = MessagingSettings.get().clinic_key
+    rows = AuditLog.objects.filter(content_type__model="messagingsettings")
+    assert rows.exists() and key not in str(list(rows.values()))
+
+
 def test_the_texts_exist_in_albanian_italian_and_english():
     for text in messaging.TEXTS.values():
         english = str(text)

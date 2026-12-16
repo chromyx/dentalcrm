@@ -14,7 +14,7 @@ class ClinicConfig(AppConfig):
         recorder.register(Doctor, exclude=("code",))  # a short code's hash is easy to reverse: never in the history
         recorder.register(LabMailbox, exclude=("password_encrypted",))
         recorder.register(WhatsAppReply, exclude=("sender_encrypted", "blocked_number"))  # who wrote stays private
+        recorder.register(MessagingSettings, exclude=("clinic_key",))  # the key of the stored number hashes
         for model in (QuoteTask, ReceptionTask, WaitEntry, WaitOffer,
-                      Receipt, WhatsAppSettings, WhatsAppMessage, LabMessage, ScanOrder, ScanIntake, Chair, MessagingSettings,
-                      Message):
+                      Receipt, WhatsAppSettings, WhatsAppMessage, LabMessage, ScanOrder, ScanIntake, Chair, Message):
             recorder.register(model)

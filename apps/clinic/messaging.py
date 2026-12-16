@@ -37,6 +37,8 @@ GRACE = timedelta(minutes=10)  # a reminder whose time passed more than this bef
 STUCK = timedelta(minutes=10)  # "sending" for longer than this: the worker stopped
 RECEIPT_KEEP = timedelta(days=2)  # a receipt whose message is still not known by then is not one of ours
 REVIVE = {R.OFF, R.CONSENT, R.CANCELLED, R.MOVED, R.OVER, R.DUPLICATE, R.PAID, R.CLOSED, R.GONE, R.ARCHIVED}
+# Not in the SMS alphabet: one of them cuts an SMS from 160 to 70 letters, so it costs three (owner, 2026-12-16)
+SMS_LETTERS = str.maketrans({"ë": "e", "Ë": "E", "ç": "c", "Ç": "C", "È": "E'"})
 APPOINTMENT_KINDS = (K.CONFIRM, K.REMINDER, K.CANCEL)
 
 TEXTS = {
@@ -378,6 +380,8 @@ def _claim(config, now):
     with translation.override(message.language):
         values, message.params = _values(message, config)
         message.text = str(TEXTS[message.kind]) % values
+        if message.channel == "sms":
+            message.text = message.text.translate(SMS_LETTERS)
         message.subject = f"{Message.Kind(message.kind).label} · {values['clinic']}"
     message.status, message.tries, message.next_try_at = S.SENDING, message.tries + 1, None
     message.save()
@@ -451,23 +455,22 @@ def apply_receipts(refs=None):
 
 def send_due(now=None, limit=200):
     """Send what is due, inside the sending hours. Two workers at once never take the same message. Returns how
-    many were handed to a provider."""
-    config, now = MessagingSettings.get(), now or timezone.now()
-    if not config.active or not in_hours(config, now):
-        return 0
+    many were handed to a provider. A slow provider can make a run long, so the clock and the settings are read again
+    for each message."""
     handed = 0
     with recorder.system():
         for _ in range(limit):
-            if subscription.state()[0] == "paused":
+            config, moment = MessagingSettings.get(), now or timezone.now()
+            if not config.active or not in_hours(config, moment) or subscription.state()[0] == "paused":
                 break
-            message = _claim(config, now)
+            message = _claim(config, moment)
             if message is None:
                 break
             if message:
                 if subscription.state()[0] == "paused":
                     _change(message.pk, S.SENDING, status=S.PENDING, tries=max(0, message.tries - 1))
                     break
-                if _deliver(config, message, now) is not None:
+                if _deliver(config, message, moment) is not None:
                     handed += 1
     return handed
 
@@ -476,12 +479,15 @@ def send_due(now=None, limit=200):
 
 def recover(now=None):
     """A message "sending" for too long: its worker stopped after calling the provider, or before. It may have gone,
-    so it is never sent again by itself: result unknown, for staff to check."""
+    so it is never sent again by itself: result unknown, for staff to check. Unless this try was already recorded as
+    accepted: then it is, with its ID, and its receipt can still be applied."""
     now, count = now or timezone.now(), 0
     with recorder.system():
-        for pk in Message.objects.filter(status=S.SENDING, updated_at__lt=now - STUCK).values_list("pk", flat=True):
-            if _change(pk, S.SENDING, status=S.UNKNOWN, reason=R.STOPPED):
-                count += 1
+        for message in Message.objects.filter(status=S.SENDING, updated_at__lt=now - STUCK):
+            accepted = message.attempts.filter(result="sent", at__gte=message.updated_at).last()
+            fields = ({"status": S.SENT, "provider_id": accepted.provider_id, "sent_at": accepted.at} if accepted
+                      else {"status": S.UNKNOWN, "reason": R.STOPPED})
+            count += _change(message.pk, S.SENDING, **fields)
         apply_receipts()  # a process stopped between storing and applying
         WhatsAppReceipt.objects.filter(received_at__lt=now - RECEIPT_KEEP).delete()
     return count
@@ -499,9 +505,13 @@ def run(now=None):
 # ---------- staff (Klinika → Messages) ----------
 
 def try_again(message):
-    """Failed, or result unknown and staff checked it did not arrive: one more round on the agreed channels."""
+    """Failed, or result unknown and staff checked it did not arrive: one more round on the agreed channels. Accepted
+    and then reported as failed (e.g. the number is not on WhatsApp): another agreed channel first, if there is one."""
+    config, last, channel = MessagingSettings.get(), message.attempts.last(), message.channel
+    if message.status == S.FAILED and config.fallback and last and last.result == "sent":
+        channel = next((c for c in channels(message.person, config) if c != channel), channel)
     return _change(message.pk, message.status if message.status in (S.FAILED, S.UNKNOWN) else None,
-                   status=S.PENDING, tries=0, next_try_at=None, reason="", retried_at=timezone.now(),
+                   status=S.PENDING, channel=channel, tries=0, next_try_at=None, reason="", retried_at=timezone.now(),
                    due_at=min(message.due_at, timezone.now()))
 
 

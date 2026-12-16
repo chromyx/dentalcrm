@@ -269,8 +269,9 @@ LOGGING = {
 DREAM_HOST = "dentalcrm.2.28.204.105.sslip.io"
 # Owner, 2026-12-15: the patient QR is on faturas; on preventivi only when QUOTE_QR=true, never on visit PDFs.
 QUOTE_QR = env.bool("QUOTE_QR", default=False)
-DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV", default=DREAM_HOST in ALLOWED_HOSTS)
-KARTELA_PUBLIC_ORIGIN = env("KARTELA_PUBLIC_ORIGIN", default=(
+# Coolify passes a variable that is not filled in as empty text: empty means the default, not "off"
+DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV") if env("DREAM_PREVENTIV", default="") else DREAM_HOST in ALLOWED_HOSTS
+KARTELA_PUBLIC_ORIGIN = (env("KARTELA_PUBLIC_ORIGIN", default="") or (
     "https://" + DREAM_HOST if DREAM_PREVENTIV and DREAM_HOST in ALLOWED_HOSTS else ""
 )).strip().rstrip("/")
 WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", default="")

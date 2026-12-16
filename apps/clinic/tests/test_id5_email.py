@@ -107,6 +107,8 @@ def test_an_unreachable_mail_server_is_retried_then_fails(smtp):
     (smtplib.SMTPDataError(554, b"spam"), S.FAILED),
     (smtplib.SMTPServerDisconnected("lost after DATA"), S.UNKNOWN),  # it may have gone: staff decide
     (TimeoutError(), S.UNKNOWN),
+    (smtplib.SMTPDataError(-1, b"unreadable"), S.UNKNOWN),  # an answer after DATA that is no refusal
+    (smtplib.SMTPDataError(251, b"ok"), S.UNKNOWN),
 ])
 def test_a_final_refusal_fails_and_a_lost_answer_is_never_resent(smtp, problem, expected):
     checkup(consent_email=True, email=TO)

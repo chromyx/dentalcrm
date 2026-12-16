@@ -44,6 +44,8 @@ x-env: &env
   KARTELA_OPERATOR_ID: ${KARTELA_OPERATOR_ID:-0}
   KARTELA_PLAN: ${KARTELA_PLAN:-}
   KARTELA_CONFIG_VERSION: ${KARTELA_CONFIG_VERSION:-0}
+  KARTELA_PUBLIC_ORIGIN: ${KARTELA_PUBLIC_ORIGIN:-}             # https://… in the patients' QR; empty = this copy's own address
+  DREAM_PREVENTIV: ${DREAM_PREVENTIV:-}                         # DREAM's own preventiv form; empty = decided by the address
   QUOTE_QR: ${QUOTE_QR:-false}                                  # true = QR on preventivi (faturas always have it)
   DEMO_SITE: ${DEMO_SITE:-false}                                # 3.4 demo copy
   DEMO_PASSWORD: ${DEMO_PASSWORD:-}

@@ -81,8 +81,9 @@ def _smtp(message, key, subject="", **_):
     except (smtplib.SMTPRecipientsRefused, smtplib.SMTPSenderRefused, smtplib.SMTPDataError) as exc:
         refused = getattr(exc, "recipients", None)
         codes = [code for code, _text in refused.values()] if refused else [exc.smtp_code]
-        # 4xx: refused for now (greylisting, busy), nothing was accepted; 5xx: refused for good
-        raise (Retry if all(400 <= c < 500 for c in codes) else Failed)(exc.__class__.__name__) from None
+        kinds = {code // 100 for code in codes}
+        # 4xx: refused for now (greylisting, busy), nothing was accepted; 5xx: refused for good; else no clear answer
+        raise (Retry if kinds == {4} else Failed if kinds == {5} else Unknown)(exc.__class__.__name__) from None
     except OSError as exc:  # SMTP errors included: the server may have taken it
         raise Unknown(exc.__class__.__name__) from None
     finally:

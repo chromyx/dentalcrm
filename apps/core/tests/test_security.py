@@ -113,6 +113,23 @@ def test_sentry_scrubs_patient_data():
     assert "send_default_pii=False" in source and 'frame.pop("vars"' in source and 'event.pop("user"' in source
 
 
+@pytest.mark.parametrize(("hosts", "values", "expected"), [
+    ("dentalcrm.2.28.204.105.sslip.io", {}, "True https://dentalcrm.2.28.204.105.sslip.io"),  # DREAM, nothing typed
+    ("x.kartela.al", {}, "False "),
+    ("dentalcrm.2.28.204.105.sslip.io", {"DREAM_PREVENTIV": "false"}, "False "),
+    ("x.kartela.al", {"KARTELA_PUBLIC_ORIGIN": "https://x.kartela.al/"}, "False https://x.kartela.al"),
+])
+def test_variables_left_empty_in_coolify_keep_their_defaults(hosts, values, expected):
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "DJANGO_ALLOWED_HOSTS": hosts, "DREAM_PREVENTIV": "", "KARTELA_PUBLIC_ORIGIN": "", **values}
+    code = "from config.settings import base as b; print(b.DREAM_PREVENTIV, b.KARTELA_PUBLIC_ORIGIN)"
+    shown = subprocess.run([sys.executable, "-c", code], env=env, cwd=settings.BASE_DIR, capture_output=True, text=True, check=True)
+    assert shown.stdout.rstrip("\n") == expected
+
+
 def test_coolify_compose_file_is_complete():
     """docker-compose.prod.yml (DEPLOY.md Phase 4): web + worker, every required secret asked for, health check."""
     text = (settings.BASE_DIR / "docker-compose.prod.yml").read_text(encoding="utf-8")
@@ -126,6 +143,7 @@ def test_coolify_compose_file_is_complete():
 
     wanted = set(env_lines("x", "x.kartela.al", "o")) - {"DJANGO_SETTINGS_MODULE", "DJANGO_ADMIN_USERNAME", "DJANGO_ADMIN_PASSWORD"}
     wanted |= {"PAID_UNTIL", "PAID_GRACE_DAYS", "KARTELA_OPERATOR", "DEVELOPER_EMAIL", "DEFAULT_FROM_EMAIL", "DEMO_SITE", "DEMO_PASSWORD",
-               "MESSAGES_LIVE", "WAITLIST_LIVE", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN", "QUOTE_QR"}  # ID1, ID3
+               "MESSAGES_LIVE", "WAITLIST_LIVE", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN", "QUOTE_QR",  # ID1, ID3
+               "KARTELA_PUBLIC_ORIGIN", "DREAM_PREVENTIV"}
     for name in wanted:
         assert f"  {name}: " in text, name
