@@ -5,6 +5,8 @@ Admin = daily work + price list, preventiv texts and clinic settings; sees every
 Staff = daily work only.
 Switching someone off keeps all their history; nobody is ever deleted. An administrator can't switch off or
 demote themselves, so the clinic never ends up without one.
+The Owner sets a new password for Admin and Staff; an Owner's password is changed only by that Owner (Change password,
+or "Forgot password?" by e-mail), so nobody resets it by mistake (owner, 2026-12-17).
 """
 
 from django import forms
@@ -16,6 +18,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.backups.views import owner_required
+
+from .recovery import email_ready, password_set, send_confirmation
 
 User = get_user_model()
 ROLE_CHOICES = [("staff", gettext_lazy("Staff: daily work")),
@@ -107,7 +111,7 @@ class NewPasswordForm(forms.Form):
 @owner_required
 def users(request):
     return render(request, "accounts/users.html", {"users": User.objects.order_by("-is_active", "username"),
-                                                   "nav_active": "settings"})
+                                                   "email_ready": email_ready(), "nav_active": "settings"})
 
 
 @owner_required
@@ -117,17 +121,25 @@ def user_edit(request, pk=None):
     user = get_object_or_404(accounts, pk=pk) if pk else User()
     editing_self = user.pk == request.user.pk
     form = UserForm(request.POST or None, instance=user, editing_self=editing_self)
-    password_form = NewPasswordForm(request.POST or None, user=user) if user.pk and request.POST.get("action") == "password" else (
-        NewPasswordForm(user=user) if user.pk else None)
+    action = request.POST.get("action")
+    password_form = NewPasswordForm(request.POST if action == "password" else None, user=user) if (
+        user.pk and not user.is_superuser) else None
     if request.method == "POST":
-        if request.POST.get("action") == "password" and password_form.is_valid():
+        if action == "password" and password_form and password_form.is_valid():
             user.set_password(password_form.cleaned_data["password"])
             user.save()
+            password_set(user, "new password set by the Owner")
             messages.success(request, _("New password set for %(name)s.") % {"name": user.username})
             return redirect("accounts:users")
-        if request.POST.get("action") != "password" and form.is_valid():
+        if action == "confirm" and user.email:
+            send_confirmation(request, user)
+            return redirect("accounts:user_edit", user.pk)
+        if action not in ("password", "confirm") and form.is_valid():
             saved = form.save()
             messages.success(request, _("%(name)s saved.") % {"name": saved.username})
+            if "email" in form.changed_data and saved.email and not saved.email_verified and email_ready():
+                send_confirmation(request, saved)
             return redirect("accounts:users")
     return render(request, "accounts/user_form.html", {"form": form, "password_form": password_form, "the_user": user,
-                                                       "editing_self": editing_self, "nav_active": "settings"})
+                                                       "editing_self": editing_self, "email_ready": email_ready(),
+                                                       "nav_active": "settings"})

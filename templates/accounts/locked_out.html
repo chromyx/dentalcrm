@@ -5,5 +5,5 @@
 <h1>{% translate "Temporarily locked" %}</h1>
 <p class="lead">{% translate "Too many wrong passwords from this device." %}</p>
 <p>{% translate "Login from here is paused for 30 minutes. Other devices and networks are not affected." %}</p>
-<p class="help">{% translate "If you forgot the password, an administrator can reset it with the command in docs/SETUP.md." %}</p>
+<p class="help"><a href="{% url 'accounts:password_reset' %}">{% translate "Forgot password?" %}</a> {% translate "Or ask the clinic's Owner to set a new one." %}</p>
 {% endblock %}

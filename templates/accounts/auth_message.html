@@ -1,0 +1,8 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="lead">{{ text }}</p>
+<p class="help"><a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></p>
+{% endblock %}

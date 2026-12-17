@@ -1,8 +1,9 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse, reverse_lazy
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 
-from . import views_users
+from . import recovery, views_users
 
 app_name = "accounts"
 
@@ -46,4 +47,18 @@ urlpatterns = [
         auth_views.PasswordChangeDoneView.as_view(template_name="accounts/password_change_done.html"),
         name="password_change_done",
     ),
+    path("password/forgot/", recovery.ResetView.as_view(), name="password_reset"),
+    path("password/forgot/sent/", auth_views.PasswordResetDoneView.as_view(
+        template_name="accounts/auth_message.html",
+        extra_context={"heading": gettext_lazy("Check your e-mail"),
+                       "text": gettext_lazy("If this e-mail belongs to an account and is confirmed, a link to set a new "
+                                            "password is on its way. It works for 1 hour. Nothing arrived? Look in the "
+                                            "spam folder, or ask the clinic's Owner.")}), name="password_reset_done"),
+    path("password/reset/<uidb64>/<token>/", recovery.ResetConfirmView.as_view(), name="password_reset_confirm"),
+    path("password/changed/", auth_views.PasswordResetCompleteView.as_view(
+        template_name="accounts/auth_message.html",
+        extra_context={"heading": gettext_lazy("Password changed"),
+                       "text": gettext_lazy("Log in with your new password.")}), name="password_reset_complete"),
+    path("email/confirm/", recovery.email_verify, name="email_verify"),
+    path("email/confirm/<str:token>/", recovery.email_confirm, name="email_confirm"),
 ]

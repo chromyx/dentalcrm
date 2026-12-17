@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 21:19+0100\n"
+"POT-Creation-Date: 2026-12-17 10:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,55 +17,125 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/accounts/views_users.py:21
+#: apps/accounts/recovery.py:68 templates/accounts/user_form.html:21
+msgid "E-mail sending is not set up yet, so no link can be sent."
+msgstr "Dërgimi i e-mailit nuk është konfiguruar ende, ndaj nuk mund të dërgohet asnjë lidhje."
+
+#: apps/accounts/recovery.py:73
+msgid "Kartela: confirm your e-mail"
+msgstr "Kartela: konfirmoni e-mailin tuaj"
+
+#: apps/accounts/recovery.py:74
+#, python-format
+msgid ""
+"Open this link to confirm that this e-mail belongs to %(username)s at "
+"%(clinic)s. It works for %(days)s days.\n"
+"\n"
+"%(link)s\n"
+"\n"
+"After that, “Forgot password?” on the login page can send a new-password "
+"link to this address."
+msgstr "Hapni këtë lidhje për të konfirmuar që ky e-mail i përket %(username)s te %(clinic)s. Vlen për %(days)s ditë.\n\n%(link)s\n\nPas kësaj, “Keni harruar fjalëkalimin?” te faqja e hyrjes mund të dërgojë në këtë adresë një lidhje për fjalëkalim të ri."
+
+#: apps/accounts/recovery.py:81
+msgid "The e-mail could not be sent. Check the e-mail settings and try again."
+msgstr "E-maili nuk u dërgua dot. Kontrolloni cilësimet e e-mailit dhe provoni sërish."
+
+#: apps/accounts/recovery.py:83
+#, python-format
+msgid "A confirmation link was sent to %(email)s. It works for %(days)s days."
+msgstr "Një lidhje konfirmimi u dërgua te %(email)s. Vlen për %(days)s ditë."
+
+#: apps/accounts/recovery.py:100
+msgid "E-mail confirmed"
+msgstr "E-maili u konfirmua"
+
+#: apps/accounts/recovery.py:100
+msgid "This link does not work"
+msgstr "Kjo lidhje nuk funksionon"
+
+#: apps/accounts/recovery.py:101
+msgid ""
+"From now on “Forgot password?” on the login page can send a new-password "
+"link to this address."
+msgstr "Tani e tutje “Keni harruar fjalëkalimin?” te faqja e hyrjes mund të dërgojë në këtë adresë një lidhje për fjalëkalim të ri."
+
+#: apps/accounts/recovery.py:102
+#, python-format
+msgid ""
+"It is older than %(days)s days or the e-mail was changed since. Ask for a "
+"new one: Change password, or the Owner in Settings → Users."
+msgstr "Është më e vjetër se %(days)s ditë ose e-maili është ndryshuar ndërkohë. Kërkoni një të re: Ndrysho fjalëkalimin, ose Pronari te Cilësimet → Përdoruesit."
+
+#: apps/accounts/urls.py:53
+msgid "Check your e-mail"
+msgstr "Shikoni e-mailin"
+
+#: apps/accounts/urls.py:54
+msgid ""
+"If this e-mail belongs to an account and is confirmed, a link to set a new "
+"password is on its way. It works for 1 hour. Nothing arrived? Look in the "
+"spam folder, or ask the clinic's Owner."
+msgstr "Nëse ky e-mail i përket një llogarie dhe është i konfirmuar, një lidhje për fjalëkalim të ri është rrugës. Vlen për 1 orë. Nuk erdhi asgjë? Shikoni te dosja spam, ose pyesni Pronarin e klinikës."
+
+#: apps/accounts/urls.py:60 templates/accounts/password_change_done.html:3
+#: templates/accounts/password_change_done.html:5
+msgid "Password changed"
+msgstr "Fjalëkalimi u ndryshua"
+
+#: apps/accounts/urls.py:61
+msgid "Log in with your new password."
+msgstr "Hyni me fjalëkalimin e ri."
+
+#: apps/accounts/views_users.py:25
 msgid "Staff: daily work"
 msgstr "Stafi: puna e përditshme"
 
-#: apps/accounts/views_users.py:22
+#: apps/accounts/views_users.py:26
 msgid ""
 "Admin: also price list, preventiv texts and clinic settings; no downloads"
 msgstr "Admin: edhe lista e çmimeve, tekstet e preventivit dhe cilësimet e klinikës; pa shkarkime"
 
-#: apps/accounts/views_users.py:23
+#: apps/accounts/views_users.py:27
 msgid "Owner: everything, users, Meta, backups, history, downloads"
 msgstr "Pronari: gjithçka, përdoruesit, Meta, kopjet rezervë, historiku, shkarkimet"
 
-#: apps/accounts/views_users.py:32
+#: apps/accounts/views_users.py:36
 msgid "role"
 msgstr "roli"
 
-#: apps/accounts/views_users.py:33
+#: apps/accounts/views_users.py:37
 msgid "starting password"
 msgstr "fjalëkalimi fillestar"
 
-#: apps/accounts/views_users.py:34
+#: apps/accounts/views_users.py:38
 msgid ""
 "At least 12 characters. Tell it to the person in person; they can change it "
 "after logging in."
 msgstr "Të paktën 12 karaktere. Tregojani personit ballë për ballë; mund ta ndryshojë pasi të hyjë."
 
-#: apps/accounts/views_users.py:39
+#: apps/accounts/views_users.py:43
 msgid "can log in"
 msgstr "mund të hyjë"
 
-#: apps/accounts/views_users.py:62
+#: apps/accounts/views_users.py:66
 msgid "Another user already has this email."
 msgstr "Një përdorues tjetër e ka tashmë këtë email."
 
-#: apps/accounts/views_users.py:95
+#: apps/accounts/views_users.py:99
 msgid "new password"
 msgstr "fjalëkalimi i ri"
 
-#: apps/accounts/views_users.py:96
+#: apps/accounts/views_users.py:100
 msgid "At least 12 characters."
 msgstr "Të paktën 12 karaktere."
 
-#: apps/accounts/views_users.py:126
+#: apps/accounts/views_users.py:132
 #, python-format
 msgid "New password set for %(name)s."
 msgstr "U vendos fjalëkalim i ri për %(name)s."
 
-#: apps/accounts/views_users.py:130
+#: apps/accounts/views_users.py:139
 #, python-format
 msgid "%(name)s saved."
 msgstr "%(name)s u ruajt."
@@ -1317,7 +1387,7 @@ msgstr "Çdo riprovim tjetër pret dyfish më shumë."
 #: templates/clinic/messages.html:7 templates/clinic/messages.html:13
 #: templates/clinic/messaging.html:3 templates/clinic/messaging.html:6
 #: templates/clinic/replies.html:7 templates/clinic/whatsapp.html:7
-#: templates/core/settings.html:52
+#: templates/core/settings.html:53
 msgid "Messages"
 msgstr "Mesazhet"
 
@@ -1371,7 +1441,7 @@ msgid "Result unknown"
 msgstr "Rezultat i panjohur"
 
 #: apps/clinic/models.py:506 apps/core/models.py:309
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "switched off"
 msgstr "të fikura"
 
@@ -1698,7 +1768,7 @@ msgid "Check the appointment and select it again."
 msgstr "Kontrolloni takimin dhe zgjidheni sërish."
 
 #: apps/clinic/to_check.py:34 templates/clinic/lab.html:3
-#: templates/clinic/lab.html:6 templates/core/settings.html:55
+#: templates/clinic/lab.html:6 templates/core/settings.html:56
 msgid "Lab mailbox"
 msgstr "Posta e laboratorit"
 
@@ -1714,7 +1784,8 @@ msgid ""
 "again."
 msgstr "Kutia postare nuk lexohet dot. Skanimet dhe faturat e reja nuk vijnë derisa të punojë sërish."
 
-#: apps/clinic/to_check.py:41
+#: apps/clinic/to_check.py:41 templates/accounts/password_reset.html:10
+#: templates/accounts/user_form.html:16
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -1847,7 +1918,7 @@ msgid "Check patient confirmation and slot availability."
 msgstr "Verifiko konfirmimin e pacientit dhe nëse orari është i lirë."
 
 #: apps/core/clinic_setup.py:29 apps/finance/models.py:331
-#: templates/core/clinics.html:111
+#: templates/core/clinics.html:15 templates/core/clinics.html:118
 msgid "Clinic"
 msgstr "Klinika"
 
@@ -1859,7 +1930,7 @@ msgstr "Emër i shkurtër"
 msgid "e.g. smile: smile.kartela.al, buckets smile-…"
 msgstr "p.sh. smile: smile.kartela.al, kova smile-…"
 
-#: apps/core/clinic_setup.py:31 templates/core/clinics.html:112
+#: apps/core/clinic_setup.py:31 templates/core/clinics.html:119
 #: templates/documents/paper_file_review.html:87
 #: templates/people/person_detail.html:201
 msgid "Address"
@@ -1890,7 +1961,7 @@ msgid "Main currency"
 msgstr "Monedha kryesore"
 
 #: apps/core/clinic_setup.py:38 apps/core/plans.py:43
-#: templates/core/clinics.html:21 templates/core/clinics.html:113
+#: templates/core/clinics.html:27 templates/core/clinics.html:120
 msgid "Requested plan"
 msgstr "Plani i kërkuar"
 
@@ -1902,7 +1973,7 @@ msgstr "Çmimi mujor i dakordësuar në euro"
 msgid "Free trial (days)"
 msgstr "Provë falas (ditë)"
 
-#: apps/core/clinic_setup.py:42 templates/core/clinics.html:65
+#: apps/core/clinic_setup.py:42 templates/core/clinics.html:72
 msgid "Free pilot"
 msgstr "Pilot falas"
 
@@ -1910,7 +1981,7 @@ msgstr "Pilot falas"
 msgid "Free until you start charging this clinic yourself. No date pauses it."
 msgstr "Falas derisa ta nisësh vetë pagesën për këtë klinikë. Asnjë datë nuk e ndalon."
 
-#: apps/core/clinic_setup.py:44 templates/core/clinics.html:71
+#: apps/core/clinic_setup.py:44 templates/core/clinics.html:78
 msgid "Pilot review date"
 msgstr "Data e rishikimit të pilotit"
 
@@ -1919,7 +1990,7 @@ msgid "Optional: a reminder for you. It never charges or pauses the clinic."
 msgstr "Opsionale: një kujtesë për ty. Nuk faturon dhe nuk e ndalon kurrë klinikën."
 
 #: apps/core/clinic_setup.py:47 templates/core/clinic_steps.html:44
-#: templates/core/clinics.html:115
+#: templates/core/clinics.html:122
 msgid "Control key"
 msgstr "Çelësi i kontrollit"
 
@@ -2372,7 +2443,7 @@ msgid "trial until"
 msgstr "provë deri më"
 
 #: apps/core/models.py:261 apps/core/models.py:348
-#: templates/core/clinics.html:56
+#: templates/core/clinics.html:63
 msgid "free pilot"
 msgstr "pilot falas"
 
@@ -2392,10 +2463,10 @@ msgstr "Paketa e Kartelës"
 msgid "clinic features"
 msgstr "funksionet e klinikës"
 
-#: apps/core/models.py:318 templates/core/features.html:3
-#: templates/core/features.html:4 templates/core/features.html:7
-#: templates/core/features_review.html:4 templates/core/features_review.html:6
-#: templates/core/settings.html:48
+#: apps/core/models.py:318 templates/core/clinics.html:42
+#: templates/core/features.html:3 templates/core/features.html:4
+#: templates/core/features.html:7 templates/core/features_review.html:4
+#: templates/core/features_review.html:6 templates/core/settings.html:49
 msgid "Features"
 msgstr "Funksionet"
 
@@ -2454,7 +2525,7 @@ msgstr "Financat"
 
 #: apps/core/navigation.py:30 templates/base.html:78
 #: templates/clinic/absences.html:6 templates/clinic/doctor_requests.html:6
-#: templates/core/settings.html:56 templates/gcal/google.html:7
+#: templates/core/settings.html:57 templates/gcal/google.html:7
 #: templates/people/today.html:68 templates/visits/book.html:6
 #: templates/visits/calendar.html:3 templates/visits/calendar.html:4
 #: templates/visits/calendar.html:7 templates/visits/day.html:3
@@ -2476,7 +2547,7 @@ msgstr "Fushatat"
 #: templates/core/data.html:6 templates/core/features.html:6
 #: templates/core/feedback_list.html:6 templates/core/settings.html:3
 #: templates/core/settings.html:4 templates/core/settings.html:6
-#: templates/core/settings.html:36 templates/core/usage.html:6
+#: templates/core/settings.html:37 templates/core/usage.html:6
 #: templates/documents/paper_files.html:6 templates/finance/agreements.html:6
 #: templates/gcal/google.html:6 templates/marketing/meta.html:6
 msgid "Settings"
@@ -2564,12 +2635,12 @@ msgstr "Paketa nuk është e vlefshme."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s kërkon %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:345
-#: apps/core/views_control.py:355
+#: apps/core/plans.py:74 apps/core/views_control.py:355
+#: apps/core/views_control.py:365
 msgid "The package changed. Review it again."
 msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
 
-#: apps/core/subscription.py:99 templates/base.html:59
+#: apps/core/subscription.py:102 templates/base.html:59
 msgid "Kartela is paused. You can view existing patients."
 msgstr "Kartela është në pauzë. Mund të shikoni pacientët ekzistues."
 
@@ -2585,126 +2656,126 @@ msgstr "Klinika u shtua."
 msgid "Write the clinic's name, its address (https://…) and its control key."
 msgstr "Shkruani emrin e klinikës, adresën e saj (https://…) dhe çelësin e kontrollit."
 
-#: apps/core/views_control.py:147 apps/core/views_control.py:164
-#: apps/core/views_control.py:190
+#: apps/core/views_control.py:157 apps/core/views_control.py:174
+#: apps/core/views_control.py:200
 msgid "Choose a date."
 msgstr "Zgjidhni një datë."
 
-#: apps/core/views_control.py:152
+#: apps/core/views_control.py:162
 #, python-format
 msgid "%(clinic)s did not take the date: %(reason)s"
 msgstr "%(clinic)s nuk e mori datën: %(reason)s"
 
-#: apps/core/views_control.py:154
+#: apps/core/views_control.py:164
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s tani është paguar deri më %(date)s."
 
-#: apps/core/views_control.py:171
+#: apps/core/views_control.py:181
 #, python-format
 msgid ""
 "%(clinic)s did not take the trial date yet, it is sent again by itself: "
 "%(reason)s"
 msgstr "%(clinic)s nuk e mori ende datën e provës, ajo dërgohet përsëri vetë: %(reason)s"
 
-#: apps/core/views_control.py:174
+#: apps/core/views_control.py:184
 #, python-format
 msgid "%(clinic)s: trial until %(date)s."
 msgstr "%(clinic)s: provë deri më %(date)s."
 
-#: apps/core/views_control.py:193
+#: apps/core/views_control.py:203
 msgid ""
 "To start charging, tick the box and choose a paid-until date that has not "
 "passed."
 msgstr "Për të nisur pagesën, shëno kutinë dhe zgjidh një datë pagese që nuk ka kaluar."
 
-#: apps/core/views_control.py:205
+#: apps/core/views_control.py:215
 #, python-format
 msgid ""
 "%(clinic)s did not confirm. It stays a free pilot and nothing is charged: "
 "%(reason)s"
 msgstr "%(clinic)s nuk e konfirmoi. Mbetet pilot falas dhe asgjë nuk faturohet: %(reason)s"
 
-#: apps/core/views_control.py:206
+#: apps/core/views_control.py:216
 #, python-format
 msgid ""
 "%(clinic)s did not take the free pilot yet, it is sent again by itself: "
 "%(reason)s"
 msgstr "%(clinic)s nuk e mori ende pilotin falas, dërgohet sërish vetë: %(reason)s"
 
-#: apps/core/views_control.py:209
+#: apps/core/views_control.py:219
 #, python-format
 msgid "%(clinic)s: charging starts. Paid until %(date)s."
 msgstr "%(clinic)s: nis pagesa. E paguar deri më %(date)s."
 
-#: apps/core/views_control.py:211
+#: apps/core/views_control.py:221
 #, python-format
 msgid "%(clinic)s is a free pilot."
 msgstr "%(clinic)s është pilot falas."
 
-#: apps/core/views_control.py:220
+#: apps/core/views_control.py:230
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s u hoq nga faqja e kontrollit (kopja e saj vazhdon të punojë)."
 
-#: apps/core/views_control.py:234
+#: apps/core/views_control.py:244
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s nuk e konfirmoi paketën, mbetet në pritje: %(reason)s"
 
-#: apps/core/views_control.py:237
+#: apps/core/views_control.py:247
 #, python-format
 msgid ""
 "%(clinic)s received package v%(version)s. Access may change immediately."
 msgstr "%(clinic)s mori paketën v%(version)s. Aksesi mund të ndryshojë menjëherë."
 
-#: apps/core/views_control.py:255
+#: apps/core/views_control.py:265
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s u regjistrua. Paketa dërgohet vetë sapo kopja e saj të përgjigjet."
 
-#: apps/core/views_control.py:258
+#: apps/core/views_control.py:268
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s ekzistonte: asgjë nuk u krijua dy herë."
 
-#: apps/core/views_control.py:291
+#: apps/core/views_control.py:301
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s u shënua si e instaluar."
 
-#: apps/core/views_control.py:306
+#: apps/core/views_control.py:316
 msgid "The page is out of date. Check the installation again."
 msgstr "Faqja është e vjetër. Kontrolloni sërish instalimin."
 
-#: apps/core/views_control.py:315
+#: apps/core/views_control.py:325
 msgid "This installation was already confirmed."
 msgstr "Ky instalim ishte konfirmuar tashmë."
 
-#: apps/core/views_control.py:317
+#: apps/core/views_control.py:327
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Për këtë klinikë është konfirmuar tashmë një instalim tjetër. Asgjë nuk ndryshoi."
 
-#: apps/core/views_control.py:319
+#: apps/core/views_control.py:329
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "Kopja nuk u përgjigj me instalimin që patë. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:321 apps/core/views_control.py:328
+#: apps/core/views_control.py:331 apps/core/views_control.py:338
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Ky instalim është konfirmuar tashmë për një klinikë tjetër. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:330
+#: apps/core/views_control.py:340
 msgid "Installation confirmed."
 msgstr "Instalimi u konfirmua."
 
-#: apps/core/views_control.py:347
+#: apps/core/views_control.py:357
 msgid "Package request saved. No charge was made."
 msgstr "Kërkesa për paketën u ruajt. Nuk u krye asnjë pagesë."
 
@@ -2772,17 +2843,17 @@ msgstr "Kursi i ri i këmbimit u ruajt. Shumat e mëparshme mbajnë kursin që p
 msgid "Clinic name, NIPT, address and phone"
 msgstr "Emri i klinikës, NIPT, adresa dhe telefoni"
 
-#: apps/core/views_settings.py:144 templates/core/settings.html:81
+#: apps/core/views_settings.py:144 templates/core/settings.html:82
 msgid "Clinic logo"
 msgstr "Logoja e klinikës"
 
 #: apps/core/views_settings.py:145 templates/clinic/chairs.html:3
-#: templates/clinic/chairs.html:6 templates/core/settings.html:40
+#: templates/clinic/chairs.html:6 templates/core/settings.html:41
 msgid "Chairs"
 msgstr "Karriget"
 
 #: apps/core/views_settings.py:146 templates/clinic/doctors.html:3
-#: templates/clinic/doctors.html:6 templates/core/settings.html:38
+#: templates/clinic/doctors.html:6 templates/core/settings.html:39
 #: templates/finance/overview.html:8
 msgid "Doctors"
 msgstr "Doktorët"
@@ -4507,17 +4578,17 @@ msgid ""
 "account (Security → Third-party access) and connect again."
 msgstr "Google nuk dha një çelës të përhershëm. Hiqni qasjen e CRM-së në llogarinë tuaj Google (Security → Third-party access) dhe lidheni përsëri."
 
-#: apps/gcal/services.py:115 templates/people/_schedule_row.html:12
+#: apps/gcal/services.py:117 templates/people/_schedule_row.html:12
 #: templates/visits/calendar.html:43
 msgid "lands"
 msgstr "zbret"
 
-#: apps/gcal/services.py:115 templates/people/_schedule_row.html:12
+#: apps/gcal/services.py:117 templates/people/_schedule_row.html:12
 #: templates/visits/calendar.html:43
 msgid "pickup"
 msgstr "marrja"
 
-#: apps/gcal/services.py:115 templates/people/_schedule_row.html:12
+#: apps/gcal/services.py:117 templates/people/_schedule_row.html:12
 #: templates/visits/calendar.html:43
 msgid "flies home"
 msgstr "kthehet në shtëpi"
@@ -4591,7 +4662,7 @@ msgid "Phone"
 msgstr "Telefoni"
 
 #: apps/marketing/lead_excel.py:61 apps/people/models.py:267
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:15
 #: templates/documents/paper_file_review.html:86
 #: templates/people/person_detail.html:63
 #: templates/people/person_detail.html:64
@@ -6445,6 +6516,12 @@ msgstr "Po"
 msgid "Cancel"
 msgstr "Anulo"
 
+#: templates/accounts/auth_message.html:7 templates/accounts/login.html:3
+#: templates/accounts/login.html:5 templates/accounts/login.html:18
+#: templates/accounts/password_reset.html:18
+msgid "Log in"
+msgstr "Hyr"
+
 #: templates/accounts/locked_out.html:3 templates/accounts/locked_out.html:5
 msgid "Temporarily locked"
 msgstr "E bllokuar përkohësisht"
@@ -6459,16 +6536,15 @@ msgid ""
 "affected."
 msgstr "Hyrja nga këtu është pezulluar për 30 minuta. Pajisjet dhe rrjetet e tjera nuk preken."
 
-#: templates/accounts/locked_out.html:8
-msgid ""
-"If you forgot the password, an administrator can reset it with the command "
-"in docs/SETUP.md."
-msgstr "Nëse e keni harruar fjalëkalimin, një administrator mund ta rivendosë me komandën te docs/SETUP.md."
+#: templates/accounts/locked_out.html:8 templates/accounts/login.html:20
+#: templates/accounts/password_reset.html:3
+#: templates/accounts/password_reset.html:5
+msgid "Forgot password?"
+msgstr "Keni harruar fjalëkalimin?"
 
-#: templates/accounts/login.html:3 templates/accounts/login.html:5
-#: templates/accounts/login.html:18
-msgid "Log in"
-msgstr "Hyr"
+#: templates/accounts/locked_out.html:8
+msgid "Or ask the clinic's Owner to set a new one."
+msgstr "Ose kërkojini Pronarit të klinikës të vendosë një të ri."
 
 #: templates/accounts/login.html:8
 msgid "Wrong username or password."
@@ -6478,7 +6554,7 @@ msgstr "Emri i përdoruesit ose fjalëkalimi është i gabuar."
 msgid "Username"
 msgstr "Emri i përdoruesit"
 
-#: templates/accounts/login.html:11
+#: templates/accounts/login.html:11 templates/accounts/user_form.html:26
 msgid "Password"
 msgstr "Fjalëkalimi"
 
@@ -6507,17 +6583,85 @@ msgid "Back to the CRM"
 msgstr "Kthehu te CRM"
 
 #: templates/accounts/password_change.html:15
+#: templates/accounts/password_reset_confirm.html:15
 msgid "Save new password"
 msgstr "Ruaj fjalëkalimin e ri"
 
-#: templates/accounts/password_change_done.html:3
-#: templates/accounts/password_change_done.html:5
-msgid "Password changed"
-msgstr "Fjalëkalimi u ndryshua"
+#: templates/accounts/password_change.html:20
+msgid "Your e-mail"
+msgstr "E-maili juaj"
+
+#: templates/accounts/password_change.html:20
+#: templates/accounts/user_form.html:18 templates/accounts/users.html:20
+msgid "confirmed"
+msgstr "i konfirmuar"
+
+#: templates/accounts/password_change.html:20
+#: templates/accounts/user_form.html:18 templates/accounts/users.html:20
+msgid "not confirmed"
+msgstr "i pakonfirmuar"
+
+#: templates/accounts/password_change.html:21
+msgid ""
+"A confirmed e-mail lets you set a new password with “Forgot password?” on "
+"the login page."
+msgstr "Me një e-mail të konfirmuar mund të vendosni fjalëkalim të ri me “Keni harruar fjalëkalimin?” te faqja e hyrjes."
+
+#: templates/accounts/password_change.html:22
+msgid "Send me a confirmation link"
+msgstr "Më dërgoni një lidhje konfirmimi"
 
 #: templates/accounts/password_change_done.html:6
 msgid "Use the new password the next time you log in."
 msgstr "Përdorni fjalëkalimin e ri herën tjetër që hyni."
+
+#: templates/accounts/password_reset.html:7
+msgid ""
+"Type the e-mail of your account. If it is confirmed, a link to set a new "
+"password arrives in a few minutes."
+msgstr "Shkruani e-mailin e llogarisë suaj. Nëse është i konfirmuar, brenda pak minutash vjen një lidhje për të vendosur fjalëkalim të ri."
+
+#: templates/accounts/password_reset.html:13
+msgid "Send the link"
+msgstr "Dërgo lidhjen"
+
+#: templates/accounts/password_reset.html:16
+msgid ""
+"E-mail sending is not set up yet. Ask the clinic's Owner to set a new "
+"password for you (Settings → Users)."
+msgstr "Dërgimi i e-mailit nuk është konfiguruar ende. Kërkojini Pronarit të klinikës t'ju vendosë një fjalëkalim të ri (Cilësimet → Përdoruesit)."
+
+#: templates/accounts/password_reset_confirm.html:3
+#: templates/accounts/password_reset_confirm.html:5
+#: templates/accounts/user_form.html:32
+msgid "Set a new password"
+msgstr "Vendos një fjalëkalim të ri"
+
+#: templates/accounts/password_reset_confirm.html:18
+msgid ""
+"This link does not work any more: it is older than 1 hour or was already "
+"used."
+msgstr "Kjo lidhje nuk funksionon më: është më e vjetër se 1 orë ose është përdorur tashmë."
+
+#: templates/accounts/password_reset_confirm.html:19
+msgid "Ask for a new link"
+msgstr "Kërkoni një lidhje të re"
+
+#: templates/accounts/password_reset_email.txt:1
+#, python-format
+msgid ""
+"Someone asked to set a new password for %(username)s at %(clinic)s.\n"
+"\n"
+"Open this link within 1 hour to choose a new password. It works only once:"
+msgstr "Dikush kërkoi të vendosë një fjalëkalim të ri për %(username)s te %(clinic)s.\n\nHapni këtë lidhje brenda 1 ore për të zgjedhur një fjalëkalim të ri. Vlen vetëm një herë:"
+
+#: templates/accounts/password_reset_email.txt:7
+msgid "If it wasn't you, ignore this e-mail: your password stays as it is."
+msgstr "Nëse nuk ishit ju, injorojeni këtë e-mail: fjalëkalimi juaj mbetet siç është."
+
+#: templates/accounts/password_reset_subject.txt:1
+msgid "Kartela: set a new password"
+msgstr "Kartela: vendosni një fjalëkalim të ri"
 
 #: templates/accounts/user_form.html:3 templates/accounts/user_form.html:7
 #: templates/accounts/users.html:9
@@ -6526,7 +6670,7 @@ msgstr "Shto një person"
 
 #: templates/accounts/user_form.html:4 templates/accounts/user_form.html:6
 #: templates/accounts/users.html:3 templates/accounts/users.html:4
-#: templates/accounts/users.html:8 templates/core/settings.html:58
+#: templates/accounts/users.html:8 templates/core/settings.html:59
 msgid "Users"
 msgstr "Përdoruesit"
 
@@ -6554,15 +6698,27 @@ msgstr "Kjo është llogaria juaj: roli dhe hyrja juaj nuk mund të fiken këtu,
 msgid "Save"
 msgstr "Ruaj"
 
-#: templates/accounts/user_form.html:16
-msgid "Set a new password"
-msgstr "Vendos një fjalëkalim të ri"
+#: templates/accounts/user_form.html:19
+msgid ""
+"Only a confirmed e-mail can receive a “Forgot password?” link. The person "
+"confirms it by opening the link we send."
+msgstr "Vetëm një e-mail i konfirmuar mund të marrë lidhjen “Keni harruar fjalëkalimin?”. Personi e konfirmon duke hapur lidhjen që dërgojmë."
 
-#: templates/accounts/user_form.html:17
+#: templates/accounts/user_form.html:20
+msgid "Send a confirmation link"
+msgstr "Dërgo një lidhje konfirmimi"
+
+#: templates/accounts/user_form.html:27
+msgid ""
+"An Owner's password is changed only by that Owner: with Change password, or "
+"with “Forgot password?” on the login page."
+msgstr "Fjalëkalimin e një Pronari e ndryshon vetëm ai Pronar: me Ndrysho fjalëkalimin, ose me “Keni harruar fjalëkalimin?” te faqja e hyrjes."
+
+#: templates/accounts/user_form.html:33
 msgid "For when someone forgot theirs. Tell them the new one in person."
 msgstr "Për kur dikush e ka harruar të vetin. Tregojani të riun personalisht."
 
-#: templates/accounts/user_form.html:20
+#: templates/accounts/user_form.html:36
 msgid "Set new password"
 msgstr "Vendos fjalëkalim të ri"
 
@@ -6572,42 +6728,49 @@ msgid ""
 "someone off stops their login and keeps all their history."
 msgstr "Askush nuk mund të regjistrohet vetë: vetëm Pronari shton njerëz këtu. Çaktivizimi i dikujt ndalon hyrjen e tij dhe ruan gjithë historikun e tij."
 
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:12
+msgid ""
+"E-mail sending is not set up yet: confirmation and “Forgot password?” links "
+"can't be sent. When someone forgets their password, open them here and set a "
+"new one."
+msgstr "Dërgimi i e-mailit nuk është konfiguruar ende: lidhjet e konfirmimit dhe “Keni harruar fjalëkalimin?” nuk dërgohen dot. Kur dikush harron fjalëkalimin, hapeni këtu dhe vendosni një të ri."
+
+#: templates/accounts/users.html:15
 msgid "User"
 msgstr "Përdoruesi"
 
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:15
 msgid "Role"
 msgstr "Roli"
 
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:15
 msgid "Last login"
 msgstr "Hyrja e fundit"
 
-#: templates/accounts/users.html:18
+#: templates/accounts/users.html:19
 msgid "you"
 msgstr "ju"
 
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "Owner"
 msgstr "Pronari"
 
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "Admin"
 msgstr "Admin"
 
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "Staff"
 msgstr "Stafi"
 
-#: templates/accounts/users.html:22 templates/people/_note.html:6
+#: templates/accounts/users.html:23 templates/people/_note.html:6
 #: templates/people/_timeline.html:15 templates/quotations/version.html:26
 #: templates/visits/_tab.html:93
 msgid "Edit"
 msgstr "Ndrysho"
 
 #: templates/audit/history.html:3 templates/audit/history.html:4
-#: templates/audit/history.html:7 templates/core/settings.html:64
+#: templates/audit/history.html:7 templates/core/settings.html:65
 msgid "History of changes"
 msgstr "Historiku i ndryshimeve"
 
@@ -6692,13 +6855,13 @@ msgstr "Asnjë provë rikthimi javën e fundit."
 msgid "The last restore test failed."
 msgstr "Prova e fundit e rikthimit dështoi."
 
-#: templates/backups/_problems.html:13 templates/core/settings.html:168
+#: templates/backups/_problems.html:13 templates/core/settings.html:169
 msgid "Open Backups"
 msgstr "Hap Kopjet rezervë"
 
 #: templates/backups/backups.html:3 templates/backups/backups.html:4
-#: templates/backups/backups.html:7 templates/core/settings.html:59
-#: templates/core/settings.html:165
+#: templates/backups/backups.html:7 templates/core/settings.html:60
+#: templates/core/settings.html:166
 msgid "Backups"
 msgstr "Kopjet rezervë"
 
@@ -6770,7 +6933,7 @@ msgstr "Si të rikthehen të dhënat pas një katastrofe dhe ku duhet ruajtur ç
 
 #: templates/base.html:16 templates/catalogue/package_form.html:20
 #: templates/clinic/_extra_row.html:4 templates/clinic/_treatment_row.html:15
-#: templates/core/settings.html:101 templates/marketing/spend_form.html:16
+#: templates/core/settings.html:102 templates/marketing/spend_form.html:16
 #: templates/quotations/_extra_row.html:5 templates/quotations/_row.html:16
 #: templates/quotations/version.html:117 templates/visits/_row.html:5
 #: templates/visits/_tab.html:44
@@ -6815,19 +6978,19 @@ msgstr "Dil"
 msgid "Note to Kartela"
 msgstr "Shënim për Kartelën"
 
-#: templates/base.html:41 templates/core/settings.html:63
+#: templates/base.html:41 templates/core/settings.html:64
 #: templates/core/whats_new.html:3 templates/core/whats_new.html:4
 #: templates/core/whats_new.html:6
 msgid "What's new"
 msgstr "Çfarë ka të re"
 
-#: templates/base.html:50 templates/people/archived.html:9
-#: templates/people/lead_board.html:14 templates/people/lead_list.html:14
-#: templates/people/patient_list.html:13 templates/people/person_merge.html:25
-#: templates/people/person_merge.html:26 templates/people/search.html:3
-#: templates/people/search.html:4 templates/people/search.html:7
-#: templates/quotations/list.html:9 templates/visits/book.html:21
-#: templates/visits/book.html:22
+#: templates/base.html:50 templates/core/clinics.html:17
+#: templates/people/archived.html:9 templates/people/lead_board.html:14
+#: templates/people/lead_list.html:14 templates/people/patient_list.html:13
+#: templates/people/person_merge.html:25 templates/people/person_merge.html:26
+#: templates/people/search.html:3 templates/people/search.html:4
+#: templates/people/search.html:7 templates/quotations/list.html:9
+#: templates/visits/book.html:21 templates/visits/book.html:22
 msgid "Search"
 msgstr "Kërko"
 
@@ -6858,7 +7021,7 @@ msgid "Quick navigation"
 msgstr "Lëvizje e shpejtë"
 
 #: templates/base.html:80 templates/catalogue/service_list.html:15
-#: templates/core/clinics.html:116
+#: templates/core/clinics.html:123
 msgid "Add"
 msgstr "Shto"
 
@@ -6912,7 +7075,7 @@ msgstr "Seksionet e listës së çmimeve"
 #: templates/catalogue/service_list.html:4
 #: templates/catalogue/service_list.html:7 templates/clinic/home.html:10
 #: templates/clinic/prices.html:3 templates/clinic/prices.html:4
-#: templates/clinic/prices.html:8 templates/core/settings.html:37
+#: templates/clinic/prices.html:8 templates/core/settings.html:38
 #: templates/quotations/pdf.html:270
 msgid "Price list"
 msgstr "Lista e çmimeve"
@@ -7365,7 +7528,7 @@ msgid ""
 msgstr "E-mail (opsional): njofton doktorin kur kërkohet një takim jashtë orarit të tij. Nuk e përmend kurrë pacientin."
 
 #: templates/clinic/doctors.html:9 templates/clinic/hours.html:3
-#: templates/clinic/hours.html:6 templates/core/settings.html:39
+#: templates/clinic/hours.html:6 templates/core/settings.html:40
 msgid "Working hours"
 msgstr "Orari i punës"
 
@@ -7739,8 +7902,9 @@ msgstr "Totali është i konfirmuar. Vetëm një administrator mund ta ndryshoj�
 msgid "Paid so far"
 msgstr "Paguar deri tani"
 
-#: templates/clinic/price.html:77 templates/core/data.html:55
-#: templates/documents/paper_files.html:12 templates/people/lead_list.html:23
+#: templates/clinic/price.html:77 templates/core/clinics.html:18
+#: templates/core/data.html:55 templates/documents/paper_files.html:12
+#: templates/people/lead_list.html:23
 msgid "All"
 msgstr "Të gjitha"
 
@@ -8163,7 +8327,7 @@ msgid "It has never answered as the confirmed installation."
 msgstr "Nuk është përgjigjur kurrë si instalimi i konfirmuar."
 
 #: templates/core/clinic_new.html:5 templates/core/clinic_new.html:9
-#: templates/core/clinics.html:103
+#: templates/core/clinics.html:110
 msgid "New clinic"
 msgstr "Klinikë e re"
 
@@ -8185,7 +8349,7 @@ msgstr "Paneli e regjistron klinikën, krijon çelësin e saj të kontrollit dhe
 msgid "Create"
 msgstr "Krijo"
 
-#: templates/core/clinic_steps.html:5 templates/core/clinics.html:26
+#: templates/core/clinic_steps.html:5 templates/core/clinics.html:32
 msgid "Steps"
 msgstr "Hapat"
 
@@ -8199,11 +8363,11 @@ msgid ""
 "right now; anything missing or old counts as not done."
 msgstr "E regjistruar → E instaluar → E verifikuar → Gati. Lexohet nga përgjigjja e kopjes tani; çdo gjë që mungon ose është e vjetër quhet e pabërë."
 
-#: templates/core/clinic_steps.html:15 templates/core/clinics.html:28
+#: templates/core/clinic_steps.html:15 templates/core/clinics.html:34
 msgid "No answer from this copy"
 msgstr "Kjo kopje nuk përgjigjet"
 
-#: templates/core/clinic_steps.html:16 templates/core/clinics.html:18
+#: templates/core/clinic_steps.html:16 templates/core/clinics.html:24
 msgid "Another installation answers at this address."
 msgstr "Në këtë adresë përgjigjet një instalim tjetër."
 
@@ -8224,12 +8388,12 @@ msgstr "Instalimi i konfirmuar"
 msgid "Done by the panel"
 msgstr "Bërë nga paneli"
 
-#: templates/core/clinic_steps.html:33 templates/core/clinics.html:67
-#: templates/core/clinics.html:93
+#: templates/core/clinic_steps.html:33 templates/core/clinics.html:74
+#: templates/core/clinics.html:100
 msgid "on its way: tried again by itself"
 msgstr "në rrugë: provohet përsëri vetë"
 
-#: templates/core/clinic_steps.html:35 templates/core/clinics.html:20
+#: templates/core/clinic_steps.html:35 templates/core/clinics.html:26
 msgid "Last try"
 msgstr "Përpjekja e fundit"
 
@@ -8253,167 +8417,167 @@ msgid ""
 "can only be read."
 msgstr "Kopja e çdo klinike, e pyetur tani: lidhjet, 4 javët e fundit të punës dhe data deri kur është paguar. Një datë e re vlen menjëherë, pa Redeploy. Pas datës klinika ka %(n)s ditë kohë shtesë, pastaj kopja e saj mund vetëm të lexohet."
 
-#: templates/core/clinics.html:19
+#: templates/core/clinics.html:25
 msgid "What is still missing"
 msgstr "Çfarë mungon ende"
 
-#: templates/core/clinics.html:20
+#: templates/core/clinics.html:26
 #, python-format
 msgid ""
 "Package v%(v)s is not applied yet (%(since)s). It is sent again by itself."
 msgstr "Paketa v%(v)s nuk është zbatuar ende (%(since)s). Dërgohet përsëri vetë."
 
-#: templates/core/clinics.html:22
+#: templates/core/clinics.html:28
 msgid "Pending confirmation"
 msgstr "Në pritje të konfirmimit"
 
-#: templates/core/clinics.html:22
+#: templates/core/clinics.html:28
 msgid "Received by the clinic. Access may change immediately."
 msgstr "Paketa u mor nga klinika. Aksesi mund të ndryshojë menjëherë."
 
-#: templates/core/clinics.html:24
+#: templates/core/clinics.html:30
 msgid "Send the package"
 msgstr "Dërgo paketën"
 
-#: templates/core/clinics.html:24
+#: templates/core/clinics.html:30
 msgid "Send again"
 msgstr "Dërgo përsëri"
 
-#: templates/core/clinics.html:25 templates/core/package.html:5
+#: templates/core/clinics.html:31 templates/core/package.html:5
 #: templates/core/package.html:23
 msgid "Review package"
 msgstr "Kontrollo paketën"
 
-#: templates/core/clinics.html:31 templates/core/clinics.html:38
+#: templates/core/clinics.html:37 templates/core/clinics.html:45
 msgid "Current clinic report unavailable."
 msgstr "Raporti aktual i klinikës nuk është i disponueshëm."
 
-#: templates/core/clinics.html:35
+#: templates/core/clinics.html:41
 msgid "Reported plan"
 msgstr "Plani i raportuar"
 
-#: templates/core/clinics.html:36
+#: templates/core/clinics.html:43
 msgid "Last successful backup"
 msgstr "Kopja e fundit e suksesshme"
 
-#: templates/core/clinics.html:37 templates/core/system_check.html:15
+#: templates/core/clinics.html:44 templates/core/system_check.html:15
 #: templates/core/system_check.html:27
 msgid "Not working"
 msgstr "Nuk punon"
 
-#: templates/core/clinics.html:38 templates/core/system_check.html:9
+#: templates/core/clinics.html:45 templates/core/system_check.html:9
 msgid "Everything is running."
 msgstr "Gjithçka po punon."
 
-#: templates/core/clinics.html:39
+#: templates/core/clinics.html:46
 msgid "version"
 msgstr "versioni"
 
-#: templates/core/clinics.html:41
+#: templates/core/clinics.html:48
 #, python-format
 msgid ""
 "Last 4 weeks: %(p)s new files, %(v)s visits done, %(r)s receipts, %(l)s "
 "logins."
 msgstr "4 javët e fundit: %(p)s kartela të reja, %(v)s vizita të kryera, %(r)s fatura, %(l)s hyrje."
 
-#: templates/core/clinics.html:41 templates/core/clinics.html:53
+#: templates/core/clinics.html:48 templates/core/clinics.html:60
 msgid "Usage data unavailable."
 msgstr "Të dhënat e përdorimit nuk janë të disponueshme."
 
-#: templates/core/clinics.html:42
+#: templates/core/clinics.html:49
 #, python-format
 msgid "Last login %(when)s."
 msgstr "Hyrja e fundit %(when)s."
 
-#: templates/core/clinics.html:42
+#: templates/core/clinics.html:49
 msgid "Nobody has logged in yet."
 msgstr "Askush nuk ka hyrë ende."
 
-#: templates/core/clinics.html:43
+#: templates/core/clinics.html:50
 #, python-format
 msgid "%(n)s open note to Kartela."
 msgid_plural "%(n)s open notes to Kartela."
 msgstr[0] "%(n)s shënim i hapur për Kartelën."
 msgstr[1] "%(n)s shënime të hapura për Kartelën."
 
-#: templates/core/clinics.html:47
+#: templates/core/clinics.html:54
 msgid "Clinic workload"
 msgstr "Ngarkesa e klinikës"
 
-#: templates/core/clinics.html:49
+#: templates/core/clinics.html:56
 msgid "Appointments in the next 7 days"
 msgstr "Takime në 7 ditët e ardhshme"
 
-#: templates/core/clinics.html:50
+#: templates/core/clinics.html:57
 msgid "Awaiting doctor approval"
 msgstr "Në pritje të miratimit të doktorit"
 
-#: templates/core/clinics.html:51
+#: templates/core/clinics.html:58
 msgid "Scans awaiting review"
 msgstr "Skanime në pritje të shqyrtimit"
 
-#: templates/core/clinics.html:52
+#: templates/core/clinics.html:59
 msgid "Failed or uncertain messages"
 msgstr "Mesazhe të dështuara ose me rezultat të panjohur"
 
-#: templates/core/clinics.html:56
+#: templates/core/clinics.html:63
 msgid "trial"
 msgstr "provë"
 
-#: templates/core/clinics.html:56 templates/finance/obligations.html:46
+#: templates/core/clinics.html:63 templates/finance/obligations.html:46
 #: templates/people/patient_list.html:47 templates/visits/_tab.html:84
 msgid "paid"
 msgstr "paguar"
 
-#: templates/core/clinics.html:57
+#: templates/core/clinics.html:64
 #, python-format
 msgid "Trial until %(d)s"
 msgstr "Provë deri më %(d)s"
 
-#: templates/core/clinics.html:58
+#: templates/core/clinics.html:65
 #, python-format
 msgid "Paid until %(d)s"
 msgstr "Paguar deri më %(d)s"
 
-#: templates/core/clinics.html:58
+#: templates/core/clinics.html:65
 msgid "No paid-until date: never paused"
 msgstr "Pa datë pagese: nuk ndalet kurrë"
 
-#: templates/core/clinics.html:59
+#: templates/core/clinics.html:66
 msgid "renewal due"
 msgstr "duhet rinovuar"
 
-#: templates/core/clinics.html:60
+#: templates/core/clinics.html:67
 #, python-format
 msgid "grace until %(d)s"
 msgstr "kohë shtesë deri më %(d)s"
 
-#: templates/core/clinics.html:61
+#: templates/core/clinics.html:68
 msgid "paused"
 msgstr "e ndalur"
 
-#: templates/core/clinics.html:65
+#: templates/core/clinics.html:72
 msgid ""
 "nothing is charged and no date pauses this clinic until you start charging it"
 msgstr "asgjë nuk faturohet dhe asnjë datë nuk e ndalon këtë klinikë derisa ta nisësh vetë pagesën"
 
-#: templates/core/clinics.html:66
+#: templates/core/clinics.html:73
 msgid "Review"
 msgstr "Rishikimi"
 
-#: templates/core/clinics.html:66
+#: templates/core/clinics.html:73
 msgid "review date passed: nothing changed by itself"
 msgstr "data e rishikimit kaloi: asgjë nuk ndryshoi vetë"
 
-#: templates/core/clinics.html:68
+#: templates/core/clinics.html:75
 msgid "The clinic's copy says something else about the pilot. Save it again."
 msgstr "Kopja e klinikës thotë diçka tjetër për pilotin. Ruaje sërish."
 
-#: templates/core/clinics.html:69
+#: templates/core/clinics.html:76
 msgid "The clinic's copy says it is a free pilot, this panel does not."
 msgstr "Kopja e klinikës thotë se është pilot falas, ky panel jo."
 
-#: templates/core/clinics.html:71 templates/finance/_field.html:2
+#: templates/core/clinics.html:78 templates/finance/_field.html:2
 #: templates/partials/form_fields.html:4 templates/people/lead_form.html:15
 #: templates/people/log_contact.html:18 templates/people/log_contact.html:24
 #: templates/people/person_form.html:18 templates/quotations/version.html:73
@@ -8422,63 +8586,63 @@ msgstr "Kopja e klinikës thotë se është pilot falas, ky panel jo."
 msgid "optional"
 msgstr "jo e detyrueshme"
 
-#: templates/core/clinics.html:73
+#: templates/core/clinics.html:80
 msgid "Save the pilot"
 msgstr "Ruaj pilotin"
 
-#: templates/core/clinics.html:73
+#: templates/core/clinics.html:80
 msgid "Make it a free pilot"
 msgstr "Bëje pilot falas"
 
-#: templates/core/clinics.html:75
+#: templates/core/clinics.html:82
 msgid "Start charging this clinic"
 msgstr "Nis pagesën për këtë klinikë"
 
-#: templates/core/clinics.html:77 templates/core/clinics.html:84
+#: templates/core/clinics.html:84 templates/core/clinics.html:91
 msgid "Paid until"
 msgstr "Paguar deri më"
 
-#: templates/core/clinics.html:78
+#: templates/core/clinics.html:85
 msgid ""
 "End the free pilot of this clinic. After the date above the usual grace and "
 "pause rules apply."
 msgstr "Mbyll pilotin falas të kësaj klinike. Pas datës më sipër vlejnë rregullat e zakonshme të afatit shtesë dhe ndalimit."
 
-#: templates/core/clinics.html:79
+#: templates/core/clinics.html:86
 msgid "End the pilot and start charging"
 msgstr "Mbyll pilotin dhe nis pagesën"
 
-#: templates/core/clinics.html:86
+#: templates/core/clinics.html:93
 msgid "Set the date"
 msgstr "Vendos datën"
 
-#: templates/core/clinics.html:90
+#: templates/core/clinics.html:97
 msgid "Trial until"
 msgstr "Provë deri më"
 
-#: templates/core/clinics.html:92
+#: templates/core/clinics.html:99
 msgid "Set the trial"
 msgstr "Vendos provën"
 
-#: templates/core/clinics.html:97
+#: templates/core/clinics.html:104
 msgid "Remove from this page"
 msgstr "Hiqe nga kjo faqe"
 
-#: templates/core/clinics.html:101
+#: templates/core/clinics.html:108
 msgid "No other clinic yet: add the first one below."
 msgstr "Ende asnjë klinikë tjetër: shtoni të parën më poshtë."
 
-#: templates/core/clinics.html:104
+#: templates/core/clinics.html:111
 msgid ""
 "plan, modules, price, trial, owner, address, language and currency, with the "
 "steps still to do by hand"
 msgstr "paketa, modulet, çmimi, prova, pronari, adresa, gjuha dhe monedha, me hapat që mbeten për t'u bërë me dorë"
 
-#: templates/core/clinics.html:107
+#: templates/core/clinics.html:114
 msgid "Add a clinic"
 msgstr "Shto një klinikë"
 
-#: templates/core/clinics.html:108
+#: templates/core/clinics.html:115
 msgid ""
 "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic "
 "writes it into clinics/<name>.env). It is stored encrypted and never shown "
@@ -8486,12 +8650,12 @@ msgid ""
 msgstr "Çelësi i kontrollit është KARTELA_CONTROL_KEY në cilësimet e asaj klinike (new_clinic e shkruan në clinics/<emri>.env). Ruhet i koduar dhe nuk shfaqet më."
 
 #: templates/core/data.html:3 templates/core/data.html:4
-#: templates/core/data.html:7 templates/core/settings.html:57
+#: templates/core/data.html:7 templates/core/settings.html:58
 #: templates/people/duplicates.html:6 templates/people/patient_import.html:5
 msgid "Data and exports"
 msgstr "Të dhënat dhe eksportet"
 
-#: templates/core/data.html:7 templates/core/settings.html:9
+#: templates/core/data.html:7 templates/core/settings.html:10
 #: templates/people/patient_import.html:3
 #: templates/people/patient_import.html:6
 msgid "Import patients"
@@ -8633,8 +8797,8 @@ msgid ""
 "patients” is off in Clinic details."
 msgstr "Leadet dhe Fushatat janë të ndezura, por nuk duken në menu, sepse “pacientë ndërkombëtarë” është e fikur te Të dhënat e klinikës."
 
-#: templates/core/features.html:9 templates/core/settings.html:42
-#: templates/core/settings.html:69
+#: templates/core/features.html:9 templates/core/settings.html:43
+#: templates/core/settings.html:70
 msgid "Clinic details"
 msgstr "Të dhënat e klinikës"
 
@@ -8736,7 +8900,7 @@ msgid "Urgent? Call or write on WhatsApp:"
 msgstr "Urgjente? Telefononi ose shkruani në WhatsApp:"
 
 #: templates/core/feedback_list.html:3 templates/core/feedback_list.html:4
-#: templates/core/feedback_list.html:7 templates/core/settings.html:61
+#: templates/core/feedback_list.html:7 templates/core/settings.html:62
 msgid "Notes to Kartela"
 msgstr "Shënimet për Kartelën"
 
@@ -8802,322 +8966,329 @@ msgstr "Ky seksion vjen në hapin %(step)s të planit."
 msgid "Nothing here works yet, so no data can be entered or lost on this page."
 msgstr "Asgjë këtu nuk funksionon ende, ndaj në këtë faqe nuk mund të futen apo të humbasin të dhëna."
 
-#: templates/core/settings.html:8 templates/people/patient_import.html:10
+#: templates/core/settings.html:8 templates/documents/paper_file_review.html:6
+#: templates/documents/paper_files.html:3
+#: templates/documents/paper_files.html:4
+#: templates/documents/paper_files.html:7
+msgid "Old paper files"
+msgstr "Kartelat e vjetra të letrës"
+
+#: templates/core/settings.html:9 templates/people/patient_import.html:10
 msgid "Download an empty Excel list"
 msgstr "Shkarko një listë Excel bosh"
 
-#: templates/core/settings.html:14
+#: templates/core/settings.html:15
 msgid "Your Kartela plan"
 msgstr "Paketa juaj Kartela"
 
-#: templates/core/settings.html:14
+#: templates/core/settings.html:15
 msgid "free pilot, nothing is charged"
 msgstr "pilot falas, asgjë nuk faturohet"
 
-#: templates/core/settings.html:14
+#: templates/core/settings.html:15
 msgid "a month"
 msgstr "në muaj"
 
-#: templates/core/settings.html:16 templates/errors/error.html:17
+#: templates/core/settings.html:17 templates/errors/error.html:17
 msgid "Switched off by the clinic"
 msgstr "Fikur nga klinika"
 
-#: templates/core/settings.html:17
+#: templates/core/settings.html:18
 #, python-format
 msgid "Free trial until %(d)s."
 msgstr "Provë falas deri më %(d)s."
 
-#: templates/core/settings.html:18
+#: templates/core/settings.html:19
 #, python-format
 msgid "Paid until %(d)s."
 msgstr "Paguar deri më %(d)s."
 
-#: templates/core/settings.html:19
+#: templates/core/settings.html:20
 #, python-format
 msgid "Renewal due by %(d)s."
 msgstr "Rinovimi deri më %(d)s."
 
-#: templates/core/settings.html:20
+#: templates/core/settings.html:21
 #, python-format
 msgid "Grace period until %(d)s, then the copy can only be read."
 msgstr "Periudha e tolerancës deri më %(d)s, pastaj kopja vetëm lexohet."
 
-#: templates/core/settings.html:21
+#: templates/core/settings.html:22
 msgid ""
 "Paused: everything can be read and downloaded; contact Kartela to save again."
 msgstr "E pezulluar: gjithçka lexohet dhe shkarkohet; kontaktoni Kartelën për të ruajtur përsëri."
 
-#: templates/core/settings.html:27
+#: templates/core/settings.html:28
 msgid "Getting started"
 msgstr "Për të filluar"
 
-#: templates/core/settings.html:28
+#: templates/core/settings.html:29
 msgid ""
 "Fill these in once, so receipts, preventivi and Klinika show the right "
 "clinic, doctors and prices. This box goes away when everything is done."
 msgstr "Plotësojini një herë, që faturat, preventivat dhe Klinika të tregojnë klinikën, mjekët dhe çmimet e duhura. Kjo kuti zhduket kur gjithçka është bërë."
 
-#: templates/core/settings.html:37
+#: templates/core/settings.html:38
 msgid "Treatments and packages"
 msgstr "Trajtimet dhe paketat"
 
-#: templates/core/settings.html:38
+#: templates/core/settings.html:39
 msgid "Picked in Klinika and printed on receipts"
 msgstr "Zgjidhen te Klinika dhe printohen në fatura"
 
-#: templates/core/settings.html:39
+#: templates/core/settings.html:40
 msgid "Each doctor's week and breaks"
 msgstr "Java dhe pushimet e çdo doktori"
 
-#: templates/core/settings.html:40
+#: templates/core/settings.html:41
 msgid "No two appointments on one chair at a time"
 msgstr "Kurrë dy takime në një karrige në të njëjtën orë"
 
-#: templates/core/settings.html:41
+#: templates/core/settings.html:42
 msgid "Preventiv texts"
 msgstr "Tekstet e preventivit"
 
-#: templates/core/settings.html:41
+#: templates/core/settings.html:42
 msgid "English and Italian, used on every PDF"
 msgstr "Anglisht dhe italisht, në çdo PDF"
 
-#: templates/core/settings.html:42
+#: templates/core/settings.html:43
 msgid "Name, address, contacts"
 msgstr "Emri, adresa, kontaktet"
 
-#: templates/core/settings.html:43 templates/core/settings.html:79
+#: templates/core/settings.html:44 templates/core/settings.html:80
 msgid "Logo"
 msgstr "Logoja"
 
-#: templates/core/settings.html:43
+#: templates/core/settings.html:44
 msgid "On the menu and every PDF"
 msgstr "Në menu dhe në çdo PDF"
 
-#: templates/core/settings.html:44 templates/core/settings.html:96
+#: templates/core/settings.html:45 templates/core/settings.html:97
 msgid "Warranty PDF"
 msgstr "PDF e garancisë"
 
-#: templates/core/settings.html:44
+#: templates/core/settings.html:45
 msgid "At the end of every preventiv"
 msgstr "Në fund të çdo preventivi"
 
-#: templates/core/settings.html:45 templates/core/settings.html:127
+#: templates/core/settings.html:46 templates/core/settings.html:128
 msgid "Preventiv defaults"
 msgstr "Parazgjedhjet e preventivit"
 
-#: templates/core/settings.html:45
+#: templates/core/settings.html:46
 msgid "Validity, colours, currency"
 msgstr "Vlefshmëria, ngjyrat, monedha"
 
-#: templates/core/settings.html:46
+#: templates/core/settings.html:47
 msgid "Exchange rate"
 msgstr "Kursi i këmbimit"
 
-#: templates/core/settings.html:48
+#: templates/core/settings.html:49
 msgid "What this clinic uses"
 msgstr "Çfarë përdor kjo klinikë"
 
-#: templates/core/settings.html:49 templates/core/settings.html:114
-#: templates/core/settings.html:116
+#: templates/core/settings.html:50 templates/core/settings.html:115
+#: templates/core/settings.html:117
 msgid "App icon"
 msgstr "Ikona e aplikacionit"
 
-#: templates/core/settings.html:49
+#: templates/core/settings.html:50
 msgid "Browser tab and home screen"
 msgstr "Skeda e shfletuesit dhe ekrani kryesor"
 
-#: templates/core/settings.html:50
+#: templates/core/settings.html:51
 msgid "Leads and ad spend"
 msgstr "Leadet dhe shpenzimet për reklama"
 
-#: templates/core/settings.html:51 templates/finance/agreements.html:3
+#: templates/core/settings.html:52 templates/finance/agreements.html:3
 #: templates/finance/agreements.html:4 templates/finance/agreements.html:7
 #: templates/finance/doctors.html:8
 msgid "Doctor agreements"
 msgstr "Marrëveshjet e doktorëve"
 
-#: templates/core/settings.html:51
+#: templates/core/settings.html:52
 msgid "How doctors are paid: a preview"
 msgstr "Si paguhen doktorët: paraparje"
 
-#: templates/core/settings.html:52
+#: templates/core/settings.html:53
 msgid "Confirmations and reminders sent by themselves"
 msgstr "Konfirmime dhe kujtesa që dërgohen vetë"
 
-#: templates/core/settings.html:53
+#: templates/core/settings.html:54
 msgid "The number and templates for automatic messages"
 msgstr "Numri dhe shabllonet për mesazhet automatike"
 
-#: templates/core/settings.html:54 templates/core/system_check.html:3
+#: templates/core/settings.html:55 templates/core/system_check.html:3
 #: templates/core/system_check.html:4 templates/core/system_check.html:6
 msgid "System check"
 msgstr "Kontrolli i sistemit"
 
-#: templates/core/settings.html:54
+#: templates/core/settings.html:55
 msgid "Backups, Meta, Google, WhatsApp, lab: working or not"
 msgstr "Kopjet, Meta, Google, WhatsApp, laboratori: punojnë apo jo"
 
-#: templates/core/settings.html:55
+#: templates/core/settings.html:56
 msgid "Scans from the lab filed on the patient"
 msgstr "Skanimet e laboratorit te pacienti"
 
-#: templates/core/settings.html:56
+#: templates/core/settings.html:57
 msgid "Visits and calls on your phone"
 msgstr "Vizitat dhe telefonatat në telefonin tuaj"
 
-#: templates/core/settings.html:57
+#: templates/core/settings.html:58
 msgid "Everything as Excel files"
 msgstr "Gjithçka si skedarë Excel"
 
-#: templates/core/settings.html:58
+#: templates/core/settings.html:59
 msgid "Who can log in, and their role"
 msgstr "Kush mund të hyjë dhe roli i tij"
 
-#: templates/core/settings.html:59
+#: templates/core/settings.html:60
 msgid "Every night, tested weekly"
 msgstr "Çdo natë, e provuar çdo javë"
 
-#: templates/core/settings.html:60 templates/core/usage.html:3
+#: templates/core/settings.html:61 templates/core/usage.html:3
 #: templates/core/usage.html:4 templates/core/usage.html:7
 msgid "Usage"
 msgstr "Përdorimi"
 
-#: templates/core/settings.html:60
+#: templates/core/settings.html:61
 msgid "How much the clinic works in Kartela"
 msgstr "Sa punon klinika në Kartelë"
 
-#: templates/core/settings.html:61
+#: templates/core/settings.html:62
 msgid "What the team wrote to support"
 msgstr "Çfarë i shkroi stafi ndihmës"
 
-#: templates/core/settings.html:63
+#: templates/core/settings.html:64
 msgid "Changes to Kartela, newest first"
 msgstr "Ndryshimet në Kartelë, më të rejat në fillim"
 
-#: templates/core/settings.html:64
+#: templates/core/settings.html:65
 msgid "Who changed what, when"
 msgstr "Kush ndryshoi çfarë dhe kur"
 
-#: templates/core/settings.html:70
+#: templates/core/settings.html:71
 msgid "Used on preventivi, PDFs and across the CRM."
 msgstr "Përdoren në preventivat, PDF-të dhe në gjithë CRM-në."
 
-#: templates/core/settings.html:74
+#: templates/core/settings.html:75
 msgid "Save details"
 msgstr "Ruaj të dhënat"
 
-#: templates/core/settings.html:83
+#: templates/core/settings.html:84
 msgid "Remove logo"
 msgstr "Hiq logon"
 
-#: templates/core/settings.html:85
+#: templates/core/settings.html:86
 msgid "No logo yet. Preventivi show the clinic name instead."
 msgstr "Ende pa logo. Preventivat shfaqin emrin e klinikës."
 
-#: templates/core/settings.html:90
+#: templates/core/settings.html:91
 msgid "PNG, JPEG or WEBP, up to 2 MB."
 msgstr "PNG, JPEG ose WEBP, deri në 2 MB."
 
-#: templates/core/settings.html:91
+#: templates/core/settings.html:92
 msgid "Upload logo"
 msgstr "Ngarko logon"
 
-#: templates/core/settings.html:97
+#: templates/core/settings.html:98
 msgid "Added as the last pages of every preventiv PDF, after everything else."
 msgstr "Shtohet si faqet e fundit të çdo PDF-je preventivi, pas gjithçkaje tjetër."
 
-#: templates/core/settings.html:99
+#: templates/core/settings.html:100
 msgid "Open the warranty PDF"
 msgstr "Hap PDF-në e garancisë"
 
-#: templates/core/settings.html:100
+#: templates/core/settings.html:101
 msgid "Remove the warranty PDF? New preventiv PDFs end without it."
 msgstr "Ta heq PDF-në e garancisë? PDF-të e reja të preventivave mbarojnë pa të."
 
-#: templates/core/settings.html:103
+#: templates/core/settings.html:104
 msgid "No warranty PDF yet: preventiv PDFs end with the warranty text only."
 msgstr "Ende nuk ka PDF garancie: PDF-të e preventivave mbarojnë vetëm me tekstin e garancisë."
 
-#: templates/core/settings.html:108
+#: templates/core/settings.html:109
 msgid "PDF, up to 10 MB."
 msgstr "PDF, deri në 10 MB."
 
-#: templates/core/settings.html:109
+#: templates/core/settings.html:110
 msgid "Replace"
 msgstr "Zëvendëso"
 
-#: templates/core/settings.html:109 templates/documents/_tab.html:23
+#: templates/core/settings.html:110 templates/documents/_tab.html:23
 msgid "Upload"
 msgstr "Ngarko"
 
-#: templates/core/settings.html:115
+#: templates/core/settings.html:116
 msgid ""
 "The picture in the browser tab and on the phone's home screen when the CRM "
 "is installed. Any picture works: it is cut to a square from the centre. The "
 "stacked version of the logo looks best."
 msgstr "Fotoja në skedën e shfletuesit dhe në ekranin kryesor të telefonit kur CRM-ja instalohet. Çdo foto shkon: pritet në katror nga qendra. Versioni vertikal i logos duket më mirë."
 
-#: templates/core/settings.html:118
+#: templates/core/settings.html:119
 msgid "Use the standard icon"
 msgstr "Përdor ikonën standarde"
 
-#: templates/core/settings.html:122
+#: templates/core/settings.html:123
 msgid "Save app icon"
 msgstr "Ruaj ikonën"
 
-#: templates/core/settings.html:131
+#: templates/core/settings.html:132
 msgid "Save defaults"
 msgstr "Ruaj parazgjedhjet"
 
-#: templates/core/settings.html:136
+#: templates/core/settings.html:137
 msgid "Exchange rate EUR → ALL"
 msgstr "Kursi i këmbimit EUR → ALL"
 
-#: templates/core/settings.html:138
+#: templates/core/settings.html:139
 msgid "Current rate"
 msgstr "Kursi aktual"
 
-#: templates/core/settings.html:139
+#: templates/core/settings.html:140
 msgid "since"
 msgstr "që nga"
 
-#: templates/core/settings.html:141
+#: templates/core/settings.html:142
 msgid "No rate yet. Add one before recording amounts in lek."
 msgstr "Ende nuk ka kurs. Shtoni një para se të regjistroni shuma në lek."
 
-#: templates/core/settings.html:143
+#: templates/core/settings.html:144
 msgid ""
 "Updated by itself every working day from the official rate of the Bank of "
 "Albania. A new rate applies from now on; amounts already recorded keep the "
 "rate they were converted with."
 msgstr "Përditësohet vetë çdo ditë pune nga kursi zyrtar i Bankës së Shqipërisë. Një kurs i ri vlen nga tani e tutje; shumat e regjistruara më parë mbajnë kursin me të cilin u kthyen."
 
-#: templates/core/settings.html:144
+#: templates/core/settings.html:145
 msgid "Update from the Bank of Albania now"
 msgstr "Përditëso tani nga Banka e Shqipërisë"
 
-#: templates/core/settings.html:145
+#: templates/core/settings.html:146
 msgid "Type a rate by hand"
 msgstr "Shkruaj një kurs me dorë"
 
-#: templates/core/settings.html:149
+#: templates/core/settings.html:150
 msgid "Add new rate"
 msgstr "Shto kurs të ri"
 
-#: templates/core/settings.html:151
+#: templates/core/settings.html:152
 msgid "It applies until the bank publishes its next rate."
 msgstr "Vlen derisa banka të publikojë kursin e radhës."
 
-#: templates/core/settings.html:154
+#: templates/core/settings.html:155
 msgid "History"
 msgstr "Historiku"
 
-#: templates/core/settings.html:167
+#: templates/core/settings.html:168
 #, python-format
 msgid "Last good backup: %(when)s."
 msgstr "Kopja e fundit e mirë: %(when)s."
 
-#: templates/core/settings.html:167
+#: templates/core/settings.html:168
 msgid "No backup yet."
 msgstr "Ende nuk ka kopje."
 
@@ -9393,13 +9564,6 @@ msgstr "Arkivo"
 #: templates/documents/paper_file_review.html:8
 msgid "Paper file"
 msgstr "Kartelë letre"
-
-#: templates/documents/paper_file_review.html:6
-#: templates/documents/paper_files.html:3
-#: templates/documents/paper_files.html:4
-#: templates/documents/paper_files.html:7
-msgid "Old paper files"
-msgstr "Kartelat e vjetra të letrës"
 
 #: templates/documents/paper_file_review.html:10
 #: templates/partials/pager.html:3
@@ -9765,9 +9929,9 @@ msgstr "Kthehu te Sot"
 msgid "Credit"
 msgstr "Kredi"
 
-#: templates/finance/_tab.html:7 templates/visits/_tab.html:30
-msgid "Planned"
-msgstr "Planifikuar"
+#: templates/finance/_tab.html:7 templates/visits/_tab.html:15
+msgid "Planned, not done yet"
+msgstr "Planifikuar, ende pa kryer"
 
 #: templates/finance/_tab.html:7 templates/visits/_tab.html:15
 msgid "paid ahead"
@@ -10869,8 +11033,8 @@ msgstr "Lidhu me Google"
 #: templates/gcal/google.html:62
 msgid ""
 "You log in with the clinic's Google account. The CRM creates a calendar "
-"called “Dream Dental CRM” in it (or uses it if it exists)."
-msgstr "Hyni me llogarinë Google të klinikës. CRM krijon aty një kalendar me emrin “Dream Dental CRM” (ose e përdor nëse ekziston)."
+"called “Kartela” in it (or uses it if it exists)."
+msgstr ""
 
 #: templates/gcal/google.html:68
 msgid "Privacy and sync"
@@ -12482,10 +12646,6 @@ msgstr "Takim i ri"
 msgid "Visit from a preventiv"
 msgstr "Vizitë nga një preventiv"
 
-#: templates/visits/_tab.html:15
-msgid "Planned, not done yet"
-msgstr "Planifikuar, ende pa kryer"
-
 #: templates/visits/_tab.html:18
 msgid "Credit, not used yet"
 msgstr "Kredi, ende e papërdorur"
@@ -12511,6 +12671,10 @@ msgstr "lidhni ose shtoni një vizitë"
 #: templates/visits/_tab.html:28
 msgid "all phases completed"
 msgstr "të gjitha fazat të përfunduara"
+
+#: templates/visits/_tab.html:30
+msgid "Planned"
+msgstr "Planifikuar"
 
 #: templates/visits/_tab.html:34
 msgid "Not done yet"
@@ -12797,6 +12961,13 @@ msgstr "Shto takim"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
+
+#~ msgid ""
+#~ "If you forgot the password, an administrator can reset it with the "
+#~ "command in docs/SETUP.md."
+#~ msgstr ""
+#~ "Nëse e keni harruar fjalëkalimin, një administrator mund ta rivendosë me "
+#~ "komandën te docs/SETUP.md."
 
 #~ msgid "The day is closed. It can no longer change."
 #~ msgstr "Dita u mbyll. Nuk mund të ndryshojë më."
