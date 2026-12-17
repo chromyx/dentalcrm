@@ -92,7 +92,7 @@ for the owner's review.
   `bergi`) holds DREAM with installation `996c9ada…` confirmed, provisioned, **free pilot** (no review date yet) and
   **Pro package v1** delivered; DREAM reports plan pro, billing `pilot` (never paused), 6/6 modules on.
   `KARTELA_CONTROL_KEY` is set in Coolify; its copy `/root/kartela-001.key` goes to the owner's password manager, then
-  is deleted. Paddle waits for the domain; the website stays on `7560d2f` (new logo not deployed).
+  is deleted. Paddle waits for the domain; the website (`kartela-website`) is on `26cb40c` since 2026-12-17 20:17 UTC (new design with the demo).
 - Before the Kartela launch: `main` = `develop` up to `3fb8d9f` (backup fix pushed to main 2026-12-02; owner deploys in Coolify); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).

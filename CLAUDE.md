@@ -96,7 +96,7 @@ panel after a DREAM Redeploy:** dump its db, `docker tag <coolify web image>:<sh
   `bergi`) holds DREAM with installation `996c9ada…` confirmed, provisioned, **free pilot** (no review date yet) and
   **Pro package v1** delivered; DREAM reports plan pro, billing `pilot` (never paused), 6/6 modules on.
   `KARTELA_CONTROL_KEY` is set in Coolify; its copy `/root/kartela-001.key` goes to the owner's password manager, then
-  is deleted. Paddle waits for the domain; the website stays on `7560d2f` (new logo not deployed).
+  is deleted. Paddle waits for the domain; the website (`kartela-website`) is on `26cb40c` since 2026-12-17 20:17 UTC (new design with the demo).
 - Before the Kartela launch: `main` = `develop` up to `3fb8d9f` (backup fix pushed to main 2026-12-02; owner deploys in Coolify); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
@@ -183,6 +183,17 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-17 · Website redesign with a working demo (Claude, branch `claude/gracious-kowalevski-1658bb`).** Owner: make
+  kartela…sslip.io simple, show what Kartela does, a demo that works after the clinic enters its data, prices edited
+  later. `website/index.html` rebuilt: the hero is a mini-Kartela in the browser (nothing saved or sent): the clinic's
+  name on a folder tab, steps 1 Klinika juaj (name, doctors, logo, price list that may stay empty) → 2 Pacient i ri
+  (doctor, tooth chart, one-tap treatments, "Pret çmimin") → 3 Llogarit totalin (missing price, pay all/part/later,
+  80mm receipt prints with the clinic's name/logo) → 4 Takimi (week calendar in doctor colours, check-up reminder,
+  WhatsApp text) + Financat; features by person (Recepsioni / Doktori / Pronari); Si fillohet, Çmimi (€39/€79 as
+  before) and the WhatsApp form kept. Checked at 1440, 1024 and 390 px, no console errors. Owner: "send it":
+  pushed to `develop` and `main` (`26cb40c`). The owner's first Redeploy went to `duka-app` (project duka, now
+  on `26cb40c`); Claude then pressed Redeploy on `kartela-website` (dentalcrm-db → production; branch main, commit HEAD):
+  live 20:17 UTC. A website change needs that resource's own Redeploy.
 - **2026-12-17 (evening) · Everything pushed (Claude).** Owner: "push once and for all". Every session of the day was
   already on `develop` and `main` except the demo (`claude/busy-lumiere-e189ea`: 2 commits + its last notes), now merged;
   a stray `junit.xml` it had committed under a broken `C:` path removed. Then the owner: "merge it": `claude/doctor-pay-models` merged
