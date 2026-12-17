@@ -32,7 +32,7 @@ def test_operator_confirms_installation_and_sees_changed_identity(
     page.fill("[name=username]", operator.username)
     page.fill("[name=password]", "e2e-only-pass-1")
     page.press("[name=password]", "Enter")
-    page.get_by_role("link", name="What is still missing").click()
+    page.get_by_role("link", name="Steps", exact=True).click()
     stage = page.locator("h2 .pill")
     expect(stage).to_have_text("Registered")
     page.get_by_role("button", name="mark as provisioned").click()

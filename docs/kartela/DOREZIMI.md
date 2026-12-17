@@ -2502,3 +2502,4 @@ Dega `claude/password-recovery` mbi `main` `f4a6a35` (prodhimi). Pa deploy, pa p
 data e vjetër e provës 15.01.2027 fshihet me "Vendos datën" ose "Duhet të paguajë tani". Kontrolli nga serveri shtoi
 një hyrje/dalje të operatorit në historik (10:50 UTC).
 
+**E2e (12:20 UTC):** `e2e/test_onboarding.py` kërkonte lidhjen "What is still missing" (tani shenja e gatishmërisë); kalon te lidhja "Steps". `docker compose --profile e2e run --rm e2e`: **78 passed**. Gjendja e DREAM në panel: paketa v2 e konfirmuar, falas pa datë mbarimi (pronari).
