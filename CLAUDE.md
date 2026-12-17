@@ -183,6 +183,15 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-17 · Website redesign with a working demo (Claude, branch `claude/gracious-kowalevski-1658bb`).** Owner: make
+  kartela…sslip.io simple, show what Kartela does, a demo that works after the clinic enters its data, prices edited
+  later. `website/index.html` rebuilt: the hero is a mini-Kartela in the browser (nothing saved or sent): the clinic's
+  name on a folder tab, steps 1 Klinika juaj (name, doctors, logo, price list that may stay empty) → 2 Pacient i ri
+  (doctor, tooth chart, one-tap treatments, "Pret çmimin") → 3 Llogarit totalin (missing price, pay all/part/later,
+  80mm receipt prints with the clinic's name/logo) → 4 Takimi (week calendar in doctor colours, check-up reminder,
+  WhatsApp text) + Financat; features by person (Recepsioni / Doktori / Pronari); Si fillohet, Çmimi (€39/€79 as
+  before) and the WhatsApp form kept. Checked at 1440, 1024 and 390 px, no console errors. Not merged to `main`, not
+  deployed (Coolify Redeploy of `kartela-website` after the merge).
 - **2026-12-17 · A note on each treatment (Claude).** Owner: "DR can add a note on each thing he did" (Mbushje –
   price – note). `VisitItem.note` (visits 0012); Klinika's visit page has a Note box under every treatment row
   (`row_note`, `clinic.forms.posted`/`treatment_rows`, saved by `visits.services.save_visit` only when posted, so the
