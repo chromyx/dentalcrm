@@ -87,7 +87,7 @@ def test_codes_are_this_clinics_and_checked():
     order_code = "AAA-" + "".join("ABCDEFGH") + "-" + scans._check("AAA", "ABCDEFGH")
     assert scans.valid("AAA", "ABCDEFGH", order_code[-1])
     assert not scans.valid("AAA", "ABCDEFGJ", order_code[-1]) and not scans.valid("BBB", "ABCDEFGH", order_code[-1])
-    LabMailbox.objects.update(scan_prefix="")
+    LabMailbox.objects.update(senders="")
     visit = Visit.objects.create(person=Person.objects.create(first_name="A", last_name="B"), number=1)
     with pytest.raises(scans.ValidationError):  # off until set up
         scans.new_order(visit)
@@ -113,19 +113,20 @@ def test_the_doctor_is_told_once_and_only_the_doctor(clinic, client, django_user
     record = file_message(scan(clinic["order"].code))
     client.force_login(clinic["user"])
     home = client.get(reverse("clinic:home")).content.decode()
-    assert clinic["order"].code in home and reverse("clinic:scan_open", args=[record.pk]) in home
+    assert reverse("clinic:scan_open", args=[record.pk]) in home
     opened = client.get(reverse("clinic:scan_open", args=[record.pk]))
     assert opened.status_code == 302 and opened.url.endswith("?tab=documents")
-    assert ScanIntake.objects.get(pk=record.pk).seen_at and clinic["order"].code not in client.get(
+    assert ScanIntake.objects.get(pk=record.pk).seen_at and reverse("clinic:scan_open", args=[record.pk]) not in client.get(
         reverse("clinic:home")).content.decode()  # shown once
     other = django_user_model.objects.create_user("drother", password="x" * 12)
     Doctor.objects.create(name="Other Sintetik", user=other)
     client.force_login(other)
-    assert clinic["order"].code not in client.get(reverse("clinic:home")).content.decode()
+    assert reverse("clinic:scan_open", args=[record.pk]) not in client.get(reverse("clinic:home")).content.decode()
 
 
 @pytest.mark.parametrize("make, reason", [
-    (lambda o: scan(""), "nocode"),  # the name and the shared phone only
+    (lambda o: scan(""), "names"),  # no code, and two patients have the name
+    (lambda o: scan("", subject="Skanim i ri"), "noname"),  # no code, no name: never a patient
     (lambda o: scan(f"{o.code} AAA-ABCDEFGH-{scans._check('AAA', 'ABCDEFGH')}"), "codes"),
     (lambda o: scan(o.code[:-1] + ("A" if o.code[-1] != "A" else "B")), "badcode"),
     (lambda o: scan(f"BBB-{o.code[4:12]}-{scans._check('BBB', o.code[4:12])}"), "clinic"),  # another clinic's code
@@ -145,9 +146,10 @@ def test_uncertain_scans_wait_and_no_chart_changes(clinic, make, reason):
 def test_a_cancelled_order_and_switched_off_scans_file_nothing(clinic, box):
     scans.cancel_order(clinic["order"])
     assert file_message(scan(clinic["order"].code)).reason == "cancelled"
-    box.scan_prefix = ""
+    box.senders = ""
     box.save()
-    assert file_message(scan(clinic["order"].code, message_id="<2@lab>")).reason == "off"
+    switched_off = file_message(scan(clinic["order"].code, message_id="<2@lab>"))
+    assert switched_off is None or switched_off.status == "review"
     assert not Document.objects.exists()
 
 
@@ -224,14 +226,14 @@ def test_two_workers_at_once_file_one_scan(django_user_model):
 
 
 def test_people_check_link_correct_and_set_aside_with_history(clinic, client, django_user_model):
-    held = file_message(scan(""))  # name only: waits
+    held = file_message(scan(""))  # a name two patients have: waits
     url = reverse("clinic:scans")
     client.force_login(django_user_model.objects.create_user("reception", password="x" * 12))
     assert client.get(url).status_code in (403, 404)
     assert client.post(url, {"action": "link", "intake": held.pk, "code": clinic["order"].code}).status_code in (403, 404)
     client.force_login(django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True))
     page = client.get(url).content.decode()
-    assert "No order code in the e-mail." in page and clinic["order"].code in page
+    assert "More than one patient has this name" in page and clinic["order"].code in page
     assert "Lab scans" in client.get(reverse("clinic:home")).content.decode()
     client.post(url, {"action": "link", "intake": held.pk, "code": clinic["order"].code.lower()})
     held.refresh_from_db()
@@ -378,3 +380,50 @@ def test_the_same_bytes_delivered_at_once_for_two_patients_file_once():
         t.join(40)
     assert not errors and Document.objects.count() == 1
     assert sorted(ScanIntake.objects.values_list("status", "reason")) == [("filed", ""), ("review", "known")]
+
+
+# ---------- by the patient's name (owner, 2026-12-17: the labs will not write codes) ----------
+
+def test_a_scan_is_filed_by_the_patients_name_without_a_code(box):
+    """The lab writes only the name (any order, with or without ë/ç): the one patient with it gets the scan."""
+    box.scan_prefix = ""
+    box.save()
+    doctor = Doctor.objects.create(name="Eda Sintetike")
+    elisa = Person.objects.create(first_name="Elisë", last_name="Çela")
+    make_patient(elisa)
+    visit = Visit.objects.create(person=elisa, number=1, status=Visit.Status.DONE, date=date(2026, 3, 10), doctor=doctor)
+    record = file_message(scan(subject="CBCT Cela Elise 12.12.2026"))
+    assert record.status == "filed" and record.order.person == elisa and record.order.doctor == doctor
+    doc = Document.objects.get()
+    assert (doc.person, doc.visit, doc.folder) == (elisa, visit, "xray")
+    assert Person.objects.count() == 1  # nobody new
+
+
+def test_nobody_with_the_name_opens_a_new_patient_file_to_check(box):
+    from apps.people.models import FollowUp
+
+    record = file_message(scan(subject="Skanim Blerta Kodra", files=(("ceph.png", PNG),)))
+    person = Person.objects.get(first_name="Blerta", last_name="Kodra")
+    assert record.status == "filed" and record.order.person == person and record.order.visit is None
+    assert hasattr(person, "patient") and Document.objects.get().person == person
+    assert FollowUp.objects.filter(person=person).exists()  # "check the name and add the phone"
+
+
+def test_a_wetransfer_link_is_kept_on_the_patient(box):
+    blerta = Person.objects.create(first_name="Blerta", last_name="Kodra")
+    make_patient(blerta)
+    record = file_message(scan(subject="Blerta Kodra", files=(), body="Download: https://we.tl/t-AbC123xyz ."))
+    assert record.status == "filed"
+    doc = Document.objects.get()
+    assert (doc.person, doc.link) == (blerta, "https://we.tl/t-AbC123xyz")
+
+
+def test_a_held_scan_is_linked_by_the_patients_name(clinic, client, django_user_model):
+    besa = Person.objects.create(first_name="Besa", last_name="Lidhja")
+    make_patient(besa)
+    held = file_message(scan("", subject="skanim"))  # no name: waits
+    assert (held.status, held.reason) == ("review", "noname")
+    client.force_login(django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True))
+    client.post(reverse("clinic:scans"), {"action": "link", "intake": held.pk, "code": "Besa Lidhja"})
+    held.refresh_from_db()
+    assert held.status == "filed" and held.order.person == besa and Document.objects.get().person == besa

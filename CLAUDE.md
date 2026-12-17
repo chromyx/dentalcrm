@@ -192,9 +192,15 @@ P1 or the redesign.**
   (`visits.OrthoNote`, one per visit, audited, visits 0013; `RegisterForm.ortho_note`, `record_visit(ortho=)`); the
   rows show as "Orthodontic chart" on the Visits tab. **Page loader:** a bar on top of every screen while the next
   page loads after a click or a save (`static/js/app.js`, `.page-loader`). Tried in the browser (SQ). A separate
-  session makes the better demo. Waiting for the owner: scans by WeTransfer link and by patient name (L2 files only
-  attachments with an order code today), and what "received by the clinic" means on the operator's Payment box.
-  Not live until merged to `main` and Redeployed.
+  session makes the better demo. Pushed `ca4d880` to `develop` and `main`.
+  Then **lab scans by the patient's name** (owner: "the labs won't write codes"; L2 changed): a scan e-mail without a
+  code goes to the one patient named in the subject/file names (`scans.patients_named`, accents ignored), a new
+  patient file + follow-up when nobody has the name and the subject clearly holds one (`scans.name_in`), waits when
+  two have it ("names") or there is none ("noname"); Lab scans → Link takes a patient's name too; WeTransfer links
+  kept as link documents (`scans.links`); `ScanOrder.visit` may be empty and the code prefix is optional (clinic
+  0025; "Order a scan" shows only with a prefix). Setup per clinic: `docs/LAB_SCANS_SETUP.md`. Not stored yet: STL /
+  ZIP files. Waiting for the owner: what "received by the clinic" means on the operator's Payment box.
+  Not live until the owner presses Redeploy.
 - **2026-12-17 · Owner's list: front desk, Klinika payment, Settings, patients filters, clinics page (Claude, branch
   `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e merged).** Klinika desk pages share one tab row
   (`{% desk "<key>" %}`, `apps/clinic/desk.py`, `templates/clinic/_desk.html`: Klinika · Reception queue · Waiting list ·

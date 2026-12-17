@@ -10,12 +10,15 @@ its delivery (subject, text or file name). A scan e-mail is filed only when ever
   an e-mail cut off on the way waits, and the full one sent again with the same code is filed and closes it (ID7).
 Then, under the patient's and the order's locks, each file goes into the patient's Documents → X-rays and scans on
 that visit, byte for byte (documents.services.store), the order is received and its doctor sees it once on Klinika.
-Never by a name or a phone number, never a new patient, a finished visit, an appointment, a charge or a bill.
+Since 2026-12-17 (owner: the labs will not write codes) an e-mail without a code is filed by the patient's name in
+its subject or file names: one patient with it → that chart; nobody → a new patient file to check; two or more, or no
+name → it waits. WeTransfer links are kept as links. Never a finished visit, an appointment, a charge or a bill.
 Anything else waits in Klinika → Lab scans with the reason; nothing reaches a chart until a person links it. Bills are
 told apart before this (apps/clinic/lab.py, finance.bill_intake) and never come here."""
 
 import re
 import secrets
+import unicodedata
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -43,18 +46,20 @@ def valid(prefix, body, check):
 
 
 @transaction.atomic
-def new_order(visit, doctor=None, user=None):
-    """Order a scan for a visit: a new code each time (several scans of one visit are several orders)."""
+def new_order(visit, doctor=None, user=None, person=None):
+    """Order a scan for a visit: a new code each time (several scans of one visit are several orders). With person and
+    no visit: the order made for a scan that came by the patient's name."""
     box = LabMailbox.get()
     if not box.scans_ready:
         raise ValidationError(_("Set up scan orders first: Settings → Lab mailbox (scan addresses and code prefix)."))
-    prefix = box.scan_prefix.strip().upper()
+    prefix = box.scan_prefix.strip().upper() or "LAB"
+    person = person or visit.person
     for _attempt in range(5):
         body = "".join(secrets.choice(ALPHABET) for _ in range(8))
         try:
             with transaction.atomic():
-                return ScanOrder.objects.create(code=f"{prefix}-{body}-{_check(prefix, body)}", person=visit.person,
-                                                visit=visit, doctor=doctor or visit.doctor, created_by=user)
+                return ScanOrder.objects.create(code=f"{prefix}-{body}-{_check(prefix, body)}", person=person,
+                                                visit=visit, doctor=doctor or (visit and visit.doctor), created_by=user)
         except IntegrityError:  # the same code drawn twice: draw again
             continue
     raise ValidationError(_("No free order code: try again."))
@@ -211,6 +216,86 @@ def _order_for(codes, prefix):
     return (order, "", text) if order else (None, "unknown", text)
 
 
+# ---------- by the patient's name (owner, 2026-12-17: the labs will not write codes) ----------
+
+# words a lab puts in a subject next to the name: never taken as a name for a new patient
+NOT_NAME = set("""SCAN SCANS SCANNER SKANER SKANERI SKANIM SKANIMI CBCT CEPH CEFALOMETRI CEFALOMETRIA CEPHALOMETRY OPG
+RTG RX XRAY RAY RAYS RE FW FWD TR PER PACIENTI PACIENTJA PACIENTE PACIENT PATIENT PAZIENTE DR DOTT DOTTSSA DOKTOR
+DOKTORESHA LAB LABORATORI STL DICOM PANORAMIKE PANORAMIC PANORAMICA ORTOPANTOMOGRAFIA TAC TC IMPRONTA IMPRONTE
+INTRAORAL INTRAORALE ZIP PDF JPG JPEG PNG WETRANSFER FILE FILES DHE AND ED NGA FROM FOR""".split())
+LINK = re.compile(r"https?://(?:we\.tl|(?:www\.)?wetransfer\.com)/[^\s<>\"']+", re.I)
+
+
+def _fold(text):
+    """Upper case, no accents (Ë → E, Ç → C), letters only: names typed with or without ë/ç match."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", text or "") if not unicodedata.combining(c)).upper()
+    return " ".join(re.sub(r"[^A-Z]+", " ", text).split())
+
+
+def _bodies(msg):
+    return [(p.get_payload(decode=True) or b"").decode(p.get_content_charset() or "utf-8", "replace")
+            for p in msg.walk() if p.get_content_type() in ("text/plain", "text/html") and not p.get_filename()]
+
+
+def patients_named(text):
+    """The patients whose first and last name (either order) are in the text."""
+    from apps.people.models import Person
+
+    words = f" {_fold(text)} "
+    found = []
+    for p in Person.objects.filter(patient__isnull=False).only("pk", "first_name", "last_name"):
+        first, last = _fold(p.first_name), _fold(p.last_name)
+        if first and last and (f" {first} {last} " in words or f" {last} {first} " in words):
+            found.append(p)
+    return found
+
+
+def name_in(subject):
+    """(first, last) read from a subject like "CBCT Arta Hoxha 12.12": 2–3 words left once the lab's words, numbers
+    and dates are taken out; else None (then a person links it)."""
+    words = [w for w in re.findall(r"[^\W\d_]+", subject or "") if _fold(w) not in NOT_NAME and len(w) > 1]
+    if not 2 <= len(words) <= 3 or not all(w[0].isupper() for w in words):  # "Pa kod" or "scan i ri" is no name
+        return None
+    return words[0].title(), " ".join(words[1:]).title()
+
+
+def links(msg):
+    """WeTransfer links in the e-mail's text, once each, in order."""
+    return list(dict.fromkeys(m.rstrip(".,;:)]") for text in _bodies(msg) for m in LINK.findall(text)))
+
+
+def _order_by_name(intake, msg):
+    """(order, reason, detail) for a scan e-mail without a code: the one patient named in the subject or file names
+    (then the text); a patient file opened with the subject's name when nobody has it."""
+    from django.utils.translation import override
+
+    names = [p.get_filename() for p in msg.walk() if not p.is_multipart() and p.get_filename()]
+    name = name_in(intake.subject)
+    # the e-mail's text only when the subject names nobody: a signature or a greeting is never a new patient
+    for text in (" ".join([intake.subject, *names]), "" if name else " ".join(_bodies(msg))):
+        found = patients_named(text)
+        if len(found) > 1:
+            return None, "names", ", ".join(p.display_name for p in found)[:300]
+        if found:
+            return new_order(_latest_visit(found[0]), person=found[0]), "", ""
+    if not name:
+        return None, "noname", ""
+    if not (_files(msg)[0] or links(msg)):  # nothing to file: no patient made for it
+        return None, "type", ", ".join(_files(msg)[1])
+    from apps.clinic.services import new_patient
+    from apps.people.services import add_follow_up
+
+    person = new_patient(first_name=name[0], last_name=name[1])
+    with override("sq"):
+        add_follow_up(person, timezone.localdate(), rule_key=f"lab-scan:{intake.pk}",
+                      reason=_("New patient from a lab scan: check the name and add the phone."))
+    return new_order(None, person=person), "", ""
+
+
+def _latest_visit(person):
+    return person.visits.exclude(date=None).order_by("-date", "-pk").first() or person.visits.order_by("-pk").first()
+
+
 def _hidden():
     return ValidationError(_("No order has this code."))  # the same answer as for a code that does not exist
 
@@ -222,7 +307,7 @@ def process(intake, user=None, order=None, sees=None):
     import hashlib
 
     from apps.documents.models import Document
-    from apps.documents.services import store
+    from apps.documents.services import store, store_link
     from apps.finance import ledger
 
     box, msg = LabMailbox.get(), _message(intake)
@@ -233,12 +318,15 @@ def process(intake, user=None, order=None, sees=None):
             return _hold(intake, "source", intake.sender)
         order, reason, detail = _order_for({m.groups() for m in CODE.finditer(_texts(msg, intake.subject))},
                                            box.scan_prefix.strip().upper())
+        if reason == "nocode":
+            order, reason, detail = _order_by_name(intake, msg)
         if reason:
             return _hold(intake, reason, detail)
     if sees is not None and not sees(order.person):
         raise _hidden()
     kept, skipped = _files(msg)
-    if not kept:
+    online = links(msg)  # WeTransfer: kept as a link on the patient's Documents (downloading it is not automatic)
+    if not (kept or online):
         return _hold(intake, "type", ", ".join(skipped))
     if cut := _incomplete(msg, kept):
         return _hold(intake, "incomplete", f"{order.code} · {', '.join(cut)}")
@@ -257,6 +345,8 @@ def process(intake, user=None, order=None, sees=None):
         with transaction.atomic():  # all the files or none; only documents made here belong to this scan
             docs = [store(order.person, SimpleUploadedFile(name, data), Document.Folder.XRAY, visit=order.visit,
                           notes=note) for _sha, (name, data) in kept]
+            docs += [store_link(order.person, url, Document.Folder.XRAY, title=f"WeTransfer · {intake.subject}"[:255],
+                                visit=order.visit, notes=note) for url in online]
             if not all(created for _doc, created in docs):
                 raise ValidationError(_("This file is already on a chart."))
     except ValidationError as exc:  # a broken image or PDF: nothing on the chart, a person looks at it
@@ -286,13 +376,17 @@ def retry(intake, user, sees=None):
 
 @transaction.atomic
 def link(intake, code, user, sees=None):
-    """A person checked the scan and links it to an open order of this clinic, by its code."""
+    """A person checked the scan and links it to an open order of this clinic, by its code, or to a patient by the
+    patient's first and last name (one patient only)."""
     intake = ScanIntake.objects.select_for_update().get(pk=intake.pk)
     if intake.status != ScanIntake.Status.REVIEW:
         return intake
     order = ScanOrder.objects.filter(code=" ".join((code or "").split()).upper()).first()
     if order is None:
-        raise _hidden()
+        found = patients_named(code or "")
+        if len(found) != 1 or (sees is not None and not sees(found[0])):
+            raise ValidationError(_("Write an order code or the first and last name of one patient."))
+        order = new_order(_latest_visit(found[0]), person=found[0], user=user)
     return process(intake, user, order=order, sees=sees)
 
 

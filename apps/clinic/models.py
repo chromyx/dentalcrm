@@ -253,10 +253,10 @@ class LabMailbox(models.Model):
     trusted_receiver = models.CharField(_("receiving mail server"), max_length=120, default="mx.google.com", blank=True,
                                         help_text=_("The server that checks the lab's mail (its name in "
                                                     "Authentication-Results). Gmail: mx.google.com."))
-    # L2: this clinic's prefix on its scan order codes (e.g. DRM-7K4QX9MB-T). Scans are filed only by an order code
-    # with it; empty = no scan is filed by itself.
+    # L2: this clinic's prefix on its scan order codes (e.g. DRM-7K4QX9MB-T). Optional since 2026-12-17: scans are
+    # filed by the patient's name; a code, when a lab writes one, still wins.
     scan_prefix = models.CharField(_("prefix of the scan order codes"), max_length=5, blank=True,
-                                   help_text=_("2 to 5 letters, only this clinic's. Empty: scans wait for a check."))
+                                   help_text=_("Optional: 2 to 5 letters, only if a lab writes order codes."))
     last_error = models.CharField(max_length=300, blank=True)
     last_checked = models.DateTimeField(null=True, blank=True)
     failing_since = models.DateTimeField(null=True, blank=True)  # ID7: the mail server does not answer or refuses us
@@ -266,7 +266,7 @@ class LabMailbox(models.Model):
 
     @property
     def scans_ready(self):
-        return bool(self.senders.strip() and len(self.scan_prefix.strip()) >= 2)
+        return bool(self.senders.strip())  # 2026-12-17: filed by the patient's name; the code prefix is optional
 
     @property
     def bills_ready(self):
@@ -332,8 +332,9 @@ class LabMessage(models.Model):
 
 
 class ScanOrder(models.Model):
-    """L2: a scan or X-ray asked from the lab for one visit. Its opaque code (no name, no phone) is the only thing a
-    scan is filed by: the lab writes it on the delivery. Cancelled orders file nothing."""
+    """L2: a scan or X-ray asked from the lab for one visit, by its opaque code. Since 2026-12-17 (owner: the labs will
+    not write codes) a scan e-mail without a code is filed by the patient's name, through an order made for it then
+    (visit: the patient's latest, or none for a new patient). Cancelled orders file nothing."""
 
     class Status(models.TextChoices):
         OPEN = "open", _("Waiting for the scan")
@@ -342,7 +343,7 @@ class ScanOrder(models.Model):
 
     code = models.CharField(_("order code"), max_length=24, unique=True, editable=False)
     person = models.ForeignKey("people.Person", on_delete=models.PROTECT, related_name="scan_orders")
-    visit = models.ForeignKey("visits.Visit", on_delete=models.PROTECT, related_name="scan_orders")
+    visit = models.ForeignKey("visits.Visit", null=True, blank=True, on_delete=models.PROTECT, related_name="scan_orders")
     doctor = models.ForeignKey(Doctor, null=True, blank=True, on_delete=models.PROTECT, related_name="scan_orders")
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -359,8 +360,8 @@ class ScanOrder(models.Model):
 
 class ScanIntake(models.Model):
     """L2: one scan e-mail (its Message-ID and attachment contents, handled once), the original kept privately. Filed
-    on a chart only by an exact, open order code of this clinic from the verified scan source; otherwise it waits with
-    the reason, and no chart changes until a person links it. Never a bill, a charge or a finished visit."""
+    from the verified scan source by an exact, open order code of this clinic or by the one patient named in it
+    (2026-12-17); otherwise it waits with the reason until a person links it. Never a bill, a charge or a finished visit."""
 
     class Status(models.TextChoices):
         FILED = "filed", _("Filed")
@@ -371,6 +372,8 @@ class ScanIntake(models.Model):
         "source": _("Not from the verified scan address."),
         "off": _("Scan orders are not set up (Settings → Lab mailbox)."),
         "nocode": _("No order code in the e-mail."),
+        "names": _("More than one patient has this name: link it to the right one."),
+        "noname": _("No patient's name found in the subject: link it to the patient."),
         "codes": _("More than one order code in the e-mail."),
         "badcode": _("The order code is not valid (mistyped?)."),
         "clinic": _("The order code is another clinic's."),

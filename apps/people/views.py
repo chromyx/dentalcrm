@@ -338,7 +338,8 @@ def person_detail(request, pk):
         context["unlinked_visits"] = [v for v in visits if not v.phase_id]
         from apps.clinic.models import LabMailbox
 
-        context["scans_on"] = LabMailbox.get().scans_ready  # L2: "Order a scan" only once scan orders are set up
+        box = LabMailbox.get()  # "Order a scan" only for a clinic whose lab writes codes (a prefix set up)
+        context["scans_on"] = box.scans_ready and bool(box.scan_prefix.strip())
     if tab in ("money", "overview"):
         from apps.finance.services import summary
 

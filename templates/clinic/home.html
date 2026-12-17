@@ -54,8 +54,8 @@
 {% if lab %}
 <section class="card">
   <h2>{% translate "New from the lab" %} <span class="count">{{ lab|length }}</span></h2>
-  {% for s in lab %}<div class="lead-row">{{ s.received_at|date:"d.m H:i" }} · <a href="{% url 'clinic:scan_open' s.pk %}">{{ s.order.person.display_name }}</a> · {{ s.order.visit.label }} · {{ s.order.code }}
-    <a class="btn small" href="{% url 'clinic:scan_open' s.pk %}">{% translate "Open the chart" %}</a> <a class="btn small" href="{% url 'visits:edit' s.order.visit_id %}">{% translate "Open the visit" %}</a>
+  {% for s in lab %}<div class="lead-row">{{ s.received_at|date:"d.m H:i" }} · <a href="{% url 'clinic:scan_open' s.pk %}">{{ s.order.person.display_name }}</a>{% if s.order.visit %} · {{ s.order.visit.label }}{% endif %}
+    <a class="btn small" href="{% url 'clinic:scan_open' s.pk %}">{% translate "Open the chart" %}</a>{% if s.order.visit_id %} <a class="btn small" href="{% url 'visits:edit' s.order.visit_id %}">{% translate "Open the visit" %}</a>{% endif %}
     {% if s.detail %}<div class="muted small">{% translate "Not stored (open the lab's e-mail)" %}: {{ s.detail }}</div>{% endif %}</div>{% endfor %}
 </section>
 {% endif %}

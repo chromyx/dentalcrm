@@ -124,7 +124,7 @@ def test_one_failing_email_is_shown_never_stops_the_others_and_closes_when_it_wo
     lab.read_mailbox()
     row.refresh_from_db()
     assert row.closed_at and row.closed_by is None and 1 in mailbox.seen
-    assert "fails every time" not in shown(admin) and "No order code" in shown(admin)  # now an ordinary held scan
+    assert "fails every time" not in shown(admin) and "name found in the subject" in shown(admin)  # now an ordinary held scan
 
 
 def test_a_person_closes_a_failing_email_and_it_is_not_tried_again(mailbox, admin, monkeypatch, client):

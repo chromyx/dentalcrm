@@ -38,14 +38,14 @@ def box():
     return b
 
 
-def test_a_name_in_the_subject_never_files_a_scan_or_opens_a_file(box):
-    """L2 (owner's decision, Kartela_L2_scanner.md): scans are filed only by an order code (test_l2_scans.py); a
-    name or phone in the subject files nothing and never creates a patient. Before L2 the name was matched."""
+def test_a_scan_from_an_unchecked_source_files_nothing_and_opens_no_file(box):
+    """Scans are filed by the patient's name since 2026-12-17 (test_l2_scans.py), but only from the lab's address as
+    checked by the receiving server: here the server's check does not match, so it waits and nobody is created."""
     arta = Person.objects.create(first_name="Arta", last_name="Skanimi")
     box.trusted_receiver = "mx.google.com"
     box.save()
     record = file_message(mail("Skanimi Arta"))
-    assert (record.status, record.reason) == ("review", "off")  # no code prefix set up: waits
+    assert (record.status, record.reason) == ("review", "source")
     assert file_message(mail("Blerina Re", message_id="<3@lab>")).status == "review"
     assert not Document.objects.exists() and list(Person.objects.all()) == [arta] and not LabMessage.objects.exists()
     assert file_message(mail("Skanimi Arta")) is None  # the same e-mail twice: once
