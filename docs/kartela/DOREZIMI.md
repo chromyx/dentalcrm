@@ -3,8 +3,11 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit tani: Codex — kontrollon korrigjimet A5–A12 (2026-12-14).** P1 u bashkua nga pronari (PR #2).
-Claude nuk shkruan derisa Codex të japë përfundimin te KONTROLLI.md. Pastaj P2 (Claude). Shih hyrjen e fundit.
+**2026-12-17: Kartela `f4a6a35` është në prodhim; DREAM është klinika #001 (pilot falas, paketa Pro).** Lëshimin e
+bëri Claude me dorëzim nga pronari; shih hyrjen e fundit. Kush shkruan më pas e vendos pronari. Puna e parë:
+`develop` dhe `main` janë ndarë dhe duhen bashkuar.
+
+Më parë (2026-12-14): Codex kontrollonte korrigjimet A5–A12; P1 u bashkua nga pronari (PR #2).
 
 ---
 
@@ -95,3 +98,21 @@ Tani janë te `locale/{it,sq}/translations.py`.
 ruhen; F3/Detyrimet mbyll muajt). A7: një kujtesë që mbetet "sending" (procesi ra para Meta-s) nuk dërgohet më: duket
 te Cilësimet → WhatsApp. A5: e-mailet e paqarta të vjetra (para këtij ndryshimi) nuk kanë kopje; L05 (fatura me email
 krijon pacient nga subjekti) nuk preket. A11 provë me dy përdorues në shfletues nuk u bë.
+
+---
+
+## Lëshimi i Kartela · 17 dhjetor 2026 (Claude)
+
+| Fusha | Vlera |
+|---|---|
+| Versioni | `main` dhe prodhimi: `8e0714f` → `f4a6a35` (nga `codex/kartela-launch`, fast-forward, pa `--force`) |
+| Migrimet | 45 të reja, 0 në pritje (177 gjithsej) |
+| Kopjet rezervë | #61 me provë rikthimi OK (#10: 66 tabela, 5 335 skedarë); #62 e fundit para përditësimit, e verifikuar; `pg_dump` te `/root/launch/` |
+| Dritarja | 07:53–08:17 UTC (24 min): CRM e mbyllur për stafin, worker-i i ndalur |
+| Kontrollet | numri i rreshtave të çdo tabele të vjetër, paratë sipas monedhës, borxhet e vizitave dhe skedarët: të njëjtë; QR, dokumentet, R2 privat, worker + beat: OK |
+| Klinika #001 | DREAM te paneli i operatorit (`f4a6a35`): instalimi `996c9ada…` i konfirmuar, pilot falas, paketa Pro v1 e marrë |
+| Kthimi pas | `LESHIMI_PILOT.md` A (numrat e migrimeve atje vlejnë ende) ose B me kopjen #62 / `pg_dump` |
+
+**Mbeten:** `develop` dhe `main` janë ndarë (`955e45d` dhe `d8a4254` nuk janë te `main`; bashkimi ka përplasje në 7
+skedarë). `EMAIL_URL` është ende `consolemail://`. Rikthimi i fjalëkalimit nga administratori dhe verifikimi i e-mailit:
+në degë të veçantë (Claude), pa publikim.
