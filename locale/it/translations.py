@@ -3389,6 +3389,34 @@ IT.update({  # 2026-12-17: plainer than Django's "Ripohim fjalëkalimi" (owner)
     "Type the new password again": "Scrivi di nuovo la nuova password",
 })
 
+IT.update({  # 2026-12-17: doctor pay, own work minus its costs or a wage (owner, 2026-12-16)
+    '%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names no doctor and several doctors worked. Taken off from nobody: set the doctor on the cost.': '%(patient)s, visita del %(day)s: %(what)s %(amount)s %(currency)s non indica nessun medico e hanno lavorato più medici. Non viene tolto a nessuno: indica il medico sul costo.',
+    '%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names %(doctor)s, who has no work on this visit. Taken off from nobody.': '%(patient)s, visita del %(day)s: %(what)s %(amount)s %(currency)s indica %(doctor)s, che non ha lavorato in questa visita. Non viene tolto a nessuno.',
+    '%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s is in another currency than the visit. Taken off from nobody (never converted).': "%(patient)s, visita del %(day)s: %(what)s %(amount)s %(currency)s è in un'altra valuta rispetto alla visita. Non viene tolto a nessuno (mai convertito).",
+    '%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s is on no visit, so it is taken off from nobody. Put it on the visit it belongs to.': '%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s non è su nessuna visita, quindi non viene tolto a nessuno. Mettilo sulla visita a cui appartiene.',
+    '%(doctor)s: the agreement from %(day)s is a percentage (%(method)s), which the clinic no longer uses. It is not counted: add a new agreement (own work minus its costs, or a wage).': "%(doctor)s: l'accordo dal %(day)s è una percentuale (%(method)s), che la clinica non usa più. Non viene calcolato: aggiungi un nuovo accordo (il proprio lavoro meno i suoi costi, o uno stipendio).",
+    "%(patient)s, visit of %(day)s: the costs of %(doctor)s's work are more than the work. Their pay for it is 0; the rest stays with the clinic.": '%(patient)s, visita del %(day)s: i costi del lavoro di %(doctor)s superano il lavoro. Il compenso per esso è 0; il resto resta alla clinica.',
+    '%(month)s is closed and keeps its pay. Since the close, the records give %(doctor)s %(diff)s %(currency)s more for it (a minus is less): a cost, visit or agreement changed. It is added to the first open month; check it.': '%(month)s è chiuso e mantiene i suoi compensi. Dalla chiusura, i dati danno a %(doctor)s %(diff)s %(currency)s in più (un meno è in meno): è cambiato un costo, una visita o un accordo. Viene aggiunto al primo mese aperto; controllalo.',
+    'Wage per month': 'Stipendio mensile',
+    'Currency of the wage': 'Valuta dello stipendio',
+    "Own work only: when the doctor's part of a payment counts.": 'Solo per il proprio lavoro: quando conta la parte del medico in un pagamento.',
+    'Their own work minus its costs': 'Il proprio lavoro meno i suoi costi',
+    'Only for a wage.': 'Solo per uno stipendio.',
+    '%(day)s is closed: new terms start after it.': '%(day)s è chiuso: le nuove condizioni iniziano dopo.',
+    'This agreement covers a closed month, so it stays. To change the terms, add a new agreement from a later date.': 'Questo accordo copre un mese chiuso, quindi resta. Per cambiare le condizioni, aggiungi un nuovo accordo da una data successiva.',
+    "A doctor gets their own work minus the costs of that work, or an agreed wage. The pay for each month shows on Doctors' money; payments to doctors are still recorded there by hand.": 'Un medico riceve il proprio lavoro meno i costi di quel lavoro, oppure uno stipendio concordato. I compensi di ogni mese si vedono in Compensi dei medici; i pagamenti ai medici si registrano ancora lì a mano.',
+    'a percentage: not counted': 'una percentuale: non calcolata',
+    "See the pay on Doctors' money": 'Vedi i compensi nella pagina Compensi dei medici',
+    'Pay under the agreements': 'Compensi secondo gli accordi',
+    'Own work minus the costs of that work, or the agreed wage, per currency. A closed month keeps the pay it had when it was closed.': 'Il proprio lavoro meno i costi di quel lavoro, o lo stipendio concordato, per valuta. Un mese chiuso mantiene i compensi che aveva alla chiusura.',
+    'closed': 'chiuso',
+    'Paid for their work': 'Pagato per il loro lavoro',
+    'Costs taken off': 'Costi tolti',
+    'Wage': 'Stipendio',
+    'Changes to closed months': 'Modifiche ai mesi chiusi',
+    'Pay': 'Compenso',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

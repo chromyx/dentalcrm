@@ -183,6 +183,13 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-17 · Doctor pay: own work minus its costs, or a wage (Claude, branch `claude/doctor-pay-models` from
+  `main` ea66d21; not merged, not deployed).** Owner's rule of 16 Dec. `DoctorAgreement.Method.WORK` + `SALARY` are
+  the only methods offered or counted (`finance/agreements.py` `APPROVED`); old percentage rows stay, listed to review.
+  Costs on the visit (`agreements._costs`) go to the doctor they name or the visit's only doctor, else listed to
+  review; another currency is never converted. Finances → Doctors shows "Pay under the agreements"
+  (`agreements.period_pay`); a month close keeps the month's pay (`DayClose.doctor_pay`, finance 0023), later changes
+  go to the first open month. Worked example and owner's decisions: `docs/kartela/DOCTOR_PAY.md`.
 - **2026-12-17 · Owner's list: front desk, Klinika payment, Settings, patients filters, clinics page (Claude, branch
   `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e merged).** Klinika desk pages share one tab row
   (`{% desk "<key>" %}`, `apps/clinic/desk.py`, `templates/clinic/_desk.html`: Klinika · Reception queue · Waiting list ·

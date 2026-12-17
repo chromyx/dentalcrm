@@ -143,7 +143,9 @@ def reconcile(start, end):
     out_clinic = [{"doctor": doctors[pk], "currency": cur, **c} for (pk, cur), c in clinic.items()
                   if any(c.values())]
     out_clinic.sort(key=lambda r: (r["doctor"].order, r["doctor"].name, r["currency"]))
-    if out_clinic:
+    from .agreements import enabled
+
+    if out_clinic and not enabled():  # with a pay method on, the pay is on Finances → Doctors
         flag(_("No pay rule is confirmed yet: a doctor's production is not the clinic's debt. Doctor agreements "
                "stay a preview until the owner confirms them."))
 

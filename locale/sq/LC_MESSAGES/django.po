@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 14:29+0100\n"
+"POT-Creation-Date: 2026-12-17 14:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -734,7 +734,7 @@ msgid "agrees to messages by WhatsApp"
 msgstr "pranon mesazhe me WhatsApp"
 
 #: apps/clinic/forms.py:130 apps/clinic/models.py:60 apps/finance/models.py:368
-#: apps/finance/models.py:621 apps/visits/forms.py:164 apps/visits/models.py:49
+#: apps/finance/models.py:624 apps/visits/forms.py:164 apps/visits/models.py:49
 #: apps/visits/models.py:178 apps/visits/models.py:212
 msgid "doctor"
 msgstr "doktori"
@@ -934,7 +934,7 @@ msgstr "U refuzua. Pacienti duhet ende të njoftohet."
 #: apps/clinic/views.py:700 apps/clinic/views.py:800 apps/clinic/views.py:813
 #: apps/clinic/waitlist.py:182 apps/clinic/waitlist.py:229
 #: apps/documents/views.py:94 apps/finance/views.py:312
-#: apps/finance/views.py:328 apps/finance/views.py:682 apps/gcal/views.py:47
+#: apps/finance/views.py:328 apps/finance/views.py:684 apps/gcal/views.py:47
 #: apps/marketing/views.py:60 apps/quotations/views.py:186
 msgid "Saved."
 msgstr "U ruajt."
@@ -958,8 +958,8 @@ msgstr "Shkruaj të dyja orët, më herët e para; pjesa e dytë nis pas pushimi
 #: apps/clinic/hours.py:317 apps/clinic/waitlist.py:23
 #: templates/clinic/_receipt_body.html:15 templates/clinic/invoice_pdf.html:32
 #: templates/clinic/receipt_80mm.html:45 templates/clinic/register.html:32
-#: templates/clinic/waitlist.html:32 templates/finance/agreements.html:51
-#: templates/finance/doctors.html:15 templates/finance/doctors.html:40
+#: templates/clinic/waitlist.html:32 templates/finance/doctors.html:15
+#: templates/finance/doctors.html:42 templates/finance/doctors.html:65
 #: templates/finance/obligations.html:56 templates/visits/calendar.html:12
 #: templates/visits/pdf.html:34
 msgid "Doctor"
@@ -1778,7 +1778,7 @@ msgid ""
 msgstr "Kjo faqe është ruajtur tashmë me një shumë tjetër. Hapeni sërish për të parë çfarë u ruajt."
 
 #: apps/clinic/services.py:279 apps/finance/ledger.py:68
-#: apps/finance/obligations.py:260
+#: apps/finance/obligations.py:262
 msgid ""
 "This form was already sent with other details, or it is out of date. Refresh "
 "the page and try again."
@@ -2446,13 +2446,13 @@ msgstr "ngjyra"
 msgid "lek per 1 euro"
 msgstr "lek për 1 euro"
 
-#: apps/core/models.py:210 apps/finance/models.py:622
+#: apps/core/models.py:210 apps/finance/models.py:625
 msgid "valid from"
 msgstr "i vlefshëm nga"
 
 #: apps/core/models.py:211 apps/core/models.py:241 apps/finance/forms.py:160
 #: apps/finance/forms.py:195 apps/finance/models.py:100
-#: apps/finance/models.py:536 apps/finance/models.py:638
+#: apps/finance/models.py:536 apps/finance/models.py:641
 #: apps/marketing/models.py:98 apps/people/forms.py:37
 #: apps/people/models.py:202 apps/people/models.py:209
 #: apps/visits/models.py:240 templates/finance/payment_form.html:28
@@ -2537,7 +2537,7 @@ msgid "Leads"
 msgstr "Leadet"
 
 #: apps/core/navigation.py:27 templates/base.html:93
-#: templates/finance/doctors.html:40 templates/finance/my_money.html:55
+#: templates/finance/doctors.html:65 templates/finance/my_money.html:55
 #: templates/finance/statement_pdf.html:38
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
 #: templates/people/patient_list.html:3 templates/people/patient_list.html:4
@@ -3437,31 +3437,69 @@ msgstr "%(n)s kartelë(a) letre u miratuan."
 msgid "Paper file #%(id)s not approved: %(problems)s"
 msgstr "Kartela e letrës #%(id)s nuk u miratua: %(problems)s"
 
-#: apps/finance/agreements.py:54
+#: apps/finance/agreements.py:59
 #, python-format
 msgid ""
-"%(patient)s, visit of %(day)s: a lab cost in %(currency)s is not taken off "
-"(the visit is in another currency)."
-msgstr "%(patient)s, vizita e %(day)s: një kosto laboratori në %(currency)s nuk zbritet (vizita është në monedhë tjetër)."
+"%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names no "
+"doctor and several doctors worked. Taken off from nobody: set the doctor on "
+"the cost."
+msgstr "%(patient)s, vizita e %(day)s: %(what)s %(amount)s %(currency)s nuk ka doktor dhe punuan disa doktorë. Nuk i hiqet askujt: vendosni doktorin te kostoja."
 
-#: apps/finance/agreements.py:117
+#: apps/finance/agreements.py:62
+#, python-format
+msgid ""
+"%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names "
+"%(doctor)s, who has no work on this visit. Taken off from nobody."
+msgstr "%(patient)s, vizita e %(day)s: %(what)s %(amount)s %(currency)s ka doktorin %(doctor)s, që nuk ka punë në këtë vizitë. Nuk i hiqet askujt."
+
+#: apps/finance/agreements.py:65
+#, python-format
+msgid ""
+"%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s is in "
+"another currency than the visit. Taken off from nobody (never converted)."
+msgstr "%(patient)s, vizita e %(day)s: %(what)s %(amount)s %(currency)s është në një monedhë tjetër nga vizita. Nuk i hiqet askujt (nuk konvertohet kurrë)."
+
+#: apps/finance/agreements.py:77
+#, python-format
+msgid ""
+"%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s is on no visit, so it "
+"is taken off from nobody. Put it on the visit it belongs to."
+msgstr "%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s nuk është në asnjë vizitë, ndaj nuk i hiqet askujt. Vendoseni te vizita ku i takon."
+
+#: apps/finance/agreements.py:113
+#, python-format
+msgid ""
+"%(doctor)s: the agreement from %(day)s is a percentage (%(method)s), which "
+"the clinic no longer uses. It is not counted: add a new agreement (own work "
+"minus its costs, or a wage)."
+msgstr "%(doctor)s: marrëveshja nga %(day)s është përqindje (%(method)s), që klinika nuk e përdor më. Nuk llogaritet: shtoni një marrëveshje të re (puna e vet pa kostot e saj, ose pagë)."
+
+#: apps/finance/agreements.py:144
 #, python-format
 msgid ""
 "%(patient)s, visit of %(day)s: several doctors and no share for each. "
 "Nothing is guessed; set the shares first."
 msgstr "%(patient)s, vizita e %(day)s: disa doktorë dhe asnjë pjesë për secilin. Asgjë nuk hamendësohet; vendosni më parë pjesët."
 
-#: apps/finance/agreements.py:138
+#: apps/finance/agreements.py:168
 #, python-format
 msgid "%(doctor)s has no agreement in use for %(day)s (%(patient)s): left out."
 msgstr "%(doctor)s nuk ka marrëveshje në përdorim për %(day)s (%(patient)s): lihet jashtë."
 
-#: apps/finance/agreements.py:146
+#: apps/finance/agreements.py:179
 #, python-format
 msgid ""
-"%(doctor)s: work on another doctor's patient (%(patient)s) is not agreed, so "
-"it earns nothing here."
-msgstr "%(doctor)s: puna te pacienti i një doktori tjetër (%(patient)s) nuk është rënë dakord, ndaj këtu nuk fiton asgjë."
+"%(patient)s, visit of %(day)s: the costs of %(doctor)s's work are more than "
+"the work. Their pay for it is 0; the rest stays with the clinic."
+msgstr "%(patient)s, vizita e %(day)s: kostot e punës së %(doctor)s janë më shumë se puna. Pagesa për të është 0; pjesa tjetër mbetet te klinika."
+
+#: apps/finance/agreements.py:304
+#, python-format
+msgid ""
+"%(month)s is closed and keeps its pay. Since the close, the records give "
+"%(doctor)s %(diff)s %(currency)s more for it (a minus is less): a cost, "
+"visit or agreement changed. It is added to the first open month; check it."
+msgstr "%(month)s është mbyllur dhe e mban pagesën e vet. Pas mbylljes, të dhënat i japin %(doctor)s %(diff)s %(currency)s më shumë (minus do të thotë më pak): ndryshoi një kosto, vizitë ose marrëveshje. Shtohet te muaji i parë i hapur; kontrollojeni."
 
 #: apps/finance/forms.py:28
 #, python-format
@@ -3506,7 +3544,7 @@ msgstr "Pacienti e pagoi drejtpërdrejt furnitorin: asgjë për t'u shtuar te fa
 msgid "Write the price for the patient."
 msgstr "Shkruani çmimin për pacientin."
 
-#: apps/finance/forms.py:135 apps/finance/models.py:674
+#: apps/finance/forms.py:135 apps/finance/models.py:677
 msgid "Lek amounts are whole numbers."
 msgstr "Shumat në lek janë numra të plotë."
 
@@ -3533,8 +3571,8 @@ msgstr "Vetëm kur vizita është në monedhë tjetër. Shkruhet dhe konfirmohet
 msgid "To be paid at the next visit"
 msgstr "Për t'u paguar në vizitën e radhës"
 
-#: apps/finance/forms.py:227 apps/finance/models.py:611
-#: templates/finance/doctors.html:60 templates/finance/my_money.html:74
+#: apps/finance/forms.py:227 apps/finance/models.py:614
+#: templates/finance/doctors.html:85 templates/finance/my_money.html:74
 #: templates/finance/statement_pdf.html:42
 msgid "The clinic"
 msgstr "Klinika"
@@ -3545,9 +3583,21 @@ msgid ""
 "by the one who received it or the Owner, on My money."
 msgstr "Një pagesë mes doktorëve e deklaron doktori që pagoi dhe e konfirmon ai që e mori ose pronari, te Paratë e mia."
 
-#: apps/finance/forms.py:240
+#: apps/finance/forms.py:242
 msgid "Pay methods the clinic uses"
 msgstr "Mënyrat e pagesës që përdor klinika"
+
+#: apps/finance/forms.py:254
+msgid "Wage per month"
+msgstr "Paga në muaj"
+
+#: apps/finance/forms.py:254
+msgid "Currency of the wage"
+msgstr "Monedha e pagës"
+
+#: apps/finance/forms.py:255
+msgid "Own work only: when the doctor's part of a payment counts."
+msgstr "Vetëm për punën e vet: kur llogaritet pjesa e doktorit nga një pagesë."
 
 #: apps/finance/lab_bill.py:122
 msgid "The same reference has another amount: check it."
@@ -3722,7 +3772,7 @@ msgstr "Kthim i %(number)s"
 msgid "A day can be closed only once it has come."
 msgstr "Një ditë mbyllet vetëm kur ka ardhur."
 
-#: apps/finance/ledger.py:585 apps/finance/ledger.py:623
+#: apps/finance/ledger.py:585 apps/finance/ledger.py:629
 msgid "This day is already closed."
 msgstr "Kjo ditë është mbyllur tashmë."
 
@@ -4139,132 +4189,145 @@ msgstr "E konfirmuar"
 msgid "Rejected"
 msgstr "E refuzuar"
 
-#: apps/finance/models.py:600
+#: apps/finance/models.py:602
+msgid "Their own work minus its costs"
+msgstr "Puna e vet pa kostot e saj"
+
+#: apps/finance/models.py:603
 msgid "Percentage of the work"
 msgstr "Përqindje e punës"
 
-#: apps/finance/models.py:601
+#: apps/finance/models.py:604
 msgid "Fixed monthly amount plus percentage"
 msgstr "Shumë fikse mujore plus përqindje"
 
-#: apps/finance/models.py:602
+#: apps/finance/models.py:605
 msgid "Fixed monthly salary only"
 msgstr "Vetëm rrogë fikse mujore"
 
-#: apps/finance/models.py:603
+#: apps/finance/models.py:606
 msgid "All of their own patients' work"
 msgstr "Gjithë puna te pacientët e vet"
 
-#: apps/finance/models.py:606
+#: apps/finance/models.py:609
 msgid "When the treatment is fully paid"
 msgstr "Kur trajtimi paguhet plotësisht"
 
-#: apps/finance/models.py:607
+#: apps/finance/models.py:610
 msgid "With each payment, in proportion"
 msgstr "Me çdo pagesë, në proporcion"
 
-#: apps/finance/models.py:610
+#: apps/finance/models.py:613
 msgid "The doctor who did the work"
 msgstr "Doktori që e bëri punën"
 
-#: apps/finance/models.py:614
+#: apps/finance/models.py:617
 msgid "What the patient paid for the work"
 msgstr "Sa pagoi pacienti për punën"
 
-#: apps/finance/models.py:615
+#: apps/finance/models.py:618
 msgid "The working doctor's pay for it"
 msgstr "Pagesa e doktorit që e bëri"
 
-#: apps/finance/models.py:622
+#: apps/finance/models.py:625
 msgid "Treatments done on or after this day follow it."
 msgstr "Trajtimet e bëra nga kjo ditë e tutje e ndjekin."
 
-#: apps/finance/models.py:623
+#: apps/finance/models.py:626
 msgid "pay method"
 msgstr "mënyra e pagesës"
 
-#: apps/finance/models.py:624
+#: apps/finance/models.py:627
 msgid "Own patients' work (%)"
 msgstr "Puna te pacientët e vet (%)"
 
-#: apps/finance/models.py:625
+#: apps/finance/models.py:628
 msgid "Other doctors' patients' work (%)"
 msgstr "Puna te pacientët e doktorëve të tjerë (%)"
 
-#: apps/finance/models.py:626
+#: apps/finance/models.py:629
 msgid "Empty: not agreed. That work is shown for review and earns nothing."
 msgstr "Bosh: e pa rënë dakord. Ajo punë shfaqet për shqyrtim dhe nuk fiton asgjë."
 
-#: apps/finance/models.py:627
+#: apps/finance/models.py:630
 msgid "fixed amount per month"
 msgstr "shuma fikse në muaj"
 
-#: apps/finance/models.py:629
+#: apps/finance/models.py:632
 msgid "currency of the fixed amount"
 msgstr "monedha e shumës fikse"
 
-#: apps/finance/models.py:631
+#: apps/finance/models.py:634
 msgid "pay is due"
 msgstr "pagesa detyrohet"
 
-#: apps/finance/models.py:632
+#: apps/finance/models.py:635
 msgid "take the lab cost off the work first"
 msgstr "zbrit fillimisht koston e laboratorit nga puna"
 
-#: apps/finance/models.py:633
+#: apps/finance/models.py:636
 msgid "referral (%)"
 msgstr "referimi (%)"
 
-#: apps/finance/models.py:634
+#: apps/finance/models.py:637
 msgid ""
 "Optional: for work on another doctor's patient, that doctor gets this "
 "percentage of the basis below, paid by the payer below."
 msgstr "Opsionale: për punën te pacienti i një doktori tjetër, ai doktor merr këtë përqindje të bazës më poshtë, të paguar nga paguesi më poshtë."
 
-#: apps/finance/models.py:636
+#: apps/finance/models.py:639
 msgid "referral paid by"
 msgstr "referimin e paguan"
 
-#: apps/finance/models.py:637
+#: apps/finance/models.py:640
 msgid "referral counted on"
 msgstr "referimi llogaritet mbi"
 
-#: apps/finance/models.py:643
+#: apps/finance/models.py:646
 msgid "doctor agreement"
 msgstr "marrëveshje e doktorit"
 
-#: apps/finance/models.py:644
+#: apps/finance/models.py:647
 msgid "doctor agreements"
 msgstr "marrëveshjet e doktorëve"
 
-#: apps/finance/models.py:667 apps/finance/models.py:670
-#: apps/finance/models.py:672
+#: apps/finance/models.py:670 apps/finance/models.py:673
+#: apps/finance/models.py:675
 msgid "Required for this pay method."
 msgstr "E detyrueshme për këtë mënyrë pagese."
 
-#: apps/finance/models.py:677
+#: apps/finance/models.py:679
+msgid "Only for a wage."
+msgstr "Vetëm për pagë."
+
+#: apps/finance/models.py:682
 msgid ""
 "A referral needs all three: the percentage, who pays it and what it is "
 "counted on."
 msgstr "Referimi kërkon të treja: përqindjen, kush e paguan dhe mbi çfarë llogaritet."
 
-#: apps/finance/models.py:708
+#: apps/finance/models.py:686
+#, python-format
+msgid "%(day)s is closed: new terms start after it."
+msgstr "%(day)s është mbyllur: kushtet e reja nisin pas saj."
+
+#: apps/finance/models.py:716
 msgid "day"
 msgstr "dita"
 
-#: apps/finance/models.py:710
+#: apps/finance/models.py:720
 msgid "reason for a difference"
 msgstr "arsyeja e një diference"
 
-#: apps/finance/models.py:716
+#: apps/finance/models.py:726
 msgid "day close"
 msgstr "mbyllja e ditës"
 
-#: apps/finance/models.py:717
+#: apps/finance/models.py:727
 msgid "day closes"
 msgstr "mbylljet e ditëve"
 
-#: apps/finance/models.py:724 apps/finance/models.py:728
+#: apps/finance/models.py:734 apps/finance/models.py:738
 msgid "A closed day is never changed."
 msgstr "Një ditë e mbyllur nuk ndryshohet kurrë."
 
@@ -4294,62 +4357,62 @@ msgid ""
 "not clear. Check it before any %% between doctors is confirmed."
 msgstr "%(patient)s: disa doktorë në ditën e vizitës së parë, ndaj doktori i vet nuk është i qartë. Kontrollojeni para se të konfirmohet ndonjë %% mes doktorëve."
 
-#: apps/finance/obligations.py:147
+#: apps/finance/obligations.py:149
 msgid ""
 "No pay rule is confirmed yet: a doctor's production is not the clinic's "
 "debt. Doctor agreements stay a preview until the owner confirms them."
 msgstr "Asnjë rregull pagese nuk është konfirmuar ende: prodhimi i doktorit nuk është borxh i klinikës. Marrëveshjet e doktorëve mbeten paraparje derisa t'i konfirmojë pronari."
 
-#: apps/finance/obligations.py:252
+#: apps/finance/obligations.py:254
 msgid "Type a positive amount in whole lek."
 msgstr "Shkruani një shumë pozitive në lekë të plotë."
 
-#: apps/finance/obligations.py:253
+#: apps/finance/obligations.py:255
 msgid "Type a positive amount with at most two decimals."
 msgstr "Shkruani një shumë pozitive me jo më shumë se dy shifra pas presjes."
 
-#: apps/finance/obligations.py:255
+#: apps/finance/obligations.py:257
 #, python-format
 msgid "That is more than is still open: %(most)s %(currency)s."
 msgstr "Kjo është më shumë se ç'ka mbetur hapur: %(most)s %(currency)s."
 
-#: apps/finance/obligations.py:311 apps/finance/views.py:763
+#: apps/finance/obligations.py:313 apps/finance/views.py:767
 msgid "Nothing is owed to this doctor in this currency."
 msgstr "Këtij doktori nuk i detyrohet asgjë në këtë monedhë."
 
-#: apps/finance/obligations.py:313 templates/finance/my_money.html:31
+#: apps/finance/obligations.py:315 templates/finance/my_money.html:31
 msgid ""
 "Who this patient's own doctor is is not clear yet: ask the Owner to check it "
 "first."
 msgstr "Doktori i vet i këtij pacienti nuk është ende i qartë: kërkojini pronarit ta kontrollojë më parë."
 
-#: apps/finance/obligations.py:317
+#: apps/finance/obligations.py:319
 #, python-format
 msgid ""
 "What is open changed since the page was drawn: it is now %(most)s "
 "%(currency)s. Check it and press again."
 msgstr "Shuma e hapur ndryshoi që kur u hap faqja: tani është %(most)s %(currency)s. Kontrollojeni dhe shtypni sërish."
 
-#: apps/finance/obligations.py:362
+#: apps/finance/obligations.py:364
 msgid "This report was withdrawn or rejected."
 msgstr "Ky deklarim u tërhoq ose u refuzua."
 
-#: apps/finance/obligations.py:366
+#: apps/finance/obligations.py:368
 msgid ""
 "What is owed changed since this was reported (a percentage, a patient's own "
 "doctor or a payment). Reject it and let the doctor report it again."
 msgstr "Ajo që detyrohet ndryshoi pas deklarimit (një përqindje, doktori i vet i një pacienti ose një pagesë). Refuzojeni dhe lëreni doktorin ta deklarojë përsëri."
 
-#: apps/finance/obligations.py:369
+#: apps/finance/obligations.py:371
 #, python-format
 msgid "That is more than is still owed now: %(most)s %(currency)s."
 msgstr "Kjo është më shumë se ç'detyrohet tani: %(most)s %(currency)s."
 
-#: apps/finance/obligations.py:373
+#: apps/finance/obligations.py:375
 msgid "Reported by the doctor, confirmed"
 msgstr "Deklaruar nga doktori, konfirmuar"
 
-#: apps/finance/obligations.py:388
+#: apps/finance/obligations.py:390
 msgid "This report is no longer waiting."
 msgstr "Ky deklarim nuk është më në pritje."
 
@@ -4504,7 +4567,7 @@ msgid "Phone and internet"
 msgstr "Telefon dhe internet"
 
 #: apps/finance/views.py:302 apps/finance/views.py:644
-#: apps/finance/views.py:686
+#: apps/finance/views.py:694
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "U arkivua. Nuk u fshi asgjë; mund të rikthehet."
 
@@ -4552,28 +4615,34 @@ msgid "Payment to the doctor saved."
 msgstr "Pagesa për mjekun u ruajt."
 
 #: apps/finance/views.py:690
+msgid ""
+"This agreement covers a closed month, so it stays. To change the terms, add "
+"a new agreement from a later date."
+msgstr "Kjo marrëveshje mbulon një muaj të mbyllur, ndaj mbetet. Për të ndryshuar kushtet, shtoni një marrëveshje të re nga një datë më vonë."
+
+#: apps/finance/views.py:698
 msgid "Agreement saved."
 msgstr "Marrëveshja u ruajt."
 
-#: apps/finance/views.py:733
+#: apps/finance/views.py:737
 msgid "Payment confirmed."
 msgstr "Pagesa u konfirmua."
 
-#: apps/finance/views.py:736
+#: apps/finance/views.py:740
 msgid "Nothing was paid; the report is closed."
 msgstr "Nuk u pagua asgjë; deklarimi u mbyll."
 
-#: apps/finance/views.py:768
+#: apps/finance/views.py:772
 msgid ""
 "Reported. Nothing changes until the doctor who received it or the Owner "
 "confirms."
 msgstr "U deklarua. Asgjë nuk ndryshon derisa ta konfirmojë doktori që e mori ose pronari."
 
-#: apps/finance/views.py:802
+#: apps/finance/views.py:806
 msgid "Too many wrong codes. Try again in 15 minutes."
 msgstr "Shumë kode të gabuara. Provoni përsëri pas 15 minutash."
 
-#: apps/finance/views.py:802
+#: apps/finance/views.py:806
 msgid "Wrong code."
 msgstr "Kod i gabuar."
 
@@ -7390,11 +7459,10 @@ msgstr "Zbritje"
 
 #: templates/clinic/_receipt_body.html:31 templates/clinic/price.html:57
 #: templates/clinic/price.html:90 templates/clinic/receipt_80mm.html:58
-#: templates/core/data.html:89 templates/finance/agreements.html:56
-#: templates/quotations/_pdf_lines.html:6 templates/quotations/pdf.html:187
-#: templates/quotations/pdf.html:210 templates/quotations/version.html:134
-#: templates/quotations/version.html:197 templates/visits/pdf.html:66
-#: templates/visits/visit_form.html:50
+#: templates/core/data.html:89 templates/quotations/_pdf_lines.html:6
+#: templates/quotations/pdf.html:187 templates/quotations/pdf.html:210
+#: templates/quotations/version.html:134 templates/quotations/version.html:197
+#: templates/visits/pdf.html:66 templates/visits/visit_form.html:50
 msgid "Total"
 msgstr "Totali"
 
@@ -8142,10 +8210,10 @@ msgstr "Çfarë u bë"
 
 #: templates/clinic/register.html:39
 #: templates/documents/paper_file_review.html:91 templates/finance/_tab.html:3
-#: templates/finance/agreements.html:51 templates/finance/agreements.html:69
 #: templates/finance/costs.html:23 templates/finance/day_close.html:16
-#: templates/finance/day_close.html:24 templates/finance/lab_bill.html:22
-#: templates/finance/obligations.html:31 templates/finance/obligations.html:56
+#: templates/finance/day_close.html:24 templates/finance/doctors.html:42
+#: templates/finance/lab_bill.html:22 templates/finance/obligations.html:31
+#: templates/finance/obligations.html:56
 msgid "Currency"
 msgstr "Monedha"
 
@@ -8289,8 +8357,7 @@ msgid "Link to this order"
 msgstr "Lidhe me këtë porosi"
 
 #: templates/clinic/scans.html:20 templates/clinic/scans.html:25
-#: templates/clinic/to_check.html:17 templates/finance/agreements.html:82
-#: templates/finance/bills_received.html:22
+#: templates/clinic/to_check.html:17 templates/finance/bills_received.html:22
 #: templates/finance/obligations.html:69 templates/people/duplicates.html:26
 msgid "Nothing waiting."
 msgstr "Asgjë në pritje."
@@ -9609,8 +9676,8 @@ msgstr "Ta arkivoj këtë skedar? Nuk fshihet asgjë dhe mund të rikthehet."
 msgid "Restore"
 msgstr "Rikthe"
 
-#: templates/documents/detail.html:37 templates/finance/agreements.html:32
-#: templates/finance/cost_form.html:21 templates/finance/doctors.html:62
+#: templates/documents/detail.html:37 templates/finance/agreements.html:28
+#: templates/finance/cost_form.html:21 templates/finance/doctors.html:87
 #: templates/finance/expense_form.html:63
 #: templates/finance/payment_form.html:18 templates/people/_note.html:7
 #: templates/people/person_detail.html:16
@@ -10067,9 +10134,10 @@ msgstr "Paratë e mjekëve"
 
 #: templates/finance/agreements.html:8
 msgid ""
-"A preview only: nothing is paid, recorded or changed from these agreements, "
-"and Doctors' money stays as it is until the owner confirms the rules."
-msgstr "Vetëm paraparje: nga këto marrëveshje nuk paguhet, regjistrohet ose ndryshohet asgjë, dhe Paratë e doktorëve mbeten siç janë derisa pronari të konfirmojë rregullat."
+"A doctor gets their own work minus the costs of that work, or an agreed "
+"wage. The pay for each month shows on Doctors' money; payments to doctors "
+"are still recorded there by hand."
+msgstr "Doktori merr punën e vet pa kostot e asaj pune, ose një pagë të rënë dakord. Pagesa e çdo muaji shihet te Paratë e mjekëve; pagesat për doktorët shënohen ende atje me dorë."
 
 #: templates/finance/agreements.html:11
 msgid "Pay methods"
@@ -10096,132 +10164,32 @@ msgid "from"
 msgstr "nga"
 
 #: templates/finance/agreements.html:25
-msgid "own"
-msgstr "të vet"
-
-#: templates/finance/agreements.html:26
-msgid "other"
-msgstr "të tjerë"
-
-#: templates/finance/agreements.html:26
-msgid "not agreed"
-msgstr "e pa rënë dakord"
-
-#: templates/finance/agreements.html:27
 msgid "month"
 msgstr "muaj"
 
-#: templates/finance/agreements.html:28
-msgid "lab cost off first"
-msgstr "laboratori zbritet më parë"
+#: templates/finance/agreements.html:26
+msgid "a percentage: not counted"
+msgstr "përqindje: nuk llogaritet"
 
-#: templates/finance/agreements.html:29
-msgid "referral"
-msgstr "referim"
-
-#: templates/finance/agreements.html:30
+#: templates/finance/agreements.html:26
 msgid "method turned off: work already done still counts, no new agreements"
 msgstr "mënyrë e fikur: puna e bërë llogaritet ende, pa marrëveshje të reja"
 
-#: templates/finance/agreements.html:33
+#: templates/finance/agreements.html:29
 msgid "No agreements yet."
 msgstr "Ende asnjë marrëveshje."
 
-#: templates/finance/agreements.html:34
+#: templates/finance/agreements.html:30
 msgid "Add an agreement"
 msgstr "Shto një marrëveshje"
 
-#: templates/finance/agreements.html:37
+#: templates/finance/agreements.html:33
 msgid "Save agreement"
 msgstr "Ruaj marrëveshjen"
 
-#: templates/finance/agreements.html:42 templates/finance/costs.html:13
-#: templates/finance/doctors.html:31 templates/finance/my_money.html:45
-#: templates/finance/obligations.html:22 templates/finance/overview.html:13
-#: templates/finance/received.html:12 templates/marketing/campaigns.html:14
-msgid "Period"
-msgstr "Periudha"
-
-#: templates/finance/agreements.html:49
-msgid "Preview for this period"
-msgstr "Paraparja për këtë periudhë"
-
-#: templates/finance/agreements.html:52
-msgid "Paid for own patients' work"
-msgstr "Paguar për punën te pacientët e vet"
-
-#: templates/finance/agreements.html:52
-msgid "Paid for other patients' work"
-msgstr "Paguar për punën te pacientë të tjerë"
-
-#: templates/finance/agreements.html:53
-msgid "Lab cost taken off"
-msgstr "Kosto laboratori e zbritur"
-
-#: templates/finance/agreements.html:53
-msgid "Pay: own patients"
-msgstr "Pagesa: pacientët e vet"
-
-#: templates/finance/agreements.html:54
-msgid "Pay: other patients"
-msgstr "Pagesa: pacientë të tjerë"
-
-#: templates/finance/agreements.html:54
-msgid "Fixed"
-msgstr "Fikse"
-
-#: templates/finance/agreements.html:55
-msgid "Referrals received"
-msgstr "Referime të marra"
-
-#: templates/finance/agreements.html:55
-msgid "Referrals paid"
-msgstr "Referime të paguara"
-
-#: templates/finance/agreements.html:64 templates/finance/agreements.html:76
-#: templates/finance/obligations.html:39 templates/finance/obligations.html:62
-msgid "Nothing for this period."
-msgstr "Asgjë për këtë periudhë."
-
-#: templates/finance/agreements.html:67
-msgid "The clinic, per currency"
-msgstr "Klinika, sipas monedhës"
-
-#: templates/finance/agreements.html:69
-msgid "Paid for visits"
-msgstr "Paguar për vizitat"
-
-#: templates/finance/agreements.html:70
-msgid "Of which other costs (no doctor's work)"
-msgstr "Nga këto kosto të tjera (jo punë doktori)"
-
-#: templates/finance/agreements.html:70
-msgid "Doctors' pay"
-msgstr "Pagesa e doktorëve"
-
-#: templates/finance/agreements.html:71
-msgid "The clinic keeps (before its costs)"
-msgstr "Klinikës i mbetet (para kostove të saj)"
-
-#: templates/finance/agreements.html:79
-msgid "Waiting for a full payment"
-msgstr "Në pritje të pagesës së plotë"
-
-#: templates/finance/agreements.html:81
-msgid "when the visit is paid"
-msgstr "kur të paguhet vizita"
-
-#: templates/finance/agreements.html:81
-msgid "still to pay"
-msgstr "ende për t'u paguar"
-
-#: templates/finance/agreements.html:84 templates/finance/obligations.html:74
-msgid "To review"
-msgstr "Për shqyrtim"
-
-#: templates/finance/agreements.html:85 templates/finance/obligations.html:75
-msgid "Nothing to review."
-msgstr "Asgjë për shqyrtim."
+#: templates/finance/agreements.html:37
+msgid "See the pay on Doctors' money"
+msgstr "Shiko pagesën te Paratë e mjekëve"
 
 #: templates/finance/bills_received.html:3
 #: templates/finance/bills_received.html:4
@@ -10287,6 +10255,13 @@ msgstr "Ngarko faturën e laboratorit"
 #: templates/finance/costs.html:9
 msgid "Add a cost"
 msgstr "Shto një shpenzim"
+
+#: templates/finance/costs.html:13 templates/finance/doctors.html:31
+#: templates/finance/my_money.html:45 templates/finance/obligations.html:22
+#: templates/finance/overview.html:13 templates/finance/received.html:12
+#: templates/marketing/campaigns.html:14
+msgid "Period"
+msgstr "Periudha"
 
 #: templates/finance/costs.html:21
 msgid "Costs in this period"
@@ -10435,7 +10410,7 @@ msgstr "Një mjek fiton atë që pacientët paguan për trajtimet që bëri ai m
 msgid "Earned"
 msgstr "Fituar"
 
-#: templates/finance/doctors.html:16
+#: templates/finance/doctors.html:16 templates/finance/doctors.html:45
 msgid "Paid by the clinic"
 msgstr "Paguar nga klinika"
 
@@ -10455,36 +10430,95 @@ msgstr "Mjeku i detyrohet mjekut"
 msgid "No doctor owes another doctor."
 msgstr "Asnjë mjek nuk i detyrohet një mjeku tjetër."
 
-#: templates/finance/doctors.html:38 templates/finance/my_money.html:52
+#: templates/finance/doctors.html:39
+msgid "Pay under the agreements"
+msgstr "Pagesa sipas marrëveshjeve"
+
+#: templates/finance/doctors.html:40
+msgid ""
+"Own work minus the costs of that work, or the agreed wage, per currency. A "
+"closed month keeps the pay it had when it was closed."
+msgstr "Puna e vet pa kostot e asaj pune, ose paga e rënë dakord, për çdo monedhë. Një muaj i mbyllur mban pagesën që kishte kur u mbyll."
+
+#: templates/finance/doctors.html:40
+msgid "closed"
+msgstr "mbyllur"
+
+#: templates/finance/doctors.html:43
+msgid "Paid for their work"
+msgstr "Paguar për punën e tyre"
+
+#: templates/finance/doctors.html:43
+msgid "Costs taken off"
+msgstr "Kosto të hequra"
+
+#: templates/finance/doctors.html:44
+msgid "Wage"
+msgstr "Paga"
+
+#: templates/finance/doctors.html:44
+msgid "Changes to closed months"
+msgstr "Ndryshime në muajt e mbyllur"
+
+#: templates/finance/doctors.html:44
+msgid "Pay"
+msgstr "Pagesa"
+
+#: templates/finance/doctors.html:51 templates/finance/obligations.html:39
+#: templates/finance/obligations.html:62
+msgid "Nothing for this period."
+msgstr "Asgjë për këtë periudhë."
+
+#: templates/finance/doctors.html:53
+msgid "Waiting for a full payment"
+msgstr "Në pritje të pagesës së plotë"
+
+#: templates/finance/doctors.html:55
+msgid "when the visit is paid"
+msgstr "kur të paguhet vizita"
+
+#: templates/finance/doctors.html:55
+msgid "still to pay"
+msgstr "ende për t'u paguar"
+
+#: templates/finance/doctors.html:57 templates/finance/obligations.html:74
+msgid "To review"
+msgstr "Për shqyrtim"
+
+#: templates/finance/doctors.html:58 templates/finance/obligations.html:75
+msgid "Nothing to review."
+msgstr "Asgjë për shqyrtim."
+
+#: templates/finance/doctors.html:63 templates/finance/my_money.html:52
 #: templates/finance/statement_pdf.html:35
 msgid "In this period"
 msgstr "Në këtë periudhë"
 
-#: templates/finance/doctors.html:40
+#: templates/finance/doctors.html:65
 msgid "Patients paid"
 msgstr "Paguar nga pacientët"
 
-#: templates/finance/doctors.html:41
+#: templates/finance/doctors.html:66
 msgid "Owes other doctors"
 msgstr "U detyrohet mjekëve të tjerë"
 
-#: templates/finance/doctors.html:41
+#: templates/finance/doctors.html:66
 msgid "Owed by other doctors"
 msgstr "I detyrohen mjekët e tjerë"
 
-#: templates/finance/doctors.html:47 templates/finance/my_money.html:8
+#: templates/finance/doctors.html:72 templates/finance/my_money.html:8
 msgid "Statement PDF"
 msgstr "Pasqyra PDF"
 
-#: templates/finance/doctors.html:53
+#: templates/finance/doctors.html:78
 msgid "Payments to doctors"
 msgstr "Pagesat për mjekët"
 
-#: templates/finance/doctors.html:57 templates/finance/payment_new.html:28
+#: templates/finance/doctors.html:82 templates/finance/payment_new.html:28
 msgid "Save payment"
 msgstr "Ruaj pagesën"
 
-#: templates/finance/doctors.html:63
+#: templates/finance/doctors.html:88
 msgid "No payments to doctors in this period."
 msgstr "Asnjë pagesë për mjekët në këtë periudhë."
 
@@ -13054,6 +13088,74 @@ msgstr "Shto takim"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
+
+#, python-format
+#~ msgid ""
+#~ "%(doctor)s: work on another doctor's patient (%(patient)s) is not agreed, "
+#~ "so it earns nothing here."
+#~ msgstr ""
+#~ "%(doctor)s: puna te pacienti i një doktori tjetër (%(patient)s) nuk është "
+#~ "rënë dakord, ndaj këtu nuk fiton asgjë."
+
+#~ msgid ""
+#~ "A preview only: nothing is paid, recorded or changed from these "
+#~ "agreements, and Doctors' money stays as it is until the owner confirms "
+#~ "the rules."
+#~ msgstr ""
+#~ "Vetëm paraparje: nga këto marrëveshje nuk paguhet, regjistrohet ose "
+#~ "ndryshohet asgjë, dhe Paratë e doktorëve mbeten siç janë derisa pronari "
+#~ "të konfirmojë rregullat."
+
+#~ msgid "own"
+#~ msgstr "të vet"
+
+#~ msgid "other"
+#~ msgstr "të tjerë"
+
+#~ msgid "not agreed"
+#~ msgstr "e pa rënë dakord"
+
+#~ msgid "lab cost off first"
+#~ msgstr "laboratori zbritet më parë"
+
+#~ msgid "referral"
+#~ msgstr "referim"
+
+#~ msgid "Preview for this period"
+#~ msgstr "Paraparja për këtë periudhë"
+
+#~ msgid "Paid for own patients' work"
+#~ msgstr "Paguar për punën te pacientët e vet"
+
+#~ msgid "Pay: own patients"
+#~ msgstr "Pagesa: pacientët e vet"
+
+#~ msgid "Pay: other patients"
+#~ msgstr "Pagesa: pacientë të tjerë"
+
+#~ msgid "Fixed"
+#~ msgstr "Fikse"
+
+#~ msgid "Referrals received"
+#~ msgstr "Referime të marra"
+
+#~ msgid "Referrals paid"
+#~ msgstr "Referime të paguara"
+
+#~ msgid "The clinic, per currency"
+#~ msgstr "Klinika, sipas monedhës"
+
+#~ msgid "Paid for visits"
+#~ msgstr "Paguar për vizitat"
+
+#~ msgid "Of which other costs (no doctor's work)"
+#~ msgstr "Nga këto kosto të tjera (jo punë doktori)"
+
+#~ msgid "Doctors' pay"
+#~ msgstr "Pagesa e doktorëve"
+
+#~ msgid "The clinic keeps (before its costs)"
+#~ msgstr "Klinikës i mbetet (para kostove të saj)"
 
 #~ msgid "final total"
 #~ msgstr "totali përfundimtar"

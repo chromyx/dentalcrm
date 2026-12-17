@@ -34,6 +34,31 @@
   {% if start %}<span class="muted small">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}
 </div>
 
+{% if pay.enabled %}
+<section class="card">
+  <h2>{% translate "Pay under the agreements" %}</h2>
+  <p class="muted small">{% translate "Own work minus the costs of that work, or the agreed wage, per currency. A closed month keeps the pay it had when it was closed." %}{% for m in pay.frozen %} <span class="pill">{% translate "closed" %} {{ m.from|date:"m.Y" }}</span>{% endfor %}</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Doctor" %}</th><th>{% translate "Currency" %}</th>
+      <th class="num">{% translate "Paid for their work" %}</th><th class="num">{% translate "Costs taken off" %}</th>
+      <th class="num">{% translate "Wage" %}</th><th class="num">{% translate "Changes to closed months" %}</th><th class="num">{% translate "Pay" %}</th>
+      <th class="num">{% translate "Paid by the clinic" %}</th></tr></thead>
+    <tbody>{% for r in pay.rows %}
+      <tr><th scope="row">{{ r.doctor }}</th><td>{{ r.currency }}</td>
+        <td class="num">{% money r.work r.currency %}</td><td class="num">{% money r.lab r.currency %}</td>
+        <td class="num">{% money r.fixed r.currency %}</td><td class="num">{% money r.carried r.currency %}</td><td class="num"><strong>{% money r.total r.currency %}</strong></td>
+        <td class="num">{% money r.paid r.currency %}</td></tr>
+    {% empty %}<tr><td colspan="8" class="muted">{% translate "Nothing for this period." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if pay.held %}<h3 class="h3">{% translate "Waiting for a full payment" %}</h3>
+  {% for h in pay.held %}
+    <p>{{ h.doctor }} · {{ h.person }} · {{ h.visit.date|date:"d.m.Y" }}: {% money h.amount h.currency %} {% translate "when the visit is paid" %} ({% translate "still to pay" %} {% money h.left h.currency %})</p>
+  {% endfor %}{% endif %}
+  <h3 class="h3">{% translate "To review" %}</h3>
+  {% for f in pay.flags %}<p class="error">{{ f }}</p>{% empty %}<p class="muted">{% translate "Nothing to review." %}</p>{% endfor %}
+</section>
+{% endif %}
+
 <section class="card">
   <h2>{% translate "In this period" %}</h2>
   <div class="table-wrap"><table class="table">

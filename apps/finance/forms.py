@@ -235,10 +235,12 @@ class DoctorPayoutForm(forms.ModelForm):
 
 
 class PayMethodsForm(forms.Form):
-    """F2b: the doctor pay methods the clinic uses (Owner). None ticked = doctor agreements off."""
+    """F2b: the doctor pay methods the clinic uses (Owner). None ticked = doctor agreements off. Only the owner's two
+    rules of 2026-12-16 are offered: the older percentage methods stay off."""
 
-    methods = forms.MultipleChoiceField(label=_("Pay methods the clinic uses"), required=False,
-                                        choices=DoctorAgreement.Method.choices, widget=forms.CheckboxSelectMultiple)
+    methods = forms.MultipleChoiceField(
+        label=_("Pay methods the clinic uses"), required=False, widget=forms.CheckboxSelectMultiple,
+        choices=[c for c in DoctorAgreement.Method.choices if c[0] in ("work", "salary")])
 
 
 class DoctorAgreementForm(forms.ModelForm):
@@ -246,10 +248,11 @@ class DoctorAgreementForm(forms.ModelForm):
 
     class Meta:
         model = DoctorAgreement
-        fields = ["doctor", "valid_from", "method", "own_pct", "other_pct", "fixed_amount", "fixed_currency", "release",
-                  "lab_deduct", "referral_pct", "referral_payer", "referral_basis", "note"]
+        fields = ["doctor", "valid_from", "method", "fixed_amount", "fixed_currency", "release", "note"]
         widgets = {"valid_from": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
                    "fixed_amount": forms.NumberInput(attrs=MONEY)}
+        labels = {"fixed_amount": _("Wage per month"), "fixed_currency": _("Currency of the wage")}
+        help_texts = {"release": _("Own work only: when the doctor's part of a payment counts.")}
 
     def __init__(self, *args, methods=(), **kwargs):
         from apps.clinic.models import Doctor

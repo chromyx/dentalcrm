@@ -616,8 +616,14 @@ def close_day(day, counted, *, user, note="", monthly=False):
                        "expected": str(should), "counted": str(got), "difference": str(got - should)}
     if any(Decimal(t["difference"]) for t in totals.values()) and not note.strip():
         raise ValidationError(_("Write the reason for the difference."))
+    pay = {}
+    if monthly:  # doctors' pay for the calendar month, kept as it is now (agreements.period_pay)
+        from .agreements import freeze
+
+        pay = freeze(day.replace(day=1), day)
     try:
         with transaction.atomic():
-            return DayClose.objects.create(day=day, period_start=period_start, totals=totals, note=note.strip()[:300], closed_by=user)
+            return DayClose.objects.create(day=day, period_start=period_start, totals=totals, note=note.strip()[:300],
+                                           closed_by=user, doctor_pay=pay)
     except IntegrityError:
         raise ValidationError(_("This day is already closed."))
