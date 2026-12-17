@@ -3284,6 +3284,10 @@ IT.update({  # 2026-12-17: password recovery (Owner's reset, “Forgot password?
     "E-mail sending is not set up yet: confirmation and “Forgot password?” links can't be sent. When someone forgets their password, open them here and set a new one.": "L'invio delle e-mail non è ancora configurato: i link di conferma e “Password dimenticata?” non possono essere inviati. Quando qualcuno dimentica la password, aprilo qui e impostane una nuova.",
 })
 
+IT.update({  # 2026-12-17: plainer than Django's "Ripohim fjalëkalimi" (owner)
+    "Type the new password again": "Scrivi di nuovo la nuova password",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:
