@@ -183,6 +183,19 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-17 · Demo copy like the real Kartela (Claude, branch `claude/busy-lumiere-e189ea`).** `load_local_demo`
+  rewritten: "Klinika Dentare Demo" on the Pro package (`ClinicPackage` pro v1, no "plan changed" window), DREAM's
+  seeded doctors and campaign groups removed (names from core 0029), 3 made-up doctors, 21 patients (16 lek walk-ins,
+  5 still owing; 1 awaiting pricing; 2 check-ups due; 2 Italians in euro, one from a Meta lead with an X-ray), 4
+  appointments today and more this week, a clinical note on every visit, 4 leads + a sent preventiv + a month of ad
+  spend. Logins `pronari` / `recepsioni` / `doktori` (Staff linked to Dr. Arta Leka): `DEMO_PASSWORD` when set (the
+  reset puts it back), else random, printed once; the doctor's code printed once; axes locks cleared. Refused on a
+  live clinic and on a local copy with real patients; with `DEMO_SITE` the reset also removes what visitors typed in.
+  `DEMO_SITE` opens the pages in Albanian whatever the browser (`core.middleware.demo_language`, `LANGUAGE_CODE=sq`).
+  `purge_sample_data` now removes sample visits' receipts first (they blocked it). Two visits carry a note on each
+  treatment (`VisitItem.note`) and one an orthodontic chart row. The owner's forwarded WeTransfer e-mail answered
+  PLAN_LAB_EMAIL question 2: Piece 4 there (fetch the transfer, keep 3D files, upload by hand when it fails; W1–W4). Steps for the owner: `docs/DEMO.md`. Tests
+  `apps/core/tests/test_local_demo.py` (every menu page + every patient file 200 for each role); checked at 1280/390.
 - **2026-12-17 · A note on each treatment (Claude).** Owner: "DR can add a note on each thing he did" (Mbushje –
   price – note). `VisitItem.note` (visits 0012); Klinika's visit page has a Note box under every treatment row
   (`row_note`, `clinic.forms.posted`/`treatment_rows`, saved by `visits.services.save_visit` only when posted, so the
