@@ -4,114 +4,168 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% translate "Kartela clinics" %}</title>
 <link rel="stylesheet" href="{% static 'css/app.css' %}">
-</head><body><main style="max-width:960px;margin:auto;padding:16px">
-<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
-<button class="btn" type="submit">{% translate "Log out" %}</button></form>
-{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-<h1>{% translate "Kartela clinics" %}</h1>
-<p class="muted">{% blocktranslate with n=grace_days %}Every clinic's copy, asked right now: its connections, the last 4 weeks of work and the date it is paid until. A new date works at once, with no Redeploy. After the date the clinic has {{ n }} days of grace, then its copy can only be read.{% endblocktranslate %}</p>
+<style>
+  .ops { max-width: 980px; margin: auto; padding: 20px 16px 40px; }
+  .ops-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .ops-head h1 { margin: 0; }
+  .ops-head p { margin: 4px 0 0; }
+  .ops-head form { margin: 0; }
+  .ops-search { display: flex; gap: 8px; margin: 14px 0 18px; }
+  .ops-search input { flex: 1; max-width: 360px; font: inherit; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); }
+  .ops-clinic { padding: 20px; }
+  .ops-clinic-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; justify-content: space-between; }
+  .ops-clinic-head h2 { font-size: 1.25rem; margin: 0; letter-spacing: -.01em; }
+  .ops-clinic-head .ops-url { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+  .ops-ready { text-decoration: none; }
+  .ops-ready[data-stage=ready] { background: var(--ok-soft); color: #166534; border-color: #b9dfc5; }
+  .ops-alert { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-weight: 600; font-size: .9rem; }
+  .ops-facts { display: grid; grid-template-columns: 11.5rem 1fr; gap: 6px 16px; margin: 16px 0 0; font-size: .92rem; }
+  .ops-facts dt { color: var(--muted); }
+  .ops-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .ops-facts form { display: inline; margin-left: 6px; }
+  .ops-ok { color: var(--ok); font-weight: 600; }
+  .ops-bad { color: var(--danger); font-weight: 600; }
+  .ops-pay { margin: 18px 0 0; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--brand-soft); border-left: 4px solid var(--brand-logo); }
+  .ops-pay h3 { margin: 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .ops-pay .ops-state { margin: 2px 0 12px; font-size: 1.15rem; font-weight: 650; }
+  .ops-pay[data-billing=grace] .ops-state { color: #92400e; }
+  .ops-pay[data-billing=paused] .ops-state, .ops-pay[data-billing=due] .ops-state { color: var(--danger); }
+  .ops-pay-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .ops-pay-forms form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin: 0; }
+  .ops-pay-forms .field { margin: 0; }
+  .ops-pay details { margin-top: 12px; }
+  .ops-pay summary { cursor: pointer; font-weight: 600; color: var(--danger); }
+  .ops-pay details form { margin-top: 8px; }
+  .btn.ops-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .ops-links { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .9rem; }
+  .ops-links form { margin: 0; }
+  .ops-links .ops-remove { margin-left: auto; }
+  .ops-add summary { cursor: pointer; font-weight: 650; }
+  @media (max-width: 640px) {
+    .ops-facts { grid-template-columns: 1fr; gap: 0; }
+    .ops-facts dd { margin-bottom: 8px; }
+    .ops-pay-forms { grid-template-columns: 1fr; }
+    .ops-links .ops-remove { margin-left: 0; }
+  }
+</style>
+</head><body><main class="ops">
+<header class="ops-head">
+  <div>
+    <h1>{% translate "Kartela clinics" %}</h1>
+    <p class="muted small">{% translate "Every clinic, asked right now. A change reaches the clinic at once, with no Redeploy." %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="{% url 'core:clinic_new' %}">+ {% translate "New clinic" %}</a>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn" type="submit">{% translate "Log out" %}</button></form>
+  </div>
+</header>
+{% for message in messages %}<p role="status" class="card small">{{ message }}</p>{% endfor %}
 
-<form method="get" role="search" class="actions">
-  <label for="clinic-search">{% translate "Clinic" %}</label>
-  <input id="clinic-search" type="search" name="q" value="{{ query }}" maxlength="150">
+<form method="get" role="search" class="ops-search">
+  <input id="clinic-search" type="search" name="q" value="{{ query }}" maxlength="150" placeholder="{% translate 'Clinic' %}" aria-label="{% translate 'Clinic' %}">
   <button class="btn">{% translate "Search" %}</button>
-  {% if query %}<a href="{% url 'core:clinics' %}">{% translate "All" %}</a> · {{ rows|length }}{% endif %}
+  {% if query %}<a class="btn" href="{% url 'core:clinics' %}">{% translate "All" %} ({{ rows|length }})</a>{% endif %}
 </form>
+
 {% for clinic, st, ready in rows %}
-<section class="card">
-  <h2 style="margin-top:0">{{ clinic.name }} <small class="muted"><a href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a></small></h2>
-  <p><span class="pill"{% if ready.stage == "ready" %} style="background:#dcfce7;color:#166534"{% endif %}>{{ ready.label }}</span>
-    {% if ready.mismatch %}<strong style="color:var(--danger)">{% translate "Another installation answers at this address." %}</strong>{% endif %}
-    <a class="small" href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "What is still missing" %}</a></p>
-  {% if clinic.unapplied_warning %}<p class="card warn small" style="color:var(--danger);font-weight:600">{% blocktranslate with v=clinic.config_version since=clinic.package_requested_at|timesince %}Package v{{ v }} is not applied yet ({{ since }}). It is sent again by itself.{% endblocktranslate %}{% if clinic.last_sync_error %} {% translate "Last try" %}: {{ clinic.last_sync_error }}{% endif %}</p>{% endif %}
-  <p>{% translate "Requested plan" %} · {{ clinic.get_plan_display|default:"—" }} v{{ clinic.config_version }}
-    · {% if clinic.package_pending or not st.applied or not ready.answer_ok or ready.mismatch %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %}</p>
-  {% if clinic.plan %}<form method="post" action="{% url 'core:clinic_package_sync' clinic.pk %}">{% csrf_token %}
-    <button class="btn small" type="submit">{% if clinic.package_pending %}{% translate "Send the package" %}{% else %}{% translate "Send again" %}{% endif %}</button></form>{% endif %}
-  <p>€{{ clinic.requested_price|default_if_none:"—" }} · <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a>
-    · <a href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "Steps" %}</a></p>
-  {% if st.error %}
-    <p style="color:var(--danger);font-weight:600">{% translate "No answer from this copy" %}: {{ st.error }}</p>
-    {% include "core/_last_answer.html" %}
-  {% elif not ready.answer_ok or ready.mismatch %}
-    <p class="muted">{% translate "Current clinic report unavailable." %}</p>
-    {% include "core/_last_answer.html" %}
-  {% else %}
-    <p>
-      {% translate "Reported plan" %} · {{ st.plan|default:"—" }} v{{ st.config_version|default_if_none:"—" }}
-      · {% translate "Features" %} · {% if st.feature_labels == None %}—{% else %}{{ st.feature_labels|join:", "|default:"0" }}{% endif %}<br>
-      {% translate "Last successful backup" %} · {{ st.last_backup|default:"—" }}<br>
-      {% if st.red %}<strong style="color:var(--danger)">{% translate "Not working" %}: {{ st.red|join:", " }}</strong>
-      {% elif st.checks_complete %}<strong style="color:var(--ok)">{% translate "Everything is running." %}</strong>{% else %}{% translate "Current clinic report unavailable." %}{% endif %}
-      {% if st.version %}<small class="muted"> · {% translate "version" %} {{ st.version }}</small>{% endif %}
-    </p>
-    <p class="small">{% if st.totals %}{% blocktranslate with p=st.totals.patients v=st.totals.visits r=st.totals.receipts l=st.totals.logins %}Last 4 weeks: {{ p }} new files, {{ v }} visits done, {{ r }} receipts, {{ l }} logins.{% endblocktranslate %}{% else %}{% translate "Usage data unavailable." %}{% endif %}
+{% with answered=ready.answer_ok %}
+<section class="card ops-clinic">
+  <div class="ops-clinic-head">
+    <div>
+      <h2>{{ clinic.name }}</h2>
+      <a class="ops-url" href="{{ clinic.url }}" target="_blank" rel="noopener">{{ clinic.url }}</a>
+    </div>
+    <a class="pill ops-ready" data-stage="{{ ready.stage }}" href="{% url 'core:clinic_steps' clinic.pk %}" title="{% translate 'What is still missing' %}">{{ ready.label }}</a>
+  </div>
+
+  {% if ready.mismatch %}<p class="ops-alert">{% translate "Another installation answers at this address." %}</p>{% endif %}
+  {% if clinic.unapplied_warning %}<p class="ops-alert">{% blocktranslate with v=clinic.config_version since=clinic.package_requested_at|timesince %}Package v{{ v }} is not applied yet ({{ since }}). It is sent again by itself.{% endblocktranslate %}{% if clinic.last_sync_error %} {% translate "Last try" %}: {{ clinic.last_sync_error }}{% endif %}</p>{% endif %}
+  {% if st.error %}<p class="ops-alert">{% translate "No answer from this copy" %}: {{ st.error }}</p>{% endif %}
+
+  <dl class="ops-facts">
+    <dt>{% translate "Requested plan" %}</dt>
+    <dd>{{ clinic.get_plan_display|default:"—" }} v{{ clinic.config_version }}, €{{ clinic.requested_price|default_if_none:"—" }}
+      <span class="muted">({% if clinic.package_pending or not st.applied or not answered or ready.mismatch %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %})</span>
+      {% if clinic.plan %}<form method="post" action="{% url 'core:clinic_package_sync' clinic.pk %}">{% csrf_token %}
+        <button class="btn small" type="submit">{% if clinic.package_pending %}{% translate "Send the package" %}{% else %}{% translate "Send again" %}{% endif %}</button></form>{% endif %}</dd>
+    {% if answered and not ready.mismatch %}
+    <dt>{% translate "Features" %}</dt>
+    <dd>{% if st.feature_labels == None %}—{% else %}{{ st.feature_labels|join:", "|default:"0" }}{% endif %}</dd>
+    <dt>{% translate "Connections" %}</dt>
+    <dd>{% if st.red %}<span class="ops-bad">{% translate "Not working" %}: {{ st.red|join:", " }}</span>
+      {% elif st.checks_complete %}<span class="ops-ok">{% translate "Everything is running." %}</span>{% else %}{% translate "Current clinic report unavailable." %}{% endif %}
+      {% if st.version %}<span class="muted small">{% translate "version" %} {{ st.version }}</span>{% endif %}</dd>
+    <dt>{% translate "Last successful backup" %}</dt>
+    <dd>{{ st.backup_at|date:"d.m.Y H:i"|default:"—" }}</dd>
+    <dt>{% translate "Usage" %}</dt>
+    <dd>{% if st.totals %}{% blocktranslate with p=st.totals.patients v=st.totals.visits r=st.totals.receipts l=st.totals.logins %}Last 4 weeks: {{ p }} new files, {{ v }} visits done, {{ r }} receipts, {{ l }} logins.{% endblocktranslate %}{% else %}{% translate "Usage data unavailable." %}{% endif %}
       {% if st.last_login %}{% blocktranslate with when=st.last_login|date:"d.m.Y H:i" %}Last login {{ when }}.{% endblocktranslate %}{% else %}{% translate "Nobody has logged in yet." %}{% endif %}
-      {% if st.open_notes %}{% blocktranslate count n=st.open_notes %}{{ n }} open note to Kartela.{% plural %}{{ n }} open notes to Kartela.{% endblocktranslate %}{% endif %}
-    </p>
+      {% if st.open_notes %}{% blocktranslate count n=st.open_notes %}{{ n }} open note to Kartela.{% plural %}{{ n }} open notes to Kartela.{% endblocktranslate %}{% endif %}</dd>
+    {% endif %}
+  </dl>
+  {% if not answered or ready.mismatch %}{% if not st.error %}<p class="muted small">{% translate "Current clinic report unavailable." %}</p>{% endif %}{% include "core/_last_answer.html" %}{% endif %}
+
+  {% with billing=st.billing_state %}
+  <div class="ops-pay" data-billing="{% if answered and not ready.mismatch %}{{ billing }}{% else %}unknown{% endif %}">
+    <h3>{% translate "Payment" %}</h3>
+    <p class="ops-state">{% if not answered or ready.mismatch %}{% if clinic.free_pilot %}{% translate "Free, no end date. Nothing is charged." %}{% elif clinic.trial_until %}{% blocktranslate with d=clinic.trial_until|date:"d.m.Y" %}Free until {{ d }}, then it must pay.{% endblocktranslate %}{% else %}—{% endif %}
+      {% elif billing == "pilot" %}{% translate "Free, no end date. Nothing is charged." %}
+      {% elif billing == "trial" %}{% blocktranslate with d=st.trial_until|date:"d.m.Y" %}Free until {{ d }}, then it must pay.{% endblocktranslate %}
+      {% elif billing == "paid" %}{% blocktranslate with d=st.paid_until|date:"d.m.Y" %}Paid until {{ d }}.{% endblocktranslate %}
+      {% elif billing == "due" %}{% blocktranslate with d=st.billing_date|date:"d.m.Y" %}Renewal due by {{ d }}.{% endblocktranslate %}
+      {% elif billing == "grace" %}{% blocktranslate with d=st.billing_date|date:"d.m.Y" %}Must pay: grace until {{ d }}, then its copy can only be read.{% endblocktranslate %}
+      {% elif billing == "paused" %}{% translate "Paused: its copy can only be read." %}
+      {% else %}{% translate "No paid-until date: never paused" %}{% endif %}</p>
+    {% if clinic.pilot_pending or clinic.trial_pending %}<p class="muted small">{% translate "on its way: tried again by itself" %}</p>
+    {% elif answered and not ready.mismatch and not ready.free_ok %}<p class="ops-bad small">{% translate "The clinic's copy says something else about free or paid. Save it again." %}</p>{% endif %}
+    <div class="ops-pay-forms">
+      <form method="post" action="{% url 'core:clinic_billing' clinic.pk %}" class="form">{% csrf_token %}<input type="hidden" name="action" value="free">
+        <div class="field"><label for="free-{{ clinic.pk }}">{% translate "Free until" %} <span class="muted">({% translate "empty = no end date" %})</span></label>
+          <input id="free-{{ clinic.pk }}" type="date" name="free_until" min="{{ today|date:'Y-m-d' }}" value="{% if not clinic.free_pilot %}{{ clinic.trial_until|date:'Y-m-d' }}{% endif %}"></div>
+        <button class="btn" type="submit">{% translate "Make it free" %}</button>
+      </form>
+      <form method="post" action="{% url 'core:clinic_billing' clinic.pk %}" class="form">{% csrf_token %}<input type="hidden" name="action" value="paid">
+        <div class="field"><label for="paid-{{ clinic.pk }}">{% translate "Paid until" %}</label>
+          <input id="paid-{{ clinic.pk }}" type="date" name="paid_until" min="{{ today|date:'Y-m-d' }}" value="{% if st.paid_until and st.paid_until >= today %}{{ st.paid_until|date:'Y-m-d' }}{% endif %}" required></div>
+        <button class="btn primary" type="submit">{% translate "Set the date" %}</button>
+      </form>
+    </div>
+    {% if billing != "grace" and billing != "paused" %}
+    <details>
+      <summary>{% translate "Must pay now" %}</summary>
+      <form method="post" action="{% url 'core:clinic_billing' clinic.pk %}" class="form">{% csrf_token %}<input type="hidden" name="action" value="due">
+        <p class="small">{% blocktranslate with n=grace_days %}The clinic must pay today: its {{ n }} grace days start now, with no waiting for midnight. Any free period ends. After the grace days its copy can only be read.{% endblocktranslate %}</p>
+        <div class="field check"><label><input type="checkbox" name="confirm" value="yes" required> {% translate "Yes, this clinic must pay now" %}</label></div>
+        <button class="btn ops-danger" type="submit">{% translate "Must pay now" %}</button>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+  {% endwith %}
+
+  <div class="ops-links">
+    <a href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "Steps" %}</a>
+    <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a>
     {% if clinic.installation_id and ready.reported == clinic.installation_id %}
     <details class="small" data-pilot-workload>
       <summary>{% translate "Clinic workload" %}</summary>
       {% if st.operations %}<ul>
-        <li>{% translate "Appointments in the next 7 days" %} · {{ st.operations.appointments_next_7d }}</li>
-        <li>{% translate "Awaiting doctor approval" %} · {{ st.operations.doctor_requests }}</li>
-        <li>{% translate "Scans awaiting review" %} · {{ st.operations.scan_reviews }}</li>
-        <li>{% translate "Failed or uncertain messages" %} · {{ st.operations.message_problems }}</li>
+        <li>{% translate "Appointments in the next 7 days" %}: {{ st.operations.appointments_next_7d }}</li>
+        <li>{% translate "Awaiting doctor approval" %}: {{ st.operations.doctor_requests }}</li>
+        <li>{% translate "Scans awaiting review" %}: {{ st.operations.scan_reviews }}</li>
+        <li>{% translate "Failed or uncertain messages" %}: {{ st.operations.message_problems }}</li>
       </ul>{% else %}<p>{% translate "Usage data unavailable." %}</p>{% endif %}
     </details>{% endif %}
-    <p>
-      {% if st.billing_state == "pilot" %}<span class="pill">{% translate "free pilot" %}</span>{% elif st.billing_state == "trial" %}<span class="pill">{% translate "trial" %}</span>{% elif st.billing_state == "paid" %}<span class="pill">{% translate "paid" %}</span>{% endif %}
-      {% if st.trial_until %}{% blocktranslate with d=st.trial_until|date:"d.m.Y" %}Trial until {{ d }}{% endblocktranslate %} · {% endif %}
-      {% if st.paid_until %}{% blocktranslate with d=st.paid_until|date:"d.m.Y" %}Paid until {{ d }}{% endblocktranslate %}{% else %}{% translate "No paid-until date: never paused" %}{% endif %}
-      {% if st.billing == "due" %}<span class="pill">{% translate "renewal due" %}</span>
-      {% elif st.billing == "overdue" %}<span class="pill" style="background:#fef3c7;color:#92400e">{% blocktranslate with d=st.billing_date|date:"d.m.Y" %}grace until {{ d }}{% endblocktranslate %}</span>
-      {% elif st.billing == "paused" %}<span class="pill" style="background:#fee2e2;color:#991b1b">{% translate "paused" %}</span>{% endif %}
-    </p>
-  {% endif %}
-  <div class="card" style="margin:10px 0" data-pilot="{{ clinic.free_pilot|yesno:'on,off' }}">
-    {% if clinic.free_pilot %}<p style="margin-top:0"><strong>{% translate "Free pilot" %}</strong> · {% translate "nothing is charged and no date pauses this clinic until you start charging it" %}</p>
-    {% if clinic.pilot_review_on %}<p>{% translate "Review" %}: {{ clinic.pilot_review_on|date:"d.m.Y" }}{% if clinic.pilot_review_on < today %} · <strong>{% translate "review date passed: nothing changed by itself" %}</strong>{% endif %}</p>{% endif %}
-    {% if clinic.pilot_pending %}<p class="muted small">{% translate "on its way: tried again by itself" %}</p>
-    {% elif ready.answer_ok and not ready.mismatch and not ready.pilot_ok %}<p style="color:var(--danger);font-weight:600">{% translate "The clinic's copy says something else about the pilot. Save it again." %}</p>{% endif %}
-    {% elif ready.answer_ok and not ready.mismatch and not ready.pilot_ok %}<p style="margin-top:0;color:var(--danger);font-weight:600">{% translate "The clinic's copy says it is a free pilot, this panel does not." %}</p>{% endif %}
-    <form method="post" action="{% url 'core:clinic_pilot' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">{% csrf_token %}
-      <div class="field" style="margin:0"><label for="review-{{ clinic.pk }}">{% translate "Pilot review date" %} <span class="muted">({% translate "optional" %})</span></label>
-        <input id="review-{{ clinic.pk }}" type="date" name="pilot_review_on" value="{{ clinic.pilot_review_on|date:'Y-m-d' }}"></div>
-      <button class="btn" type="submit">{% if clinic.free_pilot %}{% translate "Save the pilot" %}{% else %}{% translate "Make it a free pilot" %}{% endif %}</button>
-    </form>
-    {% if clinic.free_pilot or st.free_pilot %}<details style="margin-top:8px"><summary>{% translate "Start charging this clinic" %}</summary>
-      <form method="post" action="{% url 'core:clinic_pilot' clinic.pk %}" class="form">{% csrf_token %}<input type="hidden" name="action" value="charge">
-        <div class="field"><label for="charge-{{ clinic.pk }}">{% translate "Paid until" %}</label><input id="charge-{{ clinic.pk }}" type="date" name="paid_until" min="{{ today|date:'Y-m-d' }}" required></div>
-        <div class="field check"><label><input type="checkbox" name="confirm" value="yes" required> {% translate "End the free pilot of this clinic. After the date above the usual grace and pause rules apply." %}</label></div>
-        <button class="btn primary" type="submit">{% translate "End the pilot and start charging" %}</button>
-      </form></details>{% endif %}
+    <form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" class="ops-remove">{% csrf_token %}
+      <button class="btn small" type="submit">{% translate "Remove from this page" %}</button></form>
   </div>
-  <form method="post" action="{% url 'core:clinic_paid_until' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
-    {% csrf_token %}
-    <div class="field" style="margin:0"><label for="paid-{{ clinic.pk|default:'own' }}">{% translate "Paid until" %}</label>
-      <input id="paid-{{ clinic.pk|default:'own' }}" type="date" name="paid_until" value="{{ st.paid_until|date:'Y-m-d' }}"></div>
-    <button class="btn primary" type="submit">{% translate "Set the date" %}</button>
-  </form>
-  <form method="post" action="{% url 'core:clinic_paid_until' clinic.pk %}" class="form" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px">
-    {% csrf_token %}
-    <div class="field" style="margin:0"><label for="trial-{{ clinic.pk }}">{% translate "Trial until" %}</label>
-      <input id="trial-{{ clinic.pk }}" type="date" name="trial_until" value="{{ clinic.trial_until|date:'Y-m-d' }}"></div>
-    <button class="btn" type="submit">{% translate "Set the trial" %}</button>
-    {% if clinic.trial_pending %}<span class="muted small">{% translate "on its way: tried again by itself" %}</span>{% endif %}
-  </form>
-  <form method="post" action="{% url 'core:clinic_archive' clinic.pk %}" style="margin-top:10px">
-    {% csrf_token %}
-    <button class="btn small" type="submit">{% translate "Remove from this page" %}</button>
-  </form>
 </section>
+{% endwith %}
 {% endfor %}
 {% if not rows %}<p class="card muted">{% translate "No other clinic yet: add the first one below." %}</p>{% endif %}
 
-<p><a class="btn primary" href="{% url 'core:clinic_new' %}">+ {% translate "New clinic" %}</a>
-  <span class="muted small">{% translate "plan, modules, price, trial, owner, address, language and currency, with the steps still to do by hand" %}</span></p>
-
-<section class="card">
-  <h2 style="margin-top:0">{% translate "Add a clinic" %}</h2>
+<details class="card ops-add">
+  <summary>{% translate "Add a clinic" %}</summary>
   <p class="muted small">{% translate "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic writes it into clinics/<name>.env). It is stored encrypted and never shown again." %}</p>
   <form method="post" class="form">
     {% csrf_token %}
@@ -122,5 +176,5 @@
     <div class="field"><label for="c-key">{% translate "Control key" %}</label><input id="c-key" name="key" type="password" autocomplete="off" required></div>
     <button class="btn primary" type="submit">{% translate "Add" %}</button>
   </form>
-</section>
+</details>
 </main></body></html>

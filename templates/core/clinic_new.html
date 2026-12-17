@@ -7,7 +7,7 @@
 </head><body><main style="max-width:680px;margin:auto;padding:16px">
 <a href="{% url 'core:clinics' %}">← {% translate "Kartela clinics" %}</a>
 <h1>{% translate "New clinic" %}</h1>
-<p class="muted">{% translate "The panel registers the clinic, makes its control key and sends the package and the trial by itself once the clinic's copy answers. The steps page then lists what is still done by hand. Pressing Create again never makes a second clinic." %}</p>
+<p class="muted">{% translate "The panel registers the clinic, makes its control key and sends the package and the free period by itself once the clinic's copy answers. The steps page then lists what is still done by hand. Pressing Create again never makes a second clinic." %}</p>
 <form method="post" class="card form">{% csrf_token %}
 {{ form.as_p }}
 <button class="btn primary" type="submit">{% translate "Create" %}</button>

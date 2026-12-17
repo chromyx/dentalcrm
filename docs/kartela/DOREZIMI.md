@@ -3,7 +3,11 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-**Radha e shkrimit: Codex (16 dhjetor 2026), për hapin 03 të `../Kartela_DREAM_Launch_Plan.md`.** Claude mbylli hapin 02
+**2026-12-17: Kartela `f4a6a35` është në prodhim; DREAM është klinika #001 (pilot falas, paketa Pro).** Lëshimin e
+bëri Claude me dorëzim nga pronari; `develop` u bashkua me `main` po atë ditë. Kush shkruan më pas e vendos pronari.
+Shiko hyrjen e fundit.
+
+Më parë (16 dhjetor 2026): **Radha e shkrimit: Codex (16 dhjetor 2026), për hapin 03 të `../Kartela_DREAM_Launch_Plan.md`.** Claude mbylli hapin 02
 (çelësat e klinikës) lokalisht mbi `fbec226` dhe nuk shkruan më derisa t'i kthehet radha. Shiko seksionin e fundit.
 
 ---
@@ -2445,4 +2449,57 @@ Dega `claude/password-recovery` mbi `main` `f4a6a35` (prodhimi). Pa deploy, pa p
 - Kufiri për pajisje përdor IP-në e axes: pas proxy-t të Coolify mund të jetë IP-ja e proxy-t, pra 10 në orë për gjithë klinikën.
 - Një Pronar pa e-mail të konfirmuar dhe pa `EMAIL_URL`: vetëm `manage.py changepassword` në server.
 - `develop` dhe `main` kanë dalë nga njëra-tjetra (17 skedarë në konflikt, jo nga kjo punë).
+---
 
+## Lëshimi i Kartela · 17 dhjetor 2026 (Claude)
+
+| Fusha | Vlera |
+|---|---|
+| Versioni | `main` dhe prodhimi: `8e0714f` → `f4a6a35` (nga `codex/kartela-launch`, fast-forward, pa `--force`) |
+| Migrimet | 45 të reja, 0 në pritje (177 gjithsej) |
+| Kopjet rezervë | #61 me provë rikthimi OK (#10: 66 tabela, 5 335 skedarë); #62 e fundit para përditësimit, e verifikuar; `pg_dump` te `/root/launch/` |
+| Dritarja | 07:53–08:17 UTC (24 min): CRM e mbyllur për stafin, worker-i i ndalur |
+| Kontrollet | numri i rreshtave të çdo tabele të vjetër, paratë sipas monedhës, borxhet e vizitave dhe skedarët: të njëjtë; QR, dokumentet, R2 privat, worker + beat: OK |
+| Klinika #001 | DREAM te paneli i operatorit (`f4a6a35`): instalimi `996c9ada…` i konfirmuar, pilot falas, paketa Pro v1 e marrë |
+| Kthimi pas | `LESHIMI_PILOT.md` A (numrat e migrimeve atje vlejnë ende) ose B me kopjen #62 / `pg_dump` |
+| `develop` | u bashkua me `main`: kodi i `main` pa ndryshim (vendimet për `d8a4254` janë te "Bashkimi me d8a4254" më lart) |
+
+**Mbeten:** `EMAIL_URL` është ende `consolemail://`. Rikthimi i fjalëkalimit nga administratori dhe verifikimi i
+e-mailit: PR #3 drejt `main` (Claude), pa bashkim dhe pa publikim, pret pronarin.
+
+---
+
+## Faqja e klinikave · 17 dhjetor 2026 (Claude, me kërkesë të pronarit)
+
+Pronari: "prova është e njëjtë me pilotin", një buton që klinika të paguajë menjëherë (pa pritur mesnatën), faqja
+Kartela clinics më e pastër dhe rregullimi i faqes së Hapave.
+
+| Fusha | Vlera |
+|---|---|
+| Ndryshimi | Një kuti **Pagesa** për çdo klinikë (`core:clinic_billing`, zëvendëson `clinic_paid_until` dhe `clinic_pilot`): falas pa datë mbarimi (pilot, provohet sërish vetë), falas deri më një datë (prova), paguar deri më një datë, ose **Duhet të paguajë tani** (paguar deri dje: toleranca fillon sot; kërkon shenjën). Tre të fundit fshijnë pilotin dhe çdo datë të vjetër prove me një thirrje (`plans.end_pilot`), vetëm kur kopja përgjigjet. |
+| Klinikë e re | "Falas" + "Falas deri më" (opsionale) në vend të ditëve të provës dhe datës së rishikimit. |
+| Hapat | Hapat me dorë shënohen vetë nga përgjigjja e kopjes dhe palosen kur mbarojnë. Klinika pa emër pronari në panel (DREAM) pranon hyrjen e çdo Pronari (`control.fetch`). |
+| Migrimet | asnjë (fushat `pilot_review_on` mbeten, pa përdorim në faqe) |
+| Protokolli | i pandryshuar: kopja e DREAM punon me panelin e ri pa Redeploy; vetëm kopja e operatorit ka nevojë për Redeploy |
+| Testet | `apps/core/tests/test_free_pilot.py`, `test_s1_onboarding.py`, `test_control.py`, `test_p2f.py`; e2e `e2e/test_free_pilot.py`, `e2e/test_s1_operator.py` |
+| Kthimi pas | kodi i mëparshëm; asgjë në bazën e të dhënave |
+
+**Mangësi:** e2e nuk u ekzekutua në këtë seancë. Pas Redeploy, DREAM ka ende datën e vjetër të provës 15.01.2027:
+"Vendos datën" ose "Duhet të paguajë tani" e fshin.
+
+
+## 2026-12-17 · Lista e pronarit: recepsioni, pagesa në Klinika, Cilësimet, filtrat, faqja e klinikave · Claude
+Dega `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e (bashkuar këtu; `.po` u rindërtuan). Pa deploy.
+**Migrim i ri:** `core 0032_package_announced` (një fushë; paketa e sotme shënohet si e parë).
+
+- Tabet e recepsionit në çdo faqe të Klinikës; kërkesat dhe lista e pritjes të rishkruara, me lidhje WhatsApp me mesazhin gati.
+- Llogarit totalin: pa "totali përfundimtar"; kosto të tjera vetëm për pacientë me preventiv; **një shtypje ruan pagesën**
+  (kontrolli mbetet vetëm për një pagesë të ngjashme në 10 minutat e fundit). Butoni pret derisa çdo trajtim të ketë çmim.
+- Cilësimet: një panel me vlerat e tanishme; kursi: Banka e Shqipërisë ose Iliria'98 i shkruar me dorë (faqja e tyre ka
+  verifikim kundër robotëve: serveri nuk e lexon).
+- Pacientët: filtrat Pa paguar / Pret çmimin / Vizitë e planifikuar, borxhi sipas monedhës (`ledger.owing`).
+- Paneli: pa numra versioni; dritare "paketa juaj tani është …" te klinika; ditët e tolerancës zgjidhen te "Duhet të paguajë
+  tani"; adresa me emrin e klinikës + `KARTELA_DOMAIN`.
+
+**Mangësi:** `KARTELA_DOMAIN` duhet vendosur në Coolify (`2.28.204.105.sslip.io` deri te kartela.al); toleranca e zgjedhur
+supozon që kopja e klinikës ka të njëjtin `PAID_GRACE_DAYS` si paneli; WhatsApp me mesazh të gatshëm hapet vetëm me numër telefoni.

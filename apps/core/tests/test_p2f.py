@@ -105,7 +105,7 @@ def test_retries_run_only_on_the_platform(settings):
 
 NEW = {"name": "Alpha Dental", "slug": "alpha", "domain": "", "admin_username": "arben", "admin_email": "",
        "contact": "synthetic contact", "language": "sq", "currency": "ALL", "plan": "klinika", "price": "49",
-       "trial_days": "14", "control_key": "", "module_preventiva": "on"}
+       "free_until": str(timezone.localdate() + timedelta(days=14)), "control_key": "", "module_preventiva": "on"}
 
 
 def test_a_clinic_made_in_the_panel_is_never_made_twice(client, operator, django_user_model):

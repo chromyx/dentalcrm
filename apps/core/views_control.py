@@ -1,6 +1,6 @@
 """5.2 and 5.3: Kartela's control page (apps/core/control.py)."""
 
-from datetime import date
+from datetime import date, timedelta
 from functools import wraps
 
 from django.conf import settings
@@ -146,79 +146,61 @@ def clinics(request):
 
 @operator_required
 @require_POST
-def clinic_paid_until(request, pk):
+def clinic_billing(request, pk):
+    """One clinic's payment in one place (owner, 2026-12-17: a trial and a pilot are the same thing, "free").
+    free, no date  - free until changed here: sent now and again by itself until the copy confirms;
+    free, a date   - free until that day, then it must pay (reminder, grace days, pause);
+    paid           - paid until a date that has not passed;
+    due            - must pay now: paid until yesterday, so the grace days start today (no waiting for midnight).
+    The last three end any free period in the same step and happen only while the copy answers."""
     clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
-    if "trial_until" in request.POST:  # P2f: the trial end, delivered now and again by itself if the copy is offline
-        return _set_trial(request, clinic)
-    value = request.POST.get("paid_until", "").strip()
-    try:
-        new = date.fromisoformat(value) if value else None
-    except ValueError:
-        messages.error(request, _("Choose a date."))
-        return redirect("core:clinics")
-    try:
-        now = control.push_paid_until(clinic, new)
-    except control.ControlError as exc:
-        messages.error(request, _("%(clinic)s did not take the date: %(reason)s") % {"clinic": clinic.name, "reason": exc})
-    else:
-        messages.success(request, _("%(clinic)s is now paid until %(date)s.") % {
-            "clinic": clinic.name, "date": now.strftime("%d.%m.%Y") if now else "-"})
-    return redirect("core:clinics")
-
-
-def _set_trial(request, clinic):
-    value = request.POST["trial_until"].strip()
-    try:
-        clinic.trial_until = date.fromisoformat(value) if value else None
-    except ValueError:
-        messages.error(request, _("Choose a date."))
-        return redirect("core:clinics")
-    clinic.trial_pending = True
-    clinic.save(update_fields=["trial_until", "trial_pending"])
-    try:
-        plans.send_trial(clinic.pk)
-    except control.ControlError as exc:
-        messages.error(request, _("%(clinic)s did not take the trial date yet, it is sent again by itself: %(reason)s")
-                       % {"clinic": clinic.name, "reason": exc})
-    else:
-        messages.success(request, _("%(clinic)s: trial until %(date)s.") % {
-            "clinic": clinic.name, "date": clinic.trial_until.strftime("%d.%m.%Y") if clinic.trial_until else "-"})
-    return redirect("core:clinics")
-
-
-@operator_required
-@require_POST
-def clinic_pilot(request, pk):
-    """Start or edit one clinic's free pilot (delivered now, and again by itself while the copy is offline), or end it
-    by starting to charge: that needs the tick and a paid-until date, and happens only while the copy answers."""
-    clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
-    charge = request.POST.get("action") == "charge"
-    value = request.POST.get("paid_until" if charge else "pilot_review_on", "").strip()
+    action, today = request.POST.get("action"), timezone.localdate()
+    value = request.POST.get("free_until" if action == "free" else "paid_until", "").strip()
     try:
         day = date.fromisoformat(value) if value else None
     except ValueError:
+        day = False
+    if action not in ("free", "paid", "due") or day is False or (action == "paid" and day is None):
         messages.error(request, _("Choose a date."))
         return redirect("core:clinics")
-    if charge and (request.POST.get("confirm") != "yes" or day is None or day < timezone.localdate()):
-        messages.error(request, _("To start charging, tick the box and choose a paid-until date that has not passed."))
+    if day and day < today:
+        messages.error(request, _("Choose a date that has not passed."))
         return redirect("core:clinics")
-    try:
-        if charge:
-            plans.end_pilot(pk, day)
-        else:
-            with transaction.atomic():
-                clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
-                clinic.free_pilot, clinic.pilot_review_on, clinic.pilot_pending = True, day, True
-                clinic.save(update_fields=["free_pilot", "pilot_review_on", "pilot_pending"])
+    if action == "due" and request.POST.get("confirm") != "yes":
+        messages.error(request, _("To ask for payment now, tick the box."))
+        return redirect("core:clinics")
+    if action == "free" and day is None:
+        with transaction.atomic():
+            clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
+            clinic.free_pilot, clinic.pilot_review_on, clinic.pilot_pending = True, None, True
+            clinic.trial_until, clinic.trial_pending = None, True  # an old trial date on the copy is cleared too
+            clinic.save(update_fields=["free_pilot", "pilot_review_on", "pilot_pending", "trial_until", "trial_pending"])
+        try:
             plans.send_pilot(pk)
+            plans.send_trial(pk)
+        except control.ControlError as exc:
+            messages.error(request, _("%(clinic)s did not take it yet, it is sent again by itself: %(reason)s")
+                           % {"clinic": clinic.name, "reason": exc})
+        else:
+            messages.success(request, _("%(clinic)s is free, with no end date.") % {"clinic": clinic.name})
+        return redirect("core:clinics")
+    paid = today - timedelta(days=1) if action == "due" else day if action == "paid" else None
+    try:
+        plans.end_pilot(pk, paid_until=paid, trial_until=day if action == "free" else None)
     except control.ControlError as exc:
-        messages.error(request, (_("%(clinic)s did not confirm. It stays a free pilot and nothing is charged: %(reason)s") if charge
-                                 else _("%(clinic)s did not take the free pilot yet, it is sent again by itself: %(reason)s"))
+        messages.error(request, _("%(clinic)s did not confirm, nothing changed: %(reason)s")
                        % {"clinic": clinic.name, "reason": exc})
+        return redirect("core:clinics")
+    if action == "free":
+        messages.success(request, _("%(clinic)s is free until %(date)s, then it must pay.")
+                         % {"clinic": clinic.name, "date": day.strftime("%d.%m.%Y")})
+    elif action == "paid":
+        messages.success(request, _("%(clinic)s is now paid until %(date)s.")
+                         % {"clinic": clinic.name, "date": day.strftime("%d.%m.%Y")})
     else:
-        messages.success(request, (_("%(clinic)s: charging starts. Paid until %(date)s.") % {
-            "clinic": clinic.name, "date": day.strftime("%d.%m.%Y")}) if charge else
-            _("%(clinic)s is a free pilot.") % {"clinic": clinic.name})
+        grace = (paid + timedelta(days=settings.PAID_GRACE_DAYS)).strftime("%d.%m.%Y")
+        messages.success(request, _("%(clinic)s must pay now. Grace until %(date)s, then its copy can only be read.")
+                         % {"clinic": clinic.name, "date": grace})
     return redirect("core:clinics")
 
 
@@ -283,7 +265,7 @@ def clinic_steps(request, pk):
     if ready["reported"] and not clinic.installation_id:  # what the operator is shown and may confirm
         seen = signing.dumps({"clinic": clinic.pk, "id": ready["reported"]}, salt=f"identity:{request.user.pk}")
     response = render(request, "core/clinic_steps.html", {
-        "clinic": clinic, "steps": clinic_setup.steps(clinic), "key": decrypt(clinic.token_encrypted),
+        "clinic": clinic, "steps": clinic_setup.steps(clinic, ready), "key": decrypt(clinic.token_encrypted),
         "st": st, "ready": ready, "seen": seen})
     response["Cache-Control"] = "no-store"
     return response

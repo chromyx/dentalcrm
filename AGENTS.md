@@ -79,8 +79,21 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 - Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-12: **589 passed**.
 - On Codex Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
-## Current status (2026-12-11)
-`main` = `develop` up to `3fb8d9f` (backup fix pushed to main 2026-12-02; owner deploys in Coolify); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
+## Current status (2026-12-17)
+**Kartela launch ✅ 2026-12-17:** `main` = production = **`f4a6a35`** (released from `codex/kartela-launch`). `develop`
+was reconciled the same day: it holds `main`'s code exactly plus these notes (the release had already taken `d8a4254`
+file by file: A9 brought in, A10–A12 already there, A5–A7 replaced by L2, L1b and N1; `docs/kartela/DOREZIMI.md`,
+"Bashkimi me d8a4254"). Owner deploys in Coolify: pushing `main` does **not** start a deploy (the GitHub webhook never
+fires), press Redeploy. Open PR: password recovery, https://github.com/chromyx/dentalcrm/pull/3 against `main`, waiting
+for the owner's review.
+
+- **DREAM = clinic #001 ✅ (2026-12-17):** the separate operator panel (https://operator.2.28.204.105.sslip.io,
+  `/opt/kartela-operator` on the server, image `kartela-operator:f4a6a35` retagged from Coolify's web image, login
+  `bergi`) holds DREAM with installation `996c9ada…` confirmed, provisioned, **free pilot** (no review date yet) and
+  **Pro package v1** delivered; DREAM reports plan pro, billing `pilot` (never paused), 6/6 modules on.
+  `KARTELA_CONTROL_KEY` is set in Coolify; its copy `/root/kartela-001.key` goes to the owner's password manager, then
+  is deleted. Paddle waits for the domain; the website stays on `7560d2f` (new logo not deployed).
+- Before the Kartela launch: `main` = `develop` up to `3fb8d9f` (backup fix pushed to main 2026-12-02; owner deploys in Coolify); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
 - **A11 Security and go live 🟨:** live since 2026-11-20. Done 2026-11-21: Hetzner firewall `dentalcrm-web` (only 22/80/443 open), Coolify at https://coolify.2.28.204.105.sslip.io, SSH keys only (`/etc/ssh/sshd_config.d/00-keys-only.conf`; emergency access = Hetzner web console). Still open: the .al domain, clinic address/phone/website in Settings.
@@ -165,6 +178,23 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+- **2026-12-17 (Kartela launch, Claude, sole writer by the owner's hand-over)** — Checked `codex/kartela-launch`
+  `f4a6a35`: fast-forward from `main` `8e0714f`, 45 new migrations, no Paddle code; `core 0029` clears seed data only on
+  an empty non-DREAM copy. Manual backup #61 and its restore test passed (RestoreTest #10: 66 tables, 5,335 files); #59
+  is an abandoned "running" row. **Window 07:53–08:17 UTC (24 min):** proxy freeze (Traefik file, 503 for all but the
+  owner's IP; kept off as `/root/launch/kartela-maintenance.yaml.off`), worker stopped, counts + migration list +
+  `pg_dump` in `/root/launch/`, final backup #62 OK, `main` fast-forwarded, Coolify Redeploy by hand. **Checks:** 177
+  migrations, 0 pending; every old table, money by currency, visit balances and file count identical (only the backup
+  tables grew, from #62); 7 public QR receipts 200; documents 302 to login; R2 `ddc-private` signed links only (60/60
+  sampled files present, unsigned 400); worker, one beat and heartbeat; 50 Owner pages 200 in a rolled-back
+  transaction (quote follow-ups 404 by design until Pro + its setting). Then the operator panel `5402940` → `f4a6a35`
+  (panel database dumped first) and DREAM registered as #001 (Current status). The owner reset the operator password
+  (`changepassword bergi`); DREAM logins were unchanged (sessions had only idled out). Owner's founder checklist:
+  https://claude.ai/artifact/GH9e3RNDEChvvYFQXFuSDy. Password reset by an admin + e-mail verification built in its own
+  Claude session: PR #3 against `main` (1,300 tests passed there), not merged. Then `develop` reconciled: a merge of
+  `main` that keeps `main`'s tree (the only develop-only file, `templates/clinic/lab_file.html`, A5's page, had no route
+  in the release). **Open:** `EMAIL_URL`; store and delete `/root/kartela-001.key`; delete the `/root/launch/` dump after
+  the 5-day pilot check.
 - **2026-12-13 (P2f + F1a, Codex; Codex reviews)** — Owner's decisions recorded (docs/kartela/F1.md §4a, F2 rule).
   P2f: automatic package/trial delivery with waits (`plans.retry_pending`, task `core.package_retry`), red warning
   after 60 min, clinic made from the panel (`core:clinic_new`, `core:clinic_steps`, safe to press twice), billing
