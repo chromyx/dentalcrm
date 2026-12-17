@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Lab bills received" %}{% endblock %}
+{% block mobile_title %}{% translate "Lab bills received" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:costs' %}">← {% translate "Clinic costs" %}</a></p>
+<h1>{% translate "Lab bills received" %}</h1>
+<p class="muted small">{% translate "Bills from the lab's configured address are saved by themselves only when every line matches exactly. The others wait here with the reason. A bill never charges a patient, and only a payment you record moves money." %}</p>
+
+<h2>{% translate "To check" %}</h2>
+{% for i in waiting %}
+<div class="card">
+  <strong>{{ i.data.number|default:i.subject }}</strong> <span class="muted small">· {{ i.received_at|date:"d.m.Y H:i" }} · {{ i.sender }}</span>
+  <p>{{ i.reason_text }}{% if i.detail %} <span class="muted">({{ i.detail }})</span>{% endif %}</p>
+  <p class="muted small">{% if i.reason == "source" %}{% translate "Next: check Settings → Lab mailbox (bill addresses and supplier name), then Try again." %}{% else %}{% translate "Next: put the costs right and Try again, or open it in the bill check and confirm it by hand." %}{% endif %}</p>
+  <form method="post" class="actions small">{% csrf_token %}<input type="hidden" name="intake" value="{{ i.pk }}">
+    {% if i.document %}<a class="btn small" href="{% url 'finance:bill_received_document' i.pk %}">{% translate "Open the bill" %}</a>{% endif %}
+    <button class="btn small primary" name="action" value="retry">{% translate "Try again" %}</button>
+    {% if i.document %}<button class="btn small" name="action" value="open">{% translate "Open in the bill check" %}</button>{% endif %}
+    <button class="btn small" name="action" value="dismiss">{% translate "Set aside" %}</button></form>
+</div>
+{% empty %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endfor %}
+
+{% if owed %}<h2>{% translate "Saved, still to pay" %}</h2>
+{% for b in owed %}<div class="money-row"><div class="m-main"><strong>{{ b }}</strong> <span class="muted small">· {{ b.date|date:"d.m.Y" }}</span>
+  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="invoice" value="{{ b.pk }}">
+  <button class="btn small" name="action" value="pay">{% translate "Paid by bank transfer" %}</button></form></div>
+  <div class="m-amount">{% money b.owed b.currency %}</div></div>{% endfor %}{% endif %}
+
+<h2>{% translate "Received" %}</h2>
+{% for i in recent %}<p class="small">{{ i.received_at|date:"d.m.Y H:i" }} · {{ i.get_status_display }}{% if i.invoice %} · {{ i.invoice }}{% endif %}</p>
+{% empty %}<p class="muted">{% translate "Nothing received yet." %}</p>{% endfor %}
+{% endblock %}

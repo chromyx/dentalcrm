@@ -1,0 +1,17 @@
+{% load i18n money %}{% if check %}
+<section class="card k-check" aria-live="polite">
+  <h2>{% translate "Check before saving" %}</h2>
+  <input type="hidden" name="review" value="{{ check.review }}">
+  <dl class="facts">
+    <dt>{% translate "Patient" %}</dt><dd>{{ person.display_name }}</dd>
+    <dt>{% translate "Received" %}</dt><dd>{{ method_label }} · {% now "d.m.Y" %}</dd>
+    {% for label, amount, cur, left in check.rows %}
+    <dt>{{ label }}</dt><dd><strong>{% money amount cur %}</strong> · {% translate "left" %} {% money left cur %}</dd>
+    {% endfor %}
+  </dl>
+  {% if check.second %}<p class="danger-text">{% translate "The same amount was taken from this patient a few minutes ago. Is this a second payment?" %}</p>
+  <label><input type="checkbox" name="second" value="{{ check.second }}"> {% translate "Yes, this is a second payment" %}</label>{% endif %}
+  <p class="muted small">{% translate "Once saved, a payment cannot be changed here: only Kartela support corrects it." %}</p>
+  <button class="btn primary wide k-save-btn" type="submit" name="action" value="save_payment">{% translate "Save the payment" %}</button>
+</section>
+{% endif %}

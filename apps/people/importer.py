@@ -1,8 +1,13 @@
 """Import patients from an Excel or CSV list (a clinic moving to the CRM, plan 2026-12-11 Part 3). Owner only.
 
 Columns (first row, any order, case ignored): first name, last name, phone, email, address, date of birth,
-allergies, note, balance, currency. A patient already in the CRM (same phone or email, else same name) is not created again: only
-empty fields are filled in, so importing the same list twice changes nothing.
+allergies, note, balance, currency.
+
+K1b: every row is remembered by what it says (ImportRow.fingerprint), so importing the same list again changes
+nothing. A row is the same patient only with the same first and last name and the same date of birth or e-mail (then
+only empty fields are filled in, never overwritten); a new patient when nobody shares its phone, e-mail or name; and
+otherwise (a family phone, a namesake, the same e-mail for another name) it waits in Settings → Data → Duplicates for
+a person to decide: never joined silently.
 
 Balance (1.7): what the patient still owed in the old program. It becomes one finished visit "Balance from the
 previous program" (so Money and Klinika show it as still to pay), once per patient. A negative balance (money paid
@@ -18,9 +23,10 @@ from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from openpyxl import load_workbook
 
-from apps.people.management.commands.import_paper_cards import _date, clean_fields, existing_person
+from apps.people.management.commands.import_paper_cards import _date, clean_fields
 
 from .models import Note, PatientProfile, Person
 from .services import make_patient
@@ -107,30 +113,130 @@ def add_balance(person, amount, currency):
     VisitItem.objects.create(visit=visit, name=BALANCE, unit_price=amount)
 
 
+def fingerprint(row):
+    import hashlib
+    import json
+
+    keys = ("first_name", "last_name", "phone", "email", "address", "date_of_birth", "allergies", "note", "balance",
+            "currency")
+    flat = {k: str(row.get(k) or "").strip().lower() for k in keys}
+    return hashlib.sha256(json.dumps(flat, sort_keys=True).encode()).hexdigest()
+
+
+def _stored(row):
+    return {k: (v.isoformat() if hasattr(v, "isoformat") else str(v) if isinstance(v, Decimal) else v)
+            for k, v in row.items()}
+
+
+def _row(data):
+    from datetime import date
+
+    row = dict(data)
+    row["date_of_birth"] = date.fromisoformat(data["date_of_birth"]) if data.get("date_of_birth") else None
+    row["balance"] = Decimal(data["balance"]) if data.get("balance") not in (None, "") else None
+    return row
+
+
+def candidates(row):
+    """(the same patient or None, [people who might be: same phone, e-mail or name])."""
+    from django.db.models import Q
+
+    people = Person.objects.filter(merged_into__isnull=True)
+    name = Q(first_name__iexact=row["first_name"], last_name__iexact=row["last_name"])
+    proof = (Q(date_of_birth=row["date_of_birth"]) if row.get("date_of_birth") else Q(pk__in=[])) | (
+        Q(email__iexact=row["email"]) if row.get("email") else Q(pk__in=[]))
+    same = list(people.filter(name & proof)[:2])
+    maybe = (Q(phone=row["phone"]) | Q(phone_alt=row["phone"]) if row.get("phone") else Q(pk__in=[])) | (
+        Q(email__iexact=row["email"]) if row.get("email") else Q(pk__in=[])) | name
+    return (same[0] if len(same) == 1 else None), list(people.filter(maybe).order_by("pk")[:10])
+
+
+def apply(person, row):
+    """Fill in what the CRM is missing (never overwrite), the note and the old balance, each once."""
+    changed = [f for f in FILLABLE if row.get(f) and not getattr(person, f)]
+    for f in changed:
+        setattr(person, f, row[f])
+    if changed:
+        person.save()
+    if not PatientProfile.all_objects.filter(person=person).exists():
+        make_patient(person)
+    if row.get("note") and not Note.objects.filter(person=person, text=row["note"]).exists():
+        Note.objects.create(person=person, text=row["note"])
+    add_balance(person, row.get("balance"), row.get("currency", "ALL"))
+    return bool(changed)
+
+
+def create(row):
+    person = Person.objects.create(**{f: row[f] for f in ("first_name", "last_name", *FILLABLE) if row.get(f)})
+    apply(person, row)
+    return person
+
+
 @transaction.atomic
 def import_rows(rows):
-    """Import the rows without problems. Returns (created, updated)."""
-    created = updated = 0
-    for _number, row, problems in rows:
+    """Import the rows without problems. Returns {"created", "matched", "review", "again"}: new patients, rows of a
+    patient already here (same name and date of birth or e-mail), rows waiting in Duplicates, rows imported before."""
+    from django.db import IntegrityError
+
+    from .models import ImportRow
+
+    out = dict.fromkeys(("created", "matched", "review", "again"), 0)
+    for number, row, problems in rows:
         if problems:
             continue
-        person = existing_person(row)
-        if person is None:
-            person = Person.objects.create(**{f: row[f] for f in ("first_name", "last_name", *FILLABLE) if row[f]})
-            created += 1
+        key = fingerprint(row)
+        try:
+            with transaction.atomic():  # a row already imported (also by another import at the same time): nothing
+                record = ImportRow.objects.create(fingerprint=key, number=number, data=_stored(row))
+        except IntegrityError:
+            out["again"] += 1
+            continue
+        same, maybe = candidates(row)
+        if same is not None:
+            apply(same, row)
+            record.status, record.person = ImportRow.Status.MATCHED, same
+        elif maybe:
+            record.status, record.reason = ImportRow.Status.REVIEW, _why(row, maybe)
         else:
-            changed = [f for f in FILLABLE if row[f] and not getattr(person, f)]  # fill in, never overwrite
-            for f in changed:
-                setattr(person, f, row[f])
-            if changed:
-                person.save()
-                updated += 1
-        if not PatientProfile.all_objects.filter(person=person).exists():
-            make_patient(person)
-        if row["note"] and not Note.objects.filter(person=person, text=row["note"]).exists():
-            Note.objects.create(person=person, text=row["note"])
-        add_balance(person, row.get("balance"), row.get("currency", "ALL"))
-    return created, updated
+            record.status, record.person = ImportRow.Status.CREATED, create(row)
+        record.save()
+        out[{"matched": "matched", "review": "review", "created": "created"}[record.status]] += 1
+    return out
+
+
+def _why(row, maybe):
+    phone = row.get("phone")
+    if phone and any(phone in (p.phone, p.phone_alt) for p in maybe):
+        return "phone"
+    if row.get("email") and any(p.email.lower() == row["email"].lower() for p in maybe if p.email):
+        return "email"
+    return "name"
+
+
+@transaction.atomic
+def resolve(record, action, user, person=None):
+    """Duplicates → an imported row that waits: a new patient, the same as one of its candidates, or set aside."""
+    from django.core.exceptions import ValidationError
+    from .models import ImportRow
+
+    record = ImportRow.objects.select_for_update().get(pk=record.pk)
+    if record.status != ImportRow.Status.REVIEW:
+        return record
+    row = _row(record.data)
+    if action == "create":
+        record.status, record.person = ImportRow.Status.CREATED, create(row)
+    elif action == "same":
+        if person is None or person.pk not in {p.pk for p in candidates(row)[1]}:
+            raise ValidationError(_("Choose one of the patients shown."))
+        apply(person, row)
+        record.status, record.person = ImportRow.Status.LINKED, person
+    elif action == "skip":
+        record.status = ImportRow.Status.SKIPPED
+    else:
+        return record
+    record.resolved_at, record.resolved_by = timezone.now(), user
+    record.save()
+    return record
 
 
 def template(albanian=True):

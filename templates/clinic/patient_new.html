@@ -14,6 +14,7 @@
     {% include "clinic/_field.html" with field=form.phone %}
   </div>
   {% include "clinic/_field.html" with field=form.allergies %}
+  <div class="field check"><label>{{ form.consent_whatsapp }} {{ form.consent_whatsapp.label|capfirst }}</label></div>
   <div class="k-actions">
     <button class="btn primary k-save-btn" type="submit" name="action" value="visit">{% translate "Save and start the visit" %}</button>
     <button class="btn k-save-btn" type="submit" name="action" value="save">{% translate "Save the patient" %}</button>

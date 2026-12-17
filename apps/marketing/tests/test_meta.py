@@ -274,7 +274,8 @@ def test_lead_cost_on_the_patient_and_ads_not_in_finances(connected, graph):
 
     make_patient(person)
     groups = {g["group"]: g["totals"] for g in summary(person)}
-    assert groups["acquisition"] == {"EUR": D("40.00")}  # €80 ÷ 2 leads, on the patient's Money tab
+    assert "acquisition" not in groups  # P2f: not on the patient's Money tab (owner, 2026-12-13) ...
+    assert services.person_lead_cost(person) == D("40.00")  # ... it stays on Campaigns: €80 ÷ 2 leads
     assert clinic_overview("all")["costs"] == D("0")  # advertising is counted on Campaigns, not in Finances
 
 

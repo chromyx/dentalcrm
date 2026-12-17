@@ -24,6 +24,8 @@ def format_money(amount, currency="EUR", language=None, cents=True):
         return f"{sign}{text} Lek"
     if currency == "ALL":
         return f"{sign}ALL {text}"
+    if currency == "USD":  # F1: dollars received at the desk
+        return f"{sign}$ {text}" if language == "it" else f"{sign}${text}"
     return f"{sign}€ {text}" if language == "it" else f"{sign}€{text}"
 
 

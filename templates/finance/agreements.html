@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Doctor agreements" %}{% endblock %}
+{% block mobile_title %}{% translate "Doctor agreements" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a> · <a href="{% url 'finance:doctors' %}">{% translate "Doctors' money" %}</a></p>
+<div class="page-head"><h1>{% translate "Doctor agreements" %}</h1></div>
+<p class="warn card small">{% translate "A preview only: nothing is paid, recorded or changed from these agreements, and Doctors' money stays as it is until the owner confirms the rules." %}</p>
+
+<section class="card">
+  <h2>{% translate "Pay methods" %}</h2>
+  <p class="muted small">{% translate "Tick the methods the clinic uses. With none ticked, doctor agreements are off." %}</p>
+  <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="methods">
+    {% include "partials/form_fields.html" with form=methods_form %}
+    <button class="btn primary" type="submit">{% translate "Save" %}</button>
+  </form>
+</section>
+
+{% if preview.enabled %}
+<section class="card">
+  <h2>{% translate "Agreements" %}</h2>
+  <p class="muted small">{% translate "New terms start from a date: add a new agreement, the earlier one keeps its periods. Work counts with the agreement of the day it was done." %}</p>
+  {% for a in agreements %}
+    <div class="lead-row"><strong>{{ a.doctor }}</strong> · {% translate "from" %} {{ a.valid_from|date:"d.m.Y" }} · {{ a.get_method_display }}
+      {% if a.own_rate is not None and a.method != "salary" %} · {% translate "own" %} {{ a.own_rate|floatformat:"-2" }}%{% endif %}
+      {% if a.method != "salary" %} · {% translate "other" %} {% if a.other_pct is None %}<span class="error">{% translate "not agreed" %}</span>{% else %}{{ a.other_pct|floatformat:"-2" }}%{% endif %}{% endif %}
+      {% if a.fixed %} · {% money a.fixed a.fixed_currency %}/{% translate "month" %}{% endif %}
+      · {{ a.get_release_display }}{% if a.lab_deduct %} · {% translate "lab cost off first" %}{% endif %}
+      {% if a.referral_pct is not None %} · {% translate "referral" %} {{ a.referral_pct|floatformat:"-2" }}% ({{ a.get_referral_basis_display }}; {{ a.get_referral_payer_display }}){% endif %}
+      {% if a.method not in preview.enabled %} · <span class="muted">{% translate "method turned off: work already done still counts, no new agreements" %}</span>{% endif %}
+      <form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="archive"><input type="hidden" name="pk" value="{{ a.pk }}">
+        <button class="btn small" type="submit">{% translate "Archive" %}</button></form></div>
+  {% empty %}<p class="muted">{% translate "No agreements yet." %}</p>{% endfor %}
+  <h3 class="h3">{% translate "Add an agreement" %}</h3>
+  <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="add">
+    {% include "partials/form_fields.html" %}
+    <button class="btn primary" type="submit">{% translate "Save agreement" %}</button>
+  </form>
+</section>
+
+<div class="fin-filters">
+  <nav class="segmented" aria-label="{% translate 'Period' %}">
+    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <span class="muted small">{% if start %}{{ start|date:"d.m.Y" }}{% endif %} – {{ end|date:"d.m.Y" }}</span>
+</div>
+
+<section class="card">
+  <h2>{% translate "Preview for this period" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Doctor" %}</th><th>{% translate "Currency" %}</th>
+      <th class="num">{% translate "Paid for own patients' work" %}</th><th class="num">{% translate "Paid for other patients' work" %}</th>
+      <th class="num">{% translate "Lab cost taken off" %}</th><th class="num">{% translate "Pay: own patients" %}</th>
+      <th class="num">{% translate "Pay: other patients" %}</th><th class="num">{% translate "Fixed" %}</th>
+      <th class="num">{% translate "Referrals received" %}</th><th class="num">{% translate "Referrals paid" %}</th>
+      <th class="num">{% translate "Total" %}</th></tr></thead>
+    <tbody>{% for r in preview.rows %}
+      <tr><th scope="row">{{ r.doctor }}</th><td>{{ r.currency }}</td>
+        <td class="num">{% money r.own_work r.currency %}</td><td class="num">{% money r.other_work r.currency %}</td>
+        <td class="num">{% money r.lab r.currency %}</td><td class="num">{% money r.own_pay r.currency %}</td>
+        <td class="num">{% money r.other_pay r.currency %}</td><td class="num">{% money r.fixed r.currency %}</td>
+        <td class="num">{% money r.referral_in r.currency %}</td><td class="num">{% money r.referral_out r.currency %}</td>
+        <td class="num"><strong>{% money r.total r.currency %}</strong></td></tr>
+    {% empty %}<tr><td colspan="11" class="muted">{% translate "Nothing for this period." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3 class="h3">{% translate "The clinic, per currency" %}</h3>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Currency" %}</th><th class="num">{% translate "Paid for visits" %}</th>
+      <th class="num">{% translate "Of which other costs (no doctor's work)" %}</th><th class="num">{% translate "Doctors' pay" %}</th>
+      <th class="num">{% translate "The clinic keeps (before its costs)" %}</th></tr></thead>
+    <tbody>{% for c in preview.clinic %}
+      <tr><th scope="row">{{ c.currency }}</th><td class="num">{% money c.collected c.currency %}</td>
+        <td class="num">{% money c.extras c.currency %}</td><td class="num">{% money c.doctors c.currency %}</td>
+        <td class="num"><strong>{% money c.keeps c.currency %}</strong></td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">{% translate "Nothing for this period." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3 class="h3">{% translate "Waiting for a full payment" %}</h3>
+  {% for h in preview.held %}
+    <p>{{ h.doctor }} · {{ h.person }} · {{ h.visit.date|date:"d.m.Y" }}: {% money h.amount h.currency %} {% translate "when the visit is paid" %} ({% translate "still to pay" %} {% money h.left h.currency %})</p>
+  {% empty %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endfor %}
+
+  <h3 class="h3">{% translate "To review" %}</h3>
+  {% for f in preview.flags %}<p class="error">{{ f }}</p>{% empty %}<p class="muted">{% translate "Nothing to review." %}</p>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

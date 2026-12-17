@@ -12,7 +12,10 @@
     {% if quotation.is_archived %}
       <form method="post" action="{% url 'quotations:archive' quotation.pk %}">{% csrf_token %}<input type="hidden" name="restore" value="1"><button class="btn primary" type="submit">{% translate "Restore" %}</button></form>
     {% elif editable %}
-      <button class="btn primary" type="submit" form="builder" name="action" value="save_preview">{% translate "PDF preview" %}</button>
+      <span>{% translate "PDF preview" %}</span>
+      <span role="group" aria-label="{% translate 'PDF language' %}" style="display:inline-flex;gap:.25rem;flex-wrap:wrap"><button class="btn{% if form.language.value == 'sq' %} primary{% endif %}" type="submit" form="builder" name="action" value="save_preview_sq" title="Shqip" aria-label="PDF · Shqip"><img src="{% static 'img/pdf-flags/al.svg' %}" width="16" height="12" alt=""> SQ</button>
+<button class="btn{% if form.language.value == 'it' %} primary{% endif %}" type="submit" form="builder" name="action" value="save_preview_it" title="Italiano" aria-label="PDF · Italiano"><img src="{% static 'img/pdf-flags/it.svg' %}" width="16" height="12" alt=""> IT</button>
+<button class="btn{% if form.language.value == 'en' %} primary{% endif %}" type="submit" form="builder" name="action" value="save_preview_en" title="English" aria-label="PDF · English"><img src="{% static 'img/pdf-flags/gb.svg' %}" width="16" height="12" alt=""> EN</button></span>
       <form method="post" data-danger data-ok="{% translate 'Delete' %}" {% if version.version_no == 1 %}data-confirm="{% translate 'Delete this preventiv?' %}" data-confirm-text="{% translate "It stays in the bin on the patient's Preventivi tab for 6 hours and can be restored there. After that it is gone for good." %}"{% else %}data-confirm="{% translate 'Delete this draft version?' %}" data-confirm-text="{% translate 'The versions already sent stay exactly as they are.' %}"{% endif %}>
         {% csrf_token %}<input type="hidden" name="action" value="discard"><button class="btn" type="submit">{% translate "Delete" %}</button></form>
     {% else %}

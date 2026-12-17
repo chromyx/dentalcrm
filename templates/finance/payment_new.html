@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "New payment" %} · {{ person.display_name }}{% endblock %}
+{% block mobile_title %}{% translate "New payment" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'people:detail' person.pk %}?tab=money">← {{ person.display_name }}</a></p>
+<h1>{% translate "New payment" %} <span class="muted h-sub">{{ person.display_name }} · {{ today|date:"d.m.Y" }}</span></h1>
+
+<form method="post" class="card form">
+  {% csrf_token %}
+  <input type="hidden" name="request_key" value="{{ request_key }}">
+  {% if review %}<input type="hidden" name="review" value="{{ review }}">{% endif %}
+  {% include "partials/form_fields.html" %}
+  {% if plan %}
+  <section class="card" aria-live="polite">
+    <h2>{% translate "Check before saving" %}</h2>
+    <dl class="facts">
+      <dt>{% translate "Patient" %}</dt><dd>{{ person.display_name }}</dd>
+      <dt>{% translate "Received" %}</dt><dd><strong>{% money plan.amount plan.currency %}</strong> · {{ method_label }} · {{ today|date:"d.m.Y" }}</dd>
+      {% if plan.visit %}<dt>{% translate "On the visit" %}</dt><dd>{{ plan.visit.label }}: {% money plan.to_visit plan.visit.amount_currency %}{% if plan.rate %} ({% translate "rate" %} {{ plan.rate }}){% endif %}</dd>{% endif %}
+      <dt>{% translate "Stays as credit" %}</dt><dd>{% money plan.credit plan.currency %}</dd>
+    </dl>
+    {% if plan.needs_rate %}<p class="danger-text">{% blocktranslate with to=plan.visit.amount_currency from=plan.currency %}The visit is in {{ to }}: type the rate ({{ to }} for 1 {{ from }}) and check again. A rate is never guessed.{% endblocktranslate %}</p>
+    {% else %}
+      {% if plan.duplicates %}<p class="danger-text">{% translate "The same amount was taken from this patient a few minutes ago. Is this a second payment?" %}</p>
+        <label><input type="checkbox" name="second" value="1" required> {% translate "Yes, this is a second payment" %}</label>{% endif %}
+      <p class="muted small">{% translate "Once saved, a payment cannot be changed here: only Kartela support corrects it." %}</p>
+      <button class="btn primary wide" type="submit" name="confirm" value="1">{% translate "Save payment" %}</button>
+    {% endif %}
+  </section>
+  <button class="btn wide" type="submit">{% translate "Check again" %}</button>
+  {% else %}
+  <button class="btn primary wide" type="submit">{% translate "Check the payment" %}</button>
+  {% endif %}
+</form>
+{% endblock %}

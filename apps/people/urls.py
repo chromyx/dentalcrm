@@ -10,6 +10,7 @@ urlpatterns = [
     path("patients/import/", views.patient_import, name="patient_import"),
     path("patients/import/template.xlsx", views.patient_import_template, name="patient_import_template"),
     path("people/<int:pk>/merge/", views.person_merge, name="merge"),
+    path("patients/duplicates/", views.duplicates, name="duplicates"),  # K1b
     path("patients/archived/", views.archived_people, name="archived"),
     path("leads/", views.lead_list, name="lead_list"),
     path("leads/board/", views_work.lead_board, name="lead_board"),

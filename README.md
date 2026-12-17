@@ -1,6 +1,6 @@
-# DREAM DENTAL CLINIC — CRM
+# Kartela CRM
 
-The clinic's web CRM: leads, patients, preventivs (quotations), patient folders, payments, appointments, travel, integrations.
+Kartela is the clinic management platform. DREAM Dental Clinic is its first production clinic. Features include leads, patients, preventivs (quotations), patient folders, payments, appointments, travel, integrations.
 
 - **Run it on this PC:** [docs/SETUP.md](docs/SETUP.md)
 - **What's built and what's next:** [docs/ROADMAP.md](docs/ROADMAP.md)

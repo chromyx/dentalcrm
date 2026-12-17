@@ -9,19 +9,19 @@
 
 {% if backup_status %}{% include "backups/_problems.html" with status=backup_status %}{% endif %}
 {% if gcal.is_connected and gcal.last_error %}<p class="card warn small">{% translate "Google Calendar sync problem:" %} {{ gcal.last_error|truncatechars:200 }} <a href="{% url 'gcal:page' %}">{% translate "Open Google Calendar settings" %}</a></p>{% endif %}
-{% if meta.is_connected and meta.last_error %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ meta.last_error|truncatechars:200 }} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a></p>{% endif %}
+{% if meta.is_connected and meta.last_error and modules.meta %}<p class="card warn small">{% translate "Meta sync problem:" %} {{ meta.last_error|truncatechars:200 }} <a href="{% url 'marketing:meta' %}">{% translate "Open Meta settings" %}</a></p>{% endif %}
 <nav class="glance" aria-label="{% translate 'The day at a glance' %}">
   <a href="#schedule" class="glance-tile"><strong>{{ schedule_today|length }}</strong><span>{% translate "Today's schedule" %}</span></a>
-  {% if international_part %}<a href="#newleads" class="glance-tile"><strong>{{ new_leads_count }}</strong><span>{% translate "New leads" %}</span></a>{% endif %}
+  {% if modules.leads %}<a href="#newleads" class="glance-tile"><strong>{{ new_leads_count }}</strong><span>{% translate "New leads" %}</span></a>{% endif %}
   <a href="{% url 'people:coming_up' %}#follow-ups" class="glance-tile{% if overdue %} alert{% endif %}"><strong>{{ due_count }}</strong><span>{% translate "Follow-ups due" %}</span></a>
-  <a href="#waiting" class="glance-tile"><strong>{{ waiting_quotes|length }}</strong><span>{% translate "Preventivi waiting" %}</span></a>
+  {% if modules.preventiva %}<a href="#waiting" class="glance-tile"><strong>{{ waiting_quotes|length }}</strong><span>{% translate "Preventivi waiting" %}</span></a>{% endif %}
   <a href="#visits" class="glance-tile{% if visits.to_update %} alert{% endif %}"><strong>{{ visits.all|length }}</strong><span>{% translate "Visits, 14 days" %}</span></a>
 </nav>
 
 
 <div class="desk">
   <div class="desk-main">
-    {% if international_part %}<section class="card" id="newleads">
+    {% if modules.leads %}<section class="card" id="newleads">
       <h2>{% translate "New leads to contact" %} <span class="count">{{ new_leads_count }}</span></h2>
       {% for lead in new_leads %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every new lead has been contacted." %}</p>{% endfor %}
       {% if new_leads_count > new_leads|length %}<p><a href="{% url 'people:lead_list' %}?status=new&amp;sort=received">{% blocktranslate with n=new_leads_count %}See all {{ n }} →{% endblocktranslate %}</a></p>{% endif %}
@@ -38,7 +38,7 @@
       {% endif %}
       <p class="small"><a href="{% url 'people:coming_up' %}#follow-ups">{% translate "All follow-ups" %} →</a></p>
     </section>
-    <section class="card" id="waiting">
+    {% if modules.preventiva %}<section class="card" id="waiting">
       <h2>{% translate "Preventivi waiting for an answer" %} <span class="count">{{ waiting_quotes|length }}</span></h2>
       {% for v in waiting_quotes %}
         <div class="work-row">
@@ -50,8 +50,8 @@
           <span class="work-actions">{% include "quotations/_answer_buttons.html" with next=request.get_full_path %}{% if v.quotation.person.phone %}<a class="btn small" href="{{ v.quotation.person.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</span>
         </div>
       {% empty %}<p class="muted">{% translate "No preventiv is waiting for an answer." %}</p>{% endfor %}
-    </section>
-    {% if international_part %}<section class="card">
+    </section>{% endif %}
+    {% if modules.leads %}<section class="card">
       <h2>{% translate "No answer, nothing planned" %} <span class="count">{{ going_cold|length }}</span></h2>
       <p class="muted small">{% blocktranslate count days=stale_days %}Open leads with no contact for {{ days }} day or more and no follow-up planned.{% plural %}Open leads with no contact for {{ days }} days or more and no follow-up planned.{% endblocktranslate %}</p>
       {% for lead in going_cold %}{% include "people/_lead_row.html" %}{% empty %}<p class="muted">{% translate "Every lead has a next step." %}</p>{% endfor %}

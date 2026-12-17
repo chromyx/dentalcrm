@@ -57,6 +57,8 @@ MIDDLEWARE = [
     "apps.core.middleware.SecurityHeadersMiddleware",
     "apps.core.control.PlatformBoundary",
     "apps.core.subscription.PausedMiddleware",
+    # P2c: pages of a module that is off in this clinic's plan answer "not in this clinic's plan" (apps/core/modules.py)
+    "apps.core.modules.ModuleMiddleware",
 ]
 
 # 3.6 Billing: the date this clinic's copy is paid until (empty = never paused), then a grace period.
@@ -167,6 +169,7 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
+    "worker-heartbeat": {"task": "core.worker_heartbeat", "schedule": 120, "options": {"expires": 90}},
     # Automatic jobs (spec: everything automated). Each one is safe to run twice.
     "expire-preventivs": {"task": "quotations.expire", "schedule": 60 * 60},  # hourly; cheap and idempotent
     "purge-deleted-preventivs": {"task": "quotations.purge_deleted", "schedule": 15 * 60},  # deleted ones kept 6 hours
@@ -179,9 +182,10 @@ CELERY_BEAT_SCHEDULE = {
     "google-calendar": {"task": "gcal.sync", "schedule": 5 * 60},  # does nothing until Google is connected
     "exchange-rate": {"task": "core.exchange_rate", "schedule": crontab(hour="13,18", minute=10, day_of_week="mon-fri")},
     "meta-spend": {"task": "marketing.sync_spend", "schedule": crontab(hour=5, minute=15)},
-    "whatsapp-reminders": {"task": "clinic.whatsapp_reminders", "schedule": crontab(hour=10, minute=0)},  # off until set up
+    "messages": {"task": "clinic.messages", "schedule": 5 * 60},  # N1: off until Settings → Messages is switched on
     "lab-mailbox": {"task": "clinic.lab_mailbox", "schedule": crontab(minute="*/5")},  # off until set up
     "health-alert": {"task": "core.health_alert", "schedule": crontab(hour=8, minute=0)},
+    "package-retry": {"task": "core.package_retry", "schedule": 5 * 60},  # P2f: platform only, no-op on a clinic
 }
 
 # 3.4 Demo site: only the demo copy sets DEMO_SITE=true; its made-up clinic is rebuilt every night at 03:00.
@@ -190,9 +194,15 @@ DEMO_PASSWORD = env("DEMO_PASSWORD", default="")
 if DEMO_SITE:
     CELERY_BEAT_SCHEDULE["demo-reset"] = {"task": "core.demo_reset", "schedule": crontab(hour=3, minute=0)}
 
+# N1: automatic messages to patients really leave the CRM only with MESSAGES_LIVE=true; otherwise (test copies,
+# development, tests) every channel is the test provider and nothing is sent anywhere.
+MESSAGES_LIVE = env.bool("MESSAGES_LIVE", default=False)
+WAITLIST_LIVE = env.bool("WAITLIST_LIVE", default=False)
+
 # E-mail out (health alerts to the Owner, 2.2). EMAIL_URL e.g. smtp+tls://user:app-password@smtp.gmail.com:587;
 # without it e-mails only go to the log.
 vars().update(env.email_url("EMAIL_URL", default="consolemail://"))
+EMAIL_TIMEOUT = 30  # seconds: without it a mail server that stops answering holds the worker for good
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="crm@localhost")
 
 # Who built and supports this CRM: shown at the bottom of every page (and reused when installing it for another clinic).
@@ -254,3 +264,17 @@ LOGGING = {
         "weasyprint": {"level": "WARNING"}, "fontTools": {"level": "WARNING"},
     },
 }
+
+# Inbound callbacks are disabled until both dedicated secrets are configured.
+DREAM_HOST = "dentalcrm.2.28.204.105.sslip.io"
+# Owner, 2026-12-15: the patient QR is on faturas; on preventivi only when QUOTE_QR=true, never on visit PDFs.
+QUOTE_QR = env.bool("QUOTE_QR", default=False)
+# Coolify passes a variable that is not filled in as empty text: empty means the default, not "off"
+DREAM_PREVENTIV = env.bool("DREAM_PREVENTIV") if env("DREAM_PREVENTIV", default="") else DREAM_HOST in ALLOWED_HOSTS
+KARTELA_PUBLIC_ORIGIN = (env("KARTELA_PUBLIC_ORIGIN", default="") or (
+    "https://" + DREAM_HOST if DREAM_PREVENTIV and DREAM_HOST in ALLOWED_HOSTS else ""
+)).strip().rstrip("/")
+# A copy made for another clinic (new_clinic gives it the panel's key), or the panel itself: never starts with DREAM's data
+OTHER_CLINIC = bool(KARTELA_CONTROL_KEY or KARTELA_OPERATOR_ID) and not DREAM_PREVENTIV
+WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", default="")
+WHATSAPP_VERIFY_TOKEN = env("WHATSAPP_VERIFY_TOKEN", default="")

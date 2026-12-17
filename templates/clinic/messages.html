@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Messages" %}{% endblock %}
+{% block mobile_title %}{% translate "Messages" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a>{% if user.is_superuser %} · <a href="{% url 'clinic:messaging' %}">{% translate "Settings" %}</a>{% endif %}</p>
+<h1>{% translate "Messages" %}</h1>
+<p><a class="btn" href="{% url 'clinic:replies' %}">{% translate "WhatsApp replies" %} ({{ reply_count }})</a></p>
+{% if not config.active %}<p><strong>{% translate "Automatic messages are off." %}</strong></p>{% endif %}
+{% if not live %}<p class="muted small">{% translate "Test mode: no message leaves the CRM (MESSAGES_LIVE is off on this server)." %}</p>{% endif %}
+<p class="muted small">{% translate "Each message is checked again just before it goes: a moved or cancelled appointment, a payment or a withdrawn consent stops it. A message whose result is unknown is never sent again by itself." %}</p>
+
+<nav class="tabs" aria-label="{% translate 'Messages' %}">
+  <a href="?show=upcoming"{% if show == "upcoming" %} aria-current="page"{% endif %}>{% translate "Upcoming" %} <span class="count">{{ counts.upcoming }}</span></a>
+  <a href="?show=sent"{% if show == "sent" %} aria-current="page"{% endif %}>{% translate "Sent" %} <span class="count">{{ counts.sent }}</span></a>
+  <a href="?show=problems"{% if show == "problems" %} aria-current="page"{% endif %}>{% translate "To check" %} <span class="count">{{ counts.problems }}</span></a>
+  <a href="?show=cancelled"{% if show == "cancelled" %} aria-current="page"{% endif %}>{% translate "Cancelled" %} <span class="count">{{ counts.cancelled }}</span></a>
+</nav>
+
+{% for m in rows %}<div class="card">
+  <strong><a href="{% url 'people:detail' m.person_id %}">{{ m.person.display_name }}</a></strong>
+  · {{ m.get_kind_display }} · <span class="muted">{{ m.due_at|date:"d.m.Y H:i" }}</span>
+  <br><span class="{% if m.status == 'failed' or m.status == 'unknown' %}danger-text{% elif m.status == 'sent' or m.status == 'delivered' %}good-text{% endif %}">{{ m.get_status_display }}</span>{% if m.reason %} · {{ m.get_reason_display }}{% endif %}{% if m.channel %} · {{ m.get_channel_display }}{% endif %}{% if m.sent_at %} · {{ m.sent_at|date:"d.m H:i" }}{% endif %}{% if m.next_try_at and m.status == "pending" %} · {% translate "next try" %} {{ m.next_try_at|date:"d.m H:i" }}{% endif %}
+  {% if m.text %}<p class="small">{{ m.text }}</p>{% endif %}
+  {% if m.attempts.all %}<details class="small"><summary>{% translate "Tries" %} ({{ m.attempts.all|length }})</summary>
+    {% for t in m.attempts.all %}<div>{{ t.at|date:"d.m H:i" }} · {{ t.channel }} · {% if t.provider == "test" %}{% translate "test" %}{% else %}{{ t.provider }}{% endif %} · {{ t.result }}{% if t.error %} · {{ t.error }}{% endif %}</div>{% endfor %}
+  </details>{% endif %}
+  {% if m.status == "pending" or m.status == "failed" or m.status == "unknown" %}
+  <form method="post" action="{% url 'clinic:message_action' m.pk %}" class="actions small">{% csrf_token %}<input type="hidden" name="show" value="{{ show }}">
+    {% if m.status == "failed" or m.status == "unknown" %}<button class="btn small primary" name="action" value="retry">{% translate "Try again" %}</button>{% endif %}
+    {% if m.status == "unknown" %}<button class="btn small" name="action" value="arrived">{% translate "It arrived" %}</button>{% endif %}
+    {% if m.status == "pending" %}<button class="btn small" name="action" value="cancel">{% translate "Cancel" %}</button>{% endif %}
+  </form>
+  {% if m.status == "unknown" %}<p class="muted small">{% translate "It may have arrived: ask the patient or look in the WhatsApp or e-mail account before trying again." %}</p>{% endif %}
+  {% endif %}
+</div>{% empty %}<p class="muted">{% translate "Nothing here." %}</p>{% endfor %}
+{% endblock %}

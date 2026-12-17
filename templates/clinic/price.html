@@ -11,6 +11,7 @@
 <form method="post" class="form k-form" id="p-form" data-currency="{{ cur }}" data-paid="{{ vm.paid|unlocalize }}" data-total="{{ vm.total|default_if_none:0|unlocalize }}">
   {% csrf_token %}<input type="hidden" name="request_key" value="{{ request_key }}">
   {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  {% include "clinic/_payment_check.html" with person=visit.person %}
   <div class="k-layout">
   <div class="k-main">
 
@@ -21,9 +22,9 @@
     <div id="p-items">
       {% for r in rows %}
       <div class="p-row">
-        <span class="p-name">{% if r.item.quantity > 1 %}{{ r.item.quantity }} × {% endif %}{{ r.item.name }}{% if r.item.teeth %}<small>{% translate "Teeth" %}: {{ r.item.teeth|join:", " }}</small>{% endif %}{% if r.item.done_by %}<small>{{ r.item.done_by }}</small>{% endif %}</span>
+        <span class="p-name">{% if r.item.quantity > 1 %}{{ r.item.quantity|unlocalize }} × {% endif %}{{ r.item.name }}{% if r.item.teeth %}<small>{% translate "Teeth" %}: {{ r.item.teeth|join:", " }}</small>{% endif %}{% if r.item.done_by %}<small>{{ r.item.done_by }}</small>{% endif %}</span>
         <input type="text" name="price_{{ r.item.pk }}" class="price-input" value="{{ r.value }}" inputmode="decimal" autocomplete="off"
-               data-qty="{{ r.item.quantity }}" data-name="{{ r.item.name }}" placeholder="{{ r.suggested|default_if_none:'' }}" aria-label="{% translate 'Price' %} · {{ r.item.name }}">
+               data-qty="{{ r.item.quantity|unlocalize }}" data-name="{{ r.item.name }}" placeholder="{{ r.suggested|default_if_none:'' }}" aria-label="{% translate 'Price' %} · {{ r.item.name }}">
       </div>
       {% endfor %}
       <button type="button" class="btn small" id="p-fill">{% translate "Fill in from the price list" %}</button>

@@ -8,6 +8,17 @@ app_name = "accounts"
 
 
 class LoginView(auth_views.LoginView):
+    def form_valid(self, form):
+        from django.conf import settings
+        from django.shortcuts import redirect
+
+        user = form.get_user()
+        first = user.is_superuser and not user.last_login and settings.OTHER_CLINIC and not settings.KARTELA_OPERATOR_ID
+        response = super().form_valid(form)
+        if first:
+            return redirect("core:settings")
+        return response
+
     def get_default_redirect_url(self):
         """Staff start on Klinika (owner's decision 2026-12-09); Owner and Admin on Today."""
         return super().get_default_redirect_url() if self.request.user.is_staff else reverse("clinic:home")

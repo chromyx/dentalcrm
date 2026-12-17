@@ -1,11 +1,17 @@
+import hashlib
+import json
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
+from decimal import Decimal
 from urllib.parse import quote
 
 import segno
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
+from django.core import signing
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Q
 from django.forms import modelformset_factory
 from django.http import HttpResponse
@@ -14,23 +20,26 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
+from django.views.decorators.http import require_POST
 from weasyprint import HTML
 
 from apps.backups.views import owner_required, staff_member_required
 from apps.catalogue.models import Service
 from apps.core.middleware import CSP
 from apps.core.models import ClinicSettings, ExchangeRate
-from apps.people.access import check, person_for, visible_people
+from apps.finance import ledger
+from apps.people.access import admin_only, check, is_admin, person_for, visible_people
 from apps.people.models import Person
 from apps.quotations.forms import errors_text
 from apps.quotations.pdf import _logo_data_uri
 from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
-from . import services
-from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
+from . import hours, services, to_check
+from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, MessagingForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
                     RegisterForm, WhatsAppForm, extra_rows, posted, posted_amounts, posted_extras, treatment_rows)
-from .models import Doctor, LabMailbox, LabMessage, Receipt, WhatsAppMessage, WhatsAppSettings, doctor_of
+from .models import (Doctor, LabMailbox, LabMessage, Message, MessagingSettings, Receipt, WhatsAppMessage,
+                     WhatsAppReply, WhatsAppSettings, doctor_of)
 
 PRINT_LANGUAGE = "sq"  # receipts are always in Albanian (owner, 2026-12-09)
 
@@ -39,7 +48,13 @@ def home(request):
     """Klinika: the big "new patient" button, finding a patient who has been here before, today's appointments, due
     check-up reminders and today's receipts."""
     q = request.GET.get("q", "").strip()
-    found = _search(request, q)
+    found = []
+    if len(q) >= 2:
+        words = Q()
+        for word in q.split():
+            words &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__contains=word)
+        found = visible_people(request, Person.objects.filter(words, merged_into__isnull=True))
+        found = found.order_by("last_name", "first_name")[:15]
     receipts = list(visible_people(request, services.today_receipts(), "visit__person__"))
     for r in receipts:
         r.remaining = r.visit.total - services.paid_for(r.visit)
@@ -48,47 +63,24 @@ def home(request):
                               .select_related("person", "doctor").prefetch_related("items").order_by("-date", "-pk"), "person__")[:20]
     reminders = list(visible_people(request, services.due_reminders(), "person__"))
     clinic = ClinicSettings.get()
-    sent = {m.follow_up_id: m for m in WhatsAppMessage.objects.filter(follow_up__in=reminders)}
+    sent = {m.follow_up_id: m for m in Message.objects.filter(follow_up__in=reminders).order_by("updated_at")}
     for f in reminders:
-        f.wa_link, f.wa_sent = _whatsapp(f, clinic), sent.get(f.pk)
+        f.wa_link, f.auto = _whatsapp(f, clinic), sent.get(f.pk)  # N1: the automatic message, if any
     rate = ExchangeRate.current()  # read from the Bank of Albania every weekday: older than a week means it stopped
     rate_old = rate is None or rate.effective_from < timezone.now() - timedelta(days=7)
-    lab = LabMessage.objects.filter(received_at__gte=timezone.now() - timedelta(days=3)).select_related("person")
+    from .models import ScanIntake
+
+    me = doctor_of(request.user)  # L2: a doctor sees their own new scans until opened; others the last three days'
+    filed = ScanIntake.objects.filter(status=ScanIntake.Status.FILED).select_related("order__person", "order__visit")
+    lab = visible_people(request, filed.filter(order__doctor=me, seen_at__isnull=True) if me else
+                         filed.filter(received_at__gte=timezone.now() - timedelta(days=3)), "order__person__")
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
-                                                "rate_old": rate_old, "lab": lab, "awaiting": awaiting})
-
-
-def _search(request, q):
-    """Up to 15 people this user may see whose name or phone has every word of q."""
-    if len(q) < 2:
-        return []
-    words = Q()
-    for word in q.split():
-        words &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__contains=word)
-    return visible_people(request, Person.objects.filter(words, merged_into__isnull=True)).order_by("last_name", "first_name")[:15]
-
-
-def lab_file(request, pk):
-    """An e-mail from the lab that named no clear patient (two with that name, or the phone of another one): a person
-    searches and files it on the right patient (A5, PROVAT L04)."""
-    from . import lab
-
-    record = get_object_or_404(LabMessage, pk=pk)
-    if request.method == "POST":
-        person = person_for(request, request.POST.get("person") or 0)
-        try:
-            lab.file_on(record, person)
-        except ValidationError as exc:
-            messages.error(request, errors_text(exc))
-            return redirect("clinic:home")
-        messages.success(request, _("Filed on %(name)s.") % {"name": person.display_name})
-        return redirect(reverse("people:detail", args=[person.pk]) + "?tab=documents")
-    if not lab.held(record):
-        return redirect("clinic:home")
-    q = request.GET.get("q", " ".join(w for w in record.subject.split() if not any(ch.isdigit() for ch in w)))
-    return render(request, "clinic/lab_file.html", {"record": record, "q": q, "found": _search(request, q.strip()),
-                                                    "nav_active": "clinic"})
+                                                "rate_old": rate_old, "lab": lab, "awaiting": awaiting,
+                                                "doctor_requests": hours.waiting(request).count() + hours.to_tell(request).count(),
+                                                "message_problems": visible_people(request, Message.objects.filter(
+                                                    status__in=["failed", "unknown"]), "person__").count(),
+                                                "to_check": len(to_check.rows(request)) if is_admin(request.user) else None})
 
 
 def _whatsapp(follow_up, clinic):
@@ -152,21 +144,67 @@ def register(request):
     return render(request, "clinic/patient_new.html", {"form": form, "nav_active": "clinic"})
 
 
+def _registration(request, person):
+    signed = request.POST.get("registration")
+    if not signed:  # older clients submit without a form token
+        return None, ""
+    try:
+        actor, patient, key = signing.loads(signed, salt="clinic.register")
+    except signing.BadSignature:
+        raise ValidationError(_("Invalid request."))
+    if (actor, patient) != (request.user.pk, person.pk):
+        raise ValidationError(_("Invalid request."))
+    fields = sorted((name, values) for name, values in request.POST.lists() if name != "csrfmiddlewaretoken")
+    digest = hashlib.sha256(json.dumps(fields).encode())
+    for upload in request.FILES.getlist("photos"):
+        file_hash = hashlib.sha256()
+        for chunk in upload.chunks():
+            file_hash.update(chunk)
+        upload.seek(0)
+        digest.update(file_hash.digest())
+    return key, digest.hexdigest()
+
+
 def visit_new(request, person_pk):
     """Klinika → the visit: who did what to which teeth, prices only if known, photos, next appointment, check-up.
     "Save the visit" keeps it waiting for its price (or confirms it when every treatment has one); "Save and take
     payment" goes on to Calculate the total."""
     person = person_for(request, person_pk)
     mine = doctor_of(request.user)
-    form = RegisterForm(request.POST or None, person=person, initial={"doctor": mine} if mine else None)
+    initial = {"doctor": mine}
+    day = timezone.localdate()
+    try:  # Q1-4: a visit saved for another day finishes that day's booking, so offer that day's appointments
+        day = date.fromisoformat(request.POST.get("date", ""))
+    except ValueError:
+        pass
+    candidates = list(services.available_bookings(person, day).select_related("visit__doctor"))
+    choices = [(services.booking_version(a), f"{timezone.localtime(a.starts_at):%H:%M} · {a.visit.doctor or '—'}")
+               for a in candidates]
+    selected = request.POST.get("booking", "")
+    if request.method == "GET":
+        target = request.GET.get("appointment")
+        if target:
+            appointment = get_object_or_404(services.available_bookings(person, timezone.localdate()), pk=target if target.isdecimal() else 0)
+            selected = services.booking_version(appointment)
+            initial["doctor"] = appointment.visit.doctor or mine
+        elif len(choices) == 1:
+            selected = choices[0][0]
+            initial["doctor"] = candidates[0].visit.doctor or mine
+        elif not choices:
+            selected = "auto"  # Q1-4: no list shown; the save takes the one booking of the visit's date, if any
+    form = RegisterForm(request.POST or None, person=person, initial=initial)
     if request.method == "POST":
         rows, row_errors = treatment_rows(request.POST)
         if form.is_valid() and not row_errors:
             data = form.cleaned_data
             pay = request.POST.get("action") == "pay"
             try:
+                key, digest = _registration(request, person)
+                if key and not selected:
+                    raise ValidationError(_("Select an appointment."))
                 visit = services.record_visit(
-                    person, rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"],
+                    registration_key=key, digest=digest, booking=selected,
+                    person=person, rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"],
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
                     next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
                     confirm=not pay)
@@ -188,6 +226,9 @@ def visit_new(request, person_pk):
     rate = ExchangeRate.current()
     service_data = _service_data()
     return render(request, "clinic/register.html", {
+        "registration": request.POST.get("registration") or signing.dumps(
+            [request.user.pk, person.pk, str(uuid.uuid4())], salt="clinic.register"),
+        "choices": choices, "selected": selected, "choose_booking": bool(choices) or selected not in ("new", "auto"),
         "form": form, "person": person, "service_data": service_data, "quick": _quick_services(service_data),
         "next_options": [(7, _("in 1 week")), (14, _("in 2 weeks")), (30, _("in 1 month")), (91, _("in 3 months"))],
         "nav_active": "clinic", "doctors": form.fields["doctor"].queryset,
@@ -212,6 +253,7 @@ def price(request, pk):
                "free": visit.pricing == Visit.Pricing.FREE,
                "final_total": visit.total if visit.discount else None}
     form = PriceForm(request.POST or None, initial=initial)
+    check_ = None
     if request.method == "POST":
         prices, wrong = posted_amounts(request.POST, "price_", [i.pk for i in items])
         shares, wrong_shares = posted_amounts(request.POST, "share_", [d.pk for d in workers])
@@ -219,17 +261,28 @@ def price(request, pk):
         errors = extra_errors + ([_("A price must be a number from 0, with at most 2 decimals.")] if wrong or wrong_shares else [])
         if form.is_valid() and not errors:
             data, agreed = form.cleaned_data, form.cleaned_data["way"] == "agreed"
-            take = request.POST.get("action") == "pay"
-            try:
-                receipt = services.price_and_pay(
+            take = request.POST.get("action") in ("pay", SAVE_PAYMENT)
+
+            def run(**more):
+                return services.price_and_pay(
                     visit, reprice=can_price, free=data["free"], prices={} if agreed else prices,
                     agreed_total=data["agreed_total"] if agreed else None,
                     shares={d: shares.get(d.pk) for d in workers}, extras=extras, final_total=data["final_total"],
                     paid=data["paid"] if take else None, method=data["method"], pay_by=data["pay_by"],
-                    request_key=request.POST.get("request_key", "")[:60] or None)
-            except ValidationError as exc:
-                messages.error(request, errors_text(exc))
+                    request_key=request.POST.get("request_key", "")[:60] or None, **more)
+
+            receipt = None
+            if take and data["paid"]:  # money moves: first the check, then Save posts only what was checked
+                receipt, check_ = _checked_payment(request, visit.person, run)
+                if check_:
+                    check_["rows"] = [(visit.label, Decimal(check_["plan"]["paid"]), visit.amount_currency,
+                                       Decimal(check_["plan"]["left"]) - Decimal(check_["plan"]["paid"]))]
             else:
+                try:
+                    receipt = run()
+                except ValidationError as exc:
+                    messages.error(request, errors_text(exc))
+            if receipt:
                 messages.success(request, _("Saved. Receipt %(number)s is ready to print.") % {"number": receipt.number})
                 return redirect("clinic:receipt", pk=receipt.pk)
         else:
@@ -245,45 +298,105 @@ def price(request, pk):
         "visit": visit, "form": form, "rows": rows, "workers": [(d, request.POST.get(f"share_{d.pk}", next(
             (s.amount for s in visit.doctor_shares.all() if s.doctor_id == d.pk), ""))) for d in workers],
         "extras": EXTRAS, "posted_extras": posted_extras(request.POST) if request.method == "POST" else extra_items,
-        "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic", "request_key": uuid.uuid4().hex})
+        "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic",
+        "request_key": request.POST.get("request_key", "")[:60] or uuid.uuid4().hex, "check": check_,
+        "method_label": _method_label(form)})
 
 
 def pay_debts(request, person_pk):
     """One payment shared between the visits that still owe (K06): each visit's line is filled oldest first from the
-    amount received, and can be changed; all lines are saved together or none."""
+    amount received, and can be changed; all lines are saved together or none. F1c review: the amount received is
+    sent too and must be what the lines add up to; every typed line is checked (also one for a visit paid meanwhile
+    by another desk); Check, then Save posts only what was checked. Dated today."""
     from apps.finance.services import visit_money
 
     person = person_for(request, person_pk)
-    visits, every = [], {}
+    visits = []
     for v in person.visits.filter(archived_at__isnull=True).select_related("quotation_version").prefetch_related(
             "items", "payments").order_by("date", "number"):
-        v.money, every[v.pk] = visit_money(v), v
-        if v.money["remaining"]:
+        v.money = visit_money(v)
+        if v.money["remaining"] and v.status == Visit.Status.DONE:  # K1a recheck: only finished work is owed
             v.posted = request.POST.get(f"pay_{v.pk}", "")  # a refused save shows the lines as typed
             visits.append(v)
-    form = PayDebtsForm(request.POST or None)
+    form, check_ = PayDebtsForm(request.POST or None), None
     if request.method == "POST":
-        # every posted line counts, also one for a visit another user closed meanwhile: the service refuses it (A11)
-        amounts, wrong = posted_amounts(request.POST, "pay_", list(every))
-        received, wrong_received = posted_amounts(request.POST, "received_", ["EUR", "ALL"])
-        if form.is_valid() and not wrong and not wrong_received:
-            try:
-                services.pay_visits(person, {every[pk]: a for pk, a in amounts.items() if a},
-                                    method=form.cleaned_data["method"], date=form.cleaned_data["date"],
-                                    request_key=request.POST.get("request_key", "")[:40] or None, received=received)
-            except ValidationError as exc:
-                messages.error(request, errors_text(exc))
-            else:
+        pks = [int(k[4:]) for k in request.POST if k.startswith("pay_") and k[4:].isdigit()]
+        amounts, wrong = posted_amounts(request.POST, "pay_", pks)
+        totals, wrong_totals = posted_amounts(request.POST, "total_", sorted(
+            k[6:] for k in request.POST if k.startswith("total_") and len(k) == 9))
+        if form.is_valid() and not wrong and not wrong_totals:
+            asked = {Visit(pk=pk): amount for pk, amount in amounts.items() if amount}  # every typed line, none dropped
+            saved, check_ = _checked_payment(request, person, lambda **more: services.pay_visits(
+                person, asked, totals=totals, method=form.cleaned_data["method"],
+                request_key=request.POST.get("request_key", "")[:40] or None, **more))
+            if saved:
                 messages.success(request, _("Payment saved."))
                 return redirect(reverse("people:detail", args=[person.pk]) + "?tab=visits")
+            if check_:
+                labels = {v.pk: v.label for v in person.visits.filter(pk__in=pks)}
+                check_["rows"] = [(labels.get(pk, ""), Decimal(a), c, Decimal(left) - Decimal(a))
+                                  for pk, a, c, left in check_["plan"]["lines"]]
         else:
             messages.error(request, _("Please check the highlighted fields. Nothing was saved."))
     currencies = {}
     for v in visits:
         currencies.setdefault(v.amount_currency, []).append(v)
-    currencies = [(cur, vs, request.POST.get(f"received_{cur}", "")) for cur, vs in sorted(currencies.items())]
-    return render(request, "clinic/pay_debts.html", {"person": person, "form": form, "currencies": currencies,
-                                                     "request_key": uuid.uuid4().hex, "nav_active": "patients"})
+    return render(request, "clinic/pay_debts.html", {
+        "person": person, "form": form, "nav_active": "patients", "check": check_, "method_label": _method_label(form),
+        "currencies": [(cur, vs, request.POST.get(f"total_{cur}", "")) for cur, vs in sorted(currencies.items())],
+        "request_key": request.POST.get("request_key", "")[:40] or uuid.uuid4().hex})
+
+
+SAVE_PAYMENT = "save_payment"
+REVIEW_SALT, REVIEW_SECONDS = "clinic.payment-review", 30 * 60
+NOT_REVIEWED = {"csrfmiddlewaretoken", "review", "action", "second"}
+
+
+def _checked_payment(request, person, run):
+    """Klinika's payments in two steps (F1c review): Check runs the payment and undoes it (run(dry_run=True)) to show
+    what Save will post; Save posts only what was checked: every value of the page, the patient and the day, signed
+    with the checked plan, which the service compares again under its locks (run(expect=plan)). A look-alike of the
+    last 10 minutes needs the "second payment" box, bound to these very lines. Returns (what Save made, or None;
+    the check to show, or None after an error)."""
+    values = {"person": person.pk, "day": timezone.localdate().isoformat(),
+              "post": sorted([k, request.POST.getlist(k)] for k in request.POST if k not in NOT_REVIEWED)}
+    shown = set()
+
+    def say(exc):
+        if (text := errors_text(exc)) not in shown:
+            shown.add(text)
+            messages.error(request, text)
+
+    if request.POST.get("action") == SAVE_PAYMENT:
+        try:
+            reviewed = signing.loads(request.POST.get("review", ""), salt=REVIEW_SALT, max_age=REVIEW_SECONDS)
+        except signing.BadSignature:
+            reviewed = None
+        try:
+            if not reviewed or reviewed["values"] != values:
+                raise ledger.Changed(_("Something changed after the check. Look at the new check and save again."))
+            plan = reviewed["plan"]
+            return run(expect=plan, confirm_duplicate=ledger.second_ok(request.POST.get("second"), person,
+                                                                        _plan_lines(plan))), None
+        except ValidationError as exc:  # Duplicate and Changed too: nothing saved, a fresh check below
+            say(exc)
+    try:
+        check_ = run(dry_run=True)
+    except ValidationError as exc:
+        say(exc)
+        return None, None
+    check_["review"] = signing.dumps({"values": values, "plan": check_["plan"]}, salt=REVIEW_SALT)
+    check_["second"] = ledger.second_token(person, _plan_lines(check_["plan"])) if check_["duplicate"] else ""
+    return None, check_
+
+
+def _plan_lines(plan):
+    """[(visit pk, amount, currency)] of a checked plan (pay_visits' lines, or price_and_pay's one payment)."""
+    return [tuple(line[:3]) for line in plan["lines"]] if "lines" in plan else [(plan["visit"], plan["paid"], plan["currency"])]
+
+
+def _method_label(form):
+    return dict(form.fields["method"].choices).get(form.data.get("method") if form.is_bound else None, "")
 
 
 def prices(request):
@@ -322,14 +435,21 @@ def receipt_lines(visit):
     return [one, *(i for i in items if i.is_extra)]
 
 
-def receipt_context(request, receipt):
+def invoice_language(request):
+    requested = request.GET.get("lang")
+    return requested if requested in ("sq", "it", "en") else PRINT_LANGUAGE
+
+
+def receipt_context(request, receipt, language=PRINT_LANGUAGE):
     visit = receipt.visit
     clinic = ClinicSettings.get()
     paid = services.paid_for(visit)
     url = request.build_absolute_uri(reverse("clinic:public_receipt", args=[receipt.token]))
+    if language != PRINT_LANGUAGE:
+        url += f"?lang={language}"
     return {"receipt": receipt, "visit": visit, "person": visit.person, "items": receipt_lines(visit),
             "clinic": clinic, "currency": visit.currency, "total": visit.total, "paid": paid,
-            "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": PRINT_LANGUAGE,
+            "remaining": visit.total - paid, "qr": _qr(url), "public_url": url, "pdf_lang": language,
             "next": services.next_appointment(visit.person, receipt.created_at)}
 
 
@@ -402,9 +522,9 @@ def receipt_80mm(request, pk):
 
 def invoice_pdf(request, pk):
     receipt = _receipt(request, pk)
-    context = receipt_context(request, receipt)
+    context = receipt_context(request, receipt, invoice_language(request))
     context["logo"] = _logo_data_uri(context["clinic"])
-    with translation.override(PRINT_LANGUAGE):
+    with translation.override(context["pdf_lang"]):
         html = render(request, "clinic/invoice_pdf.html", context).content.decode()
     response = HttpResponse(HTML(string=html).write_pdf(), content_type="application/pdf")
     disposition = "attachment" if request.GET.get("download") else "inline"
@@ -417,9 +537,9 @@ def invoice_pdf(request, pk):
 def public_receipt(request, token):
     """What the QR opens, without a login: the full receipt (owner's choice, 2026-12-09), never indexed."""
     receipt = get_object_or_404(Receipt.objects.select_related("visit__person", "visit__doctor"), token=token, public=True)
-    context = receipt_context(request, receipt)
+    context = receipt_context(request, receipt, invoice_language(request))
     context["logo"] = _logo_data_uri(context["clinic"])
-    with translation.override(PRINT_LANGUAGE):
+    with translation.override(context["pdf_lang"]):
         response = render(request, "clinic/public_receipt.html", context)
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Cache-Control"] = "private, no-store"
@@ -441,6 +561,104 @@ def doctors(request):
     return render(request, "clinic/doctors.html", {"formset": formset, "nav_active": "settings"})
 
 
+@staff_member_required
+def chairs(request):
+    """Settings → Chairs (K1b): the clinic's chairs or rooms; two planned appointments never share one at a time. A
+    chair no longer used is switched off, never deleted."""
+    from .models import Chair
+
+    formset = modelformset_factory(Chair, fields=["name", "active", "order"], extra=2, can_delete=False)(
+        request.POST or None, queryset=Chair.objects.all())
+    if request.method == "POST" and formset.is_valid():
+        formset.save()
+        messages.success(request, _("Saved."))
+        return redirect("clinic:chairs")
+    return render(request, "clinic/chairs.html", {"formset": formset, "nav_active": "settings"})
+
+
+@require_POST
+def scan_order_new(request, visit_pk):
+    """L2: Visits tab → Order a scan: a code for the lab to write on the delivery (any role that can open the patient)."""
+    from . import scans
+
+    visit = get_object_or_404(Visit, pk=visit_pk)
+    check(request, visit.person)
+    try:
+        order = scans.new_order(visit, user=request.user)
+    except ValidationError as exc:
+        messages.error(request, errors_text(exc))
+    else:
+        messages.success(request, _("Scan order %(code)s: give this code to the lab with the request.") % {"code": order})
+    return redirect(reverse("people:detail", args=[visit.person_id]) + "?tab=visits")
+
+
+def scan_open(request, pk):
+    """L2: open a new scan from Klinika: the order's doctor's notice is gone, the chart opens on Documents."""
+    from . import scans
+    from .models import ScanIntake
+
+    intake = get_object_or_404(ScanIntake.objects.select_related("order__person", "order__doctor"), pk=pk,
+                               status=ScanIntake.Status.FILED)
+    check(request, intake.order.person)
+    scans.mark_seen(intake, request.user)
+    return redirect(reverse("people:detail", args=[intake.order.person_id]) + "?tab=documents")
+
+
+def _scans_for(request):
+    """(waiting, filed, open orders) this user may see: Owner-only patients stay the Owner's (people.access), also a
+    held scan whose reason names one of their order codes."""
+    from .models import ScanIntake, ScanOrder
+
+    from . import scans
+
+    orders = visible_people(request, ScanOrder.objects.select_related("person", "visit", "doctor"), "person__")
+    hidden = scans.hidden_codes(request)
+    waiting = [i for i in ScanIntake.objects.filter(status=ScanIntake.Status.REVIEW).select_related("order")
+               if not scans.is_hidden(i, hidden)]
+    filed = visible_people(request, ScanIntake.objects.filter(status=ScanIntake.Status.FILED)
+                           .select_related("order__person"), "order__person__")
+    return waiting, filed, orders.filter(status=ScanOrder.Status.OPEN)
+
+
+@admin_only
+def scans_page(request):
+    """Klinika → Lab scans (L2, Admin/Owner): scans waiting with their reason (Try again, Link to an order, Set aside),
+    the ones filed (Undo the link), and the orders still open (Cancel)."""
+    from . import scans
+    from .models import ScanIntake, ScanOrder
+
+    from apps.people.access import can_see
+
+    waiting, filed, orders = _scans_for(request)
+    sees = lambda person: can_see(request.user, person)  # noqa: E731
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        try:
+            if action == "cancel":
+                scans.cancel_order(get_object_or_404(orders, pk=request.POST.get("order") or 0))
+            else:
+                pk = int(request.POST.get("intake") or 0) if str(request.POST.get("intake", "")).isdigit() else 0
+                intake = next((i for i in waiting if i.pk == pk), None) or get_object_or_404(filed, pk=pk)
+                if action == "retry":
+                    intake = scans.retry(intake, request.user, sees)
+                elif action == "link":
+                    intake = scans.link(intake, request.POST.get("code", ""), request.user, sees)
+                elif action == "unlink":
+                    scans.unlink(intake, request.user, sees)
+                elif action == "dismiss":
+                    scans.dismiss(intake, request.user)
+                if action in ("retry", "link"):
+                    if intake.status == ScanIntake.Status.FILED:
+                        messages.success(request, _("Scan filed on %(code)s.") % {"code": intake.order})
+                    else:
+                        messages.warning(request, intake.reason_text)
+        except ValidationError as exc:
+            messages.error(request, errors_text(exc))
+        return redirect("clinic:scans")
+    return render(request, "clinic/scans.html", {"waiting": waiting, "filed": filed[:50], "orders": orders,
+                                                 "nav_active": "clinic"})
+
+
 @owner_required
 def lab_settings(request):
     """Settings → Lab mailbox (Owner only, 1.5): the mailbox the lab writes to, and the last e-mails filed."""
@@ -456,8 +674,8 @@ def lab_settings(request):
 
 @owner_required
 def whatsapp_settings(request):
-    """Settings → WhatsApp (Owner only): the clinic's WhatsApp Business number that sends Klinika reminders by itself,
-    a test message, and the last messages sent."""
+    """Settings → WhatsApp (Owner only): the clinic's WhatsApp Business number and its templates for the automatic
+    messages (switched on in Settings → Messages), a test message, and the reminders sent before N1."""
     from apps.marketing.meta import MetaError
 
     from .whatsapp import send_template
@@ -477,7 +695,7 @@ def whatsapp_settings(request):
                 messages.error(request, _("Fill in the phone number ID, the access token and a phone number first."))
             else:
                 try:
-                    send_template(config, phone, config.checkup_template, [_("Test"), ClinicSettings.get().name])
+                    send_template(config, phone, config.checkup_template, [_("Test"), ClinicSettings.get().name], "sq")
                 except MetaError as exc:
                     messages.error(request, _("WhatsApp did not send it: %(error)s") % {"error": exc})
                 else:
@@ -487,3 +705,101 @@ def whatsapp_settings(request):
         "form": form, "config": config, "nav_active": "settings",
         "recent": WhatsAppMessage.objects.select_related("follow_up__person")[:20],
     })
+
+
+# ---------- N1: automatic messages ----------
+
+def visible_replies(request):
+    allowed = visible_people(request, Message.objects.all(), "person__")
+    scope = Q(original__in=allowed)
+    if request.user.is_superuser:
+        scope |= Q(original__isnull=True)
+    return WhatsAppReply.objects.filter(scope)
+
+
+def reply_list(request):
+    from django.core.paginator import Paginator
+    from django.db.models import Exists, OuterRef
+    from apps.core import secrets as crypto
+
+    from .messaging import shared
+
+    history = request.GET.get("show") == "reviewed"
+    replies = visible_replies(request)
+    other = replies.filter(original__appointment_id=OuterRef("original__appointment_id"),
+                           original__person_id=OuterRef("original__person_id"),
+                           original__expires_at=OuterRef("original__expires_at"),
+                           intent__in=["confirm", "reschedule"]).exclude(intent=OuterRef("intent"))
+    rows = (replies.filter(reviewed_at__isnull=not history)
+            .select_related("original__person", "original__appointment__visit", "reviewed_by")
+            .annotate(conflicting=Exists(other)).order_by("-received_at", "-pk"))
+    page = Paginator(rows, 30).get_page(request.GET.get("page"))
+    now = timezone.now()
+    for row in page:
+        msg = row.original
+        if not msg:
+            if request.user.is_superuser:
+                row.sender = crypto.decrypt(row.sender_encrypted)
+            continue
+        a = msg.appointment
+        row.shared = shared(msg.to, msg.person)
+        row.stale = (not a or a.status != a.Status.PLANNED or a.starts_at != msg.expires_at
+                     or a.starts_at <= now or a.visit.is_archived or a.visit.person_id != msg.person_id
+                     or msg.person.is_archived)
+    return render(request, "clinic/replies.html", {"page": page, "history": history, "nav_active": "clinic"})
+
+
+@require_POST
+def review_reply(request, pk):
+    reply = get_object_or_404(visible_replies(request), pk=pk)
+    with transaction.atomic():
+        reply = WhatsAppReply.objects.select_for_update().get(pk=reply.pk)
+        if reply.reviewed_at is None:
+            reply.reviewed_at, reply.reviewed_by, reply.sender_encrypted = timezone.now(), request.user, ""
+            reply.save(update_fields=["reviewed_at", "reviewed_by", "sender_encrypted"])
+    return redirect("clinic:replies")
+
+
+def messages_page(request):
+    """Klinika → Messages: what the CRM sends by itself, for review. Waiting, sent, problems (failed or result
+    unknown) and cancelled with the reason and every try; only patients this login may see."""
+    from . import messaging
+
+    shown = visible_people(request, Message.objects.all(), "person__")
+    counts, groups = messaging.overview(shown)
+    show = request.GET.get("show") if request.GET.get("show") in groups else ("problems" if counts["problems"] else "upcoming")
+    rows = (shown.filter(status__in=groups[show]).select_related("person", "appointment")
+            .prefetch_related("attempts").order_by("-due_at" if show in ("sent", "cancelled") else "due_at")[:200])
+    config = MessagingSettings.get()
+    return render(request, "clinic/messages.html", {
+        "rows": rows, "counts": counts, "show": show, "config": config, "live": settings.MESSAGES_LIVE,
+        "reply_count": visible_replies(request).filter(reviewed_at__isnull=True).count(),
+        "nav_active": "clinic"})
+
+
+@require_POST
+def message_action(request, pk):
+    """Try again (failed, or unknown and checked it did not arrive), It arrived (unknown), or Cancel (waiting)."""
+    from . import messaging
+
+    message = get_object_or_404(visible_people(request, Message.objects.all(), "person__"), pk=pk)
+    action = {"retry": messaging.try_again, "arrived": messaging.mark_arrived, "cancel": messaging.cancel_by_staff}.get(
+        request.POST.get("action"))
+    if action and action(message):
+        messages.success(request, _("Saved."))
+    else:
+        messages.error(request, _("This message changed meanwhile: nothing was done."))
+    return redirect(f"{reverse('clinic:messages')}?show={request.POST.get('show', '')}")
+
+
+@owner_required
+def messaging_settings(request):
+    """Settings → Messages (Owner): what is sent by itself, on which channels, at which hours, with which retries."""
+    config = MessagingSettings.get()
+    form = MessagingForm(request.POST or None, instance=config)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Saved."))
+        return redirect("clinic:messaging")
+    return render(request, "clinic/messaging.html", {"form": form, "config": config, "live": settings.MESSAGES_LIVE,
+                                                     "clinic": ClinicSettings.get(), "nav_active": "settings"})

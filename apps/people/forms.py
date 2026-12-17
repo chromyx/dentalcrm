@@ -43,7 +43,8 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
         model = Person
         fields = [
             "first_name", "last_name", "phone", "phone_alt", "email", "photo", "date_of_birth",
-            "nationality", "preferred_language", "address", "social_handle", "international", "tags",
+            "nationality", "preferred_language", "address", "message_channel", "consent_whatsapp",
+            "consent_sms", "consent_email", "message_language", "social_handle", "international", "tags",
             "allergies", "medicines", "conditions", "referral_pct",
         ]
         widgets = {
@@ -72,6 +73,10 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
             self.fields.pop("tags")  # new records: type tags in "add tags"
         else:
             self.fields.pop("first_note")  # existing records: notes are added on the file
+        self.fields["message_channel"].required = False
+
+    def clean_message_channel(self):  # N1: a page without the box keeps WhatsApp first
+        return self.cleaned_data.get("message_channel") or "whatsapp"
 
     def clean_phone(self):
         return services.normalize_phone(self.cleaned_data.get("phone"))

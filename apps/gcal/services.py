@@ -13,7 +13,7 @@ from apps.core import secrets
 from . import google
 from .models import GoogleConnection, GoogleEvent
 
-CALENDAR_NAME = "Dream Dental CRM"
+CALENDAR_NAME = "Kartela"
 PAST_DAYS, FUTURE_DAYS = 30, 365
 
 
@@ -44,6 +44,8 @@ def finish_connect(code, redirect_uri):
     calendars = google.request("GET", f"{google.API}/users/me/calendarList", token).get("items", [])
     found = next((c for c in calendars if c.get("summary") == CALENDAR_NAME), None)
     if found is None:
+        found = next((c for c in calendars if c.get("summary") == "Dream Dental CRM"), None)
+    if found is None:
         found = google.request("POST", f"{google.API}/calendars", token,
                                body={"summary": CALENDAR_NAME, "timeZone": settings.TIME_ZONE})
     conn.calendar_id, conn.calendar_name = found["id"], found.get("summary", CALENDAR_NAME)
@@ -73,8 +75,9 @@ def _timed(start, minutes):
             "end": {"dateTime": timezone.localtime(start + timedelta(minutes=minutes)).isoformat(), "timeZone": settings.TIME_ZONE}}
 
 
-def desired_events(conn, today=None):
-    """{key: event body} for everything from 30 days ago to a year ahead. No phone numbers, notes or prices."""
+def desired_events(conn, today=None, travel=None):
+    """{key: event body} for everything from 30 days ago to a year ahead. No phone numbers, notes or prices.
+    travel: include flights and pickups (None = only while Travel is in the plan)."""
     from apps.finance.models import Expense
     from apps.people.models import FollowUp
     from apps.visits.models import Appointment, Visit
@@ -102,8 +105,12 @@ def desired_events(conn, today=None):
         icon = "🎥" if f.kind == "video" else "📞"
         events[f"call:{f.pk}"] = {"summary": f"{icon} {f.get_kind_display()} · {_name(f.person, conn)}",
                                   "description": f.reason if full else "", **_timed(start, 30)}
-    for e in (Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"])
-              .select_related("person")):
+    from apps.core import modules
+
+    # P2c/P2f: new flights and pickups only while Travel is in the plan; sync() keeps the ones already in Google
+    # (owner, 2026-12-13); on again = the same keys, so nothing is doubled.
+    trips = Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"])
+    for e in (trips if (modules.on("travel") if travel is None else travel) else trips.none()).select_related("person"):
         moment = e.ends_at if (e.category == "flight" and e.direction == "arrival") else e.starts_at
         if moment is None or not (first <= timezone.localtime(moment).date() <= last):
             continue
@@ -145,7 +152,12 @@ def sync():
                 created = google.request("POST", google.calendar_url(conn.calendar_id), token, body=body)
                 GoogleEvent.objects.create(key=key, google_id=created["id"], fingerprint=fingerprint)
             changes += 1
+        from apps.core import modules
+
+        keep_trips = not modules.on("travel")  # P2f: Travel off = flights and pickups already in Google stay as they are
         for leftover in known.values():  # cancelled, deleted or out of range in the CRM: remove from Google
+            if keep_trips and leftover.key.startswith("travel:"):
+                continue
             google.request("DELETE", google.calendar_url(conn.calendar_id, f"/{leftover.google_id}"), token)
             leftover.delete()
             changes += 1

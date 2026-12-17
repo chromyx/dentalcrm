@@ -73,6 +73,24 @@ def weekly_usage(weeks=8, today=None):
     return rows
 
 
+def operational_counts(now):
+    """Current workload for the platform operator. Return counts only."""
+    from apps.clinic.models import DoctorRequest, Message, ScanIntake
+    from apps.visits.models import Appointment
+
+    return {
+        "appointments_next_7d": Appointment.objects.filter(
+            visit__is_sample=False, visit__person__is_sample=False, visit__archived_at=None,
+            visit__person__archived_at=None, status=Appointment.Status.PLANNED,
+            starts_at__gte=now, starts_at__lt=now + timedelta(days=7)).count(),
+        "doctor_requests": DoctorRequest.objects.filter(
+            person__is_sample=False, person__archived_at=None, outcome="", starts_at__gt=now).count(),
+        "scan_reviews": ScanIntake.objects.filter(status=ScanIntake.Status.REVIEW).count(),
+        "message_problems": Message.objects.filter(person__is_sample=False, person__archived_at=None,
+                                                   status__in=[Message.Status.FAILED, Message.Status.UNKNOWN]).count(),
+    }
+
+
 def last_seen():
     """Every active user with the time they last logged in (None = never): who in the clinic really uses it."""
     from django.contrib.auth import get_user_model

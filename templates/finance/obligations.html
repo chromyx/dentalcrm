@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "What is owed" %}{% endblock %}
+{% block mobile_title %}{% translate "What is owed" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:doctors' %}">← {% translate "Doctors' money" %}</a></p>
+<div class="page-head"><h1>{% translate "What is owed" %}</h1></div>
+<p class="warn card small">{% translate "Nothing is paid or offset from this page; only a payment a doctor reported is confirmed here. Each direction and currency stays apart." %}</p>
+
+{% if reports %}<section class="card">
+  <h2>{% translate "Payments reported by doctors" %}</h2>
+  {% for r in reports %}
+    <form method="post" class="actions small">{% csrf_token %}<input type="hidden" name="pk" value="{{ r.pk }}">
+      <span>{{ r.reported_at|date:"d.m.Y" }} · {{ r.from_doctor }} → {{ r.to_doctor }} · <strong>{% money r.amount r.currency %}</strong> · {% translate "waiting for confirmation" %}</span>
+      <button class="btn primary" name="action" value="confirm">{% translate "Confirm" %}</button>
+      <button class="btn" name="action" value="reject">{% translate "Reject" %}</button>
+    </form>
+  {% endfor %}
+</section>{% endif %}
+
+<div class="fin-filters">
+  <nav class="segmented" aria-label="{% translate 'Period' %}">
+    {% for key, label in periods %}<a href="?period={{ key }}" class="{% if key == period %}active{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <span class="muted small">{% if start %}{{ start|date:"d.m.Y" }}{% endif %} – {{ end|date:"d.m.Y" }}</span>
+</div>
+
+<section class="card">
+  <h2>{% translate "Doctor to doctor" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Owes" %}</th><th>{% translate "To" %}</th><th>{% translate "Currency" %}</th>
+      <th class="num">{% translate "Opening" %}</th><th class="num">{% translate "Added" %}</th>
+      <th class="num">{% translate "Paid" %}</th><th class="num">{% translate "Closing" %}</th></tr></thead>
+    <tbody>{% for r in data.lines %}
+      <tr><th scope="row">{{ r.from }}</th><td>{{ r.to }}</td><td>{{ r.currency }}</td>
+        <td class="num">{% money r.opening r.currency %}</td><td class="num">{% money r.moves r.currency %}</td>
+        <td class="num">{% money r.settled r.currency %}</td>
+        <td class="num"><strong{% if r.excess or r.unmatched %} class="error"{% endif %}>{% money r.closing r.currency %}</strong></td></tr>
+    {% empty %}<tr><td colspan="7" class="muted">{% translate "Nothing for this period." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% for n in data.nets %}
+    <p class="muted small">{{ n.a }} → {{ n.b }} {% money n.a_to_b n.currency %} · {{ n.b }} → {{ n.a }} {% money n.b_to_a n.currency %} · {% translate "difference, for information only" %} {% money n.net n.currency %}</p>
+  {% endfor %}
+  {% for r in data.lines %}{% if r.sources or r.settlements %}
+    <details><summary>{{ r.from }} → {{ r.to }} · {{ r.currency }}</summary>
+      {% for s in r.sources %}<p class="small">{{ s.day|date:"d.m.Y" }} · {{ s.person }} · {% translate "paid" %} {% money s.paid r.currency %} × {{ s.pct|floatformat:"-2" }}% = {% money s.amount r.currency %}</p>{% endfor %}
+      {% for p in r.settlements %}<p class="small">{{ p.date|date:"d.m.Y" }} · {% translate "payment between doctors" %} −{% money p.amount p.currency %}{% if p.note %} · {{ p.note }}{% endif %}</p>{% endfor %}
+    </details>
+  {% endif %}{% endfor %}
+</section>
+
+<section class="card">
+  <h2>{% translate "The clinic and each doctor" %}</h2>
+  <p class="muted small">{% translate "Production is what patients paid for the doctor's work. It is not a debt of the clinic until a pay rule is confirmed." %}</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Doctor" %}</th><th>{% translate "Currency" %}</th>
+      <th class="num">{% translate "Production in the period" %}</th><th class="num">{% translate "Paid by the clinic in the period" %}</th>
+      <th class="num">{% translate "Paid by the clinic, all time" %}</th></tr></thead>
+    <tbody>{% for c in data.clinic %}
+      <tr><th scope="row">{{ c.doctor }}</th><td>{{ c.currency }}</td><td class="num">{% money c.production c.currency %}</td>
+        <td class="num">{% money c.paid c.currency %}</td><td class="num">{% money c.paid_all c.currency %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">{% translate "Nothing for this period." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>{% translate "Expected from patients" %}</h2>
+  <p class="muted small">{% translate "Today, finished visits only. An expected amount is not money received." %}</p>
+  {% for cur, m in data.patients.currencies %}{% if m.remaining %}<p>{% money m.remaining cur %}</p>{% endif %}{% empty %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endfor %}
+  {% if data.patients.awaiting %}<p class="muted small">{% blocktranslate count n=data.patients.awaiting %}{{ n }} visit awaiting pricing{% plural %}{{ n }} visits awaiting pricing{% endblocktranslate %}</p>{% endif %}
+</section>
+
+<section class="card">
+  <h3 class="h3">{% translate "To review" %}</h3>
+  {% for f in data.review %}<p class="error">{{ f }}</p>{% empty %}<p class="muted">{% translate "Nothing to review." %}</p>{% endfor %}
+</section>
+{% endblock %}

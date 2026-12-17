@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Requests to doctors" %}{% endblock %}
+{% block mobile_title %}{% translate "Requests to doctors" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'visits:calendar' %}">← {% translate "Calendar" %}</a></p>
+<h1>{% translate "Requests to doctors" %}</h1>
+<p class="muted">{% translate "Appointments wanted outside a doctor's hours. Nothing is booked, and the patient gets no message, until the doctor agrees." %}</p>
+<p><a class="btn{% if show == 'open' %} primary{% endif %}" href="?show=open">{% translate "Open requests" %}</a>
+<a class="btn{% if show == 'closed' %} primary{% endif %}" href="?show=closed">{% translate "Closed requests" %}</a></p>
+{% if show == "open" %}
+{% for r in waiting %}
+<article class="card">
+  {% include "clinic/_doctor_request.html" %}
+  <form method="post" action="{% url 'clinic:doctor_request_action' r.pk %}">{% csrf_token %}
+    {% if me != r.doctor %}<p><label>{% blocktranslate with doctor=r.doctor %}Code of {{ doctor }}{% endblocktranslate %}<br><input type="password" name="code" inputmode="numeric" autocomplete="off" class="doctor-code"></label>
+    {% if admin %}<small class="muted">{% translate "As an administrator you can answer without it; the history says so." %}</small>{% endif %}</p>{% endif %}
+    <button class="btn primary" name="action" value="agree">{% translate "Agree and book" %}</button>
+    <button class="btn" name="action" value="decline">{% translate "Decline" %}</button>
+    {% if me != r.doctor %}<button class="btn" name="action" value="withdraw">{% translate "Take the request back" %}</button>{% endif %}
+  </form>
+</article>
+{% empty %}<p>{% translate "Nothing waits for a doctor." %}</p>{% endfor %}
+{% if to_tell %}<h2>{% translate "Tell the patient it is not possible" %}</h2>
+{% for r in to_tell %}
+<article class="card">
+  {% include "clinic/_doctor_request.html" %}
+  <p class="danger-text">{% if r.outcome %}{{ r.get_outcome_display }}{% else %}{% translate "Not answered in time" %}{% endif %}</p>
+  {% if r.person.phone %}<p><a class="btn" href="tel:{{ r.person.phone|urlencode }}">{% translate "Call patient" %} · {{ r.person.phone }}</a></p>{% endif %}
+  <form method="post" action="{% url 'clinic:doctor_request_action' r.pk %}">{% csrf_token %}<button class="btn primary" name="action" value="told">{% translate "The patient was told" %}</button></form>
+</article>
+{% endfor %}{% endif %}
+{% else %}
+{% for r in page %}
+<article class="card">
+  {% include "clinic/_doctor_request.html" %}
+  <p><strong>{{ r.get_outcome_display }}</strong> · {{ r.answered_at|date:"d.m.Y H:i" }}{% if r.outcome == "agreed" or r.outcome == "declined" %} · {% if r.by_doctor %}{{ r.doctor }}{% else %}{% blocktranslate with name=r.answered_by %}{{ name }}, for the doctor{% endblocktranslate %}{% endif %}{% elif r.answered_by %} · {{ r.answered_by }}{% endif %}</p>
+</article>
+{% empty %}<p>{% translate "No requests in this list." %}</p>{% endfor %}
+{% if page.has_previous %}<a class="btn" href="?show=closed&amp;page={{ page.previous_page_number }}">←</a>{% endif %}
+{% if page.has_next %}<a class="btn" href="?show=closed&amp;page={{ page.next_page_number }}">→</a>{% endif %}
+{% endif %}
+{% endblock %}

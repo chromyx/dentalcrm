@@ -1,0 +1,15 @@
+{% load i18n static %}<!doctype html>
+{% get_current_language as lang %}
+<html lang="{{ lang }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% translate "New clinic" %} · Kartela</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head><body><main style="max-width:680px;margin:auto;padding:16px">
+<a href="{% url 'core:clinics' %}">← {% translate "Kartela clinics" %}</a>
+<h1>{% translate "New clinic" %}</h1>
+<p class="muted">{% translate "The panel registers the clinic, makes its control key and sends the package and the trial by itself once the clinic's copy answers. The steps page then lists what is still done by hand. Pressing Create again never makes a second clinic." %}</p>
+<form method="post" class="card form">{% csrf_token %}
+{{ form.as_p }}
+<button class="btn primary" type="submit">{% translate "Create" %}</button>
+</form>
+</main></body></html>

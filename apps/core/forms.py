@@ -20,8 +20,15 @@ class ClinicDetailsForm(forms.ModelForm):
     class Meta:
         model = ClinicSettings
         fields = ["name", "legal_name", "tax_id", "address", "phone", "email", "website", "google_maps_url",
-                  "international_part"]
+                  "international_part", "display_currency"]
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["display_currency"].required = False  # F1a: not sent = keep the current one
+
+    def clean_display_currency(self):
+        return self.cleaned_data.get("display_currency") or self.instance.display_currency or "EUR"
 
 
 class PreventivDefaultsForm(forms.ModelForm):
@@ -39,7 +46,9 @@ class PreventivDefaultsForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if not self.instance.international_part:
+        from .modules import on
+
+        if not self.instance.international_part or not on("leads"):
             del self.fields["lead_stale_days"]  # leads are part of the international side (3.2)
 
     def clean_default_phone_region(self):

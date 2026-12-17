@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.audit import recorder
+from apps.core import modules
 from apps.people import services as people
 from apps.people.models import Lead, LeadSource, Note, Person
 
@@ -145,6 +146,8 @@ def sync_leads():
     def run(conn):
         tokens, count = {}, 0
         for form in MetaForm.objects.filter(import_enabled=True).exclude(status__in=["ARCHIVED", "DELETED"]):  # those get no new leads
+            if not modules.on("meta"):  # switched off while this run was under way: the rest waits
+                break
             page_id = form.page_id or conn.page_id
             if page_id not in tokens:
                 tokens[page_id] = _page_token(conn, page_id)
@@ -181,6 +184,8 @@ def import_everything():
         added = 0
         tokens = {}
         for form in MetaForm.objects.all():
+            if not modules.on("meta"):  # switched off while this run was under way
+                return added
             page_id = form.page_id or conn.page_id
             if page_id not in tokens:
                 tokens[page_id] = _page_token(conn, page_id)
@@ -440,7 +445,19 @@ def _import_lead(data):
         other.append(_("Phone as typed (check it): %(phone)s") % {"phone": raw_phone})
     if other:
         Note.objects.create(person=person, text=_("Answers from the Meta form:") + "\n" + "\n".join(other))
+    _flag_if_missed(lead)
     return lead, True
+
+
+def _flag_if_missed(lead):
+    """P2f: a lead that came in while Meta was off (plan or Settings → Features), imported now that it is back: a follow-up asks the
+    team to check it first (it may be days old). Once per lead; nothing is sent to the person."""
+    from apps.people.models import FollowUp
+
+    if modules.missed("meta", lead.received_at):
+        FollowUp.objects.get_or_create(rule_key=f"meta-missed:{lead.pk}", defaults={
+            "person": lead.person, "due_on": timezone.localdate(),
+            "reason": _("Arrived while Meta was off: check before contacting")[:200]})
 
 
 def _fill_missing(person, full, raw_phone, email):

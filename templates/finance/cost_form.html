@@ -7,9 +7,10 @@
 <h1>{% if cost.pk %}{% translate "Clinic cost" %}{% else %}{% translate "New clinic cost" %}{% endif %}</h1>
 {% if cost.is_archived %}<div class="card warn">{% translate "Archived. Nothing was deleted." %}</div>{% endif %}
 
-<form method="post" class="card form">
+<form method="post" enctype="multipart/form-data" class="card form">
   {% csrf_token %}
-  {% include "partials/form_fields.html" %}
+  {% include "finance/_cost_fields.html" %}
+  {% if cost.document %}<p><a href="{% url 'finance:cost_document' cost.pk %}" target="_blank" rel="noopener">{% translate "Open the bill" %}</a></p>{% endif %}
   <datalist id="cost-kinds">{% for k in kinds %}<option value="{{ k }}">{% endfor %}</datalist>
   <button class="btn primary wide" type="submit">{% translate "Save" %}</button>
 </form>

@@ -5,7 +5,7 @@
 {% block content %}
 <p><a href="{% url 'finance:overview' %}?{{ query }}">← {% translate "Finances" %}</a></p>
 <div class="page-head">
-  <h1>{% translate "Received" %} <span class="num">{% money total "EUR" %}</span></h1>
+  <h1>{% translate "Received" %} {% for cur, amount in totals.items %}<span class="num">{% money amount cur %}</span>{% if not forloop.last %} · {% endif %}{% empty %}<span class="num">{% money 0 "EUR" %}</span>{% endfor %}</h1>
 </div>
 
 <div class="fin-filters">
@@ -25,7 +25,7 @@
   <div class="card-head"><h2>{% translate "Payments" %} <span class="count">{{ payments|length }}</span></h2>
     {% if payments %}<input type="search" id="pay-search" class="fin-search" placeholder="{% translate 'Find a patient' %}" aria-label="{% translate 'Find a patient' %}">{% endif %}
   </div>
-  <p class="muted small">{% translate "Every payment counted in “Received”. Open one to correct it, or archive it if it was entered by mistake." %}</p>
+  <p class="muted small">{% translate "Every payment counted in “Received”, each currency apart. A saved payment is corrected only by Kartela support." %}</p>
   {% if payments %}
   <div class="table-wrap">
   <table class="table" id="pay-table">
@@ -35,8 +35,8 @@
     {% for p in payments %}
       <tr data-q="{{ p.person.display_name|lower }} {{ p.get_method_display|lower }} {{ p.date|date:'d.m.Y' }}">
         <td>{{ p.date|date:"d.m.Y" }}</td>
-        <td><a href="{% url 'people:detail' p.person.pk %}?tab=money">{{ p.person.display_name }}</a>{% if p.kind == "refund" %} <span class="pill">{{ p.get_kind_display }}</span>{% endif %}</td>
-        <td class="num{% if p.kind == 'refund' %} danger-text{% endif %}"><strong>{% if p.kind == "refund" %}−{% endif %}{% money p.amount p.currency %}</strong></td>
+        <td><a href="{% url 'people:detail' p.person.pk %}?tab=money">{{ p.person.display_name }}</a>{% if p.is_negative %} <span class="pill">{{ p.get_kind_display }}</span>{% endif %}</td>
+        <td class="num{% if p.is_negative %} danger-text{% endif %}"><strong>{% if p.is_negative %}−{% endif %}{% money p.amount p.currency %}</strong></td>
         <td>{{ p.get_method_display }}</td>
         <td class="muted">{% if p.entered %}{{ p.entered|date:"d.m.Y H:i" }}{% else %}—{% endif %}</td>
         <td class="num"><a class="btn small" href="{% url 'finance:payment_edit' p.pk %}">{% translate "Open" %}</a></td>

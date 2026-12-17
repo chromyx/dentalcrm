@@ -10,7 +10,7 @@
   <h1>{% if visit.pk %}{{ visit.label }}{% else %}{% translate "New visit" %}{% endif %} <span class="muted h-sub">{{ person.display_name }}</span></h1>
   {% if visit.pk %}<span class="actions page-head-actions">
     <span class="pill status-{{ visit.status }}">{{ visit.get_status_display }}</span>
-    {% if visit.quotation_version and not legacy %}<a class="btn" href="{% url 'quotations:pdf' visit.quotation_version.pk %}" target="_blank" rel="noopener">{% translate "Preventiv PDF" %}</a>
+    {% if visit.quotation_version and not legacy %}{% if modules.preventiva or visit.quotation_version.pdf %}<a class="btn" href="{% url 'quotations:pdf' visit.quotation_version.pk %}" target="_blank" rel="noopener">{% translate "Preventiv PDF" %}</a>{% endif %}
     {% else %}<a class="btn" href="{% url 'visits:pdf' visit.pk %}" target="_blank" rel="noopener">PDF</a>{% endif %}
   </span>{% endif %}
 </div>
@@ -52,7 +52,7 @@
       <p class="muted small">{% translate "Updated when you save." %}</p>
     {% endif %}
   </section>
-  {% else %}
+  {% elif modules.preventiva or visit.quotation_version %}
   <section class="card" id="preventiv">
     <h2>{% translate "Preventiv" %}</h2>
     {% if has_preventivi %}
@@ -68,7 +68,7 @@
       {% endif %}
     {% else %}
       <p class="card warn small">{% translate "This patient has no sent preventiv yet. A visit takes its price from a preventiv: make it and mark it as sent first." %}</p>
-      <a class="btn primary" href="{% url 'people:detail' person.pk %}?tab=preventivs#file-tabs">{% translate "Go to the patient's preventivi" %}</a>
+      {% if modules.preventiva %}<a class="btn primary" href="{% url 'people:detail' person.pk %}?tab=preventivs#file-tabs">{% translate "Go to the patient's preventivi" %}</a>{% endif %}
     {% endif %}
   </section>
   {% endif %}
@@ -91,7 +91,7 @@
   <h2>{% translate "Appointments" %}</h2>
   {% for a in visit.appointments.all %}
     <div class="split-row appt-row{% if a.status == 'cancelled' %} muted{% endif %}">
-      <span><strong>{{ a.starts_at|date:"D d.m H:i" }}</strong> · {{ a.duration_minutes }}′{% if a.what %} · {{ a.what }}{% endif %}
+      <span><strong>{{ a.starts_at|date:"D d.m H:i" }}</strong> · {{ a.duration_minutes }}′{% if a.chair %} · {{ a.chair }}{% endif %}{% if a.what %} · {{ a.what }}{% endif %}
         <span class="pill status-{{ a.status }}">{{ a.get_status_display }}</span>{% if a.notes %} <small class="muted">{{ a.notes }}</small>{% endif %}</span>
       <span class="actions">
         {% if a.status == "planned" %}

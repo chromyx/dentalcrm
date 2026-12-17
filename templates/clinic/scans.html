@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Lab scans" %}{% endblock %}
+{% block mobile_title %}{% translate "Lab scans" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'clinic:home' %}">← Klinika</a> · <a href="{% url 'clinic:to_check' %}">{% translate "Everything to check" %}</a></p>
+<h1>{% translate "Lab scans" %}</h1>
+<p class="muted small">{% translate "A scan is filed by itself only with this clinic's order code, from the lab's verified address. The others wait here: nothing reaches a chart until you link it." %}</p>
+
+<h2>{% translate "To check" %}</h2>
+{% for i in waiting %}<div class="card" id="scan-{{ i.pk }}">
+  <strong>{{ i.subject|default:"—" }}</strong> <span class="muted small">· {{ i.received_at|date:"d.m.Y H:i" }} · {{ i.sender }}</span>
+  <p>{{ i.reason_text }}{% if i.detail %} <span class="muted">({{ i.detail }})</span>{% endif %}</p>
+  {% if i.file_numbers %}<p class="small">{% for n in i.file_numbers %}<a class="btn small" href="{% url 'clinic:scan_file' i.pk n %}" target="_blank" rel="noopener">{% translate "See file" %} {{ n }}</a> {% endfor %}</p>{% endif %}
+  <form method="post" class="actions small">{% csrf_token %}<input type="hidden" name="intake" value="{{ i.pk }}">
+    <input name="code" placeholder="{% translate 'Order code' %}" aria-label="{% translate 'Order code' %}" autocomplete="off">
+    <button class="btn small primary" name="action" value="link">{% translate "Link to this order" %}</button>
+    <button class="btn small" name="action" value="retry">{% translate "Try again" %}</button>
+    <button class="btn small" name="action" value="dismiss">{% translate "Set aside" %}</button></form>
+</div>{% empty %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endfor %}
+
+<h2>{% translate "Orders waiting for a scan" %}</h2>
+{% for o in orders %}<div class="lead-row"><strong>{{ o.code }}</strong> · {{ o.person.display_name }} · {{ o.visit.label }}{% if o.doctor %} · {{ o.doctor }}{% endif %}
+  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="order" value="{{ o.pk }}"><button class="btn small" name="action" value="cancel">{% translate "Cancel" %}</button></form></div>
+{% empty %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endfor %}
+
+<h2>{% translate "Filed" %}</h2>
+{% for i in filed %}<div class="lead-row">{{ i.received_at|date:"d.m.Y H:i" }} · <a href="{% url 'people:detail' i.order.person_id %}?tab=documents">{{ i.order.person.display_name }}</a> · {{ i.order.code }}
+  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="intake" value="{{ i.pk }}"><button class="btn small" name="action" value="unlink">{% translate "Undo the link" %}</button></form></div>
+{% empty %}<p class="muted">{% translate "Nothing received yet." %}</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Waiting list" %}{% endblock %}
+{% block mobile_title %}{% translate "Waiting list" %}{% endblock %}
+{% block content %}
+<a href="{% url 'clinic:reception' %}">← {% translate "Reception queue" %}</a>
+<h1>{% translate "Waiting list" %}</h1>
+{% if not live %}<p>{% translate "Live waiting list messages are off." %}</p>{% endif %}
+{% if patient %}<form method="post" class="card">{% csrf_token %}
+<h2>{{ patient.display_name }}</h2>{{ form.as_p }}
+<button class="btn primary">{% translate "Join waiting list" %}</button></form>{% endif %}
+<p>{% translate "Minutes recovered from completed visits" %} · {{ recovered }}</p>
+<h2>{% translate "Active offers" %}</h2>
+{% for o in offers %}
+<article class="card">
+<strong>{{ o.entry.person.display_name }}</strong> · {{ o.entry.doctor }} · {{ o.start|date:"d.m.Y H:i" }} · {{ o.entry.minutes }} min
+<p>{% translate "Expires" %} {{ o.expires|date:"d.m H:i" }}</p>
+<form method="post" action="{% url 'clinic:wait_decide' o.pk %}">{% csrf_token %}
+<label><input type="checkbox" name="confirmed" value="yes"> {% translate "The patient confirmed this decision" %}</label>
+<p><button class="btn primary" name="action" value="accept">{% translate "Book this slot" %}</button>
+<button class="btn" name="action" value="decline">{% translate "Declined" %}</button></p>
+</form></article>
+{% empty %}<p>{% translate "No active offers." %}</p>{% endfor %}
+<h2>{% translate "Waiting list" %}</h2>
+{% for e in entries %}
+<div class="card"><a href="{% url 'people:detail' e.person_id %}">{{ e.person.display_name }}</a> · {{ e.doctor }} · {{ e.minutes }} min · {{ e.until|date:"d.m.Y" }}
+<form method="post" action="{% url 'clinic:wait_decide' e.pk %}">{% csrf_token %}
+<button class="btn" name="action" value="leave">{% translate "Leave waiting list" %}</button></form></div>
+{% empty %}<p>{% translate "Join from the patient's Visits tab." %}</p>{% endfor %}
+{% endblock %}

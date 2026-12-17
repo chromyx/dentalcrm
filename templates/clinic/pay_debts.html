@@ -7,12 +7,12 @@
 <h1>{% translate "Pay what is owed" %}</h1>
 <form method="post" class="form card" id="d-form">
   {% csrf_token %}<input type="hidden" name="request_key" value="{{ request_key }}">
-  {% for cur, visits, typed in currencies %}
+  {% for cur, visits, total in currencies %}
   <section class="d-cur" data-currency="{{ cur }}">
     <div class="field">
       <label for="d-total-{{ cur }}">{% translate "Amount received" %} ({{ cur }})</label>
-      <input type="text" id="d-total-{{ cur }}" name="received_{{ cur }}" class="d-total" value="{{ typed }}" inputmode="decimal" autocomplete="off">
-      <small class="muted">{% translate "It is shared from the oldest visit on; change any line before saving." %}</small>
+      <input type="text" id="d-total-{{ cur }}" name="total_{{ cur }}" class="d-total" value="{{ total }}" inputmode="decimal" autocomplete="off">
+      <small class="muted">{% translate "It is shared from the oldest visit on; change any line before saving." %} {% translate "The lines must add up to it. More than is owed: take it on the Money tab, where the rest stays as credit." %}</small>
     </div>
     {% for v in visits %}
     <div class="p-row">
@@ -23,8 +23,8 @@
   </section>
   {% empty %}<p class="muted">{% translate "Nothing is owed." %}</p>{% endfor %}
   {% include "clinic/_choices.html" with field=form.method %}
-  {% include "clinic/_field.html" with field=form.date %}
-  <button class="btn primary k-save-btn" type="submit">{% translate "Save the payment" %}</button>
+  {% include "clinic/_payment_check.html" %}
+  <button class="btn{% if not check %} primary{% endif %} k-save-btn" type="submit">{% if check %}{% translate "Check again" %}{% else %}{% translate "Check the payment" %}{% endif %}</button>
 </form>
 <script>
   // The amount received is shared oldest visit first, never more than a visit has left; lines stay editable.
@@ -38,7 +38,12 @@
       });
     });
   });
-  document.getElementById("d-form").addEventListener("submit", function () {
+  document.getElementById("d-form").addEventListener("submit", function (e) {  // no double payments
+    if (e.submitter && e.submitter.name) {  // a disabled button is not sent: keep which one was pressed
+      var keep = document.createElement("input");
+      keep.type = "hidden"; keep.name = e.submitter.name; keep.value = e.submitter.value;
+      this.appendChild(keep);
+    }
     this.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; });
   });
 </script>

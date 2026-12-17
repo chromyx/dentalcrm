@@ -59,6 +59,15 @@ class Person(ArchivableModel, SampleDataMixin):
         help_text=_("Language of this person's preventivi and documents."),
     )
     address = models.TextField(_("address"), blank=True)
+    # N1: automatic messages only on a channel the patient agreed to (unticking stops what is still waiting)
+    message_channel = models.CharField(_("messages preferably by"), max_length=10, default="whatsapp",
+                                       choices=[("whatsapp", "WhatsApp"), ("sms", "SMS"), ("email", _("e-mail"))])
+    consent_whatsapp = models.BooleanField(_("agrees to messages by WhatsApp"), default=False)
+    consent_sms = models.BooleanField(_("agrees to messages by SMS"), default=False)
+    consent_email = models.BooleanField(_("agrees to messages by e-mail"), default=False)
+    message_language = models.CharField(_("language of messages"), max_length=2, blank=True,
+                                        choices=[("sq", "Shqip"), ("it", "Italiano"), ("en", "English")],
+                                        help_text=_("Empty: Albanian for local patients, else the preferred language."))
     # Owner, 2026-12-12: set on the patient when another doctor works on them: that doctor owes the patient's own
     # doctor (the doctor of their first visit) this % of what the patient paid for that work. Empty = nothing owed.
     referral_pct = models.DecimalField(
@@ -349,3 +358,46 @@ class FollowUp(ArchivableModel, SampleDataMixin):
         if days > 1:
             return _("In %(n)s days") % {"n": days}
         return ngettext("%(n)s day late", "%(n)s days late", -days) % {"n": -days}
+
+
+class ImportRow(models.Model):
+    """K1b: one row of a patient list imported from Excel/CSV, remembered by what it says (fingerprint), so importing
+    the same list again changes nothing. A row whose patient may already be in the CRM by a shared phone, e-mail or
+    name alone waits for a person (duplicate review): never attached silently."""
+
+    class Status(models.TextChoices):
+        CREATED = "created", _("New patient")
+        MATCHED = "matched", _("Same patient (name and date of birth or e-mail)")
+        REVIEW = "review", _("To check")
+        LINKED = "linked", _("Joined by hand")
+        SKIPPED = "skipped", _("Set aside")
+
+    fingerprint = models.CharField(max_length=64, unique=True)
+    number = models.PositiveIntegerField(default=0)  # the row in the file it came from
+    data = models.JSONField(default=dict)  # the cleaned row (names, phone, e-mail, address, date of birth…)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.REVIEW)
+    reason = models.CharField(max_length=200, blank=True)
+    person = models.ForeignKey(Person, null=True, blank=True, on_delete=models.PROTECT, related_name="import_rows")
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-created_at", "number"]
+        verbose_name = _("imported row")
+        verbose_name_plural = _("imported rows")
+
+    def __str__(self):
+        return f"{self.data.get('first_name', '')} {self.data.get('last_name', '')}".strip()
+
+
+class NotDuplicate(models.Model):
+    """K1b: a person said these two files are two people (e.g. a family sharing a phone): no longer suggested."""
+
+    first = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="+")
+    second = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="+")
+    decided_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    decided_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["first", "second"], name="one_decision_per_pair")]

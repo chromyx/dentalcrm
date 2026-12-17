@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Check the changes" %}{% endblock %}
+{% block mobile_title %}{% translate "Features" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:features' %}">← {% translate "Features" %}</a></p>
+<h1>{% translate "Check the changes" %}</h1>
+<p class="muted">{% translate "Nothing is saved yet." %}</p>
+{% if go_off %}<section class="card features" id="go-off">
+  <h2>{% translate "Will be switched off" %}</h2>
+  {% for r in go_off %}<div class="feature"><span><strong>{{ r.icon }} {{ r.label }}</strong>
+    {% if r.pulled %}<small class="pill">{% blocktranslate with parent=r.needs %}Also off, because it needs {{ parent }}{% endblocktranslate %}</small>{% endif %}
+    <small>{{ r.off }}</small></span></div>{% endfor %}
+  <p class="small">{% translate "Nothing is deleted. Patients, visits, payments and documents stay as they are, and the Owner's full export always has everything." %}</p>
+</section>{% endif %}
+{% if go_on %}<section class="card features" id="go-on">
+  <h2>{% translate "Will be switched on" %}</h2>
+  {% for r in go_on %}<div class="feature"><span><strong>{{ r.icon }} {{ r.label }}</strong>
+    {% if r.pulled %}<small class="pill">{% translate "Also on, because another feature you ticked needs it" %}</small>{% endif %}
+    <small>{{ r.on }}</small></span></div>{% endfor %}
+  <p class="small">{% translate "No message is sent to anyone. Automatic messages keep their own switch in Settings → Messages." %}</p>
+</section>{% endif %}
+{% if stay_off %}<section class="card features" id="stay-off">
+  <h2>{% translate "Stays off" %}</h2>
+  {% for r in stay_off %}<div class="feature"><span><strong>{{ r.icon }} {{ r.label }}</strong>
+    <small>{% blocktranslate with parent=r.needs %}It needs {{ parent }}, which you are switching off.{% endblocktranslate %}</small></span></div>{% endfor %}
+</section>{% endif %}
+<form method="post" class="actions">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+  {% for key in on %}<input type="hidden" name="on" value="{{ key }}">{% endfor %}
+  <button class="btn primary" type="submit" name="confirm" value="1">{% translate "Save these features" %}</button>
+  <a class="btn" href="{% url 'core:features' %}">{% translate "Cancel" %}</a>
+</form>
+{% endblock %}

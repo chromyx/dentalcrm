@@ -11,10 +11,10 @@ PUBLIC = {"accounts:login", "core:health", "core:manifest", "set_language", "cor
           # the paper files reader: a Bearer reader key instead of a login, "not found" without it (test_paper_reader_key)
           "documents:reader_status", "documents:reader_batch", "documents:reader_results",
           # what a Klinika receipt's QR opens: its long random link is the key (owner, 2026-12-09; test_clinic)
-          "clinic:public_receipt",
+          "clinic:public_receipt", "patient_quotation",
           # Kartela's control calls: KARTELA_CONTROL_KEY as a Bearer key, "not found" without it (test_control)
-          "core:control_status", "core:control_paid_until"}
-DUMMY = {"pk": 1, "person_pk": 1, "version_pk": 1, "line_pk": 1, "visit_pk": 1, "size": 192, "slug": "patients", "token": "x", "name": "x.pdf"}
+          "core:control_status", "core:control_paid_until", "core:control_package"}
+DUMMY = {"pk": 1, "person_pk": 1, "version_pk": 1, "line_pk": 1, "visit_pk": 1, "n": 1, "size": 192, "slug": "patients", "token": "x", "name": "x.pdf"}
 
 
 def all_named_urls(resolver=None, namespace=""):
@@ -35,6 +35,11 @@ def all_named_urls(resolver=None, namespace=""):
 def test_every_page_requires_login_except_the_public_ones(client):
     checked = 0
     for name, url in all_named_urls():
+        if name == "clinic:whatsapp_webhook":
+            # A provider callback has no user session. Missing credentials must never succeed.
+            assert client.get(url).status_code in (403, 404)
+            assert client.post(url).status_code in (403, 404)
+            continue
         if name in PUBLIC:
             continue
         for method in (client.get, client.post):
@@ -108,6 +113,23 @@ def test_sentry_scrubs_patient_data():
     assert "send_default_pii=False" in source and 'frame.pop("vars"' in source and 'event.pop("user"' in source
 
 
+@pytest.mark.parametrize(("hosts", "values", "expected"), [
+    ("dentalcrm.2.28.204.105.sslip.io", {}, "True https://dentalcrm.2.28.204.105.sslip.io"),  # DREAM, nothing typed
+    ("x.kartela.al", {}, "False "),
+    ("dentalcrm.2.28.204.105.sslip.io", {"DREAM_PREVENTIV": "false"}, "False "),
+    ("x.kartela.al", {"KARTELA_PUBLIC_ORIGIN": "https://x.kartela.al/"}, "False https://x.kartela.al"),
+])
+def test_variables_left_empty_in_coolify_keep_their_defaults(hosts, values, expected):
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "DJANGO_ALLOWED_HOSTS": hosts, "DREAM_PREVENTIV": "", "KARTELA_PUBLIC_ORIGIN": "", **values}
+    code = "from config.settings import base as b; print(b.DREAM_PREVENTIV, b.KARTELA_PUBLIC_ORIGIN)"
+    shown = subprocess.run([sys.executable, "-c", code], env=env, cwd=settings.BASE_DIR, capture_output=True, text=True, check=True)
+    assert shown.stdout.rstrip("\n") == expected
+
+
 def test_coolify_compose_file_is_complete():
     """docker-compose.prod.yml (DEPLOY.md Phase 4): web + worker, every required secret asked for, health check."""
     text = (settings.BASE_DIR / "docker-compose.prod.yml").read_text(encoding="utf-8")
@@ -120,6 +142,8 @@ def test_coolify_compose_file_is_complete():
     from apps.core.management.commands.new_clinic import env_lines
 
     wanted = set(env_lines("x", "x.kartela.al", "o")) - {"DJANGO_SETTINGS_MODULE", "DJANGO_ADMIN_USERNAME", "DJANGO_ADMIN_PASSWORD"}
-    wanted |= {"PAID_UNTIL", "PAID_GRACE_DAYS", "KARTELA_OPERATOR", "DEVELOPER_EMAIL", "DEFAULT_FROM_EMAIL", "DEMO_SITE", "DEMO_PASSWORD"}
+    wanted |= {"PAID_UNTIL", "PAID_GRACE_DAYS", "KARTELA_OPERATOR", "DEVELOPER_EMAIL", "DEFAULT_FROM_EMAIL", "DEMO_SITE", "DEMO_PASSWORD",
+               "MESSAGES_LIVE", "WAITLIST_LIVE", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN", "QUOTE_QR",  # ID1, ID3
+               "KARTELA_PUBLIC_ORIGIN", "DREAM_PREVENTIV"}
     for name in wanted:
         assert f"  {name}: " in text, name

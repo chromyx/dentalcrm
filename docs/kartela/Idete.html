@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="sq"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kartela · Idetë dhe prioritetet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f5;color:#102034;font:16px/1.52 "Segoe UI",sans-serif}
+main{width:min(1060px,92%);margin:32px auto}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:28px}header img{width:124px}small,summary span{font-size:12px;letter-spacing:.07em;font-weight:700;text-transform:uppercase}
+section{background:#0f1d2e;color:white;padding:clamp(22px,4vw,48px);border-radius:20px}section small{color:#edcaca}
+h1{font-size:clamp(30px,4.8vw,52px);line-height:1.09;letter-spacing:-.045em;margin:12px 0}
+section p{max-width:730px;color:#e0e7ee;margin:14px 0 0}nav{margin:26px 0 16px}
+button,input{border-radius:24px;border:1px solid #d2d7db;background:white;color:inherit;padding:11px 16px;font:inherit;font-size:14px}
+button,summary{cursor:pointer}button[aria-pressed=true]{color:white;background:#0f1d2e}input{margin-left:auto;max-width:100%}
+details{border-bottom:1px solid #dfe2e4;padding:18px 6px}summary{display:grid;align-items:center;grid-template-columns:145px 1fr 22px;gap:12px;list-style:none}
+summary:after{content:'+';font-size:24px}details[open] summary:after{content:'−'}summary span{color:#815052}b{font-size:18px}details p{margin:9px 32px 0 157px;color:#415366;max-width:700px}
+a{color:#22475c}footer{margin-top:32px;font-size:14px}#count{color:#54677c;font-size:14px}
+@media(max-width:680px){input{width:100%}summary{grid-template-columns:1fr 22px;gap:3px}summary span{grid-column:1/-1}details p{margin-left:0}main{margin:20px auto}nav{gap:6px}button{padding:9px 11px}}
+</style>
+<main><header><img src="../../website/kartela.svg" alt="Kartela"><small>Plani i produktit · 12.12.2026</small></header>
+<section><small>Rekomandimi im për 3–5 klinikat pilot</small>
+<h1>Sa orë pune rikuperoi klinika?</h1>
+<p>Do të provoja fillimisht dy gjëra. A mund ta mbushim një orar të anuluar? A mund ta rikthejmë një pacient që ka marrë preventivin? Për pronarin vlejnë vizitat e kryera dhe paratë e arkëtuara. Këto do të matja përpara se të investoja te një aplikacion i ri.</p></section>
+<nav aria-label="Filtro idetë"><input placeholder="Kërko një ide…" aria-label="Kërko" type="search"></nav>
+<div id="count" aria-live="polite"></div><div id="ideas"></div>
+<footer><a href="ROADMAP.md">Plani teknik</a> · <a href="PROVAT.md">Provat</a> · <a href="https://github.com/chromyx/dentalcrm/pull/2">P1 në GitHub</a><p>“Tani” tregon punën në zhvillim. “Për pilot” dhe “Më vonë” janë propozime. Çmimet janë shembuj për provë.</p></footer></main>
+<script>
+const data=[
+['Tani','P1','Paneli i operatorit','Në shqyrtim në GitHub. Operatori sheh abonimin, versionin dhe kopjen rezervë. Llogaria e pronarit të klinikës mbetet e ndarë.'],
+['Tani','P2','Klinika 39 € · Pro 79 €','Zgjidh paketën që në krijim. Një klinikë lokale mund të kërkojë vetëm Preventiva për 49 € gjithsej, pa Leads. Çmimi vendoset me marrëveshje. Kalimi i paketës duhet të ruajë historikun.'],
+['Tani','Marka','Logoja, emri dhe NIPT-i','Në degën e P1 përdorëm logot B dhe C me Inter. Hoqëm emrin dhe NIPT-in nga faqja publike në kod. Faturat ekzistuese ruhen. Faqja pret publikimin.'],
+['Për pilot','N1a','Mbush orarin pas anulimit','WhatsApp 24 orë më parë. Kur pacienti kërkon ndryshim, recepsioni e ndjek. Pas anulimit të konfirmuar ofroja orarin listës së pritjes. Vetëm një pranim fiton. Mat orët reale të punës së rikuperuar.'],
+['Për pilot','N1b · Pro','Preventivat pa përgjigje','Një listë me përgjegjës dhe afat në ditën 7 dhe 30. Ndal kontaktin pas përgjigjes ose tërheqjes së pëlqimit. Mat sa raste sollën pagesë. Do të filloja me telefonata të recepsionit.'],
+['Për pilot','K1','Sot është kalendari i klinikës','Një kalendar me doktor, karrige dhe orar. Kliko emrin për të hapur kartelën. Kthimi ruan ditën dhe filtrat. Mbaj pamjen e turizmit. Google Calendar mund të pasqyrojë oraret e zëna më vonë.'],
+['Për pilot','P2 · K1','Kartela me pesë skeda','Përmbledhje, Vizita, Para, Dokumente, Detaje. Preventiva shfaqet kur klinika e zgjedh. Vizitat dhe këstet ekzistuese mbeten të lexueshme sipas rolit.'],
+['Për pilot','F1–F3','Këste, laborator, komisione dhe fitim','Për punë 1 000 €, kosto 200 € dhe këst 500 €, me kosto proporcionale mbeten 400 € bazë. Doktori me 30% merr 120 €. Provo dy doktorë, asistent, rimbursime dhe monedha të ndryshme para përdorimit real.'],
+['Për pilot','L1–L2','Faturat e furnitorëve me email','Nxirr shumën, numrin dhe rreshtat në pritje të miratimit. Lidhi me punën e laboratorit. Nëse vjen dy herë e njëjta faturë, duhet vetëm një shpenzim.'],
+['Për pilot','Q1 · U1','DentalSoft, stafi dhe pamja','Krahaso kohën e një dite pune në një demo të autorizuar. Kontrollo turnet, mungesat, furnitorët, progresin, balancat, këstet, njoftimet e fitimin. Më pas thjeshto pamjen në telefon dhe shto tregues pritjeje për faqet e ngadalta.'],
+['Për pilot','R1','Prova për grant dhe shitje','Mat dy javë gjendjen fillestare dhe katër javë me Kartela. Kërko një rinovim me pagesë. Për aplikimin përdor të dhëna të matura dhe interes me shkrim. Verifiko thirrjet për fonde para aplikimit.'],
+['Më vonë','Demo','Provoje me emrin e klinikës','Një demo e përkohshme në shfletues me pacientë fiktivë. Cakto takim, kryej vizitën, merr këstin, shih fitimin. Mund të instalohet edhe në telefon. Pa dërgime reale.'],
+['Më vonë','AI · Pro','Nga mesazhi te preventivi në disa gjuhë','WhatsApp ose Instagram → dokumentet që mungojnë → plani i mjekut → draft IT, DE ose EN. Hoteli dhe bileta veçmas. Synimi është pesë minuta për draftin. Mjeku lexon grafinë dhe miraton dërgimin.'],
+['Më vonë','AI · Klinika','Asistenti i recepsionit','Fillo me rregulla për detyrat e sotme, tekstet e klinikës dhe 50 raste sintetike. Trajnimi i një modeli të veçantë ia vlen pasi të dimë cilat gabime përsëriten.'],
+['Më vonë','QR','Vetëregjistrimi dhe pasaporta e implantit','Provo fillimisht një QR me skadim për plotësimin e të dhënave. Recepsioni verifikon identitetin. Shto serinë, garancinë, grafinë dhe kontrollin e radhës. Mjeku partner merr akses të kufizuar dhe të revokueshëm.'],
+['Më vonë','Partnerë','DEVpos dhe fiskalizimi','Kërko mjedis prove dhe verifiko rakordimin e pagesave, anulimeve dhe kthimeve para marrëveshjes.'],
+['Më vonë','Telefon','iPhone, Android dhe të ardhurat','Do të zgjidhja një portal të instalueshëm me abonim klinike dhe shtesa Pro në vend të reklamave te pacientët. Zhvillo aplikacion të veçantë vetëm për një nevojë të provuar që portali nuk e zgjidh.'],
+['Më vonë','Shitje','Meta, partnerët dhe eksporti','Krahaso koston për klinikë paguese nga Meta, laboratorët dhe rekomandimet. Provo një partner italishtfolës përpara zgjerimit në tregun tjetër.']
+];
+const nav=document.querySelector('nav'),search=document.querySelector('input'),list=document.querySelector('#ideas');
+let active='Të gjitha';
+function filter(){
+  for(const b of nav.querySelectorAll('button')) b.setAttribute('aria-pressed',b.textContent===active);
+  let n=0;
+  [...list.children].forEach((d,i)=>{
+    d.hidden=(active!=='Të gjitha'&&data[i][0]!==active)||!clean(data[i].join(' ')).includes(clean(search.value));
+    if(!d.hidden)n++;
+  });
+  document.querySelector('#count').textContent=n+' nga '+data.length+' ide · Kliko një titull për arsyetimin';
+}
+function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+for(const label of ['Të gjitha','Tani','Për pilot','Më vonë']){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>{active=label;filter()};nav.insertBefore(b,search);
+}
+for(const [phase,step,title,body] of data){
+ const d=document.createElement('details');d.open=step==='P2';
+ d.innerHTML='<summary><span>'+phase+' · '+step+'</span><b>'+title+'</b></summary><p>'+body+'</p>';list.append(d);
+}
+search.oninput=filter;filter();
+</script></html>

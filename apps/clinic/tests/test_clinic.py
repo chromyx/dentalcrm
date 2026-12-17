@@ -16,6 +16,7 @@ from apps.clinic import services
 from apps.clinic.models import Doctor, Receipt
 from apps.documents.models import Document
 from apps.finance.models import Payment
+from apps.finance.tests.payment_page import klinika_check_and_save
 from apps.people.models import PatientProfile, Person
 from apps.visits.models import Visit
 
@@ -49,7 +50,8 @@ def post(client, url=None, **extra):
     response = client.post(url, {**{k: v for k, v in data.items() if k not in PATIENT | PRICE}, "action": data.get("action", "pay")})
     if response.status_code != 302 or "/price/" not in response["Location"]:
         return response
-    return client.post(response["Location"], {"way": "items", **{k: v for k, v in data.items() if k in PRICE}, "action": "pay"})
+    return klinika_check_and_save(client, response["Location"],
+                                  {"way": "items", **{k: v for k, v in data.items() if k in PRICE}, "action": "pay"})
 
 
 PATIENT = {"first_name", "last_name", "phone", "allergies"}
@@ -310,3 +312,23 @@ def test_a_paid_visit_with_a_taxi_pays_the_doctor_only_for_the_treatment(staff, 
     post(staff, paid="12000", extra_name=["Taksi"], extra_price=["2000"])  # 10.000 Lek filling + 2.000 Lek taxi
     row = next(r for r in doctors_money()["rows"] if r["doctor"] == doctor)
     assert row["received"] == {"ALL": D("10000")}
+
+
+def test_invoice_language_and_patient_layout(staff, client, settings):
+    import io
+    from pypdf import PdfReader
+
+    settings.KARTELA_PUBLIC_ORIGIN = "https://dream.example.invalid"
+    post(staff, paid="5000")
+    receipt = Receipt.objects.get()
+    preview = staff.get(reverse("clinic:receipt", args=[receipt.pk])).content
+    for lang, title in (("sq", "Përmbledhja e vizitës"), ("it", "Riepilogo della visita"), ("en", "Visit summary")):
+        assert f"?lang={lang}".encode() in preview
+        response = staff.get(reverse("clinic:invoice_pdf", args=[receipt.pk]), {"lang": lang})
+        page = PdfReader(io.BytesIO(response.content)).pages[0]
+        assert title in page.extract_text()
+        if lang != "sq":
+            assert any(f"?lang={lang}" in str(a.get_object().get("/A")) for a in page["/Annots"])
+    client.logout()
+    page = client.get(reverse("clinic:public_receipt", args=[receipt.token]), {"lang": "it"})
+    assert b'<html lang="it">' in page.content

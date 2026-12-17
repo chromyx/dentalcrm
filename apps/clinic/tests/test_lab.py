@@ -38,24 +38,18 @@ def box():
     return b
 
 
-def test_lab_mail_is_filed_on_the_patient_once(box):
+def test_a_name_in_the_subject_never_files_a_scan_or_opens_a_file(box):
+    """L2 (owner's decision, Kartela_L2_scanner.md): scans are filed only by an order code (test_l2_scans.py); a
+    name or phone in the subject files nothing and never creates a patient. Before L2 the name was matched."""
     arta = Person.objects.create(first_name="Arta", last_name="Skanimi")
+    box.trusted_receiver = "mx.google.com"
+    box.save()
     record = file_message(mail("Skanimi Arta"))
-    assert record.person == arta and not record.new_file and record.files == 1 and record.links == 1
-    assert record.skipped == "upper.stl"  # 3D files are not kept yet: named, never lost silently
-    assert Document.objects.filter(person=arta, folder=Document.Folder.XRAY).count() == 2  # the PDF and the link
+    assert (record.status, record.reason) == ("review", "off")  # no code prefix set up: waits
+    assert file_message(mail("Blerina Re", message_id="<3@lab>")).status == "review"
+    assert not Document.objects.exists() and list(Person.objects.all()) == [arta] and not LabMessage.objects.exists()
     assert file_message(mail("Skanimi Arta")) is None  # the same e-mail twice: once
     assert file_message(mail("Skanimi Arta", sender="someone@else.com", message_id="<2@lab>")) is None
-    assert file_message(mail("Skanimi Arta", message_id="<5@lab>", checked=False)) is None  # a faked "From"
-
-
-def test_unknown_name_opens_a_new_file_and_two_matches_wait(box):
-    record = file_message(mail("Blerina Re", message_id="<3@lab>"))
-    assert record.new_file and record.person.first_name == "Blerina" and hasattr(record.person, "patient")
-    Person.objects.create(first_name="Ana", last_name="Dyfishi")
-    Person.objects.create(first_name="Ana", last_name="Dyfishi")
-    record = file_message(mail("Ana Dyfishi", message_id="<4@lab>"))
-    assert record.person is None and record.files == 0  # never guessed
 
 
 def test_lab_settings_are_owner_only_and_keep_the_password_out_of_sight(client, django_user_model, box):
@@ -83,9 +77,12 @@ def test_lab_bill_lines_are_checked_then_saved_as_clinic_costs(client, django_us
     assert "12000.00" in page and "20500.00" in page
     assert ClinicCost.objects.count() == 0  # nothing before Save
     client.post(reverse("finance:lab_bill"), {"action": "save", "bill_date": "2026-03-31", "kind": "Laborator",
+                                              "supplier": "Laboratori Dentar", "number": "2026/3", "total": "20500",
                                               "currency": "ALL", "date": ["2026-03-05", "2026-03-07", ""],
-                                              "description": ["kurore", "protezë", ""], "amount": ["12000", "8500", ""]})
+                                              "description": ["kurore", "protezë", ""], "reference": ["", "", ""],
+                                              "amount": ["12000", "8500", ""], "choice": ["new", "new", "new"]})
     costs = list(ClinicCost.objects.order_by("date"))
-    assert [(c.amount, c.kind) for c in costs] == [(D("12000"), "Laborator"), (D("8500"), "Laborator")]
+    assert [(c.amount, c.kind, c.status) for c in costs] == [(D("12000"), "Laborator", "planned"),
+                                                             (D("8500"), "Laborator", "planned")]  # L1b: not paid yet
     assert costs[0].document.name.startswith("lab-bills/")
     assert client.get(reverse("finance:cost_document", args=[costs[0].pk])).status_code == 200

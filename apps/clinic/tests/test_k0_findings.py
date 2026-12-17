@@ -12,6 +12,7 @@ from apps.clinic import services
 from apps.clinic.models import Doctor, Receipt
 from apps.finance.models import Payment
 from apps.finance.services import doctors_money, visit_money
+from apps.finance.tests.payment_page import klinika_check_and_save as save
 from apps.people.models import Person
 from apps.visits.models import Visit, VisitItem
 
@@ -53,10 +54,16 @@ def test_a2_k04_the_same_payment_sent_twice_is_saved_once_two_real_ones_both_cou
     data = {"way": "items", f"price_{item.pk}": "10000", "method": "cash", "paid": "3000", "action": "pay",
             "request_key": "k-1"}
     url = reverse("clinic:price", args=[visit.pk])
-    assert staff.post(url, data).status_code == 302
-    assert staff.post(url, data).status_code == 302  # the answer was lost and the phone sent it again
+    check = staff.post(url, data).content.decode()  # F1c review: Check first, then Save what was checked
+    review = check.split('name="review" value="')[1].split('"')[0]
+    assert Payment.objects.count() == 0
+    saved = {**data, "review": review, "action": "save_payment"}
+    assert staff.post(url, saved).status_code == 302
+    assert staff.post(url, saved).status_code == 302  # the answer was lost and the phone sent it again
     assert Payment.objects.count() == 1
-    staff.post(url, {**data, "request_key": "k-2"})  # a second, real payment of the same amount
+    warned = save(staff, url, {**data, "request_key": "k-2"})  # a second, real payment of the same amount: asked first (F1c)
+    assert warned.status_code == 200 and Payment.objects.count() == 1
+    assert save(staff, url, {**data, "request_key": "k-3"}, second=True).status_code == 302
     visit.refresh_from_db()
     assert Payment.objects.count() == 2 and visit_money(visit)["remaining"] == D("4000")
 
@@ -122,11 +129,12 @@ def test_k06_one_payment_shared_between_two_visits(staff, gelda):
     url = reverse("clinic:pay_debts", args=[a.person.pk])
     page = staff.get(url).content.decode()
     assert "7.000" in page and "5.000" in page
-    response = staff.post(url, {"method": "cash", "request_key": "d-1", f"pay_{a.pk}": "7000", f"pay_{b.pk}": "2000"})
+    data = {"method": "cash", "request_key": "d-1", f"pay_{a.pk}": "7000", f"pay_{b.pk}": "2000", "total_ALL": "9000"}
+    response = save(staff, url, data)
     assert response.status_code == 302
     a.refresh_from_db()
     assert (visit_money(a)["remaining"], visit_money(b)["remaining"]) == (D("0"), D("3000"))
-    assert staff.post(url, {"method": "cash", "request_key": "d-1", f"pay_{a.pk}": "7000", f"pay_{b.pk}": "2000"}).status_code == 302
+    assert save(staff, url, data).status_code in (200, 302)  # sent again with the same key: nothing new
     assert Payment.objects.count() == 2  # sent twice, saved once
 
 

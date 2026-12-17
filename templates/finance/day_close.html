@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% if month %}{{ title }}{% else %}{% translate "Close the day" %}{% endif %}{% endblock %}
+{% block mobile_title %}{% if month %}{{ title }}{% else %}{% translate "Close the day" %}{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'finance:overview' %}">← {% translate "Finances" %}</a></p>
+<h1>{% if month %}{{ title }}{% else %}{% translate "Close the day" %}{% endif %} · {{ day|date:"d.m.Y" }}</h1>
+{% if month %}
+<form method="get" class="actions"><input type="month" name="month" value="{{ month }}" required><button class="btn">OK</button>
+<span>{{ since|date:"d.m.Y" }} – {{ day|date:"d.m.Y" }}</span></form>
+{% else %}<p class="muted small">{% translate "Each currency apart. Expected cash = opening + cash in − cash out − costs paid in cash. Card, transfer and other payments are shown apart from the cash. A closed day never changes." %} {% translate "Corrections are support's changes to an earlier day: no money moved today." %}</p>{% endif %}
+{% if closed %}
+<section class="card">
+  <h2>{% blocktranslate with when=closed.closed_at|date:"d.m.Y H:i" who=closed.closed_by|default:"—" %}Closed {{ when }} by {{ who }}{% endblocktranslate %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Currency" %}</th><th class="num">{% translate "Expected cash" %}</th><th class="num">{% translate "Costs paid in cash" %}</th><th class="num">{% translate "Counted" %}</th><th class="num">{% translate "Difference" %}</th><th class="num">{% translate "Card" %}</th><th class="num">{% translate "Transfer" %}</th><th class="num">{% translate "Other" %}</th><th class="num">{% translate "Corrections" %}</th></tr></thead>
+    <tbody>{% for cur, t in closed.totals.items %}<tr><td>{{ cur }}</td><td class="num">{% money t.expected cur %}</td><td class="num">{% if t.expenses %}{% money t.expenses cur %}{% else %}—{% endif %}</td><td class="num">{% money t.counted cur %}</td><td class="num">{% money t.difference cur %}</td><td class="num">{% money t.card cur %}</td><td class="num">{% money t.transfer cur %}</td><td class="num">{% money t.other cur %}</td><td class="num">{% if t.corrections %}{% money t.corrections cur %}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if closed.note %}<p class="small">{% translate "Reason for a difference" %}: {{ closed.note }}</p>{% endif %}
+</section>
+{% else %}
+<form method="post" class="card form" {% if month %}action="?month={{ month }}"{% endif %}>{% csrf_token %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Currency" %}</th><th class="num">{% translate "Opening" %}</th><th class="num">{% translate "Cash in" %}</th><th class="num">{% translate "Cash out" %}</th><th class="num">{% translate "Costs paid in cash" %}</th><th class="num">{% translate "Expected cash" %}</th><th>{% translate "Counted" %}</th><th class="num">{% translate "Card" %}</th><th class="num">{% translate "Transfer" %}</th><th class="num">{% translate "Other" %}</th><th class="num">{% translate "Corrections" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td>{{ r.currency }}</td><td class="num">{% money r.opening r.currency %}</td><td class="num">{% money r.cash_in r.currency %}</td>
+      <td class="num">{% money r.cash_out r.currency %}</td><td class="num">{% money r.expenses r.currency %}</td><td class="num"><strong>{% money r.expected r.currency %}</strong></td>
+      <td><input name="counted_{{ r.currency }}" inputmode="decimal" aria-label="{% translate 'Counted' %} {{ r.currency }}" {% if month %}required {% if not ready %}disabled{% endif %}{% else %}disabled value="{{ r.expected }}"{% endif %}></td>
+      <td class="num">{% money r.card r.currency %}</td><td class="num">{% money r.transfer r.currency %}</td><td class="num">{% money r.other r.currency %}</td><td class="num">{% money r.corrections r.currency %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if month and ready %}<div class="field"><label for="note">{% translate "Reason for a difference" %}</label><input id="note" name="note" maxlength="300"></div>
+  <button class="btn primary" type="submit">{% if month %}{{ title }}{% else %}{% translate "Close the day" %}{% endif %}</button>{% endif %}
+</form>
+{% endif %}
+{% endblock %}

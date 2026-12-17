@@ -80,12 +80,12 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
 ## Current status (2026-12-17)
-**Kartela launch ✅ 2026-12-17:** `main` = production = **`f4a6a35`**, released from `codex/kartela-launch` (not from
-`develop`). **`develop` has diverged:** its `955e45d` (P1, PR #2) and `d8a4254` (A5–A12 fixes) are not in `main`, and a
-test merge of `develop` into `main` conflicts in 7 files (`locale/it|sq` `.po`/`.mo`/`translations.py`,
-`templates/clinic/pay_debts.html`, `price.html`). **The next writer reconciles them before new work.** The release-line
-docs (`AGENTS.md`, `docs/kartela/LESHIMI_PILOT.md`, the longer `DOREZIMI.md`) live on `main`. Owner deploys in Coolify:
-pushing `main` does **not** start a deploy (the GitHub webhook never fires), press Redeploy.
+**Kartela launch ✅ 2026-12-17:** `main` = production = **`f4a6a35`** (released from `codex/kartela-launch`). `develop`
+was reconciled the same day: it holds `main`'s code exactly plus these notes (the release had already taken `d8a4254`
+file by file: A9 brought in, A10–A12 already there, A5–A7 replaced by L2, L1b and N1; `docs/kartela/DOREZIMI.md`,
+"Bashkimi me d8a4254"). Owner deploys in Coolify: pushing `main` does **not** start a deploy (the GitHub webhook never
+fires), press Redeploy. Open PR: password recovery, https://github.com/chromyx/dentalcrm/pull/3 against `main`, waiting
+for the owner's review.
 
 - **DREAM = clinic #001 ✅ (2026-12-17):** the separate operator panel (https://operator.2.28.204.105.sslip.io,
   `/opt/kartela-operator` on the server, image `kartela-operator:f4a6a35` retagged from Coolify's web image, login
@@ -93,7 +93,7 @@ pushing `main` does **not** start a deploy (the GitHub webhook never fires), pre
   **Pro package v1** delivered; DREAM reports plan pro, billing `pilot` (never paused), 6/6 modules on.
   `KARTELA_CONTROL_KEY` is set in Coolify; its copy `/root/kartela-001.key` goes to the owner's password manager, then
   is deleted. Paddle waits for the domain; the website stays on `7560d2f` (new logo not deployed).
-- Before the Kartela launch: `main` = `develop` up to `3fb8d9f` (2026-12-02). **The CRM is live** since 2026-11-20 (Coolify on Hetzner).
+- Before the Kartela launch: `main` = `develop` up to `3fb8d9f` (backup fix pushed to main 2026-12-02; owner deploys in Coolify); work happens on `develop`. **The CRM is live** (Coolify on Hetzner, deployed 2026-11-20).
 
 - **Milestone A done:** A1–A10b ✅ (Docker, secure login, layout + EN/IT + PWA, clinic settings, audit + archiving, patients and leads, patient file, price list, contact tracking, Today + lead board, preventiv builder + simpler page + PDF, visits, extra costs, backups + incremental photo backups).
 - **A11 Security and go live 🟨:** live since 2026-11-20. Done 2026-11-21: Hetzner firewall `dentalcrm-web` (only 22/80/443 open), Coolify at https://coolify.2.28.204.105.sslip.io, SSH keys only (`/etc/ssh/sshd_config.d/00-keys-only.conf`; emergency access = Hetzner web console). Still open: the .al domain, clinic address/phone/website in Settings.
@@ -159,9 +159,8 @@ One product, DREAM = pilot 001. The shared plan, acceptance tests and the indepe
 `docs/kartela/` (ROADMAP.md, PROVAT.md, KONTROLLI.md); **who holds the pen is in `docs/kartela/DOREZIMI.md`**.
 Only one AI writes to the repo at a time; the other reads, reproduces and verifies. Codex works on `chatgpt/*` branches
 and opens PRs that Claude reviews and merges. Codex leads P1, L1, F2, N1, Q1, U1; Claude leads K0, P2, F1, F3, K1, L2,
-R1. No direct change to production. **K0 handed over at `d4291a7`; P1 (Codex) merged by the owner (PR #2, `955e45d`).
-2026-12-14: Claude fixed Codex's open findings A5–A12 at the owner's request; the pen is Codex's to check them
-(`docs/kartela/DOREZIMI.md`, last entry). Claude starts P2 only after Codex's verdict.**
+R1. No direct change to production. **K0 handed over at `d4291a7`; the pen is now Codex's (P1). Claude does not start
+P1 or the redesign.**
 
 ## Working rules
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
@@ -191,19 +190,47 @@ R1. No direct change to production. **K0 handed over at `d4291a7`; P1 (Codex) me
   transaction (quote follow-ups 404 by design until Pro + its setting). Then the operator panel `5402940` → `f4a6a35`
   (panel database dumped first) and DREAM registered as #001 (Current status). The owner reset the operator password
   (`changepassword bergi`); DREAM logins were unchanged (sessions had only idled out). Owner's founder checklist:
-  https://claude.ai/artifact/GH9e3RNDEChvvYFQXFuSDy. Password reset by an admin + e-mail verification: started in its own
-  Claude session (PR to `develop`, nothing deployed). **Open:** reconcile `develop` with `main`; `EMAIL_URL`; store and
-  delete `/root/kartela-001.key`; delete the `/root/launch/` dump after the 5-day pilot check.
-- **2026-12-14** — Owner: "Codex found problems, fix v1 and v2, Codex will check; check the roadmap addition and the
-  independent regression test". Pulled develop (P1 merged as PR #2). Checked Codex's roadmap addition ("Shtesa të
-  pronarit", proposals only, nothing to build yet) and its K04 test with two PostgreSQL connections (sound). Fixed the
-  open findings in `docs/kartela/KONTROLLI.md`: **v2** A9 doctors' money split over everything paid on the visit so far
-  (instalments and refunds add up), A10 lock before the retry check in `pay_visits`, A11 "Amount received" sent and
-  checked on the server, A12 numbers for the page scripts without a decimal comma; **v1** A5 lab mail (phone + other
-  name = ambiguous; ambiguous mail kept privately and filed by hand, `clinic:lab_file`), A6 the same lab bill saved
-  once, A7 WhatsApp reminder marked before Meta is asked. Tests `apps/clinic/tests/test_codex_a5_a12.py` (failed before,
-  pass after); 649 tests. Also: P1's IT/SQ texts lived only in the .po files and the translation script blanked them; moved into
-  `translations.py`. Hand-over in DOREZIMI.md; pen to Codex.
+  https://claude.ai/artifact/GH9e3RNDEChvvYFQXFuSDy. Password reset by an admin + e-mail verification built in its own
+  Claude session: PR #3 against `main` (1,300 tests passed there), not merged. Then `develop` reconciled: a merge of
+  `main` that keeps `main`'s tree (the only develop-only file, `templates/clinic/lab_file.html`, A5's page, had no route
+  in the release). **Open:** `EMAIL_URL`; store and delete `/root/kartela-001.key`; delete the `/root/launch/` dump after
+  the 5-day pilot check.
+
+- **2026-12-16 · Clinic feature switches (step 02, Claude, pen back to Codex).** Settings → Features (`core:features`, Owner only): the clinic switches off quotations, leads, campaigns, Meta or travel inside what its package allows. `ClinicModules` (core 0031) is the Owner's choice, `ClinicPackage` the operator's limit; `modules.enabled()` joins them. Local only, on `codex/kartela-q1`. Tests, gaps and rollback: last section of docs/kartela/DOREZIMI.md.
+- **2026-12-16 · QR merge.** Main 8e0714f includes the 15 December QR decision. A4 invoices keep the selected-language QR. Visits PDFs have none. Preventivi use QUOTE_QR, off by default. Turning it off closes printed quotation links. Preserve the pilot's multilingual PDF handling. See docs/kartela/DOREZIMI.md for the owner's pilot decisions.
+- **2026-12-13 (P2f + F1a, Claude; Codex reviews)** — Owner's decisions recorded (docs/kartela/F1.md §4a, F2 rule).
+  P2f: automatic package/trial delivery with waits (`plans.retry_pending`, task `core.package_retry`), red warning
+  after 60 min, clinic made from the panel (`core:clinic_new`, `core:clinic_steps`, safe to press twice), billing
+  states trial/paid/due/grace/paused/open, own plan card on Settings, Google keeps trips when Travel is off, lead cost
+  only on Campaigns, international switch = menu only, Meta gap leads flagged, `kartela_snapshot` (core 0024).
+  F1a: `apps/finance/ledger.py` (per-currency balances, USD on payments, frozen cross-currency amounts, credit +
+  "Use credit", duplicate warning, credit returns, immutable day close; finance 0010, core 0025). Tests
+  `test_p2f.py`, `test_ledger.py`. Nothing run or committed; F1b listed in F1.md §9.
+- **2026-12-12 (P2e, Claude, pen back to Codex)** — Owner gave the pen while Codex was rate-limited. Without
+  Preventiva the old visit form sends to Klinika's visit and `visits:plan` is blocked; test for the Meta health check
+  with Meta off; F1 step 1 built read-only: `apps/finance/reconcile.py` + `manage.py finance_reconcile` (per patient,
+  payments the visits don't count: deposit without visit, other currency, paid before price, paid on free visit; money
+  received per currency/month/doctor; numbers only, no names). Tests `apps/finance/tests/test_reconcile.py`. F1
+  steps 2–6 wait for the owner's V1–V8. Nothing run or committed.
+- **2026-12-12 (P2d + F1 plan, Claude, pen back to Codex)** — Finished P2 access: sent preventiv PDFs stay readable
+  (GET only) with Preventiva off; `visits:plan_line` joins Preventiva; links to blocked pages hidden (visits tab,
+  visit form, timeline, Today's Meta warning, Data → Leads Excel); Google Calendar/ICS travel events, travel and
+  preventiv auto-tags and the Meta health check follow the plan; the Owner's full ZIP stays complete. Tests
+  `apps/core/tests/test_modules_p2.py` and `e2e/test_plans.py`; F1 finance reconciliation planned in
+  `docs/kartela/F1.md` (decisions V1–V8 wait for the owner). Nothing run or committed. Gaps in DOREZIMI P2d.
+- **2026-12-12 (P2c, Claude, pen back to Codex)** — Module access, in part: `apps/core/modules.py` (`enabled()` from
+  `plans.held` + `plans.effective`; no plan = legacy copy, everything on) with `ModuleMiddleware` (pages of a module
+  that is off answer 403 "Not in this clinic's plan": preventivi + PDFs, leads + Excel, campaigns, Meta), lead-only
+  people hidden and blocked while Leads is off, menu/Today/patient tabs/travel categories/calendar travel/search
+  follow the plan, Meta and expire jobs do nothing while off. Nothing deleted. Tests
+  `apps/core/tests/test_modules.py`; nothing run or committed. Gaps listed in `docs/kartela/DOREZIMI.md` P2c.
+- **2026-12-12 (P2b, Claude, pen back to Codex)** — The clinic's copy receives a versioned package
+  (`core.ClinicPackage`, core 0023; `core:control_package` with the key; newer stored, same = "unchanged", older or
+  different = 409, invalid = 400; paid-until untouched) and the operator sends it with "Send the package"
+  (`core:clinic_package_sync`, `plans.sync`), recording `ManagedClinic.acknowledged_version` only on an answer that
+  matches field by field; offline stays pending. Receipt only, no module gating yet. Tests
+  `apps/core/tests/test_package_sync.py` and `test_package_concurrency.py`. Codex verified 33 focused tests. Details in
+  `docs/kartela/DOREZIMI.md` P2b.
 - **2026-12-12 (owner's Klinika notes)** — Klinika: new step **3 Other costs** before Pagesa (Taxi / Food / Hotel /
   Other buttons, own price; `VisitItem.is_extra`, visits 0006; `clinic.forms.extra_rows`): counted in the total and
   printed on the receipt, but never a doctor's work (`finance.services.work_split` leaves their part with the clinic,

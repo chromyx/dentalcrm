@@ -59,7 +59,14 @@
       line((qty > 1 ? qty + " × " : "") + name, teeth, typed ? money(amount) : "—");
     });
     total = Math.round(total * 100) / 100;
-    $("k-total").textContent = money(total);
+    var grand = $("k-total"), display = money(total);
+    if (grand.textContent !== display) {
+      grand.textContent = display;
+      if (grand.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        grand.animate([{transform:"translateY(3px)",color:"#85515b"},{transform:"translateY(0)",color:"#0f1d2e"}],
+                      {duration:240,easing:"ease-out"});
+      }
+    }
     $("k-save-total").textContent = money(total);
     $("k-unpriced").textContent = unpriced;
     form.classList.toggle("k-owing", unpriced > 0);

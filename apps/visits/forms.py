@@ -41,9 +41,14 @@ class VisitForm(forms.ModelForm):
         self.legacy = legacy  # a visit made before 2026-10-26, with its own treatment rows
         versions = QuotationVersion.objects.filter(quotation__person=person, quotation__archived_at__isnull=True,
                                                    status__in=["sent", "accepted"]).select_related("quotation").order_by("-created_at")
+        from apps.core import modules
+
+        self.quotes_on = modules.on("preventiva")
+        if not self.quotes_on:  # no new link while Quotations is off; the visit keeps the preventiv it has
+            versions = versions.none()
         current = self.instance.quotation_version_id
         self.fields["quotation_version"].queryset = versions | QuotationVersion.objects.filter(pk=current) if current else versions
-        self.fields["quotation_version"].required = not legacy
+        self.fields["quotation_version"].required = bool(not legacy and (self.quotes_on or current))
         self.fields["quotation_version"].empty_label = _("Choose the preventiv…")
         if not self.instance.pk and not current:  # a new visit: the newest accepted preventiv, else the newest sent one
             best = versions.filter(status="accepted").first() or versions.first()
@@ -67,7 +72,7 @@ class VisitForm(forms.ModelForm):
             self.add_error("end_date", _("The end can't be before the start."))
         if end and not date:
             self.add_error("date", _("Enter the start date too."))
-        if not self.legacy and cleaned.get("number") not in (None, 1, 2):
+        if not self.legacy and (self.quotes_on or cleaned.get("quotation_version")) and cleaned.get("number") not in (None, 1, 2):
             self.add_error("number", _("A visit linked to a preventiv is visit 1 (first half) or visit 2 (second half)."))
         return cleaned
 
@@ -131,12 +136,26 @@ def row_data(formset):
 
 
 
+def _chairs(form):
+    """K1b: the chair box only when the clinic has chairs (Settings → Chairs); a switched-off one stays on its rows."""
+    from apps.clinic.models import Chair
+
+    current = form.instance.chair_id if form.instance.pk else None
+    form.fields["chair"].queryset = Chair.objects.filter(Q(active=True) | Q(pk=current))
+    if not form.fields["chair"].queryset.exists():
+        del form.fields["chair"]
+
+
 class AppointmentForm(forms.ModelForm):
     class Meta:
         model = Appointment
-        fields = ["starts_at", "duration_minutes", "what", "status", "notes"]
+        fields = ["starts_at", "duration_minutes", "chair", "what", "status", "notes"]
         widgets = {"starts_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
                    "duration_minutes": forms.NumberInput(attrs={"min": 5, "step": 5})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _chairs(self)
 
 
 class BookForm(forms.ModelForm):
@@ -146,7 +165,7 @@ class BookForm(forms.ModelForm):
 
     class Meta:
         model = Appointment
-        fields = ["starts_at", "duration_minutes", "what", "notes"]
+        fields = ["starts_at", "duration_minutes", "chair", "what", "notes"]
         widgets = AppointmentForm.Meta.widgets
 
     def __init__(self, *args, **kwargs):
@@ -155,4 +174,5 @@ class BookForm(forms.ModelForm):
 
         self.fields["doctor"].queryset = Doctor.objects.filter(active=True)
         self.fields["doctor"].required = self.fields["doctor"].queryset.exists()
-        self.order_fields(["doctor", "starts_at", "duration_minutes", "what", "notes"])
+        _chairs(self)
+        self.order_fields(["doctor", "starts_at", "duration_minutes", "chair", "what", "notes"])

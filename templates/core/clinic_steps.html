@@ -1,0 +1,50 @@
+{% load i18n static %}<!doctype html>
+{% get_current_language as lang %}
+<html lang="{{ lang }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ clinic.name }} · {% translate "Steps" %} · Kartela</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head><body><main style="max-width:760px;margin:auto;padding:16px">
+<a href="{% url 'core:clinics' %}">← {% translate "Kartela clinics" %}</a>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<h1>{{ clinic.name }} <small class="muted">{{ clinic.url }}</small></h1>
+
+<section class="card">
+  <h2 style="margin-top:0">{% translate "Readiness" %}: <span class="pill">{{ ready.label }}</span></h2>
+  <p class="muted small">{% translate "Registered → Provisioned → Verified → Ready. Read from the copy's answer right now; anything missing or old counts as not done." %}</p>
+  {% if st.error %}<p class="small" style="color:var(--danger)">{% translate "No answer from this copy" %}: {{ st.error }}</p>{% endif %}
+  {% if ready.mismatch %}<p style="color:var(--danger);font-weight:600">{% translate "Another installation answers at this address." %} {{ ready.reported }}</p>{% endif %}
+  <ul>{% for label, ok in ready.checks %}<li>{% if ok %}✓{% else %}✗{% endif %} {{ label }}</li>{% endfor %}</ul>
+  {% if not clinic.provisioned_at %}
+  <form method="post" action="{% url 'core:clinic_provisioned' clinic.pk %}">{% csrf_token %}
+    <button class="btn" type="submit">{% translate "The server is installed: mark as provisioned" %}</button></form>
+  {% endif %}
+  {% if seen %}
+  <form method="post" action="{% url 'core:clinic_identity' clinic.pk %}" style="margin-top:8px">{% csrf_token %}
+    <input type="hidden" name="seen" value="{{ seen }}">
+    <p class="small">{% blocktranslate with name=st.clinic id=ready.reported %}The copy answers as “{{ name }}”, installation {{ id }}.{% endblocktranslate %}</p>
+    <button class="btn primary" type="submit">{% translate "This is the right clinic: confirm the installation" %}</button></form>
+  {% elif clinic.installation_id %}<p class="muted small">{% translate "Confirmed installation" %}: {{ clinic.installation_id }}</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">{% translate "Done by the panel" %}</h2>
+  <ul>{% for label, done in steps.automatic %}
+    <li>{% if done %}✓{% else %}…{% endif %} {{ label }}{% if not done %} <span class="muted small">({% translate "on its way: tried again by itself" %})</span>{% endif %}</li>
+  {% endfor %}</ul>
+  {% if clinic.last_sync_error %}<p class="small" style="color:var(--danger)">{% translate "Last try" %}: {{ clinic.last_sync_error }}</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">{% translate "To do by hand, in this order" %}</h2>
+  <ol>{% for label in steps.manual %}<li>{{ label }}</li>{% endfor %}</ol>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">{% translate "Control key" %}</h2>
+  <p class="muted small">{% translate "Only on this page, only for the platform's operator. It goes into the clinic's settings as KARTELA_CONTROL_KEY; anyone with it can set this clinic's dates and package." %}</p>
+  <pre style="white-space:pre-wrap;word-break:break-all">KARTELA_CONTROL_KEY={{ key }}
+KARTELA_PLAN={{ clinic.plan }}
+KARTELA_CONFIG_VERSION=1</pre>
+</section>
+</main></body></html>

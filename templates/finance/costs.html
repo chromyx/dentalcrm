@@ -6,7 +6,7 @@
 <p><a href="{% url 'finance:overview' %}?{{ query }}">← {% translate "Finances" %}</a></p>
 <div class="page-head">
   <h1>{% translate "Clinic costs" %} <span class="num">{% money total "EUR" %}</span></h1>
-  <span class="actions"><a class="btn" href="{% url 'finance:lab_bill' %}">{% translate "Upload lab bill" %}</a> <a class="btn primary" href="{% url 'finance:cost_create' %}">+ {% translate "Add a cost" %}</a></span>
+  <span class="actions"><a class="btn" href="{% url 'finance:bills_received' %}">{% translate "Lab bills received" %}</a> <a class="btn" href="{% url 'finance:lab_bill' %}">{% translate "Upload lab bill" %}</a> <a class="btn primary" href="{% url 'finance:cost_create' %}">+ {% translate "Add a cost" %}</a></span>
 </div>
 
 <div class="fin-filters">
@@ -16,19 +16,52 @@
   {% if start %}<span class="muted small">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</span>{% endif %}
 </div>
 
+{% if report.totals %}
+<section class="card">
+  <h2 class="h3">{% translate "Costs in this period" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Currency" %}</th><th class="num">{% translate "Incurred" %}</th><th class="num">{% translate "Paid out" %}</th><th class="num">{% translate "Still to pay" %}</th></tr></thead>
+    <tbody>{% for cur, t in report.totals.items %}<tr><td>{{ cur }}</td><td class="num">{% money t.incurred cur %}</td><td class="num">{% money t.paid cur %}</td><td class="num">{% money t.outstanding cur %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted small">{% translate "Incurred: by the day of the work. Paid out: by the day the money went out. Still to pay: every unpaid cost today. Costs a patient paid to the supplier directly are not counted." %}</p>
+  {% if report.owed %}
+  <h3 class="h3">{% translate "Owed to suppliers" %}</h3>
+  <ul class="plain">{% for o in report.owed %}<li>{{ o.supplier }}: <strong>{% money o.amount o.currency %}</strong></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="card">
   <p class="muted small">{% translate "Costs of the clinic itself, not of one patient: water, electricity, rent, implants and materials. Patients' own costs (flights, hotels, X-rays) stay on their Money tab." %}</p>
   {% if costs %}
   <div class="table-wrap"><table class="table">
     <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th>
-      <th class="num">{% translate "Amount" %}</th><th class="num">EUR</th></tr></thead>
+      <th>{% translate "Status" %}</th><th class="num">{% translate "Amount" %}</th><th class="num">EUR</th></tr></thead>
     <tbody>{% for c in costs %}
-      <tr><td>{{ c.date|date:"d.m.Y" }}</td><td><a href="{% url 'finance:cost_edit' c.pk %}">{{ c.kind }}</a></td><td>{{ c.description }}{% if c.document %} <a href="{% url 'finance:cost_document' c.pk %}" target="_blank" rel="noopener">📄</a>{% endif %}</td>
+      <tr><td>{{ c.date|date:"d.m.Y" }}</td><td><a href="{% url 'finance:cost_edit' c.pk %}">{{ c.kind }}</a></td><td>{{ c.description }}{% if c.supplier %} <span class="muted">· {{ c.supplier }}</span>{% endif %}{% if c.reference %} <span class="muted">· {{ c.reference }}</span>{% endif %}{% if c.document %} <a href="{% url 'finance:cost_document' c.pk %}" target="_blank" rel="noopener">📄</a>{% endif %}</td>
+        <td>{{ c.get_status_display }}{% if c.paid_on %} {{ c.paid_on|date:"d.m.Y" }}{% endif %}{% if c.method %} · {{ c.get_method_display }}{% endif %}</td>
         <td class="num">{% money c.amount c.currency %}</td>
         <td class="num">{% if c.amount_eur is not None %}{% money c.amount_eur "EUR" %}{% else %}—{% endif %}</td></tr>
     {% endfor %}</tbody>
   </table></div>
   {% else %}<p class="muted">{% translate "No clinic costs in this period." %}</p>{% endif %}
 </section>
+
+{% if patient_costs %}
+<section class="card">
+  <h2 class="h3">{% translate "Patients' costs paid by the clinic" %}</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Category" %}</th><th>{% translate "Supplier" %}</th>
+      <th>{% translate "Status" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+    <tbody>{% for e in patient_costs %}
+      <tr><td>{{ e.date|date:"d.m.Y" }}</td><td><a href="{% url 'finance:expense_edit' e.pk %}">{{ e.person.display_name }}</a></td>
+        <td>{{ e.get_category_display }}{% if e.description %} <span class="muted">· {{ e.description }}</span>{% endif %}{% if e.job_status %} <span class="pill">{{ e.get_job_status_display }}</span>{% endif %}</td>
+        <td>{{ e.supplier }}{% if e.reference %} <span class="muted">· {{ e.reference }}</span>{% endif %}</td>
+        <td>{{ e.get_status_display }}{% if e.paid_on %} {{ e.paid_on|date:"d.m.Y" }}{% endif %}{% if e.method %} · {{ e.get_method_display }}{% endif %}</td>
+        <td class="num">{% money e.amount e.currency %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
 
 {% endblock %}

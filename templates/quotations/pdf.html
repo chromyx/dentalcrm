@@ -1,4 +1,4 @@
-{% load i18n money %}<!doctype html>
+{% load i18n money paper %}{% branding clinic logo as paper %}<!doctype html>
 <html lang="{{ pdf_lang }}">
 <head>
 <meta charset="utf-8">
@@ -111,18 +111,49 @@
   .prices .unit { font-weight: normal; color: var(--muted); font-size: 7pt; }
   .prices-group { break-inside: avoid-page; }
   .patient .who { font-size: 13pt; font-weight: bold; color: #2b2124; }
-</style>
+  /* Keep clinic colours, distinguish the issuer, patient and payable total. */
+  .title-bar { text-align: left; background: white; color: #33282c; font-size: 18pt; padding: 0 0 6pt;
+      letter-spacing: .015em; border-bottom: 2pt solid var(--head); text-transform: none; }
+  .top { margin: 12pt 0; table-layout: fixed; break-inside: avoid; }
+  .top .brand { width: 39%; vertical-align: middle; }
+  .top .brand img { max-width: 61mm; max-height: 23mm; }
+  .brand-strip { width: 60mm; height: 17mm; overflow: hidden; }
+  .top .brand .brand-strip img { width: 60mm; height: 60mm; max-height:none; position:relative; top:-36.5mm; }
+  .tot tr.disc td { color:#665057; }
+  .issuer { margin-top: 6pt; color: #463b3e; font-size: 9pt; }
+  .contacts a { text-decoration: none; font-size: 8pt; }
+  .facts { border-collapse: collapse; }
+  .facts th, .facts td { background:white; border:0; border-bottom: .55pt solid var(--line);
+      padding: 3pt 4pt; font-size: 8.5pt; vertical-align: middle; overflow-wrap: anywhere; }
+  .facts th { color:#695a60; width:34%; }
+  .facts td { text-align:right; color:#34262b; }
+  .facts tr:first-child td { font-size:11pt; }
+  .top td.chart { width: 34mm; text-align:center; vertical-align:middle; padding-left: 4mm; }
+  .chart img { display:block; width:30mm; height:30mm; }
+  .chart a { font-size:7.5pt; color:#534047; text-decoration:none; }
+  .q thead th { padding: 6pt 3pt; font-size:8pt; text-transform:none; }
+  .q thead th.c-name { text-align:left; padding-left:6pt; font-size:9pt; }
+  .q td { padding: 5pt 6pt; border:0; border-bottom: .6pt solid var(--line); }
+  .q tr.grp td { background:#f6f1f1; color:#514047; font-size:9pt; text-align:left; }
+  .tot { width:53%; margin-top:10pt; }
+  .tot td { padding:4pt 7pt; }
+  .tot tr.grand td { padding:6pt 7pt; font-size:11pt; }
+  .tot tr.grand td.v { font-size:14pt; }
+  .rest .section { border:0; border-bottom:1px solid var(--line); }
+  .rest .section h2 { text-align:left; color:#453238; background:#f7f2f2; padding:5pt 7pt; }
+  .rest .section .body { text-align:left; }
+{% include "quotations/_paper.css" %}</style>
 </head>
 <body>
 <div class="footer"><span class="by">{% if prepared_by %}{% translate "Prepared by" %} {{ prepared_by }}{% endif %}</span><span class="web">{{ website }}</span></div>
 {% if draft %}<div class="watermark">{% translate "DRAFT" %}</div>{% endif %}
 
 {# ===== Page 1 in the form of the clinic's reference preventivo (2026-11-26), with our own data ===== #}
-<div class="title-bar">{{ version.title|default:_("Treatment quotation") }}</div>
+{% include "quotations/_mast.html" %}<div class="title-bar">{{ version.title|default:_("Treatment quotation") }}</div>
 <table class="top">
   <tr>
     <td class="brand">
-      {% if logo %}<img src="{{ logo }}" alt="{{ clinic.name }}">{% else %}<div class="clinic">{{ clinic.name }}</div>{% endif %}
+      {% include "quotations/_issuer.html" %}
       <div class="contacts">
         {% if whatsapp %}<a href="https://wa.me/{{ whatsapp }}">WhatsApp {{ clinic.phone }}</a>{% endif %}
         {% if website %}<a href="{{ clinic.website }}">{{ website }}</a>{% endif %}
@@ -139,6 +170,8 @@
         <tr><th>{% translate "Ref." %}</th><td>{{ version.display_ref }}</td></tr>
       </table>
     </td>
+    {% if chart_url %}<td class="chart"><a href="{{ chart_url }}"><img src="{{ chart_qr }}" alt="Kartela">
+      {% if pdf_lang == "it" %}Apri preventivo{% elif pdf_lang == "sq" %}Hap preventivin{% else %}Open quotation{% endif %}</a></td>{% endif %}
   </tr>
 </table>
 {% if version.subtitle %}<div class="subtitle">{{ version.subtitle }}</div>{% endif %}

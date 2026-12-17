@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Working hours" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Working hours" %}{% if doctor %} <span class="muted h-sub">{{ doctor }}</span>{% endif %}</h1>
+<p class="muted">{% translate "The same every week. The gap between the two parts is the break; an empty day is a day off. A doctor with nothing filled in can be booked at any time. Outside these hours the doctor is asked first." %}</p>
+<nav class="actions" style="margin-bottom:12px">{% for d in doctors %}<a class="btn{% if d == doctor %} primary{% endif %}" href="?doctor={{ d.pk }}"{% if d == doctor %} aria-current="page"{% endif %}>{{ d }}</a> {% endfor %}</nav>
+{% if form %}
+<form method="post" action="?doctor={{ doctor.pk }}" class="form card">{% csrf_token %}
+  {% for day in form.days %}
+  <fieldset class="hours-day"><legend>{{ day.date|date:"l" }}</legend>
+    {% for from, to in day.blocks %}<span>{{ from }} – {{ to }}</span>{% endfor %}
+    {% for e in day.errors %}<div class="error">{{ e }}</div>{% endfor %}
+  </fieldset>
+  {% endfor %}
+  <button class="btn primary" type="submit">{% translate "Save" %}</button>
+</form>
+<p class="muted small">{% translate "Appointments already booked stay as they are." %} <a href="{% url 'clinic:absences' %}">{% translate "Doctors' absences" %}</a></p>
+{% else %}<p>{% translate "Add a doctor first." %}</p>{% endif %}
+{% endblock %}

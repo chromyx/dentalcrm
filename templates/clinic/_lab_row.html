@@ -1,5 +1,5 @@
 {% load i18n %}<div class="lead-row">{{ m.received_at|date:"d.m H:i" }} ·
   {% if m.person %}<a href="{% url 'people:detail' m.person.pk %}?tab=documents">{{ m.person.display_name }}</a>{% if m.new_file %} <span class="pill">{% translate "new file: check the details" %}</span>{% endif %}
-  {% else %}<strong>{{ m.subject|default:"—" }}</strong> <span class="pill">{% translate "not filed: more than one patient or no name" %}</span> <a class="btn small" href="{% url 'clinic:lab_file' m.pk %}">{% translate "File it" %}</a>{% endif %}
+  {% else %}<strong>{{ m.subject|default:"—" }}</strong> <span class="pill">{% translate "not filed: more than one patient or no name" %}</span>{% endif %}
   · {{ m.files }} {% translate "files" %}{% if m.links %}, {{ m.links }} {% translate "links" %}{% endif %}
   {% if m.skipped %}<div class="muted small">{% translate "Not stored (open the lab's e-mail)" %}: {{ m.skipped }}</div>{% endif %}</div>

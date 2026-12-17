@@ -1,13 +1,12 @@
 {% load i18n money %}
-<div class="kpis">
-  <div class="kpi"><span>{% translate "Price" %}</span><strong>{% if money.price.total is not None %}{% money money.price.total "EUR" %}{% else %}—{% endif %}</strong>
-    <small class="muted">{% if money.price.source == "visits" %}{% translate "from the visits" %}{% elif money.price.source == "preventiv" %}{% translate "from the accepted preventiv" %}{% else %}{% translate "no accepted preventiv or visits yet" %}{% endif %}</small></div>
-  <div class="kpi"><span>{% translate "Paid" %}</span><strong>{% money money.paid "EUR" %}</strong></div>
-  {% if money.credit %}<div class="kpi good"><span>{% translate "Paid in advance" %}</span><strong>{% money money.credit "EUR" %}</strong><small class="muted">{% translate "more than the price so far" %}</small>
-  {% else %}<div class="kpi{% if money.balance and money.balance > 0 %} warn{% endif %}"><span>{% translate "Still to pay" %}</span><strong>{% if money.balance is not None %}{% money money.balance "EUR" %}{% else %}—{% endif %}</strong>{% endif %}
-    {% if money.due_now %}<small class="danger-text">{% translate "due now for done visits" %}: {% money money.due_now "EUR" %}</small>{% endif %}
-    {% if money.expected_total %}<small class="muted">{% translate "of which at the next visit" %}: {% money money.expected_total "EUR" %}</small>{% endif %}</div>
-</div>
+{% if balances %}<div class="table-wrap"><table class="table">
+  <thead><tr><th>{% translate "Currency" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Paid" %}</th><th class="num">{% translate "Still to pay" %}</th><th class="num">{% translate "Credit" %}</th></tr></thead>
+  <tbody>{% for cur, b in balances %}<tr><td>{{ cur }}</td><td class="num">{% money b.total cur %}</td><td class="num">{% money b.paid cur %}</td>
+    <td class="num{% if b.remaining %} danger-text{% endif %}"><strong>{% money b.remaining cur %}</strong></td><td class="num">{% money b.credit cur %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% for cur, b in balances %}{% if b.planned %}<p class="muted small">{{ cur }} · {% translate "Planned, not done yet" %} {% money b.planned cur %}{% if b.prepaid %} · {% translate "paid ahead" %} {% money b.prepaid cur %}{% endif %}</p>{% endif %}{% endfor %}
+{% if approx and balances|length > 1 and approx.total %}<p class="muted small">{% if approx.total is not None %}≈ {% translate "all currencies together" %}: {% money approx.total approx.currency %}{% else %}{% translate "No approximate total: a rate is missing (never guessed)." %}{% endif %}</p>{% endif %}
+{% else %}<p class="muted">{% translate "No priced visits yet." %}</p>{% endif %}
 
 <h3 class="h3">{% translate "Payments" %}</h3>
 <div class="actions"><a class="btn primary" href="{% url 'finance:payment_create' person.pk %}">+ {% translate "Payment" %}</a></div>
@@ -25,14 +24,14 @@
   <div class="money-row">
     <div class="m-main"><a href="{% url 'finance:payment_edit' p.pk %}"><strong>{{ p.get_kind_display }}</strong></a> <span class="muted">· {{ p.get_method_display }}</span>
       <small>{{ p.date|date:"d.m.Y" }}{% if p.visit %} · {{ p.visit.label }}{% endif %}{% if p.note %} · {{ p.note }}{% endif %}{% if p.currency != "EUR" and p.amount_eur %} · ≈ {% money p.amount_eur "EUR" %}{% endif %} · <a href="{% url 'finance:payment_receipt' p.pk %}">{% translate "receipt" %}</a></small></div>
-    <div class="m-amount{% if p.kind == 'refund' %} neg{% else %} pos{% endif %}">{% if p.kind == "refund" %}−{% endif %}{% money p.amount p.currency %}</div>
+    <div class="m-amount{% if p.is_negative %} neg{% else %} pos{% endif %}">{% if p.is_negative %}−{% endif %}{% money p.amount p.currency %}</div>
   </div>
 {% endif %}{% empty %}<p class="muted">{% translate "No payments yet." %}</p>{% endfor %}
 
 <h3 class="h3">{% translate "Costs" %}</h3>
 <div class="actions">
   <a class="btn" href="{% url 'finance:expense_create' person.pk %}">+ {% translate "Cost" %}</a>
-  {% if international_part %}<a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=flight">+ {% translate "Flight" %}</a>
+  {% if modules.travel %}<a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=flight">+ {% translate "Flight" %}</a>
   <a class="btn small" href="{% url 'finance:expense_create' person.pk %}?category=hotel">+ {% translate "Hotel" %}</a>{% endif %}
 </div>
 {% if expense_summary %}
@@ -46,7 +45,7 @@
     <div class="m-main"><a href="{% url 'finance:expense_edit' e.pk %}"><strong>{{ e.get_category_display }}</strong></a>{% if e.description %} <span class="muted">· {{ e.description }}</span>{% endif %}
       {% if e.status != "paid" %}<span class="pill status-{{ e.status }}">{{ e.get_status_display }}</span>{% endif %}
       {% if e.starts_at or e.ends_at or e.route %}<small class="travel-line">{% if e.direction %}{{ e.get_direction_display }} · {% endif %}{% if e.route %}{{ e.route }} · {% endif %}{% if e.starts_at %}{{ e.starts_at|date:"d.m H:i" }}{% endif %}{% if e.ends_at %} → {{ e.ends_at|date:"d.m H:i" }}{% endif %}{% if e.reference %} · {{ e.reference }}{% endif %}</small>{% endif %}
-      <small>{{ e.date|date:"d.m.Y" }} · {{ e.get_group_display }} · {% translate "paid by" %} {{ e.get_paid_by_display|lower }}{% if e.supplier %} · {{ e.supplier }}{% endif %}{% if e.visit %} · {{ e.visit.label }}{% endif %}{% if e.receipt %} · <a href="{% url 'finance:expense_receipt' e.pk %}">{% translate "receipt" %}</a>{% endif %}</small></div>
+      <small>{{ e.date|date:"d.m.Y" }} · {{ e.get_group_display }} · {% translate "paid by" %} {{ e.get_paid_by_display|lower }}{% if e.supplier %} · {{ e.supplier }}{% endif %}{% if e.reference and not e.starts_at %} · {{ e.reference }}{% endif %}{% if e.visit %} · {{ e.visit.label }}{% endif %}{% if e.paid_on and e.paid_on != e.date %} · {% translate "paid on" %} {{ e.paid_on|date:"d.m.Y" }}{% endif %}{% if e.method %} · {{ e.get_method_display }}{% endif %}{% if e.job_status %} · {{ e.get_job_status_display }}{% endif %}{% if e.due_date and e.status == "planned" %} · {% translate "due" %} {{ e.due_date|date:"d.m.Y" }}{% endif %}{% if e.billed_item_id %} · {% translate "added to the patient's bill" %}{% endif %}{% if e.receipt %} · <a href="{% url 'finance:expense_receipt' e.pk %}">{% translate "receipt" %}</a>{% endif %}</small></div>
     <div class="m-amount">{% money e.amount e.currency %}</div>
   </div>
 {% empty %}<p class="muted">{% translate "No costs yet." %}</p>{% endfor %}

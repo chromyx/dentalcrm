@@ -10,6 +10,7 @@ demote themselves, so the clinic never ends up without one.
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import get_user_model, password_validation
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -27,6 +28,7 @@ def role_of(user):
 
 
 class UserForm(forms.ModelForm):
+    accountant = forms.BooleanField(required=False, label="Close month")
     role = forms.ChoiceField(label=gettext_lazy("role"), choices=ROLE_CHOICES)
     password = forms.CharField(label=gettext_lazy("starting password"), widget=forms.PasswordInput, required=False,
                                help_text=gettext_lazy("At least 12 characters. Tell it to the person in person; they can change it after logging in."))
@@ -38,9 +40,13 @@ class UserForm(forms.ModelForm):
 
     def __init__(self, *args, editing_self=False, **kwargs):
         super().__init__(*args, **kwargs)
+        from django.utils.translation import get_language
+
+        self.fields["accountant"].label = {"sq": "Mbyll muajin", "it": "Chiudi mese"}.get(get_language(), "Close month")
         self.editing_self = editing_self
         self.fields["email"].required = True
         if self.instance.pk:
+            self.fields["accountant"].initial = self.instance.has_perm("finance.add_dayclose") and not self.instance.is_superuser
             self.fields["role"].initial = role_of(self.instance)
             self.fields.pop("password")  # passwords are changed with "Set a new password"
         else:
@@ -75,6 +81,13 @@ class UserForm(forms.ModelForm):
             user.set_password(self.cleaned_data["password"])
         if commit:
             user.save()
+            if not self.editing_self:
+                from django.contrib.auth.models import Permission
+                perm = Permission.objects.get(content_type__app_label="finance", codename="add_dayclose")
+                if self.cleaned_data["accountant"]:
+                    user.user_permissions.add(perm)
+                else:
+                    user.user_permissions.remove(perm)
         return user
 
 
@@ -98,8 +111,10 @@ def users(request):
 
 
 @owner_required
+@transaction.atomic
 def user_edit(request, pk=None):
-    user = get_object_or_404(User, pk=pk) if pk else User()
+    accounts = User.objects.select_for_update() if request.method == "POST" else User.objects.all()
+    user = get_object_or_404(accounts, pk=pk) if pk else User()
     editing_self = user.pk == request.user.pk
     form = UserForm(request.POST or None, instance=user, editing_self=editing_self)
     password_form = NewPasswordForm(request.POST or None, user=user) if user.pk and request.POST.get("action") == "password" else (

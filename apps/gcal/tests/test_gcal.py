@@ -68,7 +68,7 @@ def person():
 
 
 def test_connect_keeps_keys_encrypted_and_creates_the_calendar(connected):
-    assert connected.is_connected and connected.calendar_name == "Dream Dental CRM"
+    assert connected.is_connected and connected.calendar_name == "Kartela"
     assert connected.refresh_token == "rt-secret" and "rt-secret" not in connected.refresh_token_encrypted
     assert "client-secret" not in connected.client_secret_encrypted
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Features" %}{% endblock %}
+{% block mobile_title %}{% translate "Features" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
+<h1>{% translate "Features" %}</h1>
+<p class="muted">{% translate "Tick what this clinic uses. Patients, visits, the calendar, documents and finances are always on. Switching something off hides it for everyone and deletes nothing." %}</p>
+{% if menu_hidden %}<p class="card warn small">{% translate "Leads and Campaigns are on but hidden from the menu, because “international patients” is off in Clinic details." %} <a href="{% url 'core:settings' %}#details">{% translate "Clinic details" %}</a></p>{% endif %}
+<form method="post" class="card features">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+  {% for r in rows %}
+  <label class="feature{% if not r.allowed %} locked{% endif %}">
+    <input type="checkbox" name="on" value="{{ r.key }}"{% if r.checked %} checked{% endif %}{% if not r.allowed %} disabled{% endif %}>
+    <span><strong>{{ r.icon }} {{ r.label }}</strong>
+      <small>{{ r.about }}</small>
+      {% if not r.allowed %}<small class="pill">{% translate "Not in your Kartela plan" %}</small>
+      {% elif r.needs %}<small>{% blocktranslate with parent=r.needs %}Needs {{ parent }}.{% endblocktranslate %}</small>{% endif %}</span>
+  </label>
+  {% endfor %}
+  <button class="btn primary" type="submit">{% translate "Continue" %}</button>
+  <p class="muted small">{% translate "You see what changes before anything is saved." %}</p>
+</form>
+{% endblock %}

@@ -1,5 +1,7 @@
+from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
@@ -96,6 +98,10 @@ class ClinicSettings(models.Model):
     default_currency = models.CharField(
         _("default preventiv currency"), max_length=3, choices=Currency.choices, default=Currency.EUR
     )
+    display_currency = models.CharField(
+        _("approximate total shown in"), max_length=3, default="EUR",
+        choices=[("EUR", "EUR (€)"), ("ALL", "ALL (lek)"), ("USD", "USD ($)")],
+        help_text=_("Balances stay apart per currency; this only adds an approximate total, when every rate is known."))
     quote_validity_days = models.PositiveSmallIntegerField(_("preventiv validity (days)"), default=7)
     international_part = models.BooleanField(
         _("international patients (Leads, Campaigns, Meta)"), default=True,
@@ -118,6 +124,8 @@ class ClinicSettings(models.Model):
     pdf_section_color = models.CharField(_("PDF section colour"), max_length=7, default="#F4E9EC", validators=[hex_color])
     pdf_total_color = models.CharField(_("PDF total colour"), max_length=7, default="#EDE1D8", validators=[hex_color])
     pdf_show_cents = models.BooleanField(_("show cents on PDFs"), default=False)
+    # F2b: the doctor pay methods the Owner turned on (finance.DoctorAgreement.Method). Empty = off, nothing changes.
+    doctor_pay_methods = models.JSONField(_("doctor pay methods"), default=list, blank=True)
 
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -140,8 +148,10 @@ class ClinicSettings(models.Model):
         return obj
 
     def seed_warranty(self):
-        """The clinic's 10-year implant warranty PDF (apps/core/seed), when none is set. A storage problem never
-        stops anything: it can be uploaded in Settings."""
+        """DREAM's 10-year implant warranty PDF (apps/core/seed), when none is set. Never in another clinic's copy: it
+        is in DREAM's name; they upload their own. A storage problem never stops anything: Settings takes it later."""
+        if settings.OTHER_CLINIC:
+            return
         import logging
         from pathlib import Path
 
@@ -244,6 +254,12 @@ class Subscription(models.Model):
     hosting variables (or never paused). One row (pk 1)."""
 
     paid_until = models.DateField(_("paid until"), null=True, blank=True)
+    # P2f: a free trial until this day (set from the platform); it counts like a paid period, shown as "trial"
+    trial_until = models.DateField(_("trial until"), null=True, blank=True)
+    # Free until the operator starts charging this clinic (owner, 2026-12-16): no date pauses or warns meanwhile. The
+    # review date is only a note of when to talk; nothing happens on it.
+    free_pilot = models.BooleanField(_("free pilot"), default=False)
+    pilot_review_on = models.DateField(_("pilot review"), null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -251,6 +267,55 @@ class Subscription(models.Model):
 
     def __str__(self):
         return f"paid until {self.paid_until or '-'}"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+
+PLAN_CHOICES = [("klinika", "Klinika"), ("pro", "Pro")]
+
+
+class ClinicPackage(models.Model):
+    """P2b, on every clinic's copy: the package the operator sent, as received. One row (pk 1), kept apart from
+    Subscription so the paid-until date and its history are never touched. Receipt only: nothing here switches a
+    module on or off yet (module gating is the next step). No row or version 0 = KARTELA_PLAN from the settings."""
+
+    plan = models.CharField(max_length=10, choices=PLAN_CHOICES, blank=True)
+    config_version = models.PositiveIntegerField(default=0)
+    module_overrides = models.JSONField(default=dict, blank=True)
+    monthly_price_eur = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    received_at = models.DateTimeField(null=True, blank=True)
+    # P2f: {module: {"off_at": iso, "on_at": iso}} when a module was switched off and on again, so work that arrives
+    # for the gap (e.g. Meta leads) is flagged for review instead of being treated as new
+    module_changes = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        verbose_name = _("Kartela package")
+
+    def __str__(self):
+        return f"{self.plan or '-'} v{self.config_version}"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+
+class ClinicModules(models.Model):
+    """The clinic Owner's own switches (Settings → Features), kept apart from ClinicPackage: the operator's package says
+    what may be on, this says what the clinic wants off. One row (pk 1), made by the Owner's first save; no row = nothing
+    is switched off, as before. A package that comes or goes never changes it."""
+
+    off = models.JSONField(_("switched off"), default=list, blank=True)  # keys of plans.MODULES
+    version = models.PositiveIntegerField(default=0)  # a page opened before another save is refused
+    module_changes = models.JSONField(default=dict, blank=True)  # when each went off and on, like ClinicPackage's
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = _("clinic features")
+
+    def __str__(self):
+        return str(_("Features"))
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -266,11 +331,61 @@ class ManagedClinic(models.Model):
     token_encrypted = models.TextField(blank=True)
     plan = models.CharField(max_length=10, choices=[("klinika", "Klinika"), ("pro", "Pro")], blank=True)
     config_version = models.PositiveIntegerField(default=0)
+    module_overrides = models.JSONField(default=dict, blank=True)
+    monthly_price_eur = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    # P2b: the last version the clinic's copy confirmed it received, field by field. Lower than config_version = pending.
+    acknowledged_version = models.PositiveIntegerField(default=0)
+    acknowledged_at = models.DateTimeField(null=True, blank=True)
+    # P2f: automatic delivery (plans.retry_pending): when the current version was requested, the last try and its error
+    package_requested_at = models.DateTimeField(null=True, blank=True)
+    last_sync_at = models.DateTimeField(null=True, blank=True)
+    last_sync_error = models.CharField(max_length=300, blank=True)
+    sync_attempts = models.PositiveIntegerField(default=0)
+    # P2f: made from the panel (clinic_setup.create): short name, trial, and what the owner asked for at the start
+    slug = models.SlugField(max_length=50, unique=True, null=True, blank=True)
+    trial_until = models.DateField(null=True, blank=True)
+    trial_pending = models.BooleanField(default=False)  # the trial date still has to reach the copy
+    free_pilot = models.BooleanField(_("free pilot"), default=False)  # ended only by "start charging" (control.end_pilot)
+    pilot_review_on = models.DateField(_("pilot review"), null=True, blank=True)  # a note: never charges or pauses
+    pilot_pending = models.BooleanField(default=False)  # the pilot still has to reach the copy
+    language = models.CharField(max_length=5, blank=True)
+    currency = models.CharField(max_length=3, blank=True)
+    admin_username = models.CharField(max_length=150, blank=True)
+    admin_email = models.EmailField(blank=True)
+    contact = models.CharField(max_length=200, blank=True)
+    # S1: onboarding. Provisioned = the operator says the server is installed (by hand, explicitly); the installation id
+    # the copy reported and the operator confirmed once (clinic_setup.readiness compares every live answer with it)
+    provisioned_at = models.DateTimeField(null=True, blank=True)
+    installation_id = models.CharField(max_length=36, blank=True)
+    identity_confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_answer_at = models.DateTimeField(null=True, blank=True)  # the last fresh answer of that installation
+
+    UNAPPLIED_AFTER_MINUTES = 60
+
+    @property
+    def package_pending(self):
+        return bool(self.plan) and self.acknowledged_version != self.config_version
+
+    @property
+    def unapplied_warning(self):
+        """A package still not applied an hour after it was requested: the panel shows it in red."""
+        if not self.package_pending or self.package_requested_at is None:
+            return False
+        return timezone.now() - self.package_requested_at > timedelta(minutes=self.UNAPPLIED_AFTER_MINUTES)
+
+    @property
+    def requested_price(self):
+        from .plans import PRICES
+
+        return self.monthly_price_eur if self.monthly_price_eur is not None else PRICES.get(self.plan)
+
     created_at = models.DateTimeField(default=timezone.now)
     archived_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["installation_id"], condition=~models.Q(installation_id=""),
+                                               name="one_clinic_per_installation")]
 
     def __str__(self):
         return self.name

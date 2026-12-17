@@ -2,6 +2,8 @@
 
 **Objektivi i përbashkët** — Një produkt i vetëm për klinikat dentare. Pronari i platformës hap dhe administron klinika të izoluara nga paneli. Çdo klinikë zgjedh si punon dhe si paguan doktorët. Të gjitha shumat mund të verifikohen nga pacienti deri te arka dhe likuidimi. DREAM është klienti pilot 001. Në dorëzim pronarit i mbeten prova e pranimit, pilotimi dhe marketingu.
 
+[Hap 18 idetë me kërkim dhe filtra](Idete.html) në shfletues nga kopja lokale.
+
 ## Si punojmë
 
 - Baza e planifikimit është përfundimi i gjashtë hapave të Klinika V2. Vetëm prova e shënuar në regjistrin e dorëzimit e bën një hap të verifikuar.
@@ -11,6 +13,11 @@
 - Për çdo ndryshim vlejnë CLAUDE.md, testet në mjedis të izoluar, historiku i ndryshimeve, dokumentet private dhe EN/IT/SQ. Vetëm të dhëna sintetike në prova. Ruaj provat pa të dhëna pacientësh ose sekrete.
 
 ## Radha e punës
+
+**Vendim i pronarit, 14 dhjetor 2026.** Pas verifikimit të K1a përditësohet vetëm faqja e izoluar e provës.
+Para ridizenjimit mbyllen automatizimet e faturave të laboratorit, grafive, kujtesave dhe rrjedhave të kartelës.
+Q1 mat një ditë të plotë pa rishkrim rutinë dhe provon rikuperimin. U1 është faza e fundit e zhvillimit.
+Pas U1 përsëriten provat kritike, pastaj R1 kërkon miratimin e pronarit para çdo publikimi në prodhim.
 
 | ID dhe prioriteti | Kush ndërton | Kush verifikon | Kushti i përfundimit |
 |---|---|---|---|
@@ -153,3 +160,52 @@ atë real, zgjidhjen e përkohshme dhe provën pas korrigjimit te KONTROLLI.md.
    leje të kufizuar, të revokueshme dhe të regjistruar. Provo kod të kopjuar, akses të skaduar dhe emra të njëjtë.
    Financimi përmes abonimit të klinikës dhe shtesës Pro mbron privatësinë më mirë se reklamat te pacienti.
    Android/iOS vetëm kur përdorimi provon një nevojë që aplikacioni web i instalueshëm nuk mbulon.
+
+### Ide për diskutim · 13 dhjetor 2026 · Kostoja dhe vendndodhja e hostimit
+
+1. **Shqipëri.** Krahaso Hetzner + Coolify me [VPS në Tiranë](https://host.al/vps/). Verifiko çmimin në porosi,
+   TVSH-në, rinovimin, kopjet rezervë dhe pagesën vjetore. Faqet shqip dhe anglisht shfaqin oferta të ndryshme.
+2. **Jashtë Shqipërisë.** Për çdo treg të ri vlerëso hostimin në vendin e klinikës përkundrejt një rajoni të përbashkët.
+   Kontrollo veçmas serverin, bazën e të dhënave, skedarët R2 dhe kopjet B2 para se të premtosh ruajtje vendore.
+3. **Kosto për klinikë.** Ndaj pagesat e faturuara nga konsumi i muajit. Krahaso 1, 5 dhe 10 klinika në serverë
+   të veçantë ose në një server me instalime të izoluara. Mat RAM, CPU, disk, vonesën, punët në sfond dhe rikthimin
+   nga kopja rezervë me të dhëna sintetike. Përfshi IPv4, backup, R2, B2 dhe mirëmbajtjen.
+4. **Ruajtja e skedarëve.** Ndiq GB-muaj dhe kërkesat A/B sipas [tarifave R2](https://developers.cloudflare.com/r2/pricing/).
+   Vlerëso shmangien e ngarkimeve të dyfishta dhe koston e kopjeve të përkohshme pa prekur origjinalet.
+
+5. **Prova e parë.** Krahaso CPX22 me [Hetzner CX33](https://www.hetzner.com/cloud/cost-optimized/)
+   kur ka kapacitet në rajonin e kërkuar. Për të njëjtin disk 80 GB, mat kohën e gjenerimit të PDF-ve dhe
+   përgjigjen me përdorues të njëkohshëm. Për Tiranën përdor [katalogun e porosisë](https://my.host.al/index.php?rp=/store/h-vps)
+   për Alpha dhe Sun. Krahaso koston për 12 muaj me backup dhe rikthim të barasvlershëm.
+
+6. **Përvoja e pilotit.** Pronari raporton se gjatë backup-it, regjistrimit të rreth 1 400 fotove me ndihmën
+   e AI-së dhe punës me klientët nuk vuri re rritje të dukshme të ngarkesës. Nuk ka matje të ruajtura këtu.
+   Preferenca është të mbajmë Hetzner. Krahaso edhe një instalim prove në CX23 nëse disku 40 GB mjafton
+   bashkë me hapësirën për përditësime dhe rikthim. Përsërit ngarkesën me skedarë sintetikë dhe përdorues
+   paralelë gjatë backup-it. Mat RAM-in maksimal, CPU-në, diskun, radhën e punëve dhe kohën e përgjigjes p95.
+   Krahaso rezultatet me CPX22 përpara se të zgjedhësh planin ose numrin e klinikave për server.
+
+Vendim i hapur. Përpara migrimit duhen krahasimi i kostos, prova e rikthimit dhe miratimi i pronarit.
+
+## Kartela · Kushtet e pilotit për automatizimin
+
+Vendim i pronarit, 13 dhjetor 2026. Shtojcë e planit L1, L2, Q1, U1 dhe R1. Zbatohet para pilotit. Pamja përfundimtare punohet veçmas në U1.
+
+Pas konfigurimit të klinikës, për çdo rrjedhë normale synohen zero rishkrime dhe zero hapa për ta kaluar informacionin nga një modul në tjetrin. Çdo hap manual i mbetur duhet shënuar dhe arsyetuar në provën e pilotit.
+
+### L1 · Laboratori → Financat
+
+- Merr automatikisht faturën nga kanali i konfiguruar, ruaj origjinalin privatisht dhe nxirr furnitorin, numrin, datën, monedhën, rreshtat dhe totalin. Lidh porositë me referencë të saktë. Kur përputhja është e plotë dhe e verifikuar, rakordo automatikisht kostot ekzistuese dhe regjistro vetëm kostot e reja të identifikuara qartë.
+- Fatura e ardhur krijon ose përditëson detyrimin ndaj laboratorit. Vetëm pagesa e konfirmuar prek arkën. Faturimi i pacientit dhe zbritjet e doktorit ndjekin rregullat e miratuara veçmas.
+- Provë: punë ekzistuese 80 €, punë e re 40 €, faturë 120 € e dërguar dy herë. Pa ndërhyrje dalin dy kosto, një faturë, 120 € detyrim dhe zero dalje cash. Kur paguhet me transfertë, detyrimi bëhet zero dhe arka mbetet e pandryshuar.
+
+### L2 · Skaneri → Kartela e pacientit
+
+- Nga burimi i verifikuar, përdor kodin unik të porosisë brenda klinikës. Ruaj origjinalin privatisht, lidhe me pacientin dhe vizitën përkatëse, njofto doktorin dhe ofro hapjen direkt. Pa shkarkim, riemërtim ose ngarkim manual.
+- Provë: dy pacientë me të njëjtin emër, dy klinika, një kod i vlefshëm. Vetëm kartela e duhur merr dokumentin një herë. Pa kod ose me të dhëna kundërthënëse, asnjë kartelë nuk ndryshon derisa stafi të verifikojë lidhjen.
+
+### Q1 / U1 / R1 · Prova e një dite pune
+
+- Një listë “Për verifikim” për paqartësitë. Shfaq arsyen, dokumentin burimor dhe veprimin e propozuar. Pas konfirmimit vazhdo automatikisht. Regjistro historikun dhe lejo korrigjim të gjurmueshëm.
+- Në ndërprerje rrjeti riprovo pa dublikuar dokumente, kosto ose njoftime. Shfaq gabimet e pazgjidhura. Krahaso dokumentet e marra me ato të përfunduara dhe në pritje.
+- Provo takimin, vizitën, dokumentet, laboratorin, pagesën, kreditin, raportin e doktorit, kujtesat dhe mbylljen e arkës në telefon e kompjuter. Mat hapat manualë dhe regjistrimet e përsëritura. Çdo kalim rutinë që kërkon kopjim ose rishkrim mbetet pengesë për pilotin.

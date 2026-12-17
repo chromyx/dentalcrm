@@ -7,7 +7,7 @@ Travel (flights, hotels) attaches to a visit in step D3.
 """
 
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -18,6 +18,9 @@ from apps.quotations import totals as calc
 
 
 class Visit(ArchivableModel, SampleDataMixin):
+    registration_key = models.CharField(max_length=36, null=True, unique=True, editable=False)
+    registration_digest = models.CharField(max_length=64, blank=True, editable=False)
+
     class Pricing(models.TextChoices):  # the money side, apart from the clinical status (Klinika v2, 2026-12-12)
         AWAITING = "awaiting", _("Awaiting pricing")
         CONFIRMED = "confirmed", _("Total confirmed")
@@ -51,6 +54,9 @@ class Visit(ArchivableModel, SampleDataMixin):
                                        help_text=_("One price for all the treatments of the visit, instead of a price per treatment."))
     priced_at = models.DateTimeField(_("total confirmed"), null=True, blank=True)
     done_at = models.DateTimeField(null=True, blank=True)
+    # K1a: the phase of an optional treatment plan this visit belongs to (one phase at most, so never counted twice)
+    phase = models.ForeignKey("visits.PlanPhase", null=True, blank=True, on_delete=models.SET_NULL, related_name="visits",
+                              verbose_name=_("plan phase"))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -61,6 +67,33 @@ class Visit(ArchivableModel, SampleDataMixin):
 
     def __str__(self):
         return f"{self.person} – {self.label}"
+
+    def save(self, *args, **kwargs):
+        # K1a recheck: only the plan's own actions (update_fields with "phase") change the phase, so saving a visit
+        # loaded before a link or a removal (mark_done, save_visit, Klinika) never undoes it nor brings it back
+        if kwargs.get("update_fields") is None and not kwargs.get("force_insert") and not self._state.adding:
+            kwargs["update_fields"] = [f.name for f in self._meta.concrete_fields if not f.primary_key and f.name != "phase"]
+            self.phase_id = type(self)._base_manager.filter(pk=self.pk).values_list("phase_id", flat=True).first()
+        super().save(*args, **kwargs)
+
+    def _reminders(self):
+        """Klinika's reminders about this visit (the check-up and "pays the rest by"), archived ones too."""
+        from apps.people.models import FollowUp
+
+        return FollowUp.all_objects.filter(rule_key__in=[f"klinika:{self.pk}", f"klinika-pay:{self.pk}"])
+
+    @transaction.atomic
+    def archive(self):
+        """Removing a visit takes its reminders off the patient's file, Klinika and the calendar with it."""
+        super().archive()
+        for reminder in self._reminders():
+            reminder.archive()
+
+    @transaction.atomic
+    def restore(self):
+        super().restore()
+        for reminder in self._reminders():
+            reminder.restore()
 
     @property
     def label(self):
@@ -153,6 +186,15 @@ class VisitItem(models.Model):
     def __str__(self):
         return f"{self.quantity} × {self.name}"
 
+    def delete(self, *args, **kwargs):
+        """L1 review: a line added to the bill from a recorded cost stays (deleting it would leave the cost charged
+        nowhere, or charged twice when added again)."""
+        from django.core.exceptions import ValidationError
+
+        if self.pk and type(self).objects.filter(pk=self.pk, cost__isnull=False).exists():
+            raise ValidationError(_("“%(name)s” was added from a recorded cost: it stays on the bill.") % {"name": self.name})
+        return super().delete(*args, **kwargs)
+
     @property
     def amount(self):
         return calc.line_amount(self, self.visit.currency)
@@ -191,6 +233,9 @@ class Appointment(models.Model):
     starts_at = models.DateTimeField(_("date and time"))
     duration_minutes = models.PositiveSmallIntegerField(_("duration (minutes)"), default=60, validators=[MinValueValidator(5)])
     what = models.CharField(_("what"), max_length=200, blank=True, help_text=_("e.g. Implants, Check, Crowns fitting"))
+    # K1b: the chair (room); with the visit's doctor and the patient, no two planned appointments overlap on it
+    chair = models.ForeignKey("clinic.Chair", null=True, blank=True, on_delete=models.PROTECT, related_name="appointments",
+                              verbose_name=_("chair"))
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PLANNED, db_index=True)
     notes = models.CharField(_("note"), max_length=250, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -209,3 +254,44 @@ class Appointment(models.Model):
         from datetime import timedelta
 
         return self.starts_at + timedelta(minutes=self.duration_minutes)
+
+
+class TreatmentPlan(models.Model):
+    """K1a: an optional treatment plan for one patient, in phases, each delivered by one or more of the patient's
+    visits. It holds no price and makes no charge: its money is read from its visits (finance.services.visit_money)."""
+
+    person = models.ForeignKey("people.Person", on_delete=models.PROTECT, related_name="treatment_plans")
+    title = models.CharField(_("title"), max_length=200)
+    request_key = models.CharField(max_length=64, null=True, blank=True, unique=True)  # one page press, saved once
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("treatment plan")
+        verbose_name_plural = _("treatment plans")
+
+    def __str__(self):
+        return self.title
+
+
+class PlanPhase(models.Model):
+    """One phase of a treatment plan. Its status is set by hand only (never by a booking, payment or import)."""
+
+    class Status(models.TextChoices):
+        PROPOSED = "proposed", _("Proposed")
+        ACCEPTED = "accepted", _("Accepted")
+        COMPLETED = "completed", _("Completed")
+
+    plan = models.ForeignKey(TreatmentPlan, on_delete=models.CASCADE, related_name="phases")
+    title = models.CharField(_("phase"), max_length=200)
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PROPOSED)
+    order = models.PositiveSmallIntegerField(default=0)
+    request_key = models.CharField(max_length=64, null=True, blank=True, unique=True)  # one "+ Phase" press, saved once
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = _("plan phase")
+        verbose_name_plural = _("plan phases")
+
+    def __str__(self):
+        return self.title

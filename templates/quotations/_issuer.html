@@ -1,0 +1,2 @@
+{% if paper.sheet %}<div class="brand-strip"><img src="{{ logo }}" alt="{{ clinic.name }}"></div>{% elif logo %}<img src="{{ logo }}" alt="{{ clinic.name }}">{% endif %}
+<div class="issuer">{% if paper.issuer %}<strong>{{ paper.issuer }}</strong>{% endif %}{% if paper.nipt %}<div>NIPT {{ paper.nipt }}</div>{% endif %}</div>

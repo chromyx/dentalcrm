@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Reception queue" %}{% endblock %}
+{% block mobile_title %}{% translate "Reception queue" %}{% endblock %}
+{% block content %}
+{% if quote_tasks %}<a class="btn" href="{% url 'clinic:quote_queue' %}">{% translate "Quotation follow-ups" %}</a>{% endif %}
+<a href="{% url 'clinic:replies' %}">← {% translate "WhatsApp replies" %}</a>
+<h1>{% translate "Reception queue" %}</h1>
+<a class="btn" href="{% url 'clinic:waitlist' %}">{% translate "Waiting list" %}</a>
+<p><a class="btn{% if not history %} primary{% endif %}" href="?show=open">{% translate "Open requests" %}</a>
+<a class="btn{% if history %} primary{% endif %}" href="?show=closed">{% translate "Closed requests" %}</a></p>
+{% if not history %}<p>{% translate "Proposals hold no slot and send no message. Confirm the decision with the patient." %}</p>{% endif %}
+{% for t in page %}
+<article class="card">
+<h2><a href="{% url 'people:detail' t.person_id %}">{{ t.person.display_name }}</a></h2>
+<p>{% translate "Original appointment" %} · {{ t.original_start|date:"d.m.Y H:i" }}
+{% if t.owner %} · {{ t.owner.get_full_name|default:t.owner.username }}{% endif %}</p>
+{% if history %}<strong>{{ t.result }} · {{ t.closed_at|date:"d.m.Y H:i" }}</strong>
+{% else %}
+<p{% if t.overdue %} class="danger-text"{% endif %}>{% translate "Follow up by" %} {{ t.due_at|date:"d.m.Y H:i" }}{% if t.overdue %} · {% translate "overdue" %}{% endif %}</p>
+{% if t.stale %}<p class="danger-text">{% translate "Original booking has changed or expired" %}</p>
+{% elif t.proposed_at %}<p><strong>{% translate "Proposed time" %} · {{ t.proposed_at|date:"d.m.Y H:i" }}</strong></p>{% endif %}
+<form method="post" action="{% url 'clinic:reception_update' t.pk %}">{% csrf_token %}
+<input type="hidden" name="revision" value="{{ t.revision }}"><input type="hidden" name="slot" value="{{ t.slot_version }}">
+{% if t.available %}<button class="btn primary" name="action" value="claim">{% translate "Claim request" %}</button>
+{% elif t.mine %}
+{% if t.stale %}<button class="btn" name="action" value="stale">{% translate "Close outdated request" %}</button>
+{% else %}
+{% if t.person.phone %}<p><a class="btn" href="tel:{{ t.person.phone|urlencode }}">{% translate "Call patient" %} · {{ t.person.phone }}</a></p>{% endif %}
+<label>{% translate "Callback or proposed appointment" %}<br><input type="datetime-local" name="when" style="max-width:100%"></label>
+<p><button class="btn" name="action" value="callback">{% translate "Schedule callback" %}</button>
+<button class="btn" name="action" value="offer">{% translate "Save proposed time" %}</button></p>
+<details><summary>{% translate "Record patient decision" %}</summary>
+<p><label><input type="checkbox" name="confirmed" value="yes"> {% translate "The patient confirmed this decision" %}</label></p>
+{% if t.proposed_at %}<button class="btn primary" name="action" value="move">{% translate "Confirm new time" %} · {{ t.proposed_at|date:"d.m.Y H:i" }}</button>{% endif %}
+<button class="btn" name="action" value="keep">{% translate "Keep original time" %}</button>
+<button class="btn danger-text" name="action" value="cancel">{% translate "Confirm cancellation" %}</button></details>
+{% endif %}
+<p><button class="btn" name="action" value="release">{% translate "Return to queue" %}</button></p>
+{% endif %}</form>
+{% endif %}
+<details><summary>{% translate "Request history" %} ({{ t.log|length }})</summary>
+{% for e in t.log %}<p class="small">{{ e.at|date:"d.m.Y H:i" }} · {{ e.label }}{% if e.target %} → {{ e.target|date:"d.m.Y H:i" }}{% endif %}{% if e.actor %} · {{ e.actor }}{% endif %}</p>{% endfor %}</details>
+</article>
+{% empty %}<p>{% translate "No requests in this list." %}</p>{% endfor %}
+{% if page.has_previous %}<a class="btn" href="?show={{ history|yesno:'closed,open' }}&amp;page={{ page.previous_page_number }}">←</a>{% endif %}
+{% if page.has_next %}<a class="btn" href="?show={{ history|yesno:'closed,open' }}&amp;page={{ page.next_page_number }}">→</a>{% endif %}
+{% endblock %}

@@ -45,7 +45,11 @@ def current_keys(person):
     if any(v.status == Visit.Status.DONE for v in visits) and not open_visits:
         keys.add("treatment_done")
 
-    for e in Expense.objects.filter(person=person, category__in=["flight", "hotel"]).exclude(status=Expense.Status.CANCELLED):
+    from apps.core import modules
+
+    on = modules.enabled()  # P2c: travel and preventiv tags only while that module is in the plan; they return with it
+    trips = Expense.objects.filter(person=person, category__in=["flight", "hotel"]).exclude(status=Expense.Status.CANCELLED)
+    for e in trips if "travel" in on else trips.none():
         ends = e.ends_at or e.starts_at
         if (ends and ends >= now) or (not ends and e.date >= today):
             keys.add("flight_booked" if e.category == "flight" else "hotel_booked")
@@ -54,7 +58,7 @@ def current_keys(person):
         keys.add("video_booked")
 
     statuses = set()
-    for quotation in person.quotations.prefetch_related("versions"):
+    for quotation in person.quotations.prefetch_related("versions") if "preventiva" in on else []:
         current = max(quotation.versions.all(), key=lambda v: v.version_no, default=None)
         if current:
             statuses.add(current.status)

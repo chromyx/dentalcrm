@@ -1,35 +1,53 @@
 {% extends "base.html" %}
 {% load i18n money %}
 {% block title %}{% translate "Lab bill" %}{% endblock %}
+{% block mobile_title %}{% translate "Lab bill" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'finance:costs' %}">← {% translate "Clinic costs" %}</a></p>
 <h1>{% translate "Lab bill" %}</h1>
 <form method="post" enctype="multipart/form-data" class="form card">
   {% csrf_token %}
-  <p class="muted small">{% translate "The lab's monthly bill as a PDF. The CRM reads its lines; you check each one, then save them as clinic costs. Nothing is saved before you press Save." %}</p>
+  <p class="muted small">{% translate "The lab's monthly bill as a PDF, kept private. Each line is matched to the costs already recorded: link it, make it a new cost or leave it out. Nothing is saved before you confirm, and a bill is confirmed once." %}</p>
   <input type="file" name="pdf" accept="application/pdf" required>
   <button class="btn" type="submit">{% translate "Read the bill" %}</button>
 </form>
 {% if pending %}
-<form method="post" class="form card">
-  {% csrf_token %}<input type="hidden" name="action" value="save">
-  <h2>{% translate "Check the lines" %}</h2>
+<form method="post" class="form card" id="bill-check">
+  {% csrf_token %}
+  <h2>{% translate "Check the bill" %}</h2>
+  <div class="qb-head">
+    <label>{% translate "Supplier" %}<input name="supplier" value="{{ pending.supplier }}" required></label>
+    <label>{% translate "Invoice number" %}<input name="number" value="{{ pending.number }}" required></label>
+    <label>{% translate "Bill date" %}<input type="date" name="bill_date" value="{{ pending.date }}" required></label>
+    <label>{% translate "Currency" %}<select name="currency"><option value="ALL"{% if pending.currency == "ALL" %} selected{% endif %}>Lek</option><option value="EUR"{% if pending.currency == "EUR" %} selected{% endif %}>EUR</option></select></label>
+    <label>{% translate "Bill total" %}<input name="total" value="{{ pending.total }}" inputmode="decimal"></label>
+    <label>{% translate "Type for new costs" %}<input name="kind" value="{{ pending.kind|default:_('Dental lab') }}"></label>
+  </div>
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Work" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Work" %}</th><th>{% translate "Reference" %}</th><th class="num">{% translate "Amount" %}</th><th>{% translate "This line is" %}</th></tr></thead>
     <tbody>{% for r in lines %}
       <tr><td><input type="date" name="date" value="{{ r.date }}"></td><td><input name="description" value="{{ r.description }}" style="width:100%"></td>
-        <td class="num"><input name="amount" value="{{ r.amount }}" inputmode="decimal" style="max-width:120px"></td></tr>
+        <td><input name="reference" value="{{ r.reference }}" style="max-width:110px"></td>
+        <td class="num"><input name="amount" value="{{ r.amount }}" inputmode="decimal" style="max-width:120px"></td>
+        <td><select name="choice">
+          <option value=""{% if not r.choice %} selected{% endif %}>— {% translate "choose" %} —</option>
+          {% for value, c in r.targets %}<option value="{{ value }}"{% if r.choice == value %} selected{% endif %}>{% translate "Existing" %}: {% if c.person %}{{ c.person.display_name }} · {% endif %}{{ c.date|date:"d.m.Y" }} · {{ c.amount }} {{ c.currency }}{% if c.reference %} · {{ c.reference }}{% endif %}{% if c.status == "planned" %} ({% translate "not paid yet" %}){% endif %}</option>{% endfor %}
+          <option value="new"{% if r.choice == "new" %} selected{% endif %}>{% translate "New cost (not paid yet)" %}</option>
+          <option value="skip"{% if r.choice == "skip" %} selected{% endif %}>{% translate "Leave out" %}</option>
+        </select>{% if r.warning %}<div class="error small">{{ r.warning }}</div>{% endif %}</td></tr>
+    {% endfor %}
+    {% for x in blank %}
+      <tr><td><input type="date" name="date"></td><td><input name="description" style="width:100%"></td><td><input name="reference" style="max-width:110px"></td>
+        <td class="num"><input name="amount" inputmode="decimal" style="max-width:120px"></td>
+        <td><select name="choice"><option value="new">{% translate "New cost (not paid yet)" %}</option><option value="skip">{% translate "Leave out" %}</option></select></td></tr>
     {% endfor %}</tbody>
   </table></div>
-  <p>{% translate "Sum of the lines read" %}: <strong>{{ sum }}</strong>{% if total is not None %} · {% translate "Bill total" %}: <strong>{{ total }}</strong>
+  <p>{% translate "Lines counted" %}: <strong>{{ sum }}</strong>{% if total is not None %} · {% translate "Bill total" %}: <strong>{{ total }}</strong>
     {% if total != sum %}<span class="error">{% translate "The lines don't add up to the bill's total: check them." %}</span>{% else %}✓{% endif %}{% endif %}</p>
-  <div class="qb-head">
-    <label>{% translate "Bill date" %}<input type="date" name="bill_date" required></label>
-    <label>{% translate "Type" %}<input name="kind" value="{% translate 'Dental lab' %}"></label>
-    <label>{% translate "Currency" %}<select name="currency"><option value="ALL">Lek</option><option value="EUR">EUR</option></select></label>
-  </div>
-  <label class="qb-check"><input type="checkbox" name="one_cost"> {% translate "One cost for the whole bill (instead of one per line)" %}</label>
-  <p><button class="btn primary" type="submit">{% translate "Save as clinic costs" %}</button></p>
+  <p class="muted small">{% translate "Only the lines are counted as costs, never the total as well. Linking changes nothing on the cost: it stays paid or unpaid as it was." %}</p>
+  {% if total is not None and total != sum %}<label class="qb-check"><input type="checkbox" name="accept"> {% translate "I checked the difference" %}</label>{% endif %}
+  <p class="actions"><button class="btn" type="submit" name="action" value="match">{% translate "Match again" %}</button>
+    <button class="btn primary" type="submit" name="action" value="save">{% translate "Confirm the bill" %}</button></p>
 </form>
 {% endif %}
 {% endblock %}

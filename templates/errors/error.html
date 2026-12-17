@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ code }} · {{ clinic.name|default:"DREAM DENTAL CLINIC" }}</title>
+  <title>{{ code }} · Kartela</title>
   <style>
     body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f5f7f8; color: #0f2a28; margin: 0; padding: 16px; }
     main { max-width: 420px; margin: 12vh auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; text-align: center; }
@@ -14,9 +14,9 @@
 </head>
 <body>
 <main>
-  <h1>{% if code == 404 %}{% translate "Page not found" %}{% elif ask_admin %}{% translate "Ask an administrator" %}{% elif code == 403 %}{% translate "Not allowed" %}{% elif code == 400 %}{% translate "Something in the request was wrong" %}{% else %}{% translate "Something went wrong" %}{% endif %}</h1>
-  <p>{% if code == 500 %}{% translate "The problem was recorded. If you were saving something, check whether it was saved, then try again." %}{% elif code == 404 %}{% translate "The page doesn't exist, or the record was archived." %}{% elif ask_admin %}{% translate "This patient or page is handled by an administrator (Admin or Owner). If you need it, ask one of them." %}{% elif expired %}{% translate "This page was open for a long time, so for safety nothing was saved. Go back, reload the page, and do it again." %}{% else %}{% translate "Go back and try again." %}{% endif %}</p>
-  <a href="/">{% if ask_admin %}{% translate "Back to Klinika" %}{% else %}{% translate "Back to Today" %}{% endif %}</a>
+  <h1>{% if code == 404 %}{% translate "Page not found" %}{% elif not_in_plan %}{% translate "Not in this clinic's plan" %}{% elif switched_off %}{% translate "Switched off by the clinic" %}{% elif ask_admin %}{% translate "Ask an administrator" %}{% elif code == 403 %}{% translate "Not allowed" %}{% elif code == 400 %}{% translate "Something in the request was wrong" %}{% else %}{% translate "Something went wrong" %}{% endif %}</h1>
+  <p>{% if code == 500 %}{% translate "The problem was recorded. If you were saving something, check whether it was saved, then try again." %}{% elif code == 404 %}{% translate "The page doesn't exist, or the record was archived." %}{% elif not_in_plan %}{% translate "This part is not in your Kartela plan. Nothing was deleted: it comes back as it was when the plan includes it again." %}{% elif switched_off %}{% translate "The clinic does not use this part now. Nothing was deleted: it comes back as it was when the Owner switches it on again in Settings → Features." %}{% elif ask_admin %}{% translate "This patient or page is handled by an administrator (Admin or Owner). If you need it, ask one of them." %}{% elif expired %}{% translate "This page was open for a long time, so for safety nothing was saved. Go back, reload the page, and do it again." %}{% else %}{% translate "Go back and try again." %}{% endif %}</p>
+  <a href="/">{% if ask_admin or not_in_plan or switched_off %}{% translate "Back to Klinika" %}{% else %}{% translate "Back to Today" %}{% endif %}</a>
 </main>
 </body>
 </html>

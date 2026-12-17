@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Messages" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a> · <a href="{% url 'clinic:messages' %}">{% translate "Messages sent and waiting" %}</a></p>
+<h1>{% translate "Messages" %}</h1>
+<p class="muted">{% translate "Appointment confirmations and reminders, after-treatment messages, check-ups and payment reminders, sent by themselves only to patients who agreed (patient file → Details → Edit), in their language. No treatment or diagnosis is ever written." %}</p>
+{% if not live %}<p><strong>{% translate "Test mode: no message leaves the CRM (MESSAGES_LIVE is off on this server)." %}</strong></p>{% endif %}
+{% if not clinic.phone %}<div class="error">{% translate "Add the clinic's phone in Settings → Clinic details: the messages tell patients to contact it." %}</div>{% endif %}
+
+<form method="post" class="form card">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+  {% for field in form %}
+    <div class="field{% if field.field.widget.input_type == 'checkbox' %} check{% endif %}">
+      {% if field.field.widget.input_type == 'checkbox' %}<label>{{ field }} {{ field.label|capfirst }}</label>
+      {% else %}<label for="{{ field.id_for_label }}">{{ field.label|capfirst }}</label>{{ field }}{% endif %}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn primary" type="submit">{% translate "Save" %}</button>
+</form>
+<p class="muted small">{% translate "WhatsApp also needs the number and templates in Settings → WhatsApp. E-mail uses the server's mail settings. SMS has no real provider yet: it works only in test mode." %}</p>
+{% endblock %}

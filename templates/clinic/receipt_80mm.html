@@ -23,11 +23,17 @@
   .screen { margin: 16px auto; text-align: center; }
   .screen button { font: inherit; font-size: 15px; padding: 10px 18px; }
   @media print { .screen { display: none; } }
+  .name {letter-spacing:.02em;overflow-wrap:anywhere}
+  .grand td {border-block:2px solid #000;padding:6px 0;font-size:15px;font-weight:bold}
+  td {overflow-wrap:anywhere}
+  .num {white-space:nowrap}
+  tr {break-inside:avoid}
+  .signature {margin:10px auto 0;font-size:12px;letter-spacing:2px;font-weight:bold}
 </style>
 </head>
 <body>
   <div class="c">
-    {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ clinic.name }}">{% else %}<div class="name">{{ clinic.name }}</div>{% endif %}
+    {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ clinic.name }}">{% endif %}<div class="name">{{ clinic.name }}</div>
     {% if clinic.tax_id %}<div class="small">NIPT: {{ clinic.tax_id }}</div>{% endif %}
     {% if clinic.address %}<div class="small">{{ clinic.address|linebreaksbr }}</div>{% endif %}
     {% if clinic.phone %}<div class="small">Tel: {{ clinic.phone }}</div>{% endif %}
@@ -59,6 +65,7 @@
   <div class="c small">{% translate "Scan to see this receipt on your phone" %}</div>
   {% if receipt.nivf %}<div class="c small">NIVF: {{ receipt.nivf }}</div>{% endif %}
   <div class="c" style="margin-top:6px"><strong>{% translate "Thank you!" %}</strong></div>
+  <div class="c signature">kartela</div>
   <div class="screen"><button type="button" onclick="window.print()">🖨 {% translate "Print" %}</button></div>
 </body>
 </html>

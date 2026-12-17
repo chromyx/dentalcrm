@@ -1,0 +1,6 @@
+{% load i18n %}<div class="field{% if field.field.widget.input_type == 'checkbox' %} check{% endif %}" data-field="{{ field.name }}">
+  <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if not field.field.required and field.field.widget.input_type != 'checkbox' %} <span class="muted">({% translate "optional" %})</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+  {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+</div>

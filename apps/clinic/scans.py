@@ -1,0 +1,332 @@
+"""L2 · scanner → patient chart → doctor (../Kartela_L2_scanner.md, ROADMAP_pilot_gates.md).
+
+A visit orders a scan (`new_order`): an opaque code of this clinic, e.g. DRM-7K4QX9MB-T (prefix, 8 random letters
+or digits, a check character over both), linked to the patient, the visit and the doctor. The lab writes the code on
+its delivery (subject, text or file name). A scan e-mail is filed only when everything is exact:
+- the source: a scan address of Settings → Lab mailbox, the top Authentication-Results line from the configured
+  receiving server with dmarc=pass for the sender's domain (finance.bill_intake.aligned);
+- exactly one code, of this clinic (prefix), valid (check character), of an open order;
+- at least one file that can be kept (PDF, JPEG, PNG; others are named, never lost silently), each one whole: a file or
+  an e-mail cut off on the way waits, and the full one sent again with the same code is filed and closes it (ID7).
+Then, under the patient's and the order's locks, each file goes into the patient's Documents → X-rays and scans on
+that visit, byte for byte (documents.services.store), the order is received and its doctor sees it once on Klinika.
+Never by a name or a phone number, never a new patient, a finished visit, an appointment, a charge or a bill.
+Anything else waits in Klinika → Lab scans with the reason; nothing reaches a chart until a person links it. Bills are
+told apart before this (apps/clinic/lab.py, finance.bill_intake) and never come here."""
+
+import re
+import secrets
+
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from apps.finance.bill_intake import NO_ID, _keep, aligned, content_hash
+from apps.finance.models import lock_message
+
+from .models import LabMailbox, ScanIntake, ScanOrder
+
+ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L: read aloud or typed without mistakes
+CODE = re.compile(r"(?<![A-Z0-9])([A-Z]{2,5})-([A-Z0-9]{8})-([A-Z0-9])(?![A-Z0-9])")
+KEPT = (b"%PDF-", b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")
+
+
+def _check(prefix, body):
+    return ALPHABET[sum((i + 1) * (ALPHABET.index(c) if c in ALPHABET else 37) for i, c in enumerate(prefix + body))
+                    % len(ALPHABET)]
+
+
+def valid(prefix, body, check):
+    return all(c in ALPHABET for c in body) and _check(prefix, body) == check
+
+
+@transaction.atomic
+def new_order(visit, doctor=None, user=None):
+    """Order a scan for a visit: a new code each time (several scans of one visit are several orders)."""
+    box = LabMailbox.get()
+    if not box.scans_ready:
+        raise ValidationError(_("Set up scan orders first: Settings → Lab mailbox (scan addresses and code prefix)."))
+    prefix = box.scan_prefix.strip().upper()
+    for _attempt in range(5):
+        body = "".join(secrets.choice(ALPHABET) for _ in range(8))
+        try:
+            with transaction.atomic():
+                return ScanOrder.objects.create(code=f"{prefix}-{body}-{_check(prefix, body)}", person=visit.person,
+                                                visit=visit, doctor=doctor or visit.doctor, created_by=user)
+        except IntegrityError:  # the same code drawn twice: draw again
+            continue
+    raise ValidationError(_("No free order code: try again."))
+
+
+@transaction.atomic
+def cancel_order(order):
+    order = ScanOrder.objects.select_for_update().get(pk=order.pk)
+    if order.status == ScanOrder.Status.OPEN:
+        order.status = ScanOrder.Status.CANCELLED
+        order.save()
+    return order
+
+
+def _texts(msg, subject):
+    out = [subject]
+    for part in msg.walk():
+        if part.is_multipart():
+            continue
+        if part.get_filename():
+            out.append(part.get_filename())
+        elif part.get_content_type() == "text/plain":
+            out.append((part.get_payload(decode=True) or b"").decode(part.get_content_charset() or "utf-8", "replace"))
+    return " ".join(out).upper()
+
+
+def _files(msg):
+    kept, skipped = [], []
+    for part in msg.walk():
+        name = part.get_filename()
+        if part.is_multipart() or not name:
+            continue
+        data = part.get_payload(decode=True) or b""
+        (kept if data.startswith(KEPT) else skipped).append((name, data))
+    return kept, [name for name, _data in skipped]
+
+
+def _cut(data):
+    """True when the file's own end is missing. Not by opening it: WeasyPrint lets Pillow open half an image."""
+    if data.startswith(b"%PDF-"):
+        return b"%%EOF" not in data[-2048:]
+    if data.startswith(b"\x89PNG"):
+        return b"IEND\xaeB`\x82" not in data
+    return data.rfind(b"\xff\xd9") < data.rfind(b"\xff\xda")  # JPEG: an end after the start of the (last) picture
+
+
+def _incomplete(msg, kept):
+    """The names of the files that did not arrive whole; every name when the e-mail itself ends in the middle."""
+    from email import errors
+
+    broken = (errors.CloseBoundaryNotFoundDefect, errors.InvalidBase64PaddingDefect, errors.InvalidBase64LengthDefect)
+    if any(isinstance(d, broken) for part in msg.walk() for d in part.defects):
+        return [name for name, _data in kept]
+    return [name for name, data in kept if _cut(data)]
+
+
+def kept_files(intake):
+    """[(name, bytes)] of a scan e-mail, to look at while it waits."""
+    return _files(_message(intake))[0]
+
+
+def receive(raw, msg, message_id, sender, subject):
+    """One scan e-mail (inside the mailbox's transaction): the same Message-ID one delivery at a time, kept once by its
+    Message-ID and attachment contents, then filed or held. Returns the ScanIntake, or None for the same e-mail
+    again. The same Message-ID with other contents, or no Message-ID, waits for a person."""
+    digest = content_hash(msg)
+    lock_message(message_id)
+    if ScanIntake.objects.filter(message_id=message_id, content_hash=digest).exists():
+        return None
+    earlier = ScanIntake.objects.filter(message_id=message_id).exists()
+    try:
+        with transaction.atomic():
+            intake = ScanIntake.objects.create(message_id=message_id, content_hash=digest, sender=sender[:200],
+                                               subject=subject[:300])
+    except IntegrityError:
+        return None
+    intake.original.name = _keep("lab-mail", raw, ".eml")
+    intake.files, intake.mentions = len(_files(msg)[0]), mentions(msg, subject)
+    if earlier:
+        return _hold(intake, "resent", message_id)
+    if message_id.startswith(NO_ID):
+        return _hold(intake, "noid")
+    return process(intake)
+
+
+def _hold(intake, reason, detail=""):
+    intake.status, intake.reason, intake.detail = ScanIntake.Status.REVIEW, reason, str(detail)[:300]
+    intake.save()
+    return intake
+
+
+def _message(intake):
+    import email
+
+    from apps.core.storage import private_storage
+
+    with private_storage().open(intake.original.name, "rb") as fh:
+        return email.message_from_bytes(fh.read())
+
+
+# ---------- who may see what waits ----------
+
+def _plain(text):
+    return re.sub(r"[^A-Z0-9]", "", text.upper())
+
+
+def mentions(msg, subject):
+    """The codes of this clinic's orders named anywhere in an e-mail (subject, text, HTML, file names), however the dashes
+    were typed. Kept when it arrives: filing may stop before an order is matched, and who may look depends on them."""
+    html = [(p.get_payload(decode=True) or b"").decode(p.get_content_charset() or "utf-8", "replace")
+            for p in msg.walk() if p.get_content_type() == "text/html" and not p.get_filename()]
+    text = _plain(" ".join([_texts(msg, subject), *html]))
+    return [code for code in ScanOrder.objects.values_list("code", flat=True) if _plain(code) in text]
+
+
+def hidden_codes(request):
+    """The orders of patients this login may not see (Owner-only ones, for everybody but the Owner)."""
+    from apps.people.access import visible_people
+
+    seen = visible_people(request, ScanOrder.objects.all(), "person__")
+    return set(ScanOrder.objects.exclude(pk__in=seen.values("pk")).values_list("code", flat=True))
+
+
+def is_hidden(row, hidden):
+    """A scan, bill or failing e-mail that names a hidden order is the Owner's. One that cannot be read is too."""
+    from apps.audit import recorder
+
+    if not hidden:
+        return False
+    if row.mentions is None and getattr(row, "original", None):  # received before this was kept: read it once
+        try:
+            row.mentions = mentions(_message(row), row.subject)
+        except Exception:  # noqa: BLE001 - the original is gone or unreadable: only the Owner looks at it
+            return True
+        with recorder.system():
+            row.save(update_fields=["mentions"])
+    order = getattr(row, "order", None)
+    return row.mentions is None or bool(hidden & set(row.mentions)) or bool(order and order.code in hidden)
+
+
+def _order_for(codes, prefix):
+    """(order, reason, detail) for the codes found in the e-mail."""
+    if not codes:
+        return None, "nocode", ""
+    if len(codes) > 1:
+        return None, "codes", ", ".join("-".join(c) for c in sorted(codes))[:300]
+    code = next(iter(codes))
+    text = "-".join(code)
+    if code[0] != prefix:
+        return None, "clinic", text
+    if not valid(*code):
+        return None, "badcode", text
+    order = ScanOrder.objects.filter(code=text).first()
+    return (order, "", text) if order else (None, "unknown", text)
+
+
+def _hidden():
+    return ValidationError(_("No order has this code."))  # the same answer as for a code that does not exist
+
+
+def process(intake, user=None, order=None, sees=None):
+    """File the kept scan on its order's chart when everything is exact; else hold it. `order` given = a person linked
+    it by hand (Link to an order): the source and the code in the e-mail are then that person's decision. `sees`
+    (a person's action): a check that they may open the order's patient (Owner-only stays the Owner's)."""
+    import hashlib
+
+    from apps.documents.models import Document
+    from apps.documents.services import store
+    from apps.finance import ledger
+
+    box, msg = LabMailbox.get(), _message(intake)
+    if order is None:
+        if not box.scans_ready:
+            return _hold(intake, "off")
+        if not (box.allowed(intake.sender) and aligned(msg, box, intake.sender)):
+            return _hold(intake, "source", intake.sender)
+        order, reason, detail = _order_for({m.groups() for m in CODE.finditer(_texts(msg, intake.subject))},
+                                           box.scan_prefix.strip().upper())
+        if reason:
+            return _hold(intake, reason, detail)
+    if sees is not None and not sees(order.person):
+        raise _hidden()
+    kept, skipped = _files(msg)
+    if not kept:
+        return _hold(intake, "type", ", ".join(skipped))
+    if cut := _incomplete(msg, kept):
+        return _hold(intake, "incomplete", f"{order.code} · {', '.join(cut)}")
+    kept = list({hashlib.sha256(data).hexdigest(): (name, data) for name, data in kept}.items())  # one of each file
+    ledger._lock_person(order.person)  # patient, then order, then the files: the order of visit saves and payments
+    order = ScanOrder.objects.select_for_update().get(pk=order.pk)
+    if order.status != ScanOrder.Status.OPEN:
+        return _hold(intake, "cancelled" if order.status == ScanOrder.Status.CANCELLED else "received", order.code)
+    for sha, _file in sorted(kept):
+        lock_message(f"file:{sha}")  # two deliveries of the same bytes: one after the other
+    known = Document.objects.filter(sha256__in=[sha for sha, _file in kept]).values_list("sha256", flat=True)
+    if known:  # already on a chart (this one, another visit or another patient): never reused, never moved
+        return _hold(intake, "known", ", ".join(name for sha, (name, _data) in kept if sha in set(known)))
+    note = f"From the lab · {order.code}"
+    try:
+        with transaction.atomic():  # all the files or none; only documents made here belong to this scan
+            docs = [store(order.person, SimpleUploadedFile(name, data), Document.Folder.XRAY, visit=order.visit,
+                          notes=note) for _sha, (name, data) in kept]
+            if not all(created for _doc, created in docs):
+                raise ValidationError(_("This file is already on a chart."))
+    except ValidationError as exc:  # a broken image or PDF: nothing on the chart, a person looks at it
+        return _hold(intake, "type", " ".join(exc.messages))
+    docs = [doc for doc, _created in docs]
+    order.status = ScanOrder.Status.RECEIVED
+    order.save()
+    intake.order, intake.status, intake.reason = order, ScanIntake.Status.FILED, ""
+    intake.detail = ", ".join(skipped)[:300]  # files that could not be kept (3D scans…): named, never lost silently
+    intake.resolved_at, intake.resolved_by = timezone.now(), user
+    intake.save()
+    intake.documents.set(docs)
+    for half in ScanIntake.objects.select_for_update().filter(status=ScanIntake.Status.REVIEW, reason="incomplete",
+                                                              detail__startswith=f"{order.code} · ").exclude(pk=intake.pk):
+        half.status, half.resolved_at, half.resolved_by = ScanIntake.Status.DISMISSED, timezone.now(), user
+        half.save()  # the full one arrived: nothing left to check
+    return intake
+
+
+@transaction.atomic
+def retry(intake, user, sees=None):
+    intake = ScanIntake.objects.select_for_update().get(pk=intake.pk)
+    if intake.status != ScanIntake.Status.REVIEW or intake.reason in ("resent", "noid", "unlinked"):
+        return intake
+    return process(intake, user, sees=sees)
+
+
+@transaction.atomic
+def link(intake, code, user, sees=None):
+    """A person checked the scan and links it to an open order of this clinic, by its code."""
+    intake = ScanIntake.objects.select_for_update().get(pk=intake.pk)
+    if intake.status != ScanIntake.Status.REVIEW:
+        return intake
+    order = ScanOrder.objects.filter(code=" ".join((code or "").split()).upper()).first()
+    if order is None:
+        raise _hidden()
+    return process(intake, user, order=order, sees=sees)
+
+
+@transaction.atomic
+def unlink(intake, user, sees=None):
+    """Correction: a filed scan was on the wrong order. The documents this scan made (never one already on the chart)
+    are archived (kept, never deleted), the order waits again and the scan waits for the right order. In the history."""
+    intake = ScanIntake.objects.select_for_update().get(pk=intake.pk)
+    if intake.status != ScanIntake.Status.FILED:
+        return intake
+    if sees is not None and not sees(intake.order.person):
+        raise _hidden()
+    for doc in intake.documents.filter(notes=f"From the lab · {intake.order.code}"):
+        doc.archive()
+    order = ScanOrder.objects.select_for_update().get(pk=intake.order_id)
+    order.status = ScanOrder.Status.OPEN
+    order.save()
+    intake.order, intake.seen_at, intake.resolved_at, intake.resolved_by = None, None, timezone.now(), user
+    intake.documents.clear()
+    return _hold(intake, "unlinked", order.code)
+
+
+@transaction.atomic
+def dismiss(intake, user):
+    intake = ScanIntake.objects.select_for_update().get(pk=intake.pk)
+    if intake.status == ScanIntake.Status.REVIEW:
+        intake.status, intake.resolved_at, intake.resolved_by = ScanIntake.Status.DISMISSED, timezone.now(), user
+        intake.save()
+    return intake
+
+
+def mark_seen(intake, user):
+    """The order's doctor opened the new scan: the notice is gone (shown once)."""
+    if intake.seen_at is None and intake.order and intake.order.doctor and intake.order.doctor.user_id == user.pk:
+        intake.seen_at = timezone.now()
+        intake.save(update_fields=["seen_at"])
+    return intake

@@ -51,7 +51,8 @@ def ics(clinic_name):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DentalCRM//Calendar feed//EN", "CALSCALE:GREGORIAN",
              "METHOD:PUBLISH", f"X-WR-CALNAME:{_text(clinic_name)}", "REFRESH-INTERVAL;VALUE=DURATION:PT15M",
              "X-PUBLISHED-TTL:PT15M"]
-    for key, body in desired_events(conn).items():
+    # P2f: a subscribed calendar keeps its flights and pickups when Travel is off (no new ones can be made meanwhile)
+    for key, body in desired_events(conn, travel=True).items():
         lines += ["BEGIN:VEVENT", f"UID:{key.replace(':', '-')}@dentalcrm", f"DTSTAMP:{stamp}",
                   _when("DTSTART", body["start"]), _when("DTEND", body["end"]), f"SUMMARY:{_text(body['summary'])}"]
         if body.get("description"):

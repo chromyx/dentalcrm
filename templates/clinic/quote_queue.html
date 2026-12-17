@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Quotation follow-ups" %}{% endblock %}
+{% block mobile_title %}{% translate "Quotation follow-ups" %}{% endblock %}
+{% block content %}
+<a href="{% url 'clinic:reception' %}">← {% translate "Reception queue" %}</a>
+<h1>{% translate "Quotation follow-ups" %}</h1>
+<nav class="actions">
+  <a class="btn{% if show == 'due' %} primary{% endif %}" href="?show=due">{% translate "Due" %}</a>
+  <a class="btn{% if show == 'upcoming' %} primary{% endif %}" href="?show=upcoming">{% translate "Upcoming" %}</a>
+  <a class="btn{% if show == 'closed' %} primary{% endif %}" href="?show=closed">{% translate "Closed" %}</a>
+</nav>
+{% if request.user.is_superuser %}
+<p>{% translate "Accepted" %} · {{ accepted }}
+{% for currency, total in collected.items %} · {% translate "Collected" %} {% money total currency %}{% endfor %}</p>
+{% endif %}
+{% for task in page %}
+<article class="card">
+  <h2><a href="{% url 'quotations:version' task.version_id %}">{{ task.version.display_ref }}</a> · {{ task.version.quotation.person.display_name }}</h2>
+  <p>{% translate "Follow up by" %} {{ task.due|date:"d.m.Y" }} · {% blocktranslate with day=task.day %}Day {{ day }}{% endblocktranslate %}
+    {% if task.owner %} · {{ task.owner.get_full_name|default:task.owner.username }}{% endif %}</p>
+  {% if task.expired %}<span class="pill">{% translate "Expired" %}</span>{% endif %}
+  {% if task.outcome %}
+  <p>{{ task.result }} · {{ task.closed_at|date:"d.m.Y H:i" }}</p>
+  {% else %}
+  <form method="post" action="{% url 'clinic:quote_action' task.pk %}">{% csrf_token %}
+    <input type="hidden" name="revision" value="{{ task.revision }}">
+    {% if not task.owner or not task.owner.is_active %}
+    <button class="btn primary" name="action" value="claim">{% translate "Claim request" %}</button>
+    {% elif task.mine %}
+    {% if task.contact %}<p>{{ task.channel|capfirst }} · {{ task.contact }}</p>{% endif %}
+    <div class="actions">
+      {% if task.due <= today %}<button class="btn" name="action" value="no_answer">{% translate "No answer" %}</button>{% endif %}
+      <button class="btn" name="action" value="replied">{% translate "Patient responded" %}</button>
+      <button class="btn" name="action" value="closed">{% translate "Close" %}</button>
+      <button class="btn" name="action" value="release">{% translate "Return to queue" %}</button>
+    </div>
+    <p><input type="date" name="due" aria-label="{% translate 'Due' %}"> <button class="btn" name="action" value="defer">{% translate "Defer" %}</button></p>
+    {% endif %}
+  </form>
+  {% endif %}
+</article>
+{% empty %}<p>{% translate "No requests in this list." %}</p>{% endfor %}
+{% if page.has_previous %}<a class="btn" href="?show={{ show|urlencode }}&amp;page={{ page.previous_page_number }}">←</a>{% endif %}
+{% if page.has_next %}<a class="btn" href="?show={{ show|urlencode }}&amp;page={{ page.next_page_number }}">→</a>{% endif %}
+{% endblock %}

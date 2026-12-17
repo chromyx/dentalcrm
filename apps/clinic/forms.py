@@ -14,7 +14,7 @@ from apps.quotations.services import parse_teeth
 
 from apps.core import secrets as crypto
 
-from .models import Doctor, Receipt, LabMailbox, WhatsAppSettings
+from .models import Doctor, LabMailbox, MessagingSettings, Receipt, WhatsAppSettings
 
 PHOTO_FOLDERS = [("xray", gettext_lazy("X-ray")), ("before", gettext_lazy("Photo before")),
                  ("after", gettext_lazy("Photo after"))]
@@ -32,18 +32,46 @@ class WhatsAppForm(forms.ModelForm):
 
     class Meta:
         model = WhatsAppSettings
-        fields = ["active", "phone_number_id", "checkup_template", "payment_template", "language"]
-
-    def clean(self):
-        data = super().clean()
-        if data.get("active") and not (data.get("phone_number_id") and (data.get("token") or self.instance.token_encrypted)):
-            raise forms.ValidationError(_("Fill in the phone number ID and the access token before switching it on."))
-        return data
+        fields = ["phone_number_id", "wait_template", "confirm_template", "reminder_template", "cancel_template", "aftercare_template",
+                  "checkup_template", "payment_template"]
 
     def save(self, commit=True):
         if self.cleaned_data.get("token"):
             self.instance.token_encrypted = crypto.encrypt(self.cleaned_data["token"].strip())
         return super().save(commit)
+
+
+class MessagingForm(forms.ModelForm):
+    """Settings → Messages (N1)."""
+
+    class Meta:
+        model = MessagingSettings
+        exclude = ["clinic_key"]
+        widgets = {"send_from": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+                   "send_until": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
+
+    def __init__(self, *args, **kwargs):
+        from .quote_queue import pro
+        super().__init__(*args, **kwargs)
+        if not pro():
+            self.fields.pop("quote_tasks", None)
+
+    def clean_time_zone(self):
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+        try:
+            ZoneInfo(self.cleaned_data["time_zone"])
+        except (ZoneInfoNotFoundError, ValueError):
+            raise forms.ValidationError(_("Unknown time zone, e.g. Europe/Tirane or Europe/Rome.")) from None
+        return self.cleaned_data["time_zone"]
+
+    def clean(self):
+        data = super().clean()
+        if data.get("send_from") and data.get("send_until") and data["send_from"] >= data["send_until"]:
+            raise forms.ValidationError(_("“Send until” must be later than “send from”."))
+        if data.get("active") and not any(data.get(c) for c in ("whatsapp", "sms", "email")):
+            raise forms.ValidationError(_("Switch on at least one channel."))
+        return data
 
 
 class LabMailboxForm(forms.ModelForm):
@@ -55,13 +83,22 @@ class LabMailboxForm(forms.ModelForm):
 
     class Meta:
         model = LabMailbox
-        fields = ["active", "host", "username", "senders"]
+        fields = ["active", "host", "username", "senders", "scan_prefix", "bill_senders", "bill_supplier", "trusted_receiver"]
+
+    def clean_scan_prefix(self):
+        prefix = self.cleaned_data.get("scan_prefix", "").strip().upper()
+        if prefix and not (2 <= len(prefix) <= 5 and prefix.isascii() and prefix.isalpha()):
+            raise forms.ValidationError(_("2 to 5 letters (A–Z)."))
+        return prefix
 
     def clean(self):
         data = super().clean()
-        if data.get("active") and not (data.get("username") and data.get("senders")
+        if data.get("active") and not (data.get("username") and (data.get("senders") or data.get("bill_senders"))
                                        and (data.get("password") or self.instance.password_encrypted)):
             raise forms.ValidationError(_("Fill in the address, the app password and the lab's addresses first."))
+        split = lambda text: {a.strip().lower() for a in (text or "").split(",") if a.strip()}  # noqa: E731
+        if split(data.get("senders")) & split(data.get("bill_senders")):  # L1: one address, one route
+            raise forms.ValidationError(_("An address cannot send both scans and bills: use a separate address for bills."))
         return data
 
     def save(self, commit=True):
@@ -80,6 +117,7 @@ class PatientForm(forms.Form):
     phone = forms.CharField(label=gettext_lazy("phone"), max_length=30, required=False,
                             widget=forms.TextInput(attrs={"inputmode": "tel"}))
     allergies = forms.CharField(label=gettext_lazy("allergies"), max_length=500, required=False)
+    consent_whatsapp = forms.BooleanField(label=gettext_lazy("agrees to messages by WhatsApp"), required=False)  # N1
 
     def clean_phone(self):
         return normalize_phone(self.cleaned_data["phone"], region="AL")  # local patients: 069… is Albanian; +39… still works
@@ -154,8 +192,7 @@ def money_ok(amount):
 class PayDebtsForm(forms.Form):
     method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
                                widget=forms.RadioSelect)
-    date = forms.DateField(label=gettext_lazy("paid on"), initial=timezone.localdate, required=False,  # empty = today
-                           widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    # F1c review: no date box. A payment is dated the day it is taken (today); the visit keeps its own service date.
 
 
 def _amount(text):
@@ -264,7 +301,7 @@ class DoctorForm(forms.ModelForm):
 
     class Meta:
         model = Doctor
-        fields = ["name", "active", "order"]
+        fields = ["name", "email", "active", "order"]
 
     def save(self, commit=True):
         if self.cleaned_data.get("new_code"):

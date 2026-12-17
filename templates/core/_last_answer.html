@@ -1,0 +1,2 @@
+{% load i18n %}{% if clinic.last_answer_at %}<p class="small">{% translate "Last answer" %}: {{ clinic.last_answer_at|date:"d.m.Y H:i" }} ({{ clinic.last_answer_at|timesince }})</p>
+{% elif clinic.installation_id %}<p class="small">{% translate "It has never answered as the confirmed installation." %}</p>{% endif %}

@@ -1,29 +1,74 @@
-{% load i18n money %}
+{% load i18n money core_tags %}
 <div class="actions">
   <a class="btn primary" href="{% url 'clinic:register_for' person.pk %}">+ {% translate "New visit" %}</a>
+  <a class="btn" href="{% url 'visits:book' %}?person={{ person.pk }}&amp;next={{ request.path|add:'?tab=visits'|urlencode:'' }}">+ {% translate "New appointment" %}</a>{# Q1: book from the chart, no second search #}
+  <a class="btn" href="{% url 'clinic:waitlist' %}?person={{ person.pk }}">{% translate "Waiting list" %}</a>
   <a class="btn" href="{% url 'visits:create' person.pk %}">+ {% translate "Visit from a preventiv" %}</a>
 </div>
-{% if visit_summary.currencies or visit_summary.awaiting %}
+{% if visit_summary.currencies or visit_summary.awaiting or credit %}
 <div class="card v-summary">
   {% for cur, m in visit_summary.currencies %}
     <div class="v-sum-row"><span class="v-sum-cur">{{ cur }}</span>
-      <span>{% translate "Total confirmed" %} <strong>{% money m.total cur %}</strong></span>
+      <span>{% translate "Done" %} <strong>{% money m.total cur %}</strong></span>
       <span>{% translate "Paid" %} <strong>{% money m.paid cur %}</strong></span>
-      <span class="{% if m.remaining %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.remaining cur %}</strong></span></div>
+      <span class="{% if m.remaining %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.remaining cur %}</strong></span>
+      {% if m.planned %}<span class="muted">{% translate "Planned, not done yet" %} <strong>{% money m.planned cur %}</strong>{% if m.prepaid %} · {% translate "paid ahead" %} {% money m.prepaid cur %}{% endif %}</span>{% endif %}</div>
   {% endfor %}
+  {% for cur, amount in credit.items %}<div class="v-sum-row"><span class="v-sum-cur">{{ cur }}</span>
+    <span>{% translate "Credit, not used yet" %} <strong>{% money amount cur %}</strong></span></div>{% endfor %}
+  {% if approx %}<div class="v-sum-row muted small">{% if approx.total is not None %}≈ {% translate "all currencies together" %}: {% money approx.total approx.currency %}{% else %}{% translate "No approximate total: a rate is missing (never guessed)." %}{% endif %}</div>{% endif %}
   {% if visit_summary.owes %}<div class="v-sum-row"><a class="btn small primary" href="{% url 'clinic:pay_debts' person.pk %}">{% translate "Pay what is owed" %}</a></div>{% endif %}
   {% if visit_summary.awaiting %}<div class="v-sum-row"><span class="pill money-awaiting">{% blocktranslate count n=visit_summary.awaiting %}{{ n }} visit awaiting pricing{% plural %}{{ n }} visits awaiting pricing{% endblocktranslate %}</span></div>{% endif %}
 </div>
 {% endif %}
+{% for pp in phase_plans %}{% with tp=pp.plan %}
+<section class="card k1-plan">
+  <h2>{{ tp.title }} <span class="count">{% blocktranslate with done=pp.done linked=pp.linked %}{{ done }} of {{ linked }} visits done{% endblocktranslate %}</span></h2>
+  <p class="muted small">{% translate "Treatment plan" %} · {% blocktranslate with c=pp.completed n=pp.phases|length %}{{ c }} of {{ n }} phases completed{% endblocktranslate %} ·
+    {% if pp.next %}{% translate "Next" %}: <strong>{{ pp.next.phase }}</strong>{% if pp.next.visit %} — {{ pp.next.visit.label }}{% if pp.next.appointment %} {{ pp.next.appointment.starts_at|date:"d.m.Y H:i" }}{% elif pp.next.visit.date %} {{ pp.next.visit.date|date:"d.m.Y" }}{% endif %}{% else %} — {% translate "link or add a visit" %}{% endif %}{% else %}✓ {% translate "all phases completed" %}{% endif %}</p>
+  {% for cur, m in pp.money %}<div class="v-sum-row"><span class="v-sum-cur">{{ cur }}</span>
+    <span>{% translate "Planned" %} <strong>{% money m.planned cur %}</strong></span>
+    <span>{% translate "Done" %} <strong>{% money m.chargeable cur %}</strong></span>
+    <span>{% translate "Paid" %} <strong>{% money m.paid cur %}</strong></span>
+    <span class="{% if m.left %}danger-text{% endif %}">{% translate "Still to pay" %} <strong>{% money m.left cur %}</strong></span>
+    {% if m.not_done %}<span class="muted">{% translate "Not done yet" %} {% money m.not_done cur %}</span>{% endif %}</div>{% endfor %}
+  {% if pp.awaiting %}<div class="v-sum-row"><span class="pill money-awaiting">{% blocktranslate count n=pp.awaiting %}{{ n }} visit awaiting pricing{% plural %}{{ n }} visits awaiting pricing{% endblocktranslate %}</span></div>{% endif %}
+  {% for ph in pp.phases %}
+    <div class="lead-row k1-phase">
+      <div><strong>{{ forloop.counter }}. {{ ph.phase.title }}</strong> <span class="pill">{{ ph.phase.get_status_display }}</span>
+        <form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" style="display:inline">{% csrf_token %}<input type="hidden" name="phase" value="{{ ph.phase.pk }}">
+          {% if ph.phase.status == "proposed" %}<button class="btn small" name="action" value="accept">{% translate "Accept" %}</button>
+          {% elif ph.phase.status == "accepted" %}<button class="btn small" name="action" value="complete">{% translate "Mark completed" %}</button>
+          {% else %}<button class="btn small" name="action" value="reopen">{% translate "Reopen" %}</button>{% endif %}</form></div>
+      {% for v in ph.visits %}<div class="small">{{ v.label }} · {% if v.date %}{{ v.date|date:"d.m.Y" }}{% else %}{% translate "no date yet" %}{% endif %} · {{ v.get_status_display }}{% if v.money.total is not None %} · {% money v.money.total v.amount_currency %}{% endif %}
+        <form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" style="display:inline">{% csrf_token %}<input type="hidden" name="phase" value="{{ ph.phase.pk }}"><input type="hidden" name="visit" value="{{ v.pk }}"><button class="btn small" name="action" value="unlink">{% translate "Remove" %}</button></form></div>{% endfor %}
+      {% if unlinked_visits %}<form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" class="actions small">{% csrf_token %}<input type="hidden" name="phase" value="{{ ph.phase.pk }}">
+        <select name="visit" aria-label="{% translate 'Visit' %}" style="max-width:100%">{% for v in unlinked_visits %}<option value="{{ v.pk }}">{{ v.label }}{% if v.date %} · {{ v.date|date:"d.m.Y" }}{% endif %}</option>{% endfor %}</select>
+        <button class="btn small" name="action" value="link">{% translate "Link visit" %}</button></form>{% endif %}
+    </div>
+  {% endfor %}
+  <form method="post" action="{% url 'visits:treatment_plan' tp.pk %}" class="actions small">{% csrf_token %}<input type="hidden" name="request_key" value="{{ plan_key }}-{{ tp.pk }}">
+    <input name="title" maxlength="200" aria-label="{% translate 'New phase' %}" placeholder="{% translate 'New phase' %}">
+    <button class="btn small" name="action" value="add_phase">+ {% translate "Phase" %}</button></form>
+</section>
+{% endwith %}{% endfor %}
+<details class="card">
+  <summary>+ {% translate "Treatment plan in phases" %}</summary>
+  <form method="post" action="{% url 'visits:treatment_plan_new' person.pk %}" class="form">{% csrf_token %}<input type="hidden" name="request_key" value="{{ plan_key }}">
+    <label>{% translate "Title" %} <input name="title" required maxlength="200"></label>
+    <label>{% translate "Phases, one per line" %} <textarea name="phases" rows="3" required></textarea></label>
+    <p class="muted small">{% translate "Optional. It charges nothing: each visit keeps its own treatments, doctor, date and price." %}</p>
+    <button class="btn primary" type="submit">{% translate "Save the plan" %}</button></form>
+</details>
 {% if plan %}
 <section class="card">
   <h2>{% translate "Treatment plan" %} <span class="count">{% if plan.left %}{{ plan.left }} {% translate "to do" %}{% else %}✓{% endif %}</span></h2>
-  <p class="muted small">{% translate "From the accepted preventiv" %} <a href="{% url 'quotations:version' plan.version.pk %}">{{ plan.version.display_ref }}</a>. {% translate "A treatment is ticked when a finished visit holds it on its teeth." %}</p>
+  <p class="muted small">{% translate "From the accepted preventiv" %} {% if modules.preventiva %}<a href="{% url 'quotations:version' plan.version.pk %}">{{ plan.version.display_ref }}</a>{% else %}{{ plan.version.display_ref }}{% endif %}. {% translate "A treatment is ticked when a finished visit holds it on its teeth." %}</p>
   {% for r in plan.rows %}
     <div class="lead-row">
       {% if r.done %}✓{% else %}○{% endif %} {{ r.line.quantity }} × {{ r.line.name }}{% if r.line.teeth %} <span class="muted">({{ r.line.teeth|join:", " }})</span>{% endif %}
       {% if not r.done %}<span class="muted small">· {% translate "left" %}: {% if r.left_teeth %}{{ r.left_teeth|join:", " }}{% else %}{{ r.left }}{% endif %}</span>
-        <form method="post" action="{% url 'visits:plan_line' r.line.pk %}" style="display:inline">{% csrf_token %}<button class="btn small" type="submit">+ {% translate "Next visit" %}</button></form>{% endif %}
+        {% if modules.preventiva %}<form method="post" action="{% url 'visits:plan_line' r.line.pk %}" style="display:inline">{% csrf_token %}<button class="btn small" type="submit">+ {% translate "Next visit" %}</button></form>{% endif %}{% endif %}
     </div>
   {% endfor %}
 </section>
@@ -40,18 +85,22 @@
       {% endwith %}</div>
     </div>
     <div class="muted small">{% if v.items.all %}{% for i in v.items.all %}{% if i.quantity > 1 %}{{ i.quantity }} × {% endif %}{{ i.name }}{% if i.teeth %} ({{ i.teeth|join:", " }}){% endif %}{% if i.doctor_id and i.doctor_id != v.doctor_id %} — {{ i.doctor }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
-      {% elif v.quotation_version %}{% if v.number == 1 %}{% translate "First half of" %}{% elif v.number == 2 %}{% translate "Second half of" %}{% else %}{% translate "Linked to" %}{% endif %} <a href="{% url 'quotations:version' v.quotation_version.pk %}">{{ v.quotation_version.display_ref }}</a>
+      {% elif v.quotation_version %}{% if v.number == 1 %}{% translate "First half of" %}{% elif v.number == 2 %}{% translate "Second half of" %}{% else %}{% translate "Linked to" %}{% endif %} {% if modules.preventiva %}<a href="{% url 'quotations:version' v.quotation_version.pk %}">{{ v.quotation_version.display_ref }}</a>{% else %}{{ v.quotation_version.display_ref }}{% endif %}
       {% else %}<span class="danger-text">{% translate "No preventiv linked yet: open the visit and choose one." %}</span>{% endif %}</div>
     {% if v.doctor or v.internal_note %}<p class="vc-note">{% if v.doctor %}<strong>{{ v.doctor }}</strong>{% if v.internal_note %}: {% endif %}{% endif %}{{ v.internal_note|linebreaksbr }}</p>{% endif %}
     <div class="actions" style="margin-top:6px">
       {% if v.status != "done" %}<form method="post" action="{% url 'visits:done' v.pk %}">{% csrf_token %}<button class="btn small" type="submit">✓ {% translate "Mark done" %}</button></form>{% endif %}
       <a class="btn small" href="{% url 'visits:edit' v.pk %}">{% translate "Edit" %}</a>
-      {% if v.quotation_version and not v.items.all %}<a class="btn small" href="{% url 'quotations:pdf' v.quotation_version.pk %}" target="_blank" rel="noopener">{% translate "Preventiv PDF" %}</a>
+      {% if v.quotation_version and not v.items.all %}{% if modules.preventiva or v.quotation_version.pdf %}<a class="btn small" href="{% url 'quotations:pdf' v.quotation_version.pk %}" target="_blank" rel="noopener">{% translate "Preventiv PDF" %}</a>{% endif %}
       {% else %}<a class="btn small" href="{% url 'visits:pdf' v.pk %}" target="_blank" rel="noopener">PDF</a>{% endif %}
+      {% if v.money.remaining and credit|get_item:v.amount_currency %}<form method="post" action="{% url 'finance:use_credit' v.pk %}">{% csrf_token %}<button class="btn small" type="submit">{% translate "Use credit" %}</button></form>{% endif %}
       {% if v.money.status == "awaiting" %}<a class="btn small primary" href="{% url 'clinic:price' v.pk %}">{% translate "Calculate the total" %}</a>
       {% elif v.has_items and v.money.remaining %}<a class="btn small primary" href="{% url 'clinic:price' v.pk %}">{% translate "Take payment" %}</a>
       {% elif not v.has_items %}<a class="btn small" href="{% url 'finance:payment_create' person.pk %}?visit={{ v.pk }}">+ {% translate "Payment" %}</a>{% endif %}
       {% if v.receipt %}<a class="btn small" href="{% url 'clinic:receipt' v.receipt.pk %}">{% translate "Receipt" %}</a>{% endif %}
+      <a class="btn small" href="{% url 'finance:expense_create' person.pk %}?visit={{ v.pk }}">+ {% translate "Cost" %}</a>
+      {% if scans_on %}<form method="post" action="{% url 'clinic:scan_order_new' v.pk %}">{% csrf_token %}<button class="btn small" type="submit">+ {% translate "Order a scan" %}</button></form>{% endif %}
     </div>
+    {% for o in v.scan_orders.all %}<div class="small">{% translate "Scan order" %} <strong>{{ o.code }}</strong> · {{ o.get_status_display }}</div>{% endfor %}
   </div>
 {% empty %}<p class="muted">{% translate "No visits yet." %}</p>{% endfor %}

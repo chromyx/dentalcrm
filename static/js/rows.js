@@ -31,7 +31,11 @@
 
   window.ddcTeeth = teeth;  // the Klinika page uses the same tooth picker
 
-  function money(n) { return "€" + n.toLocaleString(undefined, {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}); }
+  function money(n) {
+    var text = n.toLocaleString(undefined, {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+    var currency = document.querySelector("select[name=currency]");
+    return currency && currency.value === "ALL" ? text + " Lek" : "€" + text;
+  }
 
   window.ddcRows = function (opts) {
     var prices = JSON.parse(document.getElementById("price-data").textContent);
@@ -55,7 +59,7 @@
         if (!service.value && name && name.value) { service.value = "own"; }  // a row written by hand
       }
       row.dataset.stdWord = rows.dataset.stdWord || "";
-      service.addEventListener("change", function () {
+      if (service) { service.addEventListener("change", function () {  // a saved hand-written treatment has no list
         if (own) { own.hidden = service.value !== "own"; }
         if (service.value === "own") { if (name) { name.value = ""; name.focus(); } return; }
         var p = prices[service.value]; if (!p) { return; }
@@ -65,7 +69,7 @@
         row.querySelector("input[name$=-is_included]").checked = p.included;
         var qty = row.querySelector(".qty-input"); if (!qty.value) { qty.value = 1; }
         summary(row);
-      });
+      }); }
       row.addEventListener("input", function () { summary(row); });
       row.addEventListener("change", function () { summary(row); });
       summary(row);

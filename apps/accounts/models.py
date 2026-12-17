@@ -1,4 +1,7 @@
 from django.contrib.auth.models import AbstractUser
+from django.db import models
+from django.utils import timezone
+from django.utils.crypto import salted_hmac
 
 
 class User(AbstractUser):
@@ -7,6 +10,24 @@ class User(AbstractUser):
     Release 1 uses a single shared administrator login (spec §3). Having our own user model from the
     first migration means individual staff accounts and roles can be added later without a redesign.
     """
+
+    sessions_revoked_at = models.DateTimeField(null=True, editable=False)
+
+    def save(self, *args, **kwargs):
+        fields = kwargs.get("update_fields")
+        if self.pk and not self.is_active and (fields is None or "is_active" in fields):
+            self.sessions_revoked_at = timezone.now()
+            if fields is not None:
+                kwargs["update_fields"] = {*fields, "sessions_revoked_at"}
+        super().save(*args, **kwargs)
+
+    def _get_session_auth_hash(self, secret=None):
+        """Keep existing sessions valid until the owner revokes this account's access."""
+        base = super()._get_session_auth_hash(secret)
+        if self.sessions_revoked_at is None:
+            return base
+        return salted_hmac("accounts.session", str(self.sessions_revoked_at.timestamp()),
+                           secret=base, algorithm="sha256").hexdigest()
 
     class Meta:
         db_table = "accounts_user"

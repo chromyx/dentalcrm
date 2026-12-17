@@ -5,6 +5,7 @@
 {% block content %}
 <p><a href="{% url 'finance:overview' %}">← {% translate "Finances" %}</a></p>
 <div class="page-head"><h1>{% translate "Doctors' money" %}</h1>
+  {% if user.is_superuser %}<a class="btn" href="{% url 'finance:agreements' %}">{% translate "Doctor agreements" %}</a> <a class="btn" href="{% url 'finance:obligations' %}">{% translate "What is owed" %}</a>{% endif %}
 </div>
 
 <section class="card">

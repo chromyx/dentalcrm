@@ -13,6 +13,7 @@ from apps.clinic import services
 from apps.clinic.models import Doctor, Receipt
 from apps.finance.models import Payment
 from apps.finance.services import visit_money, work_split
+from apps.finance.tests.payment_page import klinika_check_and_save
 from apps.people.models import PatientProfile, Person
 from apps.visits.models import Visit, VisitDoctorShare
 
@@ -40,7 +41,8 @@ def new_visit(client, gelda, action="save", **rows):
 
 
 def price(client, visit, **data):
-    return client.post(reverse("clinic:price", args=[visit.pk]), {"way": "items", "method": "cash", "action": "pay", **data})
+    return klinika_check_and_save(client, reverse("clinic:price", args=[visit.pk]),
+                                  {"way": "items", "method": "cash", "action": "pay", **data})
 
 
 def test_a_patient_with_the_name_only(staff):

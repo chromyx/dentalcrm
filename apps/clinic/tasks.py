@@ -1,13 +1,23 @@
 from celery import shared_task
 
 
-@shared_task(name="clinic.whatsapp_reminders")
-def whatsapp_reminders():
-    """Every morning: Klinika's check-up and pay-the-rest reminders by WhatsApp. Does nothing until it is set up
-    and switched on in Settings → WhatsApp."""
-    from .whatsapp import send_due_reminders
+@shared_task(name="clinic.messages")
+def messages():
+    """N1, every 5 minutes: plan, check again and send the automatic messages to patients (off until Settings →
+    Messages is switched on; real sending only with MESSAGES_LIVE=true)."""
+    from .messaging import run
 
-    return send_due_reminders()
+    from .quote_queue import refresh
+    refresh()
+    return run()
+
+
+@shared_task(name="clinic.tell_doctor")
+def tell_doctor(pk):
+    """ID6: e-mail a doctor about a request outside their hours (only with MESSAGES_LIVE and an address)."""
+    from .hours import tell_doctor as tell
+
+    return tell(pk)
 
 
 @shared_task(name="clinic.lab_mailbox")
@@ -15,4 +25,7 @@ def lab_mailbox():
     """1.5: file the lab's scans on the patients (off until Settings → Lab mailbox is filled)."""
     from .lab import read_mailbox
 
+    from apps.core import subscription
+    if subscription.state()[0] == "paused":
+        return 0
     return read_mailbox()

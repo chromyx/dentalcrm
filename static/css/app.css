@@ -484,6 +484,13 @@ dialog.ask.danger h2::before { content: "!"; display: inline-flex; align-items: 
 .cal-item.no_show, .cal-item.cancelled { opacity: .6; }
 .cal-item.doc-0 { border-left-color: #0e7490; } .cal-item.doc-1 { border-left-color: #c2410c; } .cal-item.doc-2 { border-left-color: #15803d; }
 .cal-item.doc-3 { border-left-color: #be185d; } .cal-item.doc-4 { border-left-color: #4338ca; } .cal-item.doc-5 { border-left-color: #a16207; }
+.cal-item.asked { border-left-style: dashed; border-left-color: #a16207; }
+.hours-day { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; border: 0; padding: 0; margin: 0 0 10px; }
+.hours-day legend { text-transform: capitalize; }
+.hours-day span { display: flex; align-items: center; gap: 6px; }
+.form .hours-day.hours-day span input[type=time] { width: 9rem; min-width: 0; flex: 0 1 auto; }
+.doctor-code { width: 130px; min-height: 44px; padding: 8px 10px; font-size: 1rem; border: 1px solid var(--muted); border-radius: var(--radius-sm); }
+.cal-away { margin: 2px 0; padding: 4px 6px; font-size: .8rem; background: var(--danger-soft); color: #991b1b; border-radius: 4px; }
 .cal-doc { display: block; color: var(--muted); font-size: .72rem; }
 .cal-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 4px; }
 .cal-key .cal-item { margin: 0; padding: 2px 8px; font-size: .82rem; }
@@ -552,8 +559,8 @@ details.fold[open] > summary::after { transform: rotate(180deg); }
 .paidbar { height: 6px; background: #ece9ea; border-radius: 999px; overflow: hidden; margin: 5px 0 3px auto; width: 120px; }
 .paidbar span { display: block; height: 100%; background: #2f8a52; border-radius: 999px; }
 /* "← back" links at the top of pages: quiet, so the page title leads */
-main.content > p:first-of-type > a:first-child { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; }
-main.content > p:first-of-type > a:first-child:hover { color: var(--brand); }
+main.content > p:first-of-type > a:first-child:not(.btn) { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; }
+main.content > p:first-of-type > a:first-child:not(.btn):hover { color: var(--brand); }
 /* Leads list: stage on the right; stage colours used wherever a stage is shown */
 .row-side { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; flex: none; }
 .row-side small { font-size: .78rem; }
@@ -1183,3 +1190,31 @@ ul.k-sum-lines { display: block; list-style: none; padding: 0; margin: 14px 0 0;
 .v-sum-row .danger-text strong { color: var(--danger); }
 .v-sum-cur { font-weight: 700; color: var(--ink); min-width: 2.6em; }
 .vc-money .pill { margin-right: 6px; }
+
+/* Receipt actions and invoice language */
+.k-print,.receipt-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+.k-print {background:white;border:1px solid var(--line);padding:14px;border-radius:12px}
+.k-print #k-print-80,.receipt-links .primary,.receipt-links a:nth-child(2){grid-column:1/-1}
+.k-print .pdf-picker {display:flex;gap:4px;justify-content:flex-end}
+.k-print .pdf-picker .btn {min-height:42px;padding:6px 10px;font-size:.9rem;gap:6px}
+.receipt-links {margin:12px 0 18px}
+.receipt-links .btn {height:100%;text-align:center;white-space:normal}
+.receipt-links .primary {grid-row:1}
+.receipt-links a:nth-child(2){grid-row:2}
+.receipt-links a:last-child {grid-column:1/-1}
+.k-sum-money {column-gap:0}
+.k-sum-money .k-sum-grand {border-top:2px solid var(--brand-tint);padding-top:12px}
+#k-sum-lines li {padding:8px 0}
+@media(max-width:1080px){.k-print{grid-template-columns:1fr}.k-print .pdf-picker .btn{flex:1}}
+
+/* Settings > Features */
+.features { max-width: 680px; }
+.feature { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+label.feature { cursor: pointer; min-height: 44px; }
+.feature input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--brand); }
+.feature span { min-width: 0; }
+.feature small { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
+.feature small.pill { display: inline-block; font-size: .78rem; color: var(--brand-dark); }
+.feature.locked { cursor: default; }
+.feature.locked strong { color: var(--muted); }
+.features > .btn, .features > p { margin-top: 14px; }

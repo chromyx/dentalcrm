@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Duplicates" %}{% endblock %}
+{% block mobile_title %}{% translate "Duplicates" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:data' %}">← {% translate "Data and exports" %}</a></p>
+<h1>{% translate "Duplicates" %}</h1>
+<p class="muted small">{% translate "Files that may be one person. A shared phone (a family) or the same name is not proof: nothing is joined until you compare and merge. Merging keeps all visits, plans, documents, payments and credit, and is in the history." %}</p>
+
+{% if rows %}<h2>{% translate "Imported rows to check" %}</h2>
+{% for r in rows %}<div class="card">
+  <strong>{{ r.row }}</strong> <span class="muted small">· {% translate "row" %} {{ r.row.number }}{% if r.row.data.phone %} · {{ r.row.data.phone }}{% endif %}{% if r.row.data.date_of_birth %} · {{ r.row.data.date_of_birth }}{% endif %}</span>
+  <form method="post" class="actions small">{% csrf_token %}<input type="hidden" name="row" value="{{ r.row.pk }}">
+    {% for p in r.maybe %}<button class="btn small" name="choice" value="same:{{ p.pk }}">{% translate "Same as" %} {{ p.display_name }}{% if p.date_of_birth %} ({{ p.date_of_birth|date:"d.m.Y" }}){% endif %}</button>{% endfor %}
+    <button class="btn small primary" name="choice" value="create">{% translate "New patient" %}</button>
+    <button class="btn small" name="choice" value="skip">{% translate "Set aside" %}</button></form>
+</div>{% endfor %}{% endif %}
+
+<h2>{% translate "Files that may be one person" %}</h2>
+{% for pair in pairs %}<div class="lead-row">
+  <a href="{% url 'people:detail' pair.a.pk %}">{{ pair.a.display_name }}</a> · <a href="{% url 'people:detail' pair.b.pk %}">{{ pair.b.display_name }}</a>
+  <span class="pill">{% if pair.why == "phone" %}{% translate "same phone" %}{% else %}{% translate "same name" %}{% endif %}</span>
+  <a class="btn small" href="{% url 'people:merge' pair.a.pk %}?other={{ pair.b.pk }}">{% translate "Compare and merge" %}</a>
+  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="first" value="{{ pair.a.pk }}"><input type="hidden" name="second" value="{{ pair.b.pk }}">
+    <button class="btn small" name="action" value="different">{% translate "Not the same person" %}</button></form>
+</div>{% empty %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endfor %}
+{% endblock %}

@@ -77,7 +77,7 @@ def everything_zip():
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
         for m in project_models():
             zf.writestr(f"{m._meta.app_label}/{m._meta.model_name}.csv", table_csv(m))
-        zf.writestr("README.txt", f"Dream Dental CRM export, {timezone.localtime():%d.%m.%Y %H:%M}.\n"
+        zf.writestr("README.txt", f"Kartela export, {timezone.localtime():%d.%m.%Y %H:%M}.\n"
                                   "One CSV per table (UTF-8, ';' separated). Photos and documents: export them per patient.\n")
     tmp.seek(0)
     return tmp

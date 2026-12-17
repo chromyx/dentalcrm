@@ -26,15 +26,47 @@ def paid_until():
     return stored or getattr(settings, "PAID_UNTIL", None)
 
 
-def set_paid_until(value):
-    """Store the date (a date or None = back to PAID_UNTIL). Recorded in the History of changes as "system"."""
+KEEP = object()  # "leave this date as it is"
+
+
+def trial_until():
+    """P2f: the end of this copy's free trial, set from the platform, or None."""
+    from .models import Subscription
+
+    return Subscription.objects.filter(pk=1).values_list("trial_until", flat=True).first()
+
+
+def pilot():
+    """(free pilot?, its review date) as set from the platform."""
+    from .models import Subscription
+
+    return Subscription.objects.filter(pk=1).values_list("free_pilot", "pilot_review_on").first() or (False, None)
+
+
+def set_paid_until(value, trial=KEEP, pilot=KEEP):
+    """Store the date (a date or None = back to PAID_UNTIL), the trial end and the free pilot (free?, review date) when
+    given, all at once. Recorded in the History of changes as "system"."""
     from .models import Subscription
 
     with transaction.atomic():
         row = Subscription.objects.select_for_update().filter(pk=1).first() or Subscription()
-        row.paid_until = value
+        if value is not KEEP:
+            row.paid_until = value
+        if trial is not KEEP:
+            row.trial_until = trial
+        if pilot is not KEEP:
+            row.free_pilot, row.pilot_review_on = pilot
         row.save()
     return paid_until()
+
+
+def installation_id():
+    """S1: this installation's id, reported to the platform, which confirms it once. Derived one-way from the copy's
+    own SECRET_KEY, so reading the status writes nothing; a restore with the same settings is the same installation,
+    another copy (even with the same control key) answers with another id."""
+    from django.utils.crypto import salted_hmac
+
+    return salted_hmac("kartela.installation", "id").hexdigest()[:32]
 
 
 def authorised(header):
@@ -44,14 +76,31 @@ def authorised(header):
     return hmac.compare_digest(header[7:].strip().encode(), key.encode())
 
 
+def worker_seen():
+    from django.core.cache import cache
+    from redis.exceptions import RedisError
+
+    try:
+        return cache.get(f"worker-heartbeat:{installation_id()}")
+    except RedisError:
+        return None
+
+
+def owner_reference(username, key):
+    """Match the designated owner across installations without sending login names."""
+    return hmac.new(key.encode(), f"owner:{username}".encode(), "sha256").hexdigest()
+
+
 def copy_status(today=None):
     """What the control page shows about this copy. No patient data: counts, dates and connection results only."""
     from django.contrib.auth import get_user_model
 
     from .models import ClinicSettings, Feedback
-    from .services.pilot import weekly_usage
+    from . import modules
+    from .plans import held
+    from .services.pilot import operational_counts, weekly_usage
     from .services.system_check import check_connections
-    from .subscription import status
+    from .subscription import state as billing_state, status
 
     from apps.backups.models import BackupRun
 
@@ -59,20 +108,39 @@ def copy_status(today=None):
         "-finished_at").values_list("finished_at", flat=True).first()
     state, state_date = status(today)
     paid = paid_until()
-    last = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login").first()
+    users = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login")
+    last = users.first()
+    owners = users.filter(is_superuser=True).values_list("username", "last_login")
+    package = held()  # the package received (P2b), else the one in the settings
+    now = timezone.now()
     return {
         "clinic": ClinicSettings.get().name,
         "version": os.environ.get("SOURCE_COMMIT", "")[:7],  # Coolify sets SOURCE_COMMIT on each deploy
         "paid_until": paid.isoformat() if paid else None,
-        "plan": settings.KARTELA_PLAN,
-        "config_version": settings.KARTELA_CONFIG_VERSION,
+        "trial_until": trial.isoformat() if (trial := trial_until()) else None,
+        "free_pilot": pilot()[0],
+        "pilot_review_on": review.isoformat() if (review := pilot()[1]) else None,
+        "billing_state": billing_state(today)[0],  # pilot | trial | paid | due | grace | paused | open (no date: never paused)
+        "active_features": sorted(modules.enabled().intersection(modules.SWITCHES)),
+        "plan": package["plan"],
+        "config_version": package["config_version"],
+        "module_overrides": package["module_overrides"],
+        "package_enforced": False,  # not fully: P2c blocks pages, menu, tabs and jobs; gaps in docs/kartela/DOREZIMI.md
+        "enforcement": "partial",
         "last_backup": backup.isoformat() if backup else None,
         "billing": state,
         "billing_date": state_date.isoformat() if state_date else None,
         "checks": [{"name": c.name, "ok": c.ok} for c in check_connections()],
+        "worker_seen": worker_seen(),
         "weeks": [{**w, "week": w["week"].isoformat()} for w in weekly_usage(weeks=4, today=today)],
+        "operations": operational_counts(now),
         "last_login": last.last_login.isoformat() if last else None,
         "open_notes": Feedback.objects.filter(done_at=None).count(),
+        # S1: who answers (installation), when (an old or replayed answer is refused) and whether an owner logged in
+        "installation_id": installation_id(),
+        "now": now.isoformat(),
+        "owner_logins": {owner_reference(name, settings.KARTELA_CONTROL_KEY): login.isoformat()
+                         for name, login in owners} if settings.KARTELA_CONTROL_KEY else {},
     }
 
 
@@ -85,6 +153,12 @@ class ControlError(Exception):
 def _call(clinic, path, data=None):
     from .secrets import decrypt
 
+    if data is not None and clinic.installation_id:
+        # Older copies also report their identity. New copies check it again when they receive the change.
+        current = _call(clinic, "/kartela/status/")
+        if not isinstance(current, dict) or current.get("installation_id") != clinic.installation_id:
+            raise ControlError("Clinic installation does not match the confirmed copy")
+        data = {**data, "expected_installation": clinic.installation_id}
     url = clinic.url.rstrip("/") + path
     body = urllib.parse.urlencode(data).encode() if data is not None else None
     request = urllib.request.Request(url, data=body, method="POST" if data is not None else "GET", headers={
@@ -94,7 +168,10 @@ def _call(clinic, path, data=None):
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             return json.loads(response.read().decode())
     except urllib.error.HTTPError as exc:
-        raise ControlError("wrong key or address" if exc.code == 404 else f"HTTP {exc.code}") from exc
+        reason = {404: "wrong key or address", 400: "the copy refused it as invalid",
+                  409: "the copy holds a newer or different package",
+                  412: "clinic installation changed"}.get(exc.code, f"HTTP {exc.code}")
+        raise ControlError(reason) from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise ControlError(f"no answer ({getattr(exc, 'reason', exc)})") from exc
     except ValueError as exc:
@@ -103,11 +180,18 @@ def _call(clinic, path, data=None):
 
 def fetch(clinic):
     """One clinic's status, or {"error": ...}."""
+    from .secrets import decrypt
+
     try:
         result = decorate(_call(clinic, "/kartela/status/"))
+        owners = result.pop("owner_logins", {})
+        key = decrypt(clinic.token_encrypted)
+        expected = owner_reference(clinic.admin_username or "owner", key)
+        result["owner_login"] = owners.get(expected) if key and isinstance(owners, dict) else None
         result["applied"] = bool(clinic.plan and clinic.config_version
                                  and result.get("plan") == clinic.plan
-                                 and result.get("config_version") == clinic.config_version)
+                                 and result.get("config_version") == clinic.config_version
+                                 and result.get("module_overrides", {}) == clinic.module_overrides)
         return result
     except ControlError as exc:
         return {"error": str(exc)}
@@ -118,10 +202,25 @@ def fetch(clinic):
 def decorate(status):
     """What the page shows worked out: the last 4 weeks added up, the names of red connections, dates as dates."""
     weeks = status.get("weeks") or []
-    status["totals"] = {k: sum(w.get(k, 0) for w in weeks) for k in ("patients", "visits", "receipts", "payments", "logins")}
-    status["red"] = [c["name"] for c in status.get("checks") or [] if not c.get("ok")]
-    for key in ("paid_until", "billing_date"):
-        status[key] = date.fromisoformat(status[key]) if status.get(key) else None
+    fields = ("patients", "visits", "receipts", "payments", "logins")
+    def counts(row, keys):
+        return isinstance(row, dict) and all(type(row.get(k)) is int and row[k] >= 0 for k in keys)
+
+    status["totals"] = ({k: sum(w[k] for w in weeks) for k in fields}
+                        if isinstance(weeks, list) and len(weeks) == 4 and all(counts(w, fields) for w in weeks) else None)
+    operations = status.get("operations")
+    keys = ("appointments_next_7d", "doctor_requests", "scan_reviews", "message_problems")
+    status["operations"] = {k: operations[k] for k in keys} if counts(operations, keys) else None
+    checks = status.get("checks") or []
+    from .clinic_setup import REQUIRED_CHECKS
+    status["checks_complete"] = (isinstance(checks, list)
+                                 and all(isinstance(c, dict) and isinstance(c.get("name"), str)
+                                         and type(c.get("ok")) is bool for c in checks)
+                                 and REQUIRED_CHECKS <= {c["name"] for c in checks})
+    status["red"] = [c["name"] for c in checks if isinstance(c, dict) and c.get("ok") is False and "name" in c]
+    for key in ("paid_until", "billing_date", "trial_until", "pilot_review_on"):
+        if key in status:  # S1: a missing field stays missing (not read as an explicit "none")
+            status[key] = date.fromisoformat(status[key]) if status[key] else None
     if status.get("last_login"):
         from datetime import datetime
 
@@ -146,6 +245,35 @@ def push_paid_until(clinic, value):
     return date.fromisoformat(answer["paid_until"]) if answer.get("paid_until") else None
 
 
+def push_trial(clinic, value):
+    """P2f: set a clinic's trial end (a date, or None to end it), leaving its paid-until date alone. Returns the trial
+    end the clinic now reports; ControlError when it does not answer."""
+    answer = _call(clinic, "/kartela/paid-until/", {"trial_until": value.isoformat() if value else ""})
+    try:
+        return date.fromisoformat(answer["trial_until"]) if answer.get("trial_until") else None
+    except (TypeError, ValueError) as exc:
+        raise ControlError("the copy answered without a trial date") from exc
+
+
+def push_pilot(clinic, free, review, **also):
+    """Set a clinic's free pilot and review date (with `also`: its paid-until date in the same step). ControlError
+    unless the copy repeats exactly what was sent; an older copy that does not know pilots refuses or answers without."""
+    sent = {"free_pilot": free, "pilot_review_on": review.isoformat() if review else None,
+            **{k: v.isoformat() for k, v in also.items()}}
+    answer = _call(clinic, "/kartela/paid-until/", {**{k: v or "" for k, v in sent.items()}, "free_pilot": "1" if free else "0"})
+    if not isinstance(answer, dict) or any(answer.get(k, "missing") != v for k, v in sent.items()):
+        raise ControlError("the copy did not confirm the pilot")
+
+
+def push_package(clinic, package):
+    """P2b: send a package to the clinic's copy. Returns its answer (checked by plans.acknowledges)."""
+    price = package["monthly_price_eur"]
+    return _call(clinic, "/kartela/package/", {
+        "plan": package["plan"], "config_version": package["config_version"],
+        "module_overrides": json.dumps(package["module_overrides"], sort_keys=True),
+        "monthly_price_eur": "" if price is None else str(price)})
+
+
 def add_clinic(name, url, key, plan=""):
     from .models import ManagedClinic
     from .secrets import encrypt
@@ -156,7 +284,9 @@ def add_clinic(name, url, key, plan=""):
 
 def archive_clinic(clinic):
     clinic.archived_at = timezone.now()
-    clinic.save(update_fields=["archived_at"])
+    clinic.installation_id = ""
+    clinic.identity_confirmed_at = None
+    clinic.save(update_fields=["archived_at", "installation_id", "identity_confirmed_at"])
 
 
 def is_operator(user):
@@ -186,5 +316,7 @@ class PlatformBoundary:
             raise Http404
         if name in {"core:home", "clinic:home"} and request.method == "GET":
             return redirect("core:clinics")
-        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until"}:
+        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package", "core:clinic_pilot",
+                        "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps",
+                        "core:clinic_provisioned", "core:clinic_identity"}:
             raise Http404

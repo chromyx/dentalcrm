@@ -56,7 +56,7 @@ def render_test_pdf() -> bytes:
       h1 { color: #0f766e; }
       td { padding: 4px 12px 4px 0; }
     </style></head><body>
-      <h1>DREAM DENTAL CLINIC</h1>
+      <h1>Kartela</h1>
       <p>PDF engine test · Prova del motore PDF</p>
       <table>
         <tr><td>Accenti</td><td>àèéìòù ÀÈÉÌÒÙ</td></tr>
@@ -121,8 +121,10 @@ def check_connections() -> list[CheckResult]:
         results.append(CheckResult(name, not broken, conn.last_error[:200] if broken else (
             f"last OK {_age(last_ok)} ago" if last_ok else "set up")))
 
+    from apps.core import modules
+
     meta = MetaConnection.objects.filter(pk=1).first()
-    if meta:
+    if meta and modules.on("meta"):  # P2c: a module off in the plan is not checked or alerted on
         stored("Meta", meta, meta.last_leads_sync, meta.active and bool(meta.token_encrypted))
     google = GoogleConnection.objects.filter(pk=1).first()
     if google:

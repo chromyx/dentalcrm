@@ -1,6 +1,6 @@
 """Visit rules: numbering, this patient's prices, filling visits from a preventiv, marking them done."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -63,6 +63,11 @@ def save_visit(visit, rows, language=None, fill_prices=True):
     """Save the visit and its treatment rows together.
     rows: [{"id", "service", "name", "teeth", "quantity", "unit_price", "is_included", "delete"}].
     fill_prices=False (Klinika v2) keeps a row without a price empty instead of taking the price list's."""
+    from apps.finance import ledger
+
+    if visit.person_id:  # F3b: the patient first, like payments, so a confirmation between doctors reads a settled file
+        ledger._lock_person(visit.person)
+    check_new_doctor(visit)  # K1b: another doctor only where that doctor is free
     if visit.status == Visit.Status.DONE and visit.done_at is None:
         visit.done_at = timezone.now()
     elif visit.status != Visit.Status.DONE:
@@ -206,26 +211,129 @@ def for_today(days=14):
     return {"all": to_update + list(upcoming.order_by("date")), "to_update": to_update}
 
 
+# ---------- K1b: one calendar without double bookings ----------
+CAL_LOCK = 0x4B43  # namespace of the calendar's advisory locks (patient, doctor, chair)
+
+
+def version(appointment):
+    """What a page remembers of the appointment it showed: a save from an older page is refused (two desks)."""
+    return str(int(appointment.updated_at.timestamp() * 1_000_000)) if appointment.pk and appointment.updated_at else ""
+
+
+def clashes(appointment):
+    """The planned appointments overlapping this one on its patient, its visit's doctor or its chair. Cancelled,
+    done and no-show appointments free their time."""
+    from datetime import timedelta
+
+    from django.db.models import DateTimeField, DurationField, ExpressionWrapper, F, Q
+
+    from .models import Appointment
+
+    visit = appointment.visit
+    who = Q(visit__person_id=visit.person_id)
+    if visit.doctor_id:
+        who |= Q(visit__doctor_id=visit.doctor_id)
+    if appointment.chair_id:
+        who |= Q(chair_id=appointment.chair_id)
+    length = ExpressionWrapper(F("duration_minutes") * timedelta(minutes=1), output_field=DurationField())
+    end = appointment.starts_at + timedelta(minutes=appointment.duration_minutes)
+    found = (Appointment.objects.filter(who, status=Appointment.Status.PLANNED, starts_at__lt=end,
+                                        visit__archived_at__isnull=True)
+             .annotate(ends=ExpressionWrapper(F("starts_at") + length, output_field=DateTimeField()))
+             .filter(ends__gt=appointment.starts_at).select_related("visit", "chair"))
+    return list(found.exclude(pk=appointment.pk) if appointment.pk else found)
+
+
+def _clash_text(appointment, others):
+    visit, parts = appointment.visit, []
+    for other in others:
+        what = (_("the patient") if other.visit.person_id == visit.person_id else
+                _("the doctor") if visit.doctor_id and other.visit.doctor_id == visit.doctor_id else _("the chair"))
+        start = timezone.localtime(other.starts_at)
+        parts.append(f"{start:%d.%m %H:%M}–{timezone.localtime(other.ends_at):%H:%M} ({what})")
+    return _("This time overlaps another planned appointment: %(list)s. Choose another time, doctor or chair. Nothing "
+             "was saved.") % {"list": ", ".join(parts)}
+
+
+def _calendar_lock(keys):
+    """The calendar's advisory locks (until the transaction ends), always in the same order so two desks never deadlock."""
+    import zlib
+
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        for key in sorted(keys):
+            cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [CAL_LOCK, zlib.crc32(key.encode()) - 2**31])
+
+
+def check_new_doctor(visit):
+    """K1b: a visit given to another doctor keeps its planned appointments only if that doctor is free and at work at
+    those times (under the patient's and the new doctor's calendar locks); otherwise nothing is saved."""
+    from apps.clinic import hours
+
+    old = Visit.all_objects.filter(pk=visit.pk).values_list("doctor_id", flat=True).first() if visit.pk else None
+    if not visit.pk or not visit.doctor_id or visit.doctor_id == old:
+        return
+    _calendar_lock({f"doctor:{visit.doctor_id}", f"person:{visit.person_id}"})
+    for appointment in visit.appointments.filter(status="planned"):
+        appointment.visit = visit  # as it will be: with the new doctor
+        if others := clashes(appointment):
+            raise ValidationError(_clash_text(appointment, others))
+        hours.check(visit.doctor, appointment.starts_at, appointment.duration_minutes)
+
+
 @transaction.atomic
-def book(person, appointment, doctor=None):
+def save_appointment(appointment, page_version=None, agreed=False):
+    """Every way an appointment is booked, moved, edited, cancelled or planned again. Under the calendar locks of its
+    patient, doctor and chair (two desks booking the same time wait for each other, then the second sees the first):
+    a planned appointment never overlaps another one of the same patient, doctor or chair. A page opened before
+    someone else changed this appointment saves nothing (page_version). Outside the doctor's hours or during an
+    absence it is refused (hours.OutsideHours) unless the doctor agreed (ID6). Returns the visit."""
+    from apps.clinic import hours
+
+    from .models import Appointment
+
+    visit, current = appointment.visit, None
+    _calendar_lock({f"person:{visit.person_id}"} | ({f"doctor:{visit.doctor_id}"} if visit.doctor_id else set()) | (
+        {f"chair:{appointment.chair_id}"} if appointment.chair_id else set()))
+    from apps.people.models import Person
+
+    if Person.all_objects.filter(pk=visit.person_id, merged_into__isnull=False).exists():  # merged while this desk waited
+        raise ValidationError(_("This file was merged into another one. Open the patient again: nothing was saved."))
+    if Visit.all_objects.filter(pk=visit.pk).exclude(doctor_id=visit.doctor_id).exists():  # another desk changed the doctor
+        raise ValidationError(_("Someone changed this appointment meanwhile. Open it again: nothing was saved."))
+    if appointment.pk:
+        current = Appointment.objects.select_for_update().get(pk=appointment.pk)
+        if page_version is not None and version(current) != page_version:
+            raise ValidationError(_("Someone changed this appointment meanwhile. Open it again: nothing was saved."))
+    if appointment.status == Appointment.Status.PLANNED and (others := clashes(appointment)):
+        raise ValidationError(_clash_text(appointment, others))
+    kept = (current and current.status == Appointment.Status.PLANNED and appointment.starts_at >= current.starts_at
+            and appointment.ends_at <= current.ends_at)  # its own time, or less of it: already settled
+    if appointment.status == Appointment.Status.PLANNED and not agreed and not kept:
+        hours.check(visit.doctor, appointment.starts_at, appointment.duration_minutes)
+    appointment.save()
+    return appointment_saved(appointment)
+
+
+@transaction.atomic
+def book(person, appointment, doctor=None, agreed=False):
     """Calendar → "+": the appointment goes into a new visit under the doctor, like Klinika's next appointment;
-    coming that day, Klinika fills in that visit."""
+    coming that day, Klinika fills in that visit. A clash saves neither."""
     visit = Visit.objects.create(person=person, number=next_number(person), status=Visit.Status.PROJECTED, doctor=doctor,
                                  currency="EUR" if person.international else "ALL", is_sample=person.is_sample)
     appointment.visit = visit
-    appointment.save()
-    return appointment_saved(appointment)
+    return save_appointment(appointment, agreed=agreed)
 
 
 @transaction.atomic
 def move_appointment(appointment, day):
-    """Calendar: an appointment dragged to another day keeps its time; the visit's dates follow."""
+    """Calendar: an appointment dragged to another day keeps its time; the visit's dates follow. A clash: not moved."""
     from datetime import datetime
 
     local = timezone.localtime(appointment.starts_at)
     appointment.starts_at = timezone.make_aware(datetime.combine(day, local.time()))
-    appointment.save()
-    return appointment_saved(appointment)
+    return save_appointment(appointment)
 
 
 def appointment_saved(appointment):
@@ -268,10 +376,13 @@ def calendar_week(monday, doctor=None, local_only=False):
     """Everything on the clinic's calendar for the week starting on `monday`, per day: visits (all day), arrivals and
     departures (flights, pickups), appointments, timed calls / video calls and Klinika check-ups that fall due, sorted
     by time. With a doctor: only that doctor's visits, appointments and check-ups (their schedule).
-    local_only (Staff): without the calls, flights and pickups of the Admin work."""
+    local_only (Staff): without the calls, flights and pickups of the Admin work. Flights and pickups show only while
+    Travel is on, calls with people who are only a lead only while Leads is."""
     from datetime import time
 
     from apps.finance.models import Expense
+    from apps.core import modules
+    from apps.people.access import leads_if_on
     from apps.people.models import FollowUp
 
     from .models import Appointment
@@ -300,12 +411,13 @@ def calendar_week(monday, doctor=None, local_only=False):
     for f in checkups:
         grid[f.due_on]["items"].append({"time": None, "kind": "checkup", "obj": f})
     if doctor is None and not local_only:  # calls, flights and pickups: the clinic's international work
-        for f in (FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday, due_on__lte=sunday)
-                  .select_related("person")):
+        for f in leads_if_on(FollowUp.objects.filter(status="open", time__isnull=False, due_on__gte=monday,
+                                                     due_on__lte=sunday).select_related("person"), "person__"):
             grid[f.due_on]["items"].append({"time": f.time, "kind": f.kind, "obj": f})
+        travel_on = modules.on("travel")
         travel = Expense.objects.exclude(status="cancelled").filter(category__in=["flight", "transfer"]).select_related("person")
         flights_in = set()
-        for e in travel:
+        for e in travel if travel_on else travel.none():
             moment = e.ends_at if (e.category == "flight" and e.direction == "arrival") else e.starts_at
             if moment is None:
                 continue
@@ -317,9 +429,166 @@ def calendar_week(monday, doctor=None, local_only=False):
                     flights_in.add((e.person_id, local.date()))
         for day in grid.values():  # a visit starting today without a known flight still shows as an arrival
             for v in day["visits"]:  # (international patients only: local ones do not fly in)
-                if (v.date == day["date"] and (v.person_id, v.date) not in flights_in and v.status != "done"
+                if (travel_on and v.date == day["date"] and (v.person_id, v.date) not in flights_in and v.status != "done"
                         and v.person.international):
                     day["items"].append({"time": None, "kind": "arrives", "obj": v})
     for day in grid.values():
+        scheduled = {item["obj"].visit_id for item in day["items"] if item["kind"] == "appointment"}
+        day["unscheduled"] = [v for v in day["visits"] if v.pk not in scheduled]
         day["items"].sort(key=lambda i: i["time"] or time.min)
     return [grid[d] for d in days]
+
+
+# ---------- K1a: an optional treatment plan in phases (F3b_cutoff_K1a.md) ----------
+# The plan holds no price and makes no charge: money is read from its visits (finance.services.visit_money), so a
+# proposal, an acceptance or a link changes nothing anyone owes. A visit is in one phase at most (Visit.phase), so it
+# is never counted twice. Statuses change by hand only: no booking, payment or import completes anything.
+
+def _phase_titles(text):
+    return [line.strip()[:200] for line in (text or "").splitlines() if line.strip()]
+
+
+def _same_plan(same, person, title, titles):
+    """The plan an earlier press of this page made, if this press sent the same; another payload is refused."""
+    if same.person_id != person.pk:
+        raise ValidationError(_("This page was already used for another patient. Open it again."))
+    first = list(same.phases.order_by("order", "id").values_list("title", flat=True)[:len(titles)])
+    if same.title != (title or "").strip()[:200] or first != titles:
+        raise ValidationError(_("This page was already saved with other details. Open it again."))
+    return same
+
+
+@transaction.atomic
+def new_treatment_plan(person, title, phases_text, request_key=None):
+    """A plan with its phases (one per line, at least one). The same page key gives back the first plan; the same
+    key with another title or other phases is refused (K1a recheck)."""
+    from .models import PlanPhase, TreatmentPlan
+
+    titles = _phase_titles(phases_text)
+    if request_key and (same := TreatmentPlan.objects.filter(request_key=request_key).first()):
+        return _same_plan(same, person, title, titles)
+    if not (title or "").strip() or not titles:
+        raise ValidationError(_("Write a title and at least one phase."))
+    from apps.finance import ledger
+
+    ledger._lock_person(person)  # two presses of one page: the second finds the first plan
+    if request_key and (same := TreatmentPlan.objects.filter(request_key=request_key).first()):
+        return _same_plan(same, person, title, titles)
+    plan = TreatmentPlan.objects.create(person=person, title=title.strip()[:200], request_key=request_key or None)
+    for order, phase in enumerate(titles, 1):
+        PlanPhase.objects.create(plan=plan, title=phase, order=order)
+    return plan
+
+
+@transaction.atomic
+def add_phase(plan, title, request_key=None):
+    """One more phase at the end. K1a recheck: each rendered "+ Phase" form has its own key, so a second press (or a
+    retry) of the same form gives back the first phase; the same key with another title or plan is refused. Patient,
+    then plan locked, so two desks adding at once get different, ordered places. Later phases may share a name."""
+    from apps.finance import ledger
+
+    from .models import PlanPhase, TreatmentPlan
+
+    title = (title or "").strip()[:200]
+    if not title:
+        raise ValidationError(_("Write the phase."))
+    ledger._lock_person(plan.person)  # patient → plan → visits, the order of link_visit and payments
+    plan = TreatmentPlan.objects.select_for_update().get(pk=plan.pk)
+    if request_key and (same := PlanPhase.objects.filter(request_key=request_key).first()):
+        if same.plan_id != plan.pk or same.title != title:
+            raise ValidationError(_("This page was already saved with other details. Open it again."))
+        return same
+    last = plan.phases.aggregate(m=Max("order"))["m"] or 0
+    return PlanPhase.objects.create(plan=plan, title=title, order=last + 1, request_key=request_key or None)
+
+
+NEXT_STATUS = {"accept": ("proposed", "accepted"), "complete": ("accepted", "completed"), "reopen": ("completed", "accepted")}
+
+
+@transaction.atomic
+def set_phase_status(phase, action):
+    """Proposed → accepted → completed, and completed → accepted to reopen. By hand only; pressed twice: no change."""
+    from .models import PlanPhase
+
+    before, after = NEXT_STATUS[action]
+    phase = PlanPhase.objects.select_for_update().get(pk=phase.pk)
+    if phase.status == after:
+        return phase
+    if phase.status != before:
+        raise ValidationError(_("This phase changed meanwhile. Look at it again."))
+    phase.status = after
+    phase.save()
+    return phase
+
+
+@transaction.atomic
+def link_visit(phase, visit_pk):
+    """An existing visit of the plan's patient joins the phase as it is (treatments, doctor, date, prices untouched).
+    Another patient's visit is refused; a visit already in another phase too (remove it there first)."""
+    from apps.finance import ledger
+
+    person = phase.plan.person
+    ledger._lock_person(person)  # patient, then visit: the order of payments and visit saves
+    visit = Visit.objects.select_for_update().filter(pk=visit_pk, person=person).first()
+    if visit is None:
+        raise ValidationError(_("That visit is not one of this patient's."))
+    if visit.phase_id == phase.pk:
+        return visit  # pressed twice, or two desks at once: linked once
+    if visit.phase_id:
+        raise ValidationError(_("That visit is already in another phase: remove it there first."))
+    visit.phase = phase
+    visit.save(update_fields=["phase", "updated_at"])
+    return visit
+
+
+@transaction.atomic
+def unlink_visit(phase, visit_pk):
+    from apps.finance import ledger
+
+    ledger._lock_person(phase.plan.person)
+    visit = Visit.objects.select_for_update().filter(pk=visit_pk, phase=phase).first()
+    if visit is not None:
+        visit.phase = None
+        visit.save(update_fields=["phase", "updated_at"])
+    return visit
+
+
+def plan_progress(plan, visits):
+    """What the Visits tab shows for one plan. visits: the patient's visits with .money (visit_money), so the plan
+    reads only this patient's visits and the same money as their cards. Per currency, never mixed: planned (every
+    priced visit of the plan), chargeable (finished priced visits only), paid, left now (of the finished ones) and
+    not done yet. Visits awaiting pricing are counted apart, never as money."""
+    from apps.finance.services import ZERO
+
+    by_phase = {}
+    for v in visits:
+        if v.phase_id:
+            by_phase.setdefault(v.phase_id, []).append(v)
+    phases, money, awaiting, done, linked, step = [], {}, 0, 0, 0, None
+    for phase in plan.phases.all():
+        mine = sorted(by_phase.get(phase.pk, []), key=lambda v: (v.date or date.max, v.number))
+        phases.append({"phase": phase, "visits": mine})
+        for v in mine:
+            linked += 1
+            finished = v.status == Visit.Status.DONE
+            done += finished
+            m = v.money
+            if m["status"] == "awaiting":
+                awaiting += 1
+            if m["total"] is None:
+                continue
+            row = money.setdefault(v.amount_currency, {"planned": ZERO, "chargeable": ZERO, "paid": ZERO, "left": ZERO,
+                                                       "not_done": ZERO})
+            row["planned"] += m["total"]
+            row["paid"] += m["paid"]
+            if finished:
+                row["chargeable"] += m["total"]
+                row["left"] += m["remaining"]
+            else:
+                row["not_done"] += m["total"]
+        if step is None and phase.status != phase.Status.COMPLETED:
+            open_visit = next((v for v in mine if v.status != Visit.Status.DONE), None)
+            step = {"phase": phase, "visit": open_visit,
+                    "appointment": open_visit and open_visit.appointments.filter(status="planned").order_by("starts_at").first()}
+    return {"plan": plan, "phases": phases, "money": sorted(money.items()), "awaiting": awaiting, "done": done,
+            "linked": linked, "completed": sum(p["phase"].status == "completed" for p in phases), "next": step}
