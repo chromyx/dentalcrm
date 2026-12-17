@@ -86,7 +86,7 @@ class Command(BaseCommand):
         parser.add_argument("--folder", default=str(Path(settings.BASE_DIR) / "clinics"))
         parser.add_argument("--plan", choices=("klinika", "pro"), help="Initial requested package")
         parser.add_argument("--demo", action="store_true",
-                            help="The demo site (3.4): made-up patients rebuilt every night, login 'demo'.")
+                            help="The demo site (3.4): made-up patients rebuilt every night (docs/DEMO.md).")
 
     def handle(self, slug, domain, owner, name, folder, demo=False, **options):
         from django.utils import timezone

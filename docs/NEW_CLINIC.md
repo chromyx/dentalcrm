@@ -20,8 +20,9 @@ Hetzner, Cloudflare and Backblaze give are left as FILL-IN) and `clinics/<short-
 their names filled in). `clinics/` is never committed; move the keys into the password manager.
 
 **Demo site** (3.4, for showing Kartela): `new_clinic demo --domain demo.<your-domain> --demo` adds `DEMO_SITE=true`
-and a `DEMO_PASSWORD` for the login **demo** (an Admin). After the first deploy run `python manage.py load_local_demo`
-in the container: 24 made-up Albanian patients with receipts, payments and appointments, rebuilt every night at 03:00.
+and a `DEMO_PASSWORD` for the logins **pronari** (Owner), **recepsioni** (Admin) and **doktori** (a doctor). After the
+first deploy run `python manage.py load_local_demo` in the container: a small made-up clinic on the Pro package, rebuilt
+every night at 03:00. All steps, and how to run it on your PC: [DEMO.md](DEMO.md).
 
 ## Checklist (about an hour)
 1. **Server:** Phases 1–2 of [DEPLOY.md](DEPLOY.md). Or, on an existing server, a **new Coolify project** named after the clinic.

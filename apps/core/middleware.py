@@ -30,3 +30,14 @@ class SecurityHeadersMiddleware:
         if request.user.is_authenticated if hasattr(request, "user") else False:
             response.setdefault("Cache-Control", "private, no-store")  # patient pages never cached by shared devices/proxies
         return response
+
+
+def demo_language(get_response):
+    """3.4: the demo site opens in Albanian whatever the browser's language, until the visitor picks another one."""
+    from django.conf import settings
+
+    def middleware(request):
+        request.COOKIES.setdefault(settings.LANGUAGE_COOKIE_NAME, settings.LANGUAGE_CODE)
+        return get_response(request)
+
+    return middleware

@@ -196,6 +196,8 @@ DEMO_SITE = env.bool("DEMO_SITE", default=False)
 DEMO_PASSWORD = env("DEMO_PASSWORD", default="")
 if DEMO_SITE:
     CELERY_BEAT_SCHEDULE["demo-reset"] = {"task": "core.demo_reset", "schedule": crontab(hour=3, minute=0)}
+    LANGUAGE_CODE = "sq"  # prospects are Albanian clinics: Albanian first, the switch still offers the others
+    MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.locale.LocaleMiddleware"), "apps.core.middleware.demo_language")
 
 # N1: automatic messages to patients really leave the CRM only with MESSAGES_LIVE=true; otherwise (test copies,
 # development, tests) every channel is the test provider and nothing is sent anywhere.

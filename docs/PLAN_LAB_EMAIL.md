@@ -49,10 +49,46 @@ DICOM viewing needs a separate tool).
 4. One press **Save as clinic costs**: one cost per line (type "Laboratory"), or one cost for the whole bill — owner
    chooses. The PDF is kept with the cost. **Nothing is saved without a person pressing Save** (money rule).
 
+## Piece 4 — download the files behind a WeTransfer link (2026-12-17, decided, not built yet)
+
+**The owner's answer to question 2** (a forwarded example, 2026-12-17): the lab (Genti) sends scans with **WeTransfer**.
+The e-mail comes from `noreply@wetransfer.com` and says "*genti7000@hotmail.com* sent you *petra kampmann*". The
+transfer is named after the patient. It holds "1 item, 546 MB" (a 3D scan or CBCT, too big for any attachment) and
+"Expires on 28 December" (11 days), with a "Get your files" button and a download link.
+
+**Already built the same day** (`2b1eca6`, `docs/LAB_SCANS_SETUP.md`): scans go to the patient **by name** (the labs
+won't write codes), and a WeTransfer link is kept on the patient as a **link** document (`scans.links`). Still
+missing: the files themselves. The link dies after about a week, and STL / ZIP files are not kept.
+
+**What is left to build:**
+1. **Recognise the WeTransfer e-mail:** From `noreply@wetransfer.com` with DMARC pass, and the "X sent you" address
+   inside is one of the lab's scan addresses (Settings → Lab mailbox; Genti's `genti7000@hotmail.com`).
+   WeTransfer makes a sender confirm their address with a code, so that address can be trusted like a lab e-mail.
+2. **Fetch the files** in the background (worker) while the link is alive: saved to private storage in pieces (never
+   all of it in memory), up to 1 GB, checked whole, kept byte for byte next to the link in Documents →
+   X-rays and scans. Once only: the same transfer again changes nothing.
+3. **Keep 3D files:** STL / PLY / OBJ, DICOM and ZIP allowed in Documents (download only, no preview yet).
+4. **When the download fails** (expired, or WeTransfer changed its site): the link stays as today, with an
+   **Upload the file** button next to it. Reception downloads it in the browser and uploads it there. Nothing is lost.
+
+**The risk to accept:** WeTransfer closed its public API (its developer site says it no longer supports it). Step 2
+uses the address the WeTransfer website itself uses in the browser. That works today, but WeTransfer can change it
+without notice, and then step 4 takes over until it is fixed. A steadier choice for later is a **Kartela upload page**
+(a private link per clinic or per patient, like the receipt QR page), where the lab drops the file straight into the
+patient's file instead of using WeTransfer.
+
+**The owner's answers (2026-12-17):**
+- **W1.** `genti7000@hotmail.com` (Genti) **is the lab**: add it as a scan address.
+- **W2.** Transfers are **usually about 600 MB**: limit 1 GB per transfer. Each one is also in the backups (Backblaze B2,
+  about $6 per TB a month).
+- **W3.** **Download from WeTransfer** (steps 1–4); the Kartela upload page stays for later.
+
+Size: steps 1–4 **M** (about two days with tests); the Kartela upload page **M** more.
+
 ## What I need from the owner
 
 1. The lab's name and the e-mail address it sends from.
-2. **How the lab sends scans today**: attachment or link (which site)? A forwarded example e-mail is the best answer.
+2. ~~**How the lab sends scans today**~~: answered 2026-12-17, a WeTransfer link from Genti (Piece 4, decided).
 3. **One real monthly bill** (PDF), to see if it is digital or scanned and how its lines look.
 4. Which mailbox: a new Gmail just for the lab (works now), or `lab@` on the clinic's domain (after the .al domain).
 5. A new file from the lab: open it fully by itself, or wait for reception's one-press "OK"?

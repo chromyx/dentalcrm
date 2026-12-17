@@ -30,6 +30,8 @@ class Command(BaseCommand):
             raise CommandError(f"{total} sample records found. Run again with --yes to delete them.")
 
         with transaction.atomic():
+            # A receipt has no sample label of its own and protects its visit: a sample visit's receipt goes first.
+            apps.get_model("clinic", "Receipt").objects.filter(visit__is_sample=True).delete()
             remaining = list(models)
             for _ in range(len(models) + 1):  # retry order until protected links are cleared
                 blocked = []
