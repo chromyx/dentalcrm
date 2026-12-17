@@ -225,3 +225,11 @@ def test_a_paused_copy_still_lets_people_recover(settings):
     assert client.get(reverse("accounts:password_reset")).status_code == 200
     client.post(reverse("accounts:password_reset"), {"email": "anna@example.com"})
     assert client.get(link_in(mail.outbox[0]), follow=True).context["validlink"]
+
+
+def test_second_password_box_says_type_it_again_in_albanian(client):
+    """Owner, 2026-12-17: not Django's "Ripohim fjalëkalimi të ri"."""
+    client.force_login(User.objects.create_user("desk", password=GOOD))
+    client.cookies["django_language"] = "sq"
+    page = client.get(reverse("accounts:password_change")).content.decode()
+    assert "Shkruaje sërish fjalëkalimin e ri" in page and "Ripohim" not in page
