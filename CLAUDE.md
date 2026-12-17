@@ -84,10 +84,12 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 was reconciled the same day: it holds `main`'s code exactly plus these notes (the release had already taken `d8a4254`
 file by file: A9 brought in, A10–A12 already there, A5–A7 replaced by L2, L1b and N1; `docs/kartela/DOREZIMI.md`,
 "Bashkimi me d8a4254"). Owner deploys in Coolify: pushing `main` does **not** start a deploy (the GitHub webhook never
-fires), press Redeploy. **Later on 2026-12-17 `main` = `develop`:** the owner merged password recovery (PR #3) and
-Claude merged the clinics-page Payment box into it; not deployed until the owner presses Redeploy. The operator panel
-runs its own image (`/opt/kartela-operator`), so it gets the new panel only when that image is rebuilt from the new
-Coolify image (Session log, 2026-12-17 clinics page).
+fires), press Redeploy. **Later on 2026-12-17 `main` = `develop` = `35037f4`, live:** the owner merged password recovery (PR #3), Claude
+merged the clinics-page Payment box into it, the owner redeployed DREAM (healthy on `35037f4`) and Claude switched the
+operator panel to `kartela-operator:35037f4` (retagged from Coolify's web image; `accounts 0003` applied; dump
+`/opt/kartela-operator/operator-before-35037f4.dump`, old compose `compose.yaml.f4a6a35`). **To update the operator
+panel after a DREAM Redeploy:** dump its db, `docker tag <coolify web image>:<sha> kartela-operator:<short>`, change
+`image:` and `SOURCE_COMMIT` in `/opt/kartela-operator/compose.yaml`, `docker compose up -d panel` (it migrates).
 
 - **DREAM = clinic #001 ✅ (2026-12-17):** the separate operator panel (https://operator.2.28.204.105.sslip.io,
   `/opt/kartela-operator` on the server, image `kartela-operator:f4a6a35` retagged from Coolify's web image, login

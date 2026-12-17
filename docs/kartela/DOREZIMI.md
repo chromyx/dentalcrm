@@ -2488,3 +2488,17 @@ Dega `claude/password-recovery` mbi `main` `f4a6a35` (prodhimi). Pa deploy, pa p
 - Një Pronar pa e-mail të konfirmuar dhe pa `EMAIL_URL`: vetëm `manage.py changepassword` në server.
 - `develop` dhe `main` kanë dalë nga njëra-tjetra (17 skedarë në konflikt, jo nga kjo punë).
 
+### Publikimi · 17 dhjetor 2026, 10:48–10:50 UTC (Claude, me lejen e pronarit)
+
+| Fusha | Vlera |
+|---|---|
+| Versioni | `main` = `develop` = `35037f4` (PR #3 rikthimi i fjalëkalimit + kutia e Pagesës) |
+| DREAM | Redeploy nga pronari në Coolify: `web` dhe `worker` në `35037f4`, healthy |
+| Paneli i operatorit | kopja e bazës `/opt/kartela-operator/operator-before-35037f4.dump` (101 tabela, e lexuar), `kartela-operator:35037f4` nga imazhi `web` i Coolify, `compose.yaml` (kopja e vjetër `compose.yaml.f4a6a35`), `docker compose up -d panel`: `accounts.0003_email_confirmed` OK, gunicorn lart |
+| Kontrolli | të dyja faqet e hyrjes 200; si operator nga brenda serverit: Klinikat 200 me kutinë e Pagesës (DREAM "Paguar deri më 17.12.2026"), Hapat 200: "Pronari i klinikës ka hyrë" ✓, hapat 1–6 ✓ |
+| Kthimi pas | `compose.yaml.f4a6a35` → `compose.yaml`, `docker compose up -d panel`; nëse duhet, `pg_restore` nga kopja |
+
+**Mbeten për DREAM:** paketa v2 (€39) pret "Dërgo paketën"; kopja rezervë pas instalimit vjen me atë të natës (02:30);
+data e vjetër e provës 15.01.2027 fshihet me "Vendos datën" ose "Duhet të paguajë tani". Kontrolli nga serveri shtoi
+një hyrje/dalje të operatorit në historik (10:50 UTC).
+
