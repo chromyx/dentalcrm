@@ -8,12 +8,10 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.core import signing
 from django.core.exceptions import ValidationError
-from django.core.validators import URLValidator
 from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -105,26 +103,6 @@ def operator_required(view):
 
 @operator_required
 def clinics(request):
-    if request.method == "POST":  # add a clinic
-        name, url, key = (request.POST.get(k, "").strip() for k in ("name", "url", "key"))
-        url = url.lower().removeprefix("https://").removeprefix("http://").rstrip("/")
-        if url and "." not in url:  # only the clinic's name: the address is made with the platform's domain
-            url = f"{slugify(url)}.{settings.KARTELA_DOMAIN}"
-        url = f"https://{url}" if url else ""
-        try:
-            URLValidator(schemes=["https"])(url)
-            from urllib.parse import urlsplit
-            parts = urlsplit(url)
-            if parts.username is not None or parts.path not in ("", "/") or parts.query or parts.fragment:
-                raise ValidationError("Invalid origin")
-        except ValidationError:
-            url = ""
-        plan = request.POST.get("plan", "")
-        if 0 < len(name) <= 100 and 0 < len(url) <= 200 and key and plan in ("klinika", "pro"):
-            control.add_clinic(name, url, key, plan)
-            messages.success(request, _("Clinic added."))
-            return redirect("core:clinics")
-        messages.error(request, _("Write the clinic's name, its address (https://…) and its control key."))
     from .clinic_setup import readiness
 
     from .plans import MODULES

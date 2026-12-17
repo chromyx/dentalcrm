@@ -10,9 +10,6 @@
   .ops-head h1 { margin: 0; }
   .ops-head p { margin: 4px 0 0; }
   .ops-head form { margin: 0; }
-  .ops-address { display: flex; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; }
-  .ops-address span { padding: 0 8px; color: var(--muted); white-space: nowrap; font-size: .9rem; }
-  .ops-address input { border: 0 !important; flex: 1; min-width: 80px; }
   .ops-search { display: flex; gap: 8px; margin: 14px 0 18px; }
   .ops-search input { flex: 1; max-width: 360px; font: inherit; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); }
   .ops-clinic { padding: 20px; }
@@ -43,7 +40,6 @@
   .ops-links { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .9rem; }
   .ops-links form { margin: 0; }
   .ops-links .ops-remove { margin-left: auto; }
-  .ops-add summary { cursor: pointer; font-weight: 650; }
   @media (max-width: 640px) {
     .ops-facts { grid-template-columns: 1fr; gap: 0; }
     .ops-facts dd { margin-bottom: 8px; }
@@ -171,21 +167,4 @@
 </section>
 {% endwith %}
 {% endfor %}
-{% if not rows %}<p class="card muted">{% translate "No other clinic yet: add the first one below." %}</p>{% endif %}
-
-<details class="card ops-add">
-  <summary>{% translate "Add a clinic" %}</summary>
-  <p class="muted small">{% translate "The control key is KARTELA_CONTROL_KEY in that clinic's settings (new_clinic writes it into clinics/<name>.env). It is stored encrypted and never shown again." %}</p>
-  <form method="post" class="form">
-    {% csrf_token %}
-    <div class="field"><label for="c-name">{% translate "Clinic" %}</label><input id="c-name" name="name" maxlength="100" required></div>
-    <div class="field"><label for="c-url">{% translate "Address" %}</label>
-      <div class="ops-address"><span>https://</span><input id="c-url" name="url" placeholder="smile" autocomplete="off" required><span>.{{ kartela_domain }}</span></div>
-      <small class="muted">{% blocktranslate with d=kartela_domain %}Only the clinic's name: the program adds https:// and .{{ d }}. A clinic with its own domain: write it whole, e.g. crm.smileclinic.al.{% endblocktranslate %}</small></div>
-    <div class="field"><label for="plan">{% translate "Requested plan" %}</label>
-      <select id="plan" name="plan" required><option value="">—</option><option value="klinika">Klinika</option><option value="pro">Pro</option></select></div>
-    <div class="field"><label for="c-key">{% translate "Control key" %}</label><input id="c-key" name="key" type="password" autocomplete="off" required></div>
-    <button class="btn primary" type="submit">{% translate "Add" %}</button>
-  </form>
-</details>
 </main></body></html>

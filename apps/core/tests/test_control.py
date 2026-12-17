@@ -171,7 +171,9 @@ def test_platform_boundary(client, django_user_model, operator, settings):
 def test_add_a_clinic_see_it_and_set_its_date(client, operator, monkeypatch):
     _route_to_test_client(monkeypatch)
     page = reverse("core:clinics")
-    client.post(page, {"name": "Smile Dental", "url": "https://smile.kartela.al/", "key": KEY, "plan": "pro"})
+    from .test_p2f import NEW
+    client.post(reverse("core:clinic_new"), {**NEW, "name": "Smile Dental", "slug": "smile", "domain": "https://smile.kartela.al/",
+                                              "control_key": KEY, "plan": "pro", "free_until": ""})
     clinic = ManagedClinic.objects.get()
     assert clinic.url == "https://smile.kartela.al" and KEY not in clinic.token_encrypted
     entry = AuditLog.objects.filter(object_repr="Smile Dental").get()
@@ -190,7 +192,8 @@ def test_add_a_clinic_see_it_and_set_its_date(client, operator, monkeypatch):
     assert f"Paid until {day:%d.%m.%Y}" in client.get(page).content.decode()
 
     client.post(reverse("core:clinic_archive", args=[clinic.pk]))
-    assert ManagedClinic.objects.get().archived_at and "No other clinic yet" in client.get(page).content.decode()
+    client.get(page)  # shows the "archived" message once
+    assert ManagedClinic.objects.get().archived_at and "Smile Dental" not in client.get(page).content.decode()
 
 
 @override_settings(KARTELA_OPERATOR=True, KARTELA_CONTROL_KEY="")
@@ -202,7 +205,7 @@ def test_a_copy_that_does_not_answer_is_shown_red_and_keeps_its_date(client, ope
     answer = client.post(reverse("core:clinic_billing", args=[clinic.pk]), {"action": "paid", "paid_until": str(day)}, follow=True)
     assert "did not confirm, nothing changed" in answer.content.decode()
     assert not Subscription.objects.exists()
-    client.post(reverse("core:clinics"), {"name": "No address", "url": "smile", "key": KEY})
+    client.post(reverse("core:clinics"), {"name": "No address", "url": "smile", "key": KEY})  # the old Add form is gone
     assert ManagedClinic.objects.count() == 1
 
 
