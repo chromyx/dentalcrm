@@ -174,6 +174,8 @@ def clinic_billing(request, pk):
         grace = min(max(int(request.POST.get("grace", settings.PAID_GRACE_DAYS)), 0), settings.PAID_GRACE_DAYS)
     except ValueError:
         grace = settings.PAID_GRACE_DAYS
+    if request.POST.get("no_grace") == "yes":  # the "pays immediately" tick wins over the grace days chosen
+        grace = 0
     due = today - timedelta(days=1 + settings.PAID_GRACE_DAYS - grace)
     paid = due if action == "due" else day if action == "paid" else None
     try:

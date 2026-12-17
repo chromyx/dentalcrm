@@ -3293,6 +3293,38 @@ SQ.update({  # 2026-12-17: plainer than Django's "Ripohim fjalëkalimi" (owner)
     "Type the new password again": "Shkruaje sërish fjalëkalimin e ri",
 })
 
+SQ.update({  # 2026-12-17: doctor pay, own work minus its costs or a wage (owner, 2026-12-16)
+    '%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names no doctor and several doctors worked. Taken off from nobody: set the doctor on the cost.': '%(patient)s, vizita e %(day)s: %(what)s %(amount)s %(currency)s nuk ka doktor dhe punuan disa doktorë. Nuk i hiqet askujt: vendosni doktorin te kostoja.',
+    '%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names %(doctor)s, who has no work on this visit. Taken off from nobody.': '%(patient)s, vizita e %(day)s: %(what)s %(amount)s %(currency)s ka doktorin %(doctor)s, që nuk ka punë në këtë vizitë. Nuk i hiqet askujt.',
+    '%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s is in another currency than the visit. Taken off from nobody (never converted).': '%(patient)s, vizita e %(day)s: %(what)s %(amount)s %(currency)s është në një monedhë tjetër nga vizita. Nuk i hiqet askujt (nuk konvertohet kurrë).',
+    '%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s is on no visit, so it is taken off from nobody. Put it on the visit it belongs to.': '%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s nuk është në asnjë vizitë, ndaj nuk i hiqet askujt. Vendoseni te vizita ku i takon.',
+    '%(doctor)s: the agreement from %(day)s is a percentage (%(method)s), which the clinic no longer uses. It is not counted: add a new agreement (own work minus its costs, or a wage).': '%(doctor)s: marrëveshja nga %(day)s është përqindje (%(method)s), që klinika nuk e përdor më. Nuk llogaritet: shtoni një marrëveshje të re (puna e vet pa kostot e saj, ose pagë).',
+    "%(patient)s, visit of %(day)s: the costs of %(doctor)s's work are more than the work. Their pay for it is 0; the rest stays with the clinic.": '%(patient)s, vizita e %(day)s: kostot e punës së %(doctor)s janë më shumë se puna. Pagesa për të është 0; pjesa tjetër mbetet te klinika.',
+    '%(month)s is closed and keeps its pay. Since the close, the records give %(doctor)s %(diff)s %(currency)s more for it (a minus is less): a cost, visit or agreement changed. It is added to the first open month; check it.': '%(month)s është mbyllur dhe e mban pagesën e vet. Pas mbylljes, të dhënat i japin %(doctor)s %(diff)s %(currency)s më shumë (minus do të thotë më pak): ndryshoi një kosto, vizitë ose marrëveshje. Shtohet te muaji i parë i hapur; kontrollojeni.',
+    'Wage per month': 'Paga në muaj',
+    'Currency of the wage': 'Monedha e pagës',
+    "Own work only: when the doctor's part of a payment counts.": 'Vetëm për punën e vet: kur llogaritet pjesa e doktorit nga një pagesë.',
+    'Their own work minus its costs': 'Puna e vet pa kostot e saj',
+    'Only for a wage.': 'Vetëm për pagë.',
+    '%(day)s is closed: new terms start after it.': '%(day)s është mbyllur: kushtet e reja nisin pas saj.',
+    'This agreement covers a closed month, so it stays. To change the terms, add a new agreement from a later date.': 'Kjo marrëveshje mbulon një muaj të mbyllur, ndaj mbetet. Për të ndryshuar kushtet, shtoni një marrëveshje të re nga një datë më vonë.',
+    "A doctor gets their own work minus the costs of that work, or an agreed wage. The pay for each month shows on Doctors' money; payments to doctors are still recorded there by hand.": 'Doktori merr punën e vet pa kostot e asaj pune, ose një pagë të rënë dakord. Pagesa e çdo muaji shihet te Paratë e mjekëve; pagesat për doktorët shënohen ende atje me dorë.',
+    'a percentage: not counted': 'përqindje: nuk llogaritet',
+    "See the pay on Doctors' money": 'Shiko pagesën te Paratë e mjekëve',
+    'Pay under the agreements': 'Pagesa sipas marrëveshjeve',
+    'Own work minus the costs of that work, or the agreed wage, per currency. A closed month keeps the pay it had when it was closed.': 'Puna e vet pa kostot e asaj pune, ose paga e rënë dakord, për çdo monedhë. Një muaj i mbyllur mban pagesën që kishte kur u mbyll.',
+    'closed': 'mbyllur',
+    'Paid for their work': 'Paguar për punën e tyre',
+    'Costs taken off': 'Kosto të hequra',
+    'Wage': 'Paga',
+    'Changes to closed months': 'Ndryshime në muajt e mbyllur',
+    'Pay': 'Pagesa',
+})
+
+SQ.update({  # 2026-12-17: must pay now, the pays-immediately tick (owner)
+    'No grace days: the clinic pays immediately. From today its copy can only be read until it pays.': 'Pa ditë tolerance: klinika paguan menjëherë. Që sot kopja e saj vetëm lexohet derisa të paguajë.',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

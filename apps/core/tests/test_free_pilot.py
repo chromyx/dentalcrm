@@ -167,6 +167,14 @@ def test_must_pay_now_with_the_grace_days_chosen(client, operator, network, grac
         assert state() == ("grace", TODAY + timedelta(days=grace - 1)) and state(TODAY + timedelta(days=grace))[0] == "paused"
 
 
+def test_must_pay_now_with_the_pays_immediately_tick(client, operator, network):
+    """Owner, 2026-12-17: a tick for "pays immediately, no grace": it wins over the grace days in the list."""
+    clinic = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
+    assert 'name="no_grace"' in client.get(reverse("core:clinics")).content.decode()
+    setting(client, clinic, action="due", confirm="yes", grace="14", no_grace="yes")  # this site is the copy: paused
+    assert state()[0] == "paused" and copy().paid_until == TODAY - timedelta(days=15)
+
+
 def test_a_new_clinic_gets_its_address_from_the_short_name(client, operator, settings):
     settings.KARTELA_DOMAIN = "2.28.204.105.sslip.io"
     client.post(reverse("core:clinic_new"), {**NEW, "slug": "Smile", "domain": "", "free_until": ""})

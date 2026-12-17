@@ -593,10 +593,13 @@ class DoctorPaymentReport(models.Model):
 
 class DoctorAgreement(ArchivableModel):
     """F2b: how one doctor is paid from a date on (Settings → Doctor agreements, Owner only, opt-in). New terms are a
-    new row from a later date, so earlier periods keep theirs; a mistake is archived. Only a preview reads these
-    (finance.agreements): no payout, no balance and no F3 obligation is made from them."""
+    new row from a later date, so earlier periods keep theirs; a mistake is archived (never once a month it covers is
+    closed). Finances → Doctors shows the pay (finance.agreements); no payout or F3 obligation is made from them.
+    Owner, 2026-12-16: a doctor gets their own work minus its costs (WORK) or a wage (SALARY), never a percentage.
+    The other methods stay only so older rows still read; they are never offered or counted."""
 
     class Method(models.TextChoices):
+        WORK = "work", _("Their own work minus its costs")
         PERCENT = "percent", _("Percentage of the work")
         FIXED_PERCENT = "fixed_percent", _("Fixed monthly amount plus percentage")
         SALARY = "salary", _("Fixed monthly salary only")
@@ -650,12 +653,12 @@ class DoctorAgreement(ArchivableModel):
 
     @property
     def own_rate(self):
-        return {"salary": Decimal(0), "own_all": Decimal(100)}.get(self.method, self.own_pct)
+        return {"salary": Decimal(0), "own_all": Decimal(100), "work": Decimal(100)}.get(self.method, self.own_pct)
 
     @property
     def other_rate(self):
         """None: work on another doctor's patient is not agreed (flagged, never guessed)."""
-        return Decimal(0) if self.method == self.Method.SALARY else self.other_pct
+        return {"salary": Decimal(0), "work": Decimal(100)}.get(self.method, self.other_pct)
 
     @property
     def fixed(self):
@@ -672,10 +675,15 @@ class DoctorAgreement(ArchivableModel):
                 errors["fixed_currency"] = _("Required for this pay method.")
             elif self.fixed_currency == Currency.ALL and self.fixed_amount is not None and self.fixed_amount % 1:
                 errors["fixed_amount"] = _("Lek amounts are whole numbers.")
+        if self.method == self.Method.WORK and self.fixed_amount is not None:
+            errors["fixed_amount"] = _("Only for a wage.")
         terms = [self.referral_pct is not None, bool(self.referral_payer), bool(self.referral_basis)]
         if any(terms) and not all(terms):
             errors["referral_pct"] = _("A referral needs all three: the percentage, who pays it and what it is "
                                        "counted on.")
+        last = DayClose.objects.order_by("-day").values_list("day", flat=True).first()
+        if self.valid_from and last and self.valid_from <= last:
+            errors["valid_from"] = _("%(day)s is closed: new terms start after it.") % {"day": f"{last:%d.%m.%Y}"}
         if errors:
             raise ValidationError(errors)
 
@@ -707,6 +715,8 @@ class DayClose(models.Model):
     period_start = models.DateField(null=True, editable=False)
     day = models.DateField(_("day"), unique=True)
     totals = models.JSONField(default=dict)
+    # a month close only: each doctor's pay for the calendar month as it was then (finance.agreements.freeze)
+    doctor_pay = models.JSONField(default=dict, blank=True, editable=False)
     note = models.CharField(_("reason for a difference"), max_length=300, blank=True)
     closed_at = models.DateTimeField(auto_now_add=True)
     closed_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")

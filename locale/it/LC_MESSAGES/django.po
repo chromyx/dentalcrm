@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 19:05+0100\n"
+"POT-Creation-Date: 2026-12-17 20:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -735,7 +735,7 @@ msgid "agrees to messages by WhatsApp"
 msgstr "accetta messaggi via WhatsApp"
 
 #: apps/clinic/forms.py:131 apps/clinic/models.py:60 apps/finance/models.py:368
-#: apps/finance/models.py:621 apps/visits/forms.py:164 apps/visits/models.py:49
+#: apps/finance/models.py:624 apps/visits/forms.py:164 apps/visits/models.py:49
 #: apps/visits/models.py:178 apps/visits/models.py:214
 msgid "doctor"
 msgstr "medico"
@@ -968,7 +968,7 @@ msgstr "Rifiutata. Bisogna ancora avvisare il paziente."
 #: apps/clinic/views.py:701 apps/clinic/views.py:801 apps/clinic/views.py:814
 #: apps/clinic/waitlist.py:182 apps/clinic/waitlist.py:229
 #: apps/documents/views.py:94 apps/finance/views.py:312
-#: apps/finance/views.py:328 apps/finance/views.py:682 apps/gcal/views.py:47
+#: apps/finance/views.py:328 apps/finance/views.py:684 apps/gcal/views.py:47
 #: apps/marketing/views.py:60 apps/quotations/views.py:186
 msgid "Saved."
 msgstr "Salvato."
@@ -992,8 +992,8 @@ msgstr "Scrivi entrambi gli orari, prima il più presto; la seconda parte inizia
 #: apps/clinic/hours.py:317 apps/clinic/waitlist.py:23
 #: templates/clinic/_receipt_body.html:15 templates/clinic/invoice_pdf.html:32
 #: templates/clinic/receipt_80mm.html:45 templates/clinic/register.html:32
-#: templates/clinic/waitlist.html:32 templates/finance/agreements.html:51
-#: templates/finance/doctors.html:15 templates/finance/doctors.html:40
+#: templates/clinic/waitlist.html:32 templates/finance/doctors.html:15
+#: templates/finance/doctors.html:42 templates/finance/doctors.html:65
 #: templates/finance/obligations.html:56 templates/visits/calendar.html:12
 #: templates/visits/pdf.html:34
 msgid "Doctor"
@@ -1319,7 +1319,7 @@ msgstr "Il codice d'ordine non è valido (errore di battitura?)."
 msgid "The order code is another clinic's."
 msgstr "Il codice d'ordine è di un'altra clinica."
 
-#: apps/clinic/models.py:380 apps/clinic/scans.py:298
+#: apps/clinic/models.py:380 apps/clinic/scans.py:300
 msgid "No order has this code."
 msgstr "Nessun ordine ha questo codice."
 
@@ -1676,25 +1676,25 @@ msgstr "Orario non disponibile. Scegline un altro."
 msgid "Confirm the patient's decision first."
 msgstr "Conferma prima la decisione del paziente."
 
-#: apps/clinic/scans.py:52
+#: apps/clinic/scans.py:54
 msgid ""
 "Set up scan orders first: Settings → Lab mailbox (scan addresses and code "
 "prefix)."
 msgstr "Configura prima gli ordini di scansione: Impostazioni → Casella del laboratorio (indirizzi delle scansioni e prefisso del codice)."
 
-#: apps/clinic/scans.py:63
+#: apps/clinic/scans.py:65
 msgid "No free order code: try again."
 msgstr "Nessun codice d'ordine libero: riprova."
 
-#: apps/clinic/scans.py:289
+#: apps/clinic/scans.py:291
 msgid "New patient from a lab scan: check the name and add the phone."
 msgstr "Nuovo paziente da una scansione del laboratorio: controlla il nome e aggiungi il telefono."
 
-#: apps/clinic/scans.py:349
+#: apps/clinic/scans.py:351
 msgid "This file is already on a chart."
 msgstr "Questo file è già in una cartella."
 
-#: apps/clinic/scans.py:386
+#: apps/clinic/scans.py:388
 msgid "Write an order code or the first and last name of one patient."
 msgstr "Scrivi un codice d'ordine o nome e cognome di un solo paziente."
 
@@ -1828,7 +1828,7 @@ msgid ""
 msgstr "Questa pagina è già stata salvata con un altro importo. La riapra per vedere cosa è stato salvato."
 
 #: apps/clinic/services.py:284 apps/finance/ledger.py:68
-#: apps/finance/obligations.py:260
+#: apps/finance/obligations.py:262
 msgid ""
 "This form was already sent with other details, or it is out of date. Refresh "
 "the page and try again."
@@ -2494,13 +2494,13 @@ msgstr "colore"
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:210 apps/finance/models.py:622
+#: apps/core/models.py:210 apps/finance/models.py:625
 msgid "valid from"
 msgstr "valido dal"
 
 #: apps/core/models.py:211 apps/core/models.py:241 apps/finance/forms.py:160
 #: apps/finance/forms.py:195 apps/finance/models.py:100
-#: apps/finance/models.py:536 apps/finance/models.py:638
+#: apps/finance/models.py:536 apps/finance/models.py:641
 #: apps/marketing/models.py:98 apps/people/forms.py:37
 #: apps/people/models.py:202 apps/people/models.py:209
 #: apps/visits/models.py:182 apps/visits/models.py:242
@@ -2586,7 +2586,7 @@ msgid "Leads"
 msgstr "Contatti"
 
 #: apps/core/navigation.py:27 templates/base.html:93
-#: templates/finance/doctors.html:40 templates/finance/my_money.html:55
+#: templates/finance/doctors.html:65 templates/finance/my_money.html:55
 #: templates/finance/statement_pdf.html:38
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
 #: templates/people/patient_list.html:3 templates/people/patient_list.html:4
@@ -2720,8 +2720,8 @@ msgstr "Pacchetto non valido."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s richiede %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:330
-#: apps/core/views_control.py:340
+#: apps/core/plans.py:74 apps/core/views_control.py:332
+#: apps/core/views_control.py:342
 msgid "The package changed. Review it again."
 msgstr "Il pacchetto è cambiato. Verificalo di nuovo."
 
@@ -2751,97 +2751,97 @@ msgstr "%(clinic)s non l'ha ancora ricevuto, verrà inviato di nuovo da solo: %(
 msgid "%(clinic)s is free, with no end date."
 msgstr "%(clinic)s è gratuita, senza data di fine."
 
-#: apps/core/views_control.py:182
+#: apps/core/views_control.py:184
 #, python-format
 msgid "%(clinic)s did not confirm, nothing changed: %(reason)s"
 msgstr "%(clinic)s non ha confermato, nulla è cambiato: %(reason)s"
 
-#: apps/core/views_control.py:186
+#: apps/core/views_control.py:188
 #, python-format
 msgid "%(clinic)s is free until %(date)s, then it must pay."
 msgstr "%(clinic)s è gratuita fino al %(date)s, poi deve pagare."
 
-#: apps/core/views_control.py:189
+#: apps/core/views_control.py:191
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s ora è pagata fino al %(date)s."
 
-#: apps/core/views_control.py:192
+#: apps/core/views_control.py:194
 #, python-format
 msgid "%(clinic)s must pay now: from today its copy can only be read."
 msgstr "%(clinic)s deve pagare ora: da oggi la sua copia è solo in lettura."
 
-#: apps/core/views_control.py:195
+#: apps/core/views_control.py:197
 #, python-format
 msgid ""
 "%(clinic)s must pay now. Grace until %(date)s, then its copy can only be "
 "read."
 msgstr "%(clinic)s deve pagare ora. Tolleranza fino al %(date)s, poi la sua copia sarà solo in lettura."
 
-#: apps/core/views_control.py:205
+#: apps/core/views_control.py:207
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s è stata tolta dalla pagina di controllo (la sua copia continua a funzionare)."
 
-#: apps/core/views_control.py:219
+#: apps/core/views_control.py:221
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s non ha confermato il pacchetto, resta in attesa: %(reason)s"
 
-#: apps/core/views_control.py:222
+#: apps/core/views_control.py:224
 #, python-format
 msgid ""
 "%(clinic)s received the %(plan)s package. Access may change immediately; its "
 "Owner sees a window about it."
 msgstr "%(clinic)s ha ricevuto il pacchetto %(plan)s. L'accesso può cambiare subito; il suo titolare vede una finestra che lo avvisa."
 
-#: apps/core/views_control.py:240
+#: apps/core/views_control.py:242
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s è registrata. Il pacchetto viene inviato da solo appena la sua copia risponde."
 
-#: apps/core/views_control.py:243
+#: apps/core/views_control.py:245
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s esisteva già: nulla è stato creato due volte."
 
-#: apps/core/views_control.py:276
+#: apps/core/views_control.py:278
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s è segnata come installata."
 
-#: apps/core/views_control.py:291
+#: apps/core/views_control.py:293
 msgid "The page is out of date. Check the installation again."
 msgstr "La pagina non è aggiornata. Controlli di nuovo l'installazione."
 
-#: apps/core/views_control.py:300
+#: apps/core/views_control.py:302
 msgid "This installation was already confirmed."
 msgstr "Questa installazione era già confermata."
 
-#: apps/core/views_control.py:302
+#: apps/core/views_control.py:304
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Per questa clinica è già confermata un'altra installazione. Non è stato cambiato nulla."
 
-#: apps/core/views_control.py:304
+#: apps/core/views_control.py:306
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "La copia non ha risposto con l'installazione che ha visto. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:306 apps/core/views_control.py:313
+#: apps/core/views_control.py:308 apps/core/views_control.py:315
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Questa installazione è già confermata per un'altra clinica. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:315
+#: apps/core/views_control.py:317
 msgid "Installation confirmed."
 msgstr "Installazione confermata."
 
-#: apps/core/views_control.py:332
+#: apps/core/views_control.py:334
 msgid "Package request saved. No charge was made."
 msgstr "Richiesta salvata. Nessun addebito effettuato."
 
@@ -3478,31 +3478,69 @@ msgstr "%(n)s cartelle cartacee approvate."
 msgid "Paper file #%(id)s not approved: %(problems)s"
 msgstr "Cartella cartacea #%(id)s non approvata: %(problems)s"
 
-#: apps/finance/agreements.py:54
+#: apps/finance/agreements.py:59
 #, python-format
 msgid ""
-"%(patient)s, visit of %(day)s: a lab cost in %(currency)s is not taken off "
-"(the visit is in another currency)."
-msgstr "%(patient)s, visita del %(day)s: un costo di laboratorio in %(currency)s non viene tolto (la visita è in un'altra valuta)."
+"%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names no "
+"doctor and several doctors worked. Taken off from nobody: set the doctor on "
+"the cost."
+msgstr "%(patient)s, visita del %(day)s: %(what)s %(amount)s %(currency)s non indica nessun medico e hanno lavorato più medici. Non viene tolto a nessuno: indica il medico sul costo."
 
-#: apps/finance/agreements.py:117
+#: apps/finance/agreements.py:62
+#, python-format
+msgid ""
+"%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s names "
+"%(doctor)s, who has no work on this visit. Taken off from nobody."
+msgstr "%(patient)s, visita del %(day)s: %(what)s %(amount)s %(currency)s indica %(doctor)s, che non ha lavorato in questa visita. Non viene tolto a nessuno."
+
+#: apps/finance/agreements.py:65
+#, python-format
+msgid ""
+"%(patient)s, visit of %(day)s: %(what)s %(amount)s %(currency)s is in "
+"another currency than the visit. Taken off from nobody (never converted)."
+msgstr "%(patient)s, visita del %(day)s: %(what)s %(amount)s %(currency)s è in un'altra valuta rispetto alla visita. Non viene tolto a nessuno (mai convertito)."
+
+#: apps/finance/agreements.py:77
+#, python-format
+msgid ""
+"%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s is on no visit, so it "
+"is taken off from nobody. Put it on the visit it belongs to."
+msgstr "%(patient)s, %(day)s: %(what)s %(amount)s %(currency)s non è su nessuna visita, quindi non viene tolto a nessuno. Mettilo sulla visita a cui appartiene."
+
+#: apps/finance/agreements.py:113
+#, python-format
+msgid ""
+"%(doctor)s: the agreement from %(day)s is a percentage (%(method)s), which "
+"the clinic no longer uses. It is not counted: add a new agreement (own work "
+"minus its costs, or a wage)."
+msgstr "%(doctor)s: l'accordo dal %(day)s è una percentuale (%(method)s), che la clinica non usa più. Non viene calcolato: aggiungi un nuovo accordo (il proprio lavoro meno i suoi costi, o uno stipendio)."
+
+#: apps/finance/agreements.py:144
 #, python-format
 msgid ""
 "%(patient)s, visit of %(day)s: several doctors and no share for each. "
 "Nothing is guessed; set the shares first."
 msgstr "%(patient)s, visita del %(day)s: più medici e nessuna quota per ciascuno. Nulla viene indovinato; imposta prima le quote."
 
-#: apps/finance/agreements.py:138
+#: apps/finance/agreements.py:168
 #, python-format
 msgid "%(doctor)s has no agreement in use for %(day)s (%(patient)s): left out."
 msgstr "%(doctor)s non ha un accordo in uso per il %(day)s (%(patient)s): escluso."
 
-#: apps/finance/agreements.py:146
+#: apps/finance/agreements.py:179
 #, python-format
 msgid ""
-"%(doctor)s: work on another doctor's patient (%(patient)s) is not agreed, so "
-"it earns nothing here."
-msgstr "%(doctor)s: il lavoro sul paziente di un altro medico (%(patient)s) non è concordato, quindi qui non frutta nulla."
+"%(patient)s, visit of %(day)s: the costs of %(doctor)s's work are more than "
+"the work. Their pay for it is 0; the rest stays with the clinic."
+msgstr "%(patient)s, visita del %(day)s: i costi del lavoro di %(doctor)s superano il lavoro. Il compenso per esso è 0; il resto resta alla clinica."
+
+#: apps/finance/agreements.py:304
+#, python-format
+msgid ""
+"%(month)s is closed and keeps its pay. Since the close, the records give "
+"%(doctor)s %(diff)s %(currency)s more for it (a minus is less): a cost, "
+"visit or agreement changed. It is added to the first open month; check it."
+msgstr "%(month)s è chiuso e mantiene i suoi compensi. Dalla chiusura, i dati danno a %(doctor)s %(diff)s %(currency)s in più (un meno è in meno): è cambiato un costo, una visita o un accordo. Viene aggiunto al primo mese aperto; controllalo."
 
 #: apps/finance/forms.py:28
 #, python-format
@@ -3547,7 +3585,7 @@ msgstr "Il paziente ha pagato direttamente il fornitore: niente da aggiungere al
 msgid "Write the price for the patient."
 msgstr "Scrivi il prezzo per il paziente."
 
-#: apps/finance/forms.py:135 apps/finance/models.py:674
+#: apps/finance/forms.py:135 apps/finance/models.py:677
 msgid "Lek amounts are whole numbers."
 msgstr "Gli importi in lek sono numeri interi."
 
@@ -3574,8 +3612,8 @@ msgstr "Solo se la visita è in un'altra valuta. Scritto e confermato, mai indov
 msgid "To be paid at the next visit"
 msgstr "Da pagare alla prossima visita"
 
-#: apps/finance/forms.py:227 apps/finance/models.py:611
-#: templates/finance/doctors.html:60 templates/finance/my_money.html:74
+#: apps/finance/forms.py:227 apps/finance/models.py:614
+#: templates/finance/doctors.html:85 templates/finance/my_money.html:74
 #: templates/finance/statement_pdf.html:42
 msgid "The clinic"
 msgstr "La clinica"
@@ -3586,9 +3624,21 @@ msgid ""
 "by the one who received it or the Owner, on My money."
 msgstr "Un pagamento tra medici è segnalato dal medico che ha pagato e confermato da chi lo ha ricevuto o dal titolare, in I miei soldi."
 
-#: apps/finance/forms.py:240
+#: apps/finance/forms.py:242
 msgid "Pay methods the clinic uses"
 msgstr "Modalità di compenso usate dalla clinica"
+
+#: apps/finance/forms.py:254
+msgid "Wage per month"
+msgstr "Stipendio mensile"
+
+#: apps/finance/forms.py:254
+msgid "Currency of the wage"
+msgstr "Valuta dello stipendio"
+
+#: apps/finance/forms.py:255
+msgid "Own work only: when the doctor's part of a payment counts."
+msgstr "Solo per il proprio lavoro: quando conta la parte del medico in un pagamento."
 
 #: apps/finance/lab_bill.py:122
 msgid "The same reference has another amount: check it."
@@ -3763,7 +3813,7 @@ msgstr "Rimborso di %(number)s"
 msgid "A day can be closed only once it has come."
 msgstr "Un giorno si chiude solo quando è arrivato."
 
-#: apps/finance/ledger.py:585 apps/finance/ledger.py:623
+#: apps/finance/ledger.py:585 apps/finance/ledger.py:629
 msgid "This day is already closed."
 msgstr "Questo giorno è già chiuso."
 
@@ -4180,132 +4230,145 @@ msgstr "Confermato"
 msgid "Rejected"
 msgstr "Rifiutato"
 
-#: apps/finance/models.py:600
+#: apps/finance/models.py:602
+msgid "Their own work minus its costs"
+msgstr "Il proprio lavoro meno i suoi costi"
+
+#: apps/finance/models.py:603
 msgid "Percentage of the work"
 msgstr "Percentuale del lavoro"
 
-#: apps/finance/models.py:601
+#: apps/finance/models.py:604
 msgid "Fixed monthly amount plus percentage"
 msgstr "Importo mensile fisso più percentuale"
 
-#: apps/finance/models.py:602
+#: apps/finance/models.py:605
 msgid "Fixed monthly salary only"
 msgstr "Solo stipendio mensile fisso"
 
-#: apps/finance/models.py:603
+#: apps/finance/models.py:606
 msgid "All of their own patients' work"
 msgstr "Tutto il lavoro sui propri pazienti"
 
-#: apps/finance/models.py:606
+#: apps/finance/models.py:609
 msgid "When the treatment is fully paid"
 msgstr "Quando il trattamento è pagato per intero"
 
-#: apps/finance/models.py:607
+#: apps/finance/models.py:610
 msgid "With each payment, in proportion"
 msgstr "A ogni pagamento, in proporzione"
 
-#: apps/finance/models.py:610
+#: apps/finance/models.py:613
 msgid "The doctor who did the work"
 msgstr "Il medico che ha fatto il lavoro"
 
-#: apps/finance/models.py:614
+#: apps/finance/models.py:617
 msgid "What the patient paid for the work"
 msgstr "Quanto il paziente ha pagato per il lavoro"
 
-#: apps/finance/models.py:615
+#: apps/finance/models.py:618
 msgid "The working doctor's pay for it"
 msgstr "Il compenso del medico che l'ha fatto"
 
-#: apps/finance/models.py:622
+#: apps/finance/models.py:625
 msgid "Treatments done on or after this day follow it."
 msgstr "I trattamenti fatti da questo giorno in poi la seguono."
 
-#: apps/finance/models.py:623
+#: apps/finance/models.py:626
 msgid "pay method"
 msgstr "modalità di compenso"
 
-#: apps/finance/models.py:624
+#: apps/finance/models.py:627
 msgid "Own patients' work (%)"
 msgstr "Lavoro sui propri pazienti (%)"
 
-#: apps/finance/models.py:625
+#: apps/finance/models.py:628
 msgid "Other doctors' patients' work (%)"
 msgstr "Lavoro sui pazienti di altri medici (%)"
 
-#: apps/finance/models.py:626
+#: apps/finance/models.py:629
 msgid "Empty: not agreed. That work is shown for review and earns nothing."
 msgstr "Vuoto: non concordato. Quel lavoro è segnalato da verificare e non frutta nulla."
 
-#: apps/finance/models.py:627
+#: apps/finance/models.py:630
 msgid "fixed amount per month"
 msgstr "importo fisso al mese"
 
-#: apps/finance/models.py:629
+#: apps/finance/models.py:632
 msgid "currency of the fixed amount"
 msgstr "valuta dell'importo fisso"
 
-#: apps/finance/models.py:631
+#: apps/finance/models.py:634
 msgid "pay is due"
 msgstr "il compenso è dovuto"
 
-#: apps/finance/models.py:632
+#: apps/finance/models.py:635
 msgid "take the lab cost off the work first"
 msgstr "togli prima il costo del laboratorio dal lavoro"
 
-#: apps/finance/models.py:633
+#: apps/finance/models.py:636
 msgid "referral (%)"
 msgstr "segnalazione (%)"
 
-#: apps/finance/models.py:634
+#: apps/finance/models.py:637
 msgid ""
 "Optional: for work on another doctor's patient, that doctor gets this "
 "percentage of the basis below, paid by the payer below."
 msgstr "Facoltativo: per il lavoro sul paziente di un altro medico, quel medico riceve questa percentuale della base qui sotto, pagata da chi è indicato qui sotto."
 
-#: apps/finance/models.py:636
+#: apps/finance/models.py:639
 msgid "referral paid by"
 msgstr "segnalazione pagata da"
 
-#: apps/finance/models.py:637
+#: apps/finance/models.py:640
 msgid "referral counted on"
 msgstr "segnalazione calcolata su"
 
-#: apps/finance/models.py:643
+#: apps/finance/models.py:646
 msgid "doctor agreement"
 msgstr "accordo del medico"
 
-#: apps/finance/models.py:644
+#: apps/finance/models.py:647
 msgid "doctor agreements"
 msgstr "accordi dei medici"
 
-#: apps/finance/models.py:667 apps/finance/models.py:670
-#: apps/finance/models.py:672
+#: apps/finance/models.py:670 apps/finance/models.py:673
+#: apps/finance/models.py:675
 msgid "Required for this pay method."
 msgstr "Obbligatorio per questa modalità di compenso."
 
-#: apps/finance/models.py:677
+#: apps/finance/models.py:679
+msgid "Only for a wage."
+msgstr "Solo per uno stipendio."
+
+#: apps/finance/models.py:682
 msgid ""
 "A referral needs all three: the percentage, who pays it and what it is "
 "counted on."
 msgstr "Una segnalazione richiede tutti e tre: la percentuale, chi la paga e su cosa si calcola."
 
-#: apps/finance/models.py:708
+#: apps/finance/models.py:686
+#, python-format
+msgid "%(day)s is closed: new terms start after it."
+msgstr "%(day)s è chiuso: le nuove condizioni iniziano dopo."
+
+#: apps/finance/models.py:716
 msgid "day"
 msgstr "giorno"
 
-#: apps/finance/models.py:710
+#: apps/finance/models.py:720
 msgid "reason for a difference"
 msgstr "motivo di una differenza"
 
-#: apps/finance/models.py:716
+#: apps/finance/models.py:726
 msgid "day close"
 msgstr "chiusura del giorno"
 
-#: apps/finance/models.py:717
+#: apps/finance/models.py:727
 msgid "day closes"
 msgstr "chiusure del giorno"
 
-#: apps/finance/models.py:724 apps/finance/models.py:728
+#: apps/finance/models.py:734 apps/finance/models.py:738
 msgid "A closed day is never changed."
 msgstr "Un giorno chiuso non si modifica mai."
 
@@ -4335,62 +4398,62 @@ msgid ""
 "not clear. Check it before any %% between doctors is confirmed."
 msgstr "%(patient)s: più medici nel giorno della prima visita, quindi il proprio medico non è chiaro. Verificarlo prima di confermare qualsiasi %% tra medici."
 
-#: apps/finance/obligations.py:147
+#: apps/finance/obligations.py:149
 msgid ""
 "No pay rule is confirmed yet: a doctor's production is not the clinic's "
 "debt. Doctor agreements stay a preview until the owner confirms them."
 msgstr "Nessuna regola di pagamento è ancora confermata: la produzione di un medico non è un debito della clinica. Gli accordi dei medici restano un'anteprima finché il titolare non li conferma."
 
-#: apps/finance/obligations.py:252
+#: apps/finance/obligations.py:254
 msgid "Type a positive amount in whole lek."
 msgstr "Scrivi un importo positivo in lek interi."
 
-#: apps/finance/obligations.py:253
+#: apps/finance/obligations.py:255
 msgid "Type a positive amount with at most two decimals."
 msgstr "Scrivi un importo positivo con al massimo due decimali."
 
-#: apps/finance/obligations.py:255
+#: apps/finance/obligations.py:257
 #, python-format
 msgid "That is more than is still open: %(most)s %(currency)s."
 msgstr "È più di quanto resta aperto: %(most)s %(currency)s."
 
-#: apps/finance/obligations.py:311 apps/finance/views.py:763
+#: apps/finance/obligations.py:313 apps/finance/views.py:767
 msgid "Nothing is owed to this doctor in this currency."
 msgstr "Nulla è dovuto a questo medico in questa valuta."
 
-#: apps/finance/obligations.py:313 templates/finance/my_money.html:31
+#: apps/finance/obligations.py:315 templates/finance/my_money.html:31
 msgid ""
 "Who this patient's own doctor is is not clear yet: ask the Owner to check it "
 "first."
 msgstr "Il medico di questo paziente non è ancora chiaro: chiedi prima al titolare di verificarlo."
 
-#: apps/finance/obligations.py:317
+#: apps/finance/obligations.py:319
 #, python-format
 msgid ""
 "What is open changed since the page was drawn: it is now %(most)s "
 "%(currency)s. Check it and press again."
 msgstr "L'importo aperto è cambiato da quando la pagina è stata aperta: ora è %(most)s %(currency)s. Controlla e premi di nuovo."
 
-#: apps/finance/obligations.py:362
+#: apps/finance/obligations.py:364
 msgid "This report was withdrawn or rejected."
 msgstr "Questa segnalazione è stata ritirata o rifiutata."
 
-#: apps/finance/obligations.py:366
+#: apps/finance/obligations.py:368
 msgid ""
 "What is owed changed since this was reported (a percentage, a patient's own "
 "doctor or a payment). Reject it and let the doctor report it again."
 msgstr "Il dovuto è cambiato dalla segnalazione (una percentuale, il medico di un paziente o un pagamento). Rifiutala e lascia che il medico la segnali di nuovo."
 
-#: apps/finance/obligations.py:369
+#: apps/finance/obligations.py:371
 #, python-format
 msgid "That is more than is still owed now: %(most)s %(currency)s."
 msgstr "È più di quanto è ancora dovuto ora: %(most)s %(currency)s."
 
-#: apps/finance/obligations.py:373
+#: apps/finance/obligations.py:375
 msgid "Reported by the doctor, confirmed"
 msgstr "Segnalato dal medico, confermato"
 
-#: apps/finance/obligations.py:388
+#: apps/finance/obligations.py:390
 msgid "This report is no longer waiting."
 msgstr "Questa segnalazione non è più in attesa."
 
@@ -4545,7 +4608,7 @@ msgid "Phone and internet"
 msgstr "Telefono e internet"
 
 #: apps/finance/views.py:302 apps/finance/views.py:644
-#: apps/finance/views.py:686
+#: apps/finance/views.py:694
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Non è stato cancellato nulla; si può ripristinare."
 
@@ -4593,28 +4656,34 @@ msgid "Payment to the doctor saved."
 msgstr "Pagamento al medico salvato."
 
 #: apps/finance/views.py:690
+msgid ""
+"This agreement covers a closed month, so it stays. To change the terms, add "
+"a new agreement from a later date."
+msgstr "Questo accordo copre un mese chiuso, quindi resta. Per cambiare le condizioni, aggiungi un nuovo accordo da una data successiva."
+
+#: apps/finance/views.py:698
 msgid "Agreement saved."
 msgstr "Accordo salvato."
 
-#: apps/finance/views.py:733
+#: apps/finance/views.py:737
 msgid "Payment confirmed."
 msgstr "Pagamento confermato."
 
-#: apps/finance/views.py:736
+#: apps/finance/views.py:740
 msgid "Nothing was paid; the report is closed."
 msgstr "Non è stato pagato nulla; la segnalazione è chiusa."
 
-#: apps/finance/views.py:768
+#: apps/finance/views.py:772
 msgid ""
 "Reported. Nothing changes until the doctor who received it or the Owner "
 "confirms."
 msgstr "Segnalato. Nulla cambia finché il medico che lo ha ricevuto o il titolare non conferma."
 
-#: apps/finance/views.py:802
+#: apps/finance/views.py:806
 msgid "Too many wrong codes. Try again in 15 minutes."
 msgstr "Troppi codici sbagliati. Riprova tra 15 minuti."
 
-#: apps/finance/views.py:802
+#: apps/finance/views.py:806
 msgid "Wrong code."
 msgstr "Codice sbagliato."
 
@@ -7455,11 +7524,10 @@ msgstr "Sconto"
 
 #: templates/clinic/_receipt_body.html:31 templates/clinic/price.html:57
 #: templates/clinic/price.html:90 templates/clinic/receipt_80mm.html:58
-#: templates/core/data.html:89 templates/finance/agreements.html:56
-#: templates/quotations/_pdf_lines.html:6 templates/quotations/pdf.html:187
-#: templates/quotations/pdf.html:210 templates/quotations/version.html:134
-#: templates/quotations/version.html:197 templates/visits/pdf.html:66
-#: templates/visits/visit_form.html:50
+#: templates/core/data.html:89 templates/quotations/_pdf_lines.html:6
+#: templates/quotations/pdf.html:187 templates/quotations/pdf.html:210
+#: templates/quotations/version.html:134 templates/quotations/version.html:197
+#: templates/visits/pdf.html:66 templates/visits/visit_form.html:50
 msgid "Total"
 msgstr "Totale"
 
@@ -8219,10 +8287,10 @@ msgstr "Cosa è stato fatto"
 
 #: templates/clinic/register.html:39
 #: templates/documents/paper_file_review.html:91 templates/finance/_tab.html:3
-#: templates/finance/agreements.html:51 templates/finance/agreements.html:69
 #: templates/finance/costs.html:23 templates/finance/day_close.html:16
-#: templates/finance/day_close.html:24 templates/finance/lab_bill.html:22
-#: templates/finance/obligations.html:31 templates/finance/obligations.html:56
+#: templates/finance/day_close.html:24 templates/finance/doctors.html:42
+#: templates/finance/lab_bill.html:22 templates/finance/obligations.html:31
+#: templates/finance/obligations.html:56
 msgid "Currency"
 msgstr "Valuta"
 
@@ -8370,8 +8438,7 @@ msgid "Link to this order"
 msgstr "Collega a questo ordine"
 
 #: templates/clinic/scans.html:20 templates/clinic/scans.html:25
-#: templates/clinic/to_check.html:17 templates/finance/agreements.html:82
-#: templates/finance/bills_received.html:22
+#: templates/clinic/to_check.html:17 templates/finance/bills_received.html:22
 #: templates/finance/obligations.html:69 templates/people/duplicates.html:26
 msgid "Nothing waiting."
 msgstr "Niente in attesa."
@@ -8743,9 +8810,11 @@ msgstr "La clinica deve pagare oggi. Ogni periodo gratuito finisce. Durante i gi
 msgid "Grace days"
 msgstr "Giorni di tolleranza"
 
-#: templates/core/clinics.html:141
-msgid "None: read-only from today"
-msgstr "Nessuno: solo lettura da oggi"
+#: templates/core/clinics.html:142
+msgid ""
+"No grace days: the clinic pays immediately. From today its copy can only be "
+"read until it pays."
+msgstr "Nessun giorno di tolleranza: la clinica paga subito. Da oggi la sua copia è di sola lettura finché non paga."
 
 #: templates/core/clinics.html:143
 msgid "Yes, this clinic must pay now"
@@ -9661,8 +9730,8 @@ msgstr "Archiviare questo file? Non viene cancellato nulla e si può ripristinar
 msgid "Restore"
 msgstr "Ripristina"
 
-#: templates/documents/detail.html:37 templates/finance/agreements.html:32
-#: templates/finance/cost_form.html:21 templates/finance/doctors.html:62
+#: templates/documents/detail.html:37 templates/finance/agreements.html:28
+#: templates/finance/cost_form.html:21 templates/finance/doctors.html:87
 #: templates/finance/expense_form.html:63
 #: templates/finance/payment_form.html:18 templates/people/_note.html:7
 #: templates/people/person_detail.html:16
@@ -10119,9 +10188,10 @@ msgstr "Compensi dei medici"
 
 #: templates/finance/agreements.html:8
 msgid ""
-"A preview only: nothing is paid, recorded or changed from these agreements, "
-"and Doctors' money stays as it is until the owner confirms the rules."
-msgstr "Solo un'anteprima: da questi accordi non si paga, registra o cambia nulla, e i Soldi dei medici restano come sono finché il titolare non conferma le regole."
+"A doctor gets their own work minus the costs of that work, or an agreed "
+"wage. The pay for each month shows on Doctors' money; payments to doctors "
+"are still recorded there by hand."
+msgstr "Un medico riceve il proprio lavoro meno i costi di quel lavoro, oppure uno stipendio concordato. I compensi di ogni mese si vedono in Compensi dei medici; i pagamenti ai medici si registrano ancora lì a mano."
 
 #: templates/finance/agreements.html:11
 msgid "Pay methods"
@@ -10148,132 +10218,32 @@ msgid "from"
 msgstr "dal"
 
 #: templates/finance/agreements.html:25
-msgid "own"
-msgstr "propri"
-
-#: templates/finance/agreements.html:26
-msgid "other"
-msgstr "altri"
-
-#: templates/finance/agreements.html:26
-msgid "not agreed"
-msgstr "non concordato"
-
-#: templates/finance/agreements.html:27
 msgid "month"
 msgstr "mese"
 
-#: templates/finance/agreements.html:28
-msgid "lab cost off first"
-msgstr "prima tolto il laboratorio"
+#: templates/finance/agreements.html:26
+msgid "a percentage: not counted"
+msgstr "una percentuale: non calcolata"
 
-#: templates/finance/agreements.html:29
-msgid "referral"
-msgstr "segnalazione"
-
-#: templates/finance/agreements.html:30
+#: templates/finance/agreements.html:26
 msgid "method turned off: work already done still counts, no new agreements"
 msgstr "modalità spenta: il lavoro già fatto conta ancora, niente nuovi accordi"
 
-#: templates/finance/agreements.html:33
+#: templates/finance/agreements.html:29
 msgid "No agreements yet."
 msgstr "Ancora nessun accordo."
 
-#: templates/finance/agreements.html:34
+#: templates/finance/agreements.html:30
 msgid "Add an agreement"
 msgstr "Aggiungi un accordo"
 
-#: templates/finance/agreements.html:37
+#: templates/finance/agreements.html:33
 msgid "Save agreement"
 msgstr "Salva l'accordo"
 
-#: templates/finance/agreements.html:42 templates/finance/costs.html:13
-#: templates/finance/doctors.html:31 templates/finance/my_money.html:45
-#: templates/finance/obligations.html:22 templates/finance/overview.html:13
-#: templates/finance/received.html:12 templates/marketing/campaigns.html:14
-msgid "Period"
-msgstr "Periodo"
-
-#: templates/finance/agreements.html:49
-msgid "Preview for this period"
-msgstr "Anteprima per questo periodo"
-
-#: templates/finance/agreements.html:52
-msgid "Paid for own patients' work"
-msgstr "Pagato per il lavoro sui propri pazienti"
-
-#: templates/finance/agreements.html:52
-msgid "Paid for other patients' work"
-msgstr "Pagato per il lavoro su altri pazienti"
-
-#: templates/finance/agreements.html:53
-msgid "Lab cost taken off"
-msgstr "Costo di laboratorio tolto"
-
-#: templates/finance/agreements.html:53
-msgid "Pay: own patients"
-msgstr "Compenso: propri pazienti"
-
-#: templates/finance/agreements.html:54
-msgid "Pay: other patients"
-msgstr "Compenso: altri pazienti"
-
-#: templates/finance/agreements.html:54
-msgid "Fixed"
-msgstr "Fisso"
-
-#: templates/finance/agreements.html:55
-msgid "Referrals received"
-msgstr "Segnalazioni ricevute"
-
-#: templates/finance/agreements.html:55
-msgid "Referrals paid"
-msgstr "Segnalazioni pagate"
-
-#: templates/finance/agreements.html:64 templates/finance/agreements.html:76
-#: templates/finance/obligations.html:39 templates/finance/obligations.html:62
-msgid "Nothing for this period."
-msgstr "Niente per questo periodo."
-
-#: templates/finance/agreements.html:67
-msgid "The clinic, per currency"
-msgstr "La clinica, per valuta"
-
-#: templates/finance/agreements.html:69
-msgid "Paid for visits"
-msgstr "Pagato per le visite"
-
-#: templates/finance/agreements.html:70
-msgid "Of which other costs (no doctor's work)"
-msgstr "Di cui altri costi (non lavoro dei medici)"
-
-#: templates/finance/agreements.html:70
-msgid "Doctors' pay"
-msgstr "Compenso dei medici"
-
-#: templates/finance/agreements.html:71
-msgid "The clinic keeps (before its costs)"
-msgstr "Alla clinica resta (prima dei suoi costi)"
-
-#: templates/finance/agreements.html:79
-msgid "Waiting for a full payment"
-msgstr "In attesa del pagamento completo"
-
-#: templates/finance/agreements.html:81
-msgid "when the visit is paid"
-msgstr "quando la visita è pagata"
-
-#: templates/finance/agreements.html:81
-msgid "still to pay"
-msgstr "ancora da pagare"
-
-#: templates/finance/agreements.html:84 templates/finance/obligations.html:74
-msgid "To review"
-msgstr "Da verificare"
-
-#: templates/finance/agreements.html:85 templates/finance/obligations.html:75
-msgid "Nothing to review."
-msgstr "Niente da verificare."
+#: templates/finance/agreements.html:37
+msgid "See the pay on Doctors' money"
+msgstr "Vedi i compensi nella pagina Compensi dei medici"
 
 #: templates/finance/bills_received.html:3
 #: templates/finance/bills_received.html:4
@@ -10339,6 +10309,13 @@ msgstr "Carica fattura del laboratorio"
 #: templates/finance/costs.html:9
 msgid "Add a cost"
 msgstr "Aggiungi un costo"
+
+#: templates/finance/costs.html:13 templates/finance/doctors.html:31
+#: templates/finance/my_money.html:45 templates/finance/obligations.html:22
+#: templates/finance/overview.html:13 templates/finance/received.html:12
+#: templates/marketing/campaigns.html:14
+msgid "Period"
+msgstr "Periodo"
 
 #: templates/finance/costs.html:21
 msgid "Costs in this period"
@@ -10487,7 +10464,7 @@ msgstr "Un medico guadagna quanto i pazienti hanno pagato per i trattamenti che 
 msgid "Earned"
 msgstr "Maturato"
 
-#: templates/finance/doctors.html:16
+#: templates/finance/doctors.html:16 templates/finance/doctors.html:45
 msgid "Paid by the clinic"
 msgstr "Pagato dalla clinica"
 
@@ -10507,36 +10484,95 @@ msgstr "Medico deve a medico"
 msgid "No doctor owes another doctor."
 msgstr "Nessun medico deve nulla a un altro."
 
-#: templates/finance/doctors.html:38 templates/finance/my_money.html:52
+#: templates/finance/doctors.html:39
+msgid "Pay under the agreements"
+msgstr "Compensi secondo gli accordi"
+
+#: templates/finance/doctors.html:40
+msgid ""
+"Own work minus the costs of that work, or the agreed wage, per currency. A "
+"closed month keeps the pay it had when it was closed."
+msgstr "Il proprio lavoro meno i costi di quel lavoro, o lo stipendio concordato, per valuta. Un mese chiuso mantiene i compensi che aveva alla chiusura."
+
+#: templates/finance/doctors.html:40
+msgid "closed"
+msgstr "chiuso"
+
+#: templates/finance/doctors.html:43
+msgid "Paid for their work"
+msgstr "Pagato per il loro lavoro"
+
+#: templates/finance/doctors.html:43
+msgid "Costs taken off"
+msgstr "Costi tolti"
+
+#: templates/finance/doctors.html:44
+msgid "Wage"
+msgstr "Stipendio"
+
+#: templates/finance/doctors.html:44
+msgid "Changes to closed months"
+msgstr "Modifiche ai mesi chiusi"
+
+#: templates/finance/doctors.html:44
+msgid "Pay"
+msgstr "Compenso"
+
+#: templates/finance/doctors.html:51 templates/finance/obligations.html:39
+#: templates/finance/obligations.html:62
+msgid "Nothing for this period."
+msgstr "Niente per questo periodo."
+
+#: templates/finance/doctors.html:53
+msgid "Waiting for a full payment"
+msgstr "In attesa del pagamento completo"
+
+#: templates/finance/doctors.html:55
+msgid "when the visit is paid"
+msgstr "quando la visita è pagata"
+
+#: templates/finance/doctors.html:55
+msgid "still to pay"
+msgstr "ancora da pagare"
+
+#: templates/finance/doctors.html:57 templates/finance/obligations.html:74
+msgid "To review"
+msgstr "Da verificare"
+
+#: templates/finance/doctors.html:58 templates/finance/obligations.html:75
+msgid "Nothing to review."
+msgstr "Niente da verificare."
+
+#: templates/finance/doctors.html:63 templates/finance/my_money.html:52
 #: templates/finance/statement_pdf.html:35
 msgid "In this period"
 msgstr "In questo periodo"
 
-#: templates/finance/doctors.html:40
+#: templates/finance/doctors.html:65
 msgid "Patients paid"
 msgstr "Pagato dai pazienti"
 
-#: templates/finance/doctors.html:41
+#: templates/finance/doctors.html:66
 msgid "Owes other doctors"
 msgstr "Deve ad altri medici"
 
-#: templates/finance/doctors.html:41
+#: templates/finance/doctors.html:66
 msgid "Owed by other doctors"
 msgstr "Gli devono altri medici"
 
-#: templates/finance/doctors.html:47 templates/finance/my_money.html:8
+#: templates/finance/doctors.html:72 templates/finance/my_money.html:8
 msgid "Statement PDF"
 msgstr "Estratto PDF"
 
-#: templates/finance/doctors.html:53
+#: templates/finance/doctors.html:78
 msgid "Payments to doctors"
 msgstr "Pagamenti ai medici"
 
-#: templates/finance/doctors.html:57 templates/finance/payment_new.html:28
+#: templates/finance/doctors.html:82 templates/finance/payment_new.html:28
 msgid "Save payment"
 msgstr "Salva pagamento"
 
-#: templates/finance/doctors.html:63
+#: templates/finance/doctors.html:88
 msgid "No payments to doctors in this period."
 msgstr "Nessun pagamento ai medici in questo periodo."
 
@@ -13110,6 +13146,77 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#, python-format
+#~ msgid ""
+#~ "%(doctor)s: work on another doctor's patient (%(patient)s) is not agreed, "
+#~ "so it earns nothing here."
+#~ msgstr ""
+#~ "%(doctor)s: il lavoro sul paziente di un altro medico (%(patient)s) non è "
+#~ "concordato, quindi qui non frutta nulla."
+
+#~ msgid "None: read-only from today"
+#~ msgstr "Nessuno: solo lettura da oggi"
+
+#~ msgid ""
+#~ "A preview only: nothing is paid, recorded or changed from these "
+#~ "agreements, and Doctors' money stays as it is until the owner confirms "
+#~ "the rules."
+#~ msgstr ""
+#~ "Solo un'anteprima: da questi accordi non si paga, registra o cambia "
+#~ "nulla, e i Soldi dei medici restano come sono finché il titolare non "
+#~ "conferma le regole."
+
+#~ msgid "own"
+#~ msgstr "propri"
+
+#~ msgid "other"
+#~ msgstr "altri"
+
+#~ msgid "not agreed"
+#~ msgstr "non concordato"
+
+#~ msgid "lab cost off first"
+#~ msgstr "prima tolto il laboratorio"
+
+#~ msgid "referral"
+#~ msgstr "segnalazione"
+
+#~ msgid "Preview for this period"
+#~ msgstr "Anteprima per questo periodo"
+
+#~ msgid "Paid for own patients' work"
+#~ msgstr "Pagato per il lavoro sui propri pazienti"
+
+#~ msgid "Pay: own patients"
+#~ msgstr "Compenso: propri pazienti"
+
+#~ msgid "Pay: other patients"
+#~ msgstr "Compenso: altri pazienti"
+
+#~ msgid "Fixed"
+#~ msgstr "Fisso"
+
+#~ msgid "Referrals received"
+#~ msgstr "Segnalazioni ricevute"
+
+#~ msgid "Referrals paid"
+#~ msgstr "Segnalazioni pagate"
+
+#~ msgid "The clinic, per currency"
+#~ msgstr "La clinica, per valuta"
+
+#~ msgid "Paid for visits"
+#~ msgstr "Pagato per le visite"
+
+#~ msgid "Of which other costs (no doctor's work)"
+#~ msgstr "Di cui altri costi (non lavoro dei medici)"
+
+#~ msgid "Doctors' pay"
+#~ msgstr "Compenso dei medici"
+
+#~ msgid "The clinic keeps (before its costs)"
+#~ msgstr "Alla clinica resta (prima dei suoi costi)"
 
 #~ msgid "2 to 5 letters, only this clinic's. Empty: scans wait for a check."
 #~ msgstr ""

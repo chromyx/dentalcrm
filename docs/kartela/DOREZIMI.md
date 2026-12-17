@@ -2519,3 +2519,25 @@ Dega `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e (bashku
 
 **Mangësi:** `KARTELA_DOMAIN` duhet vendosur në Coolify (`2.28.204.105.sslip.io` deri te kartela.al); toleranca e zgjedhur
 supozon që kopja e klinikës ka të njëjtin `PAID_GRACE_DAYS` si paneli; WhatsApp me mesazh të gatshëm hapet vetëm me numër telefoni.
+
+## 2026-12-17 · Pagesa e doktorëve: puna e vet pa kostot e saj, ose pagë · Claude → Codex · **Ready for Codex verification**
+Dega `claude/doctor-pay-models` nga `main` `ea66d21`. Pa push në `main`, pa deploy, pa faturim ose e-mail. **Migrim i ri:**
+`finance 0023_doctor_pay_models` (fusha `DayClose.doctor_pay` + zgjedhja `work`; pa ndryshim të dhënash). Hollësitë, shembulli
+me shifra për riprovim dhe kthimi pas: `docs/kartela/DOCTOR_PAY.md`.
+
+- Dy metoda: **puna e vet pa kostot e saj** (`work`) dhe **pagë** (`salary`). Përqindjet mbeten në tabelë vetëm për lexim:
+  nuk ofrohen, nuk ndizen, nuk llogariten; një rresht i vjetër në përdorim del "për t'u kontrolluar".
+- Kostot: laborator, radiografi, ilaçe, materiale, të tjera në vizitë, të paguara nga klinika, jo në faturën e pacientit. Pa
+  doktor me disa doktorë, doktor pa punë në vizitë, monedhë tjetër ose kosto pa vizitë: **për t'u kontrolluar**, s'i hiqen askujt.
+- Financat → Doktorët: "Pagesa sipas marrëveshjeve" për periudhën. Muaji i mbyllur ruan pagesën e vet; ndryshimi i mëvonshëm
+  listohet dhe shtohet te muaji i parë i hapur. Kushtet nuk nisin dot brenda muajit të mbyllur.
+
+**Kontrollet:** `test_doctor_pay.py` 5 kaluan; `apps/finance` + `test_security` + `apps/audit` 291 kaluan; `makemigrations --check`
+pa ndryshime; `migrate finance 0022` dhe përsëri përpara OK. Suita `apps`: **1316 kaluan**, 0 dështuan. E2e nuk u nis.
+**Vendime të pronarit:** 8 pikat në fund të `DOCTOR_PAY.md`.
+
+## 2026-12-17 · "Duhet të paguajë tani": kutia "paguan menjëherë" · Claude → Codex · **Ready for Codex verification**
+E njëjta degë `claude/doctor-pay-models`. Pa migrim. Kërkesa e pronarit: një kutizë që klinika paguan menjëherë, pa ditë tolerance.
+Zgjedhja "Asnjë" u hoq nga lista e ditëve dhe u bë kutizë (`no_grace`); kur shënohet, fiton mbi ditët e zgjedhura
+(`core.views_control.clinic_billing`): kopja vetëm lexohet që sot. Testi `test_must_pay_now_with_the_pays_immediately_tick`;
+`test_free_pilot`, `test_s1_onboarding`, `test_control`, `test_p2f`, `test_security`: 101 kaluan. E2e nuk u nis.

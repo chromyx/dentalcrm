@@ -185,9 +185,8 @@ P1 or the redesign.**
 
 - **2026-12-17 (evening) · Everything pushed (Claude).** Owner: "push once and for all". Every session of the day was
   already on `develop` and `main` except the demo (`claude/busy-lumiere-e189ea`: 2 commits + its last notes), now merged;
-  a stray `junit.xml` it had committed under a broken `C:` path removed. Not merged on purpose: `claude/doctor-pay-models`
-  (own branch on GitHub, doctor pay as own work minus costs or a wage; waits for the owner) and the throwaway
-  `kartela/kt4a-spike`. Live stays on the last Redeploy until the owner presses Redeploy in Coolify.
+  a stray `junit.xml` it had committed under a broken `C:` path removed. Then the owner: "merge it": `claude/doctor-pay-models` merged
+  too (translations rebuilt; finance 0023; 1,329 tests pass). Left out: only the throwaway `kartela/kt4a-spike`. Live stays on the last Redeploy until the owner presses Redeploy in Coolify.
 - **2026-12-17 · Demo copy like the real Kartela (Claude, branch `claude/busy-lumiere-e189ea`).** `load_local_demo`
   rewritten: "Klinika Dentare Demo" on the Pro package (`ClinicPackage` pro v1, no "plan changed" window), DREAM's
   seeded doctors and campaign groups removed (names from core 0029), 3 made-up doctors, 22 patients (17 lek walk-ins,
@@ -219,6 +218,13 @@ P1 or the redesign.**
   0025; "Order a scan" shows only with a prefix). Setup per clinic: `docs/LAB_SCANS_SETUP.md`. Not stored yet: STL /
   ZIP files. Waiting for the owner: what "received by the clinic" means on the operator's Payment box.
   Not live until the owner presses Redeploy.
+- **2026-12-17 · Doctor pay: own work minus its costs, or a wage (Claude, branch `claude/doctor-pay-models` from
+  `main` ea66d21; merged the same evening, not deployed).** Owner's rule of 16 Dec. `DoctorAgreement.Method.WORK` + `SALARY` are
+  the only methods offered or counted (`finance/agreements.py` `APPROVED`); old percentage rows stay, listed to review.
+  Costs on the visit (`agreements._costs`) go to the doctor they name or the visit's only doctor, else listed to
+  review; another currency is never converted. Finances → Doctors shows "Pay under the agreements"
+  (`agreements.period_pay`); a month close keeps the month's pay (`DayClose.doctor_pay`, finance 0023), later changes
+  go to the first open month. Worked example and owner's decisions: `docs/kartela/DOCTOR_PAY.md`.
 - **2026-12-17 · Owner's list: front desk, Klinika payment, Settings, patients filters, clinics page (Claude, branch
   `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e merged).** Klinika desk pages share one tab row
   (`{% desk "<key>" %}`, `apps/clinic/desk.py`, `templates/clinic/_desk.html`: Klinika · Reception queue · Waiting list ·

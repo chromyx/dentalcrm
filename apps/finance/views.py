@@ -651,7 +651,12 @@ def doctors(request):
             return redirect(f"{reverse('finance:doctors')}?{request.GET.urlencode()}")
     period, start, end = _period(request)
     first, last = services.period_range(period, start=start, end=end)
+    from django.utils import timezone
+
+    from . import agreements as pay
+
     return render(request, "finance/doctors.html", {
+        "pay": pay.period_pay(first, last or timezone.localdate()),
         "period_money": services.doctors_money(first, last), "balance": services.doctors_money(),
         "payouts": services._in(DoctorPayout.objects.select_related("to_doctor", "from_doctor"), first, last),
         "form": form, "start": first, "end": last, "period": period, "periods": services.PERIODS,
@@ -660,42 +665,41 @@ def doctors(request):
 
 @owner_required
 def agreements(request):
-    """Settings → Doctor agreements (F2b, Owner only, opt-in): the pay methods the clinic uses, each doctor's terms
-    from a date, and a preview of what they would earn in a period. A simulation: nothing is paid or recorded from it,
-    and Finances → Doctors stays as it is."""
-    from django.utils import timezone
-
+    """Settings → Doctor agreements (F2b, Owner only, opt-in): the pay methods the clinic uses (own work minus its
+    costs, or a wage) and each doctor's terms from a date. The pay shows on Finances → Doctors."""
     from . import agreements as pay
     from .forms import DoctorAgreementForm, PayMethodsForm
-    from .models import DoctorAgreement
+    from .models import DayClose, DoctorAgreement
 
     clinic = ClinicSettings.get()
     action = request.POST.get("action")
     methods_form = PayMethodsForm(request.POST if action == "methods" else None,
-                                  initial={"methods": clinic.doctor_pay_methods})
+                                  initial={"methods": [m for m in clinic.doctor_pay_methods if m in pay.APPROVED]})
     form = DoctorAgreementForm(request.POST if action == "add" else None, methods=pay.enabled())
     if request.method == "POST":
-        back = f"{reverse('finance:agreements')}?{request.GET.urlencode()}"
+        back = reverse("finance:agreements")
         if action == "methods" and methods_form.is_valid():
             clinic.doctor_pay_methods = methods_form.cleaned_data["methods"]
             clinic.save()
             messages.success(request, _("Saved."))
             return redirect(back)
         if action == "archive":
-            get_object_or_404(DoctorAgreement, pk=request.POST.get("pk")).archive()
-            messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
+            agreement = get_object_or_404(DoctorAgreement, pk=request.POST.get("pk"))
+            last = DayClose.objects.order_by("-day").values_list("day", flat=True).first()
+            if last and agreement.valid_from <= last:  # it set the pay of a closed month
+                messages.error(request, _("This agreement covers a closed month, so it stays. To change the terms, add "
+                                          "a new agreement from a later date."))
+            else:
+                agreement.archive()
+                messages.success(request, _("Archived. Nothing was deleted; it can be restored."))
             return redirect(back)
         if action == "add" and form.is_valid():
             form.save()
             messages.success(request, _("Agreement saved."))
             return redirect(back)
-    period, start, end = _period(request)
-    first, last = services.period_range(period, start=start, end=end)
-    last = last or timezone.localdate()
     return render(request, "finance/agreements.html", {
-        "methods_form": methods_form, "form": form, "preview": pay.preview(first, last),
-        "agreements": DoctorAgreement.objects.select_related("doctor"), "start": first, "end": last,
-        "period": period, "periods": services.PERIODS, "nav_active": "settings"})
+        "methods_form": methods_form, "form": form, "enabled": pay.enabled(), "approved": pay.APPROVED,
+        "agreements": DoctorAgreement.objects.select_related("doctor"), "nav_active": "settings"})
 
 
 @owner_required
