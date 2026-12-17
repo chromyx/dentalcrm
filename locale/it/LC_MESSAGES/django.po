@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 13:58+0100\n"
+"POT-Creation-Date: 2026-12-17 14:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6596,6 +6596,11 @@ msgstr "Cambia password"
 #: templates/accounts/password_change_done.html:7
 msgid "Back to the CRM"
 msgstr "Torna al CRM"
+
+#: templates/accounts/password_change.html:10
+#: templates/accounts/password_reset_confirm.html:10
+msgid "Type the new password again"
+msgstr "Scrivi di nuovo la nuova password"
 
 #: templates/accounts/password_change.html:15
 #: templates/accounts/password_reset_confirm.html:15

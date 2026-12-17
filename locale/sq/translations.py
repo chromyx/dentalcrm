@@ -3266,6 +3266,10 @@ SQ.update({  # 2026-12-17: password recovery (Owner's reset, “Forgot password?
     "E-mail sending is not set up yet: confirmation and “Forgot password?” links can't be sent. When someone forgets their password, open them here and set a new one.": 'Dërgimi i e-mailit nuk është konfiguruar ende: lidhjet e konfirmimit dhe “Keni harruar fjalëkalimin?” nuk dërgohen dot. Kur dikush harron fjalëkalimin, hapeni këtu dhe vendosni një të ri.',
 })
 
+SQ.update({  # 2026-12-17: plainer than Django's "Ripohim fjalëkalimi" (owner)
+    "Type the new password again": "Shkruaje sërish fjalëkalimin e ri",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)
