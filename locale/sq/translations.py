@@ -3298,6 +3298,10 @@ SQ.update({  # 2026-12-17: doctor pay, own work minus its costs or a wage (owner
     'Pay': 'Pagesa',
 })
 
+SQ.update({  # 2026-12-17: must pay now, the pays-immediately tick (owner)
+    'No grace days: the clinic pays immediately. From today its copy can only be read until it pays.': 'Pa ditë tolerance: klinika paguan menjëherë. Që sot kopja e saj vetëm lexohet derisa të paguajë.',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

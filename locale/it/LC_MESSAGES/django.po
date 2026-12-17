@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 14:57+0100\n"
+"POT-Creation-Date: 2026-12-17 15:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2671,8 +2671,8 @@ msgstr "Pacchetto non valido."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s richiede %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:352
-#: apps/core/views_control.py:362
+#: apps/core/plans.py:74 apps/core/views_control.py:354
+#: apps/core/views_control.py:364
 msgid "The package changed. Review it again."
 msgstr "Il pacchetto è cambiato. Verificalo di nuovo."
 
@@ -2710,97 +2710,97 @@ msgstr "%(clinic)s non l'ha ancora ricevuto, verrà inviato di nuovo da solo: %(
 msgid "%(clinic)s is free, with no end date."
 msgstr "%(clinic)s è gratuita, senza data di fine."
 
-#: apps/core/views_control.py:204
+#: apps/core/views_control.py:206
 #, python-format
 msgid "%(clinic)s did not confirm, nothing changed: %(reason)s"
 msgstr "%(clinic)s non ha confermato, nulla è cambiato: %(reason)s"
 
-#: apps/core/views_control.py:208
+#: apps/core/views_control.py:210
 #, python-format
 msgid "%(clinic)s is free until %(date)s, then it must pay."
 msgstr "%(clinic)s è gratuita fino al %(date)s, poi deve pagare."
 
-#: apps/core/views_control.py:211
+#: apps/core/views_control.py:213
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s ora è pagata fino al %(date)s."
 
-#: apps/core/views_control.py:214
+#: apps/core/views_control.py:216
 #, python-format
 msgid "%(clinic)s must pay now: from today its copy can only be read."
 msgstr "%(clinic)s deve pagare ora: da oggi la sua copia è solo in lettura."
 
-#: apps/core/views_control.py:217
+#: apps/core/views_control.py:219
 #, python-format
 msgid ""
 "%(clinic)s must pay now. Grace until %(date)s, then its copy can only be "
 "read."
 msgstr "%(clinic)s deve pagare ora. Tolleranza fino al %(date)s, poi la sua copia sarà solo in lettura."
 
-#: apps/core/views_control.py:227
+#: apps/core/views_control.py:229
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s è stata tolta dalla pagina di controllo (la sua copia continua a funzionare)."
 
-#: apps/core/views_control.py:241
+#: apps/core/views_control.py:243
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s non ha confermato il pacchetto, resta in attesa: %(reason)s"
 
-#: apps/core/views_control.py:244
+#: apps/core/views_control.py:246
 #, python-format
 msgid ""
 "%(clinic)s received the %(plan)s package. Access may change immediately; its "
 "Owner sees a window about it."
 msgstr "%(clinic)s ha ricevuto il pacchetto %(plan)s. L'accesso può cambiare subito; il suo titolare vede una finestra che lo avvisa."
 
-#: apps/core/views_control.py:262
+#: apps/core/views_control.py:264
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s è registrata. Il pacchetto viene inviato da solo appena la sua copia risponde."
 
-#: apps/core/views_control.py:265
+#: apps/core/views_control.py:267
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s esisteva già: nulla è stato creato due volte."
 
-#: apps/core/views_control.py:298
+#: apps/core/views_control.py:300
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s è segnata come installata."
 
-#: apps/core/views_control.py:313
+#: apps/core/views_control.py:315
 msgid "The page is out of date. Check the installation again."
 msgstr "La pagina non è aggiornata. Controlli di nuovo l'installazione."
 
-#: apps/core/views_control.py:322
+#: apps/core/views_control.py:324
 msgid "This installation was already confirmed."
 msgstr "Questa installazione era già confermata."
 
-#: apps/core/views_control.py:324
+#: apps/core/views_control.py:326
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Per questa clinica è già confermata un'altra installazione. Non è stato cambiato nulla."
 
-#: apps/core/views_control.py:326
+#: apps/core/views_control.py:328
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "La copia non ha risposto con l'installazione che ha visto. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:328 apps/core/views_control.py:335
+#: apps/core/views_control.py:330 apps/core/views_control.py:337
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Questa installazione è già confermata per un'altra clinica. Non è stato confermato nulla."
 
-#: apps/core/views_control.py:337
+#: apps/core/views_control.py:339
 msgid "Installation confirmed."
 msgstr "Installazione confermata."
 
-#: apps/core/views_control.py:354
+#: apps/core/views_control.py:356
 msgid "Package request saved. No charge was made."
 msgstr "Richiesta salvata. Nessun addebito effettuato."
 
@@ -8729,9 +8729,11 @@ msgstr "La clinica deve pagare oggi. Ogni periodo gratuito finisce. Durante i gi
 msgid "Grace days"
 msgstr "Giorni di tolleranza"
 
-#: templates/core/clinics.html:145
-msgid "None: read-only from today"
-msgstr "Nessuno: solo lettura da oggi"
+#: templates/core/clinics.html:146
+msgid ""
+"No grace days: the clinic pays immediately. From today its copy can only be "
+"read until it pays."
+msgstr "Nessun giorno di tolleranza: la clinica paga subito. Da oggi la sua copia è di sola lettura finché non paga."
 
 #: templates/core/clinics.html:147
 msgid "Yes, this clinic must pay now"
@@ -13088,6 +13090,9 @@ msgstr "Aggiungi appuntamento"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristinare."
+
+#~ msgid "None: read-only from today"
+#~ msgstr "Nessuno: solo lettura da oggi"
 
 #, python-format
 #~ msgid ""

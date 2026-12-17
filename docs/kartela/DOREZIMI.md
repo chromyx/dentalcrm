@@ -2535,3 +2535,9 @@ me shifra për riprovim dhe kthimi pas: `docs/kartela/DOCTOR_PAY.md`.
 **Kontrollet:** `test_doctor_pay.py` 5 kaluan; `apps/finance` + `test_security` + `apps/audit` 291 kaluan; `makemigrations --check`
 pa ndryshime; `migrate finance 0022` dhe përsëri përpara OK. Suita `apps`: **1316 kaluan**, 0 dështuan. E2e nuk u nis.
 **Vendime të pronarit:** 8 pikat në fund të `DOCTOR_PAY.md`.
+
+## 2026-12-17 · "Duhet të paguajë tani": kutia "paguan menjëherë" · Claude → Codex · **Ready for Codex verification**
+E njëjta degë `claude/doctor-pay-models`. Pa migrim. Kërkesa e pronarit: një kutizë që klinika paguan menjëherë, pa ditë tolerance.
+Zgjedhja "Asnjë" u hoq nga lista e ditëve dhe u bë kutizë (`no_grace`); kur shënohet, fiton mbi ditët e zgjedhura
+(`core.views_control.clinic_billing`): kopja vetëm lexohet që sot. Testi `test_must_pay_now_with_the_pays_immediately_tick`;
+`test_free_pilot`, `test_s1_onboarding`, `test_control`, `test_p2f`, `test_security`: 101 kaluan. E2e nuk u nis.

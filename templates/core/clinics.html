@@ -142,8 +142,8 @@
           <select id="grace-{{ clinic.pk }}" name="grace">
             <option value="{{ grace_days }}" selected>{{ grace_days }}</option>
             {% if grace_days > 7 %}<option value="7">7</option>{% endif %}{% if grace_days > 3 %}<option value="3">3</option>{% endif %}
-            <option value="0">{% translate "None: read-only from today" %}</option>
           </select></div>
+        <div class="field check"><label><input type="checkbox" name="no_grace" value="yes"> {% translate "No grace days: the clinic pays immediately. From today its copy can only be read until it pays." %}</label></div>
         <div class="field check"><label><input type="checkbox" name="confirm" value="yes" required> {% translate "Yes, this clinic must pay now" %}</label></div>
         <button class="btn ops-danger" type="submit">{% translate "Must pay now" %}</button>
       </form>

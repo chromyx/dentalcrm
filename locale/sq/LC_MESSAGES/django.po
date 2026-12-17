@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 14:57+0100\n"
+"POT-Creation-Date: 2026-12-17 15:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2671,8 +2671,8 @@ msgstr "Paketa nuk është e vlefshme."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s kërkon %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:352
-#: apps/core/views_control.py:362
+#: apps/core/plans.py:74 apps/core/views_control.py:354
+#: apps/core/views_control.py:364
 msgid "The package changed. Review it again."
 msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
 
@@ -2710,97 +2710,97 @@ msgstr "%(clinic)s nuk e mori ende, dërgohet sërish vetë: %(reason)s"
 msgid "%(clinic)s is free, with no end date."
 msgstr "%(clinic)s është falas, pa datë mbarimi."
 
-#: apps/core/views_control.py:204
+#: apps/core/views_control.py:206
 #, python-format
 msgid "%(clinic)s did not confirm, nothing changed: %(reason)s"
 msgstr "%(clinic)s nuk konfirmoi, asgjë nuk ndryshoi: %(reason)s"
 
-#: apps/core/views_control.py:208
+#: apps/core/views_control.py:210
 #, python-format
 msgid "%(clinic)s is free until %(date)s, then it must pay."
 msgstr "%(clinic)s është falas deri më %(date)s, pastaj duhet të paguajë."
 
-#: apps/core/views_control.py:211
+#: apps/core/views_control.py:213
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s tani është paguar deri më %(date)s."
 
-#: apps/core/views_control.py:214
+#: apps/core/views_control.py:216
 #, python-format
 msgid "%(clinic)s must pay now: from today its copy can only be read."
 msgstr "%(clinic)s duhet të paguajë tani: nga sot kopja e saj vetëm lexohet."
 
-#: apps/core/views_control.py:217
+#: apps/core/views_control.py:219
 #, python-format
 msgid ""
 "%(clinic)s must pay now. Grace until %(date)s, then its copy can only be "
 "read."
 msgstr "%(clinic)s duhet të paguajë tani. Tolerancë deri më %(date)s, pastaj kopja e saj vetëm lexohet."
 
-#: apps/core/views_control.py:227
+#: apps/core/views_control.py:229
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s u hoq nga faqja e kontrollit (kopja e saj vazhdon të punojë)."
 
-#: apps/core/views_control.py:241
+#: apps/core/views_control.py:243
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s nuk e konfirmoi paketën, mbetet në pritje: %(reason)s"
 
-#: apps/core/views_control.py:244
+#: apps/core/views_control.py:246
 #, python-format
 msgid ""
 "%(clinic)s received the %(plan)s package. Access may change immediately; its "
 "Owner sees a window about it."
 msgstr "%(clinic)s mori paketën %(plan)s. Qasja mund të ndryshojë menjëherë; pronari i saj e sheh në një dritare."
 
-#: apps/core/views_control.py:262
+#: apps/core/views_control.py:264
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s u regjistrua. Paketa dërgohet vetë sapo kopja e saj të përgjigjet."
 
-#: apps/core/views_control.py:265
+#: apps/core/views_control.py:267
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s ekzistonte: asgjë nuk u krijua dy herë."
 
-#: apps/core/views_control.py:298
+#: apps/core/views_control.py:300
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s u shënua si e instaluar."
 
-#: apps/core/views_control.py:313
+#: apps/core/views_control.py:315
 msgid "The page is out of date. Check the installation again."
 msgstr "Faqja është e vjetër. Kontrolloni sërish instalimin."
 
-#: apps/core/views_control.py:322
+#: apps/core/views_control.py:324
 msgid "This installation was already confirmed."
 msgstr "Ky instalim ishte konfirmuar tashmë."
 
-#: apps/core/views_control.py:324
+#: apps/core/views_control.py:326
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Për këtë klinikë është konfirmuar tashmë një instalim tjetër. Asgjë nuk ndryshoi."
 
-#: apps/core/views_control.py:326
+#: apps/core/views_control.py:328
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "Kopja nuk u përgjigj me instalimin që patë. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:328 apps/core/views_control.py:335
+#: apps/core/views_control.py:330 apps/core/views_control.py:337
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Ky instalim është konfirmuar tashmë për një klinikë tjetër. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:337
+#: apps/core/views_control.py:339
 msgid "Installation confirmed."
 msgstr "Instalimi u konfirmua."
 
-#: apps/core/views_control.py:354
+#: apps/core/views_control.py:356
 msgid "Package request saved. No charge was made."
 msgstr "Kërkesa për paketën u ruajt. Nuk u krye asnjë pagesë."
 
@@ -8729,9 +8729,11 @@ msgstr "Klinika duhet të paguajë sot. Çdo periudhë falas mbaron. Gjatë dit�
 msgid "Grace days"
 msgstr "Ditë tolerance"
 
-#: templates/core/clinics.html:145
-msgid "None: read-only from today"
-msgstr "Asnjë: vetëm lexim nga sot"
+#: templates/core/clinics.html:146
+msgid ""
+"No grace days: the clinic pays immediately. From today its copy can only be "
+"read until it pays."
+msgstr "Pa ditë tolerance: klinika paguan menjëherë. Që sot kopja e saj vetëm lexohet derisa të paguajë."
 
 #: templates/core/clinics.html:147
 msgid "Yes, this clinic must pay now"
@@ -13088,6 +13090,9 @@ msgstr "Shto takim"
 #: templates/visits/visit_form.html:119
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
+
+#~ msgid "None: read-only from today"
+#~ msgstr "Asnjë: vetëm lexim nga sot"
 
 #, python-format
 #~ msgid ""
