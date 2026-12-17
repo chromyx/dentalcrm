@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 13:17+0100\n"
+"POT-Creation-Date: 2026-12-17 13:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -930,8 +930,8 @@ msgstr "Rifiutata. Bisogna ancora avvisare il paziente."
 
 #: apps/clinic/hours.py:233 apps/clinic/hours.py:311 apps/clinic/hours.py:360
 #: apps/clinic/reception.py:139 apps/clinic/to_check.py:72
-#: apps/clinic/views.py:478 apps/clinic/views.py:584 apps/clinic/views.py:679
-#: apps/clinic/views.py:698 apps/clinic/views.py:798 apps/clinic/views.py:811
+#: apps/clinic/views.py:480 apps/clinic/views.py:586 apps/clinic/views.py:681
+#: apps/clinic/views.py:700 apps/clinic/views.py:800 apps/clinic/views.py:813
 #: apps/clinic/waitlist.py:182 apps/clinic/waitlist.py:229
 #: apps/documents/views.py:94 apps/finance/views.py:312
 #: apps/finance/views.py:328 apps/finance/views.py:682 apps/gcal/views.py:47
@@ -1720,7 +1720,7 @@ msgid "The amount paid is more than what is left to pay (%(total)s)."
 msgstr "L'importo pagato supera quanto resta da pagare (%(total)s)."
 
 #: apps/clinic/services.py:196 apps/clinic/services.py:290
-#: apps/clinic/views.py:387 apps/finance/ledger.py:343
+#: apps/clinic/views.py:389 apps/finance/ledger.py:343
 #: apps/finance/views.py:382
 msgid ""
 "Something changed after the check. Look at the new check and save again."
@@ -1901,39 +1901,39 @@ msgstr "Un prezzo deve essere un numero da 0, con al massimo 2 decimali."
 msgid "Payment saved."
 msgstr "Pagamento salvato."
 
-#: apps/clinic/views.py:569
+#: apps/clinic/views.py:571
 msgid "Doctors saved."
 msgstr "Medici salvati."
 
-#: apps/clinic/views.py:601
+#: apps/clinic/views.py:603
 #, python-format
 msgid "Scan order %(code)s: give this code to the lab with the request."
 msgstr "Ordine di scansione %(code)s: dai questo codice al laboratorio con la richiesta."
 
-#: apps/clinic/views.py:662
+#: apps/clinic/views.py:664
 #, python-format
 msgid "Scan filed on %(code)s."
 msgstr "Scansione archiviata su %(code)s."
 
-#: apps/clinic/views.py:705
+#: apps/clinic/views.py:707
 msgid "Fill in the phone number ID, the access token and a phone number first."
 msgstr "Inserisci prima l'ID del numero, il token di accesso e un numero di telefono."
 
-#: apps/clinic/views.py:708
+#: apps/clinic/views.py:710
 msgid "Test"
 msgstr "Prova"
 
-#: apps/clinic/views.py:710
+#: apps/clinic/views.py:712
 #, python-format
 msgid "WhatsApp did not send it: %(error)s"
 msgstr "WhatsApp non l'ha inviato: %(error)s"
 
-#: apps/clinic/views.py:712
+#: apps/clinic/views.py:714
 #, python-format
 msgid "Sent: the message should arrive on %(phone)s in a few seconds."
 msgstr "Inviato: il messaggio dovrebbe arrivare su %(phone)s tra pochi secondi."
 
-#: apps/clinic/views.py:800
+#: apps/clinic/views.py:802
 msgid "This message changed meanwhile: nothing was done."
 msgstr "Questo messaggio è cambiato nel frattempo: non è stato fatto nulla."
 

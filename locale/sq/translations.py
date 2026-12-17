@@ -3232,6 +3232,39 @@ SQ.update({  # 2026-12-17: front desk, price page, Settings summary, patients fi
 })
 PLURALS.update({'Valid %(n)s day': ('E vlefshme %(n)s ditë', 'E vlefshme %(n)s ditë')})
 
+SQ.update({  # 2026-12-17: password recovery (Owner's reset, “Forgot password?”, e-mail confirmation)
+    'E-mail sending is not set up yet, so no link can be sent.': 'Dërgimi i e-mailit nuk është konfiguruar ende, ndaj nuk mund të dërgohet asnjë lidhje.',
+    'Kartela: confirm your e-mail': 'Kartela: konfirmoni e-mailin tuaj',
+    'Open this link to confirm that this e-mail belongs to %(username)s at %(clinic)s. It works for %(days)s days.\n\n%(link)s\n\nAfter that, “Forgot password?” on the login page can send a new-password link to this address.': 'Hapni këtë lidhje për të konfirmuar që ky e-mail i përket %(username)s te %(clinic)s. Vlen për %(days)s ditë.\n\n%(link)s\n\nPas kësaj, “Keni harruar fjalëkalimin?” te faqja e hyrjes mund të dërgojë në këtë adresë një lidhje për fjalëkalim të ri.',
+    'The e-mail could not be sent. Check the e-mail settings and try again.': 'E-maili nuk u dërgua dot. Kontrolloni cilësimet e e-mailit dhe provoni sërish.',
+    'A confirmation link was sent to %(email)s. It works for %(days)s days.': 'Një lidhje konfirmimi u dërgua te %(email)s. Vlen për %(days)s ditë.',
+    'E-mail confirmed': 'E-maili u konfirmua',
+    'This link does not work': 'Kjo lidhje nuk funksionon',
+    'From now on “Forgot password?” on the login page can send a new-password link to this address.': 'Tani e tutje “Keni harruar fjalëkalimin?” te faqja e hyrjes mund të dërgojë në këtë adresë një lidhje për fjalëkalim të ri.',
+    'It is older than %(days)s days or the e-mail was changed since. Ask for a new one: Change password, or the Owner in Settings → Users.': 'Është më e vjetër se %(days)s ditë ose e-maili është ndryshuar ndërkohë. Kërkoni një të re: Ndrysho fjalëkalimin, ose Pronari te Cilësimet → Përdoruesit.',
+    'Check your e-mail': 'Shikoni e-mailin',
+    "If this e-mail belongs to an account and is confirmed, a link to set a new password is on its way. It works for 1 hour. Nothing arrived? Look in the spam folder, or ask the clinic's Owner.": 'Nëse ky e-mail i përket një llogarie dhe është i konfirmuar, një lidhje për fjalëkalim të ri është rrugës. Vlen për 1 orë. Nuk erdhi asgjë? Shikoni te dosja spam, ose pyesni Pronarin e klinikës.',
+    'Log in with your new password.': 'Hyni me fjalëkalimin e ri.',
+    'Forgot password?': 'Keni harruar fjalëkalimin?',
+    "Or ask the clinic's Owner to set a new one.": 'Ose kërkojini Pronarit të klinikës të vendosë një të ri.',
+    'Your e-mail': 'E-maili juaj',
+    'confirmed': 'i konfirmuar',
+    'not confirmed': 'i pakonfirmuar',
+    'A confirmed e-mail lets you set a new password with “Forgot password?” on the login page.': 'Me një e-mail të konfirmuar mund të vendosni fjalëkalim të ri me “Keni harruar fjalëkalimin?” te faqja e hyrjes.',
+    'Send me a confirmation link': 'Më dërgoni një lidhje konfirmimi',
+    'Type the e-mail of your account. If it is confirmed, a link to set a new password arrives in a few minutes.': 'Shkruani e-mailin e llogarisë suaj. Nëse është i konfirmuar, brenda pak minutash vjen një lidhje për të vendosur fjalëkalim të ri.',
+    'Send the link': 'Dërgo lidhjen',
+    "E-mail sending is not set up yet. Ask the clinic's Owner to set a new password for you (Settings → Users).": "Dërgimi i e-mailit nuk është konfiguruar ende. Kërkojini Pronarit të klinikës t'ju vendosë një fjalëkalim të ri (Cilësimet → Përdoruesit).",
+    'This link does not work any more: it is older than 1 hour or was already used.': 'Kjo lidhje nuk funksionon më: është më e vjetër se 1 orë ose është përdorur tashmë.',
+    'Ask for a new link': 'Kërkoni një lidhje të re',
+    'Someone asked to set a new password for %(username)s at %(clinic)s.\n\nOpen this link within 1 hour to choose a new password. It works only once:': 'Dikush kërkoi të vendosë një fjalëkalim të ri për %(username)s te %(clinic)s.\n\nHapni këtë lidhje brenda 1 ore për të zgjedhur një fjalëkalim të ri. Vlen vetëm një herë:',
+    "If it wasn't you, ignore this e-mail: your password stays as it is.": 'Nëse nuk ishit ju, injorojeni këtë e-mail: fjalëkalimi juaj mbetet siç është.',
+    'Kartela: set a new password': 'Kartela: vendosni një fjalëkalim të ri',
+    'Only a confirmed e-mail can receive a “Forgot password?” link. The person confirms it by opening the link we send.': 'Vetëm një e-mail i konfirmuar mund të marrë lidhjen “Keni harruar fjalëkalimin?”. Personi e konfirmon duke hapur lidhjen që dërgojmë.',
+    'Send a confirmation link': 'Dërgo një lidhje konfirmimi',
+    "An Owner's password is changed only by that Owner: with Change password, or with “Forgot password?” on the login page.": 'Fjalëkalimin e një Pronari e ndryshon vetëm ai Pronar: me Ndrysho fjalëkalimin, ose me “Keni harruar fjalëkalimin?” te faqja e hyrjes.',
+    "E-mail sending is not set up yet: confirmation and “Forgot password?” links can't be sent. When someone forgets their password, open them here and set a new one.": 'Dërgimi i e-mailit nuk është konfiguruar ende: lidhjet e konfirmimit dhe “Keni harruar fjalëkalimin?” nuk dërgohen dot. Kur dikush harron fjalëkalimin, hapeni këtu dhe vendosni një të ri.',
+})
 
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")

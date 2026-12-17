@@ -2427,28 +2427,6 @@ provat `apps/core/tests/test_features.py`, `test_package_concurrency.py`, `e2e/t
 - Laboratori, lista e pritjes dhe ndjekjet nuk u prekën.
 - Pa provë reale: Meta, Google Calendar, WhatsApp.
 
-## 2026-12-17 · Rikthimi i fjalëkalimit · Claude → Codex · **Ready for Codex verification**
-Dega `claude/password-recovery` mbi `main` `f4a6a35` (prodhimi). Pa deploy, pa prekur DREAM ose Coolify. **Migrim i ri:** `accounts 0003_email_confirmed` (një fushë bosh).
-
-**Vendimet e Pronarit (17.12):** vetëm Pronari rivendos fjalëkalimin te Përdoruesit, kurrë për një Pronar; e-maili i pakonfirmuar ndalon vetëm e-mailet e rivendosjes;
-“Keni harruar fjalëkalimin?” për të gjithë.
-
-**Si punon**
-- Cilësimet → Përdoruesit → personi → **Vendos një fjalëkalim të ri** (Admin/Staf). Te një Pronar formulari mungon dhe një POST injorohet. Historiku shkruan
-  "new password set by the Owner", pa fjalëkalimin; bllokimi i axes hiqet.
-- Hyrja → **Keni harruar fjalëkalimin?** (`apps/accounts/recovery.py`): lidhja e Django, një herë, 1 orë (`PASSWORD_RESET_TIMEOUT`), vetëm te një e-mail i konfirmuar,
-  e dërguar nga worker-i (`accounts.send_reset_mail`) që përgjigjja të jetë e njëjtë dhe po aq e shpejtë për çdo adresë. 3 kërkesa në orë për adresë, 10 për pajisje.
-- Konfirmimi: `User.email_confirmed` mban adresën e konfirmuar (e-mail i ndryshuar = i pakonfirmuar). Lidhje e nënshkruar 3 ditë, dërgohet kur Pronari shton
-  ose ndryshon e-mailin, me butonin te Përdoruesit, ose nga vetë personi te Ndrysho fjalëkalimin.
-- Pa `EMAIL_URL` (consolemail në prodhim) nuk dërgohet dhe nuk shkruhet në log asgjë: faqet thonë "pyesni Pronarin".
-- `PlatformBoundary` dhe `OPEN_WHEN_PAUSED` lënë të kalojnë faqet e rikthimit; operatori hap edhe Ndrysho fjalëkalimin.
-
-**Kontrollet:** `pytest` i plotë 1300 kaluan; `apps/accounts/tests/test_recovery.py` (14); `makemigrations --check` pa ndryshime; faqet të para në EN/SQ te një kopje lokale me llogari prove.
-
-**Mangësi**
-- Kufiri për pajisje përdor IP-në e axes: pas proxy-t të Coolify mund të jetë IP-ja e proxy-t, pra 10 në orë për gjithë klinikën.
-- Një Pronar pa e-mail të konfirmuar dhe pa `EMAIL_URL`: vetëm `manage.py changepassword` në server.
-- `develop` dhe `main` kanë dalë nga njëra-tjetra (17 skedarë në konflikt, jo nga kjo punë).
 ---
 
 ## Lëshimi i Kartela · 17 dhjetor 2026 (Claude)
@@ -2487,6 +2465,44 @@ Kartela clinics më e pastër dhe rregullimi i faqes së Hapave.
 **Mangësi:** e2e nuk u ekzekutua në këtë seancë. Pas Redeploy, DREAM ka ende datën e vjetër të provës 15.01.2027:
 "Vendos datën" ose "Duhet të paguajë tani" e fshin.
 
+## 2026-12-17 · Rikthimi i fjalëkalimit · Claude → Codex · **Ready for Codex verification**
+Dega `claude/password-recovery` mbi `main` `f4a6a35` (prodhimi). Pa deploy, pa prekur DREAM ose Coolify. **Migrim i ri:** `accounts 0003_email_confirmed` (një fushë bosh).
+
+**Vendimet e Pronarit (17.12):** vetëm Pronari rivendos fjalëkalimin te Përdoruesit, kurrë për një Pronar; e-maili i pakonfirmuar ndalon vetëm e-mailet e rivendosjes;
+“Keni harruar fjalëkalimin?” për të gjithë.
+
+**Si punon**
+- Cilësimet → Përdoruesit → personi → **Vendos një fjalëkalim të ri** (Admin/Staf). Te një Pronar formulari mungon dhe një POST injorohet. Historiku shkruan
+  "new password set by the Owner", pa fjalëkalimin; bllokimi i axes hiqet.
+- Hyrja → **Keni harruar fjalëkalimin?** (`apps/accounts/recovery.py`): lidhja e Django, një herë, 1 orë (`PASSWORD_RESET_TIMEOUT`), vetëm te një e-mail i konfirmuar,
+  e dërguar nga worker-i (`accounts.send_reset_mail`) që përgjigjja të jetë e njëjtë dhe po aq e shpejtë për çdo adresë. 3 kërkesa në orë për adresë, 10 për pajisje.
+- Konfirmimi: `User.email_confirmed` mban adresën e konfirmuar (e-mail i ndryshuar = i pakonfirmuar). Lidhje e nënshkruar 3 ditë, dërgohet kur Pronari shton
+  ose ndryshon e-mailin, me butonin te Përdoruesit, ose nga vetë personi te Ndrysho fjalëkalimin.
+- Pa `EMAIL_URL` (consolemail në prodhim) nuk dërgohet dhe nuk shkruhet në log asgjë: faqet thonë "pyesni Pronarin".
+- `PlatformBoundary` dhe `OPEN_WHEN_PAUSED` lënë të kalojnë faqet e rikthimit; operatori hap edhe Ndrysho fjalëkalimin.
+
+**Kontrollet:** `pytest` i plotë 1300 kaluan; `apps/accounts/tests/test_recovery.py` (14); `makemigrations --check` pa ndryshime; faqet të para në EN/SQ te një kopje lokale me llogari prove.
+
+**Mangësi**
+- Kufiri për pajisje përdor IP-në e axes: pas proxy-t të Coolify mund të jetë IP-ja e proxy-t, pra 10 në orë për gjithë klinikën.
+- Një Pronar pa e-mail të konfirmuar dhe pa `EMAIL_URL`: vetëm `manage.py changepassword` në server.
+- `develop` dhe `main` kanë dalë nga njëra-tjetra (17 skedarë në konflikt, jo nga kjo punë).
+
+### Publikimi · 17 dhjetor 2026, 10:48–10:50 UTC (Claude, me lejen e pronarit)
+
+| Fusha | Vlera |
+|---|---|
+| Versioni | `main` = `develop` = `35037f4` (PR #3 rikthimi i fjalëkalimit + kutia e Pagesës) |
+| DREAM | Redeploy nga pronari në Coolify: `web` dhe `worker` në `35037f4`, healthy |
+| Paneli i operatorit | kopja e bazës `/opt/kartela-operator/operator-before-35037f4.dump` (101 tabela, e lexuar), `kartela-operator:35037f4` nga imazhi `web` i Coolify, `compose.yaml` (kopja e vjetër `compose.yaml.f4a6a35`), `docker compose up -d panel`: `accounts.0003_email_confirmed` OK, gunicorn lart |
+| Kontrolli | të dyja faqet e hyrjes 200; si operator nga brenda serverit: Klinikat 200 me kutinë e Pagesës (DREAM "Paguar deri më 17.12.2026"), Hapat 200: "Pronari i klinikës ka hyrë" ✓, hapat 1–6 ✓ |
+| Kthimi pas | `compose.yaml.f4a6a35` → `compose.yaml`, `docker compose up -d panel`; nëse duhet, `pg_restore` nga kopja |
+
+**Mbeten për DREAM:** paketa v2 (€39) pret "Dërgo paketën"; kopja rezervë pas instalimit vjen me atë të natës (02:30);
+data e vjetër e provës 15.01.2027 fshihet me "Vendos datën" ose "Duhet të paguajë tani". Kontrolli nga serveri shtoi
+një hyrje/dalje të operatorit në historik (10:50 UTC).
+
+**E2e (12:20 UTC):** `e2e/test_onboarding.py` kërkonte lidhjen "What is still missing" (tani shenja e gatishmërisë); kalon te lidhja "Steps". `docker compose --profile e2e run --rm e2e`: **78 passed**. Gjendja e DREAM në panel: paketa v2 e konfirmuar, falas pa datë mbarimi (pronari).
 
 ## 2026-12-17 · Lista e pronarit: recepsioni, pagesa në Klinika, Cilësimet, filtrat, faqja e klinikave · Claude
 Dega `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e (bashkuar këtu; `.po` u rindërtuan). Pa deploy.
