@@ -15,8 +15,6 @@ IT = {
     "Too many wrong passwords from this device.": "Troppe password errate da questo dispositivo.",
     "Login from here is paused for 30 minutes. Other devices and networks are not affected.":
         "L'accesso da qui è sospeso per 30 minuti. Altri dispositivi e reti non sono interessati.",
-    "If you forgot the password, an administrator can reset it with the command in docs/SETUP.md.":
-        "Se hai dimenticato la password, un amministratore può reimpostarla con il comando in docs/SETUP.md.",
     "Log in": "Accedi",
     "Wrong username or password.": "Nome utente o password errati.",
     "Username": "Nome utente",
@@ -3251,6 +3249,40 @@ IT.update({  # one 'free' idea, pay now, cleaner clinics page (Claude, 2026-12-1
     "You log in with the clinic's Google account. The CRM creates a calendar called “Kartela” in it (or uses it if it exists).": "Accedi con l'account Google della clinica. Il CRM vi crea un calendario chiamato “Kartela” (o lo usa se esiste).",
 })
 
+
+IT.update({  # 2026-12-17: password recovery (Owner's reset, “Forgot password?”, e-mail confirmation)
+    'E-mail sending is not set up yet, so no link can be sent.': "L'invio delle e-mail non è ancora configurato, quindi non si può inviare nessun link.",
+    'Kartela: confirm your e-mail': 'Kartela: conferma la tua e-mail',
+    'Open this link to confirm that this e-mail belongs to %(username)s at %(clinic)s. It works for %(days)s days.\n\n%(link)s\n\nAfter that, “Forgot password?” on the login page can send a new-password link to this address.': 'Apri questo link per confermare che questa e-mail appartiene a %(username)s presso %(clinic)s. Funziona per %(days)s giorni.\n\n%(link)s\n\nDopo, “Password dimenticata?” nella pagina di accesso potrà inviare a questo indirizzo un link per una nuova password.',
+    'The e-mail could not be sent. Check the e-mail settings and try again.': "Non è stato possibile inviare l'e-mail. Controlla le impostazioni e-mail e riprova.",
+    'A confirmation link was sent to %(email)s. It works for %(days)s days.': 'Un link di conferma è stato inviato a %(email)s. Funziona per %(days)s giorni.',
+    'E-mail confirmed': 'E-mail confermata',
+    'This link does not work': 'Questo link non funziona',
+    'From now on “Forgot password?” on the login page can send a new-password link to this address.': 'Da ora “Password dimenticata?” nella pagina di accesso può inviare a questo indirizzo un link per una nuova password.',
+    'It is older than %(days)s days or the e-mail was changed since. Ask for a new one: Change password, or the Owner in Settings → Users.': "Ha più di %(days)s giorni oppure l'e-mail è stata cambiata nel frattempo. Chiedine uno nuovo: Cambia password, oppure il Titolare in Impostazioni → Utenti.",
+    'Check your e-mail': 'Controlla la tua e-mail',
+    "If this e-mail belongs to an account and is confirmed, a link to set a new password is on its way. It works for 1 hour. Nothing arrived? Look in the spam folder, or ask the clinic's Owner.": 'Se questa e-mail appartiene a un account ed è confermata, è in arrivo un link per impostare una nuova password. Funziona per 1 ora. Non è arrivato nulla? Guarda nella cartella spam, oppure chiedi al Titolare della clinica.',
+    'Log in with your new password.': 'Accedi con la nuova password.',
+    'Forgot password?': 'Password dimenticata?',
+    "Or ask the clinic's Owner to set a new one.": 'Oppure chiedi al Titolare della clinica di impostarne una nuova.',
+    'Your e-mail': 'La tua e-mail',
+    'confirmed': 'confermata',
+    'not confirmed': 'non confermata',
+    'A confirmed e-mail lets you set a new password with “Forgot password?” on the login page.': "Con un'e-mail confermata puoi impostare una nuova password con “Password dimenticata?” nella pagina di accesso.",
+    'Send me a confirmation link': 'Inviami un link di conferma',
+    'Type the e-mail of your account. If it is confirmed, a link to set a new password arrives in a few minutes.': "Scrivi l'e-mail del tuo account. Se è confermata, entro pochi minuti arriva un link per impostare una nuova password.",
+    'Send the link': 'Invia il link',
+    "E-mail sending is not set up yet. Ask the clinic's Owner to set a new password for you (Settings → Users).": "L'invio delle e-mail non è ancora configurato. Chiedi al Titolare della clinica di impostarti una nuova password (Impostazioni → Utenti).",
+    'This link does not work any more: it is older than 1 hour or was already used.': 'Questo link non funziona più: ha più di 1 ora oppure è già stato usato.',
+    'Ask for a new link': 'Chiedi un nuovo link',
+    'Someone asked to set a new password for %(username)s at %(clinic)s.\n\nOpen this link within 1 hour to choose a new password. It works only once:': 'Qualcuno ha chiesto di impostare una nuova password per %(username)s presso %(clinic)s.\n\nApri questo link entro 1 ora per scegliere una nuova password. Funziona una sola volta:',
+    "If it wasn't you, ignore this e-mail: your password stays as it is.": "Se non sei stato tu, ignora questa e-mail: la tua password resta com'è.",
+    'Kartela: set a new password': 'Kartela: imposta una nuova password',
+    'Only a confirmed e-mail can receive a “Forgot password?” link. The person confirms it by opening the link we send.': "Solo un'e-mail confermata può ricevere un link “Password dimenticata?”. La persona la conferma aprendo il link che inviamo.",
+    'Send a confirmation link': 'Invia un link di conferma',
+    "An Owner's password is changed only by that Owner: with Change password, or with “Forgot password?” on the login page.": 'La password di un Titolare la cambia solo quel Titolare: con Cambia password, oppure con “Password dimenticata?” nella pagina di accesso.',
+    "E-mail sending is not set up yet: confirmation and “Forgot password?” links can't be sent. When someone forgets their password, open them here and set a new one.": "L'invio delle e-mail non è ancora configurato: i link di conferma e “Password dimenticata?” non possono essere inviati. Quando qualcuno dimentica la password, aprilo qui e impostane una nuova.",
+})
 
 if __name__ == "__main__":
     untranslated, unused = run()

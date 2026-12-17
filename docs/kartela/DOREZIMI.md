@@ -2465,3 +2465,26 @@ Kartela clinics më e pastër dhe rregullimi i faqes së Hapave.
 **Mangësi:** e2e nuk u ekzekutua në këtë seancë. Pas Redeploy, DREAM ka ende datën e vjetër të provës 15.01.2027:
 "Vendos datën" ose "Duhet të paguajë tani" e fshin.
 
+## 2026-12-17 · Rikthimi i fjalëkalimit · Claude → Codex · **Ready for Codex verification**
+Dega `claude/password-recovery` mbi `main` `f4a6a35` (prodhimi). Pa deploy, pa prekur DREAM ose Coolify. **Migrim i ri:** `accounts 0003_email_confirmed` (një fushë bosh).
+
+**Vendimet e Pronarit (17.12):** vetëm Pronari rivendos fjalëkalimin te Përdoruesit, kurrë për një Pronar; e-maili i pakonfirmuar ndalon vetëm e-mailet e rivendosjes;
+“Keni harruar fjalëkalimin?” për të gjithë.
+
+**Si punon**
+- Cilësimet → Përdoruesit → personi → **Vendos një fjalëkalim të ri** (Admin/Staf). Te një Pronar formulari mungon dhe një POST injorohet. Historiku shkruan
+  "new password set by the Owner", pa fjalëkalimin; bllokimi i axes hiqet.
+- Hyrja → **Keni harruar fjalëkalimin?** (`apps/accounts/recovery.py`): lidhja e Django, një herë, 1 orë (`PASSWORD_RESET_TIMEOUT`), vetëm te një e-mail i konfirmuar,
+  e dërguar nga worker-i (`accounts.send_reset_mail`) që përgjigjja të jetë e njëjtë dhe po aq e shpejtë për çdo adresë. 3 kërkesa në orë për adresë, 10 për pajisje.
+- Konfirmimi: `User.email_confirmed` mban adresën e konfirmuar (e-mail i ndryshuar = i pakonfirmuar). Lidhje e nënshkruar 3 ditë, dërgohet kur Pronari shton
+  ose ndryshon e-mailin, me butonin te Përdoruesit, ose nga vetë personi te Ndrysho fjalëkalimin.
+- Pa `EMAIL_URL` (consolemail në prodhim) nuk dërgohet dhe nuk shkruhet në log asgjë: faqet thonë "pyesni Pronarin".
+- `PlatformBoundary` dhe `OPEN_WHEN_PAUSED` lënë të kalojnë faqet e rikthimit; operatori hap edhe Ndrysho fjalëkalimin.
+
+**Kontrollet:** `pytest` i plotë 1300 kaluan; `apps/accounts/tests/test_recovery.py` (14); `makemigrations --check` pa ndryshime; faqet të para në EN/SQ te një kopje lokale me llogari prove.
+
+**Mangësi**
+- Kufiri për pajisje përdor IP-në e axes: pas proxy-t të Coolify mund të jetë IP-ja e proxy-t, pra 10 në orë për gjithë klinikën.
+- Një Pronar pa e-mail të konfirmuar dhe pa `EMAIL_URL`: vetëm `manage.py changepassword` në server.
+- `develop` dhe `main` kanë dalë nga njëra-tjetra (17 skedarë në konflikt, jo nga kjo punë).
+

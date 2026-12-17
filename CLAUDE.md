@@ -84,8 +84,10 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 was reconciled the same day: it holds `main`'s code exactly plus these notes (the release had already taken `d8a4254`
 file by file: A9 brought in, A10–A12 already there, A5–A7 replaced by L2, L1b and N1; `docs/kartela/DOREZIMI.md`,
 "Bashkimi me d8a4254"). Owner deploys in Coolify: pushing `main` does **not** start a deploy (the GitHub webhook never
-fires), press Redeploy. Open PR: password recovery, https://github.com/chromyx/dentalcrm/pull/3 against `main`, waiting
-for the owner's review.
+fires), press Redeploy. **Later on 2026-12-17 `main` = `develop`:** the owner merged password recovery (PR #3) and
+Claude merged the clinics-page Payment box into it; not deployed until the owner presses Redeploy. The operator panel
+runs its own image (`/opt/kartela-operator`), so it gets the new panel only when that image is rebuilt from the new
+Coolify image (Session log, 2026-12-17 clinics page).
 
 - **DREAM = clinic #001 ✅ (2026-12-17):** the separate operator panel (https://operator.2.28.204.105.sslip.io,
   `/opt/kartela-operator` on the server, image `kartela-operator:f4a6a35` retagged from Coolify's web image, login
@@ -206,6 +208,13 @@ P1 or the redesign.**
   in the release). **Open:** `EMAIL_URL`; store and delete `/root/kartela-001.key`; delete the `/root/launch/` dump after
   the 5-day pilot check.
 
+- **2026-12-17 · Password recovery (Claude, branch `claude/password-recovery` from `main` f4a6a35).** Owner's answers: Owner-only reset,
+  an unconfirmed e-mail only blocks reset e-mails, “Forgot password?” for everyone. Settings → Users: the Owner sets a new password for
+  Admin/Staff, never an Owner's; recorded in the history without the password; lifts the axes lock. Login → “Forgot password?”
+  (`accounts:password_reset`, `apps/accounts/recovery.py`): one-time link for 1 hour, confirmed e-mail only, sent by the worker
+  (`accounts.send_reset_mail`), 3/hour per address, 10/hour per device. E-mail confirmation: `User.email_confirmed` (accounts 0003),
+  signed link for 3 days (`accounts:email_confirm`), status on Users. Without `EMAIL_URL` nothing is sent and the pages send people to
+  the Owner. Operator panel and paused copies let these pages through. 1300 tests pass. Not deployed.
 - **2026-12-16 · Clinic feature switches (step 02, Claude, pen back to Codex).** Settings → Features (`core:features`, Owner only): the clinic switches off quotations, leads, campaigns, Meta or travel inside what its package allows. `ClinicModules` (core 0031) is the Owner's choice, `ClinicPackage` the operator's limit; `modules.enabled()` joins them. Local only, on `codex/kartela-q1`. Tests, gaps and rollback: last section of docs/kartela/DOREZIMI.md.
 - **2026-12-16 · QR merge.** Main 8e0714f includes the 15 December QR decision. A4 invoices keep the selected-language QR. Visits PDFs have none. Preventivi use QUOTE_QR, off by default. Turning it off closes printed quotation links. Preserve the pilot's multilingual PDF handling. See docs/kartela/DOREZIMI.md for the owner's pilot decisions.
 - **2026-12-13 (P2f + F1a, Claude; Codex reviews)** — Owner's decisions recorded (docs/kartela/F1.md §4a, F2 rule).

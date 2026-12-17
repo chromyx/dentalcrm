@@ -48,6 +48,15 @@ Every page needs a login. Release 1 uses **one shared administrator account**.
 - **Lockout:** after 5 wrong passwords, that username is blocked **from that device or network** for 30 minutes. Other locations can still log in, so a stranger guessing passwords can't lock the clinic out.
 - **Automatic logout:** after 8 hours without activity, or when the browser is closed.
 - **Change the password:** use the link in the CRM. Everyone sharing the login then needs the new one.
+- **Forgotten password (2026-12-17):** (1) the Owner opens Settings → Users → the person → **Set a new password** and
+  tells them the new one; works without e-mail, never on an Owner's account, written in the history without the
+  password, and lifts a wrong-password lock. (2) **Forgot password?** on the login page e-mails a one-time link that
+  works for 1 hour, only to a **confirmed** e-mail and only once `EMAIL_URL` is set; at most 3 requests an hour per
+  address and 10 per device, and the page answers the same whether or not the address exists. (3) An Owner with no
+  confirmed e-mail: the `changepassword` command above, on the server.
+- **Confirming an e-mail:** adding a person or changing their e-mail sends a confirmation link (valid 3 days). Settings
+  → Users shows *confirmed* / *not confirmed*; **Send a confirmation link** sends it again; anyone can also send it to
+  themselves from **Change password**. A changed e-mail must be confirmed again.
 - **On the live server:** the admin is created once from two temporary hosting variables, `DJANGO_ADMIN_USERNAME` and `DJANGO_ADMIN_PASSWORD`, with `python manage.py ensure_admin`. Delete the variables afterwards. There is no default password.
 - **Limitation of a shared login:** the history of changes shows *the shared account*, not which person made a change. Individual staff logins can be added later without redesigning anything.
 

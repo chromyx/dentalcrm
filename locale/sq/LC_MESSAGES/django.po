@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 11:11+0100\n"
+"POT-Creation-Date: 2026-12-17 11:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,55 +17,125 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/accounts/views_users.py:21
+#: apps/accounts/recovery.py:68 templates/accounts/user_form.html:21
+msgid "E-mail sending is not set up yet, so no link can be sent."
+msgstr "Dërgimi i e-mailit nuk është konfiguruar ende, ndaj nuk mund të dërgohet asnjë lidhje."
+
+#: apps/accounts/recovery.py:73
+msgid "Kartela: confirm your e-mail"
+msgstr "Kartela: konfirmoni e-mailin tuaj"
+
+#: apps/accounts/recovery.py:74
+#, python-format
+msgid ""
+"Open this link to confirm that this e-mail belongs to %(username)s at "
+"%(clinic)s. It works for %(days)s days.\n"
+"\n"
+"%(link)s\n"
+"\n"
+"After that, “Forgot password?” on the login page can send a new-password "
+"link to this address."
+msgstr "Hapni këtë lidhje për të konfirmuar që ky e-mail i përket %(username)s te %(clinic)s. Vlen për %(days)s ditë.\n\n%(link)s\n\nPas kësaj, “Keni harruar fjalëkalimin?” te faqja e hyrjes mund të dërgojë në këtë adresë një lidhje për fjalëkalim të ri."
+
+#: apps/accounts/recovery.py:81
+msgid "The e-mail could not be sent. Check the e-mail settings and try again."
+msgstr "E-maili nuk u dërgua dot. Kontrolloni cilësimet e e-mailit dhe provoni sërish."
+
+#: apps/accounts/recovery.py:83
+#, python-format
+msgid "A confirmation link was sent to %(email)s. It works for %(days)s days."
+msgstr "Një lidhje konfirmimi u dërgua te %(email)s. Vlen për %(days)s ditë."
+
+#: apps/accounts/recovery.py:100
+msgid "E-mail confirmed"
+msgstr "E-maili u konfirmua"
+
+#: apps/accounts/recovery.py:100
+msgid "This link does not work"
+msgstr "Kjo lidhje nuk funksionon"
+
+#: apps/accounts/recovery.py:101
+msgid ""
+"From now on “Forgot password?” on the login page can send a new-password "
+"link to this address."
+msgstr "Tani e tutje “Keni harruar fjalëkalimin?” te faqja e hyrjes mund të dërgojë në këtë adresë një lidhje për fjalëkalim të ri."
+
+#: apps/accounts/recovery.py:102
+#, python-format
+msgid ""
+"It is older than %(days)s days or the e-mail was changed since. Ask for a "
+"new one: Change password, or the Owner in Settings → Users."
+msgstr "Është më e vjetër se %(days)s ditë ose e-maili është ndryshuar ndërkohë. Kërkoni një të re: Ndrysho fjalëkalimin, ose Pronari te Cilësimet → Përdoruesit."
+
+#: apps/accounts/urls.py:53
+msgid "Check your e-mail"
+msgstr "Shikoni e-mailin"
+
+#: apps/accounts/urls.py:54
+msgid ""
+"If this e-mail belongs to an account and is confirmed, a link to set a new "
+"password is on its way. It works for 1 hour. Nothing arrived? Look in the "
+"spam folder, or ask the clinic's Owner."
+msgstr "Nëse ky e-mail i përket një llogarie dhe është i konfirmuar, një lidhje për fjalëkalim të ri është rrugës. Vlen për 1 orë. Nuk erdhi asgjë? Shikoni te dosja spam, ose pyesni Pronarin e klinikës."
+
+#: apps/accounts/urls.py:60 templates/accounts/password_change_done.html:3
+#: templates/accounts/password_change_done.html:5
+msgid "Password changed"
+msgstr "Fjalëkalimi u ndryshua"
+
+#: apps/accounts/urls.py:61
+msgid "Log in with your new password."
+msgstr "Hyni me fjalëkalimin e ri."
+
+#: apps/accounts/views_users.py:25
 msgid "Staff: daily work"
 msgstr "Stafi: puna e përditshme"
 
-#: apps/accounts/views_users.py:22
+#: apps/accounts/views_users.py:26
 msgid ""
 "Admin: also price list, preventiv texts and clinic settings; no downloads"
 msgstr "Admin: edhe lista e çmimeve, tekstet e preventivit dhe cilësimet e klinikës; pa shkarkime"
 
-#: apps/accounts/views_users.py:23
+#: apps/accounts/views_users.py:27
 msgid "Owner: everything, users, Meta, backups, history, downloads"
 msgstr "Pronari: gjithçka, përdoruesit, Meta, kopjet rezervë, historiku, shkarkimet"
 
-#: apps/accounts/views_users.py:32
+#: apps/accounts/views_users.py:36
 msgid "role"
 msgstr "roli"
 
-#: apps/accounts/views_users.py:33
+#: apps/accounts/views_users.py:37
 msgid "starting password"
 msgstr "fjalëkalimi fillestar"
 
-#: apps/accounts/views_users.py:34
+#: apps/accounts/views_users.py:38
 msgid ""
 "At least 12 characters. Tell it to the person in person; they can change it "
 "after logging in."
 msgstr "Të paktën 12 karaktere. Tregojani personit ballë për ballë; mund ta ndryshojë pasi të hyjë."
 
-#: apps/accounts/views_users.py:39
+#: apps/accounts/views_users.py:43
 msgid "can log in"
 msgstr "mund të hyjë"
 
-#: apps/accounts/views_users.py:62
+#: apps/accounts/views_users.py:66
 msgid "Another user already has this email."
 msgstr "Një përdorues tjetër e ka tashmë këtë email."
 
-#: apps/accounts/views_users.py:95
+#: apps/accounts/views_users.py:99
 msgid "new password"
 msgstr "fjalëkalimi i ri"
 
-#: apps/accounts/views_users.py:96
+#: apps/accounts/views_users.py:100
 msgid "At least 12 characters."
 msgstr "Të paktën 12 karaktere."
 
-#: apps/accounts/views_users.py:126
+#: apps/accounts/views_users.py:132
 #, python-format
 msgid "New password set for %(name)s."
 msgstr "U vendos fjalëkalim i ri për %(name)s."
 
-#: apps/accounts/views_users.py:130
+#: apps/accounts/views_users.py:139
 #, python-format
 msgid "%(name)s saved."
 msgstr "%(name)s u ruajt."
@@ -1371,7 +1441,7 @@ msgid "Result unknown"
 msgstr "Rezultat i panjohur"
 
 #: apps/clinic/models.py:506 apps/core/models.py:309
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "switched off"
 msgstr "të fikura"
 
@@ -1714,7 +1784,8 @@ msgid ""
 "again."
 msgstr "Kutia postare nuk lexohet dot. Skanimet dhe faturat e reja nuk vijnë derisa të punojë sërish."
 
-#: apps/clinic/to_check.py:41
+#: apps/clinic/to_check.py:41 templates/accounts/password_reset.html:10
+#: templates/accounts/user_form.html:16
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -2552,7 +2623,7 @@ msgstr "%(child)s kërkon %(parent)s."
 msgid "The package changed. Review it again."
 msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
 
-#: apps/core/subscription.py:99 templates/base.html:59
+#: apps/core/subscription.py:102 templates/base.html:59
 msgid "Kartela is paused. You can view existing patients."
 msgstr "Kartela është në pauzë. Mund të shikoni pacientët ekzistues."
 
@@ -4557,7 +4628,7 @@ msgid "Phone"
 msgstr "Telefoni"
 
 #: apps/marketing/lead_excel.py:61 apps/people/models.py:267
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:15
 #: templates/documents/paper_file_review.html:86
 #: templates/people/person_detail.html:63
 #: templates/people/person_detail.html:64
@@ -6405,6 +6476,12 @@ msgstr "Po"
 msgid "Cancel"
 msgstr "Anulo"
 
+#: templates/accounts/auth_message.html:7 templates/accounts/login.html:3
+#: templates/accounts/login.html:5 templates/accounts/login.html:18
+#: templates/accounts/password_reset.html:18
+msgid "Log in"
+msgstr "Hyr"
+
 #: templates/accounts/locked_out.html:3 templates/accounts/locked_out.html:5
 msgid "Temporarily locked"
 msgstr "E bllokuar përkohësisht"
@@ -6419,16 +6496,15 @@ msgid ""
 "affected."
 msgstr "Hyrja nga këtu është pezulluar për 30 minuta. Pajisjet dhe rrjetet e tjera nuk preken."
 
-#: templates/accounts/locked_out.html:8
-msgid ""
-"If you forgot the password, an administrator can reset it with the command "
-"in docs/SETUP.md."
-msgstr "Nëse e keni harruar fjalëkalimin, një administrator mund ta rivendosë me komandën te docs/SETUP.md."
+#: templates/accounts/locked_out.html:8 templates/accounts/login.html:20
+#: templates/accounts/password_reset.html:3
+#: templates/accounts/password_reset.html:5
+msgid "Forgot password?"
+msgstr "Keni harruar fjalëkalimin?"
 
-#: templates/accounts/login.html:3 templates/accounts/login.html:5
-#: templates/accounts/login.html:18
-msgid "Log in"
-msgstr "Hyr"
+#: templates/accounts/locked_out.html:8
+msgid "Or ask the clinic's Owner to set a new one."
+msgstr "Ose kërkojini Pronarit të klinikës të vendosë një të ri."
 
 #: templates/accounts/login.html:8
 msgid "Wrong username or password."
@@ -6438,7 +6514,7 @@ msgstr "Emri i përdoruesit ose fjalëkalimi është i gabuar."
 msgid "Username"
 msgstr "Emri i përdoruesit"
 
-#: templates/accounts/login.html:11
+#: templates/accounts/login.html:11 templates/accounts/user_form.html:26
 msgid "Password"
 msgstr "Fjalëkalimi"
 
@@ -6467,17 +6543,85 @@ msgid "Back to the CRM"
 msgstr "Kthehu te CRM"
 
 #: templates/accounts/password_change.html:15
+#: templates/accounts/password_reset_confirm.html:15
 msgid "Save new password"
 msgstr "Ruaj fjalëkalimin e ri"
 
-#: templates/accounts/password_change_done.html:3
-#: templates/accounts/password_change_done.html:5
-msgid "Password changed"
-msgstr "Fjalëkalimi u ndryshua"
+#: templates/accounts/password_change.html:20
+msgid "Your e-mail"
+msgstr "E-maili juaj"
+
+#: templates/accounts/password_change.html:20
+#: templates/accounts/user_form.html:18 templates/accounts/users.html:20
+msgid "confirmed"
+msgstr "i konfirmuar"
+
+#: templates/accounts/password_change.html:20
+#: templates/accounts/user_form.html:18 templates/accounts/users.html:20
+msgid "not confirmed"
+msgstr "i pakonfirmuar"
+
+#: templates/accounts/password_change.html:21
+msgid ""
+"A confirmed e-mail lets you set a new password with “Forgot password?” on "
+"the login page."
+msgstr "Me një e-mail të konfirmuar mund të vendosni fjalëkalim të ri me “Keni harruar fjalëkalimin?” te faqja e hyrjes."
+
+#: templates/accounts/password_change.html:22
+msgid "Send me a confirmation link"
+msgstr "Më dërgoni një lidhje konfirmimi"
 
 #: templates/accounts/password_change_done.html:6
 msgid "Use the new password the next time you log in."
 msgstr "Përdorni fjalëkalimin e ri herën tjetër që hyni."
+
+#: templates/accounts/password_reset.html:7
+msgid ""
+"Type the e-mail of your account. If it is confirmed, a link to set a new "
+"password arrives in a few minutes."
+msgstr "Shkruani e-mailin e llogarisë suaj. Nëse është i konfirmuar, brenda pak minutash vjen një lidhje për të vendosur fjalëkalim të ri."
+
+#: templates/accounts/password_reset.html:13
+msgid "Send the link"
+msgstr "Dërgo lidhjen"
+
+#: templates/accounts/password_reset.html:16
+msgid ""
+"E-mail sending is not set up yet. Ask the clinic's Owner to set a new "
+"password for you (Settings → Users)."
+msgstr "Dërgimi i e-mailit nuk është konfiguruar ende. Kërkojini Pronarit të klinikës t'ju vendosë një fjalëkalim të ri (Cilësimet → Përdoruesit)."
+
+#: templates/accounts/password_reset_confirm.html:3
+#: templates/accounts/password_reset_confirm.html:5
+#: templates/accounts/user_form.html:32
+msgid "Set a new password"
+msgstr "Vendos një fjalëkalim të ri"
+
+#: templates/accounts/password_reset_confirm.html:18
+msgid ""
+"This link does not work any more: it is older than 1 hour or was already "
+"used."
+msgstr "Kjo lidhje nuk funksionon më: është më e vjetër se 1 orë ose është përdorur tashmë."
+
+#: templates/accounts/password_reset_confirm.html:19
+msgid "Ask for a new link"
+msgstr "Kërkoni një lidhje të re"
+
+#: templates/accounts/password_reset_email.txt:1
+#, python-format
+msgid ""
+"Someone asked to set a new password for %(username)s at %(clinic)s.\n"
+"\n"
+"Open this link within 1 hour to choose a new password. It works only once:"
+msgstr "Dikush kërkoi të vendosë një fjalëkalim të ri për %(username)s te %(clinic)s.\n\nHapni këtë lidhje brenda 1 ore për të zgjedhur një fjalëkalim të ri. Vlen vetëm një herë:"
+
+#: templates/accounts/password_reset_email.txt:7
+msgid "If it wasn't you, ignore this e-mail: your password stays as it is."
+msgstr "Nëse nuk ishit ju, injorojeni këtë e-mail: fjalëkalimi juaj mbetet siç është."
+
+#: templates/accounts/password_reset_subject.txt:1
+msgid "Kartela: set a new password"
+msgstr "Kartela: vendosni një fjalëkalim të ri"
 
 #: templates/accounts/user_form.html:3 templates/accounts/user_form.html:7
 #: templates/accounts/users.html:9
@@ -6514,15 +6658,27 @@ msgstr "Kjo është llogaria juaj: roli dhe hyrja juaj nuk mund të fiken këtu,
 msgid "Save"
 msgstr "Ruaj"
 
-#: templates/accounts/user_form.html:16
-msgid "Set a new password"
-msgstr "Vendos një fjalëkalim të ri"
+#: templates/accounts/user_form.html:19
+msgid ""
+"Only a confirmed e-mail can receive a “Forgot password?” link. The person "
+"confirms it by opening the link we send."
+msgstr "Vetëm një e-mail i konfirmuar mund të marrë lidhjen “Keni harruar fjalëkalimin?”. Personi e konfirmon duke hapur lidhjen që dërgojmë."
 
-#: templates/accounts/user_form.html:17
+#: templates/accounts/user_form.html:20
+msgid "Send a confirmation link"
+msgstr "Dërgo një lidhje konfirmimi"
+
+#: templates/accounts/user_form.html:27
+msgid ""
+"An Owner's password is changed only by that Owner: with Change password, or "
+"with “Forgot password?” on the login page."
+msgstr "Fjalëkalimin e një Pronari e ndryshon vetëm ai Pronar: me Ndrysho fjalëkalimin, ose me “Keni harruar fjalëkalimin?” te faqja e hyrjes."
+
+#: templates/accounts/user_form.html:33
 msgid "For when someone forgot theirs. Tell them the new one in person."
 msgstr "Për kur dikush e ka harruar të vetin. Tregojani të riun personalisht."
 
-#: templates/accounts/user_form.html:20
+#: templates/accounts/user_form.html:36
 msgid "Set new password"
 msgstr "Vendos fjalëkalim të ri"
 
@@ -6532,35 +6688,42 @@ msgid ""
 "someone off stops their login and keeps all their history."
 msgstr "Askush nuk mund të regjistrohet vetë: vetëm Pronari shton njerëz këtu. Çaktivizimi i dikujt ndalon hyrjen e tij dhe ruan gjithë historikun e tij."
 
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:12
+msgid ""
+"E-mail sending is not set up yet: confirmation and “Forgot password?” links "
+"can't be sent. When someone forgets their password, open them here and set a "
+"new one."
+msgstr "Dërgimi i e-mailit nuk është konfiguruar ende: lidhjet e konfirmimit dhe “Keni harruar fjalëkalimin?” nuk dërgohen dot. Kur dikush harron fjalëkalimin, hapeni këtu dhe vendosni një të ri."
+
+#: templates/accounts/users.html:15
 msgid "User"
 msgstr "Përdoruesi"
 
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:15
 msgid "Role"
 msgstr "Roli"
 
-#: templates/accounts/users.html:14
+#: templates/accounts/users.html:15
 msgid "Last login"
 msgstr "Hyrja e fundit"
 
-#: templates/accounts/users.html:18
+#: templates/accounts/users.html:19
 msgid "you"
 msgstr "ju"
 
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "Owner"
 msgstr "Pronari"
 
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "Admin"
 msgstr "Admin"
 
-#: templates/accounts/users.html:20
+#: templates/accounts/users.html:21
 msgid "Staff"
 msgstr "Stafi"
 
-#: templates/accounts/users.html:22 templates/people/_note.html:6
+#: templates/accounts/users.html:23 templates/people/_note.html:6
 #: templates/people/_timeline.html:15 templates/quotations/version.html:26
 #: templates/visits/_tab.html:93
 msgid "Edit"
@@ -12723,9 +12886,6 @@ msgstr "Shto takim"
 msgid "Archive this visit? Nothing is deleted and it can be restored."
 msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
 
-#~ msgid "not yet"
-#~ msgstr "jo ende"
-
 #~ msgid "Free trial (days)"
 #~ msgstr "Provë falas (ditë)"
 
@@ -12875,6 +13035,13 @@ msgstr "Ta arkivoj këtë vizitë? Nuk fshihet asgjë dhe mund të rikthehet."
 #~ msgstr ""
 #~ "paketa, modulet, çmimi, prova, pronari, adresa, gjuha dhe monedha, me "
 #~ "hapat që mbeten për t'u bërë me dorë"
+
+#~ msgid ""
+#~ "If you forgot the password, an administrator can reset it with the "
+#~ "command in docs/SETUP.md."
+#~ msgstr ""
+#~ "Nëse e keni harruar fjalëkalimin, një administrator mund ta rivendosë me "
+#~ "komandën te docs/SETUP.md."
 
 #~ msgid "The day is closed. It can no longer change."
 #~ msgstr "Dita u mbyll. Nuk mund të ndryshojë më."

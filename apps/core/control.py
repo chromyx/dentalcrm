@@ -320,7 +320,9 @@ class PlatformBoundary:
         if not settings.KARTELA_OPERATOR_ID:
             return
         name = request.resolver_match.view_name
-        if name in {"accounts:login", "accounts:logout", "set_language", "core:health"}:
+        if name in {"accounts:login", "accounts:logout", "set_language", "core:health", "accounts:password_reset",
+                    "accounts:password_reset_done", "accounts:password_reset_confirm", "accounts:password_reset_complete",
+                    "accounts:email_confirm"}:
             return
         if not is_operator(request.user):
             raise Http404
@@ -328,5 +330,6 @@ class PlatformBoundary:
             return redirect("core:clinics")
         if name not in {"core:clinics", "core:clinic_archive", "core:clinic_billing", "core:clinic_package",
                         "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps",
-                        "core:clinic_provisioned", "core:clinic_identity"}:
+                        "core:clinic_provisioned", "core:clinic_identity",
+                        "accounts:password_change", "accounts:password_change_done", "accounts:email_verify"}:
             raise Http404

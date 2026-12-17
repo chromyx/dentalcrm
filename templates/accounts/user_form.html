@@ -11,6 +11,22 @@
   {% include "partials/form_fields.html" %}
   <button class="btn primary wide" type="submit">{% translate "Save" %}</button>
 </form>
+{% if the_user.pk and the_user.email %}
+<form method="post" class="card form">
+  <h2>{% translate "E-mail" %}</h2>
+  {% csrf_token %}<input type="hidden" name="action" value="confirm">
+  <p>{{ the_user.email }} {% if the_user.email_verified %}<span class="pill status-accepted">{% translate "confirmed" %}</span>{% else %}<span class="pill">{% translate "not confirmed" %}</span>{% endif %}</p>
+  <p class="muted small">{% translate "Only a confirmed e-mail can receive a “Forgot password?” link. The person confirms it by opening the link we send." %}</p>
+  {% if not the_user.email_verified %}<button class="btn" type="submit"{% if not email_ready %} disabled{% endif %}>{% translate "Send a confirmation link" %}</button>
+  {% if not email_ready %}<p class="muted small">{% translate "E-mail sending is not set up yet, so no link can be sent." %}</p>{% endif %}{% endif %}
+</form>
+{% endif %}
+{% if the_user.is_superuser %}
+<section class="card">
+  <h2>{% translate "Password" %}</h2>
+  <p class="muted small">{% translate "An Owner's password is changed only by that Owner: with Change password, or with “Forgot password?” on the login page." %}</p>
+</section>
+{% endif %}
 {% if password_form %}
 <form method="post" class="card form" autocomplete="off">
   <h2>{% translate "Set a new password" %}</h2>
