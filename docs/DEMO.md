@@ -10,11 +10,11 @@ One command (`load_local_demo`) builds it. Every date counts from today, so the 
 - **Klinika Dentare Demo**, in Albanian first (the EN / IT / SQ buttons still switch), on the Pro package: Klinika, Today,
   Leads, Patients, Preventivi, Finances, Calendar, Campaigns, Settings.
 - **3 doctors** (made up): Dr. Arta Leka, Dr. Ilir Basha, Dr. Elona Prifti.
-- **21 patients** with Albanian names, paying in lek. 5 of them still owe money, and 2 Italians pay in euro (Giulia came
-  from a Meta ad and has an X-ray in Documents).
+- **22 patients** with Albanian names, paying in lek. 5 of them still owe money, and 2 Italians pay in euro (Giulia came
+  from a Meta ad and has an X-ray in Documents). Eni Leka wears braces and has an orthodontic chart.
 - **Today:** 4 appointments on Klinika, 1 visit waiting for its price, check-ups and "pays the rest" reminders that are due.
-- **The calendar** for this week, **receipts** for every paid visit, a **clinical note** on each visit, **Finances**
-  and **Finances → Doctors** with real numbers.
+- **The calendar** for this week, **receipts** for every paid visit, a **clinical note** on each visit (Arjola Hoxha
+  and Erion Çela also have a note on each treatment), **Finances** and **Finances → Doctors** with real numbers.
 - **4 leads** from an Italian Meta campaign (one came in today, one has a sent preventiv), and the campaign's cost
   for the last month on **Campaigns**.
 - The price list is the standard one. Local patients see it in lek.

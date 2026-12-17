@@ -11,7 +11,7 @@ from apps.clinic.services import due_reminders, today_appointments
 from apps.core.models import ClinicPackage, ClinicSettings
 from apps.core.modules import enabled
 from apps.people.models import Lead, Person
-from apps.visits.models import Visit
+from apps.visits.models import OrthoNote, Visit, VisitItem
 
 pytestmark = pytest.mark.django_db
 DEMO = override_settings(DEMO_PASSWORD="demo-only-pass-1")
@@ -27,7 +27,8 @@ def test_demo_fills_resets_and_looks_like_a_real_pro_clinic(django_user_model):
     assert Person.all_objects.filter(is_sample=False).count() == 0
     patients = Person.all_objects.filter(is_sample=True, patient__isnull=False)
     assert 15 <= patients.count() <= 25 and Lead.objects.filter(converted_at__isnull=True).count() == 4
-    assert patients.filter(international=True).count() == 2 and Receipt.objects.count() == 20
+    assert patients.filter(international=True).count() == 2 and Receipt.objects.count() == 21
+    assert VisitItem.objects.exclude(note="").count() >= 4 and OrthoNote.objects.count() == 1
     assert all(r.visit.is_sample for r in Receipt.objects.select_related("visit"))
     assert today_appointments().count() == 4 and due_reminders().exists()
     assert Visit.objects.filter(pricing=Visit.Pricing.AWAITING, items__isnull=False).distinct().count() == 1

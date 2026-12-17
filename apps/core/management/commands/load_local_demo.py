@@ -6,7 +6,7 @@
 The copy becomes "Klinika Dentare Demo" on the Pro package (every menu, as a paying clinic sees it), with three made-up
 doctors and three logins: pronari (Owner), recepsioni (Admin) and doktori (a doctor). About 20 patients: walk-ins in
 lek (some still owing), two Italians in euro (one came from a Meta lead), today's appointments, a visit awaiting its
-price, check-ups due, a few leads and a sent preventiv. Every patient goes through Klinika's own saving code, so
+price, check-ups due, notes on each treatment, an orthodontic chart, a few leads and a sent preventiv. Every patient goes through Klinika's own saving code, so
 receipts, payments and reminders are real. Dates count from today, so the demo never looks old.
 
 All patient data is SAMPLE (purge_sample_data removes it). The doctors, logins and clinic name stay. Refused on a live
@@ -52,7 +52,8 @@ CAMPAIGN = ("demo-impiante", "Impianti dentali Italia")
 # Walk-in patients in lek: (first, last, visit days ago, doctor, [(treatment, tooth)], paid, next appointment, clinical
 # note). paid: "all", "half" or "none". next: (days from today, hour, minute, what) or None.
 LOCAL = [
-    ("Arjola", "Hoxha", 21, 0, [("Root canal treatment", 36), ("Filling – grade 3 caries", 36)], "all", (0, 9, 30, "Kurorë"),
+    ("Arjola", "Hoxha", 21, 0, [("Root canal treatment", 36, "3 kanale, gjatësia me apex-lokator. Pa dhimbje pas seancës."),
+                                ("Filling – grade 3 caries", 36, "Mbushje e përkohshme deri te kurora.")], "all", (0, 9, 30, "Kurorë"),
      "36: devitalizim me 3 kanale, pa dhimbje pas seancës. Mbushja e përkohshme, kurora në vizitën tjetër."),
     ("Blerim", "Shehu", 14, 1, [("Wisdom tooth extraction", 48)], "half", (0, 11, 0, "Heqje e qepjeve"),
      "48: heqje kirurgjikale, 3 qepje. Ibuprofen 400 mg për 3 ditë."),
@@ -66,7 +67,8 @@ LOCAL = [
      "46: preparim për kurorë zirkoni, masa dixhitale. Kurorë e përkohshme e vendosur."),
     ("Anisa", "Prifti", 10, 0, [("Simple tooth extraction", 18)], "none", (3, 9, 0, "Kontroll"),
      "18: heqje e thjeshtë pa ndërlikime."),
-    ("Erion", "Çela", 28, 1, [("Filling – grade 3 caries", 37), ("Filling – grade 2 caries", 47)], "all",
+    ("Erion", "Çela", 28, 1, [("Filling – grade 3 caries", 37, "Karies i thellë afër pulpës, mbrojtje me Ca(OH)2."),
+                              ("Filling – grade 2 caries", 47, "Mbushje kompozit, ngjyra A2.")], "all",
      (4, 15, 30, "Kontroll"), "37: karies i thellë afër pulpës, mbrojtje me Ca(OH)2. 47: mbushje e zakonshme."),
     ("Jonida", "Marku", 56, 2, [("Teeth whitening", None)], "all", None, "Zbardhim në klinikë, 3 seanca. Ngjyra nga A3 në A1."),
     ("Dritan", "Duka", 18, 0, [("Root canal treatment", 21)], "all", None, "21: devitalizim pas traume. Radiografi kontrolli e mirë."),
@@ -79,6 +81,9 @@ LOCAL = [
     ("Arben", "Kola", 31, 0, [("Simple tooth extraction", 28), ("Dental cleaning", None)], "none", None,
      "28: heqje; pastrim. Paguan pas rrogës."),
 ]
+# A teenager with braces: one orthodontic visit with its chart row (the patient's Orthodontic chart on the Visits tab).
+ORTHO = ("Eni", "Leka", 16, 2, {"appliance": "fixed", "upper_wire": "NiTi 0.016", "lower_wire": "NiTi 0.014",
+                               "elastics": "Klasa II, 1/4\"", "next_step": "Ndërrim harku pas 6 javësh"})
 # Seen today, prices not written yet: Klinika lists it under "Awaiting pricing".
 AWAITING = ("Ornela", "Muça", 1, [("Filling – grade 3 caries", 16), ("Root canal treatment", 16)],
             "16: dhimbje nga i ftohti, devitalizim i nisur. Çmimi pas seancës së dytë.")
@@ -169,13 +174,15 @@ class Command(BaseCommand):
         return doctors
 
     def rows(self, treatments, doctor):
-        names = {name for name, _tooth in treatments}
+        """Klinika's rows: (treatment, tooth) or (treatment, tooth, the doctor's note on it)."""
+        names = {name for name, *_rest in treatments}
         services = {s.name_en: s for s in Service.objects.filter(active=True, name_en__in=names)}
         missing = names - set(services)
         if missing:
             raise CommandError(f"The price list has no {', '.join(sorted(missing))}.")
         return [{"service": services[name], "name": services[name].name_sq or name, "teeth": [tooth] if tooth else [],
-                 "quantity": None, "unit_price": None, "doctor": doctor} for name, tooth in treatments]
+                 "quantity": None, "unit_price": None, "doctor": doctor, "note": note[0] if note else ""}
+                for name, tooth, *note in treatments]
 
     def build(self, doctors):
         today = timezone.localdate()
@@ -191,6 +198,14 @@ class Command(BaseCommand):
             self.pay(visit, paid, day, method=Payment.Method.CARD if i % 4 == 3 else Payment.Method.CASH,
                      pay_by=day + timedelta(days=14) if paid != "all" else None)
             made.append(person)
+        first, last, ago, doc, ortho = ORTHO
+        person = new_patient(first_name=first, last_name=last, phone="+355692999002", consent_whatsapp=True)
+        visit = record_visit(person, rows=self.rows([("Dental cleaning", None, "Pastrim rreth breketave.")], doctors[doc]),
+                             doctor=doctors[doc], date=today - timedelta(days=ago), currency="ALL", fill_prices=True,
+                             note="Kontroll ortodontik, higjiena e mirë.", ortho=ortho,
+                             next_at=at(today + timedelta(days=26), 17), next_what="Kontroll ortodontik")
+        self.pay(visit, "all", visit.date)
+        made.append(person)
         first, last, doc, treatments, note = AWAITING
         person = new_patient(first_name=first, last_name=last, phone="+355692999001")
         record_visit(person, rows=self.rows(treatments, doctors[doc]), doctor=doctors[doc], date=today, currency="ALL",
