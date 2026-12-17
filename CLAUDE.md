@@ -166,6 +166,13 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-17 · Password recovery (Claude, branch `claude/password-recovery` from `main` f4a6a35).** Owner's answers: Owner-only reset,
+  an unconfirmed e-mail only blocks reset e-mails, “Forgot password?” for everyone. Settings → Users: the Owner sets a new password for
+  Admin/Staff, never an Owner's; recorded in the history without the password; lifts the axes lock. Login → “Forgot password?”
+  (`accounts:password_reset`, `apps/accounts/recovery.py`): one-time link for 1 hour, confirmed e-mail only, sent by the worker
+  (`accounts.send_reset_mail`), 3/hour per address, 10/hour per device. E-mail confirmation: `User.email_confirmed` (accounts 0003),
+  signed link for 3 days (`accounts:email_confirm`), status on Users. Without `EMAIL_URL` nothing is sent and the pages send people to
+  the Owner. Operator panel and paused copies let these pages through. 1300 tests pass. Not deployed.
 - **2026-12-16 · Clinic feature switches (step 02, Claude, pen back to Codex).** Settings → Features (`core:features`, Owner only): the clinic switches off quotations, leads, campaigns, Meta or travel inside what its package allows. `ClinicModules` (core 0031) is the Owner's choice, `ClinicPackage` the operator's limit; `modules.enabled()` joins them. Local only, on `codex/kartela-q1`. Tests, gaps and rollback: last section of docs/kartela/DOREZIMI.md.
 - **2026-12-16 · QR merge.** Main 8e0714f includes the 15 December QR decision. A4 invoices keep the selected-language QR. Visits PDFs have none. Preventivi use QUOTE_QR, off by default. Turning it off closes printed quotation links. Preserve the pilot's multilingual PDF handling. See docs/kartela/DOREZIMI.md for the owner's pilot decisions.
 - **2026-12-13 (P2f + F1a, Claude; Codex reviews)** — Owner's decisions recorded (docs/kartela/F1.md §4a, F2 rule).

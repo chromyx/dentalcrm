@@ -67,6 +67,9 @@ def status(today=None):
 # logging in and out, language, keep-alive, a note to Kartela, and Kartela's control calls (to un-pause it)
 OPEN_WHEN_PAUSED = {
     "accounts:login", "accounts:logout", "set_language", "core:alive", "core:feedback",
+    # "Forgot password?" and the e-mail confirmation link: a paused copy still lets people log in
+    "accounts:password_reset", "accounts:password_reset_done", "accounts:password_reset_confirm",
+    "accounts:password_reset_complete", "accounts:email_confirm",
     "core:control_paid_until", "core:control_package",
     # Q1-2/3 (Claude): Kartela's status call, the hosting check and the logo/icons the login page and menu show
     "core:control_status", "core:health", "core:manifest", "core:app_icon", "core:clinic_logo",

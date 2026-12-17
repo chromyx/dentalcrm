@@ -17,6 +17,7 @@
   <input type="hidden" name="next" value="{{ next }}">
   <button class="btn primary wide" type="submit">{% translate "Log in" %}</button>
 </form>
+<p class="help"><a href="{% url 'accounts:password_reset' %}">{% translate "Forgot password?" %}</a></p>
 <script>
   (function () {
     if (window.matchMedia("(pointer: fine)").matches) { document.getElementById("id_username").focus(); }  // computers only

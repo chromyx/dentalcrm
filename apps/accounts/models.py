@@ -12,6 +12,12 @@ class User(AbstractUser):
     """
 
     sessions_revoked_at = models.DateTimeField(null=True, editable=False)
+    # The address the person confirmed with a link; "Forgot password?" mails only a confirmed address.
+    email_confirmed = models.EmailField(blank=True, editable=False)
+
+    @property
+    def email_verified(self):
+        return bool(self.email) and self.email.lower() == self.email_confirmed.lower()
 
     def save(self, *args, **kwargs):
         fields = kwargs.get("update_fields")
