@@ -71,6 +71,8 @@ KARTELA_PLAN = env("KARTELA_PLAN", default="")
 KARTELA_CONFIG_VERSION = env.int("KARTELA_CONFIG_VERSION", default=0)
 KARTELA_CONTROL_KEY = env("KARTELA_CONTROL_KEY", default="")
 KARTELA_OPERATOR = env.bool("KARTELA_OPERATOR", default=False)
+# Every clinic at <name>.<KARTELA_DOMAIN> (owner, 2026-12-17: one place to change it when the domain changes).
+KARTELA_DOMAIN = env("KARTELA_DOMAIN", default="kartela.al")
 
 # The admin lives at a non-obvious address set per server (spec §21); "admin/" only on this PC.
 ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
@@ -204,7 +206,9 @@ WAITLIST_LIVE = env.bool("WAITLIST_LIVE", default=False)
 # without it e-mails only go to the log.
 vars().update(env.email_url("EMAIL_URL", default="consolemail://"))
 EMAIL_TIMEOUT = 30  # seconds: without it a mail server that stops answering holds the worker for good
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="crm@localhost")
+# The sender: the mail account itself (Gmail refuses or rewrites any other address; "crm@localhost" lands in spam).
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default=f"Kartela <{vars().get('EMAIL_HOST_USER')}>"
+                         if vars().get("EMAIL_HOST_USER") else "crm@localhost")
 
 # Who built and supports this CRM: shown at the bottom of every page (and reused when installing it for another clinic).
 DEVELOPER = {

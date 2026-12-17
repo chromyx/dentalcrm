@@ -1,5 +1,5 @@
 import uuid
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -8,6 +8,7 @@ from django.db.models import Case, F, IntegerField, Min, Q, Value, When
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
@@ -50,9 +51,14 @@ def _page(request, qs):
     return Paginator(qs, PAGE_SIZE).get_page(request.GET.get("page")), params.urlencode()
 
 
+SHOWS = ("owes", "awaiting", "planned")  # Patients: who still has to pay, visits waiting for a price, a visit planned
+
+
 def patient_list(request):
-    """Patients with where they stand: journey, next visit, still to pay. Every column heading sorts."""
-    from apps.finance.services import money
+    """Patients with where they stand: next visit and still to pay, per currency as on their file (ledger.owing).
+    Quick filters (owner, 2026-12-17): not paid, awaiting a price, with a visit planned. Every column heading sorts."""
+    from apps.core.models import ExchangeRate
+    from apps.finance.ledger import owing
     from apps.visits.models import Visit
     from apps.visits.services import OPEN
 
@@ -64,6 +70,7 @@ def patient_list(request):
                                        default=Value(len(journeys)), output_field=IntegerField())))
     q = request.GET.get("q", "").strip()
     tag = request.GET.get("tag", "")
+    show = request.GET.get("show", "") if request.GET.get("show") in SHOWS else ""
     sort = request.GET.get("sort", "name")
     if sort not in PATIENT_SORTS and sort not in MONEY_SORTS:
         sort = "name"
@@ -75,25 +82,36 @@ def patient_list(request):
     my_doctor = doctor_of(request.user)
     if my_doctor and request.GET.get("mine"):
         qs = qs.filter(visits__doctor=my_doctor)
+    debts = owing(list(qs.values_list("pk", flat=True)))
+    counts = {"owes": qs.filter(pk__in=list(debts)).distinct().count(),
+              "awaiting": qs.filter(visits__pricing=Visit.Pricing.AWAITING, visits__archived_at__isnull=True).distinct().count(),
+              "planned": qs.filter(next_visit__isnull=False).count()}
+    if show == "owes":
+        qs = qs.filter(pk__in=list(debts))
+    elif show == "awaiting":
+        qs = qs.filter(visits__pricing=Visit.Pricing.AWAITING, visits__archived_at__isnull=True)
+    elif show == "planned":
+        qs = qs.filter(next_visit__isnull=False)
     qs = qs.order_by(*PATIENT_SORTS.get(sort, PATIENT_SORTS["name"])).distinct()
-    if sort in MONEY_SORTS:  # every patient is needed to sort by what they owe
-        people = list(qs)
-        for person in people:
-            person.balance = money(person)["balance"]
-        people.sort(key=lambda p: (p.balance is None, -(p.balance or 0) if sort == "-balance" else (p.balance or 0)))
-        qs = people
+    if sort in MONEY_SORTS:  # what they owe, lek counted at today's rate only to put the list in order
+        rate = ExchangeRate.current()
+        lek = rate.all_per_eur if rate else 100
+
+        def owed(person):
+            per = debts.get(person.pk, {})
+            return sum((amount if cur != "ALL" else amount / lek for cur, amount in per.items()), 0)
+        qs = sorted(qs, key=owed, reverse=sort == "-balance")
     page, query_string = _page(request, qs)
     visits = {}
     for v in Visit.objects.filter(person__in=list(page), status__in=OPEN).order_by("date", "number"):
         visits.setdefault(v.person_id, v)  # the first open visit: dated ones first, then projected without a date
     for person in page:
         person.next_open_visit = visits.get(person.pk)
-        if not hasattr(person, "balance"):
-            person.balance = money(person)["balance"]
+        person.owes = sorted(debts.get(person.pk, {}).items())
     return render(request, "people/patient_list.html", {
-        "page": page, "query_string": query_string, "tags": Tag.objects.all(),
-        "filters": {"q": q, "tag": tag, "sort": sort, "mine": request.GET.get("mine")}, "my_doctor": my_doctor,
-        "columns": [("journey", _("Journey")), ("visit", _("Next visit")), ("balance", _("Still to pay"))],
+        "page": page, "query_string": query_string, "tags": Tag.objects.all(), "counts": counts,
+        "filters": {"q": q, "tag": tag, "sort": sort, "mine": request.GET.get("mine"), "show": show}, "my_doctor": my_doctor,
+        "columns": [("visit", _("Next visit")), ("balance", _("Still to pay"))],
     })
 
 
@@ -108,7 +126,6 @@ def archived_people(request):
 
 def lead_excel(request):
     """Every lead as an Excel file, for calling them one by one: the Owner's only (Admin and Staff never download)."""
-    from django.utils import timezone
 
     from apps.marketing import lead_excel
 
@@ -262,6 +279,8 @@ def person_detail(request, pk):
     context["pinned_notes"] = notes.filter(pinned=True)
     context["current_lead"] = services.open_lead(person)
     context["open_follow_ups"] = FollowUp.objects.filter(person=person, status=FollowUp.Status.OPEN)
+    today = timezone.localdate()  # one-tap follow-ups when none is planned (owner, 2026-12-17)
+    context.update(in_week=today + timedelta(days=7), in_month=today + timedelta(days=30), in_three_months=today + timedelta(days=91))
     context["stale_days"] = ClinicSettings.get().lead_stale_days
     context["stages"] = Lead.Stage.choices
     travel = {"converted", "travel_booked", "arrived"}  # stages of patients who fly in: not offered for local ones

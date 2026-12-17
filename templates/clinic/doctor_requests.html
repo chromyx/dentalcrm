@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n clinic_tags %}
 {% block title %}{% translate "Requests to doctors" %}{% endblock %}
 {% block mobile_title %}{% translate "Requests to doctors" %}{% endblock %}
 {% block content %}
-<p><a href="{% url 'visits:calendar' %}">← {% translate "Calendar" %}</a></p>
+{% desk "doctors" %}
 <h1>{% translate "Requests to doctors" %}</h1>
 <p class="muted">{% translate "Appointments wanted outside a doctor's hours. Nothing is booked, and the patient gets no message, until the doctor agrees." %}</p>
 <p><a class="btn{% if show == 'open' %} primary{% endif %}" href="?show=open">{% translate "Open requests" %}</a>

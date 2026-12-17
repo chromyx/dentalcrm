@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load i18n money %}
+{% load i18n money clinic_tags %}
 {% block title %}Klinika{% endblock %}
 {% block mobile_title %}Klinika{% endblock %}
 {% block content %}
+{% desk "home" %}
 <a class="big-add" href="{% url 'clinic:register' %}">
   <span class="big-add-plus" aria-hidden="true">+</span>
   <span><strong>{% translate "New patient" %}</strong><small>{% translate "Treatment, price, receipt, photos" %}</small></span>
@@ -49,9 +50,6 @@
   {% endfor %}
 </section>
 {% endif %}
-<p><a class="btn" href="{% url 'clinic:reception' %}">{% translate "Reception queue" %}</a>
-<a class="btn" href="{% url 'clinic:doctor_requests' %}">{% translate "Requests to doctors" %}{% if doctor_requests %} ({{ doctor_requests }}){% endif %}</a></p>
-<p class="small"><a href="{% url 'clinic:messages' %}">{% translate "Messages" %}</a>{% if message_problems %} · <a class="pill" href="{% url 'clinic:messages' %}?show=problems">{% blocktranslate count n=message_problems %}{{ n }} to check{% plural %}{{ n }} to check{% endblocktranslate %}</a>{% endif %}</p>
 {% if to_check is not None %}<p class="small"><a href="{% url 'clinic:scans' %}">{% translate "Lab scans" %}</a> · <a{% if to_check %} class="pill"{% endif %} href="{% url 'clinic:to_check' %}">{% translate "Lab and scanner" %}: {% blocktranslate count n=to_check %}{{ n }} to check{% plural %}{{ n }} to check{% endblocktranslate %}</a></p>{% endif %}
 {% if lab %}
 <section class="card">

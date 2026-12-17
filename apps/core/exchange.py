@@ -1,9 +1,8 @@
 """The EUR→ALL rate, read automatically from the Bank of Albania's official daily rate (docs/DATA.md).
 
-The bank publishes one rate per working day, around midday, on its public page. Illyria Exchange and other
-exchange offices have no page or feed that can be read (illyriaexchange.com is an empty placeholder), and their
-counter rates differ by office and by hour, so the official rate is the one an accountant would use.
-A rate typed in Settings still works and applies until the bank publishes its next one.
+The bank publishes one rate per working day, around midday, on its public page. The owner (2026-12-17) also wants
+Iliria'98's counter rate: iliria98.com shows it, but behind a bot check that a server must not get around, so it is
+typed in Settings. A rate typed as Iliria'98's stays (the daily job leaves it) until someone goes back to the bank.
 """
 
 import re
@@ -17,6 +16,7 @@ from .models import ExchangeRate
 
 URL = "https://www.bankofalbania.org/Markets/Official_exchange_rate/"
 SOURCE = "Bank of Albania"
+ILIRIA = "Iliria'98"
 _EUR = re.compile(r"<td[^>]*>\s*EUR\s*</td>\s*<td[^>]*>\s*([0-9]+[.,][0-9]+)\s*</td>", re.I)
 _DATE = re.compile(r"Last update:.*?(\d{2}\.\d{2}\.\d{4})", re.S)
 
@@ -45,10 +45,18 @@ def fetch():
         return parse(response.read().decode("utf-8", "ignore"))
 
 
-def update(fetcher=fetch):
-    """Save the bank's rate as a new row when it published one we don't have yet. Returns the new row or None."""
+def from_iliria(rate=None):
+    rate = rate or ExchangeRate.current()
+    return bool(rate and rate.note.startswith(ILIRIA))
+
+
+def update(fetcher=fetch, force=False):
+    """Save the bank's rate as a new row when it published one we don't have yet. Returns the new row or None.
+    While the clinic uses Iliria'98's typed rate nothing changes, unless force (Settings: back to the bank)."""
+    if from_iliria() and not force:
+        return None
     value, day = fetcher()
     note = f"{SOURCE}, {day:%d.%m.%Y}"
-    if ExchangeRate.objects.filter(note=note).exists():
+    if ExchangeRate.objects.filter(note=note).exists() and not (force and from_iliria()):
         return None
     return ExchangeRate.objects.create(all_per_eur=value, effective_from=timezone.now(), note=note)

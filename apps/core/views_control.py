@@ -13,6 +13,7 @@ from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -106,6 +107,10 @@ def operator_required(view):
 def clinics(request):
     if request.method == "POST":  # add a clinic
         name, url, key = (request.POST.get(k, "").strip() for k in ("name", "url", "key"))
+        url = url.lower().removeprefix("https://").removeprefix("http://").rstrip("/")
+        if url and "." not in url:  # only the clinic's name: the address is made with the platform's domain
+            url = f"{slugify(url)}.{settings.KARTELA_DOMAIN}"
+        url = f"https://{url}" if url else ""
         try:
             URLValidator(schemes=["https"])(url)
             from urllib.parse import urlsplit
@@ -141,6 +146,7 @@ def clinics(request):
                     row.last_answer_at = timezone.now()
                     row.save(update_fields=["last_answer_at"])
     return render(request, "core/clinics.html", {"rows": rows, "query": query, "nav_active": "settings",
+                                                 "kartela_domain": settings.KARTELA_DOMAIN,
                                                  "grace_days": settings.PAID_GRACE_DAYS, "today": timezone.localdate()})
 
 
@@ -151,7 +157,9 @@ def clinic_billing(request, pk):
     free, no date  - free until changed here: sent now and again by itself until the copy confirms;
     free, a date   - free until that day, then it must pay (reminder, grace days, pause);
     paid           - paid until a date that has not passed;
-    due            - must pay now: paid until yesterday, so the grace days start today (no waiting for midnight).
+    due            - must pay now, with the grace days the operator picks (owner, 2026-12-17; none = read-only from
+                     today, as when a clinic is ended): the copy pauses PAID_GRACE_DAYS after its paid-until day, so that
+                     day is set back by the days not given. Assumes the copy's PAID_GRACE_DAYS is the operator's.
     The last three end any free period in the same step and happen only while the copy answers."""
     clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
     action, today = request.POST.get("action"), timezone.localdate()
@@ -184,7 +192,12 @@ def clinic_billing(request, pk):
         else:
             messages.success(request, _("%(clinic)s is free, with no end date.") % {"clinic": clinic.name})
         return redirect("core:clinics")
-    paid = today - timedelta(days=1) if action == "due" else day if action == "paid" else None
+    try:
+        grace = min(max(int(request.POST.get("grace", settings.PAID_GRACE_DAYS)), 0), settings.PAID_GRACE_DAYS)
+    except ValueError:
+        grace = settings.PAID_GRACE_DAYS
+    due = today - timedelta(days=1 + settings.PAID_GRACE_DAYS - grace)
+    paid = due if action == "due" else day if action == "paid" else None
     try:
         plans.end_pilot(pk, paid_until=paid, trial_until=day if action == "free" else None)
     except control.ControlError as exc:
@@ -197,10 +210,12 @@ def clinic_billing(request, pk):
     elif action == "paid":
         messages.success(request, _("%(clinic)s is now paid until %(date)s.")
                          % {"clinic": clinic.name, "date": day.strftime("%d.%m.%Y")})
+    elif grace == 0:
+        messages.success(request, _("%(clinic)s must pay now: from today its copy can only be read.") % {"clinic": clinic.name})
     else:
-        grace = (paid + timedelta(days=settings.PAID_GRACE_DAYS)).strftime("%d.%m.%Y")
+        until = (paid + timedelta(days=settings.PAID_GRACE_DAYS)).strftime("%d.%m.%Y")
         messages.success(request, _("%(clinic)s must pay now. Grace until %(date)s, then its copy can only be read.")
-                         % {"clinic": clinic.name, "date": grace})
+                         % {"clinic": clinic.name, "date": until})
     return redirect("core:clinics")
 
 
@@ -226,8 +241,8 @@ def clinic_package_sync(request, pk):
         messages.error(request, _("%(clinic)s did not confirm the package, it stays pending: %(reason)s") % {
             "clinic": name, "reason": exc})
     else:
-        messages.success(request, _("%(clinic)s received package v%(version)s. Access may change immediately.") % {
-            "clinic": clinic.name, "version": clinic.acknowledged_version})
+        messages.success(request, _("%(clinic)s received the %(plan)s package. Access may change immediately; its Owner "
+                                    "sees a window about it.") % {"clinic": clinic.name, "plan": clinic.get_plan_display()})
     return redirect("core:clinics")
 
 

@@ -166,4 +166,24 @@
     dev.querySelector(".dev-close").addEventListener("click", function () { flip(false); });
     document.addEventListener("click", function (e) { if (!dev.contains(e.target)) { flip(false); } });
   }
+  // The "?" and the K open while the mouse rests on them and close when it leaves (owner, 2026-12-17); a tap still works.
+  if (window.matchMedia("(hover: hover)").matches) {
+    var help = document.querySelector(".page-help");
+    if (help) {
+      help.addEventListener("mouseenter", function () { help.open = true; });
+      help.addEventListener("mouseleave", function () { help.open = false; });
+      help.querySelector("summary").addEventListener("click", function (e) { e.preventDefault(); help.open = true; });
+    }
+    if (dev) {
+      dev.addEventListener("mouseenter", function () { flip(true); clearTimeout(timer); });
+      dev.addEventListener("mouseleave", function () { flip(false); });
+    }
+  }
+  // A link to a part of a page that is folded (Settings → #rate) opens that part.
+  function unfold() {
+    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target && target.tagName === "DETAILS") { target.open = true; }
+  }
+  unfold();
+  window.addEventListener("hashchange", unfold);
 })();

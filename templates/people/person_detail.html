@@ -72,7 +72,9 @@
   </div>
 
   <div class="hero-facts">
-    <div class="fact">
+    {# Owner, 2026-12-17: the journey (lead → arrived → treatment) is for patients who come through a preventiv or Meta, not for those the clinic adds itself. #}
+    {% if person.is_patient and person.international or not person.is_patient and current_lead and modules.leads %}
+    <div class="fact fact-stage">
       {% if person.is_patient %}
       <form method="post" action="{% url 'people:journey_stage' person.pk %}">
         {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -93,6 +95,7 @@
       {% if open_lead and not person.is_patient %}<a class="btn small primary" href="{% url 'people:lead_convert' open_lead.pk %}">{% translate "Make patient" %}</a>{% endif %}
       {% endif %}
     </div>
+    {% endif %}
     <div class="fact"><span>{% translate "Next visit" %}</span>
       {% if summary_next_visit %}<a href="{% url 'visits:edit' summary_next_visit.pk %}">{{ summary_next_visit.label }}{% if summary_next_visit.date %} · {{ summary_next_visit.date|date:"d.m" }}{% endif %}</a>{% else %}<em>—</em>{% endif %}</div>
     <div class="fact"><span>{% translate "Still to pay" %}</span>
@@ -112,9 +115,19 @@
           <a class="btn small" href="{% url 'people:follow_up_edit' f.pk %}">{% translate "Move" %}</a>
         </span>
       </span>
-    {% empty %}<span class="muted">{% translate "none planned" %}</span>{% endfor %}
+    {% empty %}
+      <form method="post" action="{% url 'people:follow_up_add' person.pk %}" class="fu-empty">{% csrf_token %}
+        <span class="fu-empty-text"><strong>{% translate "No follow-up planned" %}</strong>
+          <small>{% translate "Plan when to get back to them in one tap:" %}</small></span>
+        <span class="fu-empty-when">
+          <button class="k-chip" name="due_on" value="{{ in_week|date:'Y-m-d' }}">{% translate "in 1 week" %}</button>
+          <button class="k-chip" name="due_on" value="{{ in_month|date:'Y-m-d' }}">{% translate "in 1 month" %}</button>
+          <button class="k-chip" name="due_on" value="{{ in_three_months|date:'Y-m-d' }}">{% translate "in 3 months" %}</button>
+        </span>
+      </form>
+    {% endfor %}
     <span class="hero-follow-actions">
-      <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}">+ {% translate "Follow-up" %}</a>
+      <a class="btn small" href="{% url 'people:follow_up_add' person.pk %}">+ {% if open_follow_ups %}{% translate "Follow-up" %}{% else %}{% translate "Other date" %}{% endif %}</a>
       <a class="btn small" href="{% url 'people:log_contact' person.pk %}">{% translate "Log contact" %}</a>
     </span>
   </div>

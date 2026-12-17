@@ -1,0 +1,3 @@
+{% load i18n %}<nav class="tabs desk-tabs no-print" aria-label="{% translate 'Front desk' %}">
+{% for key, label, url, n, urgent in items %}<a href="{{ url }}"{% if key == active %} class="active" aria-current="page"{% endif %}>{{ label }}{% if n %} <span class="count{% if urgent %} danger{% endif %}">{{ n }}</span>{% endif %}</a>
+{% endfor %}</nav>

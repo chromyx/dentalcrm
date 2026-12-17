@@ -156,6 +156,23 @@ def test_must_pay_now_ends_a_free_pilot_at_once(client, operator, network):
     assert [c.changes["free_pilot"] for c in changes.order_by("pk")] == [[False, True], [True, False]]
 
 
+@pytest.mark.parametrize("grace", [0, 3])
+def test_must_pay_now_with_the_grace_days_chosen(client, operator, network, grace):
+    """Owner, 2026-12-17: the grace is chosen when asking for payment; none = read-only from today (ending a clinic)."""
+    clinic = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
+    page = setting(client, clinic, action="due", confirm="yes", grace=str(grace))
+    if grace == 0:  # this test site is the clinic's copy too, so it is paused at once
+        assert state()[0] == "paused" and copy().paid_until == TODAY - timedelta(days=15)
+    else:
+        assert state() == ("grace", TODAY + timedelta(days=grace - 1)) and state(TODAY + timedelta(days=grace))[0] == "paused"
+
+
+def test_a_clinic_is_added_with_its_name_only(client, operator, settings):
+    settings.KARTELA_DOMAIN = "2.28.204.105.sslip.io"
+    client.post(reverse("core:clinics"), {"name": "Smile Dental", "url": "Smile", "key": KEY, "plan": "pro"})
+    assert ManagedClinic.objects.get().url == "https://smile.2.28.204.105.sslip.io"
+
+
 def test_two_clinics_one_free_one_offline(client, operator, network):
     smile = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
     other = control.add_clinic("Denta", "https://denta.kartela.al", "d" * 43, "klinika")  # offline in this test

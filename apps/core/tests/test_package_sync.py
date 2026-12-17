@@ -142,7 +142,7 @@ def test_operator_sends_retries_and_an_offline_copy_stays_pending(client, operat
 
     page = client.post(sync, follow=True).content.decode()
     clinic.refresh_from_db()
-    assert "received package v2" in page and "Received by the clinic. Access may change immediately." in page
+    assert "received the Klinika package" in page and "Received by the clinic. Access may change immediately." in page
     assert clinic.acknowledged_version == 2 and clinic.acknowledged_at and not clinic.package_pending
     assert control.fetch(clinic)["applied"]
     history = AuditLog.objects.filter(object_repr__in=["Smile", "klinika v2"]).count()

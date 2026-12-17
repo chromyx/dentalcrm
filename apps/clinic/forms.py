@@ -158,17 +158,14 @@ class RegisterForm(forms.Form):
 
 
 class PriceForm(forms.Form):
-    """Klinika v2 → Calculate the total: one price per treatment or one agreed total, the final total (the rest is the
-    discount), free, and the payment (now, part, or later with a date)."""
+    """Klinika v2 → Calculate the total: one price per treatment or one agreed total, free, and the payment (now, part,
+    or later with a date). No "final total" box (owner, 2026-12-17): the total is the prices; the doctor edits the visit."""
 
     way = forms.ChoiceField(label=gettext_lazy("price"), widget=forms.RadioSelect, initial="items",
                             choices=[("items", gettext_lazy("A price for each treatment")),
                                      ("agreed", gettext_lazy("One total for the visit"))])
     agreed_total = forms.DecimalField(label=gettext_lazy("agreed total"), min_value=0, max_digits=10, decimal_places=2,
                                       required=False, widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}))
-    final_total = forms.DecimalField(label=gettext_lazy("final total"), min_value=0, max_digits=10, decimal_places=2,
-                                     required=False, widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
-                                     help_text=gettext_lazy("Optional. Write a lower total: the difference is printed as a discount."))
     free = forms.BooleanField(label=gettext_lazy("Free: the patient pays nothing for this visit"), required=False)
     paid = forms.DecimalField(label=gettext_lazy("paid now"), min_value=0, max_digits=10, decimal_places=2, required=False,
                               widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}))

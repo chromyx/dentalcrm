@@ -4,7 +4,9 @@
 {% block mobile_title %}{% translate "New visit" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'clinic:home' %}">← Klinika</a></p>
-<h1>{% translate "New visit" %}: {{ person.display_name }}</h1>
+<h1>{% translate "New visit" %}: <a class="k-who-link" href="{% url 'people:detail' person.pk %}">{{ person.display_name }}</a></h1>
+<p class="k-who muted">{% if person.phone %}{{ person.phone }}{% endif %}{% if person.conditions %}{% if person.phone %} · {% endif %}{% translate "Illnesses and conditions" %}: {{ person.conditions }}{% endif %}</p>
+{% if person.allergies %}<p class="med-alert"><strong>⚠ {% translate "Allergies" %}:</strong> {{ person.allergies }}</p>{% endif %}
 
 <form method="post" enctype="multipart/form-data" class="form k-form" id="k-form" data-rate="{{ rate }}">
   {% csrf_token %}
@@ -27,11 +29,8 @@
   <div class="k-main">
 
   <section class="card">
-    <h2><span class="k-step">1</span> {% translate "Patient" %}</h2>
-      <p class="k-who"><strong>{{ person.display_name }}</strong>{% if person.phone %} · {{ person.phone }}{% endif %}</p>
-      {% if person.allergies %}<p class="med-alert"><strong>⚠ {% translate "Allergies" %}:</strong> {{ person.allergies }}</p>{% endif %}
-      {% if person.conditions %}<p class="muted small">{% translate "Illnesses and conditions" %}: {{ person.conditions }}</p>{% endif %}
-    {% if form.doctor.field.queryset %}{% include "clinic/_choices.html" with field=form.doctor %}{% endif %}
+    <h2><span class="k-step">1</span> {% translate "Doctor" %}</h2>
+    {% if form.doctor.field.queryset %}{% include "clinic/_choices.html" with field=form.doctor bare=1 %}{% else %}<p class="muted small">{% translate "No doctors yet: add them in Settings → Doctors." %}</p>{% endif %}
   </section>
 
   <section class="card">
@@ -89,6 +88,7 @@
     <p class="k-sum-who" id="k-sum-who">{{ person.display_name }}</p>
     <p class="k-sum-doctor" id="k-sum-doctor"></p>
     <ul class="k-sum-lines" id="k-sum-lines"></ul>
+    <p class="k-sum-empty">{% translate "Tap a treatment: it shows here, like on the receipt." %}</p>
     <dl class="k-sum-money">
       <dt class="k-sum-grand">{% translate "Total so far" %}</dt><dd class="k-sum-grand" id="k-total">0</dd>
       <dt class="k-sum-owes">{% translate "Without a price" %}</dt><dd class="k-sum-owes" id="k-unpriced">0</dd>

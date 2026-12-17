@@ -178,6 +178,25 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+
+- **2026-12-17 · Owner's list: front desk, Klinika payment, Settings, patients filters, clinics page (Claude, branch
+  `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e merged).** Klinika desk pages share one tab row
+  (`{% desk "<key>" %}`, `apps/clinic/desk.py`, `templates/clinic/_desk.html`: Klinika · Reception queue · Waiting list ·
+  Quotation follow-ups · WhatsApp replies · Messages · Requests to doctors, with counts); reception queue and waiting
+  list redesigned with WhatsApp quick links that open with the message written (`clinic_tags.wa_message`).
+  Calculate the total: no "final total" box, other costs only for preventiv patients (or a visit that has them), one
+  button and one press saves the payment (`views._checked_payment`: the check page only for a look-alike payment of the
+  last 10 minutes), the button stays grey until every treatment has a price. Visit page: name once, "Doctor" step,
+  receipt panel empty state. Settings: one "clinic at a glance" panel (details, logo, app icon, warranty, preventiv
+  defaults, exchange rate) + grouped tiles; exchange rate: Bank of Albania (automatic) or Iliria'98 typed by hand
+  (iliria98.com has a bot check: never read by the server), an Iliria rate stays until "Use the Bank of Albania again"
+  (`exchange.from_iliria`, `update(force=True)`). "?" and K open on hover. Patient file: journey only for international
+  patients; follow-ups empty state with +1 week/month/3 months. Patients: quick filters Not paid / Awaiting pricing /
+  Visit planned; "Still to pay" per currency from `ledger.owing` (same as the file). E-mail: sender = the SMTP login
+  when `DEFAULT_FROM_EMAIL` is empty; a test copy says the link instead of "sent". Clinics page: no "v2" (plan name
+  only), the clinic's Owner/Admin sees a "your plan is now Pro" window once per new package (`ClinicPackage.
+  announced_version`, core 0032, `core:package_seen`), "Must pay now" with chosen grace days (none = read-only today),
+  Add a clinic with the name only (`KARTELA_DOMAIN`, new env, in docker-compose.prod.yml). Not deployed.
 - **2026-12-17 · Clinics page: one "free", must pay now, owner check (Claude, by the owner's ask).** Owner: "trial is
   the same as pilot", a button so a clinic must pay without waiting for midnight, a cleaner Kartela clinics page, and
   the Steps fix. Panel: one Payment box per clinic (`core:clinic_billing` replaces `clinic_paid_until`/`clinic_pilot`):

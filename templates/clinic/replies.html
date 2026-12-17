@@ -1,14 +1,17 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n clinic_tags %}
 {% block title %}{% translate "WhatsApp replies" %}{% endblock %}
 {% block mobile_title %}{% translate "WhatsApp replies" %}{% endblock %}
 {% block content %}
-<p><a class="btn" href="{% url 'clinic:reception' %}">{% translate "Reception queue" %}</a></p>
-<a href="{% url 'clinic:messages' %}">← {% translate "Messages" %}</a>
-<h1>{% translate "WhatsApp replies" %}</h1>
-<p>{% translate "Reviewing a reply leaves the booking unchanged." %}</p>
-<p><a class="btn{% if not history %} primary{% endif %}" href="?show=open">{% translate "Awaiting review" %}</a>
-<a class="btn{% if history %} primary{% endif %}" href="?show=reviewed">{% translate "Already reviewed" %}</a></p>
+{% desk "replies" %}
+<div class="desk-head">
+  <h1>{% translate "WhatsApp replies" %}</h1>
+  <nav class="seg" aria-label="{% translate 'WhatsApp replies' %}">
+    <a href="?show=open"{% if not history %} aria-current="page"{% endif %}>{% translate "Awaiting review" %}</a>
+    <a href="?show=reviewed"{% if history %} aria-current="page"{% endif %}>{% translate "Already reviewed" %}</a>
+  </nav>
+</div>
+<p class="muted small">{% translate "Reviewing a reply leaves the booking unchanged." %} {% translate "A request for another time also goes to the Reception queue." %}</p>
 {% for r in page %}
 <article class="card">
   <small>{{ r.received_at|date:"d.m.Y H:i" }}</small>

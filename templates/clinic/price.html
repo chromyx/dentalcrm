@@ -39,8 +39,10 @@
       {% endfor %}</div>
       {% endif %}
     </div>
+    <label class="check-row p-free">{{ form.free }} <span>{{ form.free.label }}</span></label>
   </section>
 
+  {% if extras %}
   <section class="card">
     <h2><span class="k-step">2</span> {% translate "Other costs" %}</h2>
     <div class="k-quick">
@@ -49,17 +51,7 @@
     <p class="muted small">{% translate "Taxi, food, hotel or anything else the patient pays with this visit. It is added to the total." %}</p>
     <div id="k-extras">{% for name, price in posted_extras %}{% include "clinic/_extra_row.html" %}{% endfor %}</div>
   </section>
-
-  <section class="card">
-    <h2><span class="k-step">3</span> {% translate "Total" %}</h2>
-    <div class="field">
-      <label for="{{ form.final_total.id_for_label }}">{{ form.final_total.label|capfirst }}</label>
-      <div class="k-paid">{{ form.final_total }}<span class="k-discount" id="k-discount"></span></div>
-      <small class="muted">{{ form.final_total.help_text }}</small>
-      {% for error in form.final_total.errors %}<div class="error">{{ error }}</div>{% endfor %}
-    </div>
-    <label class="check-row">{{ form.free }} <span>{{ form.free.label }}</span></label>
-  </section>
+  {% endif %}
   {% else %}
   <section class="card">
     <h2>{% translate "Total" %}: {% money vm.total cur %}</h2>
@@ -68,7 +60,7 @@
   {% endif %}
 
   <section class="card">
-    <h2><span class="k-step">{% if can_price %}4{% else %}1{% endif %}</span> {% translate "Payment" %}</h2>
+    <h2><span class="k-step">{% if not can_price %}1{% elif extras %}3{% else %}2{% endif %}</span> {% translate "Payment" %}</h2>
     {% if vm.paid %}<p class="muted">{% translate "Paid so far" %}: {% money vm.paid cur %}</p>{% endif %}
     <div class="field">
       <label for="{{ form.paid.id_for_label }}">{{ form.paid.label|capfirst }}</label>
@@ -93,21 +85,19 @@
     <p class="k-sum-who">{{ person.display_name }}</p>
     <p class="k-sum-doctor">{{ visit.date|date:"d.m.Y" }}{% if visit.doctor %} · {{ visit.doctor }}{% endif %}</p>
     <ul class="k-sum-lines" id="k-sum-lines"></ul>
+    <p class="k-sum-empty">{% translate "Write the prices: they show here, like on the receipt." %}</p>
     <dl class="k-sum-money">
-      <dt class="k-sum-disc">{% translate "Subtotal" %}</dt><dd class="k-sum-disc" id="k-sum-sub">0</dd>
-      <dt class="k-sum-disc">{% translate "Discount" %}</dt><dd class="k-sum-disc" id="k-sum-disc">0</dd>
       <dt class="k-sum-grand">{% translate "Total" %}</dt><dd class="k-sum-grand" id="k-total">0</dd>
       <dt>{% translate "Paid" %}</dt><dd id="k-sum-paid">0</dd>
       <dt class="k-sum-owes">{% translate "Still to pay" %}</dt><dd class="k-sum-owes" id="k-sum-owes">0</dd>
     </dl>
-    <button class="btn primary k-save-btn" type="submit" name="action" value="pay">{% if can_price %}{% translate "Confirm and take payment" %}{% else %}{% translate "Take payment" %}{% endif %}</button>
-    {% if can_price %}<button class="btn k-save-btn k-save-exit" type="submit" name="action" value="confirm">{% translate "Confirm the total, payment later" %}</button>{% endif %}
+    <p class="k-missing" id="p-missing" hidden>{% translate "Write a price for every treatment, or one total for the whole visit." %}</p>
+    <button class="btn primary k-save-btn" type="submit" name="action" value="pay" data-later="{% if can_price %}{% translate 'Confirm the total, payment later' %}{% endif %}">{% if can_price %}{% translate "Confirm and take payment" %}{% else %}{% translate "Take payment" %}{% endif %}</button>
   </aside>
   </div>
 
   <div class="k-save">
-    <button class="btn primary k-save-btn" type="submit" name="action" value="pay">{% translate "Take payment" %} · <span id="k-save-total">0</span></button>
-    {% if can_price %}<button class="btn k-save-btn k-save-exit" type="submit" name="action" value="confirm">{% translate "Payment later" %}</button>{% endif %}
+    <button class="btn primary k-save-btn" type="submit" name="action" value="pay" data-later="{% if can_price %}{% translate 'Payment later' %}{% endif %}">{% translate "Take payment" %} · <span id="k-save-total">0</span></button>
   </div>
 </form>
 <template id="k-extra-tpl">{% include "clinic/_extra_row.html" with name="" price="" %}</template>

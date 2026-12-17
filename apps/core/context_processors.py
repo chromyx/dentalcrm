@@ -29,7 +29,19 @@ def navigation(request):
             "is_admin": admin, "international_part": international, "page_help": HELP.get(slug),
             "modules": {name: name in enabled for name in MODULES},
             "billing": billing if (billing != "due" or request.user.is_superuser) and (admin or billing == "paused") else None,
-            "billing_date": billing_date}
+            "billing_date": billing_date, "package_news": _package_news(request) if admin else None}
+
+
+def _package_news(request):
+    """A new package from Kartela that this clinic's Owner/Admin has not seen yet: shown once in a window
+    (owner, 2026-12-17), closed for everyone with OK (core:package_seen)."""
+    from .models import ClinicPackage
+    from .views_settings import own_plan
+
+    row = ClinicPackage.objects.filter(pk=1).only("config_version", "announced_version").first()
+    if not row or row.config_version <= row.announced_version:
+        return None
+    return own_plan(request.user)
 
 
 INTERNATIONAL_SLUGS = {"leads", "campaigns"}  # the part a local-only clinic switches off (plan 2026-12-11, D7)

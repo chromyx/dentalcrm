@@ -7,15 +7,17 @@ from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from apps.backups.views import owner_required, staff_member_required
 from apps.backups import service as backup_service
 
+from .exchange import from_iliria
 from .forms import AppIconForm, ClinicDetailsForm, ExchangeRateForm, LogoForm, PreventivDefaultsForm, WarrantyForm
-from .http import open_stored, served_type
+from .http import next_url, open_stored, served_type
 from .models import ClinicModules, ClinicSettings, ExchangeRate, Feedback
 
 SECTIONS = {
@@ -83,16 +85,20 @@ def settings_page(request):
             from .exchange import RateError, update
 
             try:
-                row = update()
+                row = update(force=True)
             except (RateError, OSError) as exc:
                 messages.error(request, _("Could not read the Bank of Albania rate: %(error)s") % {"error": exc})
             else:
                 messages.success(request, _("Rate updated: %(rate)s.") % {"rate": row} if row else _("Already up to date."))
             return redirect(f"{reverse('core:settings')}#rate")
         elif section == "rate":
+            from .exchange import ILIRIA
+
             form = ExchangeRateForm(request.POST)
             if form.is_valid():
-                form.save()
+                rate = form.save(commit=False)
+                rate.note = rate.note or f"{ILIRIA}, {timezone.localdate():%d.%m.%Y}"
+                rate.save()
                 messages.success(request, _("New exchange rate saved. Earlier amounts keep the rate they used."))
                 return redirect("core:settings")
             forms["rate"] = form
@@ -101,12 +107,28 @@ def settings_page(request):
         "clinic": clinic,
         "forms": forms,
         "current_rate": ExchangeRate.current(),
+        "rate_from_iliria": from_iliria(),
         "rate_history": ExchangeRate.objects.all()[:20],
         "backup_status": backup_service.status(),
         "setup": setup_steps(clinic, request.user),
         "open_notes": Feedback.objects.filter(done_at__isnull=True).count() if request.user.is_superuser else 0,
         "kartela_plan": own_plan(request.user),
     })
+
+
+@require_POST
+def package_seen(request):
+    """OK in the "your plan changed" window: seen by this clinic (Owner/Admin only), back to the same page."""
+    from apps.people.access import is_admin
+
+    from .models import ClinicPackage
+
+    if is_admin(request.user):
+        row = ClinicPackage.objects.filter(pk=1).first()
+        if row and row.announced_version < row.config_version:
+            row.announced_version = row.config_version
+            row.save(update_fields=["announced_version"])
+    return redirect(next_url(request, reverse("core:settings")))
 
 
 def own_plan(user):

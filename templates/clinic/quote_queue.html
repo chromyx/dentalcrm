@@ -1,15 +1,17 @@
 {% extends "base.html" %}
-{% load i18n money %}
+{% load i18n money clinic_tags %}
 {% block title %}{% translate "Quotation follow-ups" %}{% endblock %}
 {% block mobile_title %}{% translate "Quotation follow-ups" %}{% endblock %}
 {% block content %}
-<a href="{% url 'clinic:reception' %}">← {% translate "Reception queue" %}</a>
-<h1>{% translate "Quotation follow-ups" %}</h1>
-<nav class="actions">
-  <a class="btn{% if show == 'due' %} primary{% endif %}" href="?show=due">{% translate "Due" %}</a>
-  <a class="btn{% if show == 'upcoming' %} primary{% endif %}" href="?show=upcoming">{% translate "Upcoming" %}</a>
-  <a class="btn{% if show == 'closed' %} primary{% endif %}" href="?show=closed">{% translate "Closed" %}</a>
-</nav>
+{% desk "quotes" %}
+<div class="desk-head">
+  <h1>{% translate "Quotation follow-ups" %}</h1>
+  <nav class="seg" aria-label="{% translate 'Quotation follow-ups' %}">
+    <a href="?show=due"{% if show == 'due' %} aria-current="page"{% endif %}>{% translate "Due" %}</a>
+    <a href="?show=upcoming"{% if show == 'upcoming' %} aria-current="page"{% endif %}>{% translate "Upcoming" %}</a>
+    <a href="?show=closed"{% if show == 'closed' %} aria-current="page"{% endif %}>{% translate "Closed" %}</a>
+  </nav>
+</div>
 {% if request.user.is_superuser %}
 <p>{% translate "Accepted" %} · {{ accepted }}
 {% for currency, total in collected.items %} · {% translate "Collected" %} {% money total currency %}{% endfor %}</p>

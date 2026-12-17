@@ -10,6 +10,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django import forms
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import IntegrityError, transaction
@@ -20,16 +21,14 @@ from django.utils.translation import gettext_lazy as _
 from .models import ManagedClinic
 from .plans import MODULES, PRICES, effective
 
-KARTELA_DOMAIN = "kartela.al"
 LANGUAGES = [("sq", "Shqip"), ("it", "Italiano"), ("en", "English")]
 CURRENCIES = [("ALL", "Lek (ALL)"), ("EUR", "Euro (EUR)"), ("USD", "Dollar (USD)")]
 
 
 class NewClinicForm(forms.Form):
     name = forms.CharField(label=_("Clinic"), max_length=100)
-    slug = forms.SlugField(label=_("Short name"), max_length=50, help_text=_("e.g. smile: smile.kartela.al, buckets smile-…"))
-    domain = forms.CharField(label=_("Address"), max_length=200, required=False,
-                             help_text=_("Empty = <short name>.kartela.al"))
+    slug = forms.SlugField(label=_("Short name"), max_length=50)
+    domain = forms.CharField(label=_("Address"), max_length=200, required=False)
     admin_username = forms.CharField(label=_("Clinic owner's login name"), max_length=150)
     admin_email = forms.EmailField(label=_("Clinic owner's e-mail"), required=False)
     contact = forms.CharField(label=_("Contact (phone or e-mail)"), max_length=200, required=False)
@@ -48,6 +47,9 @@ class NewClinicForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        domain = settings.KARTELA_DOMAIN
+        self.fields["slug"].help_text = _("e.g. smile: smile.%(domain)s, buckets smile-…") % {"domain": domain}
+        self.fields["domain"].help_text = _("Empty = <short name>.%(domain)s, made by itself") % {"domain": domain}
         for key, label in MODULES.items():
             self.fields[f"module_{key}"] = forms.ChoiceField(
                 label=label, required=False, choices=[("", _("Plan default")), ("on", _("Enabled")), ("off", _("Disabled"))])
@@ -68,7 +70,7 @@ class NewClinicForm(forms.Form):
         if data["free_until"] and data["free_until"] < timezone.localdate():
             self.add_error("free_until", _("Choose a date that has not passed."))
             return data
-        domain = (data["domain"].strip().lower() or f"{data['slug']}.{KARTELA_DOMAIN}").removeprefix("https://").rstrip("/")
+        domain = (data["domain"].strip().lower() or f"{data['slug']}.{settings.KARTELA_DOMAIN}").removeprefix("https://").rstrip("/")
         url = f"https://{domain}"
         try:
             URLValidator(schemes=["https"])(url)

@@ -80,6 +80,10 @@ def send_confirmation(request, user):
         log.exception("The e-mail confirmation link could not be sent")
         messages.error(request, _("The e-mail could not be sent. Check the e-mail settings and try again."))
         return
+    if settings.EMAIL_BACKEND.endswith("console.EmailBackend"):  # a test copy: "sent" would not be true
+        messages.warning(request, _("Test copy: no e-mail leaves this computer. Open the link here to confirm: %(link)s")
+                         % {"link": link})
+        return
     messages.success(request, _("A confirmation link was sent to %(email)s. It works for %(days)s days.")
                      % {"email": user.email, "days": CONFIRM_DAYS})
 

@@ -588,7 +588,8 @@ main.content > p:first-of-type > a:first-child:not(.btn):hover { color: var(--br
 .qa.off:hover { transform: none; border-color: var(--line); }
 .hero-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 .fact { padding: 12px 22px; display: flex; flex-direction: column; gap: 3px; min-width: 0; border-left: 1px solid var(--line); }
-.fact:first-child { border-left: 0; flex-direction: row; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.fact:first-child { border-left: 0; }
+.fact-stage { flex-direction: row; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 .fact > span, .fact label { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; }
 .fact form { display: flex; flex-direction: column; gap: 3px; margin: 0; }
 .fact select { font: inherit; font-weight: 600; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); max-width: 100%; }
@@ -829,7 +830,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
   .topbar-home img { width: 30px; height: 30px; border-radius: 8px; display: block; }
   #file-tabs { scroll-margin-top: 64px; }
   .hero-top { align-items: flex-start; }
-  .fact:first-child { flex-direction: column; align-items: stretch; }
+  .fact-stage { flex-direction: column; align-items: stretch; }
   .hero-follow { flex-direction: column; align-items: stretch; }
   .fu-card { grid-template-columns: auto 1fr; }
   .fu-acts { grid-column: 1 / -1; }
@@ -1218,3 +1219,122 @@ label.feature { cursor: pointer; min-height: 44px; }
 .feature.locked { cursor: default; }
 .feature.locked strong { color: var(--muted); }
 .features > .btn, .features > p { margin-top: 14px; }
+
+/* Front desk (owner, 2026-12-17): one row of tabs over every Klinika desk page, and request cards that read top to
+   bottom: who, when, then what to do. templates/clinic/{_desk,reception,waitlist}.html */
+.desk-tabs { margin: -4px 0 18px; }
+.desk-tabs a.active { font-weight: 650; }
+.desk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 6px; }
+.desk-head h1 { margin: 0; }
+.desk-stat { margin: 0; display: flex; align-items: baseline; gap: 6px; }
+.desk-section { margin-top: 22px; }
+.desk-section h2 { display: flex; align-items: center; gap: 8px; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-tint); }
+.seg a { padding: 6px 14px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: .86rem; font-weight: 550; white-space: nowrap; }
+.seg a:hover { color: var(--ink); }
+.seg a[aria-current] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.desk-empty { display: flex; flex-direction: column; gap: 4px; padding: 22px 20px; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--card); margin-bottom: 16px; }
+.rq { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.rq-mine { border-left-color: var(--brand); }
+.rq-late { border-left-color: var(--danger); }
+.rq-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.rq-who { display: flex; flex-direction: column; min-width: 0; }
+.rq-name { color: var(--ink); font-weight: 650; font-size: 1.05rem; text-decoration: none; overflow-wrap: anywhere; }
+.rq-name:hover { text-decoration: underline; }
+.rq-times { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 10px 0 0; }
+.rq-times dt { font-size: .75rem; color: var(--muted); }
+.rq-times dd { margin: 0; font-weight: 550; }
+.rq-strike { text-decoration: line-through; color: var(--muted); }
+.rq-form { margin: 0; }
+.rq-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.rq-take { margin-left: auto; }
+.rq-step { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.rq-step > label:not(.check-row) { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+.rq-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rq-row input[type=datetime-local] { font: inherit; padding: 8px 10px; min-height: 42px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); flex: 1 1 210px; min-width: 0; }
+.rq-log { margin-top: 10px; font-size: .82rem; }
+.rq-log summary { cursor: pointer; color: var(--muted); }
+.rq-log ol { margin: 6px 0 0; padding-left: 18px; }
+.wa-btn { color: #0b6b5f; border-color: #9fd8c3; }
+.wa-btn:hover { color: #08564c; border-color: #0b6b5f; }
+.wl-join .wl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
+.wl-list { padding: 4px 16px; }
+.wl-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto auto auto; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.wl-row:first-child { border-top: 0; }
+.wl-row form { margin: 0; }
+.wl-name { font-weight: 650; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .wl-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .wl-row > span { grid-column: 1; font-size: .85rem; }
+  .wl-row form { grid-column: 2; grid-row: 1 / span 4; }
+  .rq-take { margin-left: 0; }
+  .rq-row .btn { flex: 1 1 auto; }
+}
+/* Klinika visit and price pages (owner, 2026-12-17): an empty receipt says what to do instead of two loose lines */
+.k-sum-empty { margin: 14px 0 0; padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); color: var(--muted); font-size: .85rem; }
+ul.k-sum-lines:empty { display: none; }
+ul.k-sum-lines:not(:empty) ~ .k-sum-empty { display: none; }
+.k-who { margin: -6px 0 12px; }
+.k-who:empty { display: none; }
+.k-who-link { color: inherit; text-decoration: none; }
+.k-who-link:hover { text-decoration: underline; }
+.p-free { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.k-aside .k-save-btn, .k-save .k-save-btn { white-space: normal; line-height: 1.25; text-align: center; }
+.k-missing { margin: 0 0 10px; font-size: .85rem; color: #b45309; }
+
+/* Settings (owner, 2026-12-17): the clinic at a glance, one line per setting with its value now; Change opens it */
+.set-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 26px; }
+.set-row + .set-row { border-top: 1px solid var(--line); }
+.set-row > summary { list-style: none; display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 14px 18px; cursor: pointer; }
+.set-row > summary::-webkit-details-marker { display: none; }
+.set-row > summary:hover { background: var(--bg); }
+.set-row[open] > summary { background: var(--brand-soft); }
+.set-row:first-child > summary { border-radius: var(--radius) var(--radius) 0 0; }
+.set-name { font-weight: 650; }
+.set-value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; overflow-wrap: anywhere; }
+.set-missing { color: #b45309; font-size: .9rem; }
+.set-edit { color: var(--brand); font-size: .88rem; font-weight: 600; white-space: nowrap; }
+.set-edit::after { content: " ›"; }
+.set-row[open] .set-edit::after { content: " ⌄"; }
+.set-body { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
+.set-body .form { max-width: 640px; }
+.set-remove { margin-top: 10px; }
+.set-thumb { height: 34px; width: auto; max-width: 140px; object-fit: contain; border-radius: 6px; background: var(--bg); }
+.set-icon { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); }
+.set-swatches { display: inline-flex; gap: 3px; }
+.set-swatches i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(15, 29, 46, .15); }
+.set-group { font-size: .95rem; color: var(--muted); margin: 0 0 10px; }
+.rate-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0 10px; }
+.rate-way { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
+.rate-way.on { border-color: var(--brand); box-shadow: inset 3px 0 0 var(--brand); }
+.rate-way p { margin: 4px 0 10px; }
+.rate-type { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rate-type input { width: 110px; font: inherit; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+@media (max-width: 760px) {
+  .set-row > summary { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; }
+  .set-value { grid-column: 1 / -1; grid-row: 2; font-size: .9rem; }
+  .set-body { padding: 4px 14px 14px; }
+}
+/* Patient file: no follow-up yet = one tap to plan one (owner, 2026-12-17) */
+.fu-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--card); }
+.fu-empty-text { display: flex; flex-direction: column; line-height: 1.3; }
+.fu-empty-text small { color: var(--muted); font-size: .8rem; }
+.fu-empty-when { display: flex; flex-wrap: wrap; gap: 6px; }
+.hero-facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.fu-empty .k-chip { min-height: 34px; padding: 4px 12px; font-size: .86rem; border: 1px solid var(--brand-tint); }
+/* Patients: quick filters (owner, 2026-12-17) and no journey column (only international patients show it, by the name) */
+.pt-filters { flex-wrap: wrap; }
+.pt-show { flex: 1 1 100%; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.pt-show a { display: inline-flex; align-items: center; gap: 6px; }
+.pt-show .count { min-width: 20px; padding: 0 6px; }
+.patient-sheet .sheet-head, .patient-sheet .row { grid-template-columns: 40px minmax(200px, 1.4fr) minmax(0, 1.2fr) 190px 150px; }
+.patient-sheet .row-main small .pill { font-size: .68rem; padding: 0 7px; vertical-align: 1px; }
+.patient-sheet .col-money { display: flex; flex-direction: column; align-items: flex-end; }
+@media (max-width: 1099px) { .patient-sheet .row { grid-template-columns: 40px minmax(0, 1fr) auto; } }
+/* "Your Kartela plan changed": once, for the clinic's Owner/Admin, after a new package arrives (owner, 2026-12-17) */
+.pkg-news { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(15, 29, 46, .45); }
+.pkg-news-card { width: min(420px, 100%); background: var(--card); border-radius: 16px; padding: 26px 24px 22px; box-shadow: 0 24px 60px rgba(15, 29, 46, .35); text-align: center; }
+.pkg-news-mark { display: inline-flex; width: 52px; height: 52px; border-radius: 14px; background: var(--side); color: #fff; align-items: center; justify-content: center; margin-bottom: 12px; }
+.pkg-news-mark .k-mark { width: 26px; height: 22px; }
+.pkg-news-card h2 { font-size: 1.2rem; margin-bottom: 6px; }
+.pkg-news-card .btn { min-width: 140px; margin-top: 8px; }

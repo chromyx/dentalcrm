@@ -36,7 +36,8 @@ def doctor():
     return Doctor.objects.get(name="Gelda Lilo")  # added by migration 0002
 
 
-def post(client, url=None, **extra):
+def post(client, url=None, preventiv=False, **extra):
+    """preventiv=True: the patient has a preventiv, so the price page takes taxi, food, hotel (owner, 2026-12-17)."""
     data = {"doctor": Doctor.objects.get(name="Gelda Lilo").pk,  # required since 2026-12-11
             "first_name": "Arta", "last_name": "Hoxha", "phone": "069 123 4567", "date": DAY.isoformat(),
             "currency": "ALL", "paid": "", "method": "cash", "photo_folder": "xray", "note": "",
@@ -47,6 +48,9 @@ def post(client, url=None, **extra):
         if response.status_code != 302:
             return response
         url = response["Location"]
+    if preventiv:
+        from apps.quotations.models import Quotation
+        Quotation.objects.create(person=Person.objects.get(pk=url.rstrip("/").rsplit("/", 1)[1]), reference="T-1")
     response = client.post(url, {**{k: v for k, v in data.items() if k not in PATIENT | PRICE}, "action": data.get("action", "pay")})
     if response.status_code != 302 or "/price/" not in response["Location"]:
         return response
@@ -55,7 +59,7 @@ def post(client, url=None, **extra):
 
 
 PATIENT = {"first_name", "last_name", "phone", "allergies"}
-PRICE = {"paid", "method", "pay_by", "final_total", "extra_name", "extra_price", "free", "way", "agreed_total"}
+PRICE = {"paid", "method", "pay_by", "extra_name", "extra_price", "free", "way", "agreed_total"}
 
 
 def test_new_patient_saves_patient_visit_payment_and_receipt(staff, doctor):
@@ -275,30 +279,28 @@ def test_receipt_without_a_logo_shows_the_clinic_name(staff):
     assert 'class="logo"' not in slip and 'class="name"' in slip
 
 
-def test_other_costs_and_final_total_make_a_discount(staff, doctor):
-    """Owner, 2026-12-12: taxi/hotel before Pagesa count in the total; 15.500 written as 14.999 leaves 501 off."""
+def test_other_costs_count_in_the_total(staff, doctor):
+    """Owner, 2026-12-12: taxi/hotel before Pagesa count in the total; 2026-12-17: only for preventiv patients, and no
+    "final total" box (the total is the prices)."""
     from apps.finance.services import doctor_work, work_split
 
-    post(staff, paid="14999", extra_name=["Taksi", "Hotel"], extra_price=["2000", "3 500"], final_total="14999")
+    post(staff, preventiv=True, paid="15500", extra_name=["Taksi", "Hotel"], extra_price=["2000", "3 500"])
     visit = Receipt.objects.get().visit
     extras = list(visit.items.filter(is_extra=True).values_list("name", "unit_price"))
     assert extras == [("Taksi", D("2000")), ("Hotel", D("3500"))]
-    assert (visit.subtotal, visit.discount, visit.total) == (D("15500"), D("501"), D("14999"))
+    assert (visit.subtotal, visit.discount, visit.total) == (D("15500"), D("0"), D("15500"))
     assert work_split(visit) == {doctor: D("10000") / D("15500")}  # the taxi and hotel money stays with the clinic
     assert [i.name for i in doctor_work(doctor)] == ["Mbushje"]
 
 
-def test_final_total_above_the_total_and_half_typed_costs_are_refused(staff):
-    post(staff, final_total="99999")
-    post(staff, extra_name=["Taksi"], extra_price=[""])
+def test_half_typed_costs_are_refused(staff):
+    post(staff, preventiv=True, extra_name=["Taksi"], extra_price=[""])
     assert not Receipt.objects.exists()
 
 
 @pytest.mark.parametrize("extra", [
     {"paid": "10001"},  # more than the 10.000 Lek visit
-    {"final_total": "9999.50"},  # Lek have no decimals
-    {"final_total": "9000", "paid": "9500"},  # more than the discounted total
-    {"extra_name": ["Taksi"], "extra_price": ["2000.555"]},  # three decimals would be rounded by the database
+    {"preventiv": True, "extra_name": ["Taksi"], "extra_price": ["2000.555"]},  # three decimals would be rounded
     {"row_price": ["nan"]},
 ])
 def test_amounts_that_would_be_saved_wrong_are_refused(staff, extra):
@@ -309,7 +311,7 @@ def test_amounts_that_would_be_saved_wrong_are_refused(staff, extra):
 def test_a_paid_visit_with_a_taxi_pays_the_doctor_only_for_the_treatment(staff, doctor):
     from apps.finance.services import doctors_money
 
-    post(staff, paid="12000", extra_name=["Taksi"], extra_price=["2000"])  # 10.000 Lek filling + 2.000 Lek taxi
+    post(staff, preventiv=True, paid="12000", extra_name=["Taksi"], extra_price=["2000"])  # 10.000 Lek filling + 2.000 Lek taxi
     row = next(r for r in doctors_money()["rows"] if r["doctor"] == doctor)
     assert row["received"] == {"ALL": D("10000")}
 

@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from django.urls import reverse
 
 from apps.core import exchange
 from apps.core.models import ExchangeRate
@@ -30,3 +31,14 @@ def test_saves_each_published_rate_once():
     assert row.all_per_eur == Decimal("90.74") and row.note == "Bank of Albania, 23.10.2026"
     assert exchange.update(fetch) is None and ExchangeRate.objects.count() == 1
     assert ExchangeRate.current() == row
+
+
+def test_a_rate_typed_from_iliria_stays_until_the_bank_is_chosen_again(admin_client):
+    """Owner, 2026-12-17: Iliria'98's counter rate is typed (their page has a bot check); the daily job leaves it."""
+    fetch = lambda: exchange.parse(PAGE)  # noqa: E731
+    admin_client.post(reverse("core:settings"), {"section": "rate", "all_per_eur": "89"})
+    typed = ExchangeRate.current()
+    assert typed.all_per_eur == Decimal("89") and typed.note.startswith("Iliria'98") and exchange.from_iliria()
+    assert exchange.update(fetch) is None and ExchangeRate.current() == typed  # the job changes nothing
+    back = exchange.update(fetch, force=True)  # Settings → Use the Bank of Albania again
+    assert back.note == "Bank of Albania, 23.10.2026" and ExchangeRate.current() == back and not exchange.from_iliria()

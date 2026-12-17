@@ -110,8 +110,7 @@ def _register_and_pay(w, arta, paid=None):
     w.opened(r"/klinika/visit/\d+/price/")
     if paid is not None:
         w.type(page.locator("[name=paid]:visible").first, paid)
-    w.click(page.locator("#p-form button.k-save-btn[value=pay]:visible").first)
-    w.click(page.locator("button[value=save_payment]:visible"))
+    w.click(page.locator("#p-form button.k-save-btn[value=pay]:visible").first)  # one press saves (owner, 2026-12-17)
     w.opened(r"/klinika/receipt/\d+/")
 
 

@@ -21,7 +21,7 @@ def test_reception_move(owner, live_server, client, original, url):
     expect(owner.get_by_text("Proposed time", exact=False).first).to_be_visible()
     a.refresh_from_db()
     assert a.starts_at == old
-    owner.locator("form summary").click()
+    owner.locator('a[href="?show=open"]').first.wait_for()  # 2026-12-17: the decision is on the card, not folded
     owner.locator('input[name="confirmed"]').check()
     assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
     owner.locator('button[value="move"]').click()

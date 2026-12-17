@@ -289,6 +289,8 @@ class ClinicPackage(models.Model):
     # P2f: {module: {"off_at": iso, "on_at": iso}} when a module was switched off and on again, so work that arrives
     # for the gap (e.g. Meta leads) is flagged for review instead of being treated as new
     module_changes = models.JSONField(default=dict, blank=True)
+    # The version the clinic's Owner/Admin last saw in the "your plan changed" window (owner, 2026-12-17)
+    announced_version = models.PositiveIntegerField(default=0)
 
     class Meta:
         verbose_name = _("Kartela package")

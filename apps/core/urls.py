@@ -14,6 +14,7 @@ urlpatterns = [
     path("health/", views.health, name="health"),
     path("alive/", views.alive, name="alive"),
     path("settings/features/", views_settings.features, name="features"),
+    path("settings/package-seen/", views_settings.package_seen, name="package_seen"),
     path("settings/data/", views.data_page, name="data"),
     path("people/<int:pk>/export/", views.patient_export, name="patient_export"),
     path("manifest.webmanifest", views.manifest, name="manifest"),

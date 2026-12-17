@@ -72,16 +72,19 @@ def test_every_price_typed_confirms_the_total_at_once(staff, gelda):
     assert visit_money(receipt.visit)["status"] == "unpaid"
 
 
-def test_pricing_later_with_other_costs_a_final_total_and_a_partial_payment(staff, gelda):
+def test_pricing_later_with_other_costs_and_a_partial_payment(staff, gelda):
+    from apps.quotations.models import Quotation
+
     new_visit(staff, gelda)
     visit = Visit.objects.get()
+    Quotation.objects.create(person=visit.person, reference="T-1")  # other costs: preventiv patients only (2026-12-17)
     item = visit.items.get()
-    response = price(staff, visit, **{f"price_{item.pk}": "20000"}, extra_name=["Taksi"], extra_price=["2000"],
-                     final_total="40000", paid="10000", pay_by="2026-03-20")
+    response = price(staff, visit, **{f"price_{item.pk}": "19000"}, extra_name=["Taksi"], extra_price=["2000"],
+                     paid="10000", pay_by="2026-03-20")
     receipt = Receipt.objects.get()
     assert response["Location"] == reverse("clinic:receipt", args=[receipt.pk])
     visit.refresh_from_db()
-    assert (visit.subtotal, visit.discount, visit.total) == (D("42000"), D("2000"), D("40000"))
+    assert (visit.subtotal, visit.discount, visit.total) == (D("40000"), D("0"), D("40000"))
     assert visit_money(visit) == {"status": "partial", "total": D("40000"), "paid": D("10000"), "remaining": D("30000")}
     assert receipt.pay_by == date(2026, 3, 20) and Payment.objects.get().date == timezone.localdate()  # paid today, worked on DAY (A1)
     # the rest, later: staff take a payment, the confirmed total stays as it is
@@ -125,7 +128,6 @@ def test_free_is_chosen_and_asks_nothing(staff, gelda):
     ({}, "Write a price for every treatment"),
     ({"way": "agreed", "agreed_total": "4999.50"}, "whole numbers"),
     ({"way": "agreed", "agreed_total": "5000", "paid": "6000"}, "more than what is left"),
-    ({"way": "agreed", "agreed_total": "5000", "final_total": "6000"}, "cannot be more than the total"),
 ])
 def test_wrong_amounts_confirm_nothing(staff, gelda, data, message):
     new_visit(staff, gelda)

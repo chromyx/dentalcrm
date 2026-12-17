@@ -307,16 +307,20 @@ def test_patient_list_columns_and_sorting(logged_in):
         return person
 
     owes = patient("Owes", "arrived")
-    visit = Visit.objects.create(person=owes, number=1, status="booked", date=date(2030, 1, 15))
-    VisitItem.objects.create(visit=visit, name="Implant", unit_price=Decimal("900"))
-    Payment.objects.create(person=owes, amount=Decimal("100"), date=date(2026, 10, 1))
+    owes.international = True  # the journey shows only for patients who come through a preventiv or Meta (2026-12-17)
+    owes.save()
+    done = Visit.objects.create(person=owes, number=1, status="done", date=date(2026, 10, 1))
+    VisitItem.objects.create(visit=done, name="Implant", unit_price=Decimal("900"))
+    Payment.objects.create(person=owes, visit=done, amount=Decimal("100"), date=date(2026, 10, 1))
+    Visit.objects.create(person=owes, number=2, status="booked", date=date(2030, 1, 15))
     patient("Clear", "completed")
     html = logged_in.get(reverse("people:patient_list"), {"sort": "-balance"}).content.decode()
     assert html.index("Owes Test") < html.index("Clear Test")
-    assert "€800.00" in html and "15.01" in html and "j-arrived" in html
-    html = logged_in.get(reverse("people:patient_list"), {"sort": "journey"}).content.decode()
-    assert html.index("Owes Test") < html.index("Clear Test")  # Arrived comes before Completed in the journey
-    assert "sort=-journey" in html  # clicking the active heading again reverses it
+    assert "800.00" in html, "still to pay"
+    assert "15.01" in html, "next visit"
+    assert html.count('class="pill j-') == 1  # the journey only by the international patient's name
+    html = logged_in.get(reverse("people:patient_list"), {"show": "owes"}).content.decode()
+    assert "Owes Test" in html and "Clear Test" not in html  # owner, 2026-12-17: the "Not paid" filter
 
 
 def test_return_address_after_logging_a_contact_stays_inside_the_crm(logged_in):

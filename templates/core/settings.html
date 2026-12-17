@@ -4,11 +4,6 @@
 {% block mobile_title %}{% translate "Settings" %}{% endblock %}
 {% block content %}{% get_current_language as LANGUAGE_CODE %}
 <h1>{% translate "Settings" %}</h1>
-{% if request.user.is_superuser %}
-<div class="actions"><a class="btn" href="{% url 'documents:paper_files' %}">{% translate "Old paper files" %}</a>
-<a class="btn" href="{% url 'people:patient_import_template' %}" download>↓ {% translate "Download an empty Excel list" %}</a>
-<a class="btn primary" href="{% url 'people:patient_import' %}">↑ {% translate "Import patients" %}</a></div>
-{% endif %}
 
 {% if kartela_plan %}
 <section class="card" id="kartela-plan">
@@ -34,141 +29,151 @@
 </section>
 {% endif %}
 
-<nav class="settings-tiles" aria-label="{% translate 'Settings' %}">
+{% if user.is_superuser %}{% include "backups/_problems.html" with status=backup_status %}{% endif %}
+
+{# The clinic at a glance (owner, 2026-12-17): one line per setting with what it is now; Change opens its form. #}
+<section class="set-panel" aria-label="{% translate 'Clinic setup' %}">
+  <details class="set-row" id="details"{% if forms.details.errors %} open{% endif %}>
+    <summary><span class="set-name">{% translate "Clinic details" %}</span>
+      <span class="set-value"><strong>{{ clinic.name }}</strong>{% if clinic.phone %} · {{ clinic.phone }}{% endif %}{% if clinic.address %} · {{ clinic.address|truncatechars:48 }}{% else %} · <span class="set-missing">{% translate "no address yet" %}</span>{% endif %}</span>
+      <span class="set-edit">{% translate "Change" %}</span></summary>
+    <div class="set-body">
+      <p class="muted small">{% translate "Used on preventivi, PDFs and across the CRM." %}</p>
+      <form method="post" class="form">{% csrf_token %}<input type="hidden" name="section" value="details">
+        {% include "partials/form_fields.html" with form=forms.details %}
+        <button class="btn primary" type="submit">{% translate "Save details" %}</button>
+      </form>
+    </div>
+  </details>
+
+  <details class="set-row" id="logo"{% if forms.logo.errors %} open{% endif %}>
+    <summary><span class="set-name">{% translate "Logo" %}</span>
+      <span class="set-value">{% if clinic.logo %}<img class="set-thumb" src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{% translate 'Clinic logo' %}">{% else %}<span class="set-missing">{% translate "No logo yet. Preventivi show the clinic name instead." %}</span>{% endif %}</span>
+      <span class="set-edit">{% translate "Change" %}</span></summary>
+    <div class="set-body">
+      <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}<input type="hidden" name="section" value="logo">
+        {% include "partials/form_fields.html" with form=forms.logo %}
+        <p class="muted small">{% translate "PNG, JPEG or WEBP, up to 2 MB." %}</p>
+        <button class="btn primary" type="submit">{% translate "Upload logo" %}</button>
+      </form>
+      {% if clinic.logo %}<form method="post" class="set-remove">{% csrf_token %}<input type="hidden" name="section" value="logo_remove">
+        <button class="btn small danger" type="submit">{% translate "Remove logo" %}</button></form>{% endif %}
+    </div>
+  </details>
+
+  {% if user.is_superuser %}<details class="set-row" id="icon"{% if forms.icon.errors %} open{% endif %}>
+    <summary><span class="set-name">{% translate "App icon" %}</span>
+      <span class="set-value"><img class="set-thumb set-icon" src="{% url 'core:app_icon' 192 %}?v={{ clinic.updated_at|date:'U' }}" alt="{% translate 'App icon' %}" width="36" height="36">
+        <span class="muted small">{% if clinic.app_icon %}{% translate "The clinic's own" %}{% else %}{% translate "Kartela's standard icon" %}{% endif %}</span></span>
+      <span class="set-edit">{% translate "Change" %}</span></summary>
+    <div class="set-body">
+      <p class="muted small">{% translate "The picture in the browser tab and on the phone's home screen when the CRM is installed. Any picture works: it is cut to a square from the centre. The stacked version of the logo looks best." %}</p>
+      <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}<input type="hidden" name="section" value="icon">
+        {% include "partials/form_fields.html" with form=forms.icon %}
+        <button class="btn primary" type="submit">{% translate "Save app icon" %}</button>
+      </form>
+      {% if clinic.app_icon %}<form method="post" class="set-remove">{% csrf_token %}<input type="hidden" name="section" value="icon_remove">
+        <button class="btn small" type="submit">{% translate "Use the standard icon" %}</button></form>{% endif %}
+    </div>
+  </details>{% endif %}
+
+  {% if modules.preventiva %}<details class="set-row" id="warranty"{% if forms.warranty.errors %} open{% endif %}>
+    <summary><span class="set-name">{% translate "Warranty PDF" %}</span>
+      <span class="set-value">{% if clinic.warranty_pdf %}{% translate "Added at the end of every preventiv" %}{% else %}<span class="set-missing">{% translate "No warranty PDF yet: preventiv PDFs end with the warranty text only." %}</span>{% endif %}</span>
+      <span class="set-edit">{% if clinic.warranty_pdf %}{% translate "Change" %}{% else %}{% translate "Upload" %}{% endif %}</span></summary>
+    <div class="set-body">
+      {% if clinic.warranty_pdf %}<p><a class="btn small" href="{% url 'core:warranty_pdf' %}" target="_blank" rel="noopener">{% translate "Open the warranty PDF" %}</a></p>{% endif %}
+      <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}<input type="hidden" name="section" value="warranty">
+        {% include "partials/form_fields.html" with form=forms.warranty %}
+        <p class="muted small">{% translate "PDF, up to 10 MB." %}</p>
+        <button class="btn primary" type="submit">{% if clinic.warranty_pdf %}{% translate "Replace" %}{% else %}{% translate "Upload" %}{% endif %}</button>
+      </form>
+      {% if clinic.warranty_pdf %}<form method="post" class="set-remove" data-confirm="{% translate 'Remove the warranty PDF? New preventiv PDFs end without it.' %}">{% csrf_token %}<input type="hidden" name="section" value="warranty_remove">
+        <button class="btn small danger" type="submit">{% translate "Remove" %}</button></form>{% endif %}
+    </div>
+  </details>{% endif %}
+
+  <details class="set-row" id="preventiv"{% if forms.preventiv.errors %} open{% endif %}>
+    <summary><span class="set-name">{% translate "Preventiv defaults" %}</span>
+      <span class="set-value">{% blocktranslate count n=clinic.quote_validity_days %}Valid {{ n }} day{% plural %}Valid {{ n }} days{% endblocktranslate %} · {{ clinic.default_currency }}{% if clinic.quote_reference_prefix %} · {{ clinic.quote_reference_prefix }}…{% endif %}
+        <span class="set-swatches" aria-hidden="true"><i style="background:{{ clinic.pdf_header_color }}"></i><i style="background:{{ clinic.pdf_section_color }}"></i><i style="background:{{ clinic.pdf_total_color }}"></i></span></span>
+      <span class="set-edit">{% translate "Change" %}</span></summary>
+    <div class="set-body">
+      <form method="post" class="form">{% csrf_token %}<input type="hidden" name="section" value="preventiv">
+        {% include "partials/form_fields.html" with form=forms.preventiv %}
+        <button class="btn primary" type="submit">{% translate "Save defaults" %}</button>
+      </form>
+    </div>
+  </details>
+
+  <details class="set-row" id="rate"{% if forms.rate.errors %} open{% endif %}>
+    <summary><span class="set-name">{% translate "Exchange rate" %}</span>
+      <span class="set-value">{% if current_rate %}<strong>1 € = {{ current_rate.all_per_eur|floatformat:"-2" }} Lek</strong> <span class="muted small">{{ current_rate.note|default:"" }}{% if not current_rate.note %}{{ current_rate.effective_from|date:"d.m.Y" }}{% endif %}</span>{% else %}<span class="set-missing">{% translate "No rate yet. Add one before recording amounts in lek." %}</span>{% endif %}</span>
+      <span class="set-edit">{% translate "Change" %}</span></summary>
+    <div class="set-body">
+      <div class="rate-ways">
+        <div class="rate-way{% if not rate_from_iliria %} on{% endif %}">
+          <strong>{% translate "Bank of Albania" %}</strong>
+          <p class="muted small">{% translate "The official rate, read by itself every working day." %}</p>
+          {% if user.is_staff %}<form method="post">{% csrf_token %}<input type="hidden" name="section" value="rate_update">
+            <button class="btn small{% if rate_from_iliria %} primary{% endif %}" type="submit">{% if rate_from_iliria %}{% translate "Use the Bank of Albania again" %}{% else %}{% translate "Update now" %}{% endif %}</button></form>{% endif %}
+        </div>
+        <div class="rate-way{% if rate_from_iliria %} on{% endif %}">
+          <strong>Iliria'98</strong>
+          <p class="muted small">{% translate "The exchange office's rate, typed here. Their page can't be read by a program, so it stays until you type a new one or go back to the bank." %}
+            <a href="https://iliria98.com/" target="_blank" rel="noopener">{% translate "Today's rates at iliria98.com" %}</a></p>
+          <form method="post" class="rate-type">{% csrf_token %}<input type="hidden" name="section" value="rate">
+            <label for="{{ forms.rate.all_per_eur.id_for_label }}">1 € =</label> {{ forms.rate.all_per_eur }} <span>Lek</span>
+            <button class="btn small primary" type="submit">{% translate "Save" %}</button>
+            {% for error in forms.rate.all_per_eur.errors %}<div class="error">{{ error }}</div>{% endfor %}
+          </form>
+        </div>
+      </div>
+      <p class="muted small">{% translate "A new rate applies from now on; amounts already recorded keep the rate they were converted with." %}</p>
+      {% if rate_history %}<details class="more"><summary>{% translate "History" %}</summary>
+        <table class="table">{% for r in rate_history %}<tr><td>{{ r.effective_from|date:"d.m.Y H:i" }}</td><td>1 € = {{ r.all_per_eur|floatformat:"-4" }} Lek</td><td class="muted">{{ r.note }}</td></tr>{% endfor %}</table>
+      </details>{% endif %}
+    </div>
+  </details>
+</section>
+
+<h2 class="set-group">{% translate "Clinic" %}</h2>
+<nav class="settings-tiles" aria-label="{% translate 'Clinic' %}">
   <a href="{% url 'catalogue:services' %}"><span class="ico">🦷</span><strong>{% translate "Price list" %}</strong><small>{% translate "Treatments and packages" %}</small></a>
   <a href="{% url 'clinic:doctors' %}"><span class="ico">🩺</span><strong>{% translate "Doctors" %}</strong><small>{% translate "Picked in Klinika and printed on receipts" %}</small></a>
   <a href="{% url 'clinic:hours' %}"><span class="ico">🕘</span><strong>{% translate "Working hours" %}</strong><small>{% translate "Each doctor's week and breaks" %}</small></a>
   <a href="{% url 'clinic:chairs' %}"><span class="ico">💺</span><strong>{% translate "Chairs" %}</strong><small>{% translate "No two appointments on one chair at a time" %}</small></a>
   <a href="{% url 'catalogue:texts' %}"><span class="ico">📝</span><strong>{% translate "Preventiv texts" %}</strong><small>{% translate "English and Italian, used on every PDF" %}</small></a>
-  <a href="#details"><span class="ico">🏥</span><strong>{% translate "Clinic details" %}</strong><small>{% translate "Name, address, contacts" %}</small></a>
-  <a href="#logo"><span class="ico">🖼</span><strong>{% translate "Logo" %}</strong><small>{% translate "On the menu and every PDF" %}</small></a>
-  {% if modules.preventiva %}<a href="#warranty"><span class="ico">🛡</span><strong>{% translate "Warranty PDF" %}</strong><small>{% translate "At the end of every preventiv" %}</small></a>{% endif %}
-  <a href="#preventiv"><span class="ico">📄</span><strong>{% translate "Preventiv defaults" %}</strong><small>{% translate "Validity, colours, currency" %}</small></a>
-  <a href="#rate"><span class="ico">💱</span><strong>{% translate "Exchange rate" %}</strong><small>EUR → ALL</small></a>
-  {% if user.is_superuser %}
-  <a href="{% url 'core:features' %}"><span class="ico">🧩</span><strong>{% translate "Features" %}</strong><small>{% translate "What this clinic uses" %}</small></a>
-  <a href="#icon"><span class="ico">📱</span><strong>{% translate "App icon" %}</strong><small>{% translate "Browser tab and home screen" %}</small></a>
-  {% if modules.meta %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
-  <a href="{% url 'finance:agreements' %}"><span class="ico">🤝</span><strong>{% translate "Doctor agreements" %}</strong><small>{% translate "How doctors are paid: a preview" %}</small></a>
+  {% if user.is_superuser %}<a href="{% url 'finance:agreements' %}"><span class="ico">🤝</span><strong>{% translate "Doctor agreements" %}</strong><small>{% translate "How doctors are paid: a preview" %}</small></a>
+  <a href="{% url 'core:features' %}"><span class="ico">🧩</span><strong>{% translate "Features" %}</strong><small>{% translate "What this clinic uses" %}</small></a>{% endif %}
+</nav>
+
+{% if user.is_superuser %}
+<h2 class="set-group">{% translate "Messages and connections" %}</h2>
+<nav class="settings-tiles" aria-label="{% translate 'Messages and connections' %}">
   <a href="{% url 'clinic:messaging' %}"><span class="ico">✉️</span><strong>{% translate "Messages" %}</strong><small>{% translate "Confirmations and reminders sent by themselves" %}</small></a>
   <a href="{% url 'clinic:whatsapp' %}"><span class="ico">💬</span><strong>WhatsApp</strong><small>{% translate "The number and templates for automatic messages" %}</small></a>
-  <a href="{% url 'core:system_check' %}"><span class="ico">🩺</span><strong>{% translate "System check" %}</strong><small>{% translate "Backups, Meta, Google, WhatsApp, lab: working or not" %}</small></a>
-  <a href="{% url 'clinic:lab' %}"><span class="ico">🦷</span><strong>{% translate "Lab mailbox" %}</strong><small>{% translate "Scans from the lab filed on the patient" %}</small></a>
+  {% if modules.meta %}<a href="{% url 'marketing:meta' %}"><span class="ico">📣</span><strong>Meta</strong><small>{% translate "Leads and ad spend" %}</small></a>{% endif %}
   <a href="{% url 'gcal:page' %}"><span class="ico">📅</span><strong>{% translate "Calendar" %}</strong><small>{% translate "Visits and calls on your phone" %}</small></a>
-  <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
+  <a href="{% url 'clinic:lab' %}"><span class="ico">🧪</span><strong>{% translate "Lab mailbox" %}</strong><small>{% translate "Scans from the lab filed on the patient" %}</small></a>
+  <a href="{% url 'core:system_check' %}"><span class="ico">✅</span><strong>{% translate "System check" %}</strong><small>{% translate "Backups, Meta, Google, WhatsApp, lab: working or not" %}</small></a>
+</nav>
+
+<h2 class="set-group">{% translate "People and data" %}</h2>
+<nav class="settings-tiles" aria-label="{% translate 'People and data' %}">
   <a href="{% url 'accounts:users' %}"><span class="ico">👥</span><strong>{% translate "Users" %}</strong><small>{% translate "Who can log in, and their role" %}</small></a>
-  <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% translate "Every night, tested weekly" %}</small></a>
+  <a href="{% url 'people:patient_import' %}"><span class="ico">⬆️</span><strong>{% translate "Import patients" %}</strong><small>{% translate "From an Excel list" %}</small></a>
+  <a href="{% url 'documents:paper_files' %}"><span class="ico">🗂</span><strong>{% translate "Old paper files" %}</strong><small>{% translate "Photos of paper cards, read into files" %}</small></a>
+  <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
+  <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% if backup_status.last_ok %}{% blocktranslate with when=backup_status.last_ok.finished_at|date:"d.m.Y H:i" %}Last good backup: {{ when }}.{% endblocktranslate %}{% else %}{% translate "No backup yet." %}{% endif %}</small></a>
   <a href="{% url 'core:usage' %}"><span class="ico">📊</span><strong>{% translate "Usage" %}</strong><small>{% translate "How much the clinic works in Kartela" %}</small></a>
-  <a href="{% url 'core:feedback_list' %}"><span class="ico">✉️</span><strong>{% translate "Notes to Kartela" %}</strong><small>{% translate "What the team wrote to support" %}{% if open_notes %} · {{ open_notes }}{% endif %}</small></a>
-  {% endif %}
+</nav>
+{% endif %}
+
+<h2 class="set-group">Kartela</h2>
+<nav class="settings-tiles" aria-label="Kartela">
+  {% if user.is_superuser %}<a href="{% url 'core:feedback_list' %}"><span class="ico">✉️</span><strong>{% translate "Notes to Kartela" %}</strong><small>{% translate "What the team wrote to support" %}{% if open_notes %} · {{ open_notes }}{% endif %}</small></a>{% endif %}
   <a href="{% url 'core:whats_new' %}"><span class="ico">✨</span><strong>{% translate "What's new" %}</strong><small>{% translate "Changes to Kartela, newest first" %}</small></a>
   <a href="{% url 'audit:history' %}"><span class="ico">🕘</span><strong>{% translate "History of changes" %}</strong><small>{% translate "Who changed what, when" %}</small></a>
 </nav>
-
-
-<section class="card" id="details">
-  <h2>{% translate "Clinic details" %}</h2>
-  <p class="muted">{% translate "Used on preventivi, PDFs and across the CRM." %}</p>
-  <form method="post" class="form">
-    {% csrf_token %}<input type="hidden" name="section" value="details">
-    {% include "partials/form_fields.html" with form=forms.details %}
-    <button class="btn primary" type="submit">{% translate "Save details" %}</button>
-  </form>
-</section>
-
-<section class="card" id="logo">
-  <h2>{% translate "Logo" %}</h2>
-  {% if clinic.logo %}
-    <p><img src="{% url 'core:clinic_logo' %}?v={{ clinic.updated_at|date:'U' }}" alt="{% translate 'Clinic logo' %}" style="max-width:220px;max-height:100px"></p>
-    <form method="post" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="section" value="logo_remove">
-      <button class="btn" type="submit">{% translate "Remove logo" %}</button></form>
-  {% else %}
-    <p class="muted">{% translate "No logo yet. Preventivi show the clinic name instead." %}</p>
-  {% endif %}
-  <form method="post" enctype="multipart/form-data" class="form">
-    {% csrf_token %}<input type="hidden" name="section" value="logo">
-    {% include "partials/form_fields.html" with form=forms.logo %}
-    <p class="muted" style="font-size:.85rem">{% translate "PNG, JPEG or WEBP, up to 2 MB." %}</p>
-    <button class="btn primary" type="submit">{% translate "Upload logo" %}</button>
-  </form>
-</section>
-
-{% if modules.preventiva %}<section class="card" id="warranty">
-  <h2>{% translate "Warranty PDF" %}</h2>
-  <p class="muted">{% translate "Added as the last pages of every preventiv PDF, after everything else." %}</p>
-  {% if clinic.warranty_pdf %}
-    <p><a class="btn" href="{% url 'core:warranty_pdf' %}" target="_blank" rel="noopener">{% translate "Open the warranty PDF" %}</a></p>
-    <form method="post" style="margin-bottom:12px" data-confirm="{% translate 'Remove the warranty PDF? New preventiv PDFs end without it.' %}">{% csrf_token %}<input type="hidden" name="section" value="warranty_remove">
-      <button class="btn" type="submit">{% translate "Remove" %}</button></form>
-  {% else %}
-    <p class="muted">{% translate "No warranty PDF yet: preventiv PDFs end with the warranty text only." %}</p>
-  {% endif %}
-  <form method="post" enctype="multipart/form-data" class="form">
-    {% csrf_token %}<input type="hidden" name="section" value="warranty">
-    {% include "partials/form_fields.html" with form=forms.warranty %}
-    <p class="muted" style="font-size:.85rem">{% translate "PDF, up to 10 MB." %}</p>
-    <button class="btn primary" type="submit">{% if clinic.warranty_pdf %}{% translate "Replace" %}{% else %}{% translate "Upload" %}{% endif %}</button>
-  </form>
-</section>{% endif %}
-
-{% if user.is_superuser %}<section class="card" id="icon">
-  <h2>{% translate "App icon" %}</h2>
-  <p class="muted">{% translate "The picture in the browser tab and on the phone's home screen when the CRM is installed. Any picture works: it is cut to a square from the centre. The stacked version of the logo looks best." %}</p>
-  <p><img src="{% url 'core:app_icon' 192 %}?v={{ clinic.updated_at|date:'U' }}" alt="{% translate 'App icon' %}" width="72" height="72" style="border-radius:16px;border:1px solid var(--line)"></p>
-  {% if clinic.app_icon %}<form method="post" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="section" value="icon_remove">
-    <button class="btn" type="submit">{% translate "Use the standard icon" %}</button></form>{% endif %}
-  <form method="post" enctype="multipart/form-data" class="form">
-    {% csrf_token %}<input type="hidden" name="section" value="icon">
-    {% include "partials/form_fields.html" with form=forms.icon %}
-    <button class="btn primary" type="submit">{% translate "Save app icon" %}</button>
-  </form>
-</section>{% endif %}
-
-<section class="card" id="preventiv">
-  <h2>{% translate "Preventiv defaults" %}</h2>
-  <form method="post" class="form">
-    {% csrf_token %}<input type="hidden" name="section" value="preventiv">
-    {% include "partials/form_fields.html" with form=forms.preventiv %}
-    <button class="btn primary" type="submit">{% translate "Save defaults" %}</button>
-  </form>
-</section>
-
-<section class="card" id="rate">
-  <h2>{% translate "Exchange rate EUR → ALL" %}</h2>
-  {% if current_rate %}
-    <p>{% translate "Current rate" %}: <strong>1 EUR = {{ current_rate.all_per_eur|floatformat:"-4" }} ALL</strong>
-      <span class="muted">({% translate "since" %} {{ current_rate.effective_from|date:"d.m.Y H:i" }})</span></p>
-  {% else %}
-    <p class="muted">{% translate "No rate yet. Add one before recording amounts in lek." %}</p>
-  {% endif %}
-  <p class="muted small">{% translate "Updated by itself every working day from the official rate of the Bank of Albania. A new rate applies from now on; amounts already recorded keep the rate they were converted with." %}</p>
-  {% if user.is_staff %}<form method="post" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="section" value="rate_update"><button class="btn small" type="submit">{% translate "Update from the Bank of Albania now" %}</button></form>{% endif %}
-  <details class="more"><summary>{% translate "Type a rate by hand" %}</summary>
-  <form method="post" class="form">
-    {% csrf_token %}<input type="hidden" name="section" value="rate">
-    {% include "partials/form_fields.html" with form=forms.rate %}
-    <button class="btn primary" type="submit">{% translate "Add new rate" %}</button>
-  </form>
-  <p class="muted small">{% translate "It applies until the bank publishes its next rate." %}</p>
-  </details>
-  {% if rate_history %}
-    <h3 style="font-size:1rem;margin-top:16px">{% translate "History" %}</h3>
-    <table class="table">
-      {% for r in rate_history %}
-        <tr><td>{{ r.effective_from|date:"d.m.Y H:i" }}</td><td>1 EUR = {{ r.all_per_eur|floatformat:"-4" }} ALL</td><td class="muted">{{ r.note }}</td></tr>
-      {% endfor %}
-    </table>
-  {% endif %}
-</section>
-
-{% if user.is_superuser %}
-<section class="card">
-  <h2>{% translate "Backups" %}</h2>
-  {% include "backups/_problems.html" with status=backup_status %}
-  <p class="muted">{% if backup_status.last_ok %}{% blocktranslate with when=backup_status.last_ok.finished_at|date:"d.m.Y H:i" %}Last good backup: {{ when }}.{% endblocktranslate %}{% else %}{% translate "No backup yet." %}{% endif %}</p>
-  <a class="btn" href="{% url 'backups:page' %}">{% translate "Open Backups" %}</a>
-</section>
-{% endif %}
-
-
 {% endblock %}

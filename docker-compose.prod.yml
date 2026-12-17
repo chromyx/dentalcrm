@@ -37,6 +37,7 @@ x-env: &env
   PAID_GRACE_DAYS: ${PAID_GRACE_DAYS:-14}
   KARTELA_CONTROL_KEY: ${KARTELA_CONTROL_KEY:-}                 # 5.2/5.3: the key Kartela's control page uses
   KARTELA_OPERATOR: ${KARTELA_OPERATOR:-false}
+  KARTELA_DOMAIN: ${KARTELA_DOMAIN:-kartela.al}                 # clinics at <name>.<this>; until kartela.al: 2.28.204.105.sslip.io
   MESSAGES_LIVE: ${MESSAGES_LIVE:-false}                        # N1: real WhatsApp/e-mail to patients only when true
   WAITLIST_LIVE: ${WAITLIST_LIVE:-false}                        # ID3: waiting list offers, needs MESSAGES_LIVE too
   WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}                 # ID1: patients' replies; off until both are filled

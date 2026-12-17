@@ -9,18 +9,24 @@
   <a class="btn primary" href="{% url 'people:patient_create' %}">+ {% translate "New patient" %}</a></span>
 </div>
 
-<form method="get" class="card filters">
+<form method="get" class="card filters pt-filters">
   <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'Name, phone or email' %}" aria-label="{% translate 'Search' %}">
   {% include "people/_tag_filter.html" %}
-  {% if my_doctor %}<label class="check"><input type="checkbox" name="mine" value="1"{% if filters.mine %} checked{% endif %}> {% translate "Only my patients" %}</label>{% endif %}
-  <select name="sort" aria-label="{% translate 'Sort' %}">
+  <select name="sort" aria-label="{% translate 'Sort' %}" onchange="this.form.submit()">
     <option value="name" {% if filters.sort == "name" %}selected{% endif %}>{% translate "Name A–Z" %}</option>
     <option value="-created" {% if filters.sort == "-created" %}selected{% endif %}>{% translate "Newest first" %}</option>
     <option value="created" {% if filters.sort == "created" %}selected{% endif %}>{% translate "Oldest first" %}</option>
-    <option value="journey" {% if filters.sort == "journey" %}selected{% endif %}>{% translate "Journey" %}</option>
     <option value="visit" {% if filters.sort == "visit" %}selected{% endif %}>{% translate "Next visit first" %}</option>
     <option value="-balance" {% if filters.sort == "-balance" %}selected{% endif %}>{% translate "Owes the most first" %}</option>
   </select>
+  {% if filters.show %}<input type="hidden" name="show" value="{{ filters.show }}">{% endif %}
+  {% if my_doctor %}<label class="check"><input type="checkbox" name="mine" value="1"{% if filters.mine %} checked{% endif %} onchange="this.form.submit()"> {% translate "Only my patients" %}</label>{% endif %}
+  <nav class="seg pt-show" aria-label="{% translate 'Show' %}">
+    <a href="?{% show_link filters '' %}"{% if not filters.show %} aria-current="page"{% endif %}>{% translate "All" %}</a>
+    <a href="?{% show_link filters 'owes' %}"{% if filters.show == 'owes' %} aria-current="page"{% endif %}>{% translate "Not paid" %} <span class="count{% if counts.owes %} danger{% endif %}">{{ counts.owes }}</span></a>
+    <a href="?{% show_link filters 'awaiting' %}"{% if filters.show == 'awaiting' %} aria-current="page"{% endif %}>{% translate "Awaiting pricing" %} <span class="count">{{ counts.awaiting }}</span></a>
+    <a href="?{% show_link filters 'planned' %}"{% if filters.show == 'planned' %} aria-current="page"{% endif %}>{% translate "Visit planned" %} <span class="count">{{ counts.planned }}</span></a>
+  </nav>
 </form>
 
 <div class="list patient-sheet">
@@ -39,15 +45,14 @@
     {% include "people/_avatar.html" %}
     <span class="row-main">
       <strong>{{ person.display_name }}{% if person.is_sample %} <span class="pill sample">{% translate "SAMPLE" %}</span>{% endif %}</strong>
-      <small class="muted">{{ person.phone|phone }}</small>
+      <small class="muted">{{ person.phone|phone }}{% if person.international %} · <span class="pill j-{{ person.patient.journey_stage }}">{{ person.patient.get_journey_stage_display }}</span>{% endif %}</small>
     </span>
     <span class="row-meta">{% include "people/_tags_inline.html" %}</span>
-    <span class="col-journey"><span class="pill j-{{ person.patient.journey_stage }}">{{ person.patient.get_journey_stage_display }}</span></span>
     <span class="col-visit">{% with v=person.next_open_visit %}{% if v %}<strong>{% if v.date %}{{ v.date|date:"D d.m" }}{% else %}{% translate "no date yet" %}{% endif %}</strong><small class="muted">{{ v.label }} · {{ v.get_status_display|lower }}</small>{% else %}<span class="muted dash">—</span>{% endif %}{% endwith %}</span>
-    <span class="col-money num">{% if person.balance is None %}<span class="muted dash">—</span>{% elif person.balance > 0 %}<strong class="danger-text">{% money person.balance "EUR" %}</strong>{% elif person.balance < 0 %}<span class="ok-text">{% translate "in advance" %}</span>{% else %}<span class="ok-text">{% translate "paid" %}</span>{% endif %}</span>
+    <span class="col-money num">{% for cur, amount in person.owes %}<strong class="danger-text">{% money amount cur %}</strong>{% empty %}<span class="muted dash">—</span>{% endfor %}</span>
   </a>
 {% empty %}
-  <div class="card muted">{% if filters.q or filters.tag %}{% translate "No patients match." %}{% else %}{% translate "No patients yet. Add one, or convert a lead." %}{% endif %}</div>
+  <div class="card muted">{% if filters.q or filters.tag or filters.show %}{% translate "No patients match." %}{% else %}{% translate "No patients yet. Add one, or convert a lead." %}{% endif %}</div>
 {% endfor %}
 </div>
 {% include "partials/pager.html" %}

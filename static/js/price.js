@@ -1,13 +1,13 @@
-/* Klinika → Calculate the total (v2): a price per treatment or one agreed total, other costs (taxi, food, hotel…), a
-   lower final total shown as the discount, free; then "paid now" follows what is left until someone types in it, and
-   "pays the rest by" appears when something is left. The summary on the right repeats it all, like the receipt.
-   The server checks everything again; this page only shows it. */
+/* Klinika → Calculate the total (v2): a price per treatment or one agreed total, other costs (taxi, food, hotel…, only
+   for preventiv patients), free; then "paid now" follows what is left until someone types in it, and "pays the rest
+   by" appears when something is left. One button saves it all; with nothing paid now it says "payment later". The
+   summary on the right repeats it all, like the receipt. The server checks everything again; this page only shows it. */
 (function () {
   var form = document.getElementById("p-form");
   if (!form) { return; }
   var $ = function (id) { return document.getElementById(id); };
   var lek = form.dataset.currency === "ALL", already = Number(form.dataset.paid) || 0;
-  var paid = form.querySelector("[name=paid]"), finalTotal = form.querySelector("[name=final_total]");
+  var paid = form.querySelector("[name=paid]");
   var agreed = form.querySelector("[name=agreed_total]"), free = form.querySelector("[name=free]");
   var extras = $("k-extras"), extraTpl = $("k-extra-tpl");
   var paidTouched = paid.value !== "";
@@ -44,23 +44,15 @@
         total += number(agreed.value);
         line(document.querySelector("label[for=" + agreed.id + "]").textContent, "", money(number(agreed.value)));
       }
-      extras.querySelectorAll(".k-extra").forEach(function (row) {
+      if (extras) extras.querySelectorAll(".k-extra").forEach(function (row) {
         var name = row.querySelector("[name=extra_name]").value.trim(), price = number(row.querySelector("[name=extra_price]").value);
         total += price;
         if (name || price) { line(name, "", money(price)); }
       });
     }
     total = cents(total);
-    var sub = total, wanted = finalTotal ? number(finalTotal.value) : 0;
-    var typed = finalTotal && finalTotal.value.trim() !== "" && wanted >= 0;
-    var discount = typed ? cents(sub - wanted) : 0;
-    if (typed && discount >= 0) { total = wanted; } else { discount = 0; }
-    if (free && free.checked) { total = 0; discount = 0; }
+    if (free && free.checked) { total = 0; }
     if (!editing) { total = Number(form.dataset.total || 0); }
-    form.classList.toggle("k-discounted", discount > 0);
-    $("k-sum-sub").textContent = money(sub);
-    $("k-sum-disc").textContent = "−" + money(discount);
-    if ($("k-discount")) { $("k-discount").textContent = discount > 0 ? "−" + money(discount) : (typed && wanted > sub ? "> " + money(sub) : ""); }
     var left = Math.max(cents(total - already), 0);
     if (!paidTouched) { paid.value = left ? String(left) : ""; }
     var owes = Math.max(cents(left - number(paid.value)), 0);
@@ -72,7 +64,16 @@
                       {duration:240,easing:"ease-out"});
       }
     }
-    $("k-save-total").textContent = money(number(paid.value));
+    var ready = !editing || (free && free.checked) || (way() === "agreed" ? agreed.value.trim() !== "" :
+      Array.prototype.every.call(form.querySelectorAll("#p-items .price-input"), function (b) { return b.value.trim() !== ""; }));
+    $("p-missing").hidden = ready;  // no price, no saving (owner, 2026-12-17); the server says the same
+    form.querySelectorAll(".k-save-btn").forEach(function (b) { b.disabled = !ready; });
+    form.querySelectorAll(".k-save-btn[data-later]").forEach(function (b) {  // one button: it says what it will do
+      if (!b.dataset.now) { b.dataset.now = b.innerHTML; }
+      var later = b.dataset.later && !(number(paid.value) > 0);
+      if (later) { b.textContent = b.dataset.later; } else if (b.innerHTML !== b.dataset.now) { b.innerHTML = b.dataset.now; }
+    });
+    if ($("k-save-total")) { $("k-save-total").textContent = money(number(paid.value)); }
     $("k-sum-paid").textContent = money(cents(already + number(paid.value)));
     $("k-sum-owes").textContent = money(owes);
     form.classList.toggle("k-owing", owes > 0);

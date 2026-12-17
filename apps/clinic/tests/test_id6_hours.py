@@ -170,7 +170,7 @@ def test_book_outside_hours_becomes_a_request_and_the_doctor_agrees_with_their_c
     assert not Message.objects.exists()  # the patient hears nothing yet
     for where in (reverse("visits:calendar") + f"?week={MONDAY}", reverse("visits:calendar") + f"?day=1&week={MONDAY}"):
         assert "waiting for the doctor" in desk.get(where).content.decode()
-    assert "Requests to doctors (1)" in " ".join(desk.get(reverse("clinic:home")).content.decode().split())
+    assert 'Requests to doctors <span class="count danger">1</span>' in " ".join(desk.get(reverse("clinic:home")).content.decode().split())
 
     assert "types their own code" in act(desk, row, "agree").content.decode()  # reception cannot answer for them
     assert "Wrong code" in act(desk, row, "agree", code="111111").content.decode()

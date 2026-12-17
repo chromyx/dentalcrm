@@ -192,6 +192,25 @@ def balances(person):
     return out
 
 
+def owing(person_ids):
+    """{person id: {currency: still to pay}} for many patients at once, counted as balances() counts "remaining"
+    (finished, priced visits only): the Patients list's "Not paid" filter and column (owner, 2026-12-17). Only
+    patients who owe something are in it."""
+    from apps.visits.models import Visit
+
+    from .services import visit_money
+
+    out = defaultdict(lambda: defaultdict(lambda: ZERO))
+    visits = (Visit.objects.filter(person_id__in=person_ids, status=Visit.Status.DONE)
+              .exclude(pricing=Visit.Pricing.AWAITING).select_related("quotation_version")
+              .prefetch_related("items", "payments", "credit_uses"))
+    for visit in visits:
+        left = visit_money(visit)["remaining"]
+        if left:
+            out[visit.person_id][visit.amount_currency] += left
+    return {pk: dict(per) for pk, per in out.items()}
+
+
 def rate(source, target):
     """Units of `target` for 1 unit of `source` from the clinic's rate list, or None when it is not known."""
     if source == target:

@@ -57,6 +57,17 @@
       {% if billing == "due" %}<div class="card warn small" role="note">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription runs until {{ d }}: please renew it.{% endblocktranslate %}</div>
       {% elif billing == "overdue" %}<div class="card warn small" role="alert">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription has ended. On {{ d }} this copy will be paused: it can still be read, but nothing new can be saved.{% endblocktranslate %}</div>
       {% elif billing == "paused" %}<div class="error" role="alert">{% translate "Kartela is paused. You can view existing patients." %}</div>{% endif %}
+      {% if package_news %}<div class="pkg-news" role="dialog" aria-modal="true" aria-labelledby="pkg-news-title">
+        <form method="post" action="{% url 'core:package_seen' %}" class="pkg-news-card">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <span class="pkg-news-mark">{% include "partials/kartela_mark.html" %}</span>
+          <h2 id="pkg-news-title">{% blocktranslate with plan=package_news.plan %}Your Kartela plan is now {{ plan }}{% endblocktranslate %}</h2>
+          <p>Klinika{% if package_news.modules %}, {{ package_news.modules|join:", " }}{% endif %}</p>
+          <p class="muted small">{% if package_news.state == "pilot" or package_news.state == "trial" %}{% translate "free, nothing is charged" %}{% else %}€{{ package_news.price }} {% translate "a month" %}{% endif %}.
+            {% translate "The new parts are in the menu now. Settings shows the plan any time." %}</p>
+          <button class="btn primary" type="submit">OK</button>
+        </form>
+      </div>{% endif %}
       {% if page_help %}<details class="page-help no-print"><summary aria-label="{% translate 'Help' %}">?</summary><p>{{ page_help }}</p></details>{% endif %}
       {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block content %}{% endblock %}

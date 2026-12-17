@@ -54,12 +54,8 @@ def test_a2_k04_the_same_payment_sent_twice_is_saved_once_two_real_ones_both_cou
     data = {"way": "items", f"price_{item.pk}": "10000", "method": "cash", "paid": "3000", "action": "pay",
             "request_key": "k-1"}
     url = reverse("clinic:price", args=[visit.pk])
-    check = staff.post(url, data).content.decode()  # F1c review: Check first, then Save what was checked
-    review = check.split('name="review" value="')[1].split('"')[0]
-    assert Payment.objects.count() == 0
-    saved = {**data, "review": review, "action": "save_payment"}
-    assert staff.post(url, saved).status_code == 302
-    assert staff.post(url, saved).status_code == 302  # the answer was lost and the phone sent it again
+    assert staff.post(url, data).status_code == 302  # one press saves it (owner, 2026-12-17)
+    assert staff.post(url, data).status_code == 302  # the answer was lost and the phone sent it again
     assert Payment.objects.count() == 1
     warned = save(staff, url, {**data, "request_key": "k-2"})  # a second, real payment of the same amount: asked first (F1c)
     assert warned.status_code == 200 and Payment.objects.count() == 1

@@ -1,5 +1,5 @@
 {% load i18n %}<div class="field">
-  <span class="k-label">{{ label|default:field.label|capfirst }}</span>
+  {% if not bare %}<span class="k-label">{{ label|default:field.label|capfirst }}</span>{% endif %}
   <div class="k-seg" role="radiogroup" aria-label="{{ label|default:field.label|capfirst }}">
     {% for radio in field %}<label class="k-seg-opt">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
   </div>

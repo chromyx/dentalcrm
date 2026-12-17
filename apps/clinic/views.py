@@ -35,7 +35,7 @@ from apps.quotations.pdf import _logo_data_uri
 from apps.quotations.templatetags.money import format_money
 from apps.visits.models import Visit
 
-from . import hours, services, to_check
+from . import services, to_check
 from .forms import (EXTRAS, BaseDoctorFormSet, DoctorForm, LabMailboxForm, MessagingForm, PatientForm, PayDebtsForm, PriceForm, ReceiptForm,
                     RegisterForm, WhatsAppForm, extra_rows, posted, posted_amounts, posted_extras, treatment_rows)
 from .models import (Doctor, LabMailbox, LabMessage, Message, MessagingSettings, Receipt, WhatsAppMessage,
@@ -77,9 +77,6 @@ def home(request):
     return render(request, "clinic/home.html", {"q": q, "found": found, "receipts": receipts, "appointments": appointments,
                                                 "reminders": reminders, "nav_active": "clinic", "rate": rate,
                                                 "rate_old": rate_old, "lab": lab, "awaiting": awaiting,
-                                                "doctor_requests": hours.waiting(request).count() + hours.to_tell(request).count(),
-                                                "message_problems": visible_people(request, Message.objects.filter(
-                                                    status__in=["failed", "unknown"]), "person__").count(),
                                                 "to_check": len(to_check.rows(request)) if is_admin(request.user) else None})
 
 
@@ -237,9 +234,9 @@ def visit_new(request, person_pk):
 
 
 def price(request, pk):
-    """Calculate the total (Klinika v2): a price for each treatment or one total for the visit, other costs, the final
-    total (the rest is the discount) or free, then the payment: all, part, or later with a date. A confirmed total is
-    changed only by an administrator; everyone can take a payment."""
+    """Calculate the total (Klinika v2): a price for each treatment or one total for the visit, other costs (preventiv
+    patients only), or free, then the payment: all, part, or later with a date, saved with the one button. A confirmed
+    total is changed only by an administrator; everyone can take a payment."""
     from apps.finance.services import visit_money
     from apps.people.access import is_admin
     from apps.visits.services import _list_price
@@ -248,16 +245,18 @@ def price(request, pk):
     check(request, visit.person)
     can_price = not visit.is_priced or is_admin(request.user)
     items = [i for i in visit.items.all() if not i.is_extra]
+    # owner, 2026-12-17: taxi, food, hotel… only for patients who came through a preventiv (and visits that have them)
+    with_extras = (visit.quotation_version_id is not None or visit.person.quotations.exists()
+                   or any(i.is_extra for i in visit.items.all()))
     workers = sorted({i.done_by for i in items if i.done_by is not None}, key=lambda d: (d.order, d.name))
     initial = {"way": "agreed" if visit.agreed_total is not None else "items", "agreed_total": visit.agreed_total,
-               "free": visit.pricing == Visit.Pricing.FREE,
-               "final_total": visit.total if visit.discount else None}
+               "free": visit.pricing == Visit.Pricing.FREE}
     form = PriceForm(request.POST or None, initial=initial)
     check_ = None
     if request.method == "POST":
         prices, wrong = posted_amounts(request.POST, "price_", [i.pk for i in items])
         shares, wrong_shares = posted_amounts(request.POST, "share_", [d.pk for d in workers])
-        extras, extra_errors = extra_rows(request.POST)
+        extras, extra_errors = extra_rows(request.POST) if with_extras else (None, [])
         errors = extra_errors + ([_("A price must be a number from 0, with at most 2 decimals.")] if wrong or wrong_shares else [])
         if form.is_valid() and not errors:
             data, agreed = form.cleaned_data, form.cleaned_data["way"] == "agreed"
@@ -267,7 +266,7 @@ def price(request, pk):
                 return services.price_and_pay(
                     visit, reprice=can_price, free=data["free"], prices={} if agreed else prices,
                     agreed_total=data["agreed_total"] if agreed else None,
-                    shares={d: shares.get(d.pk) for d in workers}, extras=extras, final_total=data["final_total"],
+                    shares={d: shares.get(d.pk) for d in workers}, extras=extras,
                     paid=data["paid"] if take else None, method=data["method"], pay_by=data["pay_by"],
                     request_key=request.POST.get("request_key", "")[:60] or None, **more)
 
@@ -297,7 +296,7 @@ def price(request, pk):
     return render(request, "clinic/price.html", {
         "visit": visit, "form": form, "rows": rows, "workers": [(d, request.POST.get(f"share_{d.pk}", next(
             (s.amount for s in visit.doctor_shares.all() if s.doctor_id == d.pk), ""))) for d in workers],
-        "extras": EXTRAS, "posted_extras": posted_extras(request.POST) if request.method == "POST" else extra_items,
+        "extras": EXTRAS if with_extras else None, "posted_extras": posted_extras(request.POST) if request.method == "POST" else extra_items,
         "vm": visit_money(visit), "can_price": can_price, "nav_active": "clinic",
         "request_key": request.POST.get("request_key", "")[:60] or uuid.uuid4().hex, "check": check_,
         "method_label": _method_label(form)})
@@ -353,11 +352,11 @@ NOT_REVIEWED = {"csrfmiddlewaretoken", "review", "action", "second"}
 
 
 def _checked_payment(request, person, run):
-    """Klinika's payments in two steps (F1c review): Check runs the payment and undoes it (run(dry_run=True)) to show
-    what Save will post; Save posts only what was checked: every value of the page, the patient and the day, signed
-    with the checked plan, which the service compares again under its locks (run(expect=plan)). A look-alike of the
-    last 10 minutes needs the "second payment" box, bound to these very lines. Returns (what Save made, or None;
-    the check to show, or None after an error)."""
+    """Klinika's payments in one press (owner, 2026-12-17): the payment is run and undone first (run(dry_run=True)),
+    then posted at once with that plan, compared again under the service's locks (run(expect=plan)). Only a look-alike
+    of the last 10 minutes stops at the check (F1c review): Save then posts exactly what was checked, signed with the
+    page's values, the patient and the day, and needs the "second payment" box bound to these very lines. Returns
+    (what was saved, or None; the check to show, or None after an error)."""
     values = {"person": person.pk, "day": timezone.localdate().isoformat(),
               "post": sorted([k, request.POST.getlist(k)] for k in request.POST if k not in NOT_REVIEWED)}
     shown = set()
@@ -367,7 +366,20 @@ def _checked_payment(request, person, run):
             shown.add(text)
             messages.error(request, text)
 
-    if request.POST.get("action") == SAVE_PAYMENT:
+    if request.POST.get("action") != SAVE_PAYMENT:
+        try:
+            first = run(dry_run=True)
+        except ValidationError as exc:
+            say(exc)
+            return None, None
+        if not isinstance(first, dict):  # the same press again (an answer was lost): already saved, nothing new
+            return first, None
+        if not first["duplicate"]:
+            try:
+                return run(expect=first["plan"]), None
+            except ValidationError as exc:  # changed or a look-alike in between: nothing saved, the check below
+                say(exc)
+    else:
         try:
             reviewed = signing.loads(request.POST.get("review", ""), salt=REVIEW_SALT, max_age=REVIEW_SECONDS)
         except signing.BadSignature:
@@ -773,7 +785,6 @@ def messages_page(request):
     config = MessagingSettings.get()
     return render(request, "clinic/messages.html", {
         "rows": rows, "counts": counts, "show": show, "config": config, "live": settings.MESSAGES_LIVE,
-        "reply_count": visible_replies(request).filter(reviewed_at__isnull=True).count(),
         "nav_active": "clinic"})
 
 

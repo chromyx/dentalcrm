@@ -21,7 +21,7 @@ from django.utils.text import slugify
 FILL = "FILL-IN"
 
 
-KARTELA_DOMAIN = "kartela.al"  # every clinic at <short name>.kartela.al (docs/KARTELA_RUNDOWN.md); DNS: *.kartela.al → server
+KARTELA_DOMAIN = settings.KARTELA_DOMAIN  # every clinic at <short name>.<domain> (docs/KARTELA_RUNDOWN.md); DNS: *.<domain> → server
 
 
 def env_lines(slug, domain, owner):
