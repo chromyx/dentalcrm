@@ -186,8 +186,13 @@ def fetch(clinic):
         result = decorate(_call(clinic, "/kartela/status/"))
         owners = result.pop("owner_logins", {})
         key = decrypt(clinic.token_encrypted)
-        expected = owner_reference(clinic.admin_username or "owner", key)
-        result["owner_login"] = owners.get(expected) if key and isinstance(owners, dict) else None
+        if not (key and isinstance(owners, dict)):
+            result["owner_login"] = None
+        elif clinic.admin_username:
+            result["owner_login"] = owners.get(owner_reference(clinic.admin_username, key))
+        else:  # added before the owner's name was asked (DREAM): any Owner of that copy counts
+            # one copy's ISO times share one offset, so the latest is the largest string
+            result["owner_login"] = max((v for v in owners.values() if isinstance(v, str)), default=None)
         result["applied"] = bool(clinic.plan and clinic.config_version
                                  and result.get("plan") == clinic.plan
                                  and result.get("config_version") == clinic.config_version
@@ -221,10 +226,14 @@ def decorate(status):
     for key in ("paid_until", "billing_date", "trial_until", "pilot_review_on"):
         if key in status:  # S1: a missing field stays missing (not read as an explicit "none")
             status[key] = date.fromisoformat(status[key]) if status[key] else None
-    if status.get("last_login"):
-        from datetime import datetime
+    from datetime import datetime
 
+    if status.get("last_login"):
         status["last_login"] = datetime.fromisoformat(status["last_login"])
+    try:  # for the page only: readiness() reads the text of last_backup itself
+        status["backup_at"] = datetime.fromisoformat(status["last_backup"]) if status.get("last_backup") else None
+    except (TypeError, ValueError):
+        status["backup_at"] = None
     return status
 
 
@@ -256,10 +265,11 @@ def push_trial(clinic, value):
 
 
 def push_pilot(clinic, free, review, **also):
-    """Set a clinic's free pilot and review date (with `also`: its paid-until date in the same step). ControlError
-    unless the copy repeats exactly what was sent; an older copy that does not know pilots refuses or answers without."""
+    """Set a clinic's free pilot and review date (with `also`: its paid-until and trial dates in the same step, None
+    clears one). ControlError unless the copy repeats exactly what was sent; an older copy that does not know pilots
+    refuses or answers without."""
     sent = {"free_pilot": free, "pilot_review_on": review.isoformat() if review else None,
-            **{k: v.isoformat() for k, v in also.items()}}
+            **{k: v.isoformat() if v else None for k, v in also.items()}}
     answer = _call(clinic, "/kartela/paid-until/", {**{k: v or "" for k, v in sent.items()}, "free_pilot": "1" if free else "0"})
     if not isinstance(answer, dict) or any(answer.get(k, "missing") != v for k, v in sent.items()):
         raise ControlError("the copy did not confirm the pilot")
@@ -316,7 +326,7 @@ class PlatformBoundary:
             raise Http404
         if name in {"core:home", "clinic:home"} and request.method == "GET":
             return redirect("core:clinics")
-        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_paid_until", "core:clinic_package", "core:clinic_pilot",
+        if name not in {"core:clinics", "core:clinic_archive", "core:clinic_billing", "core:clinic_package",
                         "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps",
                         "core:clinic_provisioned", "core:clinic_identity"}:
             raise Http404

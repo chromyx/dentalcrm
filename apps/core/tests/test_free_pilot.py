@@ -1,6 +1,7 @@
-"""Free pilot per clinic (owner, 2026-12-16): free until the operator starts charging that very clinic; the review date
-never charges, warns or pauses; panel and copy agree; every other clinic keeps its paid and trial rules. Synthetic
-clinics; the "clinic's copy" is this test site."""
+"""Free per clinic (owner, 2026-12-16; 2026-12-17: a trial and a pilot are the same thing). On the panel a clinic is
+free with no end date, free until a date, paid until a date, or must pay now (grace starts today, no waiting for
+midnight); panel and copy agree; every other clinic keeps its own rules. Synthetic clinics; the "clinic's copy" is
+this test site."""
 
 from datetime import date, timedelta
 
@@ -25,7 +26,7 @@ COPY = reverse("core:control_paid_until")
 
 
 def setting(client, clinic, **data):
-    return client.post(reverse("core:clinic_pilot", args=[clinic.pk]), data, follow=True).content.decode()
+    return client.post(reverse("core:clinic_billing", args=[clinic.pk]), data, follow=True).content.decode()
 
 
 def copy():
@@ -58,26 +59,28 @@ def test_only_the_key_sets_it_and_the_clinics_own_users_cannot(client, django_us
     assert client.post(COPY, {"free_pilot": "1"}).status_code == 404 and not Subscription.objects.exists()
 
 
-def test_the_owner_sees_free_pilot_not_a_price(client, django_user_model, settings):
+def test_the_owner_sees_free_not_a_price(client, django_user_model, settings):
     settings.KARTELA_PLAN, settings.KARTELA_CONFIG_VERSION = "pro", 1
     client.force_login(django_user_model.objects.create_superuser("owner", password="x" * 12))
     page = reverse("core:settings")
     assert "79" in client.get(page).content.decode().split("kartela-plan")[1][:400]
     control.set_paid_until(None, pilot=(True, PAST))
     shown = client.get(page).content.decode().split("kartela-plan")[1][:400]
-    assert "free pilot, nothing is charged" in shown and "79" not in shown
+    assert "free, nothing is charged" in shown and "79" not in shown
+    control.set_paid_until(None, trial=FUTURE, pilot=(False, None))  # free until a date: the same words
+    shown = client.get(page).content.decode().split("kartela-plan")[1][:600]
+    assert "free, nothing is charged" in shown and "79" not in shown and f"Free until {FUTURE:%d.%m.%Y}" in shown
 
 
 # ---------- the operator's panel ----------
 
-def test_setup_with_a_free_pilot_reaches_the_copy_and_agrees(client, operator, network):
+def test_a_new_clinic_free_with_no_end_reaches_the_copy_and_agrees(client, operator, network):
     url = reverse("core:clinic_new")
-    base = {**NEW, "domain": "smile.kartela.al", "trial_days": "0", "control_key": KEY}
-    assert "not both" in client.post(url, {**base, "free_pilot": "on", "trial_days": "14"}).content.decode()
-    assert "belongs to a free pilot" in client.post(url, {**base, "pilot_review_on": str(FUTURE)}).content.decode()
+    base = {**NEW, "domain": "smile.kartela.al", "free_until": "", "control_key": KEY}
+    assert "has not passed" in client.post(url, {**base, "free_until": str(PAST)}).content.decode()
     assert not ManagedClinic.objects.exists()
     network["online"] = False
-    client.post(url, {**base, "free_pilot": "on", "pilot_review_on": str(FUTURE)})
+    client.post(url, {**base, "free_pilot": "on"})
     clinic = ManagedClinic.objects.get()
     assert clinic.free_pilot and clinic.pilot_pending and not clinic.trial_until
     plans.retry_pending()
@@ -86,53 +89,89 @@ def test_setup_with_a_free_pilot_reaches_the_copy_and_agrees(client, operator, n
     network["online"] = True
     plans.retry_pending(timezone.now() + timedelta(hours=7))
     clinic.refresh_from_db()
-    assert not clinic.pilot_pending and (copy().free_pilot, copy().pilot_review_on) == (True, FUTURE)
-    assert readiness(clinic, control.fetch(clinic))["pilot_ok"]
-    Subscription.objects.update(pilot_review_on=PAST)  # the two no longer say the same
-    assert not readiness(clinic, control.fetch(clinic))["pilot_ok"]
-    assert "says something else about the pilot" in client.get(reverse("core:clinics")).content.decode()
+    assert not clinic.pilot_pending and (copy().free_pilot, copy().pilot_review_on) == (True, None)
+    assert readiness(clinic, control.fetch(clinic))["free_ok"]
+    Subscription.objects.update(free_pilot=False)  # the two no longer say the same
+    assert not readiness(clinic, control.fetch(clinic))["free_ok"]
+    assert "says something else about free or paid" in client.get(reverse("core:clinics")).content.decode()
 
 
-def test_edit_expired_review_and_start_charging_only_on_purpose(client, operator, network):
+def test_a_new_clinic_free_until_a_date_is_a_trial_not_a_pilot(client, operator):
+    client.post(reverse("core:clinic_new"), {**NEW, "slug": "beta", "free_until": str(FUTURE), "free_pilot": "on"})
+    clinic = ManagedClinic.objects.get()
+    assert clinic.trial_until == FUTURE and clinic.trial_pending and not clinic.free_pilot and not clinic.pilot_pending
+
+
+def test_free_then_free_until_then_paid_then_must_pay_now(client, operator, network):
     clinic = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
-    assert "is a free pilot" in setting(client, clinic, pilot_review_on=str(PAST))
-    control.set_paid_until(PAST, trial=PAST)  # both ran out long ago (set after: this site is panel and copy in one)
-    page = client.get(reverse("core:clinics")).content.decode()
-    assert "nothing changed by itself" in page and state() == ("pilot", PAST)
-    assert "Choose a date" in setting(client, clinic, pilot_review_on="x")
+    ran_out = TODAY - timedelta(days=3)  # old dates that ran out (in grace: "paused" would close this site, the panel too)
+    control.set_paid_until(ran_out, trial=ran_out)
+    assert "is free, with no end date" in setting(client, clinic, action="free", free_until="")
+    assert state() == ("pilot", None) and copy().trial_until is None
+    assert "Free, no end date" in client.get(reverse("core:clinics")).content.decode()
 
-    for data in ({"paid_until": str(FUTURE)}, {"confirm": "yes"}, {"confirm": "yes", "paid_until": str(PAST)}):
-        assert "tick the box" in setting(client, clinic, action="charge", **data)
-    network["online"] = False
-    assert "stays a free pilot" in setting(client, clinic, action="charge", confirm="yes", paid_until=str(FUTURE))
+    assert "is free until" in setting(client, clinic, action="free", free_until=str(FUTURE))
     clinic.refresh_from_db()
-    assert clinic.free_pilot and not clinic.pilot_pending
+    assert (clinic.free_pilot, clinic.trial_until, clinic.trial_pending) == (False, FUTURE, False)
+    assert state() == ("trial", FUTURE) and not copy().free_pilot
+    assert state(FUTURE + timedelta(days=1))[0] == "grace"  # after the free days it must pay, by itself
+
+    for data, words in (({"action": "free", "free_until": "x"}, "Choose a date"),
+                        ({"action": "free", "free_until": str(PAST)}, "has not passed"),
+                        ({"action": "paid", "paid_until": ""}, "Choose a date"),
+                        ({"action": "due"}, "tick the box"), ({"action": "other"}, "Choose a date")):
+        assert words in setting(client, clinic, **data)
+    assert state() == ("trial", FUTURE)
+
+    network["online"] = False
+    assert "did not confirm, nothing changed" in setting(client, clinic, action="paid", paid_until=str(FUTURE))
     network["online"] = True
     plans.retry_pending(timezone.now() + timedelta(days=2))
-    assert state()[0] == "pilot"  # an end that did not arrive is never tried again by itself
-
-    assert "charging starts" in setting(client, clinic, action="charge", confirm="yes", paid_until=str(FUTURE))
     clinic.refresh_from_db()
-    assert not clinic.free_pilot and state() == ("paid", FUTURE)  # the old expired dates did not pause it for a moment
-    assert state(FUTURE + timedelta(days=15))[0] == "paused"  # the usual rules from here on
+    assert clinic.trial_until == FUTURE and state() == ("trial", FUTURE)  # nothing was half done or tried again
+
+    later = FUTURE + timedelta(days=30)
+    assert f"paid until {later:%d.%m.%Y}" in setting(client, clinic, action="paid", paid_until=str(later))
+    clinic.refresh_from_db()
+    assert clinic.trial_until is None and copy().trial_until is None and state() == ("paid", later)
+
+    page = setting(client, clinic, action="due", confirm="yes")
+    yesterday = TODAY - timedelta(days=1)
+    grace = yesterday + timedelta(days=14)
+    assert f"must pay now. Grace until {grace:%d.%m.%Y}" in page
+    assert copy().paid_until == yesterday and state() == ("grace", grace) and status() == ("overdue", grace)
+    assert state(grace + timedelta(days=1))[0] == "paused"
+    page = client.get(reverse("core:clinics")).content.decode()
+    assert f"Must pay: grace until {grace:%d.%m.%Y}" in page and 'value="due"' not in page  # pressed once is enough
+
+
+def test_must_pay_now_ends_a_free_pilot_at_once(client, operator, network):
+    clinic = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
+    setting(client, clinic, action="free", free_until="")
+    assert state()[0] == "pilot"
+    setting(client, clinic, action="due", confirm="yes")
+    clinic.refresh_from_db()
+    assert not clinic.free_pilot and not copy().free_pilot and state()[0] == "grace"
     changes = AuditLog.objects.filter(content_type__model="managedclinic", changes__has_key="free_pilot", user=operator)
     assert [c.changes["free_pilot"] for c in changes.order_by("pk")] == [[False, True], [True, False]]
 
 
-def test_two_clinics_one_free_one_paying(client, operator, network):
+def test_two_clinics_one_free_one_offline(client, operator, network):
     smile = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
     other = control.add_clinic("Denta", "https://denta.kartela.al", "d" * 43, "klinika")  # offline in this test
     other.trial_until = PAST
     other.save()
-    setting(client, smile, pilot_review_on="")
+    setting(client, smile, action="free", free_until="")
     other.refresh_from_db()
     assert copy().free_pilot and not other.free_pilot and not other.pilot_pending and other.trial_until == PAST
-    page = setting(client, other, pilot_review_on=str(FUTURE))
-    assert "did not take the free pilot yet" in page and copy().pilot_review_on is None  # nothing reached Smile
+    page = setting(client, other, action="free", free_until="")
+    assert "did not take it yet, it is sent again by itself" in page and copy().trial_until is None
+    other.refresh_from_db()
+    assert other.free_pilot and other.pilot_pending and other.trial_pending and other.trial_until is None
     smile.refresh_from_db()
-    assert smile.free_pilot and smile.pilot_review_on is None
+    assert smile.free_pilot and not smile.pilot_pending
     page = client.get(reverse("core:clinics")).content.decode()
-    assert page.count('data-pilot="on"') == 2
+    assert 'data-billing="pilot"' in page and 'data-billing="unknown"' in page
 
 
 def test_an_older_copy_that_does_not_know_pilots_still_gets_its_package(client, operator, network, monkeypatch):
@@ -153,23 +192,24 @@ def test_an_older_copy_that_does_not_know_pilots_still_gets_its_package(client, 
 
 def test_only_the_operator_changes_it(client, operator, django_user_model):
     clinic = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
-    url = reverse("core:clinic_pilot", args=[clinic.pk])
+    url = reverse("core:clinic_billing", args=[clinic.pk])
     assert client.get(url).status_code == 405
     for user in (None, django_user_model.objects.create_superuser("boss", password="x" * 12),
                  django_user_model.objects.create_user("desk", password="x" * 12)):
         visitor = Client()
         if user:
             visitor.force_login(user)
-        assert visitor.post(url, {}).status_code in (302, 404)
+        assert visitor.post(url, {"action": "free"}).status_code in (302, 404)
     control.archive_clinic(clinic)
-    assert client.post(url, {}).status_code == 404
+    assert client.post(url, {"action": "free"}).status_code == 404
     clinic.refresh_from_db()
     assert not clinic.free_pilot
 
 
-def test_a_replaced_installation_takes_no_pilot_change(client, operator, network):
+def test_a_replaced_installation_takes_no_change(client, operator, network):
     clinic = control.add_clinic("Smile", ONLINE_HOST, KEY, "klinika")
     ManagedClinic.objects.filter(pk=clinic.pk).update(installation_id="another", free_pilot=True)
-    for data in ({"pilot_review_on": str(FUTURE)}, {"action": "charge", "confirm": "yes", "paid_until": str(FUTURE)}):
+    for data in ({"action": "free", "free_until": ""}, {"action": "paid", "paid_until": str(FUTURE)},
+                 {"action": "due", "confirm": "yes"}):
         assert "does not match" in setting(client, clinic, **data)
     assert not Subscription.objects.exists()

@@ -246,3 +246,31 @@ def test_the_onboarding_pages_are_the_operators_only(client, django_user_model, 
 @pytest.mark.parametrize("state", [[], {"state": "paid"}])
 def test_malformed_billing_cannot_crash_the_operator_page_or_mark_ready(state):
     assert readiness(_clinic(), _answer(billing_state=state))["stage"] == "verified"
+
+
+def _provision_and_confirm(client, clinic):
+    client.post(reverse("core:clinic_provisioned", args=[clinic.pk]))
+    client.post(reverse("core:clinic_identity", args=[clinic.pk]), {"seen": _steps(client, clinic).context["seen"]})
+
+
+def test_a_clinic_added_without_an_owner_name_counts_any_owner_login(client, smile):
+    """DREAM was added before "New clinic" asked for the owner's login name: any Owner of its copy counts."""
+    smile.admin_username = ""
+    smile.save(update_fields=["admin_username"])
+    _provision_and_confirm(client, smile)
+    _owner_logs_in_and_backup_runs()  # an Owner with a name the panel never heard of
+    assert _stage(client, smile) == "ready"
+    smile.admin_username = "someone_else_synthetic"  # a name was given: only that very owner counts
+    smile.save(update_fields=["admin_username"])
+    assert _stage(client, smile) == "verified"
+
+
+def test_the_steps_done_by_hand_tick_themselves(client, smile):
+    page = _steps(client, smile)
+    assert not any(done for _label, done in page.context["steps"]["manual"]) and 'data-manual="open"' in page.content.decode()
+    _provision_and_confirm(client, smile)
+    manual = _steps(client, smile).context["steps"]["manual"]
+    assert [done for _label, done in manual[:5]] == [True] * 5 and manual[5][1] is False  # installed, no login yet
+    _owner_logs_in_and_backup_runs()
+    page = _steps(client, smile)
+    assert page.context["steps"]["manual_done"] and 'data-manual="done"' in page.content.decode()

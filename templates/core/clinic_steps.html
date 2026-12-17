@@ -35,9 +35,10 @@
   {% if clinic.last_sync_error %}<p class="small" style="color:var(--danger)">{% translate "Last try" %}: {{ clinic.last_sync_error }}</p>{% endif %}
 </section>
 
-<section class="card">
-  <h2 style="margin-top:0">{% translate "To do by hand, in this order" %}</h2>
-  <ol>{% for label in steps.manual %}<li>{{ label }}</li>{% endfor %}</ol>
+<section class="card" data-manual="{{ steps.manual_done|yesno:'done,open' }}">
+  {% if steps.manual_done %}<details><summary><strong>✓ {% translate "Done by hand" %}</strong></summary>{% else %}<h2 style="margin-top:0">{% translate "To do by hand, in this order" %}</h2>{% endif %}
+  <ol>{% for label, done in steps.manual %}<li>{% if done %}✓{% elif done == None %}·{% else %}✗{% endif %} {{ label }}{% if done == None %} <span class="muted small">({% translate "the panel cannot see it: check it yourself" %})</span>{% endif %}</li>{% endfor %}</ol>
+  {% if steps.manual_done %}</details>{% endif %}
 </section>
 
 <section class="card">

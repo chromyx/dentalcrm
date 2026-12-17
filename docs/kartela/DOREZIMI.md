@@ -2444,3 +2444,24 @@ provat `apps/core/tests/test_features.py`, `test_package_concurrency.py`, `e2e/t
 
 **Mbeten:** `EMAIL_URL` është ende `consolemail://`. Rikthimi i fjalëkalimit nga administratori dhe verifikimi i
 e-mailit: PR #3 drejt `main` (Claude), pa bashkim dhe pa publikim, pret pronarin.
+
+---
+
+## Faqja e klinikave · 17 dhjetor 2026 (Claude, me kërkesë të pronarit)
+
+Pronari: "prova është e njëjtë me pilotin", një buton që klinika të paguajë menjëherë (pa pritur mesnatën), faqja
+Kartela clinics më e pastër dhe rregullimi i faqes së Hapave.
+
+| Fusha | Vlera |
+|---|---|
+| Ndryshimi | Një kuti **Pagesa** për çdo klinikë (`core:clinic_billing`, zëvendëson `clinic_paid_until` dhe `clinic_pilot`): falas pa datë mbarimi (pilot, provohet sërish vetë), falas deri më një datë (prova), paguar deri më një datë, ose **Duhet të paguajë tani** (paguar deri dje: toleranca fillon sot; kërkon shenjën). Tre të fundit fshijnë pilotin dhe çdo datë të vjetër prove me një thirrje (`plans.end_pilot`), vetëm kur kopja përgjigjet. |
+| Klinikë e re | "Falas" + "Falas deri më" (opsionale) në vend të ditëve të provës dhe datës së rishikimit. |
+| Hapat | Hapat me dorë shënohen vetë nga përgjigjja e kopjes dhe palosen kur mbarojnë. Klinika pa emër pronari në panel (DREAM) pranon hyrjen e çdo Pronari (`control.fetch`). |
+| Migrimet | asnjë (fushat `pilot_review_on` mbeten, pa përdorim në faqe) |
+| Protokolli | i pandryshuar: kopja e DREAM punon me panelin e ri pa Redeploy; vetëm kopja e operatorit ka nevojë për Redeploy |
+| Testet | `apps/core/tests/test_free_pilot.py`, `test_s1_onboarding.py`, `test_control.py`, `test_p2f.py`; e2e `e2e/test_free_pilot.py`, `e2e/test_s1_operator.py` |
+| Kthimi pas | kodi i mëparshëm; asgjë në bazën e të dhënave |
+
+**Mangësi:** e2e nuk u ekzekutua në këtë seancë. Pas Redeploy, DREAM ka ende datën e vjetër të provës 15.01.2027:
+"Vendos datën" ose "Duhet të paguajë tani" e fshin.
+

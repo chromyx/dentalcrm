@@ -3098,6 +3098,40 @@ SQ.update({  # clinic feature switches (step 02, 2026-12-16)
     'Settings → Features: the Owner switches off what the clinic does not use (quotations, leads, campaigns, Meta, travel). Nothing is deleted.': 'Cilësimet → Funksionet: Pronari fik çfarë klinika nuk përdor (preventivat, leadet, fushatat, Meta, udhëtimet). Asgjë nuk fshihet.',
 })
 
+SQ.update({  # one 'free' idea, pay now, cleaner clinics page (Claude, 2026-12-17)
+    'Nothing is charged. With no end date it stays free until you change it.': 'Nuk paguhet asgjë. Pa datë mbarimi mbetet falas derisa ta ndryshoni.',
+    'Free until': 'Falas deri më',
+    'Optional. After this day the clinic must pay: a reminder, the grace days, then a pause.': 'Opsionale. Pas kësaj dite klinika duhet të paguajë: një kujtesë, ditët e tolerancës, pastaj pezullimi.',
+    'Choose a date that has not passed.': 'Zgjidhni një datë që nuk ka kaluar.',
+    'Free with no end date, delivered to the copy': 'Falas pa datë mbarimi, i dorëzuar te kopja',
+    'Free until %(d)s, delivered to the copy': 'Falas deri më %(d)s, i dorëzuar te kopja',
+    'Free or paying: the copy says the same as the panel': 'Falas apo me pagesë: kopja thotë të njëjtën gjë si paneli',
+    'To ask for payment now, tick the box.': 'Për të kërkuar pagesën tani, shënoni kutinë.',
+    '%(clinic)s did not take it yet, it is sent again by itself: %(reason)s': '%(clinic)s nuk e mori ende, dërgohet sërish vetë: %(reason)s',
+    '%(clinic)s is free, with no end date.': '%(clinic)s është falas, pa datë mbarimi.',
+    '%(clinic)s did not confirm, nothing changed: %(reason)s': '%(clinic)s nuk konfirmoi, asgjë nuk ndryshoi: %(reason)s',
+    '%(clinic)s is free until %(date)s, then it must pay.': '%(clinic)s është falas deri më %(date)s, pastaj duhet të paguajë.',
+    '%(clinic)s must pay now. Grace until %(date)s, then its copy can only be read.': '%(clinic)s duhet të paguajë tani. Tolerancë deri më %(date)s, pastaj kopja e saj vetëm lexohet.',
+    "The panel registers the clinic, makes its control key and sends the package and the free period by itself once the clinic's copy answers. The steps page then lists what is still done by hand. Pressing Create again never makes a second clinic.": 'Paneli e regjistron klinikën, krijon çelësin e saj të kontrollit dhe dërgon vetë paketën dhe periudhën falas sapo kopja e klinikës të përgjigjet. Faqja e hapave tregon pastaj çfarë bëhet ende me dorë. Shtypja përsëri e Krijo nuk krijon kurrë një klinikë të dytë.',
+    'Done by hand': 'Bërë me dorë',
+    'the panel cannot see it: check it yourself': 'paneli nuk e sheh: kontrollojeni vetë',
+    'Every clinic, asked right now. A change reaches the clinic at once, with no Redeploy.': 'Çdo klinikë, e pyetur tani. Një ndryshim arrin te klinika menjëherë, pa Redeploy.',
+    'Free, no end date. Nothing is charged.': 'Falas, pa datë mbarimi. Nuk paguhet asgjë.',
+    'Free until %(d)s, then it must pay.': 'Falas deri më %(d)s, pastaj duhet të paguajë.',
+    'Must pay: grace until %(d)s, then its copy can only be read.': 'Duhet të paguajë: tolerancë deri më %(d)s, pastaj kopja e saj vetëm lexohet.',
+    'Paused: its copy can only be read.': 'E pezulluar: kopja e saj vetëm lexohet.',
+    "The clinic's copy says something else about free or paid. Save it again.": 'Kopja e klinikës thotë tjetër gjë për falas apo pagesë. Ruajeni përsëri.',
+    'empty = no end date': 'bosh = pa datë mbarimi',
+    'Make it free': 'Bëje falas',
+    'Must pay now': 'Duhet të paguajë tani',
+    'The clinic must pay today: its %(n)s grace days start now, with no waiting for midnight. Any free period ends. After the grace days its copy can only be read.': 'Klinika duhet të paguajë sot: %(n)s ditët e saj të tolerancës fillojnë tani, pa pritur mesnatën. Çdo periudhë falas mbaron. Pas ditëve të tolerancës kopja e saj vetëm lexohet.',
+    'Yes, this clinic must pay now': 'Po, kjo klinikë duhet të paguajë tani',
+    'free, nothing is charged': 'falas, nuk paguhet asgjë',
+    'Free until %(d)s.': 'Falas deri më %(d)s.',
+    "You log in with the clinic's Google account. The CRM creates a calendar called “Kartela” in it (or uses it if it exists).": 'Hyni me llogarinë Google të klinikës. CRM krijon aty një kalendar me emrin “Kartela” (ose e përdor nëse ekziston).',
+})
+
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

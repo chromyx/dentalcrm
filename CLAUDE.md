@@ -178,6 +178,16 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+- **2026-12-17 · Clinics page: one "free", must pay now, owner check (Claude, by the owner's ask).** Owner: "trial is
+  the same as pilot", a button so a clinic must pay without waiting for midnight, a cleaner Kartela clinics page, and
+  the Steps fix. Panel: one Payment box per clinic (`core:clinic_billing` replaces `clinic_paid_until`/`clinic_pilot`):
+  free with no end date (pilot, retried by itself), free until a date (trial), paid until a date, or **must pay now**
+  (paid until yesterday: grace starts today; tick required). Each of the last three clears the pilot and any old
+  trial date in one call (`plans.end_pilot`), only while the copy answers. New clinic form: "Free" + optional "Free
+  until" (no more trial days / review date). Steps: hand steps tick themselves from the live answer and fold away
+  when done; a clinic with no owner name on the panel (DREAM) counts any Owner login (`control.fetch`). No migration;
+  the copy's control API is unchanged (only the operator copy needs a Redeploy). Tests in `test_free_pilot.py`,
+  `test_s1_onboarding.py`, e2e `test_free_pilot.py`. Details in docs/kartela/DOREZIMI.md.
 - **2026-12-17 (Kartela launch, Claude, sole writer by the owner's hand-over)** — Checked `codex/kartela-launch`
   `f4a6a35`: fast-forward from `main` `8e0714f`, 45 new migrations, no Paddle code; `core 0029` clears seed data only on
   an empty non-DREAM copy. Manual backup #61 and its restore test passed (RestoreTest #10: 66 tables, 5,335 files); #59

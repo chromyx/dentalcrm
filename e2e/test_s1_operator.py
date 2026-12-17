@@ -22,7 +22,7 @@ def test_operator_readiness(live_server, page, errors, client, settings, smile, 
     page.goto(live_server.url + reverse("core:clinics"))
     panel = page.locator("[data-pilot-workload]")
     panel.locator("summary").click()
-    expect(panel).to_contain_text("Appointments in the next 7 days · 0")
+    expect(panel).to_contain_text("Appointments in the next 7 days: 0")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     page.goto(live_server.url + reverse("core:clinic_steps", args=[smile.pk]))
     network["online"] = False

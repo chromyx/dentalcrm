@@ -38,12 +38,11 @@ class NewClinicForm(forms.Form):
     plan = forms.ChoiceField(label=_("Requested plan"), choices=[("klinika", "Klinika · €39"), ("pro", "Pro · €79")])
     price = forms.DecimalField(label=_("Manual monthly price in EUR"), decimal_places=2, max_digits=8,
                                min_value=Decimal("0"), required=False)
-    trial_days = forms.IntegerField(label=_("Free trial (days)"), min_value=0, max_value=90, initial=0)
-    free_pilot = forms.BooleanField(label=_("Free pilot"), required=False,
-                                    help_text=_("Free until you start charging this clinic yourself. No date pauses it."))
-    pilot_review_on = forms.DateField(label=_("Pilot review date"), required=False,
-                                      widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-                                      help_text=_("Optional: a reminder for you. It never charges or pauses the clinic."))
+    free_pilot = forms.BooleanField(label=_("Free"), required=False,
+                                    help_text=_("Nothing is charged. With no end date it stays free until you change it."))
+    free_until = forms.DateField(label=_("Free until"), required=False,
+                                 widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                                 help_text=_("Optional. After this day the clinic must pay: a reminder, the grace days, then a pause."))
     control_key = forms.CharField(label=_("Control key"), required=False, widget=forms.PasswordInput,
                                   help_text=_("Empty = the panel makes one. Or paste KARTELA_CONTROL_KEY from new_clinic."))
 
@@ -66,11 +65,8 @@ class NewClinicForm(forms.Form):
         data = super().clean()
         if self.errors:
             return data
-        if data["free_pilot"] and data["trial_days"]:
-            self.add_error("trial_days", _("Choose a free pilot or a trial that ends, not both."))
-            return data
-        if data["pilot_review_on"] and not data["free_pilot"]:
-            self.add_error("pilot_review_on", _("A review date belongs to a free pilot."))
+        if data["free_until"] and data["free_until"] < timezone.localdate():
+            self.add_error("free_until", _("Choose a date that has not passed."))
             return data
         domain = (data["domain"].strip().lower() or f"{data['slug']}.{KARTELA_DOMAIN}").removeprefix("https://").rstrip("/")
         url = f"https://{domain}"
@@ -107,19 +103,21 @@ def create(data):
 def _new(data):
     from .secrets import encrypt
 
-    trial = timezone.localdate() + timedelta(days=data["trial_days"]) if data["trial_days"] else None
+    trial = data["free_until"]  # free until a date = a trial; free with no date = a pilot (owner, 2026-12-17: the same)
+    free = data["free_pilot"] and not trial
     return ManagedClinic.objects.create(
         name=data["name"].strip(), url=data["url"], slug=data["slug"],
         token_encrypted=encrypt(data["control_key"] or secrets.token_urlsafe(32)),
         plan=data["plan"], module_overrides=data["overrides"], monthly_price_eur=data["price"],
         config_version=1, package_requested_at=timezone.now(), trial_until=trial, trial_pending=bool(trial),
-        free_pilot=data["free_pilot"], pilot_review_on=data["pilot_review_on"], pilot_pending=data["free_pilot"],
+        free_pilot=free, pilot_pending=free,
         language=data["language"], currency=data["currency"], admin_username=data["admin_username"].strip(),
         admin_email=data["admin_email"], contact=data["contact"].strip())
 
 
-def steps(clinic):
-    """What the panel did by itself (done or still on its way) and what a person still has to do, in order."""
+def steps(clinic, ready=None):
+    """What the panel did by itself (done or still on its way) and what a person still has to do, in order: each
+    manual step with True (done), False or None (the panel cannot see it), read from readiness() when given."""
     domain = clinic.url.removeprefix("https://")
     slug = clinic.slug or slugify(clinic.name)
     language = dict(LANGUAGES).get(clinic.language, clinic.language or "—")
@@ -129,26 +127,28 @@ def steps(clinic):
          % {"v": clinic.config_version, "plan": clinic.get_plan_display(), "price": clinic.requested_price},
          not clinic.package_pending),
     ]
-    if clinic.trial_until:
-        automatic.append((_("Free trial until %(d)s delivered to the copy") % {"d": clinic.trial_until.strftime("%d.%m.%Y")},
-                          not clinic.trial_pending))
-    if clinic.free_pilot:
-        automatic.append((_("Free pilot delivered to the copy: no charge and no pause"), not clinic.pilot_pending))
-    manual = [
+    if clinic.free_pilot or clinic.trial_until:
+        automatic.append((_("Free with no end date, delivered to the copy") if clinic.free_pilot else
+                          _("Free until %(d)s, delivered to the copy") % {"d": clinic.trial_until.strftime("%d.%m.%Y")},
+                          not (clinic.pilot_pending or clinic.trial_pending)))
+    ready = ready or {}
+    installed = clinic.provisioned_at is not None
+    manual = [(label, installed) for label in (
         _("On the computer: python manage.py new_clinic %(slug)s --domain %(domain)s --owner %(owner)s --plan %(plan)s")
         % {"slug": slug, "domain": domain, "owner": clinic.admin_username or "owner", "plan": clinic.plan},
         _("In clinics/%(slug)s.env replace KARTELA_CONTROL_KEY with the key below (the panel's key)") % {"slug": slug},
         _("Server, Cloudflare R2 and Backblaze B2 buckets, Coolify database and Redis: steps 1–4 of clinics/%(slug)s.md")
         % {"slug": slug},
         _("Coolify: paste the .env lines and deploy; DNS: %(domain)s → the server") % {"domain": domain},
-        _("The server is installed: mark as provisioned"),
-        _("First login: the owner runs ensure_admin as %(owner)s (password typed by the owner)")
-        % {"owner": clinic.admin_username or "owner"},
-        _("Settings → Clinic details: main currency %(currency)s; the team picks %(language)s on the login page")
-        % {"currency": clinic.currency or "—", "language": language},
-        _("Settings → System check all green, Backups → Back up now = OK"),
-    ]
-    return {"automatic": automatic, "manual": manual}
+        _("The server is installed: mark as provisioned"))]
+    manual.append((_("First login: the owner runs ensure_admin as %(owner)s (password typed by the owner)")
+                   % {"owner": clinic.admin_username or "owner"}, ready.get("owner_ok", False)))
+    if clinic.currency or clinic.language:  # asked only by "New clinic"
+        manual.append((_("Settings → Clinic details: main currency %(currency)s; the team picks %(language)s on the login page")
+                       % {"currency": clinic.currency or "—", "language": language}, None))
+    manual.append((_("Settings → System check all green, Backups → Back up now = OK"),
+                   ready.get("checks_ok", False) and ready.get("backup_ok", False)))
+    return {"automatic": automatic, "manual": manual, "manual_done": all(done is not False for _label, done in manual)}
 
 
 # ---------- S1: onboarding readiness ----------
@@ -207,23 +207,21 @@ def readiness(clinic, st, now=None):
     pilot_ok = (not clinic.pilot_pending and st.get("free_pilot", False) is clinic.free_pilot
                 and (review.isoformat() if hasattr(review, "isoformat") else review)
                 == (clinic.pilot_review_on.isoformat() if clinic.pilot_review_on else None))
+    owner_ok = after_provisioning(st.get("owner_login"))
+    checks_ok = (REQUIRED_CHECKS <= {c.get("name") for c in checks_list if isinstance(c, dict) and isinstance(c.get("name"), str)}
+                 and all(isinstance(c, dict) and c.get("ok") is True for c in checks_list))
+    backup_ok = after_provisioning(st.get("last_backup")) and answered - backup <= FRESH_BACKUP
     ready_checks = [
-        (_("The free pilot is the same on the panel and in the copy") if clinic.free_pilot else
-         _("No free pilot: the copy has none either"), pilot_ok),
+        (_("Free or paying: the copy says the same as the panel"), pilot_ok and trial_ok),
         (_("The current package (v%(v)s) is confirmed by the copy") % {"v": clinic.config_version},
          bool(clinic.plan) and not clinic.package_pending and st.get("applied") is True),
-        (_("The trial date is confirmed by the copy") if clinic.trial_until else _("No trial: the copy has none either"),
-         trial_ok),
-        (_("The clinic owner has logged in"), after_provisioning(st.get("owner_login"))),
+        (_("The clinic owner has logged in"), owner_ok),
         (_("Billing is active (trial or paid)"),
          isinstance(st.get("billing_state"), str) and st["billing_state"] in ACTIVE_BILLING),
         (_("Background worker"), answer_ok and worker is not None
          and timedelta(0) <= answered - worker <= timedelta(minutes=5)),
-        (_("Every connection is working, backups and the restore test included"),
-         REQUIRED_CHECKS <= {c.get("name") for c in checks_list if isinstance(c, dict) and isinstance(c.get("name"), str)}
-         and all(isinstance(c, dict) and c.get("ok") is True for c in checks_list)),
-        (_("A backup succeeded after provisioning, in the last 26 hours"),
-         after_provisioning(st.get("last_backup")) and answered - backup <= FRESH_BACKUP),
+        (_("Every connection is working, backups and the restore test included"), checks_ok),
+        (_("A backup succeeded after provisioning, in the last 26 hours"), backup_ok),
     ]
     checks = [(_("Installed and marked as provisioned by hand"), clinic.provisioned_at is not None),
               (_("The copy answers now"), answer_ok),
@@ -238,4 +236,5 @@ def readiness(clinic, st, now=None):
         stage = "ready"
     mismatch = bool(clinic.installation_id and reported and reported != clinic.installation_id)
     return {"stage": stage, "label": STAGES[stage], "checks": checks, "answer_ok": answer_ok, "reported": reported,
-            "mismatch": mismatch, "pilot_ok": pilot_ok}
+            "mismatch": mismatch, "pilot_ok": pilot_ok, "free_ok": pilot_ok and trial_ok, "owner_ok": owner_ok,
+            "checks_ok": checks_ok, "backup_ok": backup_ok}

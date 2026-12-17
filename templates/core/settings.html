@@ -12,10 +12,10 @@
 
 {% if kartela_plan %}
 <section class="card" id="kartela-plan">
-  <h2>{% translate "Your Kartela plan" %}: {{ kartela_plan.plan }} · {% if kartela_plan.state == "pilot" %}{% translate "free pilot, nothing is charged" %}{% else %}€{{ kartela_plan.price }} {% translate "a month" %}{% endif %}</h2>
+  <h2>{% translate "Your Kartela plan" %}: {{ kartela_plan.plan }} · {% if kartela_plan.state == "pilot" or kartela_plan.state == "trial" %}{% translate "free, nothing is charged" %}{% else %}€{{ kartela_plan.price }} {% translate "a month" %}{% endif %}</h2>
   <p class="small">Klinika{% if kartela_plan.modules %}, {{ kartela_plan.modules|join:", " }}{% endif %}</p>
   {% if kartela_plan.switched_off %}<p class="small muted">{% translate "Switched off by the clinic" %}: {{ kartela_plan.switched_off|join:", " }}</p>{% endif %}
-  <p class="small">{% if kartela_plan.state == "trial" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Free trial until {{ d }}.{% endblocktranslate %}
+  <p class="small">{% if kartela_plan.state == "trial" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Free until {{ d }}.{% endblocktranslate %}
     {% elif kartela_plan.state == "paid" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Paid until {{ d }}.{% endblocktranslate %}
     {% elif kartela_plan.state == "due" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Renewal due by {{ d }}.{% endblocktranslate %}
     {% elif kartela_plan.state == "grace" %}{% blocktranslate with d=kartela_plan.state_date|date:"d.m.Y" %}Grace period until {{ d }}, then the copy can only be read.{% endblocktranslate %}

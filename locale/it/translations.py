@@ -3218,6 +3218,40 @@ IT.update({  # clinic feature switches (step 02, 2026-12-16)
     'Settings → Features: the Owner switches off what the clinic does not use (quotations, leads, campaigns, Meta, travel). Nothing is deleted.': 'Impostazioni → Funzioni: il Titolare disattiva ciò che la clinica non usa (preventivi, contatti, campagne, Meta, viaggi). Non viene eliminato nulla.',
 })
 
+IT.update({  # one 'free' idea, pay now, cleaner clinics page (Claude, 2026-12-17)
+    'Nothing is charged. With no end date it stays free until you change it.': 'Nulla viene addebitato. Senza data di fine resta gratuita finché non la cambi.',
+    'Free until': 'Gratis fino al',
+    'Optional. After this day the clinic must pay: a reminder, the grace days, then a pause.': 'Facoltativa. Dopo questo giorno la clinica deve pagare: un promemoria, i giorni di tolleranza, poi la pausa.',
+    'Choose a date that has not passed.': 'Scegli una data non ancora passata.',
+    'Free with no end date, delivered to the copy': 'Gratis senza data di fine, consegnato alla copia',
+    'Free until %(d)s, delivered to the copy': 'Gratis fino al %(d)s, consegnato alla copia',
+    'Free or paying: the copy says the same as the panel': 'Gratis o a pagamento: la copia dice lo stesso del pannello',
+    'To ask for payment now, tick the box.': 'Per chiedere il pagamento ora, spunta la casella.',
+    '%(clinic)s did not take it yet, it is sent again by itself: %(reason)s': "%(clinic)s non l'ha ancora ricevuto, verrà inviato di nuovo da solo: %(reason)s",
+    '%(clinic)s is free, with no end date.': '%(clinic)s è gratuita, senza data di fine.',
+    '%(clinic)s did not confirm, nothing changed: %(reason)s': '%(clinic)s non ha confermato, nulla è cambiato: %(reason)s',
+    '%(clinic)s is free until %(date)s, then it must pay.': '%(clinic)s è gratuita fino al %(date)s, poi deve pagare.',
+    '%(clinic)s must pay now. Grace until %(date)s, then its copy can only be read.': '%(clinic)s deve pagare ora. Tolleranza fino al %(date)s, poi la sua copia sarà solo in lettura.',
+    "The panel registers the clinic, makes its control key and sends the package and the free period by itself once the clinic's copy answers. The steps page then lists what is still done by hand. Pressing Create again never makes a second clinic.": 'Il pannello registra la clinica, crea la sua chiave di controllo e invia da solo pacchetto e periodo gratuito appena la copia della clinica risponde. La pagina dei passi elenca poi ciò che resta da fare a mano. Premere di nuovo Crea non crea mai una seconda clinica.',
+    'Done by hand': 'Fatto a mano',
+    'the panel cannot see it: check it yourself': 'il pannello non lo vede: controllalo tu',
+    'Every clinic, asked right now. A change reaches the clinic at once, with no Redeploy.': 'Ogni clinica, interrogata adesso. Una modifica arriva subito alla clinica, senza Redeploy.',
+    'Free, no end date. Nothing is charged.': 'Gratis, senza data di fine. Nulla viene addebitato.',
+    'Free until %(d)s, then it must pay.': 'Gratis fino al %(d)s, poi deve pagare.',
+    'Must pay: grace until %(d)s, then its copy can only be read.': 'Deve pagare: tolleranza fino al %(d)s, poi la sua copia sarà solo in lettura.',
+    'Paused: its copy can only be read.': 'In pausa: la sua copia è solo in lettura.',
+    "The clinic's copy says something else about free or paid. Save it again.": 'La copia della clinica dice altro su gratis o pagamento. Salva di nuovo.',
+    'empty = no end date': 'vuoto = senza data di fine',
+    'Make it free': 'Rendila gratuita',
+    'Must pay now': 'Deve pagare ora',
+    'The clinic must pay today: its %(n)s grace days start now, with no waiting for midnight. Any free period ends. After the grace days its copy can only be read.': 'La clinica deve pagare oggi: i suoi %(n)s giorni di tolleranza iniziano adesso, senza aspettare la mezzanotte. Ogni periodo gratuito finisce. Dopo i giorni di tolleranza la sua copia sarà solo in lettura.',
+    'Yes, this clinic must pay now': 'Sì, questa clinica deve pagare ora',
+    'free, nothing is charged': 'gratis, nessun addebito',
+    'Free until %(d)s.': 'Gratis fino al %(d)s.',
+    "You log in with the clinic's Google account. The CRM creates a calendar called “Kartela” in it (or uses it if it exists).": "Accedi con l'account Google della clinica. Il CRM vi crea un calendario chiamato “Kartela” (o lo usa se esiste).",
+})
+
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

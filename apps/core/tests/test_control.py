@@ -71,7 +71,7 @@ def test_workload_display_needs_fresh_clinic_counts(client, operator, monkeypatc
         raw["operations"] = dict(appointments_next_7d=13, doctor_requests=0, scan_reviews=0, message_problems=0)
     monkeypatch.setattr(control, "overview", lambda: [(clinic, control.decorate(raw))])
     content = client.get(reverse("core:clinics")).content.decode()
-    assert ("Appointments in the next 7 days · 13" in content) == (response == "valid")
+    assert ("Appointments in the next 7 days: 13" in content) == (response == "valid")
     assert "Everything is running." not in content
     assert "0 new files" not in content
 
@@ -183,10 +183,11 @@ def test_add_a_clinic_see_it_and_set_its_date(client, operator, monkeypatch):
     assert "Pending confirmation" in html and "This copy" not in html
     assert "Smile Dental" in html and "Last 4 weeks" in html and "never paused" in html
 
-    answer = client.post(reverse("core:clinic_paid_until", args=[clinic.pk]), {"paid_until": "2027-02-28"}, follow=True)
-    assert "paid until 28.02.2027" in answer.content.decode()
-    assert Subscription.objects.get().paid_until == date(2027, 2, 28)  # the "other" copy is this test site
-    assert "Paid until 28.02.2027" in client.get(page).content.decode()
+    day = timezone.localdate() + timedelta(days=60)
+    answer = client.post(reverse("core:clinic_billing", args=[clinic.pk]), {"action": "paid", "paid_until": str(day)}, follow=True)
+    assert f"paid until {day:%d.%m.%Y}" in answer.content.decode()
+    assert Subscription.objects.get().paid_until == day  # the "other" copy is this test site
+    assert f"Paid until {day:%d.%m.%Y}" in client.get(page).content.decode()
 
     client.post(reverse("core:clinic_archive", args=[clinic.pk]))
     assert ManagedClinic.objects.get().archived_at and "No other clinic yet" in client.get(page).content.decode()
@@ -197,8 +198,9 @@ def test_a_copy_that_does_not_answer_is_shown_red_and_keeps_its_date(client, ope
     _route_to_test_client(monkeypatch)  # the copy has no key set: it answers "not found"
     clinic = control.add_clinic("Smile Dental", "https://smile.kartela.al", KEY)
     assert "wrong key or address" in client.get(reverse("core:clinics")).content.decode()
-    answer = client.post(reverse("core:clinic_paid_until", args=[clinic.pk]), {"paid_until": "2027-02-28"}, follow=True)
-    assert "did not take the date" in answer.content.decode()
+    day = timezone.localdate() + timedelta(days=60)
+    answer = client.post(reverse("core:clinic_billing", args=[clinic.pk]), {"action": "paid", "paid_until": str(day)}, follow=True)
+    assert "did not confirm, nothing changed" in answer.content.decode()
     assert not Subscription.objects.exists()
     client.post(reverse("core:clinics"), {"name": "No address", "url": "smile", "key": KEY})
     assert ManagedClinic.objects.count() == 1

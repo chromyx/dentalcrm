@@ -340,16 +340,18 @@ def send_pilot(pk):
     return clinic
 
 
-def end_pilot(pk, paid_until):
-    """The operator starts charging this clinic: the pilot ends and its paid-until date is set in the same step, so a
-    trial or paid date that ran out during the pilot never pauses it at once. Only while the copy answers: without its
-    confirmation the clinic stays free on the panel, and nothing is tried again by itself."""
+def end_pilot(pk, paid_until=None, trial_until=None):
+    """The free period changes on purpose: free until a date (trial_until), or charging from a paid-until date (a past
+    one = must pay now). The pilot and any other trial date end in the same step, so an old date never frees or pauses
+    the clinic by surprise. Only while the copy answers: without its confirmation nothing changes on the panel, and
+    nothing is tried again by itself."""
     from . import control
 
     clinic = ManagedClinic.objects.get(pk=pk, archived_at=None)
-    control.push_pilot(clinic, False, None, paid_until=paid_until)
+    control.push_pilot(clinic, False, None, trial_until=trial_until, **({"paid_until": paid_until} if paid_until else {}))
     with transaction.atomic():
         clinic = ManagedClinic.objects.select_for_update().get(pk=pk)
         clinic.free_pilot, clinic.pilot_review_on, clinic.pilot_pending = False, None, False
-        clinic.save(update_fields=["free_pilot", "pilot_review_on", "pilot_pending"])
+        clinic.trial_until, clinic.trial_pending = trial_until, False
+        clinic.save(update_fields=["free_pilot", "pilot_review_on", "pilot_pending", "trial_until", "trial_pending"])
     return clinic
