@@ -183,6 +183,11 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-17 (evening) · Everything pushed (Claude).** Owner: "push once and for all". Every session of the day was
+  already on `develop` and `main` except the demo (`claude/busy-lumiere-e189ea`: 2 commits + its last notes), now merged;
+  a stray `junit.xml` it had committed under a broken `C:` path removed. Not merged on purpose: `claude/doctor-pay-models`
+  (own branch on GitHub, doctor pay as own work minus costs or a wage; waits for the owner) and the throwaway
+  `kartela/kt4a-spike`. Live stays on the last Redeploy until the owner presses Redeploy in Coolify.
 - **2026-12-17 · Demo copy like the real Kartela (Claude, branch `claude/busy-lumiere-e189ea`).** `load_local_demo`
   rewritten: "Klinika Dentare Demo" on the Pro package (`ClinicPackage` pro v1, no "plan changed" window), DREAM's
   seeded doctors and campaign groups removed (names from core 0029), 3 made-up doctors, 22 patients (17 lek walk-ins,
@@ -194,7 +199,7 @@ P1 or the redesign.**
   `DEMO_SITE` opens the pages in Albanian whatever the browser (`core.middleware.demo_language`, `LANGUAGE_CODE=sq`).
   `purge_sample_data` now removes sample visits' receipts first (they blocked it). Two visits carry a note on each
   treatment (`VisitItem.note`) and one an orthodontic chart row. The owner's forwarded WeTransfer e-mail answered
-  PLAN_LAB_EMAIL question 2: Piece 4 there (fetch the transfer, keep 3D files, upload by hand when it fails; W1–W4). Steps for the owner: `docs/DEMO.md`. Tests
+  PLAN_LAB_EMAIL question 2: Piece 4 there (download the transfer's files, keep 3D/ZIP, upload by hand when it fails). Owner: Genti's hotmail is the lab, ~600 MB a transfer (limit 1 GB), download from WeTransfer: decided, not built. Steps for the owner: `docs/DEMO.md`. Tests
   `apps/core/tests/test_local_demo.py` (every menu page + every patient file 200 for each role); 1,319 tests pass; checked at 1280/390.
 - **2026-12-17 · A note on each treatment (Claude).** Owner: "DR can add a note on each thing he did" (Mbushje –
   price – note). `VisitItem.note` (visits 0012); Klinika's visit page has a Note box under every treatment row
