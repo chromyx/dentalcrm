@@ -51,7 +51,11 @@ was low only because the server ran a few days that month.
 **Cheaper and bigger:** the **CX33** (4 vCPU / 8 GB / 80 GB) is €8.99 incl. IPv4 + €1.80 backups ≈ **€10.80 / month**:
 half the price and twice the memory. A rescale from CPX22 to CX33 keeps the disk (80 GB → 80 GB), needs the server off
 for a few minutes (do it at night) and is done in Hetzner → the server → Rescale. Hetzner showed CX types as "currently
-unavailable" on 2026-12-17: try again if the button is grey. Prices from hetzner.com, 2026-12-17, excl. VAT.
+unavailable" on 2026-12-17: try again if the button is grey.
+DREAM pays today's Nuremberg price (the bill's €0.0312/h = the current list), not an older cheaper one. **Helsinki**
+is cheaper for CPX: CPX22 €16.49 + €0.50 IPv4, CPX32 (8 GB, 160 GB) €29.99 (create page, 2026-12-17). DREAM stays in
+Nuremberg: moving it means a new IP, which breaks the sslip address printed on receipts' QR codes. A new server
+(kartela-1) can go to Helsinki. Prices from hetzner.com, 2026-12-17, excl. VAT.
 
 **Memory measured 2026-12-17** (`docker stats`): one clinic copy ≈ **1 GB** (web 390 MB + worker 460 MB + PostgreSQL
 120 MB + Redis 10 MB); Coolify ≈ 0.6 GB; operator panel ≈ 0.25 GB. The 4 GB server has ≈ 1.4 GB free: room for one
