@@ -200,7 +200,10 @@ P1 or the redesign.**
   when `DEFAULT_FROM_EMAIL` is empty; a test copy says the link instead of "sent". Clinics page: no "v2" (plan name
   only), the clinic's Owner/Admin sees a "your plan is now Pro" window once per new package (`ClinicPackage.
   announced_version`, core 0032, `core:package_seen`), "Must pay now" with chosen grace days (none = read-only today),
-  Add a clinic with the name only (`KARTELA_DOMAIN`, new env, in docker-compose.prod.yml). Not deployed.
+  Add a clinic with the name only (`KARTELA_DOMAIN`, new env, in docker-compose.prod.yml). Owner: "merge to main":
+  `main` = `develop` = `706ed34` (with PR #4). **Not live until the owner presses Redeploy** (DREAM, then the operator
+  panel as in Current status); after it set `KARTELA_DOMAIN=2.28.204.105.sslip.io` on the operator panel and `EMAIL_URL`
+  on DREAM (the owner types the Gmail app password; Claude never enters it).
 - **2026-12-17 · Clinics page: one "free", must pay now, owner check (Claude, by the owner's ask).** Owner: "trial is
   the same as pilot", a button so a clinic must pay without waiting for midnight, a cleaner Kartela clinics page, and
   the Steps fix. Panel: one Payment box per clinic (`core:clinic_billing` replaces `clinic_paid_until`/`clinic_pilot`):
