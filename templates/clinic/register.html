@@ -51,6 +51,21 @@
     </div>
     <button type="button" class="btn" id="k-add-row">+ {% translate "Add a treatment" %}</button>
     {% if not rate %}<p class="muted small">{% translate "No EUR → ALL exchange rate in Settings yet: prices from the price list are filled in euros only." %}</p>{% endif %}
+    <div class="k-ortho">
+      <label class="check-row">{{ form.ortho }} <span>🦷 {{ form.ortho.label }}</span></label>
+      <div class="k-ortho-fields">
+        <div class="k-grid3">
+          {% include "clinic/_field.html" with field=form.appliance %}
+          {% include "clinic/_field.html" with field=form.upper_wire %}
+          {% include "clinic/_field.html" with field=form.lower_wire %}
+        </div>
+        <div class="k-grid3">
+          {% include "clinic/_field.html" with field=form.elastics %}
+          {% include "clinic/_field.html" with field=form.next_step %}
+        </div>
+        <small class="muted">{% translate "Saved on the patient's orthodontic chart (Visits tab)." %}</small>
+      </div>
+    </div>
   </section>
 
   <section class="card">

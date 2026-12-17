@@ -324,6 +324,10 @@ def person_detail(request, pk):
     if tab == "visits":
         context["visits"] = visits
         context["tooth_history"] = tooth_history(context["visits"])
+        from apps.visits.models import OrthoNote
+
+        context["ortho_chart"] = (OrthoNote.objects.filter(visit__in=visits).select_related("visit__doctor")
+                                  .order_by("-visit__date", "-visit__pk"))
         from apps.visits.services import treatment_plan
 
         context["plan"] = treatment_plan(person)

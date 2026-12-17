@@ -183,6 +183,18 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-17 · A note on each treatment (Claude).** Owner: "DR can add a note on each thing he did" (Mbushje –
+  price – note). `VisitItem.note` (visits 0012); Klinika's visit page has a Note box under every treatment row
+  (`row_note`, `clinic.forms.posted`/`treatment_rows`, saved by `visits.services.save_visit` only when posted, so the
+  old visit form keeps it). Shown on the patient file's Visits tab and on Calculate the total; never on the receipt.
+  Test `test_doctor_writes_a_note_on_each_treatment`. **Orthodontic chart** (owner: "kartela ortodontike"): a
+  "🦷 Orthodontic visit" tick on the same page opens appliance / upper wire / lower wire / elastics / next step
+  (`visits.OrthoNote`, one per visit, audited, visits 0013; `RegisterForm.ortho_note`, `record_visit(ortho=)`); the
+  rows show as "Orthodontic chart" on the Visits tab. **Page loader:** a bar on top of every screen while the next
+  page loads after a click or a save (`static/js/app.js`, `.page-loader`). Tried in the browser (SQ). A separate
+  session makes the better demo. Waiting for the owner: scans by WeTransfer link and by patient name (L2 files only
+  attachments with an order code today), and what "received by the clinic" means on the operator's Payment box.
+  Not live until merged to `main` and Redeployed.
 - **2026-12-17 · Owner's list: front desk, Klinika payment, Settings, patients filters, clinics page (Claude, branch
   `claude/gifted-kapitsa-d420c4` = `main` 749955f + `develop` 31b722e merged).** Klinika desk pages share one tab row
   (`{% desk "<key>" %}`, `apps/clinic/desk.py`, `templates/clinic/_desk.html`: Klinika · Reception queue · Waiting list ·

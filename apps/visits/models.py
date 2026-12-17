@@ -178,6 +178,8 @@ class VisitItem(models.Model):
                                verbose_name=_("doctor"))
     # Taxi, food, hotel… charged with the visit (owner, 2026-12-12): in the total, never a doctor's work.
     is_extra = models.BooleanField(_("other cost"), default=False)
+    # What the doctor did on this treatment (owner, 2026-12-17), typed on Klinika's visit page.
+    note = models.TextField(_("note"), blank=True, default="")
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -295,3 +297,29 @@ class PlanPhase(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class OrthoNote(models.Model):
+    """The orthodontic chart (owner, 2026-12-17): ticked "Orthodontic visit" on Klinika's visit page; one row per visit,
+    listed together on the patient's Visits tab."""
+
+    class Appliance(models.TextChoices):
+        FIXED = "fixed", _("Fixed braces")
+        ALIGNERS = "aligners", _("Aligners")
+        REMOVABLE = "removable", _("Removable appliance")
+        RETAINER = "retainer", _("Retainer")
+        OTHER = "other", _("Other")
+
+    visit = models.OneToOneField(Visit, on_delete=models.CASCADE, related_name="ortho")
+    appliance = models.CharField(_("appliance"), max_length=20, choices=Appliance.choices, blank=True)
+    upper_wire = models.CharField(_("upper wire / aligner"), max_length=100, blank=True)
+    lower_wire = models.CharField(_("lower wire / aligner"), max_length=100, blank=True)
+    elastics = models.CharField(_("elastics"), max_length=100, blank=True)
+    next_step = models.CharField(_("next step"), max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = _("orthodontic note")
+        verbose_name_plural = _("orthodontic notes")
+
+    def __str__(self):
+        return f"{self.visit} · {self.get_appliance_display() or '—'}"

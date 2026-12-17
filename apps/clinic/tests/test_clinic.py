@@ -334,3 +334,35 @@ def test_invoice_language_and_patient_layout(staff, client, settings):
     client.logout()
     page = client.get(reverse("clinic:public_receipt", args=[receipt.token]), {"lang": "it"})
     assert b'<html lang="it">' in page.content
+
+
+def test_doctor_writes_a_note_on_each_treatment(staff, doctor):
+    """Owner, 2026-12-17: a note per treatment row ("Mbushje – price – note"), shown on the patient's Visits tab."""
+    post(staff, doctor=doctor.pk, paid="7000", row_service=["", ""], row_name=["Mbushje", "Pastrim"],
+         row_teeth=["16", ""], row_price=["5000", "2000"], row_note=["  Mbushje e thellë, kanal i afërt ", ""])
+    person = Person.objects.get(last_name="Hoxha")
+    first, second = person.visits.get().items.all()
+    assert (first.note, second.note) == ("Mbushje e thellë, kanal i afërt", "")
+    page = staff.get(reverse("people:detail", args=[person.pk]) + "?tab=visits").content.decode()
+    assert "Mbushje e thellë, kanal i afërt" in page
+
+
+def test_orthodontic_visit_goes_on_the_orthodontic_chart(staff, doctor):
+    """Owner, 2026-12-17: "Orthodontic visit" ticked on the visit page → one row of the patient's orthodontic chart."""
+    from apps.visits.models import OrthoNote
+
+    post(staff, doctor=doctor.pk, paid="7000", ortho="on", appliance="fixed", upper_wire="0.014 NiTi",
+         lower_wire="0.016 NiTi", elastics="Class II", next_step="Change the upper wire")
+    person = Person.objects.get(last_name="Hoxha")
+    note = OrthoNote.objects.get(visit__person=person)
+    assert (note.appliance, note.upper_wire, note.elastics, note.next_step) == ("fixed", "0.014 NiTi", "Class II",
+                                                                                "Change the upper wire")
+    page = staff.get(reverse("people:detail", args=[person.pk]) + "?tab=visits").content.decode()
+    assert "0.016 NiTi" in page and "Change the upper wire" in page
+
+
+def test_no_orthodontic_row_without_the_tick(staff, doctor):
+    from apps.visits.models import OrthoNote
+
+    post(staff, doctor=doctor.pk, paid="7000", appliance="fixed", upper_wire="0.014 NiTi")
+    assert not OrthoNote.objects.exists()

@@ -184,6 +184,16 @@
 
     {% elif tab == "visits" %}
       {% include "visits/_tab.html" %}
+      {% if ortho_chart %}
+      <h3 class="h3">🦷 {% translate "Orthodontic chart" %}</h3>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "appliance" %}</th><th>{% translate "upper wire / aligner" %}</th><th>{% translate "lower wire / aligner" %}</th><th>{% translate "elastics" %}</th><th>{% translate "next step" %}</th></tr></thead>
+        <tbody>{% for o in ortho_chart %}
+          <tr><th scope="row"><a href="{% url 'visits:edit' o.visit.pk %}">{{ o.visit.date|date:"d.m.Y" }}</a>{% if o.visit.doctor %}<br><small class="muted">{{ o.visit.doctor }}</small>{% endif %}</th>
+            <td>{{ o.get_appliance_display }}</td><td>{{ o.upper_wire }}</td><td>{{ o.lower_wire }}</td><td>{{ o.elastics }}</td><td>{{ o.next_step }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% endif %}
       {% if tooth_history %}
       <h3 class="h3">{% translate "Treatments by tooth" %}</h3>
       <div class="table-wrap"><table class="table">

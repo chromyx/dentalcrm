@@ -103,6 +103,8 @@ def save_visit(visit, rows, language=None, fill_prices=True):
             item.doctor = row["doctor"]
         if "is_extra" in row:
             item.is_extra = row["is_extra"]
+        if "note" in row:  # pages without a note per row keep the saved one
+            item.note = row["note"]
         item.order = order
         item.save()
     return visit

@@ -204,7 +204,7 @@ def visit_new(request, person_pk):
                     person=person, rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"],
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
                     next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
-                    confirm=not pay)
+                    confirm=not pay, ortho=form.ortho_note())
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))
             else:
@@ -422,7 +422,8 @@ def prices(request):
 
 def _posted_rows(post):
     """After a refused save the rows come back exactly as typed."""
-    return [{"service": s, "name": n, "teeth": t, "qty": q, "price": p, "doctor": d} for s, n, t, q, p, d in posted(post)]
+    return [{"service": s, "name": n, "teeth": t, "qty": q, "price": p, "doctor": d, "note": o}
+            for s, n, t, q, p, d, o in posted(post)]
 
 
 def _qr(url):

@@ -46,7 +46,8 @@ def new_patient(*, first_name, last_name="", phone="", allergies="", consent_wha
 
 @transaction.atomic
 def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folder="xray", note="", next_at=None,
-                 next_what="", remind_months=None, confirm=False, fill_prices=False, booking="", registration_key=None, digest=""):
+                 next_what="", remind_months=None, confirm=False, fill_prices=False, booking="", registration_key=None, digest="",
+                 ortho=None):
     """Klinika v2: save what was done (treatments, teeth, doctors, note, photos, next appointment, check-up); prices
     are optional and a missing one stays missing. With confirm and every treatment priced, the total is confirmed at
     once (receipt included); otherwise the visit waits for "Calculate the total". No payment here. Returns the visit."""
@@ -76,6 +77,10 @@ def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folde
     visit.registration_digest = digest
     visit.pricing = Visit.Pricing.AWAITING
     save_visit(visit, rows, language="sq", fill_prices=fill_prices)  # treatment names in Albanian, as on the receipt
+    if ortho is not None:  # a row of the orthodontic chart
+        from apps.visits.models import OrthoNote
+
+        OrthoNote.objects.update_or_create(visit=visit, defaults=ortho)
     if confirm and not visit.missing_prices:
         _confirm(visit)
     for upload in photos:

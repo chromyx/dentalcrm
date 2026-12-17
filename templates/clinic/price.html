@@ -22,7 +22,7 @@
     <div id="p-items">
       {% for r in rows %}
       <div class="p-row">
-        <span class="p-name">{% if r.item.quantity > 1 %}{{ r.item.quantity|unlocalize }} × {% endif %}{{ r.item.name }}{% if r.item.teeth %}<small>{% translate "Teeth" %}: {{ r.item.teeth|join:", " }}</small>{% endif %}{% if r.item.done_by %}<small>{{ r.item.done_by }}</small>{% endif %}</span>
+        <span class="p-name">{% if r.item.quantity > 1 %}{{ r.item.quantity|unlocalize }} × {% endif %}{{ r.item.name }}{% if r.item.teeth %}<small>{% translate "Teeth" %}: {{ r.item.teeth|join:", " }}</small>{% endif %}{% if r.item.done_by %}<small>{{ r.item.done_by }}</small>{% endif %}{% if r.item.note %}<small>{{ r.item.note }}</small>{% endif %}</span>
         <input type="text" name="price_{{ r.item.pk }}" class="price-input" value="{{ r.value }}" inputmode="decimal" autocomplete="off"
                data-qty="{{ r.item.quantity|unlocalize }}" data-name="{{ r.item.name }}" placeholder="{{ r.suggested|default_if_none:'' }}" aria-label="{% translate 'Price' %} · {{ r.item.name }}">
       </div>

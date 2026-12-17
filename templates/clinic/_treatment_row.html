@@ -17,6 +17,9 @@
     <select name="row_doctor"><option value="">{% translate "The visit's doctor" %}</option>
       {% for d in doctors %}<option value="{{ d.pk }}"{% if row.doctor == d.pk|stringformat:"s" %} selected{% endif %}>{{ d }}</option>{% endfor %}</select>
   </label>{% endif %}
+  <label class="k-note">{% translate "Note" %}
+    <input type="text" name="row_note" value="{{ row.note|default:'' }}" autocomplete="off" placeholder="{% translate 'What the doctor did (optional)' %}">
+  </label>
   <div class="teeth-grid" hidden></div>
   <small class="k-sum muted"></small>
 </div>

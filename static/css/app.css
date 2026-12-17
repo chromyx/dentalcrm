@@ -1124,6 +1124,18 @@ ul.k-sum-lines { display: block; list-style: none; padding: 0; margin: 14px 0 0;
 .k-row .k-sum:empty { display: none; }
 .k-row .k-doc { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; font-size: .9rem; }
 .k-row .k-doc select { max-width: 260px; }
+.page-loader { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9999; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--brand-logo), var(--brand), transparent) 0 0 / 40% 100% no-repeat;
+  transition: opacity .2s; }
+.page-loader.on { opacity: 1; animation: page-loader 1s linear infinite; }
+html:has(.page-loader.on) { cursor: progress; }
+@keyframes page-loader { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+@media (prefers-reduced-motion: reduce) { .page-loader.on { animation: none; background-size: 100% 100%; } }
+.k-ortho { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.k-ortho-fields { display: none; }
+.k-ortho:has(input[name="ortho"]:checked) .k-ortho-fields { display: block; }
+.k-row .k-note { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; font-size: .9rem; }
+.k-row .k-note input { flex: 1; }
 .k-remove { min-height: 42px; }
 .k-save { position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(transparent, var(--bg) 35%); }
 .k-save-btn { width: 100%; min-height: 56px; font-size: 1.15rem; font-weight: 650; }

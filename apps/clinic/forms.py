@@ -11,6 +11,7 @@ from apps.core.money import Currency
 from apps.finance.models import Payment
 from apps.people.services import normalize_phone
 from apps.quotations.services import parse_teeth
+from apps.visits.models import OrthoNote
 
 from apps.core import secrets as crypto
 
@@ -143,6 +144,24 @@ class RegisterForm(forms.Form):
     next_what = forms.CharField(label=gettext_lazy("what"), max_length=200, required=False)
     remind_months = forms.TypedChoiceField(label=gettext_lazy("check-up"), required=False, coerce=int, empty_value=None,
                                            choices=REMINDERS, widget=forms.RadioSelect)
+    # the orthodontic chart (owner, 2026-12-17): saved only when "Orthodontic visit" is ticked
+    ortho = forms.BooleanField(label=gettext_lazy("Orthodontic visit"), required=False)
+    appliance = forms.ChoiceField(label=gettext_lazy("appliance"), required=False,
+                                  choices=[("", "—")] + OrthoNote.Appliance.choices)
+    upper_wire = forms.CharField(label=gettext_lazy("upper wire / aligner"), max_length=100, required=False,
+                                 widget=forms.TextInput(attrs={"placeholder": "0.014 NiTi"}))
+    lower_wire = forms.CharField(label=gettext_lazy("lower wire / aligner"), max_length=100, required=False,
+                                 widget=forms.TextInput(attrs={"placeholder": "0.016 NiTi"}))
+    elastics = forms.CharField(label=gettext_lazy("elastics"), max_length=100, required=False,
+                               widget=forms.TextInput(attrs={"placeholder": gettext_lazy("e.g. Class II")}))
+    next_step = forms.CharField(label=gettext_lazy("next step"), max_length=300, required=False)
+
+    ORTHO = ("appliance", "upper_wire", "lower_wire", "elastics", "next_step")
+
+    def ortho_note(self):
+        """The orthodontic row to save, or None when the box is not ticked."""
+        data = self.cleaned_data
+        return {k: data[k].strip() for k in self.ORTHO} if data.get("ortho") else None
 
     def __init__(self, *args, person=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -219,12 +238,14 @@ def posted_amounts(post, prefix, keys):
 
 
 def posted(post):
-    """The rows as posted: (service, name, teeth, quantity, price, doctor) each; a missing quantity or doctor box
-    counts as empty."""
+    """The rows as posted: (service, name, teeth, quantity, price, doctor, note) each; a missing quantity, doctor or
+    note box counts as empty."""
     names = post.getlist("row_name")
     qtys = post.getlist("row_qty") + [""] * len(names)
     doctors = post.getlist("row_doctor") + [""] * len(names)
-    return zip(post.getlist("row_service"), names, post.getlist("row_teeth"), qtys, post.getlist("row_price"), doctors)
+    notes = post.getlist("row_note") + [""] * len(names)
+    return zip(post.getlist("row_service"), names, post.getlist("row_teeth"), qtys, post.getlist("row_price"), doctors,
+               notes)
 
 
 def treatment_rows(post):
@@ -233,7 +254,7 @@ def treatment_rows(post):
     services = {str(s.pk): s for s in Service.objects.filter(active=True)}
     doctors = {str(d.pk): d for d in Doctor.objects.filter(active=True)}
     rows, errors = [], []
-    for n, (service_id, name, teeth, qty, price, doctor) in enumerate(posted(post), 1):
+    for n, (service_id, name, teeth, qty, price, doctor, note) in enumerate(posted(post), 1):
         name, price, qty = name.strip(), price.strip().replace(" ", ""), qty.strip()
         service = services.get(service_id)
         if not (name or service or price):
@@ -259,7 +280,8 @@ def treatment_rows(post):
                 continue
         # no price is fine (Klinika v2): the visit waits for "Calculate the total"
         rows.append({"service": service, "name": name, "teeth": row_teeth, "quantity": int(qty) if qty else None,
-                     "unit_price": price if price != "" else None, "doctor": doctors.get(doctor)})
+                     "unit_price": price if price != "" else None, "doctor": doctors.get(doctor),
+                     "note": note.strip()})
     return rows, errors
 
 

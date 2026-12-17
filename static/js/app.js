@@ -186,4 +186,32 @@
   }
   unfold();
   window.addEventListener("hashchange", unfold);
+
+  // Owner, 2026-12-17: a bar on top of every screen while the next page loads (after a click or a save), so nobody
+  // presses twice. Shown only after 250 ms (no flicker); gone after 20 s in case the answer was a download.
+  var bar = document.createElement("div"), timer = null;
+  bar.className = "page-loader";
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+  function loading(e) {
+    setTimeout(function () {
+      if (e.defaultPrevented) { return; }  // a pop-up question, or a script did the work on this page
+      clearTimeout(timer);
+      timer = setTimeout(function () { bar.classList.add("on"); timer = setTimeout(done, 20000); }, 250);
+    }, 0);
+  }
+  function done() { clearTimeout(timer); bar.classList.remove("on"); }
+  document.addEventListener("submit", function (e) {
+    var f = e.target, t = e.submitter && e.submitter.getAttribute("formtarget") || f.target;
+    if (!t || t === "_self") { loading(e); }
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.hasAttribute("download") ||
+        (a.target && a.target !== "_self") || a.origin !== location.origin ||
+        (a.pathname === location.pathname && a.search === location.search && a.hash)) { return; }
+    loading(e);
+  });
+  window.addEventListener("pageshow", done);  // back button: the page comes from the cache, nothing loads
 })();

@@ -87,6 +87,7 @@
     <div class="muted small">{% if v.items.all %}{% for i in v.items.all %}{% if i.quantity > 1 %}{{ i.quantity }} × {% endif %}{{ i.name }}{% if i.teeth %} ({{ i.teeth|join:", " }}){% endif %}{% if i.doctor_id and i.doctor_id != v.doctor_id %} — {{ i.doctor }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
       {% elif v.quotation_version %}{% if v.number == 1 %}{% translate "First half of" %}{% elif v.number == 2 %}{% translate "Second half of" %}{% else %}{% translate "Linked to" %}{% endif %} {% if modules.preventiva %}<a href="{% url 'quotations:version' v.quotation_version.pk %}">{{ v.quotation_version.display_ref }}</a>{% else %}{{ v.quotation_version.display_ref }}{% endif %}
       {% else %}<span class="danger-text">{% translate "No preventiv linked yet: open the visit and choose one." %}</span>{% endif %}</div>
+    {% for i in v.items.all %}{% if i.note %}<p class="vc-note"><strong>{{ i.name }}</strong>: {{ i.note }}</p>{% endif %}{% endfor %}
     {% if v.doctor or v.internal_note %}<p class="vc-note">{% if v.doctor %}<strong>{{ v.doctor }}</strong>{% if v.internal_note %}: {% endif %}{% endif %}{{ v.internal_note|linebreaksbr }}</p>{% endif %}
     <div class="actions" style="margin-top:6px">
       {% if v.status != "done" %}<form method="post" action="{% url 'visits:done' v.pk %}">{% csrf_token %}<button class="btn small" type="submit">✓ {% translate "Mark done" %}</button></form>{% endif %}
