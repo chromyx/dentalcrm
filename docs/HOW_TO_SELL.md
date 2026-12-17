@@ -28,7 +28,7 @@ Start with the 21 doctors on your pitch list, then doctors you or DREAM's doctor
 
 - **Founding offer** (first 10 clinics): the price stays the same for 2 years, setup free. A clear deadline helps.
 - Yearly payment = 2 months free.
-- Hosting (≈ €6–9 a month per clinic) is inside the price.
+- Hosting (≈ €2 a month per clinic on a shared server, ≈ €7 on its own; `COSTS.md`) is inside the price.
 
 ## 4. The steps, clinic by clinic
 

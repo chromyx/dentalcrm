@@ -7,8 +7,8 @@
 ## Choose where it runs
 | Option | When | Cost for the clinic |
 |---|---|---|
-| **Own Hetzner server** (recommended for a clinic paying you) | Default; strongest separation | ≈ €6–9 / month |
-| Another Coolify **project** on an existing server | Small clinics, if the server has room (8 GB RAM for 2–3 clinics) | Shared server cost |
+| **Own Hetzner server** (recommended for a clinic paying you) | Default; strongest separation | ≈ €7.20 / month (CX23 + backups) |
+| Another Coolify **project** on an existing server | Small clinics, if the server has room (≈ 1 GB per clinic: a CX33 with 8 GB holds about 6) | Shared server cost |
 
 ## Start here: one command
 ```

@@ -34,16 +34,39 @@ These are estimates from October 2026, before tax. Check the prices when you sig
 ## Monthly cost
 | Item | Year 1 | Notes |
 |---|---|---|
-| Hetzner server, 2 vCPU / 4 GB / 40 GB (CX22-class), Nuremberg | ≈ €4–5 | Holds Coolify, the CRM, its worker, PostgreSQL and Redis. Uses ~10 GB of disk: photos are on R2 |
-| Public IPv4 address | ≈ €0.50–0.60 | |
-| Hetzner server backups (+20%) | ≈ €1 | A copy of the whole server, 7 days |
+| Hetzner server **CPX22** (2 AMD vCPU / 4 GB / 80 GB), Nuremberg — what runs today | **€19.49** (cap; €0.0312/h) | Holds Coolify, DREAM (web, worker, PostgreSQL, Redis), the operator panel and the website. 12 GB of 75 GB disk used: photos are on R2 |
+| Public IPv4 address | €0.50 | |
+| Hetzner server backups (+20% of the server) | €3.90 | A copy of the whole server, 7 days |
 | Cloudflare R2, private files | **€0** while under 10 GB, then ≈ €0.015 per GB (28 GB ≈ €0.30) | No download fees |
 | Backblaze B2, backups | €0 under 10 GB, then ≈ $6–7 per TB | Incremental since A10b: about the size of the photo collection |
 | Domain | €0 if you own it (a subdomain), else €10–15 / year | |
 | Uptime alerts (UptimeRobot), error alerts (Sentry), HTTPS (Let's Encrypt) | €0 | |
-| **Total** | **≈ €6–9 / month** | Render would have been ≈ $61 |
+| **Total today** | **≈ €24 / month** (Hetzner's real bill; R2/B2 still €0) | Render would have been ≈ $61 |
 
-A larger 8 GB server adds ≈ €3–4 a month; only needed if the CRM feels slow (resizing is two clicks).
+**Correction 2026-12-17 (from the owner's Hetzner usage page):** this table used to say €6–9 because the plan was a
+CX22 (€4–5); the server actually bought is a **CPX22**, which Hetzner prices at €19.99 incl. IPv4 in Nuremberg. The
+photos do not change the Hetzner bill: it is per hour, the same with or without files. The October invoice (€5.09)
+was low only because the server ran a few days that month.
+
+**Cheaper and bigger:** the **CX33** (4 vCPU / 8 GB / 80 GB) is €8.99 incl. IPv4 + €1.80 backups ≈ **€10.80 / month**:
+half the price and twice the memory. A rescale from CPX22 to CX33 keeps the disk (80 GB → 80 GB), needs the server off
+for a few minutes (do it at night) and is done in Hetzner → the server → Rescale. Hetzner showed CX types as "currently
+unavailable" on 2026-12-17: try again if the button is grey. Prices from hetzner.com, 2026-12-17, excl. VAT.
+
+**Memory measured 2026-12-17** (`docker stats`): one clinic copy ≈ **1 GB** (web 390 MB + worker 460 MB + PostgreSQL
+120 MB + Redis 10 MB); Coolify ≈ 0.6 GB; operator panel ≈ 0.25 GB. The 4 GB server has ≈ 1.4 GB free: room for one
+more small clinic at most.
+
+## Cost per clinic
+| Where the clinic runs | Server | Per clinic / month |
+|---|---|---|
+| Shared **CX33** (8 GB), ~6 clinics | €10.80 | **≈ €1.80** |
+| Shared **CX43** (16 GB), ~13 clinics | €16.49 + €3.30 backups ≈ €19.80 | **≈ €1.50** |
+| Own **CX23** (4 GB) | €5.99 + €1.20 backups | **≈ €7.20** |
+| Photos and backups (R2 + B2) | free up to 10 GB each for the whole account, then ≈ €0.015/GB (R2), ≈ $0.006/GB (B2) | **cents** (a 5 GB clinic ≈ €0.10) |
+
+Plus once a year the domain. Gmail for e-mail is free; WhatsApp sending is off. At €39 a month, a shared clinic
+costs about €2 of it.
 
 ## Backups stay small (step A10b, done)
 - **The database** is dumped in full every night. It's small.

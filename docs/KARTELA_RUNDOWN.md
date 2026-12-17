@@ -129,11 +129,12 @@ patient list (Excel, or an export of their old program), who uses which login.
 | They leave | They download everything (Settings → Data and exports); after the period in the agreement you delete the copy, its buckets and backups |
 
 ### What one clinic costs you
-| On its own server | On the shared server (4–6 clinics on 8 GB) |
+| On its own server (CX23, 4 GB) | On a shared server (about 6 clinics on a CX33, 8 GB) |
 |---|---|
-| ≈ €6–9 / month | ≈ €2–3 / month each, + photos (cents) |
+| ≈ €7.20 / month | ≈ €1.80 / month each, + photos (cents) |
 
-Example with 10 clinics on the Klinika price: income €390/month, servers ≈ €25–40/month (two shared servers + DREAM's).
+Example with 10 clinics on the Klinika price: income €390/month, servers ≈ €22–35/month (two CX33 + DREAM's server;
+DREAM's CPX22 costs €24 today, €11 as a CX33). Real numbers and the measured memory: `COSTS.md` (2026-12-17).
 Your real cost is support time: answer on WhatsApp within the working day.
 
 ---

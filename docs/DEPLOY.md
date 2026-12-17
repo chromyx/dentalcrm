@@ -6,7 +6,7 @@
 - **What this gives us:**
   - patient data stays in the EU on a server only the clinic controls
   - no lock-in to a platform
-  - plenty of space at about **€6–9 a month**
+  - plenty of space at about **€11–24 a month** (see COSTS.md)
 
 **Who does what:**
 - **You:** buy the server, create accounts, and type passwords and keys into the dashboards. Never put them in chat or email.
@@ -67,12 +67,12 @@
 1. Hetzner Cloud Console → **New project** "Dream Dental" → **Add server**:
    - **Location:** **Nuremberg** (nbg1).
    - **Image:** **Ubuntu 24.04**.
-   - **Type:** shared vCPU, **2 vCPU / 4 GB RAM / 40 GB** (named **CX22**; Hetzner may show its successor, e.g. CX23). About €4–5 a month.
+   - **Type:** shared vCPU, **2 vCPU / 4 GB RAM / 40 GB** (named **CX22**; Hetzner may show its successor, e.g. CX23). About €6 a month. **Not CPX22** (€19.49, what DREAM got by mistake); for 8 GB take **CX33** (€8.99).
      - **Why:** 4 GB is the comfortable minimum for Coolify + PostgreSQL + the PDF engine + the worker.
      - **Resizing** to 8 GB later takes two clicks, but the disk can only grow, never shrink.
    - **Networking:** public IPv4 **on** (Coolify and Let's Encrypt need it).
    - **SSH key:** paste the content of `C:\Users\<you>\.ssh\id_ed25519.pub`.
-   - **Backups:** **on**. This is a whole-server copy, +20%, about €1 a month.
+   - **Backups:** **on**. This is a whole-server copy, +20% of the server price (€1.20 on a CX23).
    - **Name:** `dentalcrm`.
 2. **Firewall** (Hetzner → Firewalls → Create, then apply it to the server). Inbound rules:
    - **22** (SSH): **only your own IP address**.
