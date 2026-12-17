@@ -13,7 +13,7 @@ from apps.core import secrets
 from . import google
 from .models import GoogleConnection, GoogleEvent
 
-CALENDAR_NAME = "Dream Dental CRM"
+CALENDAR_NAME = "Kartela"
 PAST_DAYS, FUTURE_DAYS = 30, 365
 
 
@@ -43,6 +43,8 @@ def finish_connect(code, redirect_uri):
         conn.account_email = ""
     calendars = google.request("GET", f"{google.API}/users/me/calendarList", token).get("items", [])
     found = next((c for c in calendars if c.get("summary") == CALENDAR_NAME), None)
+    if found is None:
+        found = next((c for c in calendars if c.get("summary") == "Dream Dental CRM"), None)
     if found is None:
         found = google.request("POST", f"{google.API}/calendars", token,
                                body={"summary": CALENDAR_NAME, "timeZone": settings.TIME_ZONE})

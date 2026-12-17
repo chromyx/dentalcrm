@@ -37,7 +37,7 @@ p{margin:0}
 header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);}
 header .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:600;font-size:23px;letter-spacing:-.03em}
-.brand svg{width:34px;height:29px;color:var(--navy)}
+.brand img{display:block;width:132px;height:auto;max-width:32vw}
 nav{display:flex;gap:24px;margin-left:auto}
 nav a{text-decoration:none;color:var(--muted);font-size:15px;font-weight:500}
 nav a:hover{color:var(--navy)}
@@ -184,7 +184,7 @@ input{font:16px Inter,system-ui,sans-serif;min-height:48px;padding:0 14px;border
 footer{background:var(--navy);color:#C3CBD6;font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:28px}
 footer .brand{color:#fff;font-size:20px}
-footer .brand svg{color:#fff;width:28px;height:24px}
+footer .brand img{width:116px}
 </style>
 </head>
 <body>
@@ -198,7 +198,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
 
 <header>
   <div class="wrap">
-    <a class="brand" href="#"><svg role="img" aria-label="Kartela"><use href="#k"/></svg>Kartela</a>
+    <a class="brand" href="#"><img src="kartela.svg" alt="Kartela" width="666" height="194"></a>
     <nav aria-label="Faqja">
       <a href="#bon">Çfarë bën</a>
       <a href="#fillimi">Si fillohet</a>
@@ -309,7 +309,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
         <a class="btn" href="#demo">Kërkoni një demo</a>
       </div>
       <div class="plan">
-        <h3>Kartela + Pacientë nga jashtë</h3>
+        <h3>Kartela Pro</h3>
         <div class="amt">€79 <small>/ muaj, pa TVSH</small></div>
         <ul><li>Gjithçka e Klinikës</li><li>Leadet nga Facebook dhe Instagram</li><li>Preventiva në italisht dhe euro, udhëtimet</li></ul>
         <a class="btn" href="#demo">Kërkoni një demo</a>
@@ -343,7 +343,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#"><svg role="img" aria-label="Kartela"><use href="#k"/></svg>Kartela</a>
+    <a class="brand" href="#"><img src="kartela-white.svg" alt="Kartela" width="666" height="194"></a>
     <span>Programi i klinikës dentare · bërë në Shqipëri</span>
     <span id="company" hidden></span>
   </div>
@@ -379,7 +379,7 @@ footer .brand svg{color:#fff;width:28px;height:24px}
 
   const mail = document.getElementById('mail'), num = document.getElementById('wa-num');
   const company = document.getElementById('company');
-  const parts = [K.company, K.nipt && 'NIPT ' + K.nipt, K.address, "pa TVSH"].filter(Boolean);
+  const parts = [K.company, K.nipt && 'NIPT ' + K.nipt, K.address].filter(Boolean);
   if (parts.length) { company.textContent = parts.join(' · '); company.hidden = false; }
   mail.textContent = K.email;
   mail.href = 'mailto:' + K.email + '?subject=' + encodeURIComponent('Demo Kartela');
