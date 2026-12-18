@@ -1,0 +1,26 @@
+{% load i18n %}{# Paying Kartela by bank transfer (owner, 2026-12-18): opens by itself on a paused copy, else behind "How to pay". #}
+<div class="pkg-news no-print" id="pay-window" role="dialog" aria-modal="true" aria-labelledby="pay-window-title"{% if billing != "paused" %} hidden{% endif %}>
+  <div class="pkg-news-card pay-card">
+    <span class="pkg-news-mark">{% include "partials/kartela_mark.html" %}</span>
+    <h2 id="pay-window-title">{% if billing == "paused" %}{% translate "Kartela is paused" %}{% else %}{% translate "Renew Kartela" %}{% endif %}</h2>
+    <p>{% translate "Pay by bank transfer, then send the receipt on WhatsApp. Kartela opens again as soon as the payment is confirmed." %}</p>
+    {% if pay.iban %}
+    <dl class="pay-details">
+      <dt>{% translate "Payee" %}</dt><dd>{{ pay.payee }}</dd>
+      {% if pay.bank %}<dt>{% translate "Bank" %}</dt><dd>{{ pay.bank }}</dd>{% endif %}
+      <dt>IBAN</dt><dd class="pay-iban-row"><strong class="pay-iban">{{ pay.iban }}</strong>
+        <button type="button" class="btn small" onclick="navigator.clipboard.writeText('{{ pay.iban|escapejs }}');this.textContent='✓'">{% translate "Copy" %}</button></dd>
+      {% if pay.amount %}<dt>{% translate "Amount" %}</dt><dd>€{{ pay.amount|floatformat:"-2" }} {% translate "a month" %}</dd>{% endif %}
+      <dt>{% translate "Description" %}</dt><dd>{{ pay.reference }}</dd>
+    </dl>
+    {% blocktranslate asvar wa with ref=pay.reference %}{{ ref }}: we paid by bank transfer, the receipt is attached.{% endblocktranslate %}
+    {% else %}
+    <p class="muted">{% translate "Ask Kartela for the bank details on WhatsApp." %}</p>
+    {% blocktranslate asvar wa with ref=pay.reference %}{{ ref }}: please send the bank details to pay.{% endblocktranslate %}
+    {% endif %}
+    <div class="pay-actions">
+      <a class="btn primary" href="https://wa.me/{{ developer.phone|cut:'+' }}?text={{ wa|urlencode }}" target="_blank" rel="noopener">WhatsApp {{ developer.phone_display }}</a>
+      <button type="button" class="btn" onclick="this.closest('.pkg-news').hidden=true">{% translate "Close" %}</button>
+    </div>
+  </div>
+</div>

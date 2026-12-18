@@ -221,6 +221,14 @@ DEVELOPER = {
 }
 DEVELOPER["initials"] = "".join(word[0] for word in DEVELOPER["name"].split()[:2]).upper()
 
+# Where a clinic pays Kartela by bank transfer (owner, 2026-12-18): the window on a paused copy. Kartela's own account,
+# the same for every clinic. No IBAN yet = the window asks for the bank details on WhatsApp.
+KARTELA_BANK = {
+    "payee": env("KARTELA_PAYEE", default="Denilda Turhani"),
+    "iban": env("KARTELA_IBAN", default=""),
+    "bank": env("KARTELA_BANK", default=""),
+}
+
 # Meta (docs/META.md). The Graph API version is updated here when Meta retires it (about every two years).
 META_GRAPH_VERSION = env("META_GRAPH_VERSION", default="v24.0")
 

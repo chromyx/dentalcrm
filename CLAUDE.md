@@ -163,8 +163,10 @@ One product, DREAM = pilot 001. The shared plan, acceptance tests and the indepe
 `docs/kartela/` (ROADMAP.md, PROVAT.md, KONTROLLI.md); **who holds the pen is in `docs/kartela/DOREZIMI.md`**.
 Only one AI writes to the repo at a time; the other reads, reproduces and verifies. Codex works on `chatgpt/*` branches
 and opens PRs that Claude reviews and merges. Codex leads P1, L1, F2, N1, Q1, U1; Claude leads K0, P2, F1, F3, K1, L2,
-R1. No direct change to production. **K0 handed over at `d4291a7`; the pen is now Codex's (P1). Claude does not start
-P1 or the redesign.**
+R1. No direct change to production.
+**Since 2026-12-18 (Codex down): two Claude seats work at the same time on separate branches and review each other**
+(seat 1 = operator side on the owner's PC, seat 2 = clinic money side in the cloud). Queues, app ownership and the
+review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before starting anything.
 
 ## Working rules
 0. **Every update goes to every clinic** (owner, 2026-12-18): all copies (DREAM `dentalcrm-app`, duka `duka-app`,
@@ -186,6 +188,17 @@ P1 or the redesign.**
    these files.
 
 ## Session log
+
+- **2026-12-18 · Pay by IBAN on a paused copy; two Claude seats instead of Codex (Claude).** Owner: a paused clinic
+  must see how to pay by IBAN (not in Codex's plan, so built now). `templates/partials/pay_window.html` opens by itself
+  on every page of a paused copy (Close; "How to pay" on the red bar opens it again; the "subscription has ended"
+  warning has the same button): payee, bank, IBAN with Copy, the amount (Owner/Admin only, from the package), the
+  description "Kartela <clinic>", and a WhatsApp button with the message already written. Details from
+  `settings.KARTELA_BANK` (`KARTELA_PAYEE` = Denilda Turhani, `KARTELA_IBAN`, `KARTELA_BANK`; listed in
+  `docker-compose.prod.yml`). **No IBAN yet**: until the owner sends it, the window asks for the bank details on
+  WhatsApp. Context: `core.context_processors._pay`. Tests `apps/core/tests/test_pay_window.py`; checked at 375 and
+  1280 px in SQ. Codex is down: its remaining plan is split between two seats working at the same time, each reviewing
+  the other (top of `docs/kartela/DOREZIMI.md`). The owner's screenshot showed DREAM live with "Kartela is paused".
 
 - **2026-12-18 · Lab scans by WeTransfer, by themselves (Claude; Codex's unfinished attempt left nothing on disk).**
   Owner: Kartela makes the patient and keeps the scan, nobody by hand. `scans.transfer` reads WeTransfer's notice

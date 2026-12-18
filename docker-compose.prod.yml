@@ -33,6 +33,9 @@ x-env: &env
   DEVELOPER_PHONE: ${DEVELOPER_PHONE:-+355683033333}
   DEVELOPER_PHONE_DISPLAY: ${DEVELOPER_PHONE_DISPLAY:-+355 68 303 3333}
   DEVELOPER_EMAIL: ${DEVELOPER_EMAIL:-bergishkembi7@gmail.com}
+  KARTELA_PAYEE: ${KARTELA_PAYEE:-Denilda Turhani}              # the paused window: pay Kartela by bank transfer
+  KARTELA_IBAN: ${KARTELA_IBAN:-}                               # empty = the window asks for the details on WhatsApp
+  KARTELA_BANK: ${KARTELA_BANK:-}
   PAID_UNTIL: ${PAID_UNTIL:-}                                   # 3.6 fallback; the date is set on Kartela clinics
   PAID_GRACE_DAYS: ${PAID_GRACE_DAYS:-14}
   KARTELA_CONTROL_KEY: ${KARTELA_CONTROL_KEY:-}                 # 5.2/5.3: the key Kartela's control page uses
