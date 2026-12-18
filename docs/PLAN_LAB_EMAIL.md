@@ -52,7 +52,7 @@ DICOM viewing needs a separate tool).
 ## Piece 4 — download the files behind a WeTransfer link (decided 2026-12-17, ✅ built 2026-12-18)
 
 **Built 2026-12-18** (`apps/clinic/scans.py`: `transfer`, `fetch_transfer`; task `clinic.fetch_transfer`): WeTransfer's
-notice ("genti7000@hotmail.com sent you petra kampmann via WeTransfer", straight or forwarded by hand) is filed when
+notice ("lab@example.com sent you arta hoxha via WeTransfer", straight or forwarded by hand) is filed when
 its sender and the "X sent you" address are both scan addresses; the title is the patient's name (any case); nobody
 with it → a new patient file + follow-up. The link is kept, and the worker downloads the transfer (one ZIP, up to
 1 GB, in pieces, byte for byte) next to it in X-rays and scans; tried 5 more times when it fails, then the link stays.
@@ -60,7 +60,7 @@ Tested with the real 572 MB transfer. Not built: an "Upload the file" button (Do
 
 
 **The owner's answer to question 2** (a forwarded example, 2026-12-17): the lab (Genti) sends scans with **WeTransfer**.
-The e-mail comes from `noreply@wetransfer.com` and says "*genti7000@hotmail.com* sent you *petra kampmann*". The
+The e-mail comes from `noreply@wetransfer.com` and says "*lab@example.com* sent you *arta hoxha*". The
 transfer is named after the patient. It holds "1 item, 546 MB" (a 3D scan or CBCT, too big for any attachment) and
 "Expires on 28 December" (11 days), with a "Get your files" button and a download link.
 
@@ -70,7 +70,7 @@ missing: the files themselves. The link dies after about a week, and STL / ZIP f
 
 **What is left to build:**
 1. **Recognise the WeTransfer e-mail:** From `noreply@wetransfer.com` with DMARC pass, and the "X sent you" address
-   inside is one of the lab's scan addresses (Settings → Lab mailbox; Genti's `genti7000@hotmail.com`).
+   inside is one of the lab's scan addresses (Settings → Lab mailbox; Genti's `lab@example.com`).
    WeTransfer makes a sender confirm their address with a code, so that address can be trusted like a lab e-mail.
 2. **Fetch the files** in the background (worker) while the link is alive: saved to private storage in pieces (never
    all of it in memory), up to 1 GB, checked whole, kept byte for byte next to the link in Documents →
@@ -86,7 +86,7 @@ without notice, and then step 4 takes over until it is fixed. A steadier choice 
 patient's file instead of using WeTransfer.
 
 **The owner's answers (2026-12-17):**
-- **W1.** `genti7000@hotmail.com` (Genti) **is the lab**: add it as a scan address.
+- **W1.** `lab@example.com` (Genti) **is the lab**: add it as a scan address.
 - **W2.** Transfers are **usually about 600 MB**: limit 1 GB per transfer. Each one is also in the backups (Backblaze B2,
   about $6 per TB a month).
 - **W3.** **Download from WeTransfer** (steps 1–4); the Kartela upload page stays for later.

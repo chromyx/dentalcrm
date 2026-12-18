@@ -3338,6 +3338,10 @@ SQ.update({  # 2026-12-18: paying Kartela by bank transfer, the paused window (o
     'Close': 'Mbyll',
 })
 
+SQ.update({  # 2026-12-18: a web address pasted into a name
+    "This looks like a web address, not a name.": "Kjo duket si adresë interneti, jo si emër.",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

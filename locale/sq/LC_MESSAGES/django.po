@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 21:48+0100\n"
+"POT-Creation-Date: 2026-12-18 22:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -338,7 +338,7 @@ msgstr "përshkrimi (italisht)"
 msgid "unit"
 msgstr "njësia"
 
-#: apps/catalogue/models.py:65 apps/clinic/forms.py:183
+#: apps/catalogue/models.py:65 apps/clinic/forms.py:190
 #: apps/quotations/models.py:148 apps/visits/forms.py:88
 #: apps/visits/models.py:172
 msgid "price"
@@ -354,7 +354,7 @@ msgid ""
 "Optional. Shown crossed out next to the price when a preventiv shows savings."
 msgstr "Jo e detyrueshme. Shfaqet i vizatuar pranë çmimit kur preventivi tregon kursimin."
 
-#: apps/catalogue/models.py:70 apps/clinic/forms.py:136
+#: apps/catalogue/models.py:70 apps/clinic/forms.py:143
 #: apps/finance/forms.py:153 apps/finance/models.py:90
 #: apps/finance/models.py:348 apps/finance/models.py:408
 #: apps/finance/models.py:440 apps/finance/models.py:535
@@ -493,7 +493,7 @@ msgstr "Shënim klinik"
 msgid "Consent form"
 msgstr "Formular pëlqimi"
 
-#: apps/catalogue/models.py:157 apps/clinic/forms.py:288
+#: apps/catalogue/models.py:157 apps/clinic/forms.py:295
 #: apps/documents/models.py:29 apps/documents/models.py:115
 #: apps/finance/models.py:83 apps/finance/models.py:218
 #: apps/finance/models.py:318 apps/finance/views.py:289
@@ -634,262 +634,262 @@ msgstr "Mesazhet"
 msgid "Requests to doctors"
 msgstr "Kërkesat për doktorët"
 
-#: apps/clinic/forms.py:20
+#: apps/clinic/forms.py:21
 msgid "X-ray"
 msgstr "Radiografi"
 
-#: apps/clinic/forms.py:20
+#: apps/clinic/forms.py:21
 msgid "Photo before"
 msgstr "Foto para"
 
-#: apps/clinic/forms.py:21
+#: apps/clinic/forms.py:22
 msgid "Photo after"
 msgstr "Foto pas"
 
-#: apps/clinic/forms.py:23
+#: apps/clinic/forms.py:24
 msgid "No reminder"
 msgstr "Pa kujtesë"
 
-#: apps/clinic/forms.py:23 apps/clinic/views.py:230
+#: apps/clinic/forms.py:24 apps/clinic/views.py:230
 #: templates/people/person_detail.html:125
 msgid "in 3 months"
 msgstr "pas 3 muajsh"
 
-#: apps/clinic/forms.py:23
+#: apps/clinic/forms.py:24
 msgid "in 6 months"
 msgstr "pas 6 muajsh"
 
-#: apps/clinic/forms.py:24
+#: apps/clinic/forms.py:25
 msgid "in 12 months"
 msgstr "pas 12 muajsh"
 
-#: apps/clinic/forms.py:30
+#: apps/clinic/forms.py:31
 msgid "access token"
 msgstr "token i hyrjes"
 
-#: apps/clinic/forms.py:31
+#: apps/clinic/forms.py:32
 msgid ""
 "A permanent token of a system user (Business settings → System users). Leave "
 "empty to keep the saved one."
 msgstr "Një token i përhershëm i një përdoruesi sistemi (Business settings → System users). Lëreni bosh për të mbajtur atë të ruajtur."
 
-#: apps/clinic/forms.py:66
+#: apps/clinic/forms.py:67
 msgid "Unknown time zone, e.g. Europe/Tirane or Europe/Rome."
 msgstr "Zonë orare e panjohur, p.sh. Europe/Tirane ose Europe/Rome."
 
-#: apps/clinic/forms.py:72
+#: apps/clinic/forms.py:73
 msgid "“Send until” must be later than “send from”."
 msgstr "“Dërgo deri” duhet të jetë pas “dërgo nga”."
 
-#: apps/clinic/forms.py:74
+#: apps/clinic/forms.py:75
 msgid "Switch on at least one channel."
 msgstr "Aktivizoni të paktën një kanal."
 
-#: apps/clinic/forms.py:81
+#: apps/clinic/forms.py:82
 msgid "app password"
 msgstr "fjalëkalimi i aplikacionit"
 
-#: apps/clinic/forms.py:82
+#: apps/clinic/forms.py:83
 msgid ""
 "Gmail: Google account → Security → App passwords. Leave empty to keep the "
 "saved one."
 msgstr "Gmail: llogaria Google → Siguria → Fjalëkalimet e aplikacioneve. Lëreni bosh për të mbajtur atë të ruajtur."
 
-#: apps/clinic/forms.py:92
+#: apps/clinic/forms.py:93
 msgid "2 to 5 letters (A–Z)."
 msgstr "2 deri në 5 shkronja (A–Z)."
 
-#: apps/clinic/forms.py:99
+#: apps/clinic/forms.py:100
 msgid "Fill in the address, the app password and the lab's addresses first."
 msgstr "Plotësoni fillimisht adresën, fjalëkalimin e aplikacionit dhe adresat e laboratorit."
 
-#: apps/clinic/forms.py:102
+#: apps/clinic/forms.py:103
 msgid ""
 "An address cannot send both scans and bills: use a separate address for "
 "bills."
 msgstr "Një adresë nuk mund të dërgojë edhe skanime edhe fatura: përdorni një adresë më vete për faturat."
 
-#: apps/clinic/forms.py:114 apps/people/forms.py:164 apps/people/models.py:38
+#: apps/clinic/forms.py:115 apps/people/forms.py:177 apps/people/models.py:38
 msgid "first name"
 msgstr "emri"
 
-#: apps/clinic/forms.py:115 apps/clinic/services.py:40
+#: apps/clinic/forms.py:116 apps/clinic/services.py:40
 msgid "Write the patient's name."
 msgstr "Shkruani emrin e pacientit."
 
-#: apps/clinic/forms.py:117 apps/people/forms.py:165 apps/people/models.py:39
+#: apps/clinic/forms.py:118 apps/people/forms.py:178 apps/people/models.py:39
 msgid "last name"
 msgstr "mbiemri"
 
-#: apps/clinic/forms.py:118 apps/core/models.py:78 apps/people/forms.py:121
+#: apps/clinic/forms.py:119 apps/core/models.py:78 apps/people/forms.py:134
 #: apps/people/models.py:44
 msgid "phone"
 msgstr "telefoni"
 
-#: apps/clinic/forms.py:120 apps/people/models.py:79
+#: apps/clinic/forms.py:121 apps/people/models.py:79
 msgid "allergies"
 msgstr "alergji"
 
-#: apps/clinic/forms.py:121 apps/people/models.py:65
+#: apps/clinic/forms.py:122 apps/people/models.py:65
 msgid "agrees to messages by WhatsApp"
 msgstr "pranon mesazhe me WhatsApp"
 
-#: apps/clinic/forms.py:131 apps/clinic/models.py:60 apps/finance/models.py:368
+#: apps/clinic/forms.py:138 apps/clinic/models.py:60 apps/finance/models.py:368
 #: apps/finance/models.py:624 apps/visits/forms.py:164 apps/visits/models.py:49
 #: apps/visits/models.py:178 apps/visits/models.py:214
 msgid "doctor"
 msgstr "doktori"
 
-#: apps/clinic/forms.py:133
+#: apps/clinic/forms.py:140
 msgid "Choose the doctor."
 msgstr "Zgjidhni doktorin."
 
-#: apps/clinic/forms.py:134 apps/finance/models.py:91
+#: apps/clinic/forms.py:141 apps/finance/models.py:91
 #: apps/finance/models.py:349 apps/finance/models.py:404
 #: apps/finance/models.py:439 apps/finance/models.py:528
-#: apps/marketing/models.py:89 apps/people/forms.py:227
+#: apps/marketing/models.py:89 apps/people/forms.py:246
 #: apps/visits/models.py:37
 msgid "date"
 msgstr "data"
 
-#: apps/clinic/forms.py:138
+#: apps/clinic/forms.py:145
 msgid "photos are"
 msgstr "fotot janë"
 
-#: apps/clinic/forms.py:140
+#: apps/clinic/forms.py:147
 msgid "clinical note (never printed)"
 msgstr "shënim klinik (nuk printohet kurrë)"
 
-#: apps/clinic/forms.py:142 apps/visits/models.py:235
+#: apps/clinic/forms.py:149 apps/visits/models.py:235
 msgid "date and time"
 msgstr "data dhe ora"
 
-#: apps/clinic/forms.py:144 apps/visits/models.py:237
+#: apps/clinic/forms.py:151 apps/visits/models.py:237
 msgid "what"
 msgstr "për çfarë"
 
-#: apps/clinic/forms.py:145
+#: apps/clinic/forms.py:152
 msgid "check-up"
 msgstr "kontrolli"
 
-#: apps/clinic/forms.py:148
+#: apps/clinic/forms.py:155
 msgid "Orthodontic visit"
 msgstr "Vizitë ortodontike"
 
-#: apps/clinic/forms.py:149 apps/visits/models.py:314
+#: apps/clinic/forms.py:156 apps/visits/models.py:314
 #: templates/people/person_detail.html:190
 msgid "appliance"
 msgstr "aparati"
 
-#: apps/clinic/forms.py:151 apps/visits/models.py:315
+#: apps/clinic/forms.py:158 apps/visits/models.py:315
 #: templates/people/person_detail.html:190
 msgid "upper wire / aligner"
 msgstr "harku sipër / pllaka"
 
-#: apps/clinic/forms.py:153 apps/visits/models.py:316
+#: apps/clinic/forms.py:160 apps/visits/models.py:316
 #: templates/people/person_detail.html:190
 msgid "lower wire / aligner"
 msgstr "harku poshtë / pllaka"
 
-#: apps/clinic/forms.py:155 apps/visits/models.py:317
+#: apps/clinic/forms.py:162 apps/visits/models.py:317
 #: templates/people/person_detail.html:190
 msgid "elastics"
 msgstr "elastikët"
 
-#: apps/clinic/forms.py:156
+#: apps/clinic/forms.py:163
 msgid "e.g. Class II"
 msgstr "p.sh. Klasa II"
 
-#: apps/clinic/forms.py:157 apps/visits/models.py:318
+#: apps/clinic/forms.py:164 apps/visits/models.py:318
 #: templates/people/person_detail.html:190
 msgid "next step"
 msgstr "hapi tjetër"
 
-#: apps/clinic/forms.py:175
+#: apps/clinic/forms.py:182
 msgid "The next appointment must be in the future."
 msgstr "Takimi i radhës duhet të jetë në të ardhmen."
 
-#: apps/clinic/forms.py:184
+#: apps/clinic/forms.py:191
 msgid "A price for each treatment"
 msgstr "Çmim për çdo trajtim"
 
-#: apps/clinic/forms.py:185
+#: apps/clinic/forms.py:192
 msgid "One total for the visit"
 msgstr "Një total për vizitën"
 
-#: apps/clinic/forms.py:186 apps/visits/models.py:52
+#: apps/clinic/forms.py:193 apps/visits/models.py:52
 msgid "agreed total"
 msgstr "totali i rënë dakord"
 
-#: apps/clinic/forms.py:188
+#: apps/clinic/forms.py:195
 msgid "Free: the patient pays nothing for this visit"
 msgstr "Falas: pacienti nuk paguan asgjë për këtë vizitë"
 
-#: apps/clinic/forms.py:189
+#: apps/clinic/forms.py:196
 msgid "paid now"
 msgstr "paguar tani"
 
-#: apps/clinic/forms.py:191 apps/clinic/forms.py:209 apps/finance/forms.py:154
+#: apps/clinic/forms.py:198 apps/clinic/forms.py:216 apps/finance/forms.py:154
 #: apps/finance/models.py:92
 msgid "how they paid"
 msgstr "si pagoi"
 
-#: apps/clinic/forms.py:193 apps/clinic/models.py:165
+#: apps/clinic/forms.py:200 apps/clinic/models.py:165
 msgid "pays the rest by"
 msgstr "paguan pjesën tjetër deri më"
 
-#: apps/clinic/forms.py:199
+#: apps/clinic/forms.py:206
 msgid "Write the agreed total."
 msgstr "Shkruani totalin e rënë dakord."
 
-#: apps/clinic/forms.py:263
+#: apps/clinic/forms.py:270
 #, python-format
 msgid "Row %(n)s: write the treatment."
 msgstr "Rreshti %(n)s: shkruani trajtimin."
 
-#: apps/clinic/forms.py:268
+#: apps/clinic/forms.py:275
 #, python-format
 msgid "Row %(n)s: %(error)s"
 msgstr "Rreshti %(n)s: %(error)s"
 
-#: apps/clinic/forms.py:271
+#: apps/clinic/forms.py:278
 #, python-format
 msgid "Row %(n)s: the quantity must be a whole number from 1 to 999."
 msgstr "Rreshti %(n)s: sasia duhet të jetë numër i plotë nga 1 deri në 999."
 
-#: apps/clinic/forms.py:279
+#: apps/clinic/forms.py:286
 #, python-format
 msgid "Row %(n)s: the price must be a number."
 msgstr "Rreshti %(n)s: çmimi duhet të jetë numër."
 
-#: apps/clinic/forms.py:288
+#: apps/clinic/forms.py:295
 msgid "Taxi"
 msgstr "Taksi"
 
-#: apps/clinic/forms.py:288 apps/finance/models.py:315
+#: apps/clinic/forms.py:295 apps/finance/models.py:315
 #: apps/finance/views.py:288
 msgid "Food"
 msgstr "Ushqim"
 
-#: apps/clinic/forms.py:288 apps/finance/models.py:311
+#: apps/clinic/forms.py:295 apps/finance/models.py:311
 #: apps/finance/views.py:289 templates/finance/_tab.html:35
 msgid "Hotel"
 msgstr "Hotel"
 
-#: apps/clinic/forms.py:307
+#: apps/clinic/forms.py:314
 #, python-format
 msgid "Other cost %(n)s: write what it is and its price."
 msgstr "Shpenzimi tjetër %(n)s: shkruani çfarë është dhe çmimin."
 
-#: apps/clinic/forms.py:317
+#: apps/clinic/forms.py:324
 msgid "code"
 msgstr "kodi"
 
-#: apps/clinic/forms.py:319
+#: apps/clinic/forms.py:326
 msgid "4 to 8 digits."
 msgstr "Nga 4 deri në 8 shifra."
 
-#: apps/clinic/forms.py:342
+#: apps/clinic/forms.py:349
 msgid "Another doctor has this code. Choose a different one."
 msgstr "Një mjek tjetër e ka këtë kod. Zgjidhni një tjetër."
 
@@ -2364,7 +2364,7 @@ msgstr "numri tatimor (NIPT)"
 msgid "address"
 msgstr "adresa"
 
-#: apps/core/models.py:79 apps/people/forms.py:122 apps/people/models.py:46
+#: apps/core/models.py:79 apps/people/forms.py:135 apps/people/models.py:46
 msgid "email"
 msgstr "email"
 
@@ -2501,7 +2501,7 @@ msgstr "i vlefshëm nga"
 #: apps/core/models.py:211 apps/core/models.py:241 apps/finance/forms.py:160
 #: apps/finance/forms.py:195 apps/finance/models.py:100
 #: apps/finance/models.py:536 apps/finance/models.py:641
-#: apps/marketing/models.py:98 apps/people/forms.py:37
+#: apps/marketing/models.py:98 apps/people/forms.py:44
 #: apps/people/models.py:202 apps/people/models.py:209
 #: apps/visits/models.py:182 apps/visits/models.py:242
 #: templates/finance/payment_form.html:28
@@ -3125,7 +3125,7 @@ msgid "Filled in from the camera when the photo has it."
 msgstr "Plotësohet nga kamera kur fotoja e ka."
 
 #: apps/documents/models.py:45 apps/finance/models.py:357
-#: apps/people/forms.py:130 apps/people/models.py:180 apps/people/models.py:210
+#: apps/people/forms.py:143 apps/people/models.py:180 apps/people/models.py:210
 msgid "notes"
 msgstr "shënime"
 
@@ -4975,7 +4975,7 @@ msgstr "Jo Dream Dental (p.sh. webinarët francezë): leadet e tij janë “Më 
 msgid "Entered by hand"
 msgstr "Futur me dorë"
 
-#: apps/marketing/models.py:91 apps/people/forms.py:124
+#: apps/marketing/models.py:91 apps/people/forms.py:137
 #: apps/people/models.py:168
 msgid "campaign"
 msgstr "fushata"
@@ -5150,147 +5150,151 @@ msgstr "Pagesë për t'u bërë"
 msgid "Treatment finished"
 msgstr "Trajtim i përfunduar"
 
-#: apps/people/forms.py:27
+#: apps/people/forms.py:21
+msgid "This looks like a web address, not a name."
+msgstr "Kjo duket si adresë interneti, jo si emër."
+
+#: apps/people/forms.py:34
 msgid ""
 "Someone with this phone number or email already exists. Open them, or tick "
 "\"Create anyway\"."
 msgstr "Ekziston tashmë dikush me këtë numër telefoni ose email. Hapeni, ose shënoni \"Krijoje gjithsesi\"."
 
-#: apps/people/forms.py:34
+#: apps/people/forms.py:41
 msgid "add tags"
 msgstr "shto etiketa"
 
-#: apps/people/forms.py:34
+#: apps/people/forms.py:41
 msgid "Separate with commas, e.g. Implants, VIP."
 msgstr "Ndajini me presje, p.sh. Implante, VIP."
 
-#: apps/people/forms.py:38
+#: apps/people/forms.py:45
 msgid "Saved as the first dated note on the file."
 msgstr "Ruhet si shënimi i parë me datë në kartelë."
 
-#: apps/people/forms.py:40 apps/people/forms.py:133
+#: apps/people/forms.py:47 apps/people/forms.py:146
 msgid "Create anyway"
 msgstr "Krijoje gjithsesi"
 
-#: apps/people/forms.py:67 apps/people/forms.py:131
+#: apps/people/forms.py:74 apps/people/forms.py:144
 msgid "preventivi in Italian and euro"
 msgstr "preventivat në italisht dhe në euro"
 
-#: apps/people/forms.py:68
+#: apps/people/forms.py:75
 msgid ""
 "Ticked by itself for Meta leads. Unticked: preventivi and consent forms in "
 "Albanian and lek."
 msgstr "Shënohet vetë për leadet nga Meta. Pa shenjë: preventivat dhe pëlqimet në shqip dhe në lek."
 
-#: apps/people/forms.py:97
+#: apps/people/forms.py:110
 msgid "Enter at least a name, phone or email."
 msgstr "Shkruani të paktën një emër, telefon ose email."
 
-#: apps/people/forms.py:118
+#: apps/people/forms.py:131
 msgid "name or Facebook name"
 msgstr "emri ose emri në Facebook"
 
-#: apps/people/forms.py:119
+#: apps/people/forms.py:132
 msgid ""
 "Type it as it appears, e.g. marco.rossi_92. You can correct it when the lead "
 "becomes a patient."
 msgstr "Shkruajeni siç duket, p.sh. marco.rossi_92. Mund ta korrigjoni kur leadi bëhet pacient."
 
-#: apps/people/forms.py:123 apps/people/models.py:167
+#: apps/people/forms.py:136 apps/people/models.py:167
 msgid "source"
 msgstr "burimi"
 
-#: apps/people/forms.py:126 apps/people/models.py:166
+#: apps/people/forms.py:139 apps/people/models.py:166
 msgid "received"
 msgstr "marrë më"
 
-#: apps/people/forms.py:129
+#: apps/people/forms.py:142
 msgid "follow up on"
 msgstr "ndjekje më"
 
-#: apps/people/forms.py:132
+#: apps/people/forms.py:145
 msgid "Untick for an Albanian lead: Albanian and lek."
 msgstr "Hiqni shenjën për një lead shqiptar: shqip dhe lek."
 
-#: apps/people/forms.py:157
+#: apps/people/forms.py:170
 msgid "First contact"
 msgstr "Kontakti i parë"
 
-#: apps/people/forms.py:179
+#: apps/people/forms.py:198
 msgid "No follow-up"
 msgstr "Pa ndjekje"
 
-#: apps/people/forms.py:179 apps/people/models.py:357
+#: apps/people/forms.py:198 apps/people/models.py:357
 #: templates/people/today.html:65
 msgid "Tomorrow"
 msgstr "Nesër"
 
-#: apps/people/forms.py:179
+#: apps/people/forms.py:198
 msgid "In 2 days"
 msgstr "Pas 2 ditësh"
 
-#: apps/people/forms.py:179
+#: apps/people/forms.py:198
 msgid "In a week"
 msgstr "Pas një jave"
 
-#: apps/people/forms.py:179
+#: apps/people/forms.py:198
 msgid "Pick a date"
 msgstr "Zgjidh një datë"
 
-#: apps/people/forms.py:182
+#: apps/people/forms.py:201
 msgid "how"
 msgstr "si"
 
-#: apps/people/forms.py:184 apps/people/models.py:290 apps/people/models.py:327
+#: apps/people/forms.py:203 apps/people/models.py:290 apps/people/models.py:327
 msgid "result"
 msgstr "rezultati"
 
-#: apps/people/forms.py:186
+#: apps/people/forms.py:205
 msgid "what was said"
 msgstr "çfarë u tha"
 
-#: apps/people/forms.py:187
+#: apps/people/forms.py:206
 msgid "next follow-up"
 msgstr "ndjekja e radhës"
 
-#: apps/people/forms.py:188
+#: apps/people/forms.py:207
 msgid "follow-up date"
 msgstr "data e ndjekjes"
 
-#: apps/people/forms.py:189
+#: apps/people/forms.py:208
 msgid "follow-up reason"
 msgstr "arsyeja e ndjekjes"
 
-#: apps/people/forms.py:190
+#: apps/people/forms.py:209
 msgid "lead stage"
 msgstr "faza e leadit"
 
-#: apps/people/forms.py:191
+#: apps/people/forms.py:210
 msgid "why lost"
 msgstr "pse humbi"
 
-#: apps/people/forms.py:192 apps/people/models.py:288
+#: apps/people/forms.py:211 apps/people/models.py:288
 msgid "when"
 msgstr "kur"
 
-#: apps/people/forms.py:192
+#: apps/people/forms.py:211
 msgid "Change only to record an earlier contact."
 msgstr "Ndryshojeni vetëm për të shënuar një kontakt më të hershëm."
 
-#: apps/people/forms.py:201
+#: apps/people/forms.py:220
 #, python-format
 msgid "Keep: %(stage)s"
 msgstr "Mbaj: %(stage)s"
 
-#: apps/people/forms.py:207
+#: apps/people/forms.py:226
 msgid "Pick the follow-up date."
 msgstr "Zgjidhni datën e ndjekjes."
 
-#: apps/people/forms.py:209 apps/people/services.py:161
+#: apps/people/forms.py:228 apps/people/services.py:161
 msgid "Say why the lead was lost."
 msgstr "Shkruani pse humbi leadi."
 
-#: apps/people/forms.py:239
+#: apps/people/forms.py:258
 msgid "A call needs a time."
 msgstr "Një telefonatë ka nevojë për orë."
 

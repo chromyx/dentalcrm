@@ -3457,6 +3457,10 @@ IT.update({  # 2026-12-18: paying Kartela by bank transfer, the paused window (o
     'Close': 'Chiudi',
 })
 
+IT.update({  # 2026-12-18: a web address pasted into a name
+    "This looks like a web address, not a name.": "Sembra un indirizzo web, non un nome.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:
