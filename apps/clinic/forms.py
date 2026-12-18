@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy
 from apps.catalogue.models import Service
 from apps.core.money import AmountField, Currency, plain_amount
 from apps.finance.models import Payment
+from apps.people.forms import no_link
 from apps.people.services import normalize_phone
 from apps.quotations.services import parse_teeth
 from apps.visits.models import OrthoNote
@@ -122,6 +123,12 @@ class PatientForm(forms.Form):
 
     def clean_phone(self):
         return normalize_phone(self.cleaned_data["phone"], region="AL")  # local patients: 069… is Albanian; +39… still works
+
+    def clean_first_name(self):
+        return no_link(self.cleaned_data["first_name"])
+
+    def clean_last_name(self):
+        return no_link(self.cleaned_data["last_name"])
 
 
 class RegisterForm(forms.Form):

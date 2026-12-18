@@ -197,19 +197,28 @@ P1 or the redesign.**
   warning showed Staff hidden people's contacts. Tests added; full suite green.
 - **2026-12-18 · Lab scans by WeTransfer, by themselves (Claude; Codex's unfinished attempt left nothing on disk).**
   Owner: Kartela makes the patient and keeps the scan, nobody by hand. `scans.transfer` reads WeTransfer's notice
-  ("genti7000@hotmail.com sent you petra kampmann via WeTransfer", straight or "Fwd:"), filed only when the sender and
+  ("lab@example.com sent you arta hoxha via WeTransfer", straight or "Fwd:"), filed only when the sender and
   the "sent you" address are both Lab mailbox addresses; the title is the name (small letters fine), nobody with it →
   new patient + follow-up. Only the transfer's own link is kept (not WeTransfer's help/legal links, no tracking part).
   `scans.fetch_transfer` / task `clinic.fetch_transfer` downloads the transfer (one ZIP, ≤1 GB, streamed, byte for
   byte) next to the link, 5 retries, then the link stays. Documents shows ZIP files. Tests in `test_l2_scans.py`; the
   real 572 MB transfer went through end to end in a throwaway test DB (30 s). Also: every patient name on Klinika's
-  home opens the file. Second real format (Dr. Enkeleda forwarding "ersi kosova", a Gmail with a transfer link):
+  home opens the file. Second real format (a doctor forwarding "besa kodra", a Gmail with a transfer link):
   a lower-case subject name counts when the e-mail carries a transfer link. The mailbox now asks IMAP only for unread
   mail FROM the lab/bill addresses, so Kartela's own Google mail in kartelamail@gmail.com stays unread.
   Then: Gmail opened by a person marked the scan read and Kartela skipped it, so the mailbox now reads the lab's mail of
   the last 14 days, opened or not, skipping handled Message-IDs (`lab._known`). Operator panel moved to
   `kartela-operator:6735ecf` (dump `operator-before-6735ecf.dump`, old compose `compose.yaml.35037f4`). Owner's rule:
   every update to every clinic (Working rule 0). Duka is on the Klinika package, DREAM on Pro: asked the owner.
+  **Live test on DREAM (327389b, mailbox on, 18 Dec evening):** a doctor's forwarded scan e-mail (already opened in
+  Gmail) was filed on the existing patient with its 574 MB ZIP; a forwarded WeTransfer notice for a patient not yet in
+  Kartela made the file + follow-up and its 572 MB ZIP (25 s) on R2. DREAM's lab addresses: WeTransfer's sender, the
+  lab, one scan sender and two clinic forwarders (Settings → Lab mailbox). Then the owner's phone screenshots: a web
+  address pasted as a patient's name pushed every page wider than the phone. Fixed: `.content { overflow-wrap:
+  anywhere }`, phone rules for page-head buttons, the calendar's doctor picker, Finances periods/dates (20 pages
+  checked at 375 px, none wider); name boxes refuse web addresses (`people.forms.no_link`, IT/SQ). Owner's question
+  about two patients the owner could not find: every search finds both; one payment shows as credit (no visit yet), the
+  other patient never had a payment saved.
 - **2026-12-18 · False "Background worker: no answer (RuntimeError)" alert e-mail (Claude).** Now that e-mail works,
   the 08:00 alert reached the Owner (bergishkembi7@gmail.com). Cause: `system_check.alert_owner` runs as a worker task
   and pinged the worker, and Celery forbids waiting on a task inside a task. The worker was fine; backups were green

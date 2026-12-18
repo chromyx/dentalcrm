@@ -14,6 +14,13 @@ PHOTO_ACCEPT = "image/*"  # phones offer camera or gallery
 PHOTO_MAX_MB = 15
 
 
+
+def no_link(value):
+    """A name is never a web address (one was pasted into both name boxes on 2026-12-17)."""
+    if "://" in value or value.strip().lower().startswith("www."):
+        raise ValidationError(_("This looks like a web address, not a name."))
+    return value
+
 class DuplicateCheckMixin:
     """Warns when the phone or email already belongs to someone (spec §7). The user can open the existing
     record or tick "create anyway"; merging comes in step B7."""
@@ -83,6 +90,12 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
         else:
             self.fields.pop("first_note")  # existing records: notes are added on the file
         self.fields["message_channel"].required = False
+
+    def clean_first_name(self):
+        return no_link(self.cleaned_data.get("first_name") or "")
+
+    def clean_last_name(self):
+        return no_link(self.cleaned_data.get("last_name") or "")
 
     def clean_message_channel(self):  # N1: a page without the box keeps WhatsApp first
         return self.cleaned_data.get("message_channel") or "whatsapp"
@@ -172,6 +185,12 @@ class LeadForm(DuplicateCheckMixin, forms.Form):
 class ConvertLeadForm(forms.Form):
     first_name = forms.CharField(label=_("first name"), max_length=80)
     last_name = forms.CharField(label=_("last name"), max_length=80)
+
+    def clean_first_name(self):
+        return no_link(self.cleaned_data["first_name"])
+
+    def clean_last_name(self):
+        return no_link(self.cleaned_data["last_name"])
 
 
 class NoteForm(forms.ModelForm):

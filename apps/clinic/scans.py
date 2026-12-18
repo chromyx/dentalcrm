@@ -226,7 +226,7 @@ DOKTORESHA LAB LABORATORI STL DICOM PANORAMIKE PANORAMIC PANORAMICA ORTOPANTOMOG
 INTRAORAL INTRAORALE ZIP PDF JPG JPEG PNG WETRANSFER FILE FILES DHE AND ED NGA FROM FOR""".split())
 # a transfer's own link only (not WeTransfer's help or legal links), without the tracking part after "?"
 LINK = re.compile(r"https?://(?:we\.tl/[\w-]+|(?:www\.)?wetransfer\.com/downloads/[0-9a-f]+(?:/[0-9a-f]+){1,2})", re.I)
-# WeTransfer's notice, sent straight or forwarded: "genti7000@hotmail.com sent you petra kampmann via WeTransfer"
+# WeTransfer's notice, sent straight or forwarded: "lab@example.com sent you arta hoxha via WeTransfer"
 TRANSFER = re.compile(r"([^\s<>@:]+@[^\s<>@]+)\s+sent you\s+(.+?)\s+via WeTransfer\s*$", re.I)
 MAX_TRANSFER = 1024 ** 3  # owner, 2026-12-17: a transfer is about 600 MB; limit 1 GB
 
@@ -257,7 +257,7 @@ def patients_named(text):
 
 def name_in(subject, any_case=False):
     """(first, last) read from a subject like "CBCT Arta Hoxha 12.12": 2–3 words left once the lab's words, numbers
-    and dates are taken out; else None (then a person links it). any_case: a WeTransfer title ("petra kampmann")."""
+    and dates are taken out; else None (then a person links it). any_case: a WeTransfer title ("arta hoxha")."""
     words = [w for w in re.findall(r"[^\W\d_]+", subject or "") if _fold(w) not in NOT_NAME and len(w) > 1]
     if not 2 <= len(words) <= 3 or not (any_case or all(w[0].isupper() for w in words)):  # "Pa kod" is no name
         return None
@@ -282,7 +282,7 @@ def _order_by_name(intake, msg):
 
     names = [p.get_filename() for p in msg.walk() if not p.is_multipart() and p.get_filename()]
     sent = transfer(intake.subject)
-    # a transfer's title, or the subject of an e-mail that carries a transfer link ("ersi kosova"): any case
+    # a transfer's title, or the subject of an e-mail that carries a transfer link ("besa kodra"): any case
     name = name_in(sent[1], any_case=True) if sent else name_in(intake.subject, any_case=bool(links(msg)))
     # the e-mail's text only when the subject names nobody: a signature or a greeting is never a new patient
     texts = (sent[1],) if sent else (" ".join([intake.subject, *names]), "" if name else " ".join(_bodies(msg)))

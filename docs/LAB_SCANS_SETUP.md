@@ -12,7 +12,7 @@ only the **patient's name** in the subject (owner, 2026-12-17: the labs will not
      phone". Only when the subject clearly holds a name (2–3 capitalised words, e.g. `CBCT Arta Hoxha 12.12`).
    - **Two or more patients have it**, or no name → it waits on **Klinika → Lab scans**; type the patient's first and
      last name there and press Link.
-3. Kept: PDF, JPG, PNG, byte for byte. **WeTransfer** (2026-12-18): the notice "lab@… sent you petra kampmann via
+3. Kept: PDF, JPG, PNG, byte for byte. **WeTransfer** (2026-12-18): the notice "lab@… sent you arta hoxha via
    WeTransfer" is used when the "sent you" address is one of the lab's; the transfer's title is the patient's name
    (small letters are fine). The link is kept, and within a few minutes the transfer itself (one ZIP, up to 1 GB) is
    downloaded next to it. If WeTransfer refuses, the link stays: open it and upload the file by hand.
