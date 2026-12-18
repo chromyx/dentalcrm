@@ -27,8 +27,22 @@
     {% if payment.reason %}<dt>{% translate "Reason" %}</dt><dd>{{ payment.reason }}</dd>{% endif %}
     {% if payment.note %}<dt>{% translate "note" %}</dt><dd>{{ payment.note }}</dd>{% endif %}
   </dl>
-  <p class="muted small">{% blocktranslate with number=payment.number %}A saved payment is never changed here. If something is wrong, ask Kartela support with the number {{ number }}.{% endblocktranslate %}</p>
+  {% if not correctable %}<p class="muted small">{% blocktranslate with number=payment.number %}A saved payment is never changed here. If something is wrong, ask Kartela support with the number {{ number }}.{% endblocktranslate %}</p>{% endif %}
 </section>
+{% if correctable %}
+<form method="post" action="{% url 'finance:payment_correct' payment.pk %}" class="card form" style="margin-top:12px">
+  {% csrf_token %}
+  <h2>{% translate "Change or remove (Owner only)" %}</h2>
+  <p class="muted small">{% translate "The payment stays in the history with a correction next to it; reports and closed days stay right." %}</p>
+  <label>{% translate "New amount" %} ({{ payment.currency }})<input name="amount" inputmode="decimal" value="{{ payment.amount|stringformat:'s' }}"></label>
+  <label>{% translate "how they paid" %}<select name="method">{% for value, label in methods %}<option value="{{ value }}"{% if value == payment.method %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>{% translate "Reason" %}<input name="reason" required maxlength="200"></label>
+  <div class="actions">
+    <button class="btn primary" type="submit" name="action" value="change">{% translate "Save the change" %}</button>
+    <button class="btn no" type="submit" name="action" value="remove" data-confirm="{% translate "Remove this payment? It stays in the history as removed." %}">{% translate "Remove this payment" %}</button>
+  </div>
+</form>
+{% endif %}
 <div class="actions" style="margin-top:12px">
   <a class="btn" href="{% url 'finance:payment_receipt' payment.pk %}" target="_blank" rel="noopener">{% translate "Receipt PDF" %}</a>
 </div>

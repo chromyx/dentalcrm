@@ -3448,6 +3448,19 @@ IT.update({  # 2026-12-18: a web address pasted into a name
     "This looks like a web address, not a name.": "Sembra un indirizzo web, non un nome.",
 })
 
+IT.update({  # 2026-12-18: the Owner changes or removes a saved payment
+    "Change or remove (Owner only)": "Modifica o elimina (solo il titolare)",
+    "Change or remove": "Modifica o elimina",
+    "The payment stays in the history with a correction next to it; reports and closed days stay right.": "Il pagamento resta nello storico con una correzione accanto; i resoconti e i giorni chiusi restano giusti.",
+    "New amount": "Nuovo importo",
+    "Save the change": "Salva la modifica",
+    "Remove this payment": "Elimina questo pagamento",
+    "Remove this payment? It stays in the history as removed.": "Eliminare questo pagamento? Resta nello storico come eliminato.",
+    "Write the new amount.": "Scrivi il nuovo importo.",
+    "Payment changed.": "Pagamento modificato.",
+    "Payment removed.": "Pagamento eliminato.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

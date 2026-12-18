@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 21:36+0100\n"
+"POT-Creation-Date: 2026-12-18 22:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -830,7 +830,7 @@ msgid "paid now"
 msgstr "paguar tani"
 
 #: apps/clinic/forms.py:198 apps/clinic/forms.py:216 apps/finance/forms.py:154
-#: apps/finance/models.py:92
+#: apps/finance/models.py:92 templates/finance/payment_form.html:38
 msgid "how they paid"
 msgstr "si pagoi"
 
@@ -968,7 +968,7 @@ msgstr "U refuzua. Pacienti duhet ende të njoftohet."
 #: apps/clinic/views.py:701 apps/clinic/views.py:801 apps/clinic/views.py:814
 #: apps/clinic/waitlist.py:182 apps/clinic/waitlist.py:229
 #: apps/documents/views.py:94 apps/finance/views.py:312
-#: apps/finance/views.py:328 apps/finance/views.py:684 apps/gcal/views.py:47
+#: apps/finance/views.py:328 apps/finance/views.py:722 apps/gcal/views.py:47
 #: apps/marketing/views.py:60 apps/quotations/views.py:186
 msgid "Saved."
 msgstr "U ruajt."
@@ -1771,7 +1771,7 @@ msgstr "Shuma e paguar është më e madhe se ç'mbetet për t'u paguar (%(total
 
 #: apps/clinic/services.py:201 apps/clinic/services.py:295
 #: apps/clinic/views.py:389 apps/finance/ledger.py:343
-#: apps/finance/views.py:382
+#: apps/finance/views.py:385
 msgid ""
 "Something changed after the check. Look at the new check and save again."
 msgstr "Diçka ndryshoi pas kontrollit. Shikoni kontrollin e ri dhe ruani përsëri."
@@ -3390,7 +3390,7 @@ msgid "This link was already saved."
 msgstr "Kjo lidhje ishte ruajtur tashmë."
 
 #: apps/documents/views.py:106 apps/finance/views.py:301
-#: apps/finance/views.py:421 apps/finance/views.py:522 apps/people/views.py:456
+#: apps/finance/views.py:459 apps/finance/views.py:560 apps/people/views.py:456
 #: apps/visits/views.py:108
 msgid "Restored."
 msgstr "U rikthye."
@@ -4417,7 +4417,7 @@ msgstr "Shkruani një shumë pozitive me jo më shumë se dy shifra pas presjes.
 msgid "That is more than is still open: %(most)s %(currency)s."
 msgstr "Kjo është më shumë se ç'ka mbetur hapur: %(most)s %(currency)s."
 
-#: apps/finance/obligations.py:313 apps/finance/views.py:767
+#: apps/finance/obligations.py:313 apps/finance/views.py:805
 msgid "Nothing is owed to this doctor in this currency."
 msgstr "Këtij doktori nuk i detyrohet asgjë në këtë monedhë."
 
@@ -4607,83 +4607,95 @@ msgstr "Implante dhe materiale"
 msgid "Phone and internet"
 msgstr "Telefon dhe internet"
 
-#: apps/finance/views.py:302 apps/finance/views.py:644
-#: apps/finance/views.py:694
+#: apps/finance/views.py:302 apps/finance/views.py:682
+#: apps/finance/views.py:732
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "U arkivua. Nuk u fshi asgjë; mund të rikthehet."
 
-#: apps/finance/views.py:369
+#: apps/finance/views.py:372
 msgid "Saved: to be paid at the next visit (not counted as paid yet)."
 msgstr "U ruajt: do paguhet në vizitën tjetër (ende nuk numërohet si e paguar)."
 
-#: apps/finance/views.py:388
+#: apps/finance/views.py:391
 #, python-format
 msgid ""
 "Payment %(number)s saved. If something is wrong, ask Kartela support with "
 "this number: a saved payment is corrected only by support."
 msgstr "Pagesa %(number)s u ruajt. Nëse diçka është gabim, pyesni support-in e Kartelës me këtë numër: një pagesë e ruajtur korrigjohet vetëm nga support-i."
 
-#: apps/finance/views.py:424
+#: apps/finance/views.py:437
+msgid "Write the new amount."
+msgstr "Shkruani shumën e re."
+
+#: apps/finance/views.py:446
+msgid "Payment changed."
+msgstr "Pagesa u ndryshua."
+
+#: apps/finance/views.py:446
+msgid "Payment removed."
+msgstr "Pagesa u hoq."
+
+#: apps/finance/views.py:462
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagesa u arkivua. Nuk u fshi asgjë; mund të rikthehet."
 
-#: apps/finance/views.py:443
+#: apps/finance/views.py:481
 msgid "Marked as paid."
 msgstr "U shënua si e paguar."
 
-#: apps/finance/views.py:482
+#: apps/finance/views.py:520
 msgid "Expense saved."
 msgstr "Shpenzimi u ruajt."
 
-#: apps/finance/views.py:523
+#: apps/finance/views.py:561
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Shpenzimi u arkivua. Nuk u fshi asgjë; mund të rikthehet."
 
-#: apps/finance/views.py:557
+#: apps/finance/views.py:595
 msgid "Credit used on the visit."
 msgstr "Krediti u përdor te vizita."
 
-#: apps/finance/views.py:557
+#: apps/finance/views.py:595
 msgid "No credit in this currency to use."
 msgstr "Nuk ka kredi në këtë monedhë për t'u përdorur."
 
-#: apps/finance/views.py:601
+#: apps/finance/views.py:639
 msgid "Write the counted cash as a number."
 msgstr "Shkruani paratë e numëruara si numër."
 
-#: apps/finance/views.py:650
+#: apps/finance/views.py:688
 msgid "Payment to the doctor saved."
 msgstr "Pagesa për mjekun u ruajt."
 
-#: apps/finance/views.py:690
+#: apps/finance/views.py:728
 msgid ""
 "This agreement covers a closed month, so it stays. To change the terms, add "
 "a new agreement from a later date."
 msgstr "Kjo marrëveshje mbulon një muaj të mbyllur, ndaj mbetet. Për të ndryshuar kushtet, shtoni një marrëveshje të re nga një datë më vonë."
 
-#: apps/finance/views.py:698
+#: apps/finance/views.py:736
 msgid "Agreement saved."
 msgstr "Marrëveshja u ruajt."
 
-#: apps/finance/views.py:737
+#: apps/finance/views.py:775
 msgid "Payment confirmed."
 msgstr "Pagesa u konfirmua."
 
-#: apps/finance/views.py:740
+#: apps/finance/views.py:778
 msgid "Nothing was paid; the report is closed."
 msgstr "Nuk u pagua asgjë; deklarimi u mbyll."
 
-#: apps/finance/views.py:772
+#: apps/finance/views.py:810
 msgid ""
 "Reported. Nothing changes until the doctor who received it or the Owner "
 "confirms."
 msgstr "U deklarua. Asgjë nuk ndryshon derisa ta konfirmojë doktori që e mori ose pronari."
 
-#: apps/finance/views.py:806
+#: apps/finance/views.py:844
 msgid "Too many wrong codes. Try again in 15 minutes."
 msgstr "Shumë kode të gabuara. Provoni përsëri pas 15 minutash."
 
-#: apps/finance/views.py:806
+#: apps/finance/views.py:844
 msgid "Wrong code."
 msgstr "Kod i gabuar."
 
@@ -10151,6 +10163,10 @@ msgstr "Si pagoi"
 msgid "Mark paid"
 msgstr "Shëno si të paguar"
 
+#: templates/finance/_tab.html:26
+msgid "Change or remove"
+msgstr "Ndrysho ose hiq"
+
 #: templates/finance/_tab.html:29
 msgid "No payments yet."
 msgstr "Ende nuk ka pagesa."
@@ -10975,6 +10991,7 @@ msgid "Refund of"
 msgstr "Kthim i"
 
 #: templates/finance/payment_form.html:27
+#: templates/finance/payment_form.html:39
 msgid "Reason"
 msgstr "Arsyeja"
 
@@ -10985,7 +11002,33 @@ msgid ""
 "support with the number %(number)s."
 msgstr "Një pagesë e ruajtur nuk ndryshohet kurrë këtu. Nëse diçka është gabim, pyesni support-in e Kartelës me numrin %(number)s."
 
-#: templates/finance/payment_form.html:33
+#: templates/finance/payment_form.html:35
+msgid "Change or remove (Owner only)"
+msgstr "Ndrysho ose hiq (vetëm pronari)"
+
+#: templates/finance/payment_form.html:36
+msgid ""
+"The payment stays in the history with a correction next to it; reports and "
+"closed days stay right."
+msgstr "Pagesa mbetet në histori me një korrigjim pranë saj; raportet dhe ditët e mbyllura mbeten të sakta."
+
+#: templates/finance/payment_form.html:37
+msgid "New amount"
+msgstr "Shuma e re"
+
+#: templates/finance/payment_form.html:41
+msgid "Save the change"
+msgstr "Ruaj ndryshimin"
+
+#: templates/finance/payment_form.html:42
+msgid "Remove this payment? It stays in the history as removed."
+msgstr "Ta heqim këtë pagesë? Mbetet në histori si e hequr."
+
+#: templates/finance/payment_form.html:42
+msgid "Remove this payment"
+msgstr "Hiq këtë pagesë"
+
+#: templates/finance/payment_form.html:47
 msgid "Receipt PDF"
 msgstr "Fatura PDF"
 

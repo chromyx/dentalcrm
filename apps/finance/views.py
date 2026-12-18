@@ -331,6 +331,9 @@ def _payment_page(request, person, payment):
         raise PermissionDenied
     return render(request, "finance/payment_form.html", {
         "form": form, "person": person, "payment": payment, "nav_active": "patients" if person.is_patient else "leads",
+        "methods": Payment.Method.choices,
+        "correctable": request.user.is_superuser and payment.status == Payment.Status.PAID and not payment.is_archived
+        and payment.kind in (Payment.Kind.PAYMENT, Payment.Kind.DEPOSIT) and not payment.corrections.exists(),
     })
 
 
@@ -407,6 +410,41 @@ def payment_create(request, person_pk):
 def payment_edit(request, pk):
     payment = get_object_or_404(Payment.all_objects.select_related("person"), pk=pk)
     return _payment_page(request, check(request, payment.person), payment)
+
+
+@require_POST
+def payment_correct(request, pk):
+    """Owner only (owner, 2026-12-18): change a saved payment's amount or method, or remove it. Never an edit of the row:
+    a reversal cancels it and, for a change, the new amount is posted again (ledger.correct), with the reason and who
+    did it; closed days, receipts and reports stay right."""
+    from decimal import Decimal, InvalidOperation
+
+    from django.core.exceptions import ValidationError
+
+    from . import ledger
+
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    payment = get_object_or_404(Payment.objects.select_related("person"), pk=pk)
+    check(request, payment.person)
+    amount = None
+    if request.POST.get("action") == "change":
+        try:
+            amount = Decimal(request.POST.get("amount", "").replace(",", "."))
+        except InvalidOperation:
+            amount = Decimal("0")
+        if not amount.is_finite() or amount <= 0 or amount != amount.quantize(Decimal("0.01")):
+            messages.error(request, _("Write the new amount."))
+            return redirect("finance:payment_edit", pk=pk)
+    method = request.POST.get("method") if request.POST.get("method") in Payment.Method.values else None
+    try:
+        ledger.correct(payment, reason=request.POST.get("reason", ""), by=request.user.get_username(), amount=amount,
+                       method=method)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("finance:payment_edit", pk=pk)
+    messages.success(request, _("Payment changed.") if amount is not None else _("Payment removed."))
+    return redirect(_expenses_tab(payment.person_id))
 
 
 @require_POST

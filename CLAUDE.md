@@ -211,6 +211,10 @@ P1 or the redesign.**
   checked at 375 px, none wider); name boxes refuse web addresses (`people.forms.no_link`, IT/SQ). Owner's question
   about two patients the owner could not find: every search finds both; one payment shows as credit (no visit yet), the
   other patient never had a payment saved.
+  Then the owner: an Owner-only way to change and remove payments, on every clinic. A saved payment's page shows
+  "Change or remove (Owner only)" (`finance:payment_correct`, link on the Money tab): new amount / method + a reason;
+  it goes through `ledger.correct` (a reversal, plus the new amount posted again), so the row is never edited and
+  closed days, receipts and reports stay right. Admin/Staff get 403. Tests `apps/finance/tests/test_owner_correct.py`.
 - **2026-12-18 · False "Background worker: no answer (RuntimeError)" alert e-mail (Claude).** Now that e-mail works,
   the 08:00 alert reached the Owner (bergishkembi7@gmail.com). Cause: `system_check.alert_owner` runs as a worker task
   and pinged the worker, and Celery forbids waiting on a task inside a task. The worker was fine; backups were green

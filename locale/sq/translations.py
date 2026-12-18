@@ -3329,6 +3329,19 @@ SQ.update({  # 2026-12-18: a web address pasted into a name
     "This looks like a web address, not a name.": "Kjo duket si adresë interneti, jo si emër.",
 })
 
+SQ.update({  # 2026-12-18: the Owner changes or removes a saved payment
+    "Change or remove (Owner only)": "Ndrysho ose hiq (vetëm pronari)",
+    "Change or remove": "Ndrysho ose hiq",
+    "The payment stays in the history with a correction next to it; reports and closed days stay right.": "Pagesa mbetet në histori me një korrigjim pranë saj; raportet dhe ditët e mbyllura mbeten të sakta.",
+    "New amount": "Shuma e re",
+    "Save the change": "Ruaj ndryshimin",
+    "Remove this payment": "Hiq këtë pagesë",
+    "Remove this payment? It stays in the history as removed.": "Ta heqim këtë pagesë? Mbetet në histori si e hequr.",
+    "Write the new amount.": "Shkruani shumën e re.",
+    "Payment changed.": "Pagesa u ndryshua.",
+    "Payment removed.": "Pagesa u hoq.",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

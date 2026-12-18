@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 21:36+0100\n"
+"POT-Creation-Date: 2026-12-18 22:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -830,7 +830,7 @@ msgid "paid now"
 msgstr "pagato ora"
 
 #: apps/clinic/forms.py:198 apps/clinic/forms.py:216 apps/finance/forms.py:154
-#: apps/finance/models.py:92
+#: apps/finance/models.py:92 templates/finance/payment_form.html:38
 msgid "how they paid"
 msgstr "come ha pagato"
 
@@ -968,7 +968,7 @@ msgstr "Rifiutata. Bisogna ancora avvisare il paziente."
 #: apps/clinic/views.py:701 apps/clinic/views.py:801 apps/clinic/views.py:814
 #: apps/clinic/waitlist.py:182 apps/clinic/waitlist.py:229
 #: apps/documents/views.py:94 apps/finance/views.py:312
-#: apps/finance/views.py:328 apps/finance/views.py:684 apps/gcal/views.py:47
+#: apps/finance/views.py:328 apps/finance/views.py:722 apps/gcal/views.py:47
 #: apps/marketing/views.py:60 apps/quotations/views.py:186
 msgid "Saved."
 msgstr "Salvato."
@@ -1771,7 +1771,7 @@ msgstr "L'importo pagato supera quanto resta da pagare (%(total)s)."
 
 #: apps/clinic/services.py:201 apps/clinic/services.py:295
 #: apps/clinic/views.py:389 apps/finance/ledger.py:343
-#: apps/finance/views.py:382
+#: apps/finance/views.py:385
 msgid ""
 "Something changed after the check. Look at the new check and save again."
 msgstr "Qualcosa è cambiato dopo il controllo. Guarda il nuovo controllo e salva di nuovo."
@@ -3390,7 +3390,7 @@ msgid "This link was already saved."
 msgstr "Questo link era già salvato."
 
 #: apps/documents/views.py:106 apps/finance/views.py:301
-#: apps/finance/views.py:421 apps/finance/views.py:522 apps/people/views.py:456
+#: apps/finance/views.py:459 apps/finance/views.py:560 apps/people/views.py:456
 #: apps/visits/views.py:108
 msgid "Restored."
 msgstr "Ripristinato."
@@ -4417,7 +4417,7 @@ msgstr "Scrivi un importo positivo con al massimo due decimali."
 msgid "That is more than is still open: %(most)s %(currency)s."
 msgstr "È più di quanto resta aperto: %(most)s %(currency)s."
 
-#: apps/finance/obligations.py:313 apps/finance/views.py:767
+#: apps/finance/obligations.py:313 apps/finance/views.py:805
 msgid "Nothing is owed to this doctor in this currency."
 msgstr "Nulla è dovuto a questo medico in questa valuta."
 
@@ -4607,83 +4607,95 @@ msgstr "Impianti e materiali"
 msgid "Phone and internet"
 msgstr "Telefono e internet"
 
-#: apps/finance/views.py:302 apps/finance/views.py:644
-#: apps/finance/views.py:694
+#: apps/finance/views.py:302 apps/finance/views.py:682
+#: apps/finance/views.py:732
 msgid "Archived. Nothing was deleted; it can be restored."
 msgstr "Archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:369
+#: apps/finance/views.py:372
 msgid "Saved: to be paid at the next visit (not counted as paid yet)."
 msgstr "Salvato: da pagare alla prossima visita (non ancora contato come pagato)."
 
-#: apps/finance/views.py:388
+#: apps/finance/views.py:391
 #, python-format
 msgid ""
 "Payment %(number)s saved. If something is wrong, ask Kartela support with "
 "this number: a saved payment is corrected only by support."
 msgstr "Pagamento %(number)s salvato. Se qualcosa non va, chiedi al supporto Kartela con questo numero: un pagamento salvato lo corregge solo il supporto."
 
-#: apps/finance/views.py:424
+#: apps/finance/views.py:437
+msgid "Write the new amount."
+msgstr "Scrivi il nuovo importo."
+
+#: apps/finance/views.py:446
+msgid "Payment changed."
+msgstr "Pagamento modificato."
+
+#: apps/finance/views.py:446
+msgid "Payment removed."
+msgstr "Pagamento eliminato."
+
+#: apps/finance/views.py:462
 msgid "Payment archived. Nothing was deleted; it can be restored."
 msgstr "Pagamento archiviato. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:443
+#: apps/finance/views.py:481
 msgid "Marked as paid."
 msgstr "Segnato come pagato."
 
-#: apps/finance/views.py:482
+#: apps/finance/views.py:520
 msgid "Expense saved."
 msgstr "Spesa salvata."
 
-#: apps/finance/views.py:523
+#: apps/finance/views.py:561
 msgid "Expense archived. Nothing was deleted; it can be restored."
 msgstr "Spesa archiviata. Non è stato cancellato nulla; si può ripristinare."
 
-#: apps/finance/views.py:557
+#: apps/finance/views.py:595
 msgid "Credit used on the visit."
 msgstr "Credito usato sulla visita."
 
-#: apps/finance/views.py:557
+#: apps/finance/views.py:595
 msgid "No credit in this currency to use."
 msgstr "Nessun credito in questa valuta da usare."
 
-#: apps/finance/views.py:601
+#: apps/finance/views.py:639
 msgid "Write the counted cash as a number."
 msgstr "Scrivi il contante contato come numero."
 
-#: apps/finance/views.py:650
+#: apps/finance/views.py:688
 msgid "Payment to the doctor saved."
 msgstr "Pagamento al medico salvato."
 
-#: apps/finance/views.py:690
+#: apps/finance/views.py:728
 msgid ""
 "This agreement covers a closed month, so it stays. To change the terms, add "
 "a new agreement from a later date."
 msgstr "Questo accordo copre un mese chiuso, quindi resta. Per cambiare le condizioni, aggiungi un nuovo accordo da una data successiva."
 
-#: apps/finance/views.py:698
+#: apps/finance/views.py:736
 msgid "Agreement saved."
 msgstr "Accordo salvato."
 
-#: apps/finance/views.py:737
+#: apps/finance/views.py:775
 msgid "Payment confirmed."
 msgstr "Pagamento confermato."
 
-#: apps/finance/views.py:740
+#: apps/finance/views.py:778
 msgid "Nothing was paid; the report is closed."
 msgstr "Non è stato pagato nulla; la segnalazione è chiusa."
 
-#: apps/finance/views.py:772
+#: apps/finance/views.py:810
 msgid ""
 "Reported. Nothing changes until the doctor who received it or the Owner "
 "confirms."
 msgstr "Segnalato. Nulla cambia finché il medico che lo ha ricevuto o il titolare non conferma."
 
-#: apps/finance/views.py:806
+#: apps/finance/views.py:844
 msgid "Too many wrong codes. Try again in 15 minutes."
 msgstr "Troppi codici sbagliati. Riprova tra 15 minuti."
 
-#: apps/finance/views.py:806
+#: apps/finance/views.py:844
 msgid "Wrong code."
 msgstr "Codice sbagliato."
 
@@ -10151,6 +10163,10 @@ msgstr "Metodo di pagamento"
 msgid "Mark paid"
 msgstr "Segna pagato"
 
+#: templates/finance/_tab.html:26
+msgid "Change or remove"
+msgstr "Modifica o elimina"
+
 #: templates/finance/_tab.html:29
 msgid "No payments yet."
 msgstr "Ancora nessun pagamento."
@@ -10975,6 +10991,7 @@ msgid "Refund of"
 msgstr "Rimborso di"
 
 #: templates/finance/payment_form.html:27
+#: templates/finance/payment_form.html:39
 msgid "Reason"
 msgstr "Motivo"
 
@@ -10985,7 +11002,33 @@ msgid ""
 "support with the number %(number)s."
 msgstr "Un pagamento salvato non si cambia mai qui. Se qualcosa non va, chiedi al supporto Kartela con il numero %(number)s."
 
-#: templates/finance/payment_form.html:33
+#: templates/finance/payment_form.html:35
+msgid "Change or remove (Owner only)"
+msgstr "Modifica o elimina (solo il titolare)"
+
+#: templates/finance/payment_form.html:36
+msgid ""
+"The payment stays in the history with a correction next to it; reports and "
+"closed days stay right."
+msgstr "Il pagamento resta nello storico con una correzione accanto; i resoconti e i giorni chiusi restano giusti."
+
+#: templates/finance/payment_form.html:37
+msgid "New amount"
+msgstr "Nuovo importo"
+
+#: templates/finance/payment_form.html:41
+msgid "Save the change"
+msgstr "Salva la modifica"
+
+#: templates/finance/payment_form.html:42
+msgid "Remove this payment? It stays in the history as removed."
+msgstr "Eliminare questo pagamento? Resta nello storico come eliminato."
+
+#: templates/finance/payment_form.html:42
+msgid "Remove this payment"
+msgstr "Elimina questo pagamento"
+
+#: templates/finance/payment_form.html:47
 msgid "Receipt PDF"
 msgstr "PDF della ricevuta"
 
