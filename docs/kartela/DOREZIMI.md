@@ -3,6 +3,39 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
+## Since 2026-12-18: two Claude seats at the same time (Codex is down)
+
+Owner, 2026-12-18: Codex is down; two Claude seats carry on with its plan **at the same time, on separate branches,
+and each checks the other's work**. This replaces "one AI writes at a time" until Codex is back (then Codex joins as a
+third reviewer). Codex's own plan files are in `Documents/ChatGPT/KartelaCRM` on the owner's PC (newest:
+`Kartela_Codex_Claude_2026-12-17.md`, `Kartela_Pilot_Decisions.md`, `Kartela_DREAM_Launch_Plan.md`); what is left of
+them is the queue below.
+
+**Who does what.** Each seat owns its apps, so two seats never write a migration into the same app.
+
+| Seat | Owns (migrations only here) | Queue, in order |
+|---|---|---|
+| **Seat 1 · operator side** (owner's PC, desktop app: Docker, Coolify, the browser) | `apps/core`, `apps/backups`, `templates/core/`, `docker-compose*.yml`, `website/` | 1. Production check (Codex turn 1): the commit DREAM, duka and the operator panel run; last backup and restore test; password-reset e-mail; does the proxy make every device share one reset limit. Read-only. 2. **Support entry** (Codex turn 4): from one clinic's card on the operator panel, scoped to that clinic, time-limited, logged, a visible "Leave support" bar, minutes counted per clinic. 3. **Fleet health** (ID10): per clinic the last answer and its time, running commit, worker, backup and restore age, failed jobs; an offline clinic shows "last known at …", never zero. 4. Switches for lab intake, waiting list and follow-ups, including jobs already queued (Codex "after the core pilot work"). 5. Release rehearsal on a staging copy (ID13). |
+| **Seat 2 · clinic money side** (the cloud seat) | `apps/people`, `apps/finance`, `apps/accounts`, `apps/visits`, `apps/quotations` | 1. **Check doctor pay** (Codex turn 3, first half): rebuild a small invented ledger by hand (two doctors on one visit, a refund, ALL and EUR, a closed month) and compare with Finances → Doctors; findings in KONTROLLI.md. 2. **Import with opening balances** (Codex turn 3, ID9): opening debt and credit columns, the same sheet twice leaves balances unchanged, opening balances never count as this period's work, revenue or doctor pay. 3. **Named privileges** (ID9): the Owner grants and takes back refunds, closed-day corrections, merges, exports and schedule overrides per person; who, why, when, old value logged; default Owner only. |
+| Later, one seat alone | everything | **U1 design pass** (touches every template and `app.css`: only when both queues are empty). ID11–12 and the five pilot days (ID14–15) are the owner's with DREAM's staff. |
+
+`apps/clinic` and `apps/documents` belong to whichever seat writes "taking apps/clinic" here first; the other one asks.
+
+**Rules.**
+1. Start every step with `git pull` of `develop`, on a new branch `claude/<step>`. Never commit straight onto `develop`.
+2. Push the branch as soon as a step works, with a **Ready for review** entry at the bottom of this file: branch,
+   commit, what it does, tests run, how to try it, gaps.
+3. **The other seat reviews**: reads the diff, merges the newest `develop` into the branch, runs the full
+   `pytest`, tries it in the browser at 390 and 1280 px in SQ, writes the result in `KONTROLLI.md`. The author fixes;
+   **the reviewer merges** to `develop` and `main` (deploying stays the owner's Redeploy).
+4. Small owner requests (a text, a style, a bug fix under ~50 lines, no migration, no money or security rule) may go
+   straight to `develop` and `main` with tests green; the other seat reads them afterwards from `git log`.
+5. Files both seats touch: `locale/*`, `static/css/app.css`, `templates/base.html`, `CLAUDE.md`, this file. Add new
+   translations as your own block at the end of each `translations.py`. On a conflict in `.po`/`.mo`, take either side,
+   then rerun `makemessages -l it -l sq`, both `translations.py` and `compilemessages`. In `CLAUDE.md` and here keep
+   both entries.
+6. Before merging into `develop`, `git fetch` again: if the other seat merged in the meantime, merge again and re-test.
+
 **2026-12-17: Kartela `f4a6a35` është në prodhim; DREAM është klinika #001 (pilot falas, paketa Pro).** Lëshimin e
 bëri Claude me dorëzim nga pronari; `develop` u bashkua me `main` po atë ditë. Kush shkruan më pas e vendos pronari.
 Shiko hyrjen e fundit.

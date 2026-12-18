@@ -3325,6 +3325,19 @@ SQ.update({  # 2026-12-17: must pay now, the pays-immediately tick (owner)
     'No grace days: the clinic pays immediately. From today its copy can only be read until it pays.': 'Pa ditë tolerance: klinika paguan menjëherë. Që sot kopja e saj vetëm lexohet derisa të paguajë.',
 })
 
+SQ.update({  # 2026-12-18: paying Kartela by bank transfer, the paused window (owner)
+    'How to pay': 'Si të paguani',
+    'Kartela is paused': 'Kartela është në pauzë',
+    'Renew Kartela': 'Rinovoni Kartelën',
+    'Pay by bank transfer, then send the receipt on WhatsApp. Kartela opens again as soon as the payment is confirmed.': 'Paguani me transfertë bankare, pastaj dërgoni mandatin në WhatsApp. Kartela hapet sërish sapo të konfirmohet pagesa.',
+    'Payee': 'Përfituesi',
+    'Bank': 'Banka',
+    '%(ref)s: we paid by bank transfer, the receipt is attached.': '%(ref)s: paguam me transfertë bankare, mandati është bashkëngjitur.',
+    'Ask Kartela for the bank details on WhatsApp.': 'Kërkojini Kartelës të dhënat bankare në WhatsApp.',
+    '%(ref)s: please send the bank details to pay.': '%(ref)s: ju lutem na dërgoni të dhënat bankare për të paguar.',
+    'Close': 'Mbyll',
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

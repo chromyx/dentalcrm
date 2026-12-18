@@ -3444,6 +3444,19 @@ IT.update({  # 2026-12-17: must pay now, the pays-immediately tick (owner)
     'No grace days: the clinic pays immediately. From today its copy can only be read until it pays.': 'Nessun giorno di tolleranza: la clinica paga subito. Da oggi la sua copia è di sola lettura finché non paga.',
 })
 
+IT.update({  # 2026-12-18: paying Kartela by bank transfer, the paused window (owner)
+    'How to pay': 'Come pagare',
+    'Kartela is paused': 'Kartela è in pausa',
+    'Renew Kartela': 'Rinnovare Kartela',
+    'Pay by bank transfer, then send the receipt on WhatsApp. Kartela opens again as soon as the payment is confirmed.': 'Paghi con bonifico bancario, poi invii la ricevuta su WhatsApp. Kartela si riapre appena il pagamento è confermato.',
+    'Payee': 'Beneficiario',
+    'Bank': 'Banca',
+    '%(ref)s: we paid by bank transfer, the receipt is attached.': '%(ref)s: abbiamo pagato con bonifico, la ricevuta è allegata.',
+    'Ask Kartela for the bank details on WhatsApp.': 'Chieda a Kartela i dati bancari su WhatsApp.',
+    '%(ref)s: please send the bank details to pay.': '%(ref)s: inviateci i dati bancari per pagare.',
+    'Close': 'Chiudi',
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

@@ -30,6 +30,8 @@ charge, adding a clinic, what is left in order).
 - [ ] `kartela.al`: AKEP e-mailed (2026-12-13); when it arrives, `DOMAIN_AND_WEBSITE.md` C (one evening).
 - [ ] **When the domain arrives — remind the owner (owner, 2026-12-12):** send Claude the **IBAN**, the **bank name**
       and the **e-mail address** (e.g. info@kartela.al) for the website footer, the invoices and `docs/legal/`.
+      **The IBAN is needed now (2026-12-18):** a paused clinic sees a "how to pay" window; until Claude has the IBAN
+      and bank, it only says "ask on WhatsApp".
 - [ ] **E-mail alerts later (owner, 2026-12-12):** the health e-mails below wait until the owner says so.
 - [ ] Terms of use + data processing agreement (law 124/2024): drafts ready in `docs/legal/` (2026-12-13): fill the
       [BRACKETS], a lawyer reads them once, DREAM signs first.

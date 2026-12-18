@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 20:16+0000\n"
+"POT-Creation-Date: 2026-12-18 21:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1319,7 +1319,7 @@ msgstr "Kodi i porosisë nuk është i vlefshëm (shkruar gabim?)."
 msgid "The order code is another clinic's."
 msgstr "Kodi i porosisë është i një klinike tjetër."
 
-#: apps/clinic/models.py:380 apps/clinic/scans.py:300
+#: apps/clinic/models.py:380 apps/clinic/scans.py:314
 msgid "No order has this code."
 msgstr "Asnjë porosi nuk ka këtë kod."
 
@@ -1676,25 +1676,25 @@ msgstr "Ky orar është i zënë. Zgjidh një tjetër."
 msgid "Confirm the patient's decision first."
 msgstr "Konfirmo fillimisht vendimin e pacientit."
 
-#: apps/clinic/scans.py:54
+#: apps/clinic/scans.py:55
 msgid ""
 "Set up scan orders first: Settings → Lab mailbox (scan addresses and code "
 "prefix)."
 msgstr "Konfiguroni së pari porositë e skanimeve: Cilësimet → Kutia e laboratorit (adresat e skanimeve dhe parashtesa e kodit)."
 
-#: apps/clinic/scans.py:65
+#: apps/clinic/scans.py:66
 msgid "No free order code: try again."
 msgstr "Asnjë kod porosie i lirë: provoni sërish."
 
-#: apps/clinic/scans.py:291
+#: apps/clinic/scans.py:305
 msgid "New patient from a lab scan: check the name and add the phone."
 msgstr "Pacient i ri nga një skanim i laboratorit: kontrolloni emrin dhe shtoni telefonin."
 
-#: apps/clinic/scans.py:351
+#: apps/clinic/scans.py:369
 msgid "This file is already on a chart."
 msgstr "Ky skedar është tashmë në një kartelë."
 
-#: apps/clinic/scans.py:388
+#: apps/clinic/scans.py:411
 msgid "Write an order code or the first and last name of one patient."
 msgstr "Shkruani një kod porosie ose emrin dhe mbiemrin e një pacienti."
 
@@ -2568,7 +2568,7 @@ msgid "The features changed meanwhile. Check them again."
 msgstr "Ndërkohë funksionet ndryshuan. Kontrolloji sërish."
 
 #: apps/core/navigation.py:25 apps/people/models.py:355 templates/base.html:48
-#: templates/base.html:82 templates/clinic/home.html:105
+#: templates/base.html:85 templates/clinic/home.html:105
 #: templates/people/coming_up.html:6 templates/people/today.html:3
 #: templates/people/today.html:4 templates/people/today.html:7
 #: templates/visits/day.html:10
@@ -2577,7 +2577,7 @@ msgstr "Sot"
 
 #: apps/core/navigation.py:26 apps/core/plans.py:19
 #: apps/marketing/lead_excel.py:245 apps/marketing/models.py:124
-#: templates/base.html:84 templates/core/data.html:22
+#: templates/base.html:87 templates/core/data.html:22
 #: templates/marketing/campaigns.html:26 templates/marketing/campaigns.html:59
 #: templates/people/lead_form.html:6 templates/people/lead_list.html:3
 #: templates/people/lead_list.html:4 templates/people/lead_list.html:7
@@ -2585,7 +2585,7 @@ msgstr "Sot"
 msgid "Leads"
 msgstr "Leadet"
 
-#: apps/core/navigation.py:27 templates/base.html:93
+#: apps/core/navigation.py:27 templates/base.html:96
 #: templates/finance/doctors.html:65 templates/finance/my_money.html:55
 #: templates/finance/statement_pdf.html:38
 #: templates/marketing/campaigns.html:60 templates/people/archived.html:6
@@ -2608,7 +2608,7 @@ msgstr "Preventivat"
 msgid "Finances"
 msgstr "Financat"
 
-#: apps/core/navigation.py:30 templates/base.html:89
+#: apps/core/navigation.py:30 templates/base.html:92
 #: templates/clinic/absences.html:6 templates/core/settings.html:157
 #: templates/gcal/google.html:7 templates/people/today.html:68
 #: templates/visits/book.html:6 templates/visits/calendar.html:3
@@ -2725,7 +2725,7 @@ msgstr "%(child)s kërkon %(parent)s."
 msgid "The package changed. Review it again."
 msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
 
-#: apps/core/subscription.py:102 templates/base.html:59
+#: apps/core/subscription.py:102 templates/base.html:60
 msgid "Kartela is paused. You can view existing patients."
 msgstr "Kartela është në pauzë. Mund të shikoni pacientët ekzistues."
 
@@ -5681,8 +5681,8 @@ msgid_plural "%(n)s days late"
 msgstr[0] "%(n)s ditë vonesë"
 msgstr[1] "%(n)s ditë vonesë"
 
-#: apps/people/models.py:369 apps/people/views.py:216 templates/base.html:98
-#: templates/base.html:99 templates/clinic/home.html:9
+#: apps/people/models.py:369 apps/people/views.py:216 templates/base.html:101
+#: templates/base.html:102 templates/clinic/home.html:9
 #: templates/clinic/patient_new.html:3 templates/clinic/patient_new.html:4
 #: templates/clinic/patient_new.html:7 templates/clinic/receipt.html:21
 #: templates/people/duplicates.html:15 templates/people/patient_list.html:9
@@ -7165,45 +7165,50 @@ msgid ""
 "can still be read, but nothing new can be saved."
 msgstr "Abonimi i Kartelës ka mbaruar. Më %(d)s kjo kopje do të pezullohet: do të lexohet ende, por nuk do të ruhet asgjë e re."
 
-#: templates/base.html:64
+#: templates/base.html:59 templates/base.html:61
+msgid "How to pay"
+msgstr "Si të paguani"
+
+#: templates/base.html:67
 #, python-format
 msgid "Your Kartela plan is now %(plan)s"
 msgstr "Paketa juaj Kartela tani është %(plan)s"
 
-#: templates/base.html:66 templates/core/settings.html:10
+#: templates/base.html:69 templates/core/settings.html:10
 msgid "free, nothing is charged"
 msgstr "falas, nuk paguhet asgjë"
 
-#: templates/base.html:66 templates/core/settings.html:10
+#: templates/base.html:69 templates/core/settings.html:10
+#: templates/partials/pay_window.html:13
 msgid "a month"
 msgstr "në muaj"
 
-#: templates/base.html:67
+#: templates/base.html:70
 msgid "The new parts are in the menu now. Settings shows the plan any time."
 msgstr "Pjesët e reja janë tani në menu. Cilësimet e tregojnë paketën në çdo kohë."
 
-#: templates/base.html:71
+#: templates/base.html:74
 msgid "Help"
 msgstr "Ndihmë"
 
-#: templates/base.html:79
+#: templates/base.html:82
 msgid "Quick navigation"
 msgstr "Lëvizje e shpejtë"
 
-#: templates/base.html:91 templates/catalogue/service_list.html:15
+#: templates/base.html:94 templates/catalogue/service_list.html:15
 msgid "Add"
 msgstr "Shto"
 
-#: templates/base.html:95 templates/catalogue/service_list.html:34
+#: templates/base.html:98 templates/catalogue/service_list.html:34
 #: templates/finance/_cost_fields.html:6
 msgid "More"
 msgstr "Më shumë"
 
-#: templates/base.html:99
+#: templates/base.html:102
 msgid "full form"
 msgstr "formular i plotë"
 
-#: templates/base.html:100
+#: templates/base.html:103
 msgid "Find a person to log a contact"
 msgstr "Gjej një person për të shënuar një kontakt"
 
@@ -7768,7 +7773,8 @@ msgstr "Gjej"
 msgid "New visit"
 msgstr "Vizitë e re"
 
-#: templates/clinic/home.html:28 templates/documents/detail.html:24
+#: templates/clinic/home.html:28 templates/documents/_tab.html:58
+#: templates/documents/_tab.html:73 templates/documents/detail.html:24
 msgid "File"
 msgstr "Kartela"
 
@@ -8142,6 +8148,7 @@ msgstr "Dita %(day)s"
 
 #: templates/clinic/quote_queue.html:37 templates/finance/my_money.html:9
 #: templates/partials/developer_credit.html:7
+#: templates/partials/pay_window.html:23
 msgid "Close"
 msgstr "Mbyll"
 
@@ -10351,14 +10358,15 @@ msgstr "Shpenzimet e vetë klinikës, jo të një pacienti: ujë, drita, qira, i
 msgid "Type"
 msgstr "Lloji"
 
-#: templates/finance/costs.html:38
+#: templates/finance/costs.html:38 templates/partials/pay_window.html:14
 msgid "Description"
 msgstr "Përshkrimi"
 
 #: templates/finance/costs.html:39 templates/finance/costs.html:55
 #: templates/finance/lab_bill.html:27 templates/finance/payment_form.html:23
 #: templates/finance/receipt_pdf.html:36 templates/finance/received.html:32
-#: templates/quotations/_extra_row.html:4 templates/visits/pdf.html:44
+#: templates/partials/pay_window.html:13 templates/quotations/_extra_row.html:4
+#: templates/visits/pdf.html:44
 msgid "Amount"
 msgstr "Shuma"
 
@@ -11078,7 +11086,8 @@ msgstr "Lidhja e kalendarit"
 msgid "Copied."
 msgstr "U kopjua."
 
-#: templates/gcal/google.html:14 templates/quotations/version.html:28
+#: templates/gcal/google.html:14 templates/partials/pay_window.html:12
+#: templates/quotations/version.html:28
 msgid "Copy"
 msgstr "Kopjo"
 
@@ -11534,6 +11543,42 @@ msgstr "Ta heq këtë shpenzim?"
 #: templates/partials/developer_credit.html:10
 msgid "Kartela help"
 msgstr "Ndihmë nga Kartela"
+
+#: templates/partials/pay_window.html:5
+msgid "Kartela is paused"
+msgstr "Kartela është në pauzë"
+
+#: templates/partials/pay_window.html:5
+msgid "Renew Kartela"
+msgstr "Rinovoni Kartelën"
+
+#: templates/partials/pay_window.html:6
+msgid ""
+"Pay by bank transfer, then send the receipt on WhatsApp. Kartela opens again "
+"as soon as the payment is confirmed."
+msgstr "Paguani me transfertë bankare, pastaj dërgoni mandatin në WhatsApp. Kartela hapet sërish sapo të konfirmohet pagesa."
+
+#: templates/partials/pay_window.html:9
+msgid "Payee"
+msgstr "Përfituesi"
+
+#: templates/partials/pay_window.html:10
+msgid "Bank"
+msgstr "Banka"
+
+#: templates/partials/pay_window.html:16
+#, python-format
+msgid "%(ref)s: we paid by bank transfer, the receipt is attached."
+msgstr "%(ref)s: paguam me transfertë bankare, mandati është bashkëngjitur."
+
+#: templates/partials/pay_window.html:18
+msgid "Ask Kartela for the bank details on WhatsApp."
+msgstr "Kërkojini Kartelës të dhënat bankare në WhatsApp."
+
+#: templates/partials/pay_window.html:19
+#, python-format
+msgid "%(ref)s: please send the bank details to pay."
+msgstr "%(ref)s: ju lutem na dërgoni të dhënat bankare për të paguar."
 
 #: templates/people/_activity.html:8
 msgid "Nothing recorded yet."
