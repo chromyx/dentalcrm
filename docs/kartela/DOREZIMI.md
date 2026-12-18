@@ -2574,3 +2574,9 @@ E njëjta degë `claude/doctor-pay-models`. Pa migrim. Kërkesa e pronarit: një
 Zgjedhja "Asnjë" u hoq nga lista e ditëve dhe u bë kutizë (`no_grace`); kur shënohet, fiton mbi ditët e zgjedhura
 (`core.views_control.clinic_billing`): kopja vetëm lexohet që sot. Testi `test_must_pay_now_with_the_pays_immediately_tick`;
 `test_free_pilot`, `test_s1_onboarding`, `test_control`, `test_p2f`, `test_security`: 101 kaluan. E2e nuk u nis.
+
+## 2026-12-18 · Chairs, parked desk tabs, whole-app review · Claude (owner's direct ask, no migration)
+Chair box on Klinika's next appointment + chair on the calendar; desk tabs WhatsApp replies / Messages / Requests to
+doctors parked (`apps/clinic/desk.py` `PARKED`). Review in `docs/REVIEW_2026-12-18.md`; fixed there with tests: the
+discount wiped when an Admin takes a payment, "10.000" read as 10 (`apps/core/money.plain_amount`), hidden people in the
+duplicate warning. **For Seat 2:** the review's open money items 3–9 and access items 2–4 sit in its apps.
