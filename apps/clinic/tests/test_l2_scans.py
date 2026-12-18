@@ -523,3 +523,48 @@ def test_a_wetransfer_from_someone_else_waits(wetransfer):
     record = file_message(transfer_mail(lab="stranger@example.com"))
     assert (record.status, record.reason, record.detail) == ("review", "source", "stranger@example.com")
     assert not Document.objects.exists() and not Person.objects.exists() and wetransfer == []
+
+
+def test_a_forwarded_email_with_a_transfer_link_and_a_lowercase_name(wetransfer, django_capture_on_commit_callbacks):
+    """A lab person e-mails a WeTransfer link with only "ersi sintetike" as subject; the doctor forwards it."""
+    raw = scan(sender="reception@clinic.example", subject="Fwd: ersi sintetike", files=(),
+               header="mx.example.com; dmarc=pass header.from=clinic.example",
+               body=f"---------- Forwarded message ---------\nFrom: Lab <x@lab.example>\nSubject: ersi sintetike\n\n{DL}")
+    with django_capture_on_commit_callbacks(execute=True):
+        record = file_message(raw)
+    person = Person.objects.get(first_name="Ersi", last_name="Sintetike")
+    assert record.status == "filed" and record.order.person == person
+    assert Document.objects.filter(person=person, content_type="application/zip").count() == 1
+
+
+def test_the_mailbox_asks_only_for_the_labs_mail(box, monkeypatch):
+    from apps.clinic import lab
+    from apps.core import secrets
+
+    box.active, box.username, box.password_encrypted = True, "box@clinic.example", secrets.encrypt("synthetic")
+    box.save()
+    asked = []
+
+    class Imap:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def login(self, *a):
+            pass
+
+        def select(self, *a):
+            pass
+
+        def search(self, *args):
+            asked.append(args)
+            return "OK", [b""]
+
+    monkeypatch.setattr(lab.imaplib, "IMAP4_SSL", Imap)
+    lab.read_mailbox()
+    assert asked == [(None, "UNSEEN", "OR", "FROM", '"scan@lab.example"', "FROM", '"bills@lab.example"')]

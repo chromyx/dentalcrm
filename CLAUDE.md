@@ -191,7 +191,9 @@ P1 or the redesign.**
   `scans.fetch_transfer` / task `clinic.fetch_transfer` downloads the transfer (one ZIP, ≤1 GB, streamed, byte for
   byte) next to the link, 5 retries, then the link stays. Documents shows ZIP files. Tests in `test_l2_scans.py`; the
   real 572 MB transfer went through end to end in a throwaway test DB (30 s). Also: every patient name on Klinika's
-  home opens the file. Live: DREAM's Lab mailbox is off (kartelamail@gmail.com, no addresses) until the owner says go.
+  home opens the file. Second real format (Dr. Enkeleda forwarding "ersi kosova", a Gmail with a transfer link):
+  a lower-case subject name counts when the e-mail carries a transfer link. The mailbox now asks IMAP only for unread
+  mail FROM the lab/bill addresses, so Kartela's own Google mail in kartelamail@gmail.com stays unread.
 - **2026-12-18 · False "Background worker: no answer (RuntimeError)" alert e-mail (Claude).** Now that e-mail works,
   the 08:00 alert reached the Owner (bergishkembi7@gmail.com). Cause: `system_check.alert_owner` runs as a worker task
   and pinged the worker, and Celery forbids waiting on a task inside a task. The worker was fine; backups were green

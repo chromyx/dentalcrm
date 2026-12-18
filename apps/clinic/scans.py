@@ -282,7 +282,8 @@ def _order_by_name(intake, msg):
 
     names = [p.get_filename() for p in msg.walk() if not p.is_multipart() and p.get_filename()]
     sent = transfer(intake.subject)
-    name = name_in(sent[1], any_case=True) if sent else name_in(intake.subject)
+    # a transfer's title, or the subject of an e-mail that carries a transfer link ("ersi kosova"): any case
+    name = name_in(sent[1], any_case=True) if sent else name_in(intake.subject, any_case=bool(links(msg)))
     # the e-mail's text only when the subject names nobody: a signature or a greeting is never a new patient
     texts = (sent[1],) if sent else (" ".join([intake.subject, *names]), "" if name else " ".join(_bodies(msg)))
     for text in texts:

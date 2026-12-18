@@ -112,7 +112,10 @@ def read_mailbox():
         with imaplib.IMAP4_SSL(box.host, timeout=60) as imap:  # a silent server never holds the worker
             imap.login(box.username, box.password)
             imap.select("INBOX")
-            status, data = imap.search(None, "UNSEEN")
+            # only the lab's mail: anything else in the mailbox stays unread for its owner
+            who = [a.strip() for a in f"{box.senders},{box.bill_senders}".split(",") if a.strip()]
+            status, data = imap.search(None, "UNSEEN", *["OR"] * (len(who) - 1),
+                                       *[x for a in who for x in ("FROM", f'"{a}"')])
             if status != "OK" or not data or not isinstance(data[0], bytes):
                 raise imaplib.IMAP4.error("The mailbox did not return the unread list.")
             box.last_error, missing = "", False
