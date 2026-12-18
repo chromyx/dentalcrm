@@ -183,6 +183,11 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-18 · False "Background worker: no answer (RuntimeError)" alert e-mail (Claude).** Now that e-mail works,
+  the 08:00 alert reached the Owner (bergishkembi7@gmail.com). Cause: `system_check.alert_owner` runs as a worker task
+  and pinged the worker, and Celery forbids waiting on a task inside a task. The worker was fine; backups were green
+  (not in the e-mail). Fix: the alert skips the worker ping, and the subject and body name the clinic
+  (`ClinicSettings.name`). Test in `apps/core/tests/test_health.py`; full suite green. Live after the owner's Redeploy.
 - **2026-12-17 · Website redesign with a working demo (Claude, branch `claude/gracious-kowalevski-1658bb`).** Owner: make
   kartela…sslip.io simple, show what Kartela does, a demo that works after the clinic enters its data, prices edited
   later. `website/index.html` rebuilt: the hero is a mini-Kartela in the browser (nothing saved or sent): the clinic's

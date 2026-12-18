@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.backups.models import BackupRun
+from apps.core.models import ClinicSettings
 from apps.core.services import system_check
 from apps.gcal.models import GoogleConnection
 
@@ -35,12 +36,18 @@ def test_connections_show_backups_and_only_what_is_set_up():
     assert by_name(system_check.check_connections())["Google Calendar"].ok
 
 
-def test_owner_gets_one_email_a_day_when_something_is_red(django_user_model):
+def test_owner_gets_one_email_a_day_when_something_is_red(django_user_model, monkeypatch):
     cache.clear()
     django_user_model.objects.create_superuser("owner", email="owner@example.com", password="x" * 12)
+    # On the worker the ping can't wait for itself (RuntimeError): the e-mail must not report it.
+    monkeypatch.setattr(system_check, "check_worker", lambda: system_check.CheckResult("Background worker", False, "x"))
     assert system_check.alert_owner() >= 1  # no backup yet
     assert system_check.alert_owner() == 0  # same day: no second e-mail
-    assert len(mail.outbox) == 1 and mail.outbox[0].to == ["owner@example.com"] and "Backups" in mail.outbox[0].body
+    sent = mail.outbox[0]
+    assert len(mail.outbox) == 1 and sent.to == ["owner@example.com"] and "Backups" in sent.body
+    assert "Background worker" not in sent.body
+    clinic = ClinicSettings.get().name
+    assert sent.subject.startswith(clinic) and f"Clinic: {clinic}" in sent.body
 
 
 def test_system_check_page_lists_connections(client, django_user_model):

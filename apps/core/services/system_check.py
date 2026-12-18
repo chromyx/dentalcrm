@@ -145,14 +145,20 @@ def alert_owner():
     from django.core.mail import send_mail
     from django.utils import timezone
 
-    bad = [r for r in run_all() + check_connections() if not r.ok]
+    from apps.core.models import ClinicSettings
+
+    # No worker ping: this job runs on the worker (so it answers), and Celery forbids waiting on a task inside one.
+    checks = [check_database(), check_redis(), check_pdf()] + check_connections()
+    bad = [r for r in checks if not r.ok]
     if not bad or not cache.add(f"health-mail-{timezone.localdate()}", 1, 60 * 60 * 26):
         return 0
     owners = list(get_user_model().objects.filter(is_superuser=True, is_active=True).exclude(email="")
                   .values_list("email", flat=True))
     if not owners:
         return 0
+    clinic = ClinicSettings.get().name
     lines = "\n".join(f"- {r.name}: {r.detail}" for r in bad)
-    send_mail("CRM: something is not working", f"These checks are red:\n{lines}\n\nSettings → System check shows them all.",
+    send_mail(f"{clinic}: something is not working",
+              f"Clinic: {clinic}\n\nThese checks are red:\n{lines}\n\nSettings → System check shows them all.",
               None, owners)
     return len(bad)
