@@ -55,6 +55,17 @@ def test_a_patient_with_the_name_only(staff):
     assert response["Location"] == reverse("clinic:register_for", args=[Person.objects.get(first_name="Besa").pk])
 
 
+
+def test_a_web_address_is_never_saved_as_a_name(staff):
+    """2026-12-17 a page address was pasted into both name boxes and showed as a patient on Klinika."""
+    url = "https://dentalcrm.example/klinika/new/2898/"
+    response = staff.post(reverse("clinic:register"), {"first_name": url, "last_name": url, "action": "save"})
+    assert response.status_code == 200 and not Person.objects.exists()
+    assert "web address" in response.content.decode()
+    from apps.people.forms import no_link
+
+    assert no_link("Arta") == "Arta"
+
 def test_a_visit_without_prices_is_saved_with_no_payment_or_receipt(staff, gelda):
     response = new_visit(staff, gelda)
     visit = Visit.objects.get()

@@ -750,6 +750,23 @@ main.content > p:first-of-type > a:first-child:not(.btn):hover { color: var(--br
   .row-actions .btn { flex: 1; }
 }
 
+/* ---------- Phones: nothing wider than the screen (owner, 2026-12-18) ---------- */
+/* a long word (a web address typed as a name) wraps instead of pushing the whole page wider than the phone */
+.content { overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .content { padding: 12px; }
+  .page-head { gap: 8px; }
+  .page-head h1 { font-size: 1.5rem; }
+  .page-head .actions { gap: 6px; }
+  .page-head .actions > .btn, .page-head .actions > a.btn { min-height: 36px; padding: 6px 12px; font-size: .9rem; }
+  /* the calendar's doctor picker on its own line, then ← This week → side by side */
+  .page-head .actions > .stage-form { flex-basis: 100%; }
+  .page-head .actions > .stage-form select { width: 100%; }
+  .segmented { display: flex; }
+  .segmented a { flex: 1 1 auto; text-align: center; padding: 6px 10px; }
+  .fin-dates input[type="date"] { flex: 1 1 130px; min-width: 0; }
+}
+
 /* ---------- Login and password pages (templates/accounts/auth_base.html) ---------- */
 body.auth { background: #fbfafa; color-scheme: light; }
 .auth-shell { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); min-height: 100vh; min-height: 100dvh; }

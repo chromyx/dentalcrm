@@ -3444,6 +3444,10 @@ IT.update({  # 2026-12-17: must pay now, the pays-immediately tick (owner)
     'No grace days: the clinic pays immediately. From today its copy can only be read until it pays.': 'Nessun giorno di tolleranza: la clinica paga subito. Da oggi la sua copia è di sola lettura finché non paga.',
 })
 
+IT.update({  # 2026-12-18: a web address pasted into a name
+    "This looks like a web address, not a name.": "Sembra un indirizzo web, non un nome.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:
