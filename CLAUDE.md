@@ -167,6 +167,10 @@ R1. No direct change to production. **K0 handed over at `d4291a7`; the pen is no
 P1 or the redesign.**
 
 ## Working rules
+0. **Every update goes to every clinic** (owner, 2026-12-18): all copies (DREAM `dentalcrm-app`, duka `duka-app`,
+   the operator panel, any new clinic) run the same code and features, unless the owner says a feature is for one
+   clinic only. After pushing `main`: the owner Redeploys **every** clinic resource in Coolify, Claude updates the
+   operator panel (retag, Current status), then checks that each copy runs the same commit.
 1. **Phase loop** (ROADMAP "How each step works"): **Explain** (what and which decision is needed) → **Build** (models, services, screens, EN + IT text) → **Test** (all tests pass, failures fixed) → **Owner tries it** (plain steps, desktop and phone) → **Lock in** (commit, docs updated, roadmap ticked).
 2. **Tests before every commit:** `docker compose exec web pytest` must be green. New behaviour gets tests; tests must not depend on today's date.
 3. **Never float money:** `Decimal` amounts with a `currency` (EUR or ALL); every payment/cost keeps its EUR value **frozen at the rate of its day**; currencies never mixed in one total; a quotation is never revenue.
@@ -194,6 +198,10 @@ P1 or the redesign.**
   home opens the file. Second real format (Dr. Enkeleda forwarding "ersi kosova", a Gmail with a transfer link):
   a lower-case subject name counts when the e-mail carries a transfer link. The mailbox now asks IMAP only for unread
   mail FROM the lab/bill addresses, so Kartela's own Google mail in kartelamail@gmail.com stays unread.
+  Then: Gmail opened by a person marked the scan read and Kartela skipped it, so the mailbox now reads the lab's mail of
+  the last 14 days, opened or not, skipping handled Message-IDs (`lab._known`). Operator panel moved to
+  `kartela-operator:6735ecf` (dump `operator-before-6735ecf.dump`, old compose `compose.yaml.35037f4`). Owner's rule:
+  every update to every clinic (Working rule 0). Duka is on the Klinika package, DREAM on Pro: asked the owner.
 - **2026-12-18 · False "Background worker: no answer (RuntimeError)" alert e-mail (Claude).** Now that e-mail works,
   the 08:00 alert reached the Owner (bergishkembi7@gmail.com). Cause: `system_check.alert_owner` runs as a worker task
   and pinged the worker, and Celery forbids waiting on a task inside a task. The worker was fine; backups were green

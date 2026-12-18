@@ -9,6 +9,7 @@ Older e-mails stay as LabMessage rows (history)."""
 import email
 import hashlib
 import imaplib
+from datetime import timedelta
 from email.header import decode_header, make_header
 from email.utils import parseaddr
 
@@ -102,6 +103,29 @@ def _handle(raw):
     return bool(done)
 
 
+SINCE_DAYS = 14
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def _imap_date(day):
+    return f"{day.day}-{MONTHS[day.month - 1]}-{day.year}"  # IMAP's own form, whatever the server's language
+
+
+def _known(header):
+    """An e-mail already handled (or closed by a person), by its Message-ID; one without it is read again."""
+    from apps.finance.models import BillIntake
+
+    from .models import ScanIntake
+
+    message_id = (email.message_from_bytes(header).get("Message-ID") or "").strip()[:300]
+    if not message_id:
+        return False
+    return (LabMessage.objects.filter(message_id=message_id).exists()
+            or ScanIntake.objects.filter(message_id=message_id).exists()
+            or BillIntake.objects.filter(message_id=message_id).exists()
+            or MailTrouble.objects.filter(identity=message_id, closed_by__isnull=False).exists())
+
+
 def read_mailbox():
     """The 5-minute job: read new mail from the lab. Safe to run twice (each Message-ID once)."""
     box = LabMailbox.get()
@@ -112,14 +136,18 @@ def read_mailbox():
         with imaplib.IMAP4_SSL(box.host, timeout=60) as imap:  # a silent server never holds the worker
             imap.login(box.username, box.password)
             imap.select("INBOX")
-            # only the lab's mail: anything else in the mailbox stays unread for its owner
+            # only the lab's mail (anything else stays as it is), opened in Gmail or not: someone reading the
+            # mailbox must never hide a scan. The last 14 days; each e-mail is handled once (its Message-ID).
             who = [a.strip() for a in f"{box.senders},{box.bill_senders}".split(",") if a.strip()]
-            status, data = imap.search(None, "UNSEEN", *["OR"] * (len(who) - 1),
-                                       *[x for a in who for x in ("FROM", f'"{a}"')])
+            status, data = imap.search(None, "SINCE", _imap_date(timezone.localdate() - timedelta(days=SINCE_DAYS)),
+                                       *["OR"] * (len(who) - 1), *[x for a in who for x in ("FROM", f'"{a}"')])
             if status != "OK" or not data or not isinstance(data[0], bytes):
                 raise imaplib.IMAP4.error("The mailbox did not return the unread list.")
             box.last_error, missing = "", False
             for num in data[0].split():
+                status, head = imap.fetch(num, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
+                if status == "OK" and head and isinstance(head[0], tuple) and _known(head[0][1]):
+                    continue  # handled before: not downloaded again
                 status, parts = imap.fetch(num, "(BODY.PEEK[])")  # read without marking it read
                 if status != "OK" or not parts or not isinstance(parts[0], tuple) or not parts[0][1]:  # nothing: next time
                     missing = True

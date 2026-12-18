@@ -214,3 +214,16 @@ def test_another_clinics_scan_for_a_patient_with_the_same_name_never_reaches_thi
         scans.link(held, theirs, None)
     assert file_message(scan(clinic["order"].code, message_id="<ours@lab>")).status == "filed"
     assert Document.objects.get().person == clinic["people"][1]
+
+
+def test_a_scan_opened_in_gmail_is_still_filed_and_a_handled_one_is_not_downloaded_again(clinic, mailbox):
+    """Someone reads the lab mailbox in Gmail: the scan is filed all the same; next time it is skipped by Message-ID."""
+    mailbox.mails = {1: scan(clinic["order"].code)}
+    mailbox.seen = {1}  # already opened by a person (the fake lists everything; the real search no longer asks UNSEEN)
+    fetched = []
+    real = mailbox.fetch
+    mailbox.fetch = lambda num, what: fetched.append(what) or real(num, what)
+    mailbox.search = lambda *a: ("OK", [b"1"])
+    assert lab.read_mailbox() == 1 and Document.objects.count() == 1
+    fetched.clear()
+    assert lab.read_mailbox() == 0 and fetched == ["(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])"]

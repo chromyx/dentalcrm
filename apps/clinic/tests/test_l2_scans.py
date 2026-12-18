@@ -567,4 +567,10 @@ def test_the_mailbox_asks_only_for_the_labs_mail(box, monkeypatch):
 
     monkeypatch.setattr(lab.imaplib, "IMAP4_SSL", Imap)
     lab.read_mailbox()
-    assert asked == [(None, "UNSEEN", "OR", "FROM", '"scan@lab.example"', "FROM", '"bills@lab.example"')]
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    since = lab._imap_date(timezone.localdate() - timedelta(days=14))  # opened in Gmail or not: never hidden
+    assert asked == [(None, "SINCE", since, "OR", "FROM", '"scan@lab.example"', "FROM", '"bills@lab.example"')]
+    assert lab._imap_date(date(2026, 3, 5)) == "5-Mar-2026"
