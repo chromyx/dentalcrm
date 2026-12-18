@@ -22,7 +22,7 @@
   {% if q %}
     {% for p in found %}
       <div class="work-row">
-        <div class="row-main"><strong>{{ p.display_name }}</strong><span class="muted small">{{ p.phone }}</span></div>
+        <div class="row-main"><strong><a href="{% url 'people:detail' p.pk %}">{{ p.display_name }}</a></strong><span class="muted small">{{ p.phone }}</span></div>
         <div class="row-actions" style="margin-left:auto">
           <a class="btn primary small" href="{% url 'clinic:register_for' p.pk %}">+ {% translate "New visit" %}</a>
           <a class="btn small" href="{% url 'people:detail' p.pk %}">{% translate "File" %}</a>
@@ -40,7 +40,7 @@
   {% for v in awaiting %}
     <div class="work-row">
       <div class="row-main">
-        <strong>{{ v.person.display_name }}</strong>
+        <strong><a href="{% url 'people:detail' v.person_id %}">{{ v.person.display_name }}</a></strong>
         <span class="muted small">{{ v.date|date:"d.m" }}{% if v.doctor %} · {{ v.doctor }}{% endif %} · {% for i in v.items.all %}{{ i.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
       </div>
       <div class="row-actions" style="margin-left:auto">
@@ -66,7 +66,7 @@
     <div class="work-row">
       <span class="fu-time">{{ a.starts_at|time:"H:i" }}</span>
       <div class="row-main">
-        <strong>{{ a.visit.person.display_name }}</strong>
+        <strong><a href="{% url 'people:detail' a.visit.person_id %}">{{ a.visit.person.display_name }}</a></strong>
         <span class="muted small">{% if a.visit.doctor %}{{ a.visit.doctor }}{% endif %}{% if a.visit.doctor and a.what %} · {% endif %}{{ a.what }}{% if a.status != "planned" %} · {{ a.get_status_display }}{% endif %}</span>
       </div>
       <div class="row-actions" style="margin-left:auto">
@@ -106,7 +106,7 @@
   {% for r in receipts %}
     <div class="work-row">
       <div class="row-main">
-        <strong>{{ r.visit.person.display_name }}</strong>
+        <strong><a href="{% url 'people:detail' r.visit.person_id %}">{{ r.visit.person.display_name }}</a></strong>
         <span class="muted small">{{ r.number }}{% if r.visit.doctor %} · {{ r.visit.doctor }}{% endif %} · {% money r.visit.total r.visit.currency %}{% if r.remaining > 0 %} · <span class="danger-text">{% translate "owes" %} {% money r.remaining r.visit.currency %}</span>{% endif %}</span>
       </div>
       <div class="row-actions" style="margin-left:auto">

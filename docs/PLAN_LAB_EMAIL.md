@@ -49,7 +49,15 @@ DICOM viewing needs a separate tool).
 4. One press **Save as clinic costs**: one cost per line (type "Laboratory"), or one cost for the whole bill — owner
    chooses. The PDF is kept with the cost. **Nothing is saved without a person pressing Save** (money rule).
 
-## Piece 4 — download the files behind a WeTransfer link (2026-12-17, decided, not built yet)
+## Piece 4 — download the files behind a WeTransfer link (decided 2026-12-17, ✅ built 2026-12-18)
+
+**Built 2026-12-18** (`apps/clinic/scans.py`: `transfer`, `fetch_transfer`; task `clinic.fetch_transfer`): WeTransfer's
+notice ("genti7000@hotmail.com sent you petra kampmann via WeTransfer", straight or forwarded by hand) is filed when
+its sender and the "X sent you" address are both scan addresses; the title is the patient's name (any case); nobody
+with it → a new patient file + follow-up. The link is kept, and the worker downloads the transfer (one ZIP, up to
+1 GB, in pieces, byte for byte) next to it in X-rays and scans; tried 5 more times when it fails, then the link stays.
+Tested with the real 572 MB transfer. Not built: an "Upload the file" button (Documents' own upload does it).
+
 
 **The owner's answer to question 2** (a forwarded example, 2026-12-17): the lab (Genti) sends scans with **WeTransfer**.
 The e-mail comes from `noreply@wetransfer.com` and says "*genti7000@hotmail.com* sent you *petra kampmann*". The

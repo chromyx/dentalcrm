@@ -13,7 +13,7 @@
   {% elif doc.thumbnail %}
     <a href="{% url 'documents:original' doc.pk %}" target="_blank" rel="noopener"><img src="{% url 'documents:preview' doc.pk %}" alt="{{ doc.original_filename }}" class="doc-image"></a>
     <p class="muted small">{% translate "Preview. Tap it to open the original, or download it below: the original is kept exactly as uploaded." %}</p>
-  {% else %}
+  {% elif doc.is_pdf %}
     <p><a class="btn primary" href="{% url 'documents:original' doc.pk %}" target="_blank" rel="noopener">{% translate "Open PDF" %}</a></p>
   {% endif %}
   {% if not doc.is_link %}<div class="actions" style="margin-top:10px">

@@ -16,6 +16,7 @@ name → it waits. WeTransfer links are kept as links. Never a finished visit, a
 Anything else waits in Klinika → Lab scans with the reason; nothing reaches a chart until a person links it. Bills are
 told apart before this (apps/clinic/lab.py, finance.bill_intake) and never come here."""
 
+import hashlib
 import re
 import secrets
 import unicodedata
@@ -223,7 +224,11 @@ NOT_NAME = set("""SCAN SCANS SCANNER SKANER SKANERI SKANIM SKANIMI CBCT CEPH CEF
 RTG RX XRAY RAY RAYS RE FW FWD TR PER PACIENTI PACIENTJA PACIENTE PACIENT PATIENT PAZIENTE DR DOTT DOTTSSA DOKTOR
 DOKTORESHA LAB LABORATORI STL DICOM PANORAMIKE PANORAMIC PANORAMICA ORTOPANTOMOGRAFIA TAC TC IMPRONTA IMPRONTE
 INTRAORAL INTRAORALE ZIP PDF JPG JPEG PNG WETRANSFER FILE FILES DHE AND ED NGA FROM FOR""".split())
-LINK = re.compile(r"https?://(?:we\.tl|(?:www\.)?wetransfer\.com)/[^\s<>\"']+", re.I)
+# a transfer's own link only (not WeTransfer's help or legal links), without the tracking part after "?"
+LINK = re.compile(r"https?://(?:we\.tl/[\w-]+|(?:www\.)?wetransfer\.com/downloads/[0-9a-f]+(?:/[0-9a-f]+){1,2})", re.I)
+# WeTransfer's notice, sent straight or forwarded: "genti7000@hotmail.com sent you petra kampmann via WeTransfer"
+TRANSFER = re.compile(r"([^\s<>@:]+@[^\s<>@]+)\s+sent you\s+(.+?)\s+via WeTransfer\s*$", re.I)
+MAX_TRANSFER = 1024 ** 3  # owner, 2026-12-17: a transfer is about 600 MB; limit 1 GB
 
 
 def _fold(text):
@@ -250,18 +255,24 @@ def patients_named(text):
     return found
 
 
-def name_in(subject):
+def name_in(subject, any_case=False):
     """(first, last) read from a subject like "CBCT Arta Hoxha 12.12": 2–3 words left once the lab's words, numbers
-    and dates are taken out; else None (then a person links it)."""
+    and dates are taken out; else None (then a person links it). any_case: a WeTransfer title ("petra kampmann")."""
     words = [w for w in re.findall(r"[^\W\d_]+", subject or "") if _fold(w) not in NOT_NAME and len(w) > 1]
-    if not 2 <= len(words) <= 3 or not all(w[0].isupper() for w in words):  # "Pa kod" or "scan i ri" is no name
+    if not 2 <= len(words) <= 3 or not (any_case or all(w[0].isupper() for w in words)):  # "Pa kod" is no name
         return None
     return words[0].title(), " ".join(words[1:]).title()
 
 
 def links(msg):
     """WeTransfer links in the e-mail's text, once each, in order."""
-    return list(dict.fromkeys(m.rstrip(".,;:)]") for text in _bodies(msg) for m in LINK.findall(text)))
+    return list(dict.fromkeys(m for text in _bodies(msg) for m in LINK.findall(text)))
+
+
+def transfer(subject):
+    """(the lab's address, the transfer's title) of a WeTransfer notice, forwarded or not; else None."""
+    m = TRANSFER.search(subject or "")
+    return (m.group(1).lower(), m.group(2).strip()) if m else None
 
 
 def _order_by_name(intake, msg):
@@ -270,9 +281,11 @@ def _order_by_name(intake, msg):
     from django.utils.translation import override
 
     names = [p.get_filename() for p in msg.walk() if not p.is_multipart() and p.get_filename()]
-    name = name_in(intake.subject)
+    sent = transfer(intake.subject)
+    name = name_in(sent[1], any_case=True) if sent else name_in(intake.subject)
     # the e-mail's text only when the subject names nobody: a signature or a greeting is never a new patient
-    for text in (" ".join([intake.subject, *names]), "" if name else " ".join(_bodies(msg))):
+    texts = (sent[1],) if sent else (" ".join([intake.subject, *names]), "" if name else " ".join(_bodies(msg)))
+    for text in texts:
         found = patients_named(text)
         if len(found) > 1:
             return None, "names", ", ".join(p.display_name for p in found)[:300]
@@ -314,8 +327,12 @@ def process(intake, user=None, order=None, sees=None):
     if order is None:
         if not box.scans_ready:
             return _hold(intake, "off")
+        sent = transfer(intake.subject)
         if not (box.allowed(intake.sender) and aligned(msg, box, intake.sender)):
             return _hold(intake, "source", intake.sender)
+        # WeTransfer sends for anybody: only a transfer from the lab's own address (WeTransfer checks it with a code)
+        if (sent and not box.allowed(sent[0])) or (not sent and intake.sender.lower().endswith("@wetransfer.com")):
+            return _hold(intake, "source", sent[0] if sent else intake.sender)
         order, reason, detail = _order_for({m.groups() for m in CODE.finditer(_texts(msg, intake.subject))},
                                            box.scan_prefix.strip().upper())
         if reason == "nocode":
@@ -325,7 +342,7 @@ def process(intake, user=None, order=None, sees=None):
     if sees is not None and not sees(order.person):
         raise _hidden()
     kept, skipped = _files(msg)
-    online = links(msg)  # WeTransfer: kept as a link on the patient's Documents (downloading it is not automatic)
+    online = links(msg)  # WeTransfer: a link on the patient's Documents, its files downloaded next to it (fetch_transfer)
     if not (kept or online):
         return _hold(intake, "type", ", ".join(skipped))
     if cut := _incomplete(msg, kept):
@@ -359,6 +376,11 @@ def process(intake, user=None, order=None, sees=None):
     intake.resolved_at, intake.resolved_by = timezone.now(), user
     intake.save()
     intake.documents.set(docs)
+    from .tasks import fetch_transfer
+
+    for doc in docs:
+        if doc.is_link:
+            transaction.on_commit(lambda pk=doc.pk: fetch_transfer.delay(pk))
     for half in ScanIntake.objects.select_for_update().filter(status=ScanIntake.Status.REVIEW, reason="incomplete",
                                                               detail__startswith=f"{order.code} · ").exclude(pk=intake.pk):
         half.status, half.resolved_at, half.resolved_by = ScanIntake.Status.DISMISSED, timezone.now(), user
@@ -424,3 +446,61 @@ def mark_seen(intake, user):
         intake.seen_at = timezone.now()
         intake.save(update_fields=["seen_at"])
     return intake
+
+
+def fetch_transfer(pk):
+    """Download the files behind a WeTransfer link (a link Document) next to it: in pieces, never all in memory, up to
+    1 GB, byte for byte (a folder comes as one ZIP). WeTransfer has no public API any more: this is the call its own
+    download page makes, so it may change; then the link stays on the patient to open by hand. Safe to run twice."""
+    import json
+    import tempfile
+    import urllib.request
+    import uuid
+
+    from django.core.files import File
+
+    from apps.audit import recorder
+    from apps.documents.models import Document
+
+    link = Document.objects.get(pk=pk)
+    url = link.link
+    if "://we.tl/" in url:  # a short link: where it leads
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
+            url = r.geturl()
+    m = re.search(r"/downloads/([0-9a-f]+)/([0-9a-f]+)(?:/([0-9a-f]+))?", url)
+    if not m:
+        return None
+    body = {"intent": "entire_transfer", "security_hash": m.group(3) or m.group(2)}
+    if m.group(3):
+        body["recipient_id"] = m.group(2)
+    ask = urllib.request.Request(f"https://wetransfer.com/api/v4/transfers/{m.group(1)}/download", method="POST",
+                                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json",
+                                                                          "X-Requested-With": "XMLHttpRequest"})
+    with urllib.request.urlopen(ask, timeout=30) as r:
+        direct = json.loads(r.read())["direct_link"]
+    digest, size = hashlib.sha256(), 0
+    with urllib.request.urlopen(direct, timeout=60) as r, tempfile.TemporaryFile() as tmp:
+        name = re.search(r'filename="?([^";]+)', r.headers.get("Content-Disposition", ""))
+        name = name.group(1) if name else "wetransfer.zip"
+        while chunk := r.read(1024 * 1024):
+            size += len(chunk)
+            if size > MAX_TRANSFER:  # too big to keep: the link stays, opened by hand
+                return None
+            digest.update(chunk)
+            tmp.write(chunk)
+        tmp.seek(0)
+        head = tmp.read(4)
+        tmp.seek(0)
+        sha = digest.hexdigest()
+        with transaction.atomic(), recorder.system():
+            if Document.all_objects.filter(person=link.person_id, sha256=sha).exists():
+                return None  # already there (run twice)
+            ext = name.rsplit(".", 1)[-1].lower()[:8] if "." in name else "bin"
+            doc = Document(person=link.person, folder=link.folder, visit=link.visit, notes=link.notes, size=size,
+                           sha256=sha, original_filename=name[:255], is_sample=link.is_sample,
+                           content_type="application/zip" if head == b"PK\x03\x04" else "application/octet-stream")
+            doc.file.save(f"{uuid.uuid4().hex}.{ext}", File(tmp), save=False)  # no patient name in the stored name
+            doc.save()
+            for intake in ScanIntake.objects.filter(documents=link):  # a correction (unlink) archives it with the link
+                intake.documents.add(doc)
+    return doc

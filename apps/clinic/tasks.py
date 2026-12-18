@@ -29,3 +29,13 @@ def lab_mailbox():
     if subscription.state()[0] == "paused":
         return 0
     return read_mailbox()
+
+
+@shared_task(name="clinic.fetch_transfer", autoretry_for=(OSError, ValueError, KeyError), retry_backoff=300,
+             max_retries=5)
+def fetch_transfer(pk):
+    """A lab scan sent by WeTransfer: download its files onto the patient's Documents, next to the link."""
+    from .scans import fetch_transfer as fetch
+
+    doc = fetch(pk)
+    return doc and doc.pk

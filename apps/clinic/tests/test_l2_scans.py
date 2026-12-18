@@ -427,3 +427,99 @@ def test_a_held_scan_is_linked_by_the_patients_name(clinic, client, django_user_
     client.post(reverse("clinic:scans"), {"action": "link", "intake": held.pk, "code": "Besa Lidhja"})
     held.refresh_from_db()
     assert held.status == "filed" and held.order.person == besa and Document.objects.get().person == besa
+
+
+# ---------- WeTransfer (owner, 2026-12-18: Kartela makes the patient and keeps the scan by itself) ----------
+
+DL = "https://wetransfer.com/downloads/0cdd181a5e54e3/111cf8f2b41b20/a3a11d"
+ZIP = b"PK\x03\x04" + b"synthetic 3D scan" * 1000
+
+
+def transfer_mail(title="petra sintetike", lab="genti@lab.example", sender="noreply@wetransfer.com", fwd=False,
+                  link=DL, message_id="<wt-1@wetransfer.com>"):
+    """WeTransfer's notice as it really comes (sent straight, or forwarded by hand from the clinic's address)."""
+    subject = f"{lab} sent you {title} via WeTransfer"
+    domain = sender.rpartition("@")[2]
+    msg = EmailMessage()
+    msg["From"], msg["Subject"], msg["Message-ID"] = sender, ("Fwd: " if fwd else "") + subject, message_id
+    msg["Authentication-Results"] = f"mx.example.com; dmarc=pass header.from={domain}"
+    text = (f"{lab} sent you {title}\n\n1 item, 546 MB in total\nGet your files\n<{link}?t_exp=1&utm_source=wt>\n"
+            f"Download link\n{link}?t_exp=1\nHelp <https://wetransfer.com/help-center?utm_source=wt>\n"
+            "Legal <https://wetransfer.com/explore/legal/terms>")
+    msg.set_content(text)
+    msg.add_alternative(f'<p><a href="mailto:{lab}">{lab}</a> sent you {title}</p><a href="{link}?t_exp=1&amp;u=1">'
+                        'Get your files</a><a href="https://wetransfer.com/?utm_source=wt">WeTransfer</a>', subtype="html")
+    return msg.as_bytes()
+
+
+@pytest.fixture
+def wetransfer(box, monkeypatch):
+    """The lab's addresses, and WeTransfer answering with a ZIP (no real network in tests)."""
+    import json
+    import urllib.request
+
+    box.senders, box.scan_prefix = "noreply@wetransfer.com, genti@lab.example, reception@clinic.example", ""
+    box.save()
+    calls = []
+
+    class Answer:
+        def __init__(self, data, headers=None):
+            self.data, self.headers = data, headers or {}
+
+        def read(self, n=-1):
+            out, self.data = (self.data, b"") if n < 0 else (self.data[:n], self.data[n:])
+            return out
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def urlopen(req, timeout=None):
+        url = getattr(req, "full_url", req)
+        calls.append(url)
+        if url.endswith("/download"):
+            body = json.loads(req.data)
+            assert (body["intent"], body["recipient_id"]) == ("entire_transfer", "111cf8f2b41b20")
+            return Answer(json.dumps({"direct_link": "https://download.wetransfer.example/file"}).encode())
+        return Answer(ZIP, {"Content-Disposition": 'attachment; filename="wetransfer_petra-sintetike.zip"'})
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    return calls
+
+
+def test_a_wetransfer_scan_makes_the_patient_and_keeps_the_zip(wetransfer, django_capture_on_commit_callbacks):
+    from apps.people.models import FollowUp
+
+    with django_capture_on_commit_callbacks(execute=True):
+        record = file_message(transfer_mail())
+    person = Person.objects.get(first_name="Petra", last_name="Sintetike")
+    assert record.status == "filed" and record.order.person == person and hasattr(person, "patient")
+    assert FollowUp.objects.filter(person=person).exists()  # "check the name and add the phone"
+    link, zipped = Document.objects.order_by("pk")
+    assert link.link == DL  # one link: no tracking part, not WeTransfer's help or legal pages
+    assert (zipped.person, zipped.folder, zipped.content_type, zipped.size) == (person, "xray", "application/zip", len(ZIP))
+    assert zipped.original_filename == "wetransfer_petra-sintetike.zip" and zipped.file.read() == ZIP
+    assert set(record.documents.all()) == {link, zipped}
+    assert scans.fetch_transfer(link.pk) is None and Document.objects.count() == 2  # twice: kept once
+
+
+def test_a_second_wetransfer_scan_goes_to_the_same_patient(wetransfer, django_capture_on_commit_callbacks):
+    petra = Person.objects.create(first_name="Petra", last_name="Sintetike")
+    make_patient(petra)
+    with django_capture_on_commit_callbacks(execute=True):
+        first = file_message(transfer_mail())
+        again = file_message(transfer_mail())  # the same e-mail read twice: nothing new
+        fwd = file_message(transfer_mail(title="Petra Sintetike", sender="reception@clinic.example", fwd=True,
+                                         link=DL.replace("a3a11d", "b4b22e"), message_id="<fwd-1@clinic>"))
+    assert first.order.person == petra and again is None
+    assert fwd.status == "filed" and fwd.order.person == petra and Person.objects.count() == 1
+    assert Document.objects.filter(person=petra, link="").count() == 1  # the same ZIP bytes are kept once
+    assert Document.objects.filter(person=petra).exclude(link="").count() == 2
+
+
+def test_a_wetransfer_from_someone_else_waits(wetransfer):
+    record = file_message(transfer_mail(lab="stranger@example.com"))
+    assert (record.status, record.reason, record.detail) == ("review", "source", "stranger@example.com")
+    assert not Document.objects.exists() and not Person.objects.exists() and wetransfer == []

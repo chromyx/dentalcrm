@@ -183,6 +183,15 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-18 · Lab scans by WeTransfer, by themselves (Claude; Codex's unfinished attempt left nothing on disk).**
+  Owner: Kartela makes the patient and keeps the scan, nobody by hand. `scans.transfer` reads WeTransfer's notice
+  ("genti7000@hotmail.com sent you petra kampmann via WeTransfer", straight or "Fwd:"), filed only when the sender and
+  the "sent you" address are both Lab mailbox addresses; the title is the name (small letters fine), nobody with it →
+  new patient + follow-up. Only the transfer's own link is kept (not WeTransfer's help/legal links, no tracking part).
+  `scans.fetch_transfer` / task `clinic.fetch_transfer` downloads the transfer (one ZIP, ≤1 GB, streamed, byte for
+  byte) next to the link, 5 retries, then the link stays. Documents shows ZIP files. Tests in `test_l2_scans.py`; the
+  real 572 MB transfer went through end to end in a throwaway test DB (30 s). Also: every patient name on Klinika's
+  home opens the file. Live: DREAM's Lab mailbox is off (kartelamail@gmail.com, no addresses) until the owner says go.
 - **2026-12-18 · False "Background worker: no answer (RuntimeError)" alert e-mail (Claude).** Now that e-mail works,
   the 08:00 alert reached the Owner (bergishkembi7@gmail.com). Cause: `system_check.alert_owner` runs as a worker task
   and pinged the worker, and Celery forbids waiting on a task inside a task. The worker was fine; backups were green

@@ -55,7 +55,7 @@
     <div class="thumbs">
       {% for d in docs %}
         <a class="thumb" href="{% url 'documents:detail' d.pk %}" title="{{ d.original_filename }}">
-          {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% elif d.is_link %}<span class="pdf-icon link-icon">🔗<small>{{ d.link_host }}</small></span>{% else %}<span class="pdf-icon">PDF</span>{% endif %}
+          {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% elif d.is_link %}<span class="pdf-icon link-icon">🔗<small>{{ d.link_host }}</small></span>{% else %}<span class="pdf-icon">{% if d.is_pdf %}PDF{% elif d.content_type == "application/zip" %}ZIP{% else %}{% translate "File" %}{% endif %}</span>{% endif %}
           <span class="thumb-cap">{% if d.taken_on %}{{ d.taken_on|date:"d.m.Y" }}{% else %}{{ d.uploaded_at|date:"d.m.Y" }}{% endif %}{% if d.notes %} · {{ d.notes|truncatechars:30 }}{% endif %}</span>
         </a>
       {% endfor %}
@@ -70,7 +70,7 @@
   <div class="thumbs">
     {% for d in recent_docs %}
       <a class="thumb" href="{% url 'documents:detail' d.pk %}" title="{{ d.original_filename }}">
-        {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% elif d.is_link %}<span class="pdf-icon link-icon">🔗<small>{{ d.link_host }}</small></span>{% else %}<span class="pdf-icon">PDF</span>{% endif %}
+        {% if d.thumbnail %}<img src="{% url 'documents:preview' d.pk %}" alt="{{ d.original_filename }}" loading="lazy">{% elif d.is_link %}<span class="pdf-icon link-icon">🔗<small>{{ d.link_host }}</small></span>{% else %}<span class="pdf-icon">{% if d.is_pdf %}PDF{% elif d.content_type == "application/zip" %}ZIP{% else %}{% translate "File" %}{% endif %}</span>{% endif %}
         <span class="thumb-cap">{{ d.get_folder_display }}</span>
       </a>
     {% endfor %}
