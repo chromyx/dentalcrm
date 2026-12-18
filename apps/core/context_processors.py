@@ -25,11 +25,24 @@ def navigation(request):
 
     slug = active_slug(request)
     billing, billing_date = status()
+    billing = billing if (billing != "due" or request.user.is_superuser) and (admin or billing == "paused") else None
     return {"nav_items": items, "nav_active": slug, "nav_counts": SimpleLazyObject(_counts),
             "is_admin": admin, "international_part": international, "page_help": HELP.get(slug),
             "modules": {name: name in enabled for name in MODULES},
-            "billing": billing if (billing != "due" or request.user.is_superuser) and (admin or billing == "paused") else None,
-            "billing_date": billing_date, "package_news": _package_news(request) if admin else None}
+            "billing": billing, "billing_date": billing_date,
+            "pay": _pay(admin) if billing in ("overdue", "paused") else None,
+            "package_news": _package_news(request) if admin else None}
+
+
+def _pay(admin):
+    """How the clinic pays Kartela by bank transfer (owner, 2026-12-18): the window that opens on a paused copy, and
+    behind "How to pay" once the subscription has ended. The amount only for Owner/Admin, like the plan card."""
+    from .plans import PRICES, held
+
+    package = held()
+    amount = package["monthly_price_eur"] or PRICES.get(package["plan"])
+    return {**settings.KARTELA_BANK, "amount": amount if admin else None,
+            "reference": f"Kartela {ClinicSettings.get().name}"}
 
 
 def _package_news(request):

@@ -55,8 +55,11 @@
       {% if is_local %}<div class="local-strip" role="note">{% translate "Local test copy on this computer: sample data and test payments, not the live clinic's numbers." %}</div>{% endif %}
       <div class="live-banner" id="live-banner" role="status" hidden></div>
       {% if billing == "due" %}<div class="card warn small" role="note">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription runs until {{ d }}: please renew it.{% endblocktranslate %}</div>
-      {% elif billing == "overdue" %}<div class="card warn small" role="alert">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription has ended. On {{ d }} this copy will be paused: it can still be read, but nothing new can be saved.{% endblocktranslate %}</div>
-      {% elif billing == "paused" %}<div class="error" role="alert">{% translate "Kartela is paused. You can view existing patients." %}</div>{% endif %}
+      {% elif billing == "overdue" %}<div class="card warn small" role="alert">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription has ended. On {{ d }} this copy will be paused: it can still be read, but nothing new can be saved.{% endblocktranslate %}
+        <button type="button" class="btn small" onclick="document.getElementById('pay-window').hidden=false">{% translate "How to pay" %}</button></div>
+      {% elif billing == "paused" %}<div class="error" role="alert">{% translate "Kartela is paused. You can view existing patients." %}
+        <button type="button" class="btn small" onclick="document.getElementById('pay-window').hidden=false">{% translate "How to pay" %}</button></div>{% endif %}
+      {% if pay %}{% include "partials/pay_window.html" %}{% endif %}
       {% if package_news %}<div class="pkg-news" role="dialog" aria-modal="true" aria-labelledby="pkg-news-title">
         <form method="post" action="{% url 'core:package_seen' %}" class="pkg-news-card">{% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
