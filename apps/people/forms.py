@@ -26,10 +26,19 @@ class DuplicateCheckMixin:
     record or tick "create anyway"; merging comes in step B7."""
 
     duplicates = ()
+    user = None  # the login: only the people it may see are listed (Staff typed a number and got hidden contacts)
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
 
     def check_duplicates(self, phone, email, exclude_pk=None):
-        self.duplicates = list(services.find_duplicates(phone, email, exclude_pk)[:5])
-        if self.duplicates and not self.cleaned_data.get("confirm_duplicate"):
+        from .access import visible_people
+
+        found = services.find_duplicates(phone, email, exclude_pk)
+        # visible_people reads only .user, which this form has; no login: the warning without names
+        self.duplicates = list(visible_people(self, found)[:5]) if self.user else []
+        if found.exists() and not self.cleaned_data.get("confirm_duplicate"):
             raise ValidationError(
                 _("Someone with this phone number or email already exists. Open them, or tick \"Create anyway\"."),
                 code="duplicate",
@@ -67,7 +76,7 @@ class PersonForm(DuplicateCheckMixin, forms.ModelForm):
         }
 
     def __init__(self, *args, require_names=True, user=None, **kwargs):
-        super().__init__(*args, **kwargs)
+        super().__init__(*args, user=user, **kwargs)
         if user is None or not (user.is_staff or user.is_superuser):
             self.fields.pop("international")  # a document setting for Admin; Staff's patients get Albanian documents
         else:

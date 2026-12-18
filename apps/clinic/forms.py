@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.catalogue.models import Service
-from apps.core.money import Currency
+from apps.core.money import AmountField, Currency, plain_amount
 from apps.finance.models import Payment
 from apps.people.forms import no_link
 from apps.people.services import normalize_phone
@@ -16,7 +16,7 @@ from apps.visits.models import OrthoNote
 
 from apps.core import secrets as crypto
 
-from .models import Doctor, LabMailbox, MessagingSettings, Receipt, WhatsAppSettings
+from .models import Chair, Doctor, LabMailbox, MessagingSettings, Receipt, WhatsAppSettings
 
 PHOTO_FOLDERS = [("xray", gettext_lazy("X-ray")), ("before", gettext_lazy("Photo before")),
                  ("after", gettext_lazy("Photo after"))]
@@ -149,6 +149,7 @@ class RegisterForm(forms.Form):
     next_at = forms.DateTimeField(label=gettext_lazy("date and time"), required=False,
                                   widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"))
     next_what = forms.CharField(label=gettext_lazy("what"), max_length=200, required=False)
+    next_chair = forms.ModelChoiceField(label=gettext_lazy("chair"), queryset=Chair.objects.filter(active=True), required=False)
     remind_months = forms.TypedChoiceField(label=gettext_lazy("check-up"), required=False, coerce=int, empty_value=None,
                                            choices=REMINDERS, widget=forms.RadioSelect)
     # the orthodontic chart (owner, 2026-12-17): saved only when "Orthodontic visit" is ticked
@@ -175,6 +176,8 @@ class RegisterForm(forms.Form):
         self.person = person
         # every visit belongs to a doctor (their schedule and earnings); a clinic with no doctors in Settings yet can still save
         self.fields["doctor"].required = self.fields["doctor"].queryset.exists()
+        if not self.fields["next_chair"].queryset.exists():  # no chairs in Settings: no box
+            del self.fields["next_chair"]
 
     def clean_next_at(self):
         value = self.cleaned_data["next_at"]
@@ -190,10 +193,10 @@ class PriceForm(forms.Form):
     way = forms.ChoiceField(label=gettext_lazy("price"), widget=forms.RadioSelect, initial="items",
                             choices=[("items", gettext_lazy("A price for each treatment")),
                                      ("agreed", gettext_lazy("One total for the visit"))])
-    agreed_total = forms.DecimalField(label=gettext_lazy("agreed total"), min_value=0, max_digits=10, decimal_places=2,
+    agreed_total = AmountField(label=gettext_lazy("agreed total"), min_value=0, max_digits=10, decimal_places=2,
                                       required=False, widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}))
     free = forms.BooleanField(label=gettext_lazy("Free: the patient pays nothing for this visit"), required=False)
-    paid = forms.DecimalField(label=gettext_lazy("paid now"), min_value=0, max_digits=10, decimal_places=2, required=False,
+    paid = AmountField(label=gettext_lazy("paid now"), min_value=0, max_digits=10, decimal_places=2, required=False,
                               widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}))
     method = forms.ChoiceField(label=gettext_lazy("how they paid"), choices=METHODS, initial=Payment.Method.CASH,
                                widget=forms.RadioSelect)
@@ -219,7 +222,7 @@ class PayDebtsForm(forms.Form):
 
 
 def _amount(text):
-    text = (text or "").strip().replace(" ", "").replace(",", ".")
+    text = plain_amount(text)
     if not text:
         return None
     try:
@@ -279,7 +282,7 @@ def treatment_rows(post):
             continue
         if price:
             try:
-                price = Decimal(price.replace(",", "."))
+                price = Decimal(plain_amount(price))
             except InvalidOperation:
                 price = Decimal("-1")
             if not money_ok(price):
@@ -303,7 +306,7 @@ def extra_rows(post):
     """The other costs (taxi, food, hotel…) typed before the payment: rows counted in the total, never a doctor's work."""
     rows, errors = [], []
     for n, (name, price) in enumerate(posted_extras(post), 1):
-        name, price = name.strip(), price.strip().replace(" ", "").replace(",", ".")
+        name, price = name.strip(), plain_amount(price)
         if not (name or price):
             continue
         try:

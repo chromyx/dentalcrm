@@ -203,8 +203,7 @@ def test_conflict_review_and_privacy(client, django_user_model, url, original):
     original.person.save()
     assert b"Time change requested" not in client.get(inbox).content
     assert client.post(path).status_code == 404
-    replies_tab = " ".join(client.get(reverse("clinic:messages")).content.decode().split())
-    assert "WhatsApp replies</a>" in replies_tab  # the desk tab shows no count: nothing this login may see waits
+    assert "WhatsApp replies</a>" not in client.get(reverse("clinic:messages")).content.decode()  # tab parked 2026-12-18
 
 
 def test_stop_without_context_is_private_and_blocks_number(client, django_user_model, original, url, config):

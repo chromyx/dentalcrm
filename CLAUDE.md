@@ -189,6 +189,14 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-18 · Chairs, parked desk tabs, whole-app review (Claude).** Owner: "add chairs". Chairs already existed
+  (Settings → Clinic → Chairs, K1b, picked on the calendar's "+" and on an appointment); now Klinika's next
+  appointment has a chair box (only when the clinic has chairs; `RegisterForm.next_chair`, `record_visit(next_chair=)`)
+  and the calendar shows the chair (💺, week and day view). Owner: hide "WhatsApp replies", "Messages" and "Requests to
+  doctors" for now: `apps/clinic/desk.py` `PARKED` (pages still open by address; ROADMAP "Parked"). Whole-app review in
+  `docs/REVIEW_2026-12-18.md`; fixed from it: an Admin taking a payment wiped the visit's discount (and refunds' price
+  cuts); "10.000" typed as a price or payment saved 10 (`core.money.plain_amount` / `AmountField`); the duplicate
+  warning showed Staff hidden people's contacts. Tests added; full suite green.
 - **2026-12-18 · Pay by IBAN on a paused copy; two Claude seats instead of Codex (Claude).** Owner: a paused clinic
   must see how to pay by IBAN (not in Codex's plan, so built now). `templates/partials/pay_window.html` opens by itself
   on every page of a paused copy (Close; "How to pay" on the red bar opens it again; the "subscription has ended"

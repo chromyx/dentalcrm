@@ -141,6 +141,16 @@ Ideas the clinic approved on 2026-10-25 are built into the steps above and marke
 - Catch: the live CRM runs on a hosting server, so it can only use the PC's AI while that PC is on and connected through a secure tunnel. Every AI feature must be optional and the CRM must work without it.
 - Model size: a 32B Qwen model (~20–28 GB) doesn't fit in the 5070's 12 GB of video memory and would run slowly from system RAM. Qwen 14B (~9 GB) is the sweet spot; 8B is faster.
 
+## Parked (owner, 2026-12-18): come back to these later
+
+Hidden from Klinika's front-desk tab row (`apps/clinic/desk.py` `PARKED`); the code, the jobs and the pages stay
+(they still open by their address). To bring one back, take its key out of `PARKED`.
+
+- **WhatsApp replies** (`clinic:replies`, key `replies`): patients' answers to automatic messages, to review.
+- **Messages** (`clinic:messages`, key `messages`): automatic confirmations/reminders sent and waiting.
+- **Requests to doctors** (`clinic:doctor_requests`, key `doctors`): bookings outside a doctor's hours, waiting for the
+  doctor's yes. The calendar still shows such a request and links to its page.
+
 ## Needed from you (and by when)
 | Item | Needed by | Note |
 |---|---|---|

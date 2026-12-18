@@ -161,6 +161,25 @@ def test_only_an_administrator_changes_a_confirmed_total(staff, client, gelda, d
     assert visit.total == D("30000")
 
 
+def test_a_price_and_payment_with_a_thousands_dot(staff, gelda):
+    new_visit(staff, gelda, row_price=["10.000"])  # 2 teeth
+    visit = Visit.objects.get()
+    assert visit.items.get().unit_price == D("10000")
+    price(staff, visit, paid="5.000")
+    assert Payment.objects.get().amount == D("5000")
+
+
+def test_an_administrator_taking_a_payment_keeps_the_discount(staff, client, gelda, django_user_model):
+    new_visit(staff, gelda, row_price=["2750"])  # 2 teeth: 5 500
+    visit = Visit.objects.get()
+    visit.discount = D("501")
+    visit.save()
+    client.force_login(django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True))
+    price(client, visit, paid="1000")
+    visit.refresh_from_db()
+    assert (visit.discount, visit.total, visit_money(visit)["remaining"]) == (D("501"), D("4999"), D("3999"))
+
+
 def test_the_patient_file_shows_each_visit_s_money_newest_first_and_currencies_apart(staff, gelda):
     new_visit(staff, gelda, row_price=["20000"])  # 40.000 Lek, confirmed
     person = Person.objects.get()

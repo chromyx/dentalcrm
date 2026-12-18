@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.clinic import services
-from apps.clinic.models import Doctor, Receipt
+from apps.clinic.models import Chair, Doctor, Receipt
 from apps.finance.models import Payment
 from apps.finance.services import clinic_overview
 from apps.marketing.models import AdSpend
@@ -44,6 +44,18 @@ def test_next_appointment_books_a_visit_with_the_doctor_and_prints_on_the_receip
     assert (appointment.starts_at, appointment.what, following.date) == (when, "Kontroll", when.date())
     slip = staff.get(reverse("clinic:receipt_80mm", args=[receipt.pk])).content.decode()
     assert "Takimi i radhës" in slip and when.strftime("%d/%m/%Y 10:00") in slip
+
+
+def test_next_appointment_takes_a_chair_shown_on_the_calendar(staff, doctor):
+    page = reverse("clinic:register_for", args=[services.new_patient(first_name="Besa").pk])
+    assert 'name="next_chair"' not in staff.get(page).content.decode()  # no chairs in Settings: no box
+    chair = Chair.objects.create(name="Karrigia 2")
+    assert 'name="next_chair"' in staff.get(page).content.decode()
+    typed, when = in_days(14)
+    post(staff, url=page, doctor=doctor.pk, next_at=typed, next_chair=chair.pk)
+    assert Appointment.objects.get().chair == chair
+    for view in (f"?week={when.date()}", f"?day=1&week={when.date()}"):
+        assert "Karrigia 2" in staff.get(reverse("visits:calendar") + view).content.decode()
 
 
 def test_an_appointment_in_the_past_is_refused_and_nothing_is_saved(staff):

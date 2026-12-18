@@ -12,7 +12,12 @@
   var extras = $("k-extras"), extraTpl = $("k-extra-tpl");
   var paidTouched = paid.value !== "";
 
-  function number(v) { return Number(String(v || "").replace(/\s/g, "").replace(",", ".")) || 0; }
+  function number(v) {  // "10.000" is ten thousand, like apps/core/money.plain_amount
+    var t = String(v || "").replace(/\s/g, "");
+    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) t = t.replace(/\./g, "");
+    else if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(t)) t = t.replace(/,/g, "");
+    return Number(t.replace(",", ".")) || 0;
+  }
   function cents(n) { return Math.round(n * 100) / 100; }
   function money(n) {
     var text = n.toLocaleString("de-DE", {minimumFractionDigits: lek || n % 1 === 0 ? 0 : 2, maximumFractionDigits: lek ? 0 : 2});

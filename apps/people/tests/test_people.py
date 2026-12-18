@@ -126,6 +126,13 @@ class TestPatients:
         response = logged_in.post(reverse("people:patient_create"), {"first_name": "Only", "preferred_language": "en"})
         assert response.status_code == 200 and not Person.objects.exists()
 
+    def test_duplicate_warning_hides_people_the_login_may_not_see(self, client, django_user_model):
+        Person.objects.create(first_name="Hidden", last_name="Lead", phone="+355691112222", owner_only=True)
+        client.force_login(django_user_model.objects.create_user("desk", password="x" * 12))
+        data = {"first_name": "A", "last_name": "B", "phone": "069 111 2222", "preferred_language": "sq"}
+        page = client.post(reverse("people:patient_create"), data).content.decode()
+        assert "class=\"error\"" in page and "Hidden" not in page and Person.objects.count() == 1
+
     def test_duplicate_warning_then_create_anyway(self, logged_in):
         existing = Person.objects.create(first_name="Maria", last_name="Rossi", phone="+393450001111")
         data = {"first_name": "M", "last_name": "R", "phone": "345 000 1111", "preferred_language": "it"}

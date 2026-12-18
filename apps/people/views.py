@@ -218,7 +218,7 @@ def patient_create(request):
 
 @admin_only
 def lead_create(request):
-    form = LeadForm(request.POST or None)
+    form = LeadForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         lead = form.save()
         messages.success(request, _("Lead saved."))
