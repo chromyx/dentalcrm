@@ -46,7 +46,7 @@ def new_patient(*, first_name, last_name="", phone="", allergies="", consent_wha
 
 @transaction.atomic
 def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folder="xray", note="", next_at=None,
-                 next_what="", remind_months=None, confirm=False, fill_prices=False, booking="", registration_key=None, digest="",
+                 next_what="", next_chair=None, remind_months=None, confirm=False, fill_prices=False, booking="", registration_key=None, digest="",
                  ortho=None):
     """Klinika v2: save what was done (treatments, teeth, doctors, note, photos, next appointment, check-up); prices
     are optional and a missing one stays missing. With confirm and every treatment priced, the total is confirmed at
@@ -89,7 +89,7 @@ def record_visit(person, *, rows, doctor, date, currency, photos=(), photo_folde
         following = Visit(person=person, number=next_number(person), status=Visit.Status.PROJECTED, currency=currency,
                           doctor=doctor, is_sample=person.is_sample)
         following.save()
-        save_appointment(Appointment(visit=following, starts_at=next_at, what=next_what))  # K1b: never a double booking
+        save_appointment(Appointment(visit=following, starts_at=next_at, what=next_what, chair=next_chair))  # K1b: never a double booking
     if remind_months:
         add_follow_up(person, months_later(date, remind_months), rule_key=f"klinika:{visit.pk}",
                       reason=_("Check-up after %(months)s months") % {"months": remind_months})
@@ -137,7 +137,8 @@ def price_and_pay(visit, *, prices=None, agreed_total=None, shares=None, extras=
             visit.pricing, visit.agreed_total, visit.discount = Visit.Pricing.FREE, None, 0
         else:
             _whole(agreed_total, currency, _("the total"))
-            visit.pricing, visit.agreed_total, visit.discount = Visit.Pricing.CONFIRMED, agreed_total, 0
+            # the discount stays: an old final-total cut or a refund (ledger.refund_service) must survive a later payment
+            visit.pricing, visit.agreed_total = Visit.Pricing.CONFIRMED, agreed_total
             for item in visit.items.all():
                 if item.pk in (prices or {}) and not item.is_extra and item.unit_price != prices[item.pk]:
                     _whole(prices[item.pk], currency, _("the price"))

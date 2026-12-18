@@ -394,7 +394,7 @@ def calendar_week(monday, doctor=None, local_only=False):
     grid = {d: {"date": d, "visits": [], "items": []} for d in days}
     visits = (Visit.objects.filter(date__isnull=False, date__lte=sunday).select_related("person")
               .exclude(end_date__lt=monday).exclude(end_date__isnull=True, date__lt=monday))
-    appointments = (Appointment.objects.exclude(status="cancelled").select_related("visit__person", "visit__doctor")
+    appointments = (Appointment.objects.exclude(status="cancelled").select_related("visit__person", "visit__doctor", "chair")
                     .filter(starts_at__date__gte=monday, starts_at__date__lte=sunday))
     if doctor is not None:
         visits, appointments = visits.filter(doctor=doctor), appointments.filter(visit__doctor=doctor)

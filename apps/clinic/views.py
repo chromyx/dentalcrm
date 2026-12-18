@@ -203,7 +203,7 @@ def visit_new(request, person_pk):
                     registration_key=key, digest=digest, booking=selected,
                     person=person, rows=rows, doctor=data["doctor"], date=data["date"], currency=data["currency"],
                     photos=request.FILES.getlist("photos"), photo_folder=data["photo_folder"], note=data["note"],
-                    next_at=data["next_at"], next_what=data["next_what"], remind_months=data["remind_months"],
+                    next_at=data["next_at"], next_what=data["next_what"], next_chair=data.get("next_chair"), remind_months=data["remind_months"],
                     confirm=not pay, ortho=form.ortho_note())
             except ValidationError as exc:
                 messages.error(request, errors_text(exc))

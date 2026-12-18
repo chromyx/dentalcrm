@@ -63,9 +63,11 @@ def meta_page(request):
             from datetime import date as _date
             from decimal import Decimal, InvalidOperation
 
+            from apps.core.money import plain_amount
+
             def number(value):
                 try:
-                    return Decimal(value.replace(",", ".")).quantize(Decimal("0.01")) if value.strip() else None
+                    return Decimal(plain_amount(value)).quantize(Decimal("0.01")) if value.strip() else None
                 except InvalidOperation:
                     return None
 

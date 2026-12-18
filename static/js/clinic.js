@@ -18,7 +18,12 @@
   var $ = function (id) { return document.getElementById(id); };
 
   function currency() { var c = form.querySelector("[name=currency]:checked"); return c ? c.value : "ALL"; }
-  function number(v) { return Number(String(v || "").replace(/\s/g, "").replace(",", ".")) || 0; }
+  function number(v) {  // "10.000" is ten thousand, like apps/core/money.plain_amount
+    var t = String(v || "").replace(/\s/g, "");
+    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) t = t.replace(/\./g, "");
+    else if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(t)) t = t.replace(/,/g, "");
+    return Number(t.replace(",", ".")) || 0;
+  }
   function money(n) {
     var lek = currency() === "ALL";
     var text = n.toLocaleString("de-DE", {minimumFractionDigits: lek || n % 1 === 0 ? 0 : 2, maximumFractionDigits: lek ? 0 : 2});

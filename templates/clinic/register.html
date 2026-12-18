@@ -76,6 +76,7 @@
     <div class="k-grid3">
       {% include "clinic/_field.html" with field=form.next_at %}
       {% include "clinic/_field.html" with field=form.next_what %}
+      {% if form.next_chair %}{% include "clinic/_field.html" with field=form.next_chair %}{% endif %}
     </div>
     <small class="muted">{% translate "It goes into the calendar under the doctor and is printed on the receipt." %}</small>
   </section>

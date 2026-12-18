@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.backups.views import owner_required
 from apps.core.http import next_url, open_stored, served_type
 from apps.core.models import ClinicSettings
+from apps.core.money import plain_amount
 from apps.people.models import Person
 
 from . import pdf, services
@@ -107,7 +108,7 @@ def _bill_rows(post):
     for when, text, ref, value, choice in zip(post.getlist("date"), post.getlist("description"), post.getlist("reference"),
                                               post.getlist("amount"), post.getlist("choice")):
         try:
-            money_value = Decimal(value.replace(",", ".")) if value.strip() else None
+            money_value = Decimal(plain_amount(value)) if value.strip() else None
             day = date.fromisoformat(when) if when else None
         except (InvalidOperation, ValueError):
             return [], True
@@ -153,7 +154,7 @@ def lab_bill(request):
     if request.method == "POST" and pending and request.POST.get("action") in ("match", "save"):
         rows, bad = _bill_rows(request.POST)
         try:
-            total = Decimal(request.POST.get("total", "").replace(",", ".")) if request.POST.get("total", "").strip() else None
+            total = Decimal(plain_amount(request.POST.get("total", ""))) if request.POST.get("total", "").strip() else None
             bill_date = date.fromisoformat(request.POST.get("bill_date", ""))
         except (InvalidOperation, ValueError):
             total, bill_date, bad = None, None, True
@@ -592,7 +593,7 @@ def month_close(request):
              "expected": ledger.expected(start.get(c, Decimal("0")), {**zero, **moves.get(c, {})})} for c in currencies]
     if request.method == "POST" and not closed:
         try:
-            counted = {c: Decimal(request.POST.get("counted_" + c, "").replace(",", ".")) for c in currencies}
+            counted = {c: Decimal(plain_amount(request.POST.get("counted_" + c, ""))) for c in currencies}
             if any(not v.is_finite() or v < 0 or v > Decimal("999999999999") or ledger.rnd(v,c) != v
                    for c,v in counted.items()):
                 raise InvalidOperation
@@ -757,7 +758,7 @@ def my_payment(request):
         _decide_report(request, doctor)
         return redirect("finance:mine")
     to, _sep, currency = request.POST.get("line", "").partition(":")
-    text = request.POST.get("amount", "").strip().replace(" ", "").replace(",", ".")
+    text = plain_amount(request.POST.get("amount", ""))
     try:
         amount = Decimal(text) if text else None
     except InvalidOperation:

@@ -6,6 +6,9 @@ from django.utils.translation import gettext as _
 
 from apps.people.access import visible_people
 
+# Parked by the owner (2026-12-18) until we work on them: the pages still open by their address. docs/ROADMAP.md "Parked".
+PARKED = {"replies", "messages", "doctors"}
+
 
 def items(request):
     """[(key, label, url, count, urgent)] in the order the desk works through them."""
@@ -31,4 +34,4 @@ def items(request):
                  request, Message.objects.filter(status__in=["failed", "unknown"]), "person__").count(), True),
              ("doctors", _("Requests to doctors"), "clinic:doctor_requests",
               hours.waiting(request).count() + hours.to_tell(request).count(), True)]
-    return [(key, label, reverse(name), n, urgent and n > 0) for key, label, name, n, urgent in rows]
+    return [(key, label, reverse(name), n, urgent and n > 0) for key, label, name, n, urgent in rows if key not in PARKED]

@@ -187,6 +187,14 @@ P1 or the redesign.**
 
 ## Session log
 
+- **2026-12-18 · Chairs, parked desk tabs, whole-app review (Claude).** Owner: "add chairs". Chairs already existed
+  (Settings → Clinic → Chairs, K1b, picked on the calendar's "+" and on an appointment); now Klinika's next
+  appointment has a chair box (only when the clinic has chairs; `RegisterForm.next_chair`, `record_visit(next_chair=)`)
+  and the calendar shows the chair (💺, week and day view). Owner: hide "WhatsApp replies", "Messages" and "Requests to
+  doctors" for now: `apps/clinic/desk.py` `PARKED` (pages still open by address; ROADMAP "Parked"). Whole-app review in
+  `docs/REVIEW_2026-12-18.md`; fixed from it: an Admin taking a payment wiped the visit's discount (and refunds' price
+  cuts); "10.000" typed as a price or payment saved 10 (`core.money.plain_amount` / `AmountField`); the duplicate
+  warning showed Staff hidden people's contacts. Tests added; full suite green.
 - **2026-12-18 · Lab scans by WeTransfer, by themselves (Claude; Codex's unfinished attempt left nothing on disk).**
   Owner: Kartela makes the patient and keeps the scan, nobody by hand. `scans.transfer` reads WeTransfer's notice
   ("genti7000@hotmail.com sent you petra kampmann via WeTransfer", straight or "Fwd:"), filed only when the sender and

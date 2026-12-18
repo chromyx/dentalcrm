@@ -36,7 +36,7 @@
         {% with o=item.obj %}
         {% if item.kind == "appointment" %}
           <a draggable="true" data-move="{% url 'visits:appointment_move' o.pk %}" class="cal-item appt{% if item.colour is not None %} doc-{{ item.colour }}{% endif %}{% if o.status != 'planned' %} {{ o.status }}{% endif %}" href="{% url 'visits:appointment_edit' o.pk %}?next={{ request.get_full_path|urlencode }}">
-            <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %}
+            <strong>{{ item.time|time:"H:i" }}</strong> {{ o.visit.person.display_name }}{% if o.what %} · {{ o.what }}{% endif %}{% if o.chair %} · 💺 {{ o.chair }}{% endif %}
             {% if o.visit.doctor and not doctor or item.own_doctor %}<small class="cal-doc">{% if not doctor %}{{ o.visit.doctor|default:"" }}{% endif %}{% if item.own_doctor %}{% if o.visit.doctor and not doctor %} · {% endif %}{% blocktranslate with name=item.own_doctor %}patient of {{ name }}{% endblocktranslate %}{% endif %}</small>{% endif %}
             {% if o.status != "planned" %}<span class="pill status-{{ o.status }}">{{ o.get_status_display }}</span>{% endif %}</a>
         {% elif item.kind == "lands" or item.kind == "departs" or item.kind == "pickup" %}
