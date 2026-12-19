@@ -362,6 +362,7 @@ class ManagedClinic(models.Model):
     installation_id = models.CharField(max_length=36, blank=True)
     identity_confirmed_at = models.DateTimeField(null=True, blank=True)
     last_answer_at = models.DateTimeField(null=True, blank=True)  # the last fresh answer of that installation
+    last_health = models.JSONField(default=dict, blank=True)  # A2: its health facts at last_answer_at (control.health)
 
     UNAPPLIED_AFTER_MINUTES = 60
 

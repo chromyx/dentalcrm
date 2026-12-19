@@ -151,12 +151,18 @@ def clinics(request):
             if clinic.installation_id and ready["reported"] == clinic.installation_id:
                 row = ManagedClinic.objects.filter(pk=clinic.pk, archived_at=None, installation_id=ready["reported"]).first()
                 if row:  # still that clinic: not archived while the others were answering
-                    row.last_answer_at = timezone.now()
-                    row.save(update_fields=["last_answer_at"])
+                    row.last_answer_at, row.last_health = timezone.now(), control.health(st)
+                    row.save(update_fields=["last_answer_at", "last_health"])
+                    clinic.last_health = row.last_health
                     support.note_minutes(row, st.get("support"))  # A1: the minutes of its support visits
     spent = support.totals()
-    for clinic, _st, _ready in rows:
+    for clinic, st, ready in rows:
         clinic.support_spent = spent.get(clinic.pk)
+        # A2: what it says now, else what it said last with its time (never zeros for a copy that does not answer)
+        live = ready["answer_ok"] and not ready["mismatch"]
+        facts = control.health(st) if live else clinic.last_health
+        st["health"] = control.health_view(facts) if facts else None
+        st["health_known_at"] = None if live else clinic.last_answer_at
     return render(request, "core/clinics.html", {"rows": rows, "query": query, "nav_active": "settings",
                                                  "kartela_domain": settings.KARTELA_DOMAIN,
                                                  "grace_days": settings.PAID_GRACE_DAYS, "today": timezone.localdate()})

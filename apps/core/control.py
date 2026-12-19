@@ -7,7 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from django.conf import settings
 from django.db import transaction
@@ -86,6 +86,36 @@ def worker_seen():
         return None
 
 
+def _age(moment, now):
+    """Whole seconds since an ISO time, or None."""
+    try:
+        return max(0, int((now - datetime.fromisoformat(moment)).total_seconds()))
+    except (TypeError, ValueError):
+        return None
+
+
+HEALTH = {"version": str, "worker_age_seconds": int, "last_backup": str, "last_restore_test": str,
+          "last_restore_ok": bool, "failed_backups_7d": int}
+
+
+def health(status):
+    """A2: the health facts of one answer, checked, as the panel stores them (a missing or odd one is None)."""
+    return {key: status.get(key) if type(status.get(key)) is kind else None for key, kind in HEALTH.items()}
+
+
+def health_view(facts):
+    """The stored facts for the page: times as datetimes, the worker's age in minutes."""
+    def when(value):
+        try:
+            return datetime.fromisoformat(value) if value else None
+        except (TypeError, ValueError):
+            return None
+
+    age = facts.get("worker_age_seconds")
+    return {**facts, "backup_at": when(facts.get("last_backup")), "restore_at": when(facts.get("last_restore_test")),
+            "worker_minutes": age // 60 if type(age) is int else None}
+
+
 def owner_reference(username, key):
     """Match the designated owner across installations without sending login names."""
     return hmac.new(key.encode(), f"owner:{username}".encode(), "sha256").hexdigest()
@@ -102,8 +132,11 @@ def copy_status(today=None):
     from .services.system_check import check_connections
     from .subscription import state as billing_state, status
 
-    from apps.backups.models import BackupRun
+    from apps.backups.models import BackupRun, RestoreTest
 
+    restore = RestoreTest.objects.exclude(finished_at=None).order_by("-finished_at").values_list(
+        "finished_at", "status").first()
+    seen = worker_seen()
     backup = BackupRun.objects.filter(status=BackupRun.Status.OK, finished_at__isnull=False).order_by(
         "-finished_at").values_list("finished_at", flat=True).first()
     state, state_date = status(today)
@@ -132,7 +165,13 @@ def copy_status(today=None):
         "billing": state,
         "billing_date": state_date.isoformat() if state_date else None,
         "checks": [{"name": c.name, "ok": c.ok} for c in check_connections()],
-        "worker_seen": worker_seen(),
+        "worker_seen": seen,
+        # A2 (ID10) health facts, nothing about patients
+        "worker_age_seconds": _age(seen, now),
+        "last_restore_test": restore[0].isoformat() if restore else None,
+        "last_restore_ok": restore[1] == RestoreTest.Status.OK if restore else None,
+        "failed_backups_7d": BackupRun.objects.filter(status=BackupRun.Status.FAILED,
+                                                      started_at__gte=now - timedelta(days=7)).count(),
         "weeks": [{**w, "week": w["week"].isoformat()} for w in weekly_usage(weeks=4, today=today)],
         "operations": operational_counts(now),
         "last_login": last.last_login.isoformat() if last else None,
@@ -228,8 +267,6 @@ def decorate(status):
     for key in ("paid_until", "billing_date", "trial_until", "pilot_review_on"):
         if key in status:  # S1: a missing field stays missing (not read as an explicit "none")
             status[key] = date.fromisoformat(status[key]) if status[key] else None
-    from datetime import datetime
-
     if status.get("last_login"):
         status["last_login"] = datetime.fromisoformat(status["last_login"])
     try:  # for the page only: readiness() reads the text of last_backup itself

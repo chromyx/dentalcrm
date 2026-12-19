@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 10:20+0100\n"
+"POT-Creation-Date: 2026-12-19 10:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -463,7 +463,7 @@ msgid "Included services"
 msgstr "Shërbime të përfshira"
 
 #: apps/catalogue/models.py:150 apps/finance/models.py:70
-#: templates/clinic/price.html:63 templates/core/clinics.html:111
+#: templates/clinic/price.html:63 templates/core/clinics.html:117
 #: templates/finance/_tab.html:12 templates/people/person_detail.html:70
 #: templates/quotations/pdf.html:241 templates/visits/_tab.html:100
 msgid "Payment"
@@ -2071,7 +2071,7 @@ msgstr "Falas"
 msgid "Nothing is charged. With no end date it stays free until you change it."
 msgstr "Nuk paguhet asgjë. Pa datë mbarimi mbetet falas derisa ta ndryshoni."
 
-#: apps/core/clinic_setup.py:42 templates/core/clinics.html:124
+#: apps/core/clinic_setup.py:42 templates/core/clinics.html:130
 msgid "Free until"
 msgstr "Falas deri më"
 
@@ -2117,7 +2117,7 @@ msgstr "Çaktivizuar"
 msgid "A control key has at least 32 characters."
 msgstr "Çelësi i kontrollit ka të paktën 32 shenja."
 
-#: apps/core/clinic_setup.py:71 apps/core/views_control.py:187
+#: apps/core/clinic_setup.py:71 apps/core/views_control.py:193
 msgid "Choose a date that has not passed."
 msgstr "Zgjidhni një datë që nuk ka kaluar."
 
@@ -2230,7 +2230,7 @@ msgstr "Pronari i klinikës ka hyrë"
 msgid "Billing is active (trial or paid)"
 msgstr "Faturimi është aktiv (provë ose i paguar)"
 
-#: apps/core/clinic_setup.py:223
+#: apps/core/clinic_setup.py:223 templates/core/clinics.html:95
 msgid "Background worker"
 msgstr "Procesi në sfond"
 
@@ -2548,7 +2548,7 @@ msgstr "Paketa e Kartelës"
 msgid "clinic features"
 msgstr "funksionet e klinikës"
 
-#: apps/core/models.py:321 templates/core/clinics.html:93
+#: apps/core/models.py:321 templates/core/clinics.html:102
 #: templates/core/features.html:3 templates/core/features.html:4
 #: templates/core/features.html:7 templates/core/features_review.html:4
 #: templates/core/features_review.html:6 templates/core/settings.html:148
@@ -2720,8 +2720,8 @@ msgstr "Paketa nuk është e vlefshme."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s kërkon %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:381
-#: apps/core/views_control.py:391
+#: apps/core/plans.py:74 apps/core/views_control.py:387
+#: apps/core/views_control.py:397
 msgid "The package changed. Review it again."
 msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
 
@@ -2733,124 +2733,124 @@ msgstr "Kartela është në pauzë. Mund të shikoni pacientët ekzistues."
 msgid "The login page had been open too long. Please log in again."
 msgstr "Faqja e hyrjes ishte e hapur shumë gjatë. Ju lutem hyni përsëri."
 
-#: apps/core/views_control.py:184
+#: apps/core/views_control.py:190
 msgid "Choose a date."
 msgstr "Zgjidhni një datë."
 
-#: apps/core/views_control.py:190
+#: apps/core/views_control.py:196
 msgid "To ask for payment now, tick the box."
 msgstr "Për të kërkuar pagesën tani, shënoni kutinë."
 
-#: apps/core/views_control.py:202
+#: apps/core/views_control.py:208
 #, python-format
 msgid "%(clinic)s did not take it yet, it is sent again by itself: %(reason)s"
 msgstr "%(clinic)s nuk e mori ende, dërgohet sërish vetë: %(reason)s"
 
-#: apps/core/views_control.py:205
+#: apps/core/views_control.py:211
 #, python-format
 msgid "%(clinic)s is free, with no end date."
 msgstr "%(clinic)s është falas, pa datë mbarimi."
 
-#: apps/core/views_control.py:218
+#: apps/core/views_control.py:224
 #, python-format
 msgid "%(clinic)s did not confirm, nothing changed: %(reason)s"
 msgstr "%(clinic)s nuk konfirmoi, asgjë nuk ndryshoi: %(reason)s"
 
-#: apps/core/views_control.py:222
+#: apps/core/views_control.py:228
 #, python-format
 msgid "%(clinic)s is free until %(date)s, then it must pay."
 msgstr "%(clinic)s është falas deri më %(date)s, pastaj duhet të paguajë."
 
-#: apps/core/views_control.py:225
+#: apps/core/views_control.py:231
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s tani është paguar deri më %(date)s."
 
-#: apps/core/views_control.py:228
+#: apps/core/views_control.py:234
 #, python-format
 msgid "%(clinic)s must pay now: from today its copy can only be read."
 msgstr "%(clinic)s duhet të paguajë tani: nga sot kopja e saj vetëm lexohet."
 
-#: apps/core/views_control.py:231
+#: apps/core/views_control.py:237
 #, python-format
 msgid ""
 "%(clinic)s must pay now. Grace until %(date)s, then its copy can only be "
 "read."
 msgstr "%(clinic)s duhet të paguajë tani. Tolerancë deri më %(date)s, pastaj kopja e saj vetëm lexohet."
 
-#: apps/core/views_control.py:242
+#: apps/core/views_control.py:248
 msgid "Confirm this clinic's installation first (Steps)."
 msgstr "Konfirmoni më parë instalimin e kësaj klinike (Hapat)."
 
-#: apps/core/views_control.py:247
+#: apps/core/views_control.py:253
 #, python-format
 msgid "%(clinic)s did not open support: %(reason)s"
 msgstr "%(clinic)s nuk e hapi ndihmën: %(reason)s"
 
-#: apps/core/views_control.py:256
+#: apps/core/views_control.py:262
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s u hoq nga faqja e kontrollit (kopja e saj vazhdon të punojë)."
 
-#: apps/core/views_control.py:270
+#: apps/core/views_control.py:276
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s nuk e konfirmoi paketën, mbetet në pritje: %(reason)s"
 
-#: apps/core/views_control.py:273
+#: apps/core/views_control.py:279
 #, python-format
 msgid ""
 "%(clinic)s received the %(plan)s package. Access may change immediately; its "
 "Owner sees a window about it."
 msgstr "%(clinic)s mori paketën %(plan)s. Qasja mund të ndryshojë menjëherë; pronari i saj e sheh në një dritare."
 
-#: apps/core/views_control.py:291
+#: apps/core/views_control.py:297
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s u regjistrua. Paketa dërgohet vetë sapo kopja e saj të përgjigjet."
 
-#: apps/core/views_control.py:294
+#: apps/core/views_control.py:300
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s ekzistonte: asgjë nuk u krijua dy herë."
 
-#: apps/core/views_control.py:327
+#: apps/core/views_control.py:333
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s u shënua si e instaluar."
 
-#: apps/core/views_control.py:342
+#: apps/core/views_control.py:348
 msgid "The page is out of date. Check the installation again."
 msgstr "Faqja është e vjetër. Kontrolloni sërish instalimin."
 
-#: apps/core/views_control.py:351
+#: apps/core/views_control.py:357
 msgid "This installation was already confirmed."
 msgstr "Ky instalim ishte konfirmuar tashmë."
 
-#: apps/core/views_control.py:353
+#: apps/core/views_control.py:359
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Për këtë klinikë është konfirmuar tashmë një instalim tjetër. Asgjë nuk ndryshoi."
 
-#: apps/core/views_control.py:355
+#: apps/core/views_control.py:361
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "Kopja nuk u përgjigj me instalimin që patë. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:357 apps/core/views_control.py:364
+#: apps/core/views_control.py:363 apps/core/views_control.py:370
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Ky instalim është konfirmuar tashmë për një klinikë tjetër. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:366
+#: apps/core/views_control.py:372
 msgid "Installation confirmed."
 msgstr "Instalimi u konfirmua."
 
-#: apps/core/views_control.py:383
+#: apps/core/views_control.py:389
 msgid "Package request saved. No charge was made."
 msgstr "Kërkesa për paketën u ruajt. Nuk u krye asnjë pagesë."
 
@@ -8626,7 +8626,7 @@ msgstr "Paneli e regjistron klinikën, krijon çelësin e saj të kontrollit dhe
 msgid "Create"
 msgstr "Krijo"
 
-#: templates/core/clinic_steps.html:5 templates/core/clinics.html:154
+#: templates/core/clinic_steps.html:5 templates/core/clinics.html:160
 msgid "Steps"
 msgstr "Hapat"
 
@@ -8665,7 +8665,7 @@ msgstr "Instalimi i konfirmuar"
 msgid "Done by the panel"
 msgstr "Bërë nga paneli"
 
-#: templates/core/clinic_steps.html:33 templates/core/clinics.html:120
+#: templates/core/clinic_steps.html:33 templates/core/clinics.html:126
 msgid "on its way: tried again by itself"
 msgstr "në rrugë: provohet përsëri vetë"
 
@@ -8736,176 +8736,206 @@ msgid_plural "%(m)s min in %(n)s visits"
 msgstr[0] "%(m)s min në %(n)s hyrje"
 msgstr[1] "%(m)s min në %(n)s hyrje"
 
-#: templates/core/clinics.html:95 templates/core/system_check.html:21
+#: templates/core/clinics.html:92
+msgid "Health"
+msgstr "Gjendja"
+
+#: templates/core/clinics.html:94
+msgid "version"
+msgstr "versioni"
+
+#: templates/core/clinics.html:95
+msgid "no heartbeat"
+msgstr "pa sinjal"
+
+#: templates/core/clinics.html:95
+#, python-format
+msgid "heartbeat %(m)s min ago"
+msgstr "sinjali i fundit para %(m)s min"
+
+#: templates/core/clinics.html:96
+msgid "Last successful backup"
+msgstr "Kopja e fundit e suksesshme"
+
+#: templates/core/clinics.html:97
+msgid "Restore test"
+msgstr "Prova e rikthimit"
+
+#: templates/core/clinics.html:97
+msgid "failed"
+msgstr "dështoi"
+
+#: templates/core/clinics.html:98
+msgid "Failed backups in 7 days"
+msgstr "Kopje rezervë të dështuara në 7 ditë"
+
+#: templates/core/clinics.html:99
+#, python-format
+msgid "last known at %(when)s"
+msgstr "e fundit e njohur më %(when)s"
+
+#: templates/core/clinics.html:104 templates/core/system_check.html:21
 msgid "Connections"
 msgstr "Lidhjet"
 
-#: templates/core/clinics.html:96 templates/core/system_check.html:15
+#: templates/core/clinics.html:105 templates/core/system_check.html:15
 #: templates/core/system_check.html:27
 msgid "Not working"
 msgstr "Nuk punon"
 
-#: templates/core/clinics.html:97 templates/core/system_check.html:9
+#: templates/core/clinics.html:106 templates/core/system_check.html:9
 msgid "Everything is running."
 msgstr "Gjithçka po punon."
 
-#: templates/core/clinics.html:97 templates/core/clinics.html:107
+#: templates/core/clinics.html:106 templates/core/clinics.html:113
 msgid "Current clinic report unavailable."
 msgstr "Raporti aktual i klinikës nuk është i disponueshëm."
 
-#: templates/core/clinics.html:98
-msgid "version"
-msgstr "versioni"
-
-#: templates/core/clinics.html:99
-msgid "Last successful backup"
-msgstr "Kopja e fundit e suksesshme"
-
-#: templates/core/clinics.html:101 templates/core/settings.html:169
+#: templates/core/clinics.html:107 templates/core/settings.html:169
 #: templates/core/usage.html:3 templates/core/usage.html:4
 #: templates/core/usage.html:7
 msgid "Usage"
 msgstr "Përdorimi"
 
-#: templates/core/clinics.html:102
+#: templates/core/clinics.html:108
 #, python-format
 msgid ""
 "Last 4 weeks: %(p)s new files, %(v)s visits done, %(r)s receipts, %(l)s "
 "logins."
 msgstr "4 javët e fundit: %(p)s kartela të reja, %(v)s vizita të kryera, %(r)s fatura, %(l)s hyrje."
 
-#: templates/core/clinics.html:102 templates/core/clinics.html:166
+#: templates/core/clinics.html:108 templates/core/clinics.html:172
 msgid "Usage data unavailable."
 msgstr "Të dhënat e përdorimit nuk janë të disponueshme."
 
-#: templates/core/clinics.html:103
+#: templates/core/clinics.html:109
 #, python-format
 msgid "Last login %(when)s."
 msgstr "Hyrja e fundit %(when)s."
 
-#: templates/core/clinics.html:103
+#: templates/core/clinics.html:109
 msgid "Nobody has logged in yet."
 msgstr "Askush nuk ka hyrë ende."
 
-#: templates/core/clinics.html:104
+#: templates/core/clinics.html:110
 #, python-format
 msgid "%(n)s open note to Kartela."
 msgid_plural "%(n)s open notes to Kartela."
 msgstr[0] "%(n)s shënim i hapur për Kartelën."
 msgstr[1] "%(n)s shënime të hapura për Kartelën."
 
-#: templates/core/clinics.html:112 templates/core/clinics.html:113
+#: templates/core/clinics.html:118 templates/core/clinics.html:119
 msgid "Free, no end date. Nothing is charged."
 msgstr "Falas, pa datë mbarimi. Nuk paguhet asgjë."
 
-#: templates/core/clinics.html:112 templates/core/clinics.html:114
+#: templates/core/clinics.html:118 templates/core/clinics.html:120
 #, python-format
 msgid "Free until %(d)s, then it must pay."
 msgstr "Falas deri më %(d)s, pastaj duhet të paguajë."
 
-#: templates/core/clinics.html:115 templates/core/settings.html:14
+#: templates/core/clinics.html:121 templates/core/settings.html:14
 #, python-format
 msgid "Paid until %(d)s."
 msgstr "Paguar deri më %(d)s."
 
-#: templates/core/clinics.html:116 templates/core/settings.html:15
+#: templates/core/clinics.html:122 templates/core/settings.html:15
 #, python-format
 msgid "Renewal due by %(d)s."
 msgstr "Rinovimi deri më %(d)s."
 
-#: templates/core/clinics.html:117
+#: templates/core/clinics.html:123
 #, python-format
 msgid "Must pay: grace until %(d)s, then its copy can only be read."
 msgstr "Duhet të paguajë: tolerancë deri më %(d)s, pastaj kopja e saj vetëm lexohet."
 
-#: templates/core/clinics.html:118
+#: templates/core/clinics.html:124
 msgid "Paused: its copy can only be read."
 msgstr "E pezulluar: kopja e saj vetëm lexohet."
 
-#: templates/core/clinics.html:119
+#: templates/core/clinics.html:125
 msgid "No paid-until date: never paused"
 msgstr "Pa datë pagese: nuk ndalet kurrë"
 
-#: templates/core/clinics.html:121
+#: templates/core/clinics.html:127
 msgid ""
 "The clinic's copy says something else about free or paid. Save it again."
 msgstr "Kopja e klinikës thotë tjetër gjë për falas apo pagesë. Ruajeni përsëri."
 
-#: templates/core/clinics.html:124
+#: templates/core/clinics.html:130
 msgid "empty = no end date"
 msgstr "bosh = pa datë mbarimi"
 
-#: templates/core/clinics.html:126
+#: templates/core/clinics.html:132
 msgid "Make it free"
 msgstr "Bëje falas"
 
-#: templates/core/clinics.html:129
+#: templates/core/clinics.html:135
 msgid "Paid until"
 msgstr "Paguar deri më"
 
-#: templates/core/clinics.html:131
+#: templates/core/clinics.html:137
 msgid "Set the date"
 msgstr "Vendos datën"
 
-#: templates/core/clinics.html:136 templates/core/clinics.html:146
+#: templates/core/clinics.html:142 templates/core/clinics.html:152
 msgid "Must pay now"
 msgstr "Duhet të paguajë tani"
 
-#: templates/core/clinics.html:138
+#: templates/core/clinics.html:144
 msgid ""
 "The clinic must pay today. Any free period ends. During the grace days "
 "everything still works and the clinic sees a reminder; after them its copy "
 "can only be read."
 msgstr "Klinika duhet të paguajë sot. Çdo periudhë falas mbaron. Gjatë ditëve të tolerancës gjithçka punon dhe klinika sheh një kujtesë; pas tyre kopja e saj vetëm lexohet."
 
-#: templates/core/clinics.html:139
+#: templates/core/clinics.html:145
 msgid "Grace days"
 msgstr "Ditë tolerance"
 
-#: templates/core/clinics.html:144
+#: templates/core/clinics.html:150
 msgid ""
 "No grace days: the clinic pays immediately. From today its copy can only be "
 "read until it pays."
 msgstr "Pa ditë tolerance: klinika paguan menjëherë. Që sot kopja e saj vetëm lexohet derisa të paguajë."
 
-#: templates/core/clinics.html:145
+#: templates/core/clinics.html:151
 msgid "Yes, this clinic must pay now"
 msgstr "Po, kjo klinikë duhet të paguajë tani"
 
-#: templates/core/clinics.html:155 templates/core/package.html:5
+#: templates/core/clinics.html:161 templates/core/package.html:5
 #: templates/core/package.html:23
 msgid "Review package"
 msgstr "Kontrollo paketën"
 
-#: templates/core/clinics.html:157
+#: templates/core/clinics.html:163
 msgid "Opens this clinic as Admin for an hour at most, recorded in its History"
 msgstr "Hap këtë klinikë si Admin për një orë më së shumti, e shënuar në Historinë e saj"
 
-#: templates/core/clinics.html:157
+#: templates/core/clinics.html:163
 msgid "Support"
 msgstr "Ndihmë"
 
-#: templates/core/clinics.html:160
+#: templates/core/clinics.html:166
 msgid "Clinic workload"
 msgstr "Ngarkesa e klinikës"
 
-#: templates/core/clinics.html:162
+#: templates/core/clinics.html:168
 msgid "Appointments in the next 7 days"
 msgstr "Takime në 7 ditët e ardhshme"
 
-#: templates/core/clinics.html:163
+#: templates/core/clinics.html:169
 msgid "Awaiting doctor approval"
 msgstr "Në pritje të miratimit të doktorit"
 
-#: templates/core/clinics.html:164
+#: templates/core/clinics.html:170
 msgid "Scans awaiting review"
 msgstr "Skanime në pritje të shqyrtimit"
 
-#: templates/core/clinics.html:165
+#: templates/core/clinics.html:171
 msgid "Failed or uncertain messages"
 msgstr "Mesazhe të dështuara ose me rezultat të panjohur"
 
-#: templates/core/clinics.html:169
+#: templates/core/clinics.html:175
 msgid "Remove from this page"
 msgstr "Hiqe nga kjo faqe"
 

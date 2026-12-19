@@ -3485,6 +3485,16 @@ IT.update({  # 2026-12-19: A1 Kartela support entry
 })
 PLURALS.update({"%(m)s min in %(n)s visit": ("%(m)s min in %(n)s accesso", "%(m)s min in %(n)s accessi")})
 
+IT.update({  # 2026-12-19: A2 clinic health on the panel
+    "Health": "Stato",
+    "no heartbeat": "nessun segnale",
+    "heartbeat %(m)s min ago": "ultimo segnale %(m)s min fa",
+    "Restore test": "Prova di ripristino",
+    "failed": "fallita",
+    "Failed backups in 7 days": "Backup falliti in 7 giorni",
+    "last known at %(when)s": "ultimo dato noto del %(when)s",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

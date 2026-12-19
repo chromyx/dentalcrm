@@ -3366,6 +3366,16 @@ SQ.update({  # 2026-12-19: A1 Kartela support entry
 })
 PLURALS.update({"%(m)s min in %(n)s visit": ("%(m)s min në %(n)s hyrje", "%(m)s min në %(n)s hyrje")})
 
+SQ.update({  # 2026-12-19: A2 clinic health on the panel
+    "Health": "Gjendja",
+    "no heartbeat": "pa sinjal",
+    "heartbeat %(m)s min ago": "sinjali i fundit para %(m)s min",
+    "Restore test": "Prova e rikthimit",
+    "failed": "dështoi",
+    "Failed backups in 7 days": "Kopje rezervë të dështuara në 7 ditë",
+    "last known at %(when)s": "e fundit e njohur më %(when)s",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)
