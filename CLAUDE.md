@@ -189,6 +189,15 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-19 · Pilot prep built (Claude; three builder agents, each branch reviewed and merged here).** On
+  `develop`/`main` `61f3951`, not live until Redeploy: login lock per device (`core.middleware.client_ip`); support
+  entry from the operator panel (`core.support`, one-use 2-minute link, `kartela-support` Admin 60 min, History,
+  minutes per clinic; core 0033); clinic health on the panel (`ManagedClinic.last_health`, core 0034); switches for lab
+  mailbox, waiting list, quote follow-ups (Settings → Features); per-person permissions (refunds, corrections, merge,
+  exports, schedule; `accounts.privileges`, accounts 0004; Admins keep merge/refunds/schedule); import with opening
+  debt and credit (`Payment.Status.OPENING`, finance 0024; never money received); doctor-pay check (no bugs) and the
+  owner's rule: **a refund never shrinks the lab cost**; paid old debt = received that day; no double bookings.
+  Release rehearsed on made-up data both ways (`docs/kartela/RELEASE.md`). 1389 tests pass. Next: design pass (U1).
 - **2026-12-19 · Seat 1: production check, each device apart (Claude).** Read-only check (KONTROLLI.md "Seat 1 ·
   production check"): DREAM and duka on `5bda2e9`, both free pilot (DREAM's package Pro v2 at €39, asked), nightly
   backups OK, restore tests OK 17 Dec, duka has no `EMAIL_URL`. Found: behind the proxy every device looked like one, so
