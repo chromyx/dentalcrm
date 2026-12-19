@@ -2164,7 +2164,7 @@ IT.update({  # 2026-12-12: Stage 4 pilot support (note to Kartela, usage, what's
     'last login %(when)s': 'ultimo accesso %(when)s',
     'never logged in': 'mai entrato',
     'Changes to Kartela that you will notice, newest first.': 'Le modifiche a Kartela che noterai, le più recenti prima.',
-    'The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrimi, monedha.': 'Vanno bene anche gli stessi nomi in albanese: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrimi, monedha.',
+    'The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrim lek, detyrim euro, paradhënie lek, paradhënie euro.': 'Vanno bene anche gli stessi nomi in albanese: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrim lek, detyrim euro, paradhënie lek, paradhënie euro.',
     'Download an empty Excel list': 'Scarica un elenco Excel vuoto',
     'Page': 'Pagina',
     'People': 'Persone',
@@ -3485,6 +3485,26 @@ IT.update({  # ID9: exceptional actions the Owner gives per person
     "why the actions changed": "perché sono cambiate le azioni",
     "As Owner this person has every exceptional action: refunds, corrections, merges, exports and schedule overrides.": "Come titolare questa persona ha tutte le azioni eccezionali: rimborsi, correzioni, unioni, esportazioni ed eccezioni all'agenda.",
     "Giving credit back needs the Owner's permission.": "Per restituire il credito serve il permesso del titolare.",
+})
+
+IT.update({  # 2026-12-19: B2, import with opening balances
+    'Credit from the previous program': 'Credito dal programma precedente',
+    'Fill in a patient already here': 'Completa un paziente già presente',
+    'Waits in Duplicates': 'Attende in Duplicati',
+    'Skipped': 'Saltata',
+    'the same phone as a patient already here (a family phone?)': 'lo stesso telefono di un paziente già presente (un telefono di famiglia?)',
+    'the same e-mail as a patient already here': 'la stessa e-mail di un paziente già presente',
+    'the same name as a patient already here, and no date of birth or e-mail that tells them apart': 'lo stesso nome di un paziente già presente, senza data di nascita o e-mail per distinguerli',
+    'Opening debt': 'Debito iniziale',
+    'Opening credit': 'Credito iniziale',
+    'imported before: nothing changes': 'già importata: non cambia nulla',
+    'the same patient as %(name)s (name and date of birth or e-mail): only empty fields are filled in': 'lo stesso paziente di %(name)s (nome e data di nascita o e-mail): si completano solo i campi vuoti',
+    'nobody here has this phone, e-mail or name': 'nessuno qui ha questo telefono, e-mail o nome',
+    "Debt: what the patient still owed in the old program. Credit: what they paid in advance. Each currency in its own column, never converted. They show in the patient's balance, once per patient and currency (importing the list again adds nothing), and never count as this period's work, money received or doctors' pay.": 'Debito: quanto il paziente doveva ancora nel vecchio programma. Credito: quanto ha pagato in anticipo. Ogni valuta nella sua colonna, mai convertita. Compaiono nel saldo del paziente, una volta per paziente e valuta (importare di nuovo la lista non aggiunge nulla), e non contano mai come lavoro, incassi o compensi dei medici del periodo.',
+    'What Import will do': 'Cosa farà Importa',
+    'Why': 'Perché',
+    'Opening balance': 'Saldo iniziale',
+    'already there: not added again': 'già presente: non aggiunto di nuovo',
 })
 
 if __name__ == "__main__":

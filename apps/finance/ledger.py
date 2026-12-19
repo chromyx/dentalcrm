@@ -143,10 +143,13 @@ def used_from(payment):
     return payment.amount - legacy_extra(payment.visit).get(payment.pk, ZERO)
 
 
+HELD = (Payment.Status.PAID, Payment.Status.OPENING)  # money the patient has with the clinic: received, or brought
+
+
 def credit_left(payment):
-    """Unused money of one received payment, in its currency: not on its visit, not used later, not given back, not
-    reversed by support."""
-    if payment.status != Payment.Status.PAID or payment.kind in Payment.NEGATIVE or _reversed(payment):
+    """Unused money of one received payment (or of an opening credit), in its currency: not on its visit, not used
+    later, not given back, not reversed by support."""
+    if payment.status not in HELD or payment.kind in Payment.NEGATIVE or _reversed(payment):
         return ZERO
     used = used_from(payment) + sum((u.amount for u in payment.credit_uses.all()), ZERO)
     returned = sum((r.amount for r in payment.returns.all() if r.status == Payment.Status.PAID and r.visit_id is None),
@@ -157,7 +160,7 @@ def credit_left(payment):
 def credit(person):
     """{currency: unused credit} for one patient, each currency apart (older overpayments included, legacy_extra)."""
     out = defaultdict(lambda: ZERO)
-    for p in person.payments.filter(status=Payment.Status.PAID, kind__in=(Payment.Kind.PAYMENT, Payment.Kind.DEPOSIT)) \
+    for p in person.payments.filter(status__in=HELD, kind__in=(Payment.Kind.PAYMENT, Payment.Kind.DEPOSIT)) \
             .select_related("visit__quotation_version").prefetch_related("credit_uses", "returns", "corrections"):
         if left := credit_left(p):
             out[p.currency] += left
@@ -405,7 +408,7 @@ def use_credit(person, visit, *, user=None, applied_rate=None):
     need = visit_money(visit)["remaining"] or ZERO
     target, made = visit.amount_currency, []
     sources = (Payment.objects.select_for_update().filter(
-        person=person, status=Payment.Status.PAID, kind__in=(Payment.Kind.PAYMENT, Payment.Kind.DEPOSIT))
+        person=person, status__in=HELD, kind__in=(Payment.Kind.PAYMENT, Payment.Kind.DEPOSIT))
         .order_by("date", "pk"))
     for source in sources:
         if need <= 0:

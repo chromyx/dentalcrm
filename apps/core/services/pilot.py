@@ -66,7 +66,8 @@ def weekly_usage(weeks=8, today=None):
             "visits": Visit.objects.filter(is_sample=False, status=Visit.Status.DONE, date__gte=monday,
                                            date__lt=monday + timedelta(days=7)).count(),
             "receipts": Receipt.objects.filter(visit__is_sample=False, created_at__gte=start, created_at__lt=end).count(),
-            "payments": Payment.objects.filter(is_sample=False, date__gte=monday, date__lt=monday + timedelta(days=7)).count(),
+            "payments": Payment.objects.filter(is_sample=False, date__gte=monday, date__lt=monday + timedelta(days=7))
+            .exclude(status=Payment.Status.OPENING).count(),  # an imported credit is not this week's work
             "logins": logins.count(),
             "people": logins.exclude(user=None).values("user").distinct().count(),
         })

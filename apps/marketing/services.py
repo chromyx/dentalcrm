@@ -814,7 +814,7 @@ def campaigns(start=None, end=None):
     for r in rows.values():
         if "received" in r:  # the "spent before" row is already complete
             continue
-        r["received"] = sum((p.signed_eur for p in Payment.objects.filter(person_id__in=r["person_ids"])), ZERO)
+        r["received"] = sum((p.signed_eur for p in Payment.objects.filter(person_id__in=r["person_ids"], status=Payment.Status.PAID)), ZERO)
         if r.get("fixed_cpl") is not None:  # a fixed price per lead: every lead costs that, whatever the date
             r["cost_per_lead"] = r["fixed_cpl"] if r["leads"] else None
             r["cost_per_patient"] = (r["fixed_cpl"] * r["leads"] / r["patients"]).quantize(Decimal("0.01")) if r["patients"] else None
