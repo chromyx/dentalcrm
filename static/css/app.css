@@ -1378,3 +1378,39 @@ ul.k-sum-lines:not(:empty) ~ .k-sum-empty { display: none; }
 .pay-iban { font-family: ui-monospace, monospace; font-size: .95rem; }
 .pkg-news-card .pay-details .btn { min-width: 0; margin: 0; }
 .pay-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+
+/* ---------- U1 design pass (owner approved 2026-12-19, canvas "Kartela look · design pass") ----------
+   Calm navy, card tabs: softer cards, light pill for the open menu item with a rose dot, card-tab tabs with a rose
+   stripe, pill tabs on the front desk, soft number boxes. Overrides only: delete this block to go back. */
+:root { --radius: 16px; --radius-sm: 10px; --shadow: 0 1px 2px rgba(15, 29, 46, .05), 0 4px 14px rgba(15, 29, 46, .05); }
+h1 { font-size: 1.75rem; letter-spacing: -.02em; }
+h2 { font-size: 1.06rem; }
+.card { border-color: transparent; padding: 18px 20px; }
+.btn { min-height: 44px; border-radius: 12px; }
+.btn.primary { font-weight: 600; }
+.btn.small { min-height: 34px; border-radius: 10px; }
+
+.nav a { border-radius: 10px; color: #D9DFE7; }
+.nav a.active { background: var(--side-ink); color: var(--ink); box-shadow: none; }
+.nav a.active .nav-ico { color: var(--brand); }
+.nav a.active::after { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--brand-logo); flex: none; }
+
+.tabs { gap: 4px; border-bottom: 0; padding-left: 12px; margin-bottom: 0; }
+.tabs a { border-bottom: 0; margin-bottom: 0; border-radius: 12px 12px 0 0; background: #E9ECF1; padding: 10px 16px; }
+.tabs a.active { background: var(--card); color: var(--ink); box-shadow: inset 0 3px 0 var(--brand-logo); font-weight: 600; }
+.tabs + .card, .tabs + * > .card:first-child { border-top-left-radius: 0; }
+.tabs + * { margin-top: 0; }
+
+.desk-tabs { gap: 8px; padding-left: 0; margin: -4px 0 18px; flex-wrap: wrap; overflow: visible; }
+.desk-tabs a { border-radius: 999px; background: var(--card); border: 1px solid var(--line); padding: 8px 14px; color: var(--ink); }
+.desk-tabs a.active { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.desk-tabs + * { margin-top: 0; }
+
+.kpi { border: 0; border-top: 0; background: var(--brand-soft); box-shadow: none; border-radius: 14px; }
+.kpi > span { text-transform: none; letter-spacing: 0; font-size: .82rem; font-weight: 500; }
+.kpi.warn { border: 1px solid var(--warn-line); }
+@media (max-width: 899px) {
+  .bottom-bar a.active { color: var(--ink); font-weight: 600; box-shadow: inset 0 3px 0 var(--brand-logo); }
+  .bb-add { box-shadow: 0 4px 12px rgba(15, 29, 46, .3); }
+}
+.qa, .btn, button { overflow-wrap: normal; }  /* a button's label never breaks mid-word (".content" allows it for pasted links) */

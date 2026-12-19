@@ -189,6 +189,11 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-19 · U1 design pass (Claude).** Owner approved the look on the canvas "Kartela look · design pass"
+  (https://claude.ai/artifact/RQ6pXERvG4mTXS2UTZ4FUP) and asked it for every clinic. One block at the end of
+  `static/css/app.css` (delete it to go back): softer cards, light pill + rose dot for the open menu item, card-tab
+  tabs with a rose stripe, pill tabs on the front desk, soft number boxes, 44 px buttons; button labels never break
+  mid-word on phones. Checked at 1280 and 375 px (10 main pages, none wider than the phone). 1389 tests pass.
 - **2026-12-19 · Pilot prep built (Claude; three builder agents, each branch reviewed and merged here).** On
   `develop`/`main` `61f3951`, not live until Redeploy: login lock per device (`core.middleware.client_ip`); support
   entry from the operator panel (`core.support`, one-use 2-minute link, `kartela-support` Admin 60 min, History,
