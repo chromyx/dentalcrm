@@ -7,6 +7,7 @@ file under `docs/`, and push it.
 ## Session routine (every session, any device)
 
 **Start:** `git pull` (on `develop`) → read this file and `docs/ROADMAP.md` → tell the owner in **3 lines** where we left off.
+**Cloud sessions (Claude Code online):** after that, take the next item in `docs/MASTERPLAN.md` (the ordered queue).
 
 **End** (when the owner says stop / done / bye, or asks to wrap up): update **Current status** and add a
 **Session log** entry (today's date, what was done) here, update `docs/ROADMAP.md` (tick steps, fix "Next" lines),
@@ -193,6 +194,9 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-19 · Master plan for cloud sessions (Claude).** Owner: "push a masterplan so Claude can work online".
+  `docs/MASTERPLAN.md`: start routine without Docker, what a cloud session cannot do, the ordered queue (review bugs,
+  PayPal paid-until by itself, product steps, owner-waiting items), end-of-step routine. Linked from the start routine.
 - **2026-12-19 · Clinics pay Kartela with PayPal (Claude).** Checked in the owner's Chrome (read only): the PayPal
   business account already exists; PayPal's Albania fee page says an AL account receives (4.69% + €0.35 from the
   EU) and withdraws to an Albanian bank (536 lek). Owner chose "clinics pay Kartela" and "people must enter a card"
