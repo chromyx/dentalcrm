@@ -196,6 +196,13 @@ period of 18–19 Dec is history at the top of `docs/kartela/DOREZIMI.md`.
 
 ## Session log
 
+- **2026-12-19 · One list, problems first (Claude).** Owner: one clean list of what is done and what to do, problems
+  first, numbered to pick one at a time; website prices shown; PayPal: one fixed link per plan with its description
+  (the owner makes the links). `docs/MASTERPLAN.md` rewritten: where the repo is, done in three groups (works live /
+  passes Claude's tests only / the owner's 10 tests), the one list #1–#25 (#1–#14 the open review problems, each
+  checked still in the code; #15 plans + PayPal links; then Codex's IDs), prices, owner jobs. PayPal has no lek: the
+  Solo/Klinika links must be in euro (lek ÷ 91, owner rounds). Full suite on `fb927ba`: **1,390 passed, 0 failed**.
+  Page for the owner updated: https://claude.ai/artifact/SAXZQ9YK3hs8w5UscoEPSp. Next: the owner picks #N (#1 first).
 - **2026-12-19 · Website: Codex's prices, 14-day trial, Kartela e-mail (Claude).** Owner's answers: Codex's catalogue on
   the site (Solo 1.290 L / 990 L, Klinika 2.490 L / 1.900 L, Dental Tourism €69 / €49; founding price 12 months),
   14 days free, contact kartelamail@gmail.com, company name and NIPT off the site. `website/index.html`: three plans,

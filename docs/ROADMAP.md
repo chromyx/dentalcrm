@@ -1,6 +1,7 @@
 # DREAM DENTAL CLINIC CRM — Roadmap
 
 Related docs: the full spec (§1–26) is in [`docs/spec/`](spec/). Everything the CRM stores, and where to see and change it: [`DATA.md`](DATA.md). Design is in [`ARCHITECTURE.md`](ARCHITECTURE.md), the preventiv design in [`PREVENTIV.md`](PREVENTIV.md), running costs in [`COSTS.md`](COSTS.md), and the release gate in [`ACCEPTANCE.md`](ACCEPTANCE.md).
+**Since 2026-12-19 the working queue is [`MASTERPLAN.md`](MASTERPLAN.md): one numbered list (#1–#25), problems first; this file is the history.**
 Legend: ⬜ not started · 🟨 in progress · ✅ done and approved
 
 ## How each step works
