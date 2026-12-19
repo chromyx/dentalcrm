@@ -1,5 +1,9 @@
 # Kartela masterplan · 18 December 2026
 
+> **Status 2026-12-19:** reference only. The working queue is `docs/MASTERPLAN.md` (what is open from this file is
+> its §4 C). Codex has no usage: Claude works alone on `develop` → `main`. ID1 (OP01) and ID2 (OP02) below were made
+> only in Codex's local copy and never pushed: they are **not** in the repo.
+
 Working agreement for Bergi, Claude and Codex. This is an English planning record. ID1 and ID2 are implemented locally and await release approval. No production action, purchase, patient processing or website edit follows from this plan. Earlier release records still govern deployed features. Recheck every item against the active release before beginning it.
 
 ## How we work

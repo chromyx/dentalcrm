@@ -82,7 +82,9 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 
 ## Current status (2026-12-19)
 **R1 pilot release live 2026-12-19:** DREAM, duka and the operator panel all on `51a169d` (pilot prep + the
-Kartela look; `docs/PLAN_TO_SELL.md` Stage 6). Earlier history below.
+Kartela look; `docs/PLAN_TO_SELL.md` Stage 6). Then the owner set `KARTELA_PAYPAL` on DREAM and duka and redeployed
+(`f52cdcc`, PayPal card button). **Plan and queue: `docs/MASTERPLAN.md`; Claude works alone on `develop` → `main`.**
+Earlier history below.
 
 ### Status of 2026-12-17
 **Kartela launch ✅ 2026-12-17:** `main` = production = **`f4a6a35`** (released from `codex/kartela-launch`). `develop`
@@ -169,9 +171,9 @@ One product, DREAM = pilot 001. The shared plan, acceptance tests and the indepe
 Only one AI writes to the repo at a time; the other reads, reproduces and verifies. Codex works on `chatgpt/*` branches
 and opens PRs that Claude reviews and merges. Codex leads P1, L1, F2, N1, Q1, U1; Claude leads K0, P2, F1, F3, K1, L2,
 R1. No direct change to production.
-**Since 2026-12-18 (Codex down): two Claude seats work at the same time on separate branches and review each other**
-(seat 1 = operator side on the owner's PC, seat 2 = clinic money side in the cloud). Queues, app ownership and the
-review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before starting anything.
+**Since 2026-12-19 (owner): Codex has no usage, Claude works alone, one branch: `develop`, then `main`** (no seats,
+no side branches; full `pytest` green before each push). The one plan and queue: `docs/MASTERPLAN.md`. The two-seat
+period of 18–19 Dec is history at the top of `docs/kartela/DOREZIMI.md`.
 
 ## Working rules
 0. **Every update goes to every clinic** (owner, 2026-12-18): all copies (DREAM `dentalcrm-app`, duka `duka-app`,
@@ -194,6 +196,13 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-19 · One master plan, one branch (Claude).** Owner: Codex has no usage, Claude works alone, everyone on
+  `develop` then `main`; post the master plan so the owner sees what is done. `docs/MASTERPLAN.md` rewritten as the one
+  plan: how we work, what is built (table), the queue (review bugs, money in, what is open from Codex's
+  `docs/kartela/MASTERPLAN.md` (OP01/OP02 were never pushed), product steps, owner items). Codex's plan marked
+  reference only; DOREZIMI's two-seat rule marked history. Owner set `KARTELA_PAYPAL` on DREAM and duka and
+  redeployed (Coolify lists a variable only once the deployed compose file has it: first Redeploy, then the value,
+  then Redeploy). DREAM, duka and the operator panel answer `/health/` ok. Master plan page for the owner (artifact).
 - **2026-12-19 · Master plan for cloud sessions (Claude).** Owner: "push a masterplan so Claude can work online".
   `docs/MASTERPLAN.md`: start routine without Docker, what a cloud session cannot do, the ordered queue (review bugs,
   PayPal paid-until by itself, product steps, owner-waiting items), end-of-step routine. Linked from the start routine.

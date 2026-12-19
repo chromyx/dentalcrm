@@ -3,7 +3,13 @@
 Rregull: vetëm një AI shkruan në repo në një kohë (`docs/kartela/ROADMAP.md`). Kush merr radhën lexon fillimisht
 këtë skedar, `CLAUDE.md` dhe dorëzimin e fundit më poshtë.
 
-## Since 2026-12-18: two Claude seats at the same time (Codex is down)
+## Since 2026-12-19: Claude alone on `develop` → `main` (owner)
+
+Codex has no usage. One Claude writes; no seats, no side branches, no review queue. Every step goes on `develop`,
+full `pytest` green, then `main`; the owner Redeploys every clinic. The plan and the queue are `docs/MASTERPLAN.md`.
+The two-seat arrangement below is history (both queues were finished on 2026-12-19).
+
+## 2026-12-18 to 2026-12-19: two Claude seats at the same time (Codex was down) · history
 
 Owner, 2026-12-18: Codex is down; two Claude seats carry on with its plan **at the same time, on separate branches,
 and each checks the other's work**. This replaces "one AI writes at a time" until Codex is back (then Codex joins as a
