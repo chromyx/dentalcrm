@@ -47,6 +47,11 @@ def test_lab_mailbox_off(owner, monkeypatch):
     monkeypatch.setattr("apps.clinic.scans.fetch_transfer", never)
     assert lab.read_mailbox() == 0
     assert tasks.fetch_transfer(1) is None  # a download queued before the switch
+    box = LabMailbox.get()
+    box.last_error = "old error"
+    box.save()
+    from apps.core.services.system_check import check_connections
+    assert "Lab mailbox" not in [c.name for c in check_connections()]  # no alert about what is off
 
 
 def test_waiting_list_off(owner):
