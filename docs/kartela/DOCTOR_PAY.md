@@ -47,8 +47,11 @@ Each payment is split 800 : 200 : 100 (Alfa : Beta : taxi). Alfa is due 800 − 
 |---|---|---|---|---|---|---|---|
 | 03.2026 | 400 € | 75 € | **325 €** | 100 € | **0 €** (200 € waiting, 550 € still to pay) | **60,000 lek** | 550 / 50 / 325 / 225 € |
 | 04.2026 | 400 € | 75 € | **325 €** | 100 € | **200 €** | **60,000 lek** | 550 / 50 / 525 / 25 € |
-| 05.2026 | −80 € | −15 € | **−65 €** | −20 € | **−20 €** | **60,000 lek** | −110 / −10 / −85 / −25 € |
-| Total | 720 € | 135 € | **585 €** | 180 € | **180 €** | **180,000 lek** | 990 / 90 / 765 / 225 € |
+| 05.2026 | −80 € | 0 € | **−80 €** | −20 € | **−20 €** | **60,000 lek** | −110 / −10 / −100 / −10 € |
+| Total | 720 € | 150 € | **570 €** | 180 € | **180 €** | **180,000 lek** | 990 / 90 / 750 / 240 € |
+
+**A refund never shrinks the costs** (owner, 2026-12-19): the lab cost comes off in step with what is paid of the
+price that day, and a refund lowers that price, so after it the whole cost stays taken off (Alfa 800 × 90 % − 150).
 
 Lek and euros are never added together; Gama has no euro line. "Keeps" is before the clinic's own costs.
 

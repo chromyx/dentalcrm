@@ -62,9 +62,9 @@ def line(result, doctor, cur="EUR"):
 def test_worked_example(arta):
     alfa, beta, gama, v = example(arta)
     mar, apr, may = (agreements.preview(*p) for p in (MAR, APR, MAY))
-    # Alfa: 800 of work − 150 lab = 650, released with each payment (half, all, then 90 % after the refund)
+    # Alfa: 800 of work − 150 lab = 650, released with each payment (half, all, then 90 % of the work after the refund; the lab cost never shrinks)
     assert (line(mar, alfa), line(apr, alfa), line(may, alfa)) == (
-        (D(400), D(75), D(0), D(325)), (D(400), D(75), D(0), D(325)), (D(-80), D(-15), D(0), D(-65)))
+        (D(400), D(75), D(0), D(325)), (D(400), D(75), D(0), D(325)), (D(-80), D(0), D(0), D(-80)))
     # Beta: 200 of work, nothing taken off (the lek x-ray is never converted), due only once the visit is paid
     assert (line(mar, beta), line(apr, beta), line(may, beta)) == (
         (D(100), D(0), D(0), D(0)), (D(100), D(0), D(0), D(200)), (D(-20), D(0), D(0), D(-20)))
@@ -75,13 +75,13 @@ def test_worked_example(arta):
     # the clinic in euros: paid for the visit, the taxi part, the doctors' pay, what it keeps (before its costs)
     eur = [next(c for c in r["clinic"] if c["currency"] == "EUR") for r in (mar, apr, may)]
     assert [(c["collected"], c["extras"], c["doctors"], c["keeps"]) for c in eur] == [
-        (D(550), D(50), D(325), D(225)), (D(550), D(50), D(525), D(25)), (D(-110), D(-10), D(-85), D(-25))]
+        (D(550), D(50), D(325), D(225)), (D(550), D(50), D(525), D(25)), (D(-110), D(-10), D(-100), D(-10))]
     flags = " ".join(mar["flags"])
     assert "40" in flags and "names no doctor and several doctors worked" in flags
     assert "2000" in flags and "another currency" in flags
     assert "25" in flags and "on no visit" in flags
     whole = agreements.preview(date(2026, 3, 1), date(2026, 5, 31))
-    assert (line(whole, alfa)[3], line(whole, beta)[3], line(whole, gama, "ALL")[3]) == (D(585), D(180), D(180000))
+    assert (line(whole, alfa)[3], line(whole, beta)[3], line(whole, gama, "ALL")[3]) == (D(570), D(180), D(180000))
     assert DoctorPayout.objects.count() == 0  # nothing is paid by itself
 
 
@@ -91,8 +91,8 @@ def test_setting_the_doctor_on_the_open_cost_takes_it_off(arta):
     material.doctor = beta
     material.save()
     result = agreements.preview(date(2026, 3, 1), date(2026, 5, 31))
-    assert line(result, beta)[1:] == (D(36), D(0), D(144))  # (200 − 40) × 90 %
-    assert line(result, alfa)[3] == D(585)
+    assert line(result, beta)[1:] == (D(40), D(0), D(140))  # 200 × 90 % − 40
+    assert line(result, alfa)[3] == D(570)
     assert "names no doctor" not in " ".join(result["flags"])
 
 
@@ -114,7 +114,7 @@ def test_closed_month_keeps_its_pay_and_later_changes_go_to_the_first_open_month
     a = next(r for r in april["rows"] if r["doctor"] == alfa)
     assert (a["carried"], a["total"]) == (D(-10), D(305))  # 315 for April, minus the 10 March kept too much
     spring = agreements.period_pay(date(2026, 3, 1), date(2026, 5, 31))
-    assert line(spring, alfa)[3] == line(agreements.preview(date(2026, 3, 1), date(2026, 5, 31)), alfa)[3] == D(567)
+    assert line(spring, alfa)[3] == line(agreements.preview(date(2026, 3, 1), date(2026, 5, 31)), alfa)[3] == D(550)
     assert line(spring, gama, "ALL")[3] == D(180000)
 
     # terms covering a closed month stay as they are
@@ -133,8 +133,8 @@ def test_closed_month_keeps_its_pay_and_later_changes_go_to_the_first_open_month
     assert agreements._closed()[1] == {}
     may = agreements.period_pay(*MAY)
     a = next(r for r in may["rows"] if r["doctor"] == alfa)
-    assert (a["carried"], a["total"]) == (D(0), D(-63))
-    assert line(agreements.period_pay(date(2026, 3, 1), date(2026, 5, 31)), alfa)[3] == D(567)
+    assert (a["carried"], a["total"]) == (D(0), D(-80))
+    assert line(agreements.period_pay(date(2026, 3, 1), date(2026, 5, 31)), alfa)[3] == D(550)
 
 
 def test_older_percentage_agreements_are_kept_listed_and_never_counted(arta, client, django_user_model):

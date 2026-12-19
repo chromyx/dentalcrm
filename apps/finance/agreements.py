@@ -185,8 +185,13 @@ def preview(start, end):
                 paid += amount
                 done = paid >= price_on(day)  # a reversal or refund below the price that day takes it back
                 released = fraction(paid) if done or ag.release == ag.Release.PROPORTIONAL else ZERO
-                now = {"work": rnd(share * fraction(paid), cur), "lab": rnd(min(lab, share) * released, cur),
-                       "pay": rnd(entitled * released, cur)}
+                # owner, 2026-12-19: a refund never shrinks the costs. They come off in step with what is paid of
+                # the price that day (a refund lowers that price), the work with what is paid of the full price.
+                price = price_on(day)
+                share_of_price = min(max(paid, ZERO) / price, 1) if price > 0 else 1
+                lab_part = (1 if done else share_of_price) if released else ZERO
+                now = {"work": rnd(share * fraction(paid), cur), "lab": rnd(min(lab, share) * lab_part, cur),
+                       "pay": rnd(max(share * released - lab * lab_part, ZERO) * rate / 100, cur)}
                 if inside(day):
                     r = row(doctor.pk, cur)
                     r["own_work" if mine else "other_work"] += now["work"] - prev["work"]
