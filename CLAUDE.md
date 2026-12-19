@@ -196,6 +196,11 @@ period of 18–19 Dec is history at the top of `docs/kartela/DOREZIMI.md`.
 
 ## Session log
 
+- **2026-12-19 · Master plan on Codex's IDs + full suite (Claude).** Owner: the plan must follow Codex's IDs with
+  what is done, what works (PayPal, the lab scanner by e-mail…), what is not, and the problems; the marketing website
+  first. `docs/MASTERPLAN.md` rewritten that way (ID1–ID8, ID13, A01–A21, what works today, WEB12 steps + the owner's
+  decisions, problems). Full suite on `develop` `5c7cecb` in the cloud: **1,390 passed, 0 failed** (e2e not run).
+  Page for the owner: https://claude.ai/artifact/SAXZQ9YK3hs8w5UscoEPSp. Next: WEB12 after the owner's 4 answers.
 - **2026-12-19 · One master plan, one branch (Claude).** Owner: Codex has no usage, Claude works alone, everyone on
   `develop` then `main`; post the master plan so the owner sees what is done. `docs/MASTERPLAN.md` rewritten as the one
   plan: how we work, what is built (table), the queue (review bugs, money in, what is open from Codex's
