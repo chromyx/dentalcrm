@@ -69,3 +69,18 @@ The playbook (week 0 → end of the month) is `docs/PILOT.md`. What could be bui
 | 5.4 | **Website on the server until kartela.al** | ¼ | ✅ 2026-12-13 — `website/Dockerfile` + `website/nginx.conf` (Coolify, Base Directory `/website`), company/NIPT/address in the footer from `window.KARTELA`; steps and the move to kartela.al in `docs/DOMAIN_AND_WEBSITE.md` |
 
 **In all: about 20–25 sessions.** At ~3 sessions a week that is mid-February 2027 for Stages 1–3.
+
+## Stage 6 — Pilot ready (Codex's remaining plan, built 2026-12-19 while Codex was down)
+
+| # | Step | Status |
+|---|---|---|
+| 6.1 | Each device apart behind the proxy (login lock, reset limit) | ✅ `core.middleware.client_ip` |
+| 6.2 | Support entry from the operator panel (one-use link, 60 min, History, minutes per clinic) | ✅ `core.support`, core 0033 |
+| 6.3 | Clinic health on the panel (version, worker, backup, restore; "last known at") | ✅ `ManagedClinic.last_health`, core 0034 |
+| 6.4 | Switches: lab mailbox, waiting list, quote follow-ups | ✅ Settings → Features (`modules.OWN`) |
+| 6.5 | Doctor-pay check; a refund never shrinks the lab cost | ✅ `test_doctor_pay_check.py`, `agreements.py` |
+| 6.6 | Import with opening debt and credit | ✅ `people/importer.py`, finance 0024 |
+| 6.7 | Permissions per person (refunds, corrections, merge, exports, schedule) | ✅ `accounts.privileges`, accounts 0004 |
+| 6.8 | Release rehearsal (update + rollback on made-up data) | ✅ `docs/kartela/RELEASE.md` |
+| 6.9 | U1 design pass (approved look) | ✅ end of `static/css/app.css` |
+| 6.10 | R1 pilot release: Redeploy every clinic, operator panel retag, live check | ⬜ waits for the owner's Redeploy |
