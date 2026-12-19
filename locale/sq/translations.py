@@ -3355,6 +3355,17 @@ SQ.update({  # 2026-12-18: the Owner changes or removes a saved payment
     "Payment removed.": "Pagesa u hoq.",
 })
 
+SQ.update({  # 2026-12-19: A1 Kartela support entry
+    "Kartela support · ends %(t)s": "Ndihma e Kartelës · mbaron në %(t)s",
+    "Leave support": "Dil nga ndihma",
+    "Kartela support": "Ndihma e Kartelës",
+    "Support": "Ndihmë",
+    "Opens this clinic as Admin for an hour at most, recorded in its History": "Hap këtë klinikë si Admin për një orë më së shumti, e shënuar në Historinë e saj",
+    "Confirm this clinic's installation first (Steps).": "Konfirmoni më parë instalimin e kësaj klinike (Hapat).",
+    "%(clinic)s did not open support: %(reason)s": "%(clinic)s nuk e hapi ndihmën: %(reason)s",
+})
+PLURALS.update({"%(m)s min in %(n)s visit": ("%(m)s min në %(n)s hyrje", "%(m)s min në %(n)s hyrje")})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

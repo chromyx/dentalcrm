@@ -1,3 +1,4 @@
+import math
 from datetime import timedelta
 from decimal import Decimal
 
@@ -391,3 +392,43 @@ class ManagedClinic(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class SupportVisit(models.Model):
+    """A1: one Kartela support entry into this copy (apps/core/support.py). Only the link's hash is kept; the visit
+    lasts at most support.LENGTH and its start and end are in this clinic's History."""
+
+    token_hash = models.CharField(max_length=64, unique=True)
+    link_until = models.DateTimeField()  # the one-use link works until then
+    started_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-link_until"]
+
+    def __str__(self):
+        return "Kartela support"
+
+    @property
+    def minutes(self):
+        if not self.started_at:
+            return None
+        end = self.ended_at or min(timezone.now(), self.ends_at)
+        return max(0, math.ceil((end - self.started_at).total_seconds() / 60))
+
+
+class SupportSession(models.Model):
+    """A1, on the operator's panel: a support visit to one clinic and its minutes, as that copy reports them."""
+
+    clinic = models.ForeignKey(ManagedClinic, on_delete=models.PROTECT, related_name="support_sessions")
+    visit = models.PositiveIntegerField()  # the SupportVisit's id on the clinic's copy
+    started_at = models.DateTimeField(default=timezone.now)
+    minutes = models.PositiveIntegerField(null=True, blank=True)  # None until the copy says the link was used
+
+    class Meta:
+        ordering = ["-started_at"]
+        constraints = [models.UniqueConstraint(fields=["clinic", "visit"], name="one_session_per_support_visit")]
+
+    def __str__(self):
+        return f"Support {self.clinic}"

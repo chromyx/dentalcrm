@@ -52,6 +52,9 @@
       </a>
     </header>
     <main class="content">
+      {% if support_until %}<form method="post" action="{% url 'core:support_leave' %}" class="local-strip support-strip" role="status">{% csrf_token %}
+        <span>{% blocktranslate with t=support_until|time:"H:i" %}Kartela support · ends {{ t }}{% endblocktranslate %}</span>
+        <button class="btn small" type="submit">{% translate "Leave support" %}</button></form>{% endif %}
       {% if is_local %}<div class="local-strip" role="note">{% translate "Local test copy on this computer: sample data and test payments, not the live clinic's numbers." %}</div>{% endif %}
       <div class="live-banner" id="live-banner" role="status" hidden></div>
       {% if billing == "due" %}<div class="card warn small" role="note">{% blocktranslate with d=billing_date|date:"d.m.Y" %}The Kartela subscription runs until {{ d }}: please renew it.{% endblocktranslate %}</div>

@@ -6,6 +6,8 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from ..support import USERNAME
+
 
 def save_feedback(user, text, page=""):
     """Keep the note and e-mail it to the developer once the save is committed."""
@@ -59,7 +61,8 @@ def weekly_usage(weeks=8, today=None):
     for back in range(weeks):
         monday = this_monday - timedelta(weeks=back)
         start, end = _span(monday)
-        logins = AuditLog.objects.filter(action=AuditLog.Action.LOGIN, at__gte=start, at__lt=end)
+        logins = AuditLog.objects.filter(action=AuditLog.Action.LOGIN, at__gte=start, at__lt=end).exclude(
+            user_label=USERNAME)  # Kartela support is not the clinic using it
         rows.append({
             "week": monday,
             "patients": Person.objects.filter(is_sample=False, created_at__gte=start, created_at__lt=end).count(),
@@ -95,5 +98,5 @@ def last_seen():
     """Every active user with the time they last logged in (None = never): who in the clinic really uses it."""
     from django.contrib.auth import get_user_model
 
-    return list(get_user_model().objects.filter(is_active=True).order_by("-last_login", "username"))
+    return list(get_user_model().objects.filter(is_active=True).exclude(username=USERNAME).order_by("-last_login", "username"))
 

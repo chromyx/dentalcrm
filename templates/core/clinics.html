@@ -87,6 +87,8 @@
       <span class="muted">({% if clinic.package_pending or not st.applied or not answered or ready.mismatch %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %})</span>
       {% if clinic.plan %}<form method="post" action="{% url 'core:clinic_package_sync' clinic.pk %}">{% csrf_token %}
         <button class="btn small" type="submit">{% if clinic.package_pending %}{% translate "Send the package" %}{% else %}{% translate "Send again" %}{% endif %}</button></form>{% endif %}</dd>
+    <dt>{% translate "Kartela support" %}</dt>
+    <dd>{% if clinic.support_spent %}{% blocktranslate count n=clinic.support_spent.visits with m=clinic.support_spent.minutes %}{{ m }} min in {{ n }} visit{% plural %}{{ m }} min in {{ n }} visits{% endblocktranslate %}{% else %}—{% endif %}</dd>
     {% if answered and not ready.mismatch %}
     <dt>{% translate "Features" %}</dt>
     <dd>{% if st.feature_labels == None %}—{% else %}{{ st.feature_labels|join:", "|default:"0" }}{% endif %}</dd>
@@ -151,6 +153,8 @@
   <div class="ops-links">
     <a href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "Steps" %}</a>
     <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a>
+    {% if clinic.installation_id %}<form method="post" action="{% url 'core:clinic_support' clinic.pk %}" target="_blank">{% csrf_token %}
+      <button class="btn small" type="submit" title="{% translate 'Opens this clinic as Admin for an hour at most, recorded in its History' %}">{% translate "Support" %}</button></form>{% endif %}
     {% if clinic.installation_id and ready.reported == clinic.installation_id %}
     <details class="small" data-pilot-workload>
       <summary>{% translate "Clinic workload" %}</summary>

@@ -31,6 +31,7 @@ def navigation(request):
             "modules": {name: name in enabled for name in MODULES},
             "billing": billing, "billing_date": billing_date,
             "pay": _pay(admin) if billing in ("overdue", "paused") else None,
+            "support_until": getattr(request, "support_until", None),  # A1: the "Leave support" bar
             "package_news": _package_news(request) if admin else None}
 
 

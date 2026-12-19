@@ -3474,6 +3474,17 @@ IT.update({  # 2026-12-18: the Owner changes or removes a saved payment
     "Payment removed.": "Pagamento eliminato.",
 })
 
+IT.update({  # 2026-12-19: A1 Kartela support entry
+    "Kartela support · ends %(t)s": "Assistenza Kartela · termina alle %(t)s",
+    "Leave support": "Esci dall'assistenza",
+    "Kartela support": "Assistenza Kartela",
+    "Support": "Assistenza",
+    "Opens this clinic as Admin for an hour at most, recorded in its History": "Apre questa clinica come Admin per un'ora al massimo, registrato nel suo Storico",
+    "Confirm this clinic's installation first (Steps).": "Conferma prima l'installazione di questa clinica (Passi).",
+    "%(clinic)s did not open support: %(reason)s": "%(clinic)s non ha aperto l'assistenza: %(reason)s",
+})
+PLURALS.update({"%(m)s min in %(n)s visit": ("%(m)s min in %(n)s accesso", "%(m)s min in %(n)s accessi")})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

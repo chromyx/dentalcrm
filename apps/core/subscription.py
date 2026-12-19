@@ -71,6 +71,8 @@ OPEN_WHEN_PAUSED = {
     "accounts:password_reset", "accounts:password_reset_done", "accounts:password_reset_confirm",
     "accounts:password_reset_complete", "accounts:email_confirm",
     "core:control_paid_until", "core:control_package",
+    # A1: Kartela support enters a paused copy too (and sees what the clinic sees)
+    "core:control_support", "core:support_enter", "core:support_leave",
     # Q1-2/3 (Claude): Kartela's status call, the hosting check and the logo/icons the login page and menu show
     "core:control_status", "core:health", "core:manifest", "core:app_icon", "core:clinic_logo",
     # WhatsApp's signed calls only come in (delivery, STOP): a withdrawn consent is never lost; nothing is sent

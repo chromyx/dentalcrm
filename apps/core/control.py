@@ -96,7 +96,7 @@ def copy_status(today=None):
     from django.contrib.auth import get_user_model
 
     from .models import ClinicSettings, Feedback
-    from . import modules
+    from . import modules, support
     from .plans import held
     from .services.pilot import operational_counts, weekly_usage
     from .services.system_check import check_connections
@@ -108,7 +108,8 @@ def copy_status(today=None):
         "-finished_at").values_list("finished_at", flat=True).first()
     state, state_date = status(today)
     paid = paid_until()
-    users = get_user_model().objects.filter(is_active=True).exclude(last_login=None).order_by("-last_login")
+    users = (get_user_model().objects.filter(is_active=True).exclude(last_login=None).exclude(username=support.USERNAME)
+             .order_by("-last_login"))
     last = users.first()
     owners = users.filter(is_superuser=True).values_list("username", "last_login")
     package = held()  # the package received (P2b), else the one in the settings
@@ -136,6 +137,7 @@ def copy_status(today=None):
         "operations": operational_counts(now),
         "last_login": last.last_login.isoformat() if last else None,
         "open_notes": Feedback.objects.filter(done_at=None).count(),
+        "support": support.minutes(now),  # A1: {visit id: minutes} of Kartela's support visits
         # S1: who answers (installation), when (an old or replayed answer is refused) and whether an owner logged in
         "installation_id": installation_id(),
         "now": now.isoformat(),
@@ -330,6 +332,6 @@ class PlatformBoundary:
             return redirect("core:clinics")
         if name not in {"core:clinics", "core:clinic_archive", "core:clinic_billing", "core:clinic_package",
                         "core:clinic_package_sync", "core:clinic_new", "core:clinic_steps",
-                        "core:clinic_provisioned", "core:clinic_identity",
+                        "core:clinic_provisioned", "core:clinic_identity", "core:clinic_support",
                         "accounts:password_change", "accounts:password_change_done", "accounts:email_verify"}:
             raise Http404
