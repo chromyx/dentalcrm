@@ -98,10 +98,11 @@ def missed(name, moment):
 
 
 def refusal(name):
-    """Why a module that is off is off, for the 403 page."""
-    from .plans import held
+    """Why a module that is off is off, for the 403 page (one whose parent the package lacks: not in the plan)."""
+    from .plans import NEEDS, held
 
-    return SWITCHED_OFF if name in enabled_for(held()) else MODULE
+    allowed = enabled_for(held())
+    return SWITCHED_OFF if name in allowed and NEEDS.get(name, name) in allowed else MODULE
 
 
 def require(name):
