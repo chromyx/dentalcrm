@@ -22,7 +22,7 @@ MODULES = {
     "travel": _("Travel"),
     "analytics": _("Analytics"),
 }
-NEEDS = {"campaigns": "leads", "meta": "leads"}
+NEEDS = {"campaigns": "leads", "meta": "leads", "quote_followups": "preventiva"}  # the last one: A3, modules.OWN
 
 
 def effective(plan, overrides):

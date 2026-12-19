@@ -3495,6 +3495,18 @@ IT.update({  # 2026-12-19: A2 clinic health on the panel
     "last known at %(when)s": "ultimo dato noto del %(when)s",
 })
 
+IT.update({  # 2026-12-19: A3 the clinic's own switches (Settings → Features)
+    "Scans and bills the lab e-mails, filed on the patient by themselves.": "Scansioni e fatture che il laboratorio invia per e-mail, archiviate da sole sul paziente.",
+    "The mailbox is no longer read and no transfer is downloaded, also those already waiting. Scans already filed stay in the patient's file.": "La casella non viene più letta e nessun trasferimento viene scaricato, anche quelli già in attesa. Le scansioni già archiviate restano nella cartella del paziente.",
+    "The mailbox is read again within minutes, the last 14 days included.": "La casella viene letta di nuovo entro pochi minuti, compresi gli ultimi 14 giorni.",
+    "Patients who want an earlier time, offered a slot when one is cancelled.": "Pazienti che vogliono un orario prima, a cui si offre un posto quando uno viene annullato.",
+    "The waiting list closes and no offer is made or sent, also those already waiting. The patients on it are kept.": "La lista d'attesa si chiude e nessuna offerta viene fatta o inviata, anche quelle già in attesa. I pazienti in lista restano.",
+    "The waiting list opens again with everyone still on it.": "La lista d'attesa si riapre con tutti quelli ancora in lista.",
+    "Reminders for the reception to call about a sent quotation after 7 and 30 days.": "Promemoria per la reception per chiamare dopo 7 e 30 giorni su un preventivo inviato.",
+    "The Quotation follow-ups tab closes and no new reminder is made. Those already made are kept.": "La scheda Contatti per i preventivi si chiude e non si crea nessun nuovo promemoria. Quelli già creati restano.",
+    "The tab opens again; quotations sent from now on get their reminders.": "La scheda si riapre; i preventivi inviati da ora in poi hanno i loro promemoria.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

@@ -30,7 +30,7 @@ RESULT = {"replied": gettext_lazy("Patient responded"), "booked": gettext_lazy("
 
 
 def pro():
-    return plans.held()["plan"] == "pro" and modules.on("preventiva")
+    return plans.held()["plan"] == "pro" and modules.on("preventiva") and modules.on("quote_followups")  # A3
 
 
 def permitted(p, channel, config):

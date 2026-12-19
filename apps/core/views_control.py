@@ -135,6 +135,7 @@ def operator_required(view):
 def clinics(request):
     from .clinic_setup import readiness
 
+    from . import modules
     from .plans import MODULES
 
     query = request.GET.get("q", "").strip()[:150]
@@ -144,7 +145,7 @@ def clinics(request):
             continue
         keys = st.get("active_features")
         if isinstance(keys, list):
-            st["feature_labels"] = [label for key, label in MODULES.items() if key in keys]
+            st["feature_labels"] = [label for key, label in {**MODULES, **modules.OWN}.items() if key in keys]
         rows.append((clinic, st, readiness(clinic, st)))
     with recorder.system():
         for clinic, st, ready in rows:  # only when it answered: no numbers are kept, they are always asked again

@@ -2,7 +2,7 @@
 <div class="actions">
   <a class="btn primary" href="{% url 'clinic:register_for' person.pk %}">+ {% translate "New visit" %}</a>
   <a class="btn" href="{% url 'visits:book' %}?person={{ person.pk }}&amp;next={{ request.path|add:'?tab=visits'|urlencode:'' }}">+ {% translate "New appointment" %}</a>{# Q1: book from the chart, no second search #}
-  <a class="btn" href="{% url 'clinic:waitlist' %}?person={{ person.pk }}">{% translate "Waiting list" %}</a>
+  {% if modules.waitlist %}<a class="btn" href="{% url 'clinic:waitlist' %}?person={{ person.pk }}">{% translate "Waiting list" %}</a>{% endif %}
   <a class="btn" href="{% url 'visits:create' person.pk %}">+ {% translate "Visit from a preventiv" %}</a>
 </div>
 {% if visit_summary.currencies or visit_summary.awaiting or credit %}

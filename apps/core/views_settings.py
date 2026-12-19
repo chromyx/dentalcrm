@@ -148,8 +148,8 @@ def own_plan(user):
     name, when = state()
     return {"plan": {"klinika": "Klinika", "pro": "Pro"}[package["plan"]],
             "price": PRICES[package["plan"]] if price is None else price,
-            "modules": [MODULES[key] for key in modules.SWITCHES if key in included],  # not analytics: no page yet
-            "switched_off": [MODULES[key] for key in modules.SWITCHES if key in included - on],
+            "modules": [MODULES[key] for key in modules.SWITCHES if key in included and key in MODULES],  # no analytics
+            "switched_off": [MODULES[key] for key in modules.SWITCHES if key in (included - on) & MODULES.keys()],
             "state": name, "state_date": when,
             "trial_until": control.trial_until(), "paid_until": control.paid_until()}
 
@@ -200,6 +200,18 @@ FEATURES = {
                gettext_lazy("No new flight, hotel or pickup can be added, and they leave the calendar. Those already recorded stay in "
                             "the patient's costs and totals."),
                gettext_lazy("Flights and pickups show in the calendar again, and in Google Calendar if it is connected.")),
+    # A3: the clinic's own switches (modules.OWN)
+    "lab_mail": ("🧪", gettext_lazy("Scans and bills the lab e-mails, filed on the patient by themselves."),
+                 gettext_lazy("The mailbox is no longer read and no transfer is downloaded, also those already waiting. Scans "
+                              "already filed stay in the patient's file."),
+                 gettext_lazy("The mailbox is read again within minutes, the last 14 days included.")),
+    "waitlist": ("⏳", gettext_lazy("Patients who want an earlier time, offered a slot when one is cancelled."),
+                 gettext_lazy("The waiting list closes and no offer is made or sent, also those already waiting. The "
+                              "patients on it are kept."),
+                 gettext_lazy("The waiting list opens again with everyone still on it.")),
+    "quote_followups": ("📞", gettext_lazy("Reminders for the reception to call about a sent quotation after 7 and 30 days."),
+                        gettext_lazy("The Quotation follow-ups tab closes and no new reminder is made. Those already made are kept."),
+                        gettext_lazy("The tab opens again; quotations sent from now on get their reminders.")),
 }
 
 
@@ -212,10 +224,12 @@ def features(request):
     from . import modules
     from .plans import MODULES, NEEDS
 
+    labels = {**MODULES, **modules.OWN}
+
     def row(key):
         icon, about, off, on = FEATURES[key]
-        return {"key": key, "label": MODULES[key], "icon": icon, "about": about, "off": off, "on": on,
-                "needs": MODULES.get(NEEDS.get(key)), "pulled": key in plan["pulled"]}
+        return {"key": key, "label": labels[key], "icon": icon, "about": about, "off": off, "on": on,
+                "needs": labels.get(NEEDS.get(key)), "pulled": key in plan["pulled"]}
 
     plan = modules.resolve(modules.enabled())
     if request.method == "POST":

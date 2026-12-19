@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 10:34+0100\n"
+"POT-Creation-Date: 2026-12-19 10:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -596,31 +596,31 @@ msgstr "Teksti u ruajt."
 msgid "Text removed."
 msgstr "Teksti u hoq."
 
-#: apps/clinic/desk.py:21 templates/clinic/reception.html:3
+#: apps/clinic/desk.py:22 templates/clinic/reception.html:3
 #: templates/clinic/reception.html:4 templates/clinic/reception.html:8
 #: templates/clinic/reception.html:9
 msgid "Reception queue"
 msgstr "Kërkesat e recepsionit"
 
-#: apps/clinic/desk.py:23 templates/clinic/waitlist.html:3
-#: templates/clinic/waitlist.html:4 templates/clinic/waitlist.html:8
-#: templates/visits/_tab.html:5
+#: apps/clinic/desk.py:25 apps/core/modules.py:16
+#: templates/clinic/waitlist.html:3 templates/clinic/waitlist.html:4
+#: templates/clinic/waitlist.html:8 templates/visits/_tab.html:5
 msgid "Waiting list"
 msgstr "Lista e pritjes"
 
-#: apps/clinic/desk.py:28 templates/clinic/quote_queue.html:3
-#: templates/clinic/quote_queue.html:4 templates/clinic/quote_queue.html:8
-#: templates/clinic/quote_queue.html:9
+#: apps/clinic/desk.py:30 apps/core/modules.py:16
+#: templates/clinic/quote_queue.html:3 templates/clinic/quote_queue.html:4
+#: templates/clinic/quote_queue.html:8 templates/clinic/quote_queue.html:9
 msgid "Quotation follow-ups"
 msgstr "Ndjekja e preventivëve"
 
-#: apps/clinic/desk.py:31 templates/clinic/replies.html:3
+#: apps/clinic/desk.py:33 templates/clinic/replies.html:3
 #: templates/clinic/replies.html:4 templates/clinic/replies.html:8
 #: templates/clinic/replies.html:9
 msgid "WhatsApp replies"
 msgstr "Përgjigjet në WhatsApp"
 
-#: apps/clinic/desk.py:33 apps/clinic/models.py:467
+#: apps/clinic/desk.py:35 apps/clinic/models.py:467
 #: templates/clinic/messages.html:3 templates/clinic/messages.html:4
 #: templates/clinic/messages.html:8 templates/clinic/messages.html:15
 #: templates/clinic/messaging.html:3 templates/clinic/messaging.html:6
@@ -628,7 +628,7 @@ msgstr "Përgjigjet në WhatsApp"
 msgid "Messages"
 msgstr "Mesazhet"
 
-#: apps/clinic/desk.py:35 templates/clinic/doctor_requests.html:3
+#: apps/clinic/desk.py:37 templates/clinic/doctor_requests.html:3
 #: templates/clinic/doctor_requests.html:4
 #: templates/clinic/doctor_requests.html:7 templates/visits/calendar.html:24
 msgid "Requests to doctors"
@@ -970,7 +970,7 @@ msgstr "U refuzua. Pacienti duhet ende të njoftohet."
 #: apps/clinic/reception.py:139 apps/clinic/to_check.py:72
 #: apps/clinic/views.py:481 apps/clinic/views.py:587 apps/clinic/views.py:682
 #: apps/clinic/views.py:701 apps/clinic/views.py:801 apps/clinic/views.py:814
-#: apps/clinic/waitlist.py:182 apps/clinic/waitlist.py:229
+#: apps/clinic/waitlist.py:186 apps/clinic/waitlist.py:233
 #: apps/documents/views.py:94 apps/finance/views.py:313
 #: apps/finance/views.py:329 apps/finance/views.py:723 apps/gcal/views.py:47
 #: apps/marketing/views.py:60 apps/quotations/views.py:186
@@ -1867,8 +1867,9 @@ msgid ""
 "%(doctor)s. Would you like it?"
 msgstr "Përshëndetje %(name)s, ju shkruan %(clinic)s. U lirua një vend më %(when)s te %(doctor)s. A e dëshironi?"
 
-#: apps/clinic/to_check.py:34 templates/clinic/lab.html:3
-#: templates/clinic/lab.html:6 templates/core/settings.html:158
+#: apps/clinic/to_check.py:34 apps/core/modules.py:16
+#: templates/clinic/lab.html:3 templates/clinic/lab.html:6
+#: templates/core/settings.html:158
 msgid "Lab mailbox"
 msgstr "Posta e laboratorit"
 
@@ -2009,11 +2010,11 @@ msgid ""
 "merge again."
 msgstr "Të dyja kartelat kanë nga një ofertë nga lista e pritjes. Zgjidh njërën në listën e pritjes dhe provo sërish t'i bashkosh kartelat."
 
-#: apps/clinic/waitlist.py:182
+#: apps/clinic/waitlist.py:186
 msgid "Already waiting for this doctor."
 msgstr "Pacienti është në pritje për këtë doktor."
 
-#: apps/clinic/waitlist.py:225
+#: apps/clinic/waitlist.py:229
 msgid "Check patient confirmation and slot availability."
 msgstr "Verifiko konfirmimin e pacientit dhe nëse orari është i lirë."
 
@@ -2117,7 +2118,7 @@ msgstr "Çaktivizuar"
 msgid "A control key has at least 32 characters."
 msgstr "Çelësi i kontrollit ka të paktën 32 shenja."
 
-#: apps/core/clinic_setup.py:71 apps/core/views_control.py:193
+#: apps/core/clinic_setup.py:71 apps/core/views_control.py:194
 msgid "Choose a date that has not passed."
 msgstr "Zgjidhni një datë që nuk ka kaluar."
 
@@ -2563,7 +2564,7 @@ msgstr "klinika"
 msgid "e.g. https://smile.kartela.al"
 msgstr "p.sh. https://smile.kartela.al"
 
-#: apps/core/modules.py:151 apps/core/views_settings.py:225
+#: apps/core/modules.py:158 apps/core/views_settings.py:239
 msgid "The features changed meanwhile. Check them again."
 msgstr "Ndërkohë funksionet ndryshuan. Kontrolloji sërish."
 
@@ -2720,8 +2721,8 @@ msgstr "Paketa nuk është e vlefshme."
 msgid "%(child)s requires %(parent)s."
 msgstr "%(child)s kërkon %(parent)s."
 
-#: apps/core/plans.py:74 apps/core/views_control.py:387
-#: apps/core/views_control.py:397
+#: apps/core/plans.py:74 apps/core/views_control.py:388
+#: apps/core/views_control.py:398
 msgid "The package changed. Review it again."
 msgstr "Paketa ka ndryshuar. Kontrolloje përsëri."
 
@@ -2733,124 +2734,124 @@ msgstr "Kartela është në pauzë. Mund të shikoni pacientët ekzistues."
 msgid "The login page had been open too long. Please log in again."
 msgstr "Faqja e hyrjes ishte e hapur shumë gjatë. Ju lutem hyni përsëri."
 
-#: apps/core/views_control.py:190
+#: apps/core/views_control.py:191
 msgid "Choose a date."
 msgstr "Zgjidhni një datë."
 
-#: apps/core/views_control.py:196
+#: apps/core/views_control.py:197
 msgid "To ask for payment now, tick the box."
 msgstr "Për të kërkuar pagesën tani, shënoni kutinë."
 
-#: apps/core/views_control.py:208
+#: apps/core/views_control.py:209
 #, python-format
 msgid "%(clinic)s did not take it yet, it is sent again by itself: %(reason)s"
 msgstr "%(clinic)s nuk e mori ende, dërgohet sërish vetë: %(reason)s"
 
-#: apps/core/views_control.py:211
+#: apps/core/views_control.py:212
 #, python-format
 msgid "%(clinic)s is free, with no end date."
 msgstr "%(clinic)s është falas, pa datë mbarimi."
 
-#: apps/core/views_control.py:224
+#: apps/core/views_control.py:225
 #, python-format
 msgid "%(clinic)s did not confirm, nothing changed: %(reason)s"
 msgstr "%(clinic)s nuk konfirmoi, asgjë nuk ndryshoi: %(reason)s"
 
-#: apps/core/views_control.py:228
+#: apps/core/views_control.py:229
 #, python-format
 msgid "%(clinic)s is free until %(date)s, then it must pay."
 msgstr "%(clinic)s është falas deri më %(date)s, pastaj duhet të paguajë."
 
-#: apps/core/views_control.py:231
+#: apps/core/views_control.py:232
 #, python-format
 msgid "%(clinic)s is now paid until %(date)s."
 msgstr "%(clinic)s tani është paguar deri më %(date)s."
 
-#: apps/core/views_control.py:234
+#: apps/core/views_control.py:235
 #, python-format
 msgid "%(clinic)s must pay now: from today its copy can only be read."
 msgstr "%(clinic)s duhet të paguajë tani: nga sot kopja e saj vetëm lexohet."
 
-#: apps/core/views_control.py:237
+#: apps/core/views_control.py:238
 #, python-format
 msgid ""
 "%(clinic)s must pay now. Grace until %(date)s, then its copy can only be "
 "read."
 msgstr "%(clinic)s duhet të paguajë tani. Tolerancë deri më %(date)s, pastaj kopja e saj vetëm lexohet."
 
-#: apps/core/views_control.py:248
+#: apps/core/views_control.py:249
 msgid "Confirm this clinic's installation first (Steps)."
 msgstr "Konfirmoni më parë instalimin e kësaj klinike (Hapat)."
 
-#: apps/core/views_control.py:253
+#: apps/core/views_control.py:254
 #, python-format
 msgid "%(clinic)s did not open support: %(reason)s"
 msgstr "%(clinic)s nuk e hapi ndihmën: %(reason)s"
 
-#: apps/core/views_control.py:262
+#: apps/core/views_control.py:263
 #, python-format
 msgid "%(clinic)s is off the control page (its copy keeps running)."
 msgstr "%(clinic)s u hoq nga faqja e kontrollit (kopja e saj vazhdon të punojë)."
 
-#: apps/core/views_control.py:276
+#: apps/core/views_control.py:277
 #, python-format
 msgid "%(clinic)s did not confirm the package, it stays pending: %(reason)s"
 msgstr "%(clinic)s nuk e konfirmoi paketën, mbetet në pritje: %(reason)s"
 
-#: apps/core/views_control.py:279
+#: apps/core/views_control.py:280
 #, python-format
 msgid ""
 "%(clinic)s received the %(plan)s package. Access may change immediately; its "
 "Owner sees a window about it."
 msgstr "%(clinic)s mori paketën %(plan)s. Qasja mund të ndryshojë menjëherë; pronari i saj e sheh në një dritare."
 
-#: apps/core/views_control.py:297
+#: apps/core/views_control.py:298
 #, python-format
 msgid ""
 "%(clinic)s is registered. The package is sent by itself once its copy "
 "answers."
 msgstr "%(clinic)s u regjistrua. Paketa dërgohet vetë sapo kopja e saj të përgjigjet."
 
-#: apps/core/views_control.py:300
+#: apps/core/views_control.py:301
 #, python-format
 msgid "%(clinic)s already existed: nothing was made twice."
 msgstr "%(clinic)s ekzistonte: asgjë nuk u krijua dy herë."
 
-#: apps/core/views_control.py:333
+#: apps/core/views_control.py:334
 #, python-format
 msgid "%(clinic)s is marked as provisioned."
 msgstr "%(clinic)s u shënua si e instaluar."
 
-#: apps/core/views_control.py:348
+#: apps/core/views_control.py:349
 msgid "The page is out of date. Check the installation again."
 msgstr "Faqja është e vjetër. Kontrolloni sërish instalimin."
 
-#: apps/core/views_control.py:357
+#: apps/core/views_control.py:358
 msgid "This installation was already confirmed."
 msgstr "Ky instalim ishte konfirmuar tashmë."
 
-#: apps/core/views_control.py:359
+#: apps/core/views_control.py:360
 msgid ""
 "Another installation is already confirmed for this clinic. Nothing was "
 "changed."
 msgstr "Për këtë klinikë është konfirmuar tashmë një instalim tjetër. Asgjë nuk ndryshoi."
 
-#: apps/core/views_control.py:361
+#: apps/core/views_control.py:362
 msgid ""
 "The copy did not answer with the installation you saw. Nothing was confirmed."
 msgstr "Kopja nuk u përgjigj me instalimin që patë. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:363 apps/core/views_control.py:370
+#: apps/core/views_control.py:364 apps/core/views_control.py:371
 msgid ""
 "This installation is already confirmed for another clinic. Nothing was "
 "confirmed."
 msgstr "Ky instalim është konfirmuar tashmë për një klinikë tjetër. Asgjë nuk u konfirmua."
 
-#: apps/core/views_control.py:372
+#: apps/core/views_control.py:373
 msgid "Installation confirmed."
 msgstr "Instalimi u konfirmua."
 
-#: apps/core/views_control.py:389
+#: apps/core/views_control.py:390
 msgid "Package request saved. No charge was made."
 msgstr "Kërkesa për paketën u ruajt. Nuk u krye asnjë pagesë."
 
@@ -3023,11 +3024,56 @@ msgid ""
 "is connected."
 msgstr "Fluturimet dhe transfertat duken sërish në kalendar, dhe në Google Calendar nëse është i lidhur."
 
-#: apps/core/views_settings.py:229
+#: apps/core/views_settings.py:204
+msgid "Scans and bills the lab e-mails, filed on the patient by themselves."
+msgstr "Skanimet dhe faturat që laboratori dërgon me e-mail, të vendosura vetë te pacienti."
+
+#: apps/core/views_settings.py:205
+msgid ""
+"The mailbox is no longer read and no transfer is downloaded, also those "
+"already waiting. Scans already filed stay in the patient's file."
+msgstr "Kutia postare nuk lexohet më dhe asnjë transferim nuk shkarkohet, edhe ato që presin. Skanimet e vendosura mbeten në kartelën e pacientit."
+
+#: apps/core/views_settings.py:207
+msgid "The mailbox is read again within minutes, the last 14 days included."
+msgstr "Kutia postare lexohet sërish brenda pak minutash, bashkë me 14 ditët e fundit."
+
+#: apps/core/views_settings.py:208
+msgid ""
+"Patients who want an earlier time, offered a slot when one is cancelled."
+msgstr "Pacientë që duan një orë më herët, të cilëve u ofrohet vendi kur një takim anulohet."
+
+#: apps/core/views_settings.py:209
+msgid ""
+"The waiting list closes and no offer is made or sent, also those already "
+"waiting. The patients on it are kept."
+msgstr "Lista e pritjes mbyllet dhe asnjë ofertë nuk bëhet ose dërgohet, edhe ato që presin. Pacientët në listë ruhen."
+
+#: apps/core/views_settings.py:211
+msgid "The waiting list opens again with everyone still on it."
+msgstr "Lista e pritjes hapet sërish me të gjithë ata që janë ende në të."
+
+#: apps/core/views_settings.py:212
+msgid ""
+"Reminders for the reception to call about a sent quotation after 7 and 30 "
+"days."
+msgstr "Kujtesa për recepsionin të telefonojë për një preventiv të dërguar pas 7 dhe 30 ditësh."
+
+#: apps/core/views_settings.py:213
+msgid ""
+"The Quotation follow-ups tab closes and no new reminder is made. Those "
+"already made are kept."
+msgstr "Skeda e ndjekjes së preventivëve mbyllet dhe nuk bëhet asnjë kujtesë e re. Ato që janë bërë ruhen."
+
+#: apps/core/views_settings.py:214
+msgid "The tab opens again; quotations sent from now on get their reminders."
+msgstr "Skeda hapet sërish; preventivat e dërguar nga tani e tutje marrin kujtesat e tyre."
+
+#: apps/core/views_settings.py:243
 msgid "Features saved."
 msgstr "Funksionet u ruajtën."
 
-#: apps/core/views_settings.py:235
+#: apps/core/views_settings.py:249
 msgid "Nothing to change: these features are already set like this."
 msgstr "Asgjë për të ndryshuar: funksionet janë tashmë kështu."
 

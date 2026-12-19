@@ -113,7 +113,11 @@ def end_old(entries, today):
 
 
 def allowed():
-    return not settings.MESSAGES_LIVE or getattr(settings, "WAITLIST_LIVE", False)
+    """Offers are made and sent: the clinic's switch (A3, checked when the job runs, so queued ones stop too) and,
+    on a live copy, WAITLIST_LIVE."""
+    from apps.core import modules
+
+    return modules.on("waitlist") and (not settings.MESSAGES_LIVE or getattr(settings, "WAITLIST_LIVE", False))
 
 
 def message_rows(message, config, now):

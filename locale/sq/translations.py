@@ -3376,6 +3376,18 @@ SQ.update({  # 2026-12-19: A2 clinic health on the panel
     "last known at %(when)s": "e fundit e njohur më %(when)s",
 })
 
+SQ.update({  # 2026-12-19: A3 the clinic's own switches (Settings → Features)
+    "Scans and bills the lab e-mails, filed on the patient by themselves.": "Skanimet dhe faturat që laboratori dërgon me e-mail, të vendosura vetë te pacienti.",
+    "The mailbox is no longer read and no transfer is downloaded, also those already waiting. Scans already filed stay in the patient's file.": "Kutia postare nuk lexohet më dhe asnjë transferim nuk shkarkohet, edhe ato që presin. Skanimet e vendosura mbeten në kartelën e pacientit.",
+    "The mailbox is read again within minutes, the last 14 days included.": "Kutia postare lexohet sërish brenda pak minutash, bashkë me 14 ditët e fundit.",
+    "Patients who want an earlier time, offered a slot when one is cancelled.": "Pacientë që duan një orë më herët, të cilëve u ofrohet vendi kur një takim anulohet.",
+    "The waiting list closes and no offer is made or sent, also those already waiting. The patients on it are kept.": "Lista e pritjes mbyllet dhe asnjë ofertë nuk bëhet ose dërgohet, edhe ato që presin. Pacientët në listë ruhen.",
+    "The waiting list opens again with everyone still on it.": "Lista e pritjes hapet sërish me të gjithë ata që janë ende në të.",
+    "Reminders for the reception to call about a sent quotation after 7 and 30 days.": "Kujtesa për recepsionin të telefonojë për një preventiv të dërguar pas 7 dhe 30 ditësh.",
+    "The Quotation follow-ups tab closes and no new reminder is made. Those already made are kept.": "Skeda e ndjekjes së preventivëve mbyllet dhe nuk bëhet asnjë kujtesë e re. Ato që janë bërë ruhen.",
+    "The tab opens again; quotations sent from now on get their reminders.": "Skeda hapet sërish; preventivat e dërguar nga tani e tutje marrin kujtesat e tyre.",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

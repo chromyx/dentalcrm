@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.core import modules
 from apps.people.access import visible_people
 
 # Parked by the owner (2026-12-18) until we work on them: the pages still open by their address. docs/ROADMAP.md "Parked".
@@ -19,11 +20,12 @@ def items(request):
     now = timezone.now()
     rows = [("home", "Klinika", "clinic:home", 0, False),
             ("reception", _("Reception queue"),
-             "clinic:reception", visible_people(request, ReceptionTask.objects.filter(closed_at=None), "person__").count(), True),
-            ("waitlist", _("Waiting list"), "clinic:waitlist",
-             visible_people(request, WaitOffer.objects.filter(outcome="", expires__gt=now), "entry__person__").count()
-             or visible_people(request, WaitEntry.objects.filter(active=True, until__gte=timezone.localdate()), "person__").count(),
-             False)]
+             "clinic:reception", visible_people(request, ReceptionTask.objects.filter(closed_at=None), "person__").count(), True)]
+    if modules.on("waitlist"):  # A3: the clinic's switch
+        rows.append(("waitlist", _("Waiting list"), "clinic:waitlist",
+                     visible_people(request, WaitOffer.objects.filter(outcome="", expires__gt=now), "entry__person__").count()
+                     or visible_people(request, WaitEntry.objects.filter(active=True, until__gte=timezone.localdate()),
+                                       "person__").count(), False))
     if quote_queue.pro() and MessagingSettings.get().quote_tasks:
         rows.append(("quotes", _("Quotation follow-ups"), "clinic:quote_queue", visible_people(
             request, QuoteTask.objects.filter(outcome="", due__lte=timezone.localdate()),

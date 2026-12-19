@@ -35,7 +35,11 @@ def lab_mailbox():
              max_retries=5)
 def fetch_transfer(pk):
     """A lab scan sent by WeTransfer: download its files onto the patient's Documents, next to the link."""
+    from apps.core import modules
+
     from .scans import fetch_transfer as fetch
 
+    if not modules.on("lab_mail"):  # A3: switched off after it was queued: the link stays on the patient
+        return None
     doc = fetch(pk)
     return doc and doc.pk
