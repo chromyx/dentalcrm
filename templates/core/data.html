@@ -4,11 +4,12 @@
 {% block mobile_title %}{% translate "Data and exports" %}{% endblock %}
 {% block content %}
 <p><a href="{% url 'core:settings' %}">← {% translate "Settings" %}</a></p>
-<div class="page-head"><h1>{% translate "Data and exports" %}</h1><a class="btn" href="{% url 'people:patient_import' %}">{% translate "Import patients" %}</a> <a class="btn" href="{% url 'people:duplicates' %}">{% translate "Duplicates" %}</a></div>
+<div class="page-head"><h1>{% translate "Data and exports" %}</h1>{% if user.is_superuser %}<a class="btn" href="{% url 'people:patient_import' %}">{% translate "Import patients" %}</a>{% endif %} {% if user.is_staff %}<a class="btn" href="{% url 'people:duplicates' %}">{% translate "Duplicates" %}</a>{% endif %}</div>
 
 {# Leads to Excel: who goes in the file (left), what is in it (left), and the live count with the download (right). #}
 {# P2c: a module export, only while Leads is in the plan; the full copy below always has everything (Owner) #}
-{% if not modules.leads %}<p class="card muted small">{% translate "The Leads Excel file is part of Leads, which is off in this clinic. The full copy below still holds every record." %}</p>{% else %}
+{% if not user.is_staff %}{# ID9: Staff with the export privilege download a patient's ZIP from the file; leads are never theirs #}
+{% elif not modules.leads %}<p class="card muted small">{% translate "The Leads Excel file is part of Leads, which is off in this clinic. The full copy below still holds every record." %}</p>{% else %}
 <form method="get" action="{% url 'people:lead_excel' %}" class="export" id="leads">
   <input type="hidden" name="download" value="1">
   <div class="export-main">
@@ -81,7 +82,7 @@
 </form>
 {% endif %}
 
-<details class="card export-full">
+{% if user.is_superuser %}<details class="card export-full">
   <summary>{% translate "Full copy of everything" %}</summary>
   <p class="muted small">{% translate "Every table as a CSV file that opens in Excel, in one ZIP: a complete copy for safekeeping, not for daily work. Photos and documents are exported per patient: patient file → Details → “Download everything about this patient”. The meaning of each table is in docs/DATA.md." %}</p>
   <p><a class="btn" href="?download=all">{% translate "Download everything (ZIP of CSV files)" %}</a></p>
@@ -90,9 +91,9 @@
     <tbody>{% for r in rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.count }}</td><td class="num muted">{% if r.archived %}{{ r.archived }}{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
   <p class="muted small">{% translate "Archived records are kept, never deleted, and can be restored." %}</p>
-</details>
+</details>{% endif %}
 
-{% if modules.leads %}<script>
+{% if modules.leads and user.is_staff %}<script>
 (function () {
   var form = document.getElementById("leads"), all = form.querySelector('input[name="which"][value="all"]');
   var count = document.getElementById("export-count"), label = document.getElementById("export-count-label");

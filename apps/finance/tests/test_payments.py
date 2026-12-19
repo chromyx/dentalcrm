@@ -72,7 +72,10 @@ def test_refund_counts_negative_and_receipt_pdf(logged_in, person, django_user_m
     post(logged_in, person, amount="500")
     deposit = Payment.objects.get()
     admin = django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True)
+    from apps.accounts import privileges
     from apps.finance import ledger
+
+    privileges.grant(admin, ["refunds"])
 
     refund = ledger.return_credit(deposit, D("100"), user=admin, method="transfer", note="moving abroad")
     assert refund.signed_eur == D("-100.00")

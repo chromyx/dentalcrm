@@ -390,7 +390,7 @@ def test_excel_of_every_lead_owner_only_with_every_question_and_no_campaign(clie
     services.import_lead(lead_data(7))
     admin = django_user_model.objects.create_user("adm", password="x" * 12, is_staff=True)
     client.force_login(admin)
-    assert client.get(reverse("people:lead_excel")).status_code == 404
+    assert client.get(reverse("people:lead_excel")).status_code == 403  # ID9: unless the Owner gives "export"
     assert reverse("people:lead_excel") not in client.get(reverse("people:lead_list")).content.decode()
     client.force_login(django_user_model.objects.create_user("own", password="x" * 12, is_staff=True, is_superuser=True))
     assert client.get(reverse("people:lead_excel")).url.endswith(reverse("core:data") + "#leads")

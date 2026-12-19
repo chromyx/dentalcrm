@@ -427,12 +427,12 @@ def use_credit(person, visit, *, user=None, applied_rate=None):
 
 @transaction.atomic
 def return_credit(source, amount, *, user, method=Payment.Method.CASH, note=""):
-    """Give back unused credit (Admin or Owner). A refund linked to the payment the credit came from; never more than
-    is left of it. A refund for work already done is not this (refund_service)."""
-    from apps.people.access import is_admin
+    """Give back unused credit (the Owner, or who holds the "refunds" privilege, ID9). A refund linked to the payment
+    the credit came from; never more than is left of it. A refund for work already done is not this (refund_service)."""
+    from apps.accounts import privileges
 
-    if not is_admin(user):
-        raise ValidationError(_("Only an administrator can give credit back."))
+    if not privileges.has(user, "refunds"):
+        raise ValidationError(_("Giving credit back needs the Owner's permission."))
     _lock_person(source.person)  # the same credit is never given back and used at once
     source = Payment.objects.select_for_update().get(pk=source.pk)
     amount = rnd(amount, source.currency)

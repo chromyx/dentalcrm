@@ -64,8 +64,8 @@ def test_patient_zip_has_data_files_and_pdfs(staff):
 def test_exports_are_for_administrators_only(client, django_user_model):
     client.force_login(django_user_model.objects.create_user("plain", password="x" * 12))
     person = Person.objects.create(first_name="X")
-    assert client.get(reverse("core:data")).status_code == 404
-    assert client.get(reverse("core:patient_export", args=[person.pk])).status_code == 404
+    assert client.get(reverse("core:data")).status_code == 403  # ID9: "ask an administrator"
+    assert client.get(reverse("core:patient_export", args=[person.pk])).status_code == 403
 
 
 def test_links_that_open_without_login_stay_out_of_the_export():

@@ -13,6 +13,7 @@ from django.db import connections
 from django.urls import reverse
 from django.utils import timezone, translation
 
+from apps.accounts import privileges
 from apps.audit.models import AuditLog
 from apps.clinic.models import Chair, Doctor, ScanOrder
 from apps.core.models import ExchangeRate
@@ -255,7 +256,9 @@ def test_the_duplicates_page_suggests_never_joins_and_hides_owner_only(client, d
     a = patient("Drita", "Kola", phone="+355691234567")
     b = patient("Ilir", "Kola", phone="+355691234567")
     hidden = patient("Drita", "Kola", owner_only=True)
-    client.force_login(django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True))
+    admin = django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True)
+    privileges.grant(admin, ["merge"])  # ID9: what every Admin had before accounts 0004
+    client.force_login(admin)
     url = reverse("people:duplicates")
     page = client.get(url).content.decode()
     assert f"?other={b.pk}" in page and f"?other={hidden.pk}" not in page and "same phone" in page
@@ -299,7 +302,9 @@ def test_merge_keeps_everything_of_both_files(gelda, django_user_model, settings
 
 def test_an_admin_cannot_merge_an_owner_only_file(client, django_user_model):
     a, hidden = patient(), patient(owner_only=True)
-    client.force_login(django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True))
+    admin = django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True)
+    privileges.grant(admin, ["merge"])
+    client.force_login(admin)
     assert client.post(reverse("people:merge", args=[a.pk]), {"other": hidden.pk}).status_code == 404
     assert Person.objects.get(pk=hidden.pk).merged_into is None
 

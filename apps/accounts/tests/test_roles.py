@@ -16,10 +16,11 @@ def admin(client, django_user_model):
 
 def test_admin_sees_only_the_clinic_settings_and_downloads_nothing(admin):
     person = Person.objects.create(first_name="Anna", last_name="Rossi")
-    owner_only = [reverse("accounts:users"), reverse("backups:page"), reverse("marketing:meta"), reverse("gcal:page"),
-                  reverse("core:data"), reverse("core:patient_export", args=[person.pk])]
+    owner_only = [reverse("accounts:users"), reverse("backups:page"), reverse("marketing:meta"), reverse("gcal:page")]
     for url in owner_only:
         assert admin.get(url).status_code == 404, url
+    for url in [reverse("core:data"), reverse("core:patient_export", args=[person.pk])]:  # ID9: unless the Owner allows
+        assert admin.get(url).status_code == 403, url
     for url in [reverse("core:settings"), reverse("catalogue:services"), reverse("catalogue:texts"), reverse("finance:overview"),
                 reverse("audit:history")]:  # Admins see what staff did (owner, 2026-12-11)
         assert admin.get(url).status_code == 200, url

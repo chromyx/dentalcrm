@@ -37,3 +37,11 @@ class User(AbstractUser):
 
     class Meta:
         db_table = "accounts_user"
+        # ID9: exceptional actions the Owner grants per person (apps/accounts/privileges.py); the Owner has them all
+        permissions = [
+            ("refunds", "Give a patient's unused credit back"),
+            ("closed_day", "Change or remove a saved payment, also on a closed day"),
+            ("merge", "Merge two patient files"),
+            ("export", "Download exports"),
+            ("schedule", "Book outside a doctor's hours for the doctor"),
+        ]

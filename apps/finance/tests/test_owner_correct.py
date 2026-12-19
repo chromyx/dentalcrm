@@ -35,7 +35,7 @@ def received(person):
 def test_the_owner_changes_the_amount_and_the_original_stays(client, django_user_model, deposit):
     owner = login(client, django_user_model, is_superuser=True, is_staff=True)
     page = owner.get(reverse("finance:payment_edit", args=[deposit.pk])).content.decode()
-    assert "Change or remove (Owner only)" in page
+    assert "Change or remove" in page and reverse("finance:payment_correct", args=[deposit.pk]) in page
     owner.post(reverse("finance:payment_correct", args=[deposit.pk]),
                {"action": "change", "amount": "800", "method": "cash", "reason": "typed 1000 by mistake"})
     assert received(deposit.person) == D("800")

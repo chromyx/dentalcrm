@@ -21,6 +21,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from weasyprint import HTML
 
+from apps.accounts import privileges
 from apps.audit.models import AuditLog
 from apps.backups import service as backups
 from apps.clinic import messaging, providers, scans
@@ -234,7 +235,8 @@ def test_one_synthetic_clinic_shift_then_restore_into_a_fresh_database(client, d
     deposit = ledger.post(dritan, D("85000"), "ALL")
     ledger.post(erion, D("32000"), "ALL", method=Payment.Method.CARD)
     with pytest.raises(ValidationError):
-        ledger.return_credit(deposit, D("12000"), user=reception, note="changed plans")  # only an administrator
+        ledger.return_credit(deposit, D("12000"), user=reception, note="changed plans")  # only with the privilege
+    privileges.grant(admin, ["refunds"])  # ID9: what every Admin had before accounts 0004
     ledger.return_credit(deposit, D("12000"), user=admin, note="changed plans")
     counted = {"ALL": D("82500"), "EUR": D("650")}  # €500 + €100 + €50 in cash
     with pytest.raises(ValidationError):
@@ -292,7 +294,7 @@ PAGES = {  # observed on 67707da with the probe, then fixed here: owner, admin, 
     "core:settings": (OPEN, OPEN, DENIED), "clinic:doctors": (OPEN, OPEN, DENIED), "catalogue:texts": (OPEN, OPEN, DENIED),
     "people:patient_import": (OPEN, DENIED, DENIED), "finance:agreements": (OPEN, DENIED, DENIED),
     "finance:obligations": (OPEN, DENIED, DENIED), "clinic:messaging": (OPEN, DENIED, DENIED),
-    "clinic:whatsapp": (OPEN, DENIED, DENIED), "clinic:lab": (OPEN, DENIED, DENIED), "core:data": (OPEN, DENIED, DENIED),
+    "clinic:whatsapp": (OPEN, DENIED, DENIED), "clinic:lab": (OPEN, DENIED, DENIED), "core:data": (OPEN, ASK_ADMIN, ASK_ADMIN),
     "core:usage": (OPEN, DENIED, DENIED), "core:system_check": (OPEN, DENIED, DENIED),
     "accounts:users": (OPEN, DENIED, DENIED), "backups:page": (OPEN, DENIED, DENIED),
     "marketing:meta": (OPEN, DENIED, DENIED), "gcal:page": (OPEN, DENIED, DENIED),
@@ -303,12 +305,13 @@ PAGES = {  # observed on 67707da with the probe, then fixed here: owner, admin, 
 def test_role_matrix_with_denied_actions(client, django_user_model):
     owner = django_user_model.objects.create_superuser("q1owner", password="x" * 12)
     admin = django_user_model.objects.create_user("q1admin", password="x" * 12, is_staff=True)
+    privileges.grant(admin, ["refunds", "merge", "schedule"])  # ID9: an Admin as accounts 0004 leaves them
     desk = django_user_model.objects.create_user("q1desk", password="x" * 12)
     doctor = django_user_model.objects.create_user("q1dr", password="x" * 12)
     Doctor.objects.create(name="Gelda Sintetike", user=doctor)
     arta, hidden = patient("Arta"), patient("Vip", "Owner", owner_only=True)
     per_patient = {"people:detail": arta, "core:patient_export": arta, "people:merge": arta}
-    expect_person = {"people:detail": (OPEN, OPEN, OPEN), "core:patient_export": (OPEN, DENIED, DENIED),
+    expect_person = {"people:detail": (OPEN, OPEN, OPEN), "core:patient_export": (OPEN, ASK_ADMIN, ASK_ADMIN),
                      "people:merge": (OPEN, OPEN, ASK_ADMIN)}
     for column, user in enumerate((owner, admin, desk, doctor)):
         client.force_login(user)
@@ -332,7 +335,7 @@ def test_role_matrix_with_denied_actions(client, django_user_model):
     assert client.post(reverse("people:merge", args=[arta.pk]), {"other": hidden.pk}).status_code == ASK_ADMIN
     client.force_login(admin)
     assert client.post(reverse("people:merge", args=[hidden.pk]), {"other": arta.pk}).status_code == DENIED
-    assert client.get(reverse("core:patient_export", args=[arta.pk])).status_code == DENIED
+    assert client.get(reverse("core:patient_export", args=[arta.pk])).status_code == ASK_ADMIN
     assert DayClose.objects.count() == 0 and Person.objects.filter(merged_into__isnull=False).count() == 0
 
 
