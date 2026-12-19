@@ -196,6 +196,11 @@ period of 18–19 Dec is history at the top of `docs/kartela/DOREZIMI.md`.
 
 ## Session log
 
+- **2026-12-19 · Website: Codex's prices, 14-day trial, Kartela e-mail (Claude).** Owner's answers: Codex's catalogue on
+  the site (Solo 1.290 L / 990 L, Klinika 2.490 L / 1.900 L, Dental Tourism €69 / €49; founding price 12 months),
+  14 days free, contact kartelamail@gmail.com, company name and NIPT off the site. `website/index.html`: three plans,
+  "Provo falas 14 ditë" on every button, the WhatsApp request asks for the trial. Checked at 1280/390 px, no errors.
+  Live only after Redeploy of `kartela-website`. Open: panel packages and PayPal links still €39/€79 (owner's OK).
 - **2026-12-19 · Master plan on Codex's IDs + full suite (Claude).** Owner: the plan must follow Codex's IDs with
   what is done, what works (PayPal, the lab scanner by e-mail…), what is not, and the problems; the marketing website
   first. `docs/MASTERPLAN.md` rewritten that way (ID1–ID8, ID13, A01–A21, what works today, WEB12 steps + the owner's

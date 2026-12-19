@@ -18,6 +18,7 @@ is there, part C moves everything in one evening. Nothing in the code has to cha
 The website is `website/index.html`; `website/Dockerfile` serves it with a tiny web server (nginx).
 
 1. ✅ (2026-12-13) The footer shows **Denilda Turhani · NIPT M11524019A · Rruga e Kavajës, Tiranë** (`window.KARTELA`
+   **2026-12-19 (owner): company name, NIPT and address taken off the website**; contact e-mail kartelamail@gmail.com.
    at the top of `website/index.html`); prices €39 / €79 a month **pa TVSH** (Kartela's invoices carry no VAT).
 2. **Coolify** → your project → **+ New** → **Private Repository (with GitHub App)** → `chromyx/dentalcrm`,
    branch **main**.

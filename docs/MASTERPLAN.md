@@ -41,7 +41,7 @@ test suite are in §5. The owner's priority now: **ID7 WEB12, the marketing webs
 | **ID4 · PR / SHOP** | 🟨 | Packages €39 / €79, modules on/off, free pilot, free until a date, paid until, must pay now, pause + pay window, PayPal card links, new clinic from the panel, "your plan is now Pro" window | PayPal sets paid-until by itself; Solo / Tourism catalogue and founding prices; doctor seats; self sign-up trial; in-app Shop with order reference; Paddle (waits for kartela.al) |
 | **ID5 · DIG / SCAN** | 🟨 | Lab scans by e-mail + WeTransfer to the patient by name; lab bills to costs; paper cards read in batches; import with balances | Kartela Scan phone app; priced digitisation packages; scan storage allowance and month-4/6 reminder; structured migration from DentalSoft |
 | **ID6 · WA / ADS** | 🟨 | Meta leads (wait for the clinic's Meta steps), ad spend, Campaigns, cost per lead, Patients from Meta, WhatsApp button with the message written; automatic reminders built but **off** | WhatsApp Business number / Manager access; SMS provider; lead → visit → revenue per campaign; 10 % ad-management report |
-| **ID7 · WEB12 website** | 🟨 | Live at kartela.2.28.204.105.sslip.io: Kartela look, working demo in the browser, features by person, prices €39/€79 pa TVSH, WhatsApp form | See §4: English + Italian, Kartela e-mail instead of the personal Gmail, a real "Try free" step, screenshots, search/share preview, domain kartela.al |
+| **ID7 · WEB12 website** | 🟨 | Live at kartela.2.28.204.105.sslip.io: Kartela look, working demo in the browser, features by person, Codex's three plans and founding prices, 14-day trial by WhatsApp, Kartela e-mail, no personal details | See §4: English + Italian, search/share preview, screenshots, domain kartela.al |
 | **ID8 · B** | ⬜ | — | Joint review after A |
 | **ID13 · final rehearsal** | 🟨 | Update + rollback rehearsed on made-up data (`docs/kartela/RELEASE.md`) | Full run of a made-up clinic from the ad to export and restore |
 
@@ -73,15 +73,18 @@ test suite are in §5. The owner's priority now: **ID7 WEB12, the marketing webs
 
 ## 4. Next: ID7 WEB12 website, fast
 
-1. ⬜ English and Italian versions (language switch, same page).
-2. ⬜ Kartela contact e-mail instead of the personal Gmail (owner gives the address; sales@kartela.al after the domain).
-3. ⬜ "Try free for 14 days" button: a short form (clinic, name, phone) that opens WhatsApp with the request written;
-   the operator makes the clinic from the panel ("free until"). Self sign-up later (A05).
-4. ⬜ Real screenshots of the demo clinic (made-up data) in place of drawn mock-ups where they help.
+1. ✅ 2026-12-19 Prices: Codex's catalogue (owner): Solo 1.290 L (990 L founding), Klinika 2.490 L (1.900 L),
+   Dental Tourism €69 (€49); founding price for the first 10 clinics for 12 months; yearly = 2 months free.
+2. ✅ 2026-12-19 "Try free for 14 days" everywhere (header, plans, steps); the form opens WhatsApp with the request
+   written; the operator makes the clinic from the panel ("free until"). Self sign-up later (A05).
+3. ✅ 2026-12-19 Contact e-mail kartelamail@gmail.com; company name, NIPT and address off the site (owner).
+4. ⬜ English and Italian versions (language switch), the demo included.
 5. ⬜ Search and share preview: description, Open Graph image, favicon set, sitemap.
-6. ⬜ Domain kartela.al when AKEP answers (`docs/DOMAIN_AND_WEBSITE.md` C); Google Business Profile (owner).
-Owner decisions: prices on the site (€39 / €79 today, or Codex's Solo / Klinika / Tourism), trial length, contact
-e-mail, whether the company name and NIPT stay in the footer (seller disclosure).
+6. ⬜ Real screenshots of the demo clinic (made-up data) where they help.
+7. ⬜ Domain kartela.al when AKEP answers (`docs/DOMAIN_AND_WEBSITE.md` C); Google Business Profile (owner).
+**Mismatch to solve (ID4):** the panel's packages and the PayPal links are still Klinika €39 / Pro €79; the site now
+shows Solo / Klinika / Dental Tourism. Needs the owner's OK: new packages on the panel (Solo; 5-doctor limit) and new
+PayPal links for the new amounts (made in the owner's PayPal).
 
 Then: §5 problems, then ID4 PayPal paid-until by itself (after one real Albanian-card payment), then ID1/ID2.
 
