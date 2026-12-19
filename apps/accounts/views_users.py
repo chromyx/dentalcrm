@@ -15,6 +15,8 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, password_validation
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+
+from apps.core.support import USERNAME as SUPPORT  # Kartela's own account: never one of the clinic's users
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
@@ -124,14 +126,14 @@ class NewPasswordForm(forms.Form):
 
 @owner_required
 def users(request):
-    return render(request, "accounts/users.html", {"users": User.objects.order_by("-is_active", "username"),
+    return render(request, "accounts/users.html", {"users": User.objects.exclude(username=SUPPORT).order_by("-is_active", "username"),
                                                    "email_ready": email_ready(), "nav_active": "settings"})
 
 
 @owner_required
 @transaction.atomic
 def user_edit(request, pk=None):
-    accounts = User.objects.select_for_update() if request.method == "POST" else User.objects.all()
+    accounts = (User.objects.select_for_update() if request.method == "POST" else User.objects).exclude(username=SUPPORT)
     user = get_object_or_404(accounts, pk=pk) if pk else User()
     editing_self = user.pk == request.user.pk
     form = UserForm(request.POST or None, instance=user, editing_self=editing_self)

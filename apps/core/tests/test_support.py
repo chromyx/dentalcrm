@@ -116,3 +116,12 @@ def test_the_panel_opens_support_and_counts_its_minutes(client, operator, monkey
     assert "13 min in 1 visit" in client.get(page).content.decode()  # a started minute counts
     session.refresh_from_db()
     assert session.minutes == 13
+
+
+def test_the_support_account_is_not_one_of_the_clinic_s_users(client, django_user_model):
+    from apps.core import support
+
+    helper = support.support_user()
+    client.force_login(django_user_model.objects.create_superuser("owner-users", password="x" * 12))
+    assert support.USERNAME not in client.get(reverse("accounts:users")).content.decode()
+    assert client.get(reverse("accounts:user_edit", args=[helper.pk])).status_code == 404
