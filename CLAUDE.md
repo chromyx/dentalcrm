@@ -79,7 +79,11 @@ If two clones of this repo sit in folders with the same name on one PC, set `COM
 - Tests live in `apps/<app>/tests/test_*.py`. Baseline on 2026-12-12: **589 passed**.
 - On Claude Code Cloud (no Docker): a PostgreSQL server must be available and `DATABASE_URL` set before `pytest` will run.
 
-## Current status (2026-12-17)
+## Current status (2026-12-19)
+**R1 pilot release live 2026-12-19:** DREAM, duka and the operator panel all on `51a169d` (pilot prep + the
+Kartela look; `docs/PLAN_TO_SELL.md` Stage 6). Earlier history below.
+
+### Status of 2026-12-17
 **Kartela launch ✅ 2026-12-17:** `main` = production = **`f4a6a35`** (released from `codex/kartela-launch`). `develop`
 was reconciled the same day: it holds `main`'s code exactly plus these notes (the release had already taken `d8a4254`
 file by file: A9 brought in, A10–A12 already there, A5–A7 replaced by L2, L1b and N1; `docs/kartela/DOREZIMI.md`,
@@ -189,6 +193,13 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-19 · Release R1 live (Claude).** Owner redeployed: DREAM and duka on `51a169d` (healthy, 0 pending
+  migrations, both free pilot); operator panel moved to `kartela-operator:51a169d` (dump `operator-before-51a169d.dump`,
+  old compose `compose.yaml.5bda2e9`; accounts 0004, core 0033/0034, finance 0024 applied). Each clinic's Admin kept
+  merge/refunds/schedule. The panel reads both copies' health (worker 19 s, backups and restore tests OK; duka's one
+  failed backup is the 17 Dec first try). Open: the version shows empty because Coolify passes `SOURCE_COMMIT` empty
+  (owner: turn on Coolify's "Include Source Commit in Build" per resource); the device fix waits for the first real
+  logins to confirm live.
 - **2026-12-19 · U1 design pass (Claude).** Owner approved the look on the canvas "Kartela look · design pass"
   (https://claude.ai/artifact/RQ6pXERvG4mTXS2UTZ4FUP) and asked it for every clinic. One block at the end of
   `static/css/app.css` (delete it to go back): softer cards, light pill + rose dot for the open menu item, card-tab

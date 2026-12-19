@@ -83,4 +83,4 @@ The playbook (week 0 → end of the month) is `docs/PILOT.md`. What could be bui
 | 6.7 | Permissions per person (refunds, corrections, merge, exports, schedule) | ✅ `accounts.privileges`, accounts 0004 |
 | 6.8 | Release rehearsal (update + rollback on made-up data) | ✅ `docs/kartela/RELEASE.md` |
 | 6.9 | U1 design pass (approved look) | ✅ end of `static/css/app.css` |
-| 6.10 | R1 pilot release: Redeploy every clinic, operator panel retag, live check | ⬜ waits for the owner's Redeploy |
+| 6.10 | R1 pilot release: Redeploy every clinic, operator panel retag, live check | ✅ 2026-12-19 — all three on `51a169d` |
