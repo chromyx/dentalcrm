@@ -110,7 +110,10 @@ patient list (Excel, or an export of their old program), who uses which login.
 
 ### The money routine
 - **Paid in advance**, monthly or yearly, by **bank transfer** to the company's account (the normal way between
-  Albanian businesses; card payments can come later).
+  Albanian businesses), or **by card / PayPal** (since 2026-12-19: "Pay by card or PayPal" in the "How to pay"
+  window opens the PayPal payment link of the clinic's monthly price, set by `KARTELA_PAYPAL`; fee 4.69% + €0.35
+  from the EU, 3.4% + fixed fee from Albania, 536 lek per withdrawal to an Albanian bank). A PayPal payment still
+  means setting the paid-until date by hand.
 - **Every invoice comes from your company and must be fiscalized** like any Albanian business invoice. Your accountant
   or an invoicing program does this; it is not inside Kartela (decision 2026-12-12). Ask the accountant about VAT on
   software sold to clinics.

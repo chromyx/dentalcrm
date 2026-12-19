@@ -193,6 +193,16 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-19 · Clinics pay Kartela with PayPal (Claude).** Checked in the owner's Chrome (read only): the PayPal
+  business account already exists; PayPal's Albania fee page says an AL account receives (4.69% + €0.35 from the
+  EU) and withdraws to an Albanian bank (536 lek). Owner chose "clinics pay Kartela" and "people must enter a card"
+  (PayPal.me needs a PayPal login, so not that). With the owner's yes Claude made two PayPal payment links in the
+  owner's account (€39 Klinika, €79 Pro; PayPal + Debit/Credit card; "PayPal account optional" is not offered on this
+  account, but logged out the link shows "or pay with card"). The "How to pay" window has **Pay by card or PayPal**
+  for Owner/Admin: `_pay` picks the link of the clinic's monthly price from `KARTELA_PAYPAL` ("39=<link> 79=<link>",
+  in `docker-compose.prod.yml`; values in OWNER_LIST). Checked at 1280/375 px; full suite green. Paid-until still by
+  hand. Open (OWNER_LIST): the variable on every clinic + Redeploy, one real Albanian-card test, the accountant on
+  whose account it is. Docker here had no free networks: tests ran in a one-off container on `dreamdentalcrm_default`.
 - **2026-12-19 · Release R1 live (Claude).** Owner redeployed: DREAM and duka on `51a169d` (healthy, 0 pending
   migrations, both free pilot); operator panel moved to `kartela-operator:51a169d` (dump `operator-before-51a169d.dump`,
   old compose `compose.yaml.5bda2e9`; accounts 0004, core 0033/0034, finance 0024 applied). Each clinic's Admin kept

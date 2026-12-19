@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.utils.functional import SimpleLazyObject
 
@@ -42,7 +44,12 @@ def _pay(admin):
 
     package = held()
     amount = package["monthly_price_eur"] or PRICES.get(package["plan"])
-    return {**settings.KARTELA_BANK, "amount": amount if admin else None,
+    # PayPal (owner, 2026-12-19): one payment link per monthly price, "39=<link> 79=<link>"; card or PayPal, no account
+    # needed. Only Owner/Admin get it (the link shows the price); a price with no link = no button, never a wrong amount.
+    links = [pair.split("=", 1) for pair in settings.KARTELA_BANK.get("paypal", "").split() if "=" in pair]
+    paypal_url = admin and next((url for price, url in links if price.replace(".", "", 1).isdigit()
+                                 and Decimal(price) == amount), None)
+    return {**settings.KARTELA_BANK, "amount": amount if admin else None, "paypal_url": paypal_url,
             "reference": f"Kartela {ClinicSettings.get().name}"}
 
 

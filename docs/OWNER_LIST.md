@@ -32,6 +32,13 @@ charge, adding a clinic, what is left in order).
       and the **e-mail address** (e.g. info@kartela.al) for the website footer, the invoices and `docs/legal/`.
       **The IBAN is needed now (2026-12-18):** a paused clinic sees a "how to pay" window; until Claude has the IBAN
       and bank, it only says "ask on WhatsApp".
+- [ ] **PayPal card payments (2026-12-19):** in Coolify, add to **every** clinic resource, then Redeploy:
+      `KARTELA_PAYPAL=39=https://www.paypal.com/ncp/payment/DQ73WNL9CY8F4 79=https://www.paypal.com/ncp/payment/7YDK38C4KHDKU`
+      (two payment links made in the owner's PayPal: "Kartela Klinika - 1 muaj" €39 and "Kartela Pro - 1 muaj" €79;
+      card or PayPal, no account needed). First **pay €39 once with a real Albanian card** (then refund it) to be sure
+      PayPal shows the card form for Albanian cards. Ask the accountant whether the PayPal account must be the
+      company's (Denilda Turhani): it is registered as an Individual, statement name "UMBRELLALLC", renamed to
+      "SlimeCorp" on 2026-12-19. A new price needs its own link (Pay & Get Paid → Payment Links & Buttons).
 - [ ] **E-mail alerts later (owner, 2026-12-12):** the health e-mails below wait until the owner says so.
 - [ ] Terms of use + data processing agreement (law 124/2024): drafts ready in `docs/legal/` (2026-12-13): fill the
       [BRACKETS], a lawyer reads them once, DREAM signs first.

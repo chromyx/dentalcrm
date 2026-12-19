@@ -3454,6 +3454,7 @@ IT.update({  # 2026-12-18: paying Kartela by bank transfer, the paused window (o
     '%(ref)s: we paid by bank transfer, the receipt is attached.': '%(ref)s: abbiamo pagato con bonifico, la ricevuta è allegata.',
     'Ask Kartela for the bank details on WhatsApp.': 'Chieda a Kartela i dati bancari su WhatsApp.',
     '%(ref)s: please send the bank details to pay.': '%(ref)s: inviateci i dati bancari per pagare.',
+    'Pay by card or PayPal': 'Paghi con carta o PayPal',
     'Close': 'Chiudi',
 })
 

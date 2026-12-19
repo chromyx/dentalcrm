@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 11:38+0100\n"
+"POT-Creation-Date: 2026-12-19 13:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -114,69 +114,69 @@ msgstr "Fjalëkalimi u ndryshua"
 msgid "Log in with your new password."
 msgstr "Hyni me fjalëkalimin e ri."
 
-#: apps/accounts/views_users.py:27
+#: apps/accounts/views_users.py:29
 msgid "Staff: daily work"
 msgstr "Stafi: puna e përditshme"
 
-#: apps/accounts/views_users.py:28
+#: apps/accounts/views_users.py:30
 msgid ""
 "Admin: also price list, preventiv texts and clinic settings; no downloads"
 msgstr "Admin: edhe lista e çmimeve, tekstet e preventivit dhe cilësimet e klinikës; pa shkarkime"
 
-#: apps/accounts/views_users.py:29
+#: apps/accounts/views_users.py:31
 msgid "Owner: everything, users, Meta, backups, history, downloads"
 msgstr "Pronari: gjithçka, përdoruesit, Meta, kopjet rezervë, historiku, shkarkimet"
 
-#: apps/accounts/views_users.py:38
+#: apps/accounts/views_users.py:40
 msgid "role"
 msgstr "roli"
 
-#: apps/accounts/views_users.py:39
+#: apps/accounts/views_users.py:41
 msgid "starting password"
 msgstr "fjalëkalimi fillestar"
 
-#: apps/accounts/views_users.py:40
+#: apps/accounts/views_users.py:42
 msgid ""
 "At least 12 characters. Tell it to the person in person; they can change it "
 "after logging in."
 msgstr "Të paktën 12 karaktere. Tregojani personit ballë për ballë; mund ta ndryshojë pasi të hyjë."
 
-#: apps/accounts/views_users.py:42
+#: apps/accounts/views_users.py:44
 msgid "exceptional actions"
 msgstr "veprime të veçanta"
 
-#: apps/accounts/views_users.py:44
+#: apps/accounts/views_users.py:46
 msgid ""
 "Only what you tick. A change counts from the person's next click and is kept "
 "in the history."
 msgstr "Vetëm ato që shënoni. Ndryshimi vlen nga klikimi tjetër i personit dhe mbetet në histori."
 
-#: apps/accounts/views_users.py:45
+#: apps/accounts/views_users.py:47
 msgid "why the actions changed"
 msgstr "pse ndryshuan veprimet"
 
-#: apps/accounts/views_users.py:50
+#: apps/accounts/views_users.py:52
 msgid "can log in"
 msgstr "mund të hyjë"
 
-#: apps/accounts/views_users.py:78
+#: apps/accounts/views_users.py:80
 msgid "Another user already has this email."
 msgstr "Një përdorues tjetër e ka tashmë këtë email."
 
-#: apps/accounts/views_users.py:113
+#: apps/accounts/views_users.py:115
 msgid "new password"
 msgstr "fjalëkalimi i ri"
 
-#: apps/accounts/views_users.py:114
+#: apps/accounts/views_users.py:116
 msgid "At least 12 characters."
 msgstr "Të paktën 12 karaktere."
 
-#: apps/accounts/views_users.py:146
+#: apps/accounts/views_users.py:148
 #, python-format
 msgid "New password set for %(name)s."
 msgstr "U vendos fjalëkalim i ri për %(name)s."
 
-#: apps/accounts/views_users.py:153
+#: apps/accounts/views_users.py:155
 #, python-format
 msgid "%(name)s saved."
 msgstr "%(name)s u ruajt."
@@ -8320,7 +8320,7 @@ msgstr "Dita %(day)s"
 
 #: templates/clinic/quote_queue.html:37 templates/finance/my_money.html:9
 #: templates/partials/developer_credit.html:7
-#: templates/partials/pay_window.html:23
+#: templates/partials/pay_window.html:24
 msgid "Close"
 msgstr "Mbyll"
 
@@ -11828,6 +11828,10 @@ msgstr "Kërkojini Kartelës të dhënat bankare në WhatsApp."
 #, python-format
 msgid "%(ref)s: please send the bank details to pay."
 msgstr "%(ref)s: ju lutem na dërgoni të dhënat bankare për të paguar."
+
+#: templates/partials/pay_window.html:22
+msgid "Pay by card or PayPal"
+msgstr "Paguani me kartë ose PayPal"
 
 #: templates/people/_activity.html:8
 msgid "Nothing recorded yet."

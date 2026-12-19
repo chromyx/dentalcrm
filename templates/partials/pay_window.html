@@ -19,7 +19,8 @@
     {% blocktranslate asvar wa with ref=pay.reference %}{{ ref }}: please send the bank details to pay.{% endblocktranslate %}
     {% endif %}
     <div class="pay-actions">
-      <a class="btn primary" href="https://wa.me/{{ developer.phone|cut:'+' }}?text={{ wa|urlencode }}" target="_blank" rel="noopener">WhatsApp {{ developer.phone_display }}</a>
+      {% if pay.paypal_url %}<a class="btn primary" href="{{ pay.paypal_url }}" target="_blank" rel="noopener">{% translate "Pay by card or PayPal" %}</a>{% endif %}
+      <a class="btn{% if not pay.paypal_url %} primary{% endif %}" href="https://wa.me/{{ developer.phone|cut:'+' }}?text={{ wa|urlencode }}" target="_blank" rel="noopener">WhatsApp {{ developer.phone_display }}</a>
       <button type="button" class="btn" onclick="this.closest('.pkg-news').hidden=true">{% translate "Close" %}</button>
     </div>
   </div>

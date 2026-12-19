@@ -84,3 +84,4 @@ The playbook (week 0 → end of the month) is `docs/PILOT.md`. What could be bui
 | 6.8 | Release rehearsal (update + rollback on made-up data) | ✅ `docs/kartela/RELEASE.md` |
 | 6.9 | U1 design pass (approved look) | ✅ end of `static/css/app.css` |
 | 6.10 | R1 pilot release: Redeploy every clinic, operator panel retag, live check | ✅ 2026-12-19 — all three on `51a169d` |
+| 6.11 | Clinics pay Kartela by card or PayPal (owner, 2026-12-19) | ✅ 2026-12-19 — "Pay by card or PayPal" in `templates/partials/pay_window.html`; `core.context_processors._pay` picks the PayPal payment link of the clinic's price from `KARTELA_PAYPAL` ("39=<link> 79=<link>"; Owner/Admin only; no link for a price = no button); off until the variable is set |

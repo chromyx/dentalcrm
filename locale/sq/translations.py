@@ -3335,6 +3335,7 @@ SQ.update({  # 2026-12-18: paying Kartela by bank transfer, the paused window (o
     '%(ref)s: we paid by bank transfer, the receipt is attached.': '%(ref)s: paguam me transfertë bankare, mandati është bashkëngjitur.',
     'Ask Kartela for the bank details on WhatsApp.': 'Kërkojini Kartelës të dhënat bankare në WhatsApp.',
     '%(ref)s: please send the bank details to pay.': '%(ref)s: ju lutem na dërgoni të dhënat bankare për të paguar.',
+    'Pay by card or PayPal': 'Paguani me kartë ose PayPal',
     'Close': 'Mbyll',
 })
 

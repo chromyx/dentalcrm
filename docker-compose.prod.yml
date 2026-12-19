@@ -36,6 +36,7 @@ x-env: &env
   KARTELA_PAYEE: ${KARTELA_PAYEE:-Denilda Turhani}              # the paused window: pay Kartela by bank transfer
   KARTELA_IBAN: ${KARTELA_IBAN:-}                               # empty = the window asks for the details on WhatsApp
   KARTELA_BANK: ${KARTELA_BANK:-}
+  KARTELA_PAYPAL: ${KARTELA_PAYPAL:-}                           # "39=<link> 79=<link>": PayPal card links in the window
   PAID_UNTIL: ${PAID_UNTIL:-}                                   # 3.6 fallback; the date is set on Kartela clinics
   PAID_GRACE_DAYS: ${PAID_GRACE_DAYS:-14}
   KARTELA_CONTROL_KEY: ${KARTELA_CONTROL_KEY:-}                 # 5.2/5.3: the key Kartela's control page uses

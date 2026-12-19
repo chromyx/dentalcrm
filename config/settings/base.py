@@ -229,6 +229,7 @@ KARTELA_BANK = {
     "payee": env("KARTELA_PAYEE", default="Denilda Turhani"),
     "iban": env("KARTELA_IBAN", default=""),
     "bank": env("KARTELA_BANK", default=""),
+    "paypal": env("KARTELA_PAYPAL", default=""),  # PayPal payment links "39=<link> 79=<link>" (2026-12-19); empty = none
 }
 
 # Meta (docs/META.md). The Graph API version is updated here when Meta retires it (about every two years).
