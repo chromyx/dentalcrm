@@ -116,7 +116,7 @@ def test_the_plan_allows_and_the_role_limits(arta, django_user_model):
     assert admin.get(board).status_code == 200
     denied = staff.get(board)
     assert denied.status_code == 403 and not blocked(denied)  # the role says no: "ask an administrator"
-    assert admin.get(excel, {"download": 1}).status_code == 404  # the leads Excel stays the Owner's
+    assert admin.get(excel, {"download": 1}).status_code == 403  # the leads Excel: the Owner's, unless given (ID9)
     assert owner_c.get(excel, {"download": 1}).status_code == 200
 
 

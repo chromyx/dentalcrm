@@ -3,6 +3,7 @@
 Owner = everything, including this page, Meta, Google, backups, history and every download.
 Admin = daily work + price list, preventiv texts and clinic settings; sees everything, downloads nothing.
 Staff = daily work only.
+Exceptional actions (refunds, corrections, merges, exports, schedule overrides) are given per person (ID9, privileges.py).
 Switching someone off keeps all their history; nobody is ever deleted. An administrator can't switch off or
 demote themselves, so the clinic never ends up without one.
 The Owner sets a new password for Admin and Staff; an Owner's password is changed only by that Owner (Change password,
@@ -19,6 +20,7 @@ from django.utils.translation import gettext_lazy
 
 from apps.backups.views import owner_required
 
+from . import privileges
 from .recovery import email_ready, password_set, send_confirmation
 
 User = get_user_model()
@@ -36,6 +38,11 @@ class UserForm(forms.ModelForm):
     role = forms.ChoiceField(label=gettext_lazy("role"), choices=ROLE_CHOICES)
     password = forms.CharField(label=gettext_lazy("starting password"), widget=forms.PasswordInput, required=False,
                                help_text=gettext_lazy("At least 12 characters. Tell it to the person in person; they can change it after logging in."))
+    # ID9: exceptional actions, given and taken back by the Owner; the Owner always has them all
+    privileges = forms.MultipleChoiceField(label=gettext_lazy("exceptional actions"), choices=privileges.CHOICES,
+                                           widget=forms.CheckboxSelectMultiple, required=False,
+                                           help_text=gettext_lazy("Only what you tick. A change counts from the person's next click and is kept in the history."))
+    privilege_reason = forms.CharField(label=gettext_lazy("why the actions changed"), max_length=200, required=False)
 
     class Meta:
         model = User
@@ -59,6 +66,11 @@ class UserForm(forms.ModelForm):
         if editing_self:
             self.fields["role"].disabled = True
             self.fields["is_active"].disabled = True
+        if editing_self or self.instance.is_superuser:  # an Owner has every exceptional action
+            self.fields.pop("privileges")
+            self.fields.pop("privilege_reason")
+        else:
+            self.fields["privileges"].initial = sorted(privileges.held(self.instance))
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -92,6 +104,8 @@ class UserForm(forms.ModelForm):
                     user.user_permissions.add(perm)
                 else:
                     user.user_permissions.remove(perm)
+            if "privileges" in self.fields:
+                privileges.grant(user, self.cleaned_data["privileges"], self.cleaned_data["privilege_reason"])
         return user
 
 

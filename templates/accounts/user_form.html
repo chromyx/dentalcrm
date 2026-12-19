@@ -22,6 +22,7 @@
 </form>
 {% endif %}
 {% if the_user.is_superuser %}
+<p class="muted small">{% translate "As Owner this person has every exceptional action: refunds, corrections, merges, exports and schedule overrides." %}</p>
 <section class="card">
   <h2>{% translate "Password" %}</h2>
   <p class="muted small">{% translate "An Owner's password is changed only by that Owner: with Change password, or with “Forgot password?” on the login page." %}</p>

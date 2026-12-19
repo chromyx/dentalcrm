@@ -3355,6 +3355,19 @@ SQ.update({  # 2026-12-18: the Owner changes or removes a saved payment
     "Payment removed.": "Pagesa u hoq.",
 })
 
+SQ.update({  # ID9: veprimet e veçanta që Pronari jep për secilin person
+    "Refunds: give a patient's unused credit back": "Kthime parash: i kthen pacientit kreditin e papërdorur",
+    "Corrections: change or remove a saved payment, also on a closed day": "Korrigjime: ndryshon ose heq një pagesë të ruajtur, edhe në një ditë të mbyllur",
+    "Merge two patient files": "Bashkon dy kartela pacientësh",
+    "Exports: Excel, CSV and a patient's ZIP": "Eksporte: Excel, CSV dhe ZIP-i i një pacienti",
+    "Schedule: agree to a booking outside a doctor's hours for the doctor": "Orari: pranon për doktorin një takim jashtë orarit të tij",
+    "exceptional actions": "veprime të veçanta",
+    "Only what you tick. A change counts from the person's next click and is kept in the history.": "Vetëm ato që shënoni. Ndryshimi vlen nga klikimi tjetër i personit dhe mbetet në histori.",
+    "why the actions changed": "pse ndryshuan veprimet",
+    "As Owner this person has every exceptional action: refunds, corrections, merges, exports and schedule overrides.": "Si Pronar, ky person ka të gjitha veprimet e veçanta: kthime parash, korrigjime, bashkime, eksporte dhe përjashtime nga orari.",
+    "Giving credit back needs the Owner's permission.": "Për të kthyer kreditin duhet leja e Pronarit.",
+})
+
 if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("it_translations", Path(__file__).parents[1] / "it" / "translations.py")
     tool = importlib.util.module_from_spec(spec)

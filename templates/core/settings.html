@@ -168,6 +168,10 @@
   <a href="{% url 'backups:page' %}"><span class="ico">🛟</span><strong>{% translate "Backups" %}</strong><small>{% if backup_status.last_ok %}{% blocktranslate with when=backup_status.last_ok.finished_at|date:"d.m.Y H:i" %}Last good backup: {{ when }}.{% endblocktranslate %}{% else %}{% translate "No backup yet." %}{% endif %}</small></a>
   <a href="{% url 'core:usage' %}"><span class="ico">📊</span><strong>{% translate "Usage" %}</strong><small>{% translate "How much the clinic works in Kartela" %}</small></a>
 </nav>
+{% elif perms.accounts.export and user.is_staff %}{# ID9: an Admin the Owner let download #}
+<nav class="settings-tiles" aria-label="{% translate 'Data and exports' %}">
+  <a href="{% url 'core:data' %}"><span class="ico">📦</span><strong>{% translate "Data and exports" %}</strong><small>{% translate "Everything as Excel files" %}</small></a>
+</nav>
 {% endif %}
 
 <h2 class="set-group">Kartela</h2>

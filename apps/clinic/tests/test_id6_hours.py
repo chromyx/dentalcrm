@@ -216,7 +216,11 @@ def test_another_doctors_code_does_not_answer_and_wrong_codes_are_limited(desk, 
 
 
 def test_an_administrator_answers_for_the_doctor_and_it_says_so(client, doctor, django_user_model):
-    client.force_login(django_user_model.objects.create_user("admin1", password="x" * 12, is_staff=True))
+    from apps.accounts import privileges
+
+    admin = django_user_model.objects.create_user("admin1", password="x" * 12, is_staff=True)
+    privileges.grant(admin, ["schedule"])  # ID9: what every Admin had before 0004
+    client.force_login(admin)
     row = hours.ask(patient(), doctor, wanted(at(20)), None)
     act(client, row, "agree")
     row.refresh_from_db()

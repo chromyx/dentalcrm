@@ -131,6 +131,11 @@ def test_unused_credit_goes_back_only_by_an_administrator_and_never_more(arta, d
     admin = django_user_model.objects.create_user("admin", password="x" * 12, is_staff=True)
     deposit = ledger.post(arta, D("200"), "EUR", date=DAY)
     with pytest.raises(ValidationError):
+        ledger.return_credit(deposit, D("50"), user=admin, note="moving abroad")  # ID9: an Admin without the privilege
+    from apps.accounts import privileges
+
+    privileges.grant(admin, ["refunds"])
+    with pytest.raises(ValidationError):
         ledger.return_credit(deposit, D("50"), user=staff, note="moving abroad")
     with pytest.raises(ValidationError):
         ledger.return_credit(deposit, D("250"), user=admin, note="moving abroad")

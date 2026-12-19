@@ -96,13 +96,15 @@ def _many(value):
 
 
 def filtered(which="all", start=None, end=None, source=(), group=(), nationality=(), not_exported=False, sort="oldest",
-             people=(), preventiv=(), exported=()):
+             people=(), preventiv=(), exported=(), owner=True):
     """The leads to export. Each filter takes several choices (any of them): groups of leads (see WHICH), sources,
     campaign groups ("other" = none) and nationalities; plus arrival dates and "not exported yet". Empty = everything."""
     from .models import CampaignGroup, MetaForm
     from .services import group_for
 
     qs = leads_for(which).order_by(*ORDER.get(sort, ORDER["oldest"]))
+    if not owner:  # ID9: someone else with the export privilege never gets the Owner-only people
+        qs = qs.filter(person__owner_only=False)
     if start:
         qs = qs.filter(received_at__date__gte=start)
     if end:

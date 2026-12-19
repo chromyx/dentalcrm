@@ -3474,6 +3474,19 @@ IT.update({  # 2026-12-18: the Owner changes or removes a saved payment
     "Payment removed.": "Pagamento eliminato.",
 })
 
+IT.update({  # ID9: exceptional actions the Owner gives per person
+    "Refunds: give a patient's unused credit back": "Rimborsi: restituire al paziente il credito non usato",
+    "Corrections: change or remove a saved payment, also on a closed day": "Correzioni: modificare o eliminare un pagamento salvato, anche in un giorno chiuso",
+    "Merge two patient files": "Unire due cartelle di pazienti",
+    "Exports: Excel, CSV and a patient's ZIP": "Esportazioni: Excel, CSV e lo ZIP di un paziente",
+    "Schedule: agree to a booking outside a doctor's hours for the doctor": "Agenda: accettare per il medico un appuntamento fuori dal suo orario",
+    "exceptional actions": "azioni eccezionali",
+    "Only what you tick. A change counts from the person's next click and is kept in the history.": "Solo ciò che spunti. Una modifica vale dal prossimo clic della persona e resta nello storico.",
+    "why the actions changed": "perché sono cambiate le azioni",
+    "As Owner this person has every exceptional action: refunds, corrections, merges, exports and schedule overrides.": "Come titolare questa persona ha tutte le azioni eccezionali: rimborsi, correzioni, unioni, esportazioni ed eccezioni all'agenda.",
+    "Giving credit back needs the Owner's permission.": "Per restituire il credito serve il permesso del titolare.",
+})
+
 if __name__ == "__main__":
     untranslated, unused = run()
     if untranslated:

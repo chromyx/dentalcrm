@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.accounts import privileges
 from apps.backups.views import owner_required
 from apps.core.http import next_url, open_stored, served_type
 from apps.core.models import ClinicSettings
@@ -51,9 +52,11 @@ def overview(request):
             return redirect("finance:month_close")
         return redirect("finance:mine")
     period, start, end = _period(request)
-    if request.GET.get("export") == "csv" and request.user.is_superuser:  # downloads are the Owner's
+    if request.GET.get("export") == "csv":  # the Owner's, or who holds "export" (ID9)
+        privileges.require(request.user, "export")
         first, last = services.period_range(period, start=start, end=end)
-        response = HttpResponse(services.export_csv(first, last), content_type="text/csv; charset=utf-8")
+        response = HttpResponse(services.export_csv(first, last, owner=request.user.is_superuser),
+                                content_type="text/csv; charset=utf-8")
         name = f"finances-{first or 'all'}-{last or 'time'}.csv"
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
@@ -333,7 +336,8 @@ def _payment_page(request, person, payment):
     return render(request, "finance/payment_form.html", {
         "form": form, "person": person, "payment": payment, "nav_active": "patients" if person.is_patient else "leads",
         "methods": Payment.Method.choices,
-        "correctable": request.user.is_superuser and payment.status == Payment.Status.PAID and not payment.is_archived
+        "correctable": privileges.has(request.user, "closed_day") and payment.status == Payment.Status.PAID
+        and not payment.is_archived
         and payment.kind in (Payment.Kind.PAYMENT, Payment.Kind.DEPOSIT) and not payment.corrections.exists(),
     })
 
@@ -415,17 +419,16 @@ def payment_edit(request, pk):
 
 @require_POST
 def payment_correct(request, pk):
-    """Owner only (owner, 2026-12-18): change a saved payment's amount or method, or remove it. Never an edit of the row:
-    a reversal cancels it and, for a change, the new amount is posted again (ledger.correct), with the reason and who
-    did it; closed days, receipts and reports stay right."""
+    """The Owner or who holds "closed_day" (owner, 2026-12-18; ID9): change a saved payment's amount or method, or
+    remove it. Never an edit of the row: a reversal cancels it and, for a change, the new amount is posted again
+    (ledger.correct), with the reason and who did it; closed days, receipts and reports stay right."""
     from decimal import Decimal, InvalidOperation
 
     from django.core.exceptions import ValidationError
 
     from . import ledger
 
-    if not request.user.is_superuser:
-        raise PermissionDenied
+    privileges.require(request.user, "closed_day")  # ID9: the Owner, or who holds it
     payment = get_object_or_404(Payment.objects.select_related("person"), pk=pk)
     check(request, payment.person)
     amount = None

@@ -19,7 +19,8 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_POST
 
-from apps.people.access import admin_only, is_admin, visible_people
+from apps.accounts import privileges
+from apps.people.access import admin_only, visible_people
 
 from .models import Absence, Doctor, DoctorRequest, WorkingHours, doctor_of
 
@@ -201,7 +202,7 @@ def requests_page(request):
     return render(request, "clinic/doctor_requests.html", {
         "show": show, "page": Paginator(closed, 30).get_page(request.GET.get("page")) if show == "closed" else None,
         "waiting": waiting(request).order_by("starts_at", "pk"), "to_tell": to_tell(request).order_by("starts_at", "pk"),
-        "me": doctor_of(request.user), "admin": is_admin(request.user), "nav_active": "clinic"})
+        "me": doctor_of(request.user), "admin": privileges.has(request.user, "schedule"), "nav_active": "clinic"})
 
 
 def _by_doctor(request, row):
@@ -215,7 +216,7 @@ def _by_doctor(request, row):
         if doctor != row.doctor:
             raise ValidationError(error or _("This is not the code of %(doctor)s.") % {"doctor": row.doctor})
         return True
-    if is_admin(request.user):
+    if privileges.has(request.user, "schedule"):  # ID9: the Owner, or who holds it, answers for the doctor
         return False
     raise ValidationError(_("The doctor types their own code to answer."))
 

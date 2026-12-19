@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.accounts import privileges
 from apps.backups.views import owner_required
 from apps.core import live
 from apps.core.http import open_stored
@@ -124,13 +125,14 @@ def archived_people(request):
     return render(request, "people/archived.html", {"people": people[:200], "q": q, "nav_active": "patients"})
 
 
+@admin_only
 def lead_excel(request):
-    """Every lead as an Excel file, for calling them one by one: the Owner's only (Admin and Staff never download)."""
+    """Every lead as an Excel file, for calling them one by one: the Owner's, or an administrator holding "export" (ID9;
+    leads are never Staff's). Owner-only people stay out for anyone but the Owner."""
 
     from apps.marketing import lead_excel
 
-    if not request.user.is_superuser:
-        raise Http404
+    privileges.require(request.user, "export")
     if not (request.GET.get("download") or request.GET.get("count")):  # the choices live in Settings → Data and exports
         return redirect(f"{reverse('core:data')}#leads")
     which = [w for w in request.GET.getlist("which") if w in dict(lead_excel.WHICH)] or ["all"]
@@ -144,7 +146,8 @@ def lead_excel(request):
     filters = dict(start=day("from"), end=day("to"), source=request.GET.getlist("source"), group=request.GET.getlist("group"),
                    nationality=request.GET.getlist("nationality"), not_exported=bool(request.GET.get("not_exported")),
                    sort=request.GET.get("sort", "newest"), people=request.GET.get("people", "").split(","),
-                   preventiv=request.GET.getlist("preventiv"), exported=request.GET.getlist("exported"))
+                   preventiv=request.GET.getlist("preventiv"), exported=request.GET.getlist("exported"),
+                   owner=request.user.is_superuser)
     if request.GET.get("count"):  # the live count on the export page; nothing is marked as exported
         from django.http import JsonResponse
 
@@ -620,7 +623,7 @@ def duplicates(request):
     return render(request, "people/duplicates.html", {"pairs": pairs[:100], "rows": rows, "nav_active": "settings"})
 
 
-@admin_only
+@privileges.required("merge")  # ID9: the Owner, or who holds it
 def person_merge(request, pk):
     """Join a duplicate file into this one (B7): search the other file, see both, confirm."""
     from django.core.exceptions import ValidationError

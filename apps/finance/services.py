@@ -391,8 +391,9 @@ def _shares(amounts):
             for label, amount in sorted(amounts.items(), key=lambda kv: -kv[1])]
 
 
-def export_csv(start, end):
-    """Every payment and cost of the period, one per line, for Excel. Formula-like text is neutralised."""
+def export_csv(start, end, owner=True):
+    """Every payment and cost of the period, one per line, for Excel. Formula-like text is neutralised. Not the Owner
+    (ID9 export privilege): Owner-only people are left out."""
     buf = io.StringIO()
     buf.write("﻿")  # so Excel opens accents correctly
     writer = csv.writer(buf, delimiter=";")
@@ -403,11 +404,14 @@ def export_csv(start, end):
         text = str(text or "")
         return "'" + text if text[:1] in ("=", "+", "-", "@") else text
 
-    for p in _in(Payment.objects.filter(status=Payment.Status.PAID).select_related("person"), start, end).order_by("date", "id"):
+    payments, expenses = Payment.objects.filter(status=Payment.Status.PAID), Expense.objects.all()
+    if not owner:
+        payments, expenses = payments.exclude(person__owner_only=True), expenses.exclude(person__owner_only=True)
+    for p in _in(payments.select_related("person"), start, end).order_by("date", "id"):
         writer.writerow([p.date.isoformat(), p.get_kind_display(), safe(p.person.display_name), safe(p.get_method_display()),
                          f"{p.amount:.2f}", p.currency, f"{p.signed_eur:.2f}" if p.amount_eur is not None else "",
                          f"{p.signed_amount:.2f}"])
-    for e in _in(Expense.objects.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end).order_by("date", "id"):
+    for e in _in(expenses.exclude(status=Expense.Status.CANCELLED).select_related("person"), start, end).order_by("date", "id"):
         clinic = e.paid_by == Expense.PaidBy.CLINIC  # paid by the patient directly: listed apart, counted 0
         writer.writerow([e.date.isoformat(), str(_("Cost") if clinic else _("Paid by the patient directly")),
                          safe(e.person.display_name), safe(f"{e.get_category_display()} {e.description}".strip()),

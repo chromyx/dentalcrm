@@ -126,11 +126,15 @@ def error_500(request):
 
 
 def data_page(request):
-    """Settings → Data and exports (administrators): live counts of everything stored, and the full export."""
+    """Settings → Data and exports: the Leads Excel for whoever holds "export" (ID9); the full copy of every table (users,
+    history, Owner-only people) stays the Owner's."""
+    from apps.accounts import privileges
+
     from . import exports
 
-    _require_owner(request)
+    privileges.require(request.user, "export")
     if request.GET.get("download") == "all":
+        _require_owner(request)
         from django.http import FileResponse
         from django.utils import timezone
 
@@ -162,8 +166,13 @@ def patient_export(request, pk):
 
     from . import exports
 
-    _require_owner(request)
+    from apps.accounts import privileges
+    from apps.people.access import check
+
+    privileges.require(request.user, "export")  # ID9: the Owner, or who holds it, for the people they may see
     person = get_object_or_404(Person.all_objects, pk=pk)
+    if not request.user.is_superuser:
+        check(request, person)
     zipped, _failed = exports.patient_zip(person)
     response = FileResponse(zipped, content_type="application/zip", as_attachment=True,
                             filename=f"{exports._slug(person.display_name)}-{timezone.localdate():%Y-%m-%d}.zip")

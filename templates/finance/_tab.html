@@ -23,7 +23,7 @@
 {% for p in money.payments %}{% if p.status == "paid" %}
   <div class="money-row">
     <div class="m-main"><a href="{% url 'finance:payment_edit' p.pk %}"><strong>{{ p.get_kind_display }}</strong></a> <span class="muted">· {{ p.get_method_display }}</span>
-      <small>{{ p.date|date:"d.m.Y" }}{% if p.visit %} · {{ p.visit.label }}{% endif %}{% if p.note %} · {{ p.note }}{% endif %}{% if p.currency != "EUR" and p.amount_eur %} · ≈ {% money p.amount_eur "EUR" %}{% endif %} · <a href="{% url 'finance:payment_receipt' p.pk %}">{% translate "receipt" %}</a>{% if user.is_superuser and not p.is_negative %} · <a href="{% url 'finance:payment_edit' p.pk %}">{% translate "Change or remove" %}</a>{% endif %}</small></div>
+      <small>{{ p.date|date:"d.m.Y" }}{% if p.visit %} · {{ p.visit.label }}{% endif %}{% if p.note %} · {{ p.note }}{% endif %}{% if p.currency != "EUR" and p.amount_eur %} · ≈ {% money p.amount_eur "EUR" %}{% endif %} · <a href="{% url 'finance:payment_receipt' p.pk %}">{% translate "receipt" %}</a>{% if perms.accounts.closed_day and not p.is_negative %} · <a href="{% url 'finance:payment_edit' p.pk %}">{% translate "Change or remove" %}</a>{% endif %}</small></div>
     <div class="m-amount{% if p.is_negative %} neg{% else %} pos{% endif %}">{% if p.is_negative %}−{% endif %}{% money p.amount p.currency %}</div>
   </div>
 {% endif %}{% empty %}<p class="muted">{% translate "No payments yet." %}</p>{% endfor %}
