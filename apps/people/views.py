@@ -308,7 +308,9 @@ def person_detail(request, pk):
 
         visits = list(person.visits.select_related("doctor", "quotation_version", "receipt")
                       .prefetch_related("items__doctor", "payments", "scan_orders"))
-        visits.sort(key=lambda v: (v.date or _date.max, v.number), reverse=True)  # newest first, planned ones on top
+        # newest first, planned ones on top; a finished visit with no date (an opening balance) is the oldest
+        visits.sort(key=lambda v: (v.date or (_date.min if v.status == v.Status.DONE else _date.max), v.number),
+                    reverse=True)
         for v in visits:
             v.money = visit_money(v)
         context["visit_summary"] = visits_summary(visits)  # the header's "still to pay": each currency apart
@@ -533,7 +535,7 @@ def patient_import(request):
     """Settings → Data → Import patients: check an Excel/CSV list, then import the rows without problems."""
     from . import importer
 
-    rows, result = None, None
+    rows, result, plan = None, None, None
     if request.method == "POST" and request.FILES.get("file"):
         upload = request.FILES["file"]
         if not upload.name.lower().endswith((".xlsx", ".csv")):
@@ -544,12 +546,13 @@ def patient_import(request):
             except Exception:  # a damaged or wrong file: say so instead of an error page
                 messages.error(request, _("This file could not be read. Save it again as .xlsx or .csv."))
             else:
+                plan = importer.plan(rows)  # before Import: what it is about to do
                 if request.POST.get("apply"):
                     result = importer.import_rows(rows)
                     messages.success(request, _("%(created)s new patients, %(matched)s already here, %(review)s to check "
                                                 "in Duplicates, %(again)s imported before.") % result)
     return render(request, "people/patient_import.html", {
-        "rows": rows, "result": result, "columns": importer.COLUMNS, "nav_active": "settings",
+        "rows": rows, "result": result, "plan": plan, "columns": importer.COLUMNS, "nav_active": "settings",
         "bad": [r for r in rows or [] if r[2]], "good": sum(1 for r in rows or [] if not r[2]),
     })
 

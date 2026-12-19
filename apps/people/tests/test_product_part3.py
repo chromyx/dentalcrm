@@ -107,7 +107,9 @@ def test_import_brings_the_old_balance_once(owner, arta):
     assert price(arta)["total"] is not None
     dea = Person.objects.get(first_name="Dea")
     assert not VisitItem.objects.filter(visit__person=dea).exists()
-    assert Note.objects.filter(person=dea, text__contains="3500.00 ALL paguar paraprakisht").count() == 1
+    from apps.finance import ledger
+
+    assert ledger.credit(dea) == {"ALL": Decimal("3500.00")}  # B2: credit as money, no longer only a note
 
 
 def test_check_only_saves_nothing(owner):

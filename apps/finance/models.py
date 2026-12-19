@@ -74,6 +74,9 @@ class Payment(ArchivableModel, SampleDataMixin, FrozenEuroMixin):
     class Status(models.TextChoices):
         PAID = "paid", pgettext_lazy("payment status", "Paid")
         EXPECTED = "expected", _("To be paid at the next visit")
+        # B2: credit the patient brought from the previous program (people.importer): the patient's credit, never
+        # money received (every count of received money reads only PAID)
+        OPENING = "opening", _("Credit from the previous program")
 
     class Method(models.TextChoices):
         CASH = "cash", _("Cash")

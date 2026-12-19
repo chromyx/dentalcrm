@@ -6,7 +6,8 @@
 <h1>{% translate "Import patients" %}</h1>
 <p class="muted">{% translate "From the program or spreadsheet the clinic used before. First row: the column names below (any order; missing columns are fine). A patient already here (same phone or email, else same name) is not added twice: only empty fields are filled in." %}</p>
 <p class="small"><code>{{ columns|join:" · " }}</code></p>
-<p class="small muted">{% translate "The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrimi, monedha." %}
+<p class="small muted">{% translate "Debt: what the patient still owed in the old program. Credit: what they paid in advance. Each currency in its own column, never converted. They show in the patient's balance, once per patient and currency (importing the list again adds nothing), and never count as this period's work, money received or doctors' pay." %}</p>
+<p class="small muted">{% translate "The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrim lek, detyrim euro, paradhënie lek, paradhënie euro." %}
   <a class="btn small" href="{% url 'people:patient_import_template' %}" download>{% translate "Download an empty Excel list" %}</a></p>
 <form method="post" enctype="multipart/form-data" class="form card">
   {% csrf_token %}
@@ -20,7 +21,15 @@
   <h2>{% blocktranslate count n=good %}{{ n }} row ready{% plural %}{{ n }} rows ready{% endblocktranslate %}{% if result %} · {% translate "imported" %}{% endif %}</h2>
   {% if bad %}
   <p>{% blocktranslate count n=bad|length %}{{ n }} row has a problem and is skipped:{% plural %}{{ n }} rows have a problem and are skipped:{% endblocktranslate %}</p>
-  <ul>{% for number, row, problems in bad %}<li>{% translate "Row" %} {{ number }} ({{ row.first_name }} {{ row.last_name }}): {{ problems|join:"; " }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if plan %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% translate "Row" %}</th><th>{% translate "Name" %}</th><th>{% if result %}{% translate "What was done" %}{% else %}{% translate "What Import will do" %}{% endif %}</th><th>{% translate "Why" %}</th><th>{% translate "Opening balance" %}</th></tr></thead>
+    <tbody>{% for p in plan %}
+      <tr><td>{{ p.number }}</td><td>{{ p.name|default:"—" }}</td><td><strong>{{ p.label }}</strong></td><td class="small">{{ p.why }}</td>
+        <td class="small">{% for o in p.opening %}{{ o.kind }}: {{ o.amount }} {{ o.currency }}{% if o.there %} ({% translate "already there: not added again" %}){% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
   {% endif %}
 </section>
 {% endif %}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 22:23+0100\n"
+"POT-Creation-Date: 2026-12-19 10:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,8 +214,8 @@ msgstr "tipo"
 
 #: apps/backups/models.py:20 apps/clinic/models.py:348
 #: apps/clinic/models.py:532 apps/documents/models.py:84
-#: apps/finance/models.py:87 apps/finance/models.py:352
-#: apps/finance/models.py:409 apps/people/models.py:325
+#: apps/finance/models.py:90 apps/finance/models.py:355
+#: apps/finance/models.py:412 apps/people/models.py:325
 #: apps/quotations/models.py:71 apps/visits/models.py:36
 #: apps/visits/models.py:241 apps/visits/models.py:289
 msgid "status"
@@ -314,7 +314,7 @@ msgstr "Non incluso nell'offerta"
 msgid "Not included unless mentioned in the offer"
 msgstr "Non incluso se non menzionato nell'offerta"
 
-#: apps/catalogue/models.py:57 apps/finance/models.py:344
+#: apps/catalogue/models.py:57 apps/finance/models.py:347
 msgid "category"
 msgstr "categoria"
 
@@ -355,10 +355,10 @@ msgid ""
 msgstr "Facoltativo. Mostrato barrato accanto al prezzo quando il preventivo mostra il risparmio."
 
 #: apps/catalogue/models.py:70 apps/clinic/forms.py:143
-#: apps/finance/forms.py:153 apps/finance/models.py:90
-#: apps/finance/models.py:348 apps/finance/models.py:408
-#: apps/finance/models.py:440 apps/finance/models.py:535
-#: apps/finance/models.py:572 apps/marketing/models.py:93
+#: apps/finance/forms.py:153 apps/finance/models.py:93
+#: apps/finance/models.py:351 apps/finance/models.py:411
+#: apps/finance/models.py:443 apps/finance/models.py:538
+#: apps/finance/models.py:575 apps/marketing/models.py:93
 #: apps/quotations/forms.py:59 apps/quotations/models.py:73
 #: apps/visits/models.py:40
 msgid "currency"
@@ -428,8 +428,8 @@ msgstr "servizi"
 msgid "name"
 msgstr "nome"
 
-#: apps/catalogue/models.py:111 apps/finance/models.py:345
-#: apps/finance/models.py:406 apps/quotations/models.py:144
+#: apps/catalogue/models.py:111 apps/finance/models.py:348
+#: apps/finance/models.py:409 apps/quotations/models.py:144
 msgid "description"
 msgstr "descrizione"
 
@@ -447,8 +447,8 @@ msgid "quantity"
 msgstr "quantità"
 
 #: apps/catalogue/models.py:131 apps/documents/models.py:44
-#: apps/finance/forms.py:155 apps/finance/models.py:94
-#: apps/finance/models.py:354 apps/quotations/forms.py:119
+#: apps/finance/forms.py:155 apps/finance/models.py:97
+#: apps/finance/models.py:357 apps/quotations/forms.py:119
 #: apps/quotations/models.py:146 apps/quotations/models.py:188
 #: apps/visits/models.py:65 templates/catalogue/package_list.html:17
 msgid "visit"
@@ -495,8 +495,8 @@ msgstr "Modulo di consenso"
 
 #: apps/catalogue/models.py:157 apps/clinic/forms.py:298
 #: apps/documents/models.py:29 apps/documents/models.py:115
-#: apps/finance/models.py:83 apps/finance/models.py:218
-#: apps/finance/models.py:318 apps/finance/views.py:290
+#: apps/finance/models.py:86 apps/finance/models.py:221
+#: apps/finance/models.py:321 apps/finance/views.py:290
 #: apps/people/models.py:272 apps/visits/models.py:311
 #: templates/finance/day_close.html:16 templates/finance/day_close.html:24
 #: templates/visits/day.html:32
@@ -734,8 +734,8 @@ msgstr "allergie"
 msgid "agrees to messages by WhatsApp"
 msgstr "accetta messaggi via WhatsApp"
 
-#: apps/clinic/forms.py:138 apps/clinic/models.py:60 apps/finance/models.py:368
-#: apps/finance/models.py:624 apps/visits/forms.py:164 apps/visits/models.py:49
+#: apps/clinic/forms.py:138 apps/clinic/models.py:60 apps/finance/models.py:371
+#: apps/finance/models.py:627 apps/visits/forms.py:164 apps/visits/models.py:49
 #: apps/visits/models.py:178 apps/visits/models.py:214
 msgid "doctor"
 msgstr "medico"
@@ -744,9 +744,9 @@ msgstr "medico"
 msgid "Choose the doctor."
 msgstr "Scegli il medico."
 
-#: apps/clinic/forms.py:141 apps/finance/models.py:91
-#: apps/finance/models.py:349 apps/finance/models.py:404
-#: apps/finance/models.py:439 apps/finance/models.py:528
+#: apps/clinic/forms.py:141 apps/finance/models.py:94
+#: apps/finance/models.py:352 apps/finance/models.py:407
+#: apps/finance/models.py:442 apps/finance/models.py:531
 #: apps/marketing/models.py:89 apps/people/forms.py:255
 #: apps/visits/models.py:37
 msgid "date"
@@ -834,7 +834,7 @@ msgid "paid now"
 msgstr "pagato ora"
 
 #: apps/clinic/forms.py:201 apps/clinic/forms.py:219 apps/finance/forms.py:154
-#: apps/finance/models.py:92 templates/finance/payment_form.html:38
+#: apps/finance/models.py:95 templates/finance/payment_form.html:38
 msgid "how they paid"
 msgstr "come ha pagato"
 
@@ -870,12 +870,12 @@ msgstr "Riga %(n)s: il prezzo deve essere un numero."
 msgid "Taxi"
 msgstr "Taxi"
 
-#: apps/clinic/forms.py:298 apps/finance/models.py:315
+#: apps/clinic/forms.py:298 apps/finance/models.py:318
 #: apps/finance/views.py:289
 msgid "Food"
 msgstr "Vitto"
 
-#: apps/clinic/forms.py:298 apps/finance/models.py:311
+#: apps/clinic/forms.py:298 apps/finance/models.py:314
 #: apps/finance/views.py:290 templates/finance/_tab.html:35
 msgid "Hotel"
 msgstr "Hotel"
@@ -1128,7 +1128,7 @@ msgstr "Accettata"
 msgid "Declined"
 msgstr "Rifiutato"
 
-#: apps/clinic/models.py:139 apps/finance/models.py:566
+#: apps/clinic/models.py:139 apps/finance/models.py:569
 msgid "Withdrawn"
 msgstr "Ritirato"
 
@@ -1144,7 +1144,7 @@ msgstr "Il link del QR funziona"
 msgid "NIVF of the fiscal invoice"
 msgstr "NIVF della fattura fiscale"
 
-#: apps/clinic/models.py:171 apps/finance/models.py:355
+#: apps/clinic/models.py:171 apps/finance/models.py:358
 #: templates/finance/_tab.html:26 templates/finance/_tab.html:48
 msgid "receipt"
 msgstr "ricevuta"
@@ -1274,14 +1274,14 @@ msgstr "ordini di scansione"
 msgid "Filed"
 msgstr "Archiviata"
 
-#: apps/clinic/models.py:368 apps/finance/models.py:471
+#: apps/clinic/models.py:368 apps/finance/models.py:474
 #: apps/people/models.py:371 templates/clinic/messages.html:18
 #: templates/clinic/scans.html:10 templates/clinic/to_check.html:7
 #: templates/finance/bills_received.html:10
 msgid "To check"
 msgstr "Da controllare"
 
-#: apps/clinic/models.py:369 apps/finance/models.py:472
+#: apps/clinic/models.py:369 apps/finance/models.py:475
 #: apps/people/models.py:373 templates/clinic/scans.html:19
 #: templates/finance/bills_received.html:20 templates/people/duplicates.html:16
 msgid "Set aside"
@@ -1345,7 +1345,7 @@ msgid ""
 "code."
 msgstr "Un file è incompleto o danneggiato: chiedi al laboratorio di inviarlo di nuovo con lo stesso codice."
 
-#: apps/clinic/models.py:386 apps/finance/models.py:487
+#: apps/clinic/models.py:386 apps/finance/models.py:490
 msgid "The same e-mail came again with other attachments."
 msgstr "Lo stesso e-mail è arrivato di nuovo con altri allegati."
 
@@ -1504,7 +1504,7 @@ msgstr "In invio"
 msgid "Accepted by the provider"
 msgstr "Accettato dal fornitore"
 
-#: apps/clinic/models.py:503 apps/finance/models.py:341
+#: apps/clinic/models.py:503 apps/finance/models.py:344
 msgid "Delivered"
 msgstr "Consegnato"
 
@@ -1770,7 +1770,7 @@ msgid "The amount paid is more than what is left to pay (%(total)s)."
 msgstr "L'importo pagato supera quanto resta da pagare (%(total)s)."
 
 #: apps/clinic/services.py:202 apps/clinic/services.py:296
-#: apps/clinic/views.py:389 apps/finance/ledger.py:343
+#: apps/clinic/views.py:389 apps/finance/ledger.py:346
 #: apps/finance/views.py:386
 msgid ""
 "Something changed after the check. Look at the new check and save again."
@@ -1781,7 +1781,7 @@ msgstr "Qualcosa è cambiato dopo il controllo. Guarda il nuovo controllo e salv
 msgid "Pays the rest: %(amount)s"
 msgstr "Paga il resto: %(amount)s"
 
-#: apps/clinic/services.py:222 apps/finance/models.py:139
+#: apps/clinic/services.py:222 apps/finance/models.py:142
 msgid "That day is closed: its payments can no longer change."
 msgstr "Quel giorno è chiuso: i suoi pagamenti non possono più cambiare."
 
@@ -1834,7 +1834,7 @@ msgid ""
 "the page and try again."
 msgstr "Questo modulo è già stato inviato con altri dati, oppure non è aggiornato. Aggiorna la pagina e riprova."
 
-#: apps/clinic/services.py:298 apps/finance/ledger.py:345
+#: apps/clinic/services.py:298 apps/finance/ledger.py:348
 #: templates/clinic/_payment_check.html:12
 #: templates/finance/payment_new.html:25
 msgid ""
@@ -2017,7 +2017,7 @@ msgstr "Paziente già in attesa per questo medico."
 msgid "Check patient confirmation and slot availability."
 msgstr "Verifica la conferma del paziente e la disponibilità."
 
-#: apps/core/clinic_setup.py:29 apps/finance/models.py:331
+#: apps/core/clinic_setup.py:29 apps/finance/models.py:334
 #: templates/core/clinics.html:64 templates/core/settings.html:140
 #: templates/core/settings.html:141
 msgid "Clinic"
@@ -2494,13 +2494,13 @@ msgstr "colore"
 msgid "lek per 1 euro"
 msgstr "lek per 1 euro"
 
-#: apps/core/models.py:210 apps/finance/models.py:625
+#: apps/core/models.py:210 apps/finance/models.py:628
 msgid "valid from"
 msgstr "valido dal"
 
 #: apps/core/models.py:211 apps/core/models.py:241 apps/finance/forms.py:160
-#: apps/finance/forms.py:195 apps/finance/models.py:100
-#: apps/finance/models.py:536 apps/finance/models.py:641
+#: apps/finance/forms.py:195 apps/finance/models.py:103
+#: apps/finance/models.py:539 apps/finance/models.py:644
 #: apps/marketing/models.py:98 apps/people/forms.py:53
 #: apps/people/models.py:202 apps/people/models.py:209
 #: apps/visits/models.py:182 apps/visits/models.py:242
@@ -3124,7 +3124,7 @@ msgstr "data della foto o del documento"
 msgid "Filled in from the camera when the photo has it."
 msgstr "Compilata dalla fotocamera quando la foto la contiene."
 
-#: apps/documents/models.py:45 apps/finance/models.py:357
+#: apps/documents/models.py:45 apps/finance/models.py:360
 #: apps/people/forms.py:152 apps/people/models.py:180 apps/people/models.py:210
 msgid "notes"
 msgstr "note"
@@ -3149,9 +3149,10 @@ msgstr "Letto"
 msgid "Approved"
 msgstr "Approvato"
 
-#: apps/documents/models.py:82 templates/documents/paper_files.html:24
+#: apps/documents/models.py:82 apps/people/importer.py:262
+#: templates/documents/paper_files.html:24
 msgid "Skipped"
-msgstr "Saltato"
+msgstr "Saltata"
 
 #: apps/documents/models.py:85
 msgid "loose photos"
@@ -3191,8 +3192,8 @@ msgstr "cartella cartacea"
 msgid "paper files"
 msgstr "cartelle cartacee"
 
-#: apps/documents/models.py:113 apps/finance/models.py:80
-#: apps/finance/models.py:216 templates/finance/day_close.html:16
+#: apps/documents/models.py:113 apps/finance/models.py:83
+#: apps/finance/models.py:219 templates/finance/day_close.html:16
 #: templates/finance/day_close.html:24
 msgid "Card"
 msgstr "Carta"
@@ -3390,7 +3391,7 @@ msgid "This link was already saved."
 msgstr "Questo link era già salvato."
 
 #: apps/documents/views.py:106 apps/finance/views.py:302
-#: apps/finance/views.py:460 apps/finance/views.py:561 apps/people/views.py:456
+#: apps/finance/views.py:460 apps/finance/views.py:561 apps/people/views.py:458
 #: apps/visits/views.py:108
 msgid "Restored."
 msgstr "Ripristinato."
@@ -3585,13 +3586,13 @@ msgstr "Il paziente ha pagato direttamente il fornitore: niente da aggiungere al
 msgid "Write the price for the patient."
 msgstr "Scrivi il prezzo per il paziente."
 
-#: apps/finance/forms.py:135 apps/finance/models.py:677
+#: apps/finance/forms.py:135 apps/finance/models.py:680
 msgid "Lek amounts are whole numbers."
 msgstr "Gli importi in lek sono numeri interi."
 
-#: apps/finance/forms.py:151 apps/finance/models.py:89
-#: apps/finance/models.py:347 apps/finance/models.py:407
-#: apps/finance/models.py:534 apps/finance/models.py:571
+#: apps/finance/forms.py:151 apps/finance/models.py:92
+#: apps/finance/models.py:350 apps/finance/models.py:410
+#: apps/finance/models.py:537 apps/finance/models.py:574
 #: apps/quotations/forms.py:151 apps/quotations/models.py:172
 #: apps/visits/models.py:215
 msgid "amount"
@@ -3612,7 +3613,7 @@ msgstr "Solo se la visita è in un'altra valuta. Scritto e confermato, mai indov
 msgid "To be paid at the next visit"
 msgstr "Da pagare alla prossima visita"
 
-#: apps/finance/forms.py:227 apps/finance/models.py:614
+#: apps/finance/forms.py:227 apps/finance/models.py:617
 #: templates/finance/doctors.html:85 templates/finance/my_money.html:74
 #: templates/finance/statement_pdf.html:42
 msgid "The clinic"
@@ -3698,7 +3699,7 @@ msgid ""
 "instead. Nothing was saved."
 msgstr "Riga %(n)s: un costo con riferimento %(ref)s è già registrato: collegalo invece. Non è stato salvato nulla."
 
-#: apps/finance/lab_bill.py:179 apps/finance/models.py:314
+#: apps/finance/lab_bill.py:179 apps/finance/models.py:317
 #: apps/finance/views.py:288 templates/finance/lab_bill.html:24
 msgid "Dental lab"
 msgstr "Laboratorio odontotecnico"
@@ -3730,113 +3731,113 @@ msgstr "La riga %(n)s dice %(line)s ma il costo è %(cost)s: correggi prima uno 
 msgid "Choose how the bill was paid."
 msgstr "Scegli come è stata pagata la fattura."
 
-#: apps/finance/ledger.py:279
+#: apps/finance/ledger.py:282
 msgid "The amount must be more than 0."
 msgstr "L'importo deve essere maggiore di 0."
 
-#: apps/finance/ledger.py:286
+#: apps/finance/ledger.py:289
 msgid "That visit belongs to another patient."
 msgstr "Quella visita è di un altro paziente."
 
-#: apps/finance/ledger.py:297
+#: apps/finance/ledger.py:300
 msgid "The rate must be more than 0."
 msgstr "Il cambio deve essere maggiore di 0."
 
-#: apps/finance/ledger.py:340
+#: apps/finance/ledger.py:343
 #, python-format
 msgid "Type the rate for %(from)s → %(to)s and confirm it."
 msgstr "Scrivi il cambio %(from)s → %(to)s e confermalo."
 
-#: apps/finance/ledger.py:377
+#: apps/finance/ledger.py:380
 msgid "Only a payment can be marked paid here."
 msgstr "Qui si può segnare come pagato solo un pagamento."
 
-#: apps/finance/ledger.py:381
+#: apps/finance/ledger.py:384
 msgid ""
 "The visit is in another currency: take it as a new payment and type the rate."
 msgstr "La visita è in un'altra valuta: registralo come nuovo pagamento e scrivi il cambio."
 
-#: apps/finance/ledger.py:435
+#: apps/finance/ledger.py:438
 msgid "Only an administrator can give credit back."
 msgstr "Solo un amministratore può restituire il credito."
 
-#: apps/finance/ledger.py:440
+#: apps/finance/ledger.py:443
 msgid "No more than the unused credit can be given back."
 msgstr "Non si può restituire più del credito non usato."
 
-#: apps/finance/ledger.py:442
+#: apps/finance/ledger.py:445
 msgid "Write the reason the credit is given back."
 msgstr "Scrivi il motivo per cui il credito viene restituito."
 
-#: apps/finance/ledger.py:452
+#: apps/finance/ledger.py:455
 msgid "Support needs the reason and who approved it."
 msgstr "Il supporto deve indicare il motivo e chi l'ha approvato."
 
-#: apps/finance/ledger.py:469
+#: apps/finance/ledger.py:472
 msgid "Only a received payment can be corrected."
 msgstr "Si può correggere solo un pagamento ricevuto."
 
-#: apps/finance/ledger.py:471
+#: apps/finance/ledger.py:474
 msgid "This payment was already corrected."
 msgstr "Questo pagamento è già stato corretto."
 
-#: apps/finance/ledger.py:473
+#: apps/finance/ledger.py:476
 msgid "Its credit was already used or given back: correct that first."
 msgstr "Il suo credito è già stato usato o restituito: correggi prima quello."
 
-#: apps/finance/ledger.py:478
+#: apps/finance/ledger.py:481
 #, python-format
 msgid "Correction of %(number)s"
 msgstr "Correzione di %(number)s"
 
-#: apps/finance/ledger.py:502
+#: apps/finance/ledger.py:505
 msgid "Only a payment made for a visit can be refunded after the service."
 msgstr "Dopo la prestazione si può rimborsare solo un pagamento fatto per una visita."
 
-#: apps/finance/ledger.py:505
+#: apps/finance/ledger.py:508
 msgid ""
 "This visit's price comes from a preventiv: change the preventiv instead."
 msgstr "Il prezzo di questa visita viene da un preventivo: modifica invece il preventivo."
 
-#: apps/finance/ledger.py:510
+#: apps/finance/ledger.py:513
 #, python-format
 msgid ""
 "No more than was paid for the service can be refunded (%(cap)s %(currency)s)."
 msgstr "Non si può rimborsare più di quanto pagato per la prestazione (%(cap)s %(currency)s)."
 
-#: apps/finance/ledger.py:517
+#: apps/finance/ledger.py:520
 #, python-format
 msgid "Refund of %(number)s"
 msgstr "Rimborso di %(number)s"
 
-#: apps/finance/ledger.py:583
+#: apps/finance/ledger.py:586
 msgid "A day can be closed only once it has come."
 msgstr "Un giorno si chiude solo quando è arrivato."
 
-#: apps/finance/ledger.py:585 apps/finance/ledger.py:629
+#: apps/finance/ledger.py:588 apps/finance/ledger.py:632
 msgid "This day is already closed."
 msgstr "Questo giorno è già chiuso."
 
-#: apps/finance/ledger.py:588
+#: apps/finance/ledger.py:591
 #, python-format
 msgid "A later day (%(day)s) is already closed: days are closed in order."
 msgstr "Un giorno successivo (%(day)s) è già chiuso: i giorni si chiudono in ordine."
 
-#: apps/finance/ledger.py:595
+#: apps/finance/ledger.py:598
 msgid "Invalid date."
 msgstr "Data non valida."
 
-#: apps/finance/ledger.py:598 apps/finance/ledger.py:605
+#: apps/finance/ledger.py:601 apps/finance/ledger.py:608
 #, python-format
 msgid "Close %(day)s first: it has cash that is not in any close yet."
 msgstr "Chiudi prima il %(day)s: ha contanti che non sono ancora in nessuna chiusura."
 
-#: apps/finance/ledger.py:613
+#: apps/finance/ledger.py:616
 #, python-format
 msgid "Count the cash in %(currency)s."
 msgstr "Conta il contante in %(currency)s."
 
-#: apps/finance/ledger.py:618
+#: apps/finance/ledger.py:621
 msgid "Write the reason for the difference."
 msgstr "Scrivi il motivo della differenza."
 
@@ -3875,66 +3876,70 @@ msgid "Paid"
 msgstr "Pagato"
 
 #: apps/finance/models.py:79
+msgid "Credit from the previous program"
+msgstr "Credito dal programma precedente"
+
+#: apps/finance/models.py:82
 msgid "Cash"
 msgstr "Contanti"
 
-#: apps/finance/models.py:81 apps/finance/models.py:217
+#: apps/finance/models.py:84 apps/finance/models.py:220
 msgid "Bank transfer"
 msgstr "Bonifico"
 
-#: apps/finance/models.py:82
+#: apps/finance/models.py:85
 msgid "Financing partner"
 msgstr "Finanziamento"
 
-#: apps/finance/models.py:86 apps/finance/models.py:405
+#: apps/finance/models.py:89 apps/finance/models.py:408
 #: apps/people/models.py:321
 msgid "type"
 msgstr "tipo"
 
-#: apps/finance/models.py:88
+#: apps/finance/models.py:91
 msgid ""
 "“To be paid at the next visit” is not counted as paid until you mark it paid."
 msgstr "“Da pagare alla prossima visita” non viene contato come pagato finché non lo segni come pagato."
 
-#: apps/finance/models.py:120
+#: apps/finance/models.py:123
 msgid "payment"
 msgstr "pagamento"
 
-#: apps/finance/models.py:121
+#: apps/finance/models.py:124
 msgid "payments"
 msgstr "pagamenti"
 
-#: apps/finance/models.py:215
+#: apps/finance/models.py:218
 msgid "Cash from the drawer"
 msgstr "Contanti dalla cassa"
 
-#: apps/finance/models.py:226
+#: apps/finance/models.py:229
 msgid "paid with"
 msgstr "pagato con"
 
-#: apps/finance/models.py:227
+#: apps/finance/models.py:230
 msgid ""
 "Only “Cash from the drawer” is taken out of the day's cash. Leave empty if "
 "not known."
 msgstr "Solo “Contanti dalla cassa” esce dalla cassa del giorno. Lascia vuoto se non lo sai."
 
-#: apps/finance/models.py:229
+#: apps/finance/models.py:232
 #: apps/people/management/commands/import_paper_cards.py:99
 #: templates/finance/_tab.html:48
 msgid "paid on"
 msgstr "pagato il"
 
-#: apps/finance/models.py:230
+#: apps/finance/models.py:233
 msgid "due date"
 msgstr "scadenza"
 
-#: apps/finance/models.py:257
+#: apps/finance/models.py:260
 msgid ""
 "That day is closed: its cash can no longer change. Record the correction on "
 "an open day."
 msgstr "Quel giorno è chiuso: la sua cassa non può più cambiare. Registra la correzione in un giorno aperto."
 
-#: apps/finance/models.py:271
+#: apps/finance/models.py:274
 #, python-format
 msgid ""
 "This cost is on the supplier's bill %(bill)s: its amount, currency, "
@@ -3942,58 +3947,58 @@ msgid ""
 "archived. Only whether and when it was paid can change."
 msgstr "Questo costo è sulla fattura del fornitore %(bill)s: importo, valuta, fornitore, riferimento e tipo restano come riconciliati, e non si annulla né si archivia. Cambiano solo se e quando è stato pagato."
 
-#: apps/finance/models.py:309
+#: apps/finance/models.py:312
 msgid "Lead / advertising cost"
 msgstr "Costo contatto / pubblicità"
 
-#: apps/finance/models.py:310 templates/finance/_tab.html:34
+#: apps/finance/models.py:313 templates/finance/_tab.html:34
 msgid "Flight"
 msgstr "Volo"
 
-#: apps/finance/models.py:312 apps/finance/views.py:290
+#: apps/finance/models.py:315 apps/finance/views.py:290
 msgid "Transfer / taxi"
 msgstr "Transfer / taxi"
 
-#: apps/finance/models.py:313 apps/finance/views.py:289
+#: apps/finance/models.py:316 apps/finance/views.py:289
 msgid "X-ray / scan"
 msgstr "Radiografia / scansione"
 
-#: apps/finance/models.py:316 apps/finance/views.py:289
+#: apps/finance/models.py:319 apps/finance/views.py:289
 msgid "Medicines"
 msgstr "Farmaci"
 
-#: apps/finance/models.py:317 apps/finance/views.py:289
+#: apps/finance/models.py:320 apps/finance/views.py:289
 msgid "Materials"
 msgstr "Materiali"
 
-#: apps/finance/models.py:321
+#: apps/finance/models.py:324
 msgid "Getting the patient"
 msgstr "Acquisizione del paziente"
 
-#: apps/finance/models.py:322
+#: apps/finance/models.py:325
 msgid "Travel and stay"
 msgstr "Viaggio e soggiorno"
 
-#: apps/finance/models.py:323
+#: apps/finance/models.py:326
 msgid "Clinic and other"
 msgstr "Clinica e altro"
 
-#: apps/finance/models.py:326
+#: apps/finance/models.py:329
 msgctxt "expense status"
 msgid "Planned"
 msgstr "Prevista"
 
-#: apps/finance/models.py:327
+#: apps/finance/models.py:330
 msgctxt "expense status"
 msgid "Paid"
 msgstr "Pagata"
 
-#: apps/finance/models.py:328
+#: apps/finance/models.py:331
 msgctxt "expense status"
 msgid "Cancelled"
 msgstr "Annullata"
 
-#: apps/finance/models.py:332 templates/clinic/_payment_check.html:6
+#: apps/finance/models.py:335 templates/clinic/_payment_check.html:6
 #: templates/clinic/_receipt_body.html:16 templates/clinic/invoice_pdf.html:31
 #: templates/clinic/receipt_80mm.html:46
 #: templates/documents/consent_pdf.html:28
@@ -4009,366 +4014,366 @@ msgstr "Annullata"
 msgid "Patient"
 msgstr "Paziente"
 
-#: apps/finance/models.py:339
+#: apps/finance/models.py:342
 msgid "Ordered"
 msgstr "Ordinato"
 
-#: apps/finance/models.py:340 apps/marketing/lead_excel.py:60
+#: apps/finance/models.py:343 apps/marketing/lead_excel.py:60
 #: apps/people/models.py:159 apps/people/models.py:222
 msgid "Arrived"
 msgstr "Arrivato"
 
-#: apps/finance/models.py:346
+#: apps/finance/models.py:349
 msgid "e.g. Ryanair BGY–TIA 12.11, Hotel Rogner 3 nights"
 msgstr "es. Ryanair BGY–TIA 12.11, Hotel Rogner 3 notti"
 
-#: apps/finance/models.py:350 apps/finance/models.py:532
+#: apps/finance/models.py:353 apps/finance/models.py:535
 #: templates/finance/_tab.html:48
 msgid "paid by"
 msgstr "pagato da"
 
-#: apps/finance/models.py:351 apps/finance/models.py:410
-#: apps/finance/models.py:436
+#: apps/finance/models.py:354 apps/finance/models.py:413
+#: apps/finance/models.py:439
 msgid "supplier"
 msgstr "fornitore"
 
-#: apps/finance/models.py:356 apps/finance/models.py:413
+#: apps/finance/models.py:359 apps/finance/models.py:416
 msgid "Photo or PDF, up to 15 MB."
 msgstr "Foto o PDF, fino a 15 MB."
 
-#: apps/finance/models.py:359
+#: apps/finance/models.py:362
 msgid "trip"
 msgstr "viaggio"
 
-#: apps/finance/models.py:360
+#: apps/finance/models.py:363
 msgid "Arrival at the clinic"
 msgstr "Arrivo in clinica"
 
-#: apps/finance/models.py:360
+#: apps/finance/models.py:363
 msgid "Going home"
 msgstr "Ritorno a casa"
 
-#: apps/finance/models.py:361
+#: apps/finance/models.py:364
 msgid "departs / check-in / pickup"
 msgstr "partenza / check-in / ritiro"
 
-#: apps/finance/models.py:362
+#: apps/finance/models.py:365
 msgid "lands / check-out"
 msgstr "atterraggio / check-out"
 
-#: apps/finance/models.py:363
+#: apps/finance/models.py:366
 msgid "route or place"
 msgstr "tratta o luogo"
 
-#: apps/finance/models.py:363
+#: apps/finance/models.py:366
 msgid "e.g. BGY → TIA, Hotel Rogner"
 msgstr "es. BGY → TIA, Hotel Rogner"
 
-#: apps/finance/models.py:364 apps/finance/models.py:411
+#: apps/finance/models.py:367 apps/finance/models.py:414
 #: apps/quotations/models.py:22
 msgid "reference"
 msgstr "riferimento"
 
-#: apps/finance/models.py:365
+#: apps/finance/models.py:368
 msgid "e.g. flight FR1234, booking code or the lab's job number"
 msgstr "es. volo FR1234, codice di prenotazione o numero del lavoro del laboratorio"
 
-#: apps/finance/models.py:369
+#: apps/finance/models.py:372
 msgid "job"
 msgstr "lavoro"
 
-#: apps/finance/models.py:380
+#: apps/finance/models.py:383
 msgid "expense"
 msgstr "spesa"
 
-#: apps/finance/models.py:381
+#: apps/finance/models.py:384
 msgid "expenses"
 msgstr "spese"
 
-#: apps/finance/models.py:405
+#: apps/finance/models.py:408
 msgid "e.g. Water, Electricity, Implants. Type a new one if it is missing."
 msgstr "per es. Acqua, Elettricità, Impianti. Scrivine uno nuovo se manca."
 
-#: apps/finance/models.py:411
+#: apps/finance/models.py:414
 msgid "e.g. the lab's job number"
 msgstr "es. il numero del lavoro del laboratorio"
 
-#: apps/finance/models.py:412 apps/finance/models.py:442
+#: apps/finance/models.py:415 apps/finance/models.py:445
 msgid "bill"
 msgstr "fattura"
 
-#: apps/finance/models.py:421
+#: apps/finance/models.py:424
 msgid "clinic cost"
 msgstr "costo della clinica"
 
-#: apps/finance/models.py:422
+#: apps/finance/models.py:425
 msgid "clinic costs"
 msgstr "costi della clinica"
 
-#: apps/finance/models.py:438
+#: apps/finance/models.py:441
 msgid "invoice number"
 msgstr "numero fattura"
 
-#: apps/finance/models.py:441
+#: apps/finance/models.py:444
 msgid "bill total"
 msgstr "totale fattura"
 
-#: apps/finance/models.py:452
+#: apps/finance/models.py:455
 msgid "supplier invoice"
 msgstr "fattura del fornitore"
 
-#: apps/finance/models.py:453
+#: apps/finance/models.py:456
 msgid "supplier invoices"
 msgstr "fatture dei fornitori"
 
-#: apps/finance/models.py:469
+#: apps/finance/models.py:472
 msgid "Saved"
 msgstr "Salvata"
 
-#: apps/finance/models.py:470
+#: apps/finance/models.py:473
 msgid "Already saved"
 msgstr "Già salvata"
 
-#: apps/finance/models.py:475
+#: apps/finance/models.py:478
 msgid "Not from the configured supplier source."
 msgstr "Non proviene dalla fonte del fornitore configurata."
 
-#: apps/finance/models.py:476
+#: apps/finance/models.py:479
 msgid "Not one readable PDF bill."
 msgstr "Non è una sola fattura PDF leggibile."
 
-#: apps/finance/models.py:477
+#: apps/finance/models.py:480
 msgid "The bill does not name the configured supplier."
 msgstr "La fattura non riporta il fornitore configurato."
 
-#: apps/finance/models.py:478
+#: apps/finance/models.py:481
 msgid "The bill is not addressed to this clinic (name or NIPT)."
 msgstr "La fattura non è intestata a questa clinica (nome o NIPT)."
 
-#: apps/finance/models.py:479
+#: apps/finance/models.py:482
 msgid "The bill's number, date or total could not be read."
 msgstr "Non è stato possibile leggere numero, data o totale della fattura."
 
-#: apps/finance/models.py:480
+#: apps/finance/models.py:483
 msgid "A line of the bill could not be read."
 msgstr "Una riga della fattura non è leggibile."
 
-#: apps/finance/models.py:481
+#: apps/finance/models.py:484
 msgid "The currency is not clear."
 msgstr "La valuta non è chiara."
 
-#: apps/finance/models.py:482
+#: apps/finance/models.py:485
 msgid "The lines do not add up to the bill's total."
 msgstr "Le righe non corrispondono al totale della fattura."
 
-#: apps/finance/models.py:483
+#: apps/finance/models.py:486
 msgid "A line has no job reference."
 msgstr "Una riga non ha il riferimento del lavoro."
 
-#: apps/finance/models.py:484
+#: apps/finance/models.py:487
 msgid "A line does not match exactly one cost."
 msgstr "Una riga non corrisponde esattamente a un solo costo."
 
-#: apps/finance/models.py:485
+#: apps/finance/models.py:488
 msgid "A job reference is already on another bill."
 msgstr "Un riferimento di lavoro è già su un'altra fattura."
 
-#: apps/finance/models.py:486
+#: apps/finance/models.py:489
 msgid "This bill number was already received with other contents."
 msgstr "Questo numero di fattura è già stato ricevuto con altri contenuti."
 
-#: apps/finance/models.py:488
+#: apps/finance/models.py:491
 msgid "The e-mail has no Message-ID: check it before it is saved."
 msgstr "L'e-mail non ha Message-ID: controllala prima di salvarla."
 
-#: apps/finance/models.py:489
+#: apps/finance/models.py:492
 msgid "The bill could not be saved as it is."
 msgstr "La fattura non può essere salvata così com'è."
 
-#: apps/finance/models.py:513
+#: apps/finance/models.py:516
 msgid "lab bill received"
 msgstr "fattura del laboratorio ricevuta"
 
-#: apps/finance/models.py:514
+#: apps/finance/models.py:517
 msgid "lab bills received"
 msgstr "fatture del laboratorio ricevute"
 
-#: apps/finance/models.py:530
+#: apps/finance/models.py:533
 msgid "paid to"
 msgstr "pagato a"
 
-#: apps/finance/models.py:533
+#: apps/finance/models.py:536
 msgid "Empty: the clinic paid. A doctor: one doctor paid another."
 msgstr "Vuoto: ha pagato la clinica. Un medico: un medico ha pagato un altro."
 
-#: apps/finance/models.py:541
+#: apps/finance/models.py:544
 msgid "payment to a doctor"
 msgstr "pagamento a un medico"
 
-#: apps/finance/models.py:542
+#: apps/finance/models.py:545
 msgid "payments to doctors"
 msgstr "pagamenti ai medici"
 
-#: apps/finance/models.py:546
+#: apps/finance/models.py:549
 msgid "A doctor cannot pay themselves."
 msgstr "Un medico non può pagare se stesso."
 
-#: apps/finance/models.py:554
+#: apps/finance/models.py:557
 msgid ""
 "This payment was confirmed between doctors: only support can correct it."
 msgstr "Questo pagamento è stato confermato tra medici: solo l'assistenza può correggerlo."
 
-#: apps/finance/models.py:564
+#: apps/finance/models.py:567
 msgid "Waiting for confirmation"
 msgstr "In attesa di conferma"
 
-#: apps/finance/models.py:565
+#: apps/finance/models.py:568
 msgid "Confirmed"
 msgstr "Confermato"
 
-#: apps/finance/models.py:567
+#: apps/finance/models.py:570
 msgid "Rejected"
 msgstr "Rifiutato"
 
-#: apps/finance/models.py:602
+#: apps/finance/models.py:605
 msgid "Their own work minus its costs"
 msgstr "Il proprio lavoro meno i suoi costi"
 
-#: apps/finance/models.py:603
+#: apps/finance/models.py:606
 msgid "Percentage of the work"
 msgstr "Percentuale del lavoro"
 
-#: apps/finance/models.py:604
+#: apps/finance/models.py:607
 msgid "Fixed monthly amount plus percentage"
 msgstr "Importo mensile fisso più percentuale"
 
-#: apps/finance/models.py:605
+#: apps/finance/models.py:608
 msgid "Fixed monthly salary only"
 msgstr "Solo stipendio mensile fisso"
 
-#: apps/finance/models.py:606
+#: apps/finance/models.py:609
 msgid "All of their own patients' work"
 msgstr "Tutto il lavoro sui propri pazienti"
 
-#: apps/finance/models.py:609
+#: apps/finance/models.py:612
 msgid "When the treatment is fully paid"
 msgstr "Quando il trattamento è pagato per intero"
 
-#: apps/finance/models.py:610
+#: apps/finance/models.py:613
 msgid "With each payment, in proportion"
 msgstr "A ogni pagamento, in proporzione"
 
-#: apps/finance/models.py:613
+#: apps/finance/models.py:616
 msgid "The doctor who did the work"
 msgstr "Il medico che ha fatto il lavoro"
 
-#: apps/finance/models.py:617
+#: apps/finance/models.py:620
 msgid "What the patient paid for the work"
 msgstr "Quanto il paziente ha pagato per il lavoro"
 
-#: apps/finance/models.py:618
+#: apps/finance/models.py:621
 msgid "The working doctor's pay for it"
 msgstr "Il compenso del medico che l'ha fatto"
 
-#: apps/finance/models.py:625
+#: apps/finance/models.py:628
 msgid "Treatments done on or after this day follow it."
 msgstr "I trattamenti fatti da questo giorno in poi la seguono."
 
-#: apps/finance/models.py:626
+#: apps/finance/models.py:629
 msgid "pay method"
 msgstr "modalità di compenso"
 
-#: apps/finance/models.py:627
+#: apps/finance/models.py:630
 msgid "Own patients' work (%)"
 msgstr "Lavoro sui propri pazienti (%)"
 
-#: apps/finance/models.py:628
+#: apps/finance/models.py:631
 msgid "Other doctors' patients' work (%)"
 msgstr "Lavoro sui pazienti di altri medici (%)"
 
-#: apps/finance/models.py:629
+#: apps/finance/models.py:632
 msgid "Empty: not agreed. That work is shown for review and earns nothing."
 msgstr "Vuoto: non concordato. Quel lavoro è segnalato da verificare e non frutta nulla."
 
-#: apps/finance/models.py:630
+#: apps/finance/models.py:633
 msgid "fixed amount per month"
 msgstr "importo fisso al mese"
 
-#: apps/finance/models.py:632
+#: apps/finance/models.py:635
 msgid "currency of the fixed amount"
 msgstr "valuta dell'importo fisso"
 
-#: apps/finance/models.py:634
+#: apps/finance/models.py:637
 msgid "pay is due"
 msgstr "il compenso è dovuto"
 
-#: apps/finance/models.py:635
+#: apps/finance/models.py:638
 msgid "take the lab cost off the work first"
 msgstr "togli prima il costo del laboratorio dal lavoro"
 
-#: apps/finance/models.py:636
+#: apps/finance/models.py:639
 msgid "referral (%)"
 msgstr "segnalazione (%)"
 
-#: apps/finance/models.py:637
+#: apps/finance/models.py:640
 msgid ""
 "Optional: for work on another doctor's patient, that doctor gets this "
 "percentage of the basis below, paid by the payer below."
 msgstr "Facoltativo: per il lavoro sul paziente di un altro medico, quel medico riceve questa percentuale della base qui sotto, pagata da chi è indicato qui sotto."
 
-#: apps/finance/models.py:639
+#: apps/finance/models.py:642
 msgid "referral paid by"
 msgstr "segnalazione pagata da"
 
-#: apps/finance/models.py:640
+#: apps/finance/models.py:643
 msgid "referral counted on"
 msgstr "segnalazione calcolata su"
 
-#: apps/finance/models.py:646
+#: apps/finance/models.py:649
 msgid "doctor agreement"
 msgstr "accordo del medico"
 
-#: apps/finance/models.py:647
+#: apps/finance/models.py:650
 msgid "doctor agreements"
 msgstr "accordi dei medici"
 
-#: apps/finance/models.py:670 apps/finance/models.py:673
-#: apps/finance/models.py:675
+#: apps/finance/models.py:673 apps/finance/models.py:676
+#: apps/finance/models.py:678
 msgid "Required for this pay method."
 msgstr "Obbligatorio per questa modalità di compenso."
 
-#: apps/finance/models.py:679
+#: apps/finance/models.py:682
 msgid "Only for a wage."
 msgstr "Solo per uno stipendio."
 
-#: apps/finance/models.py:682
+#: apps/finance/models.py:685
 msgid ""
 "A referral needs all three: the percentage, who pays it and what it is "
 "counted on."
 msgstr "Una segnalazione richiede tutti e tre: la percentuale, chi la paga e su cosa si calcola."
 
-#: apps/finance/models.py:686
+#: apps/finance/models.py:689
 #, python-format
 msgid "%(day)s is closed: new terms start after it."
 msgstr "%(day)s è chiuso: le nuove condizioni iniziano dopo."
 
-#: apps/finance/models.py:716
+#: apps/finance/models.py:719
 msgid "day"
 msgstr "giorno"
 
-#: apps/finance/models.py:720
+#: apps/finance/models.py:723
 msgid "reason for a difference"
 msgstr "motivo di una differenza"
 
-#: apps/finance/models.py:726
+#: apps/finance/models.py:729
 msgid "day close"
 msgstr "chiusura del giorno"
 
-#: apps/finance/models.py:727
+#: apps/finance/models.py:730
 msgid "day closes"
 msgstr "chiusure del giorno"
 
-#: apps/finance/models.py:734 apps/finance/models.py:738
+#: apps/finance/models.py:737 apps/finance/models.py:741
 msgid "A closed day is never changed."
 msgstr "Un giorno chiuso non si modifica mai."
 
@@ -5310,7 +5315,61 @@ msgstr "Indica perché il contatto è stato perso."
 msgid "A call needs a time."
 msgstr "Una chiamata ha bisogno di un orario."
 
-#: apps/people/importer.py:230
+#: apps/people/importer.py:261 apps/people/models.py:369
+#: apps/people/views.py:216 templates/base.html:101 templates/base.html:102
+#: templates/clinic/home.html:9 templates/clinic/patient_new.html:3
+#: templates/clinic/patient_new.html:4 templates/clinic/patient_new.html:7
+#: templates/clinic/receipt.html:21 templates/people/duplicates.html:15
+#: templates/people/patient_list.html:9
+msgid "New patient"
+msgstr "Nuovo paziente"
+
+#: apps/people/importer.py:261
+msgid "Fill in a patient already here"
+msgstr "Completa un paziente già presente"
+
+#: apps/people/importer.py:262
+msgid "Waits in Duplicates"
+msgstr "Attende in Duplicati"
+
+#: apps/people/importer.py:263
+msgid "the same phone as a patient already here (a family phone?)"
+msgstr "lo stesso telefono di un paziente già presente (un telefono di famiglia?)"
+
+#: apps/people/importer.py:264
+msgid "the same e-mail as a patient already here"
+msgstr "la stessa e-mail di un paziente già presente"
+
+#: apps/people/importer.py:265
+msgid ""
+"the same name as a patient already here, and no date of birth or e-mail that "
+"tells them apart"
+msgstr "lo stesso nome di un paziente già presente, senza data di nascita o e-mail per distinguerli"
+
+#: apps/people/importer.py:266
+msgid "Opening debt"
+msgstr "Debito iniziale"
+
+#: apps/people/importer.py:266
+msgid "Opening credit"
+msgstr "Credito iniziale"
+
+#: apps/people/importer.py:275
+msgid "imported before: nothing changes"
+msgstr "già importata: non cambia nulla"
+
+#: apps/people/importer.py:279
+#, python-format
+msgid ""
+"the same patient as %(name)s (name and date of birth or e-mail): only empty "
+"fields are filled in"
+msgstr "lo stesso paziente di %(name)s (nome e data di nascita o e-mail): si completano solo i campi vuoti"
+
+#: apps/people/importer.py:284
+msgid "nobody here has this phone, e-mail or name"
+msgstr "nessuno qui ha questo telefono, e-mail o nome"
+
+#: apps/people/importer.py:316
 msgid "Choose one of the patients shown."
 msgstr "Scegli uno dei pazienti mostrati."
 
@@ -5697,14 +5756,6 @@ msgid_plural "%(n)s days late"
 msgstr[0] "%(n)s giorno di ritardo"
 msgstr[1] "%(n)s giorni di ritardo"
 
-#: apps/people/models.py:369 apps/people/views.py:216 templates/base.html:101
-#: templates/base.html:102 templates/clinic/home.html:9
-#: templates/clinic/patient_new.html:3 templates/clinic/patient_new.html:4
-#: templates/clinic/patient_new.html:7 templates/clinic/receipt.html:21
-#: templates/people/duplicates.html:15 templates/people/patient_list.html:9
-msgid "New patient"
-msgstr "Nuovo paziente"
-
 #: apps/people/models.py:370
 msgid "Same patient (name and date of birth or e-mail)"
 msgstr "Stesso paziente (nome e data di nascita o e-mail)"
@@ -5730,7 +5781,7 @@ msgid ""
 "This phone number has the wrong number of digits. Check the country code."
 msgstr "Il numero ha un numero di cifre errato. Controlla il prefisso internazionale."
 
-#: apps/people/services.py:80 apps/people/views.py:408
+#: apps/people/services.py:80 apps/people/views.py:410
 msgid "This person is already a patient."
 msgstr "Questa persona è già un paziente."
 
@@ -5831,59 +5882,59 @@ msgstr "Documenti"
 msgid "Details"
 msgstr "Dati"
 
-#: apps/people/views.py:397
+#: apps/people/views.py:399
 msgid "Changes saved."
 msgstr "Modifiche salvate."
 
-#: apps/people/views.py:399
+#: apps/people/views.py:401
 #, python-format
 msgid "Edit %(name)s"
 msgstr "Modifica %(name)s"
 
-#: apps/people/views.py:415
+#: apps/people/views.py:417
 #, python-format
 msgid "%(name)s is now a patient."
 msgstr "%(name)s ora è un paziente."
 
-#: apps/people/views.py:443
+#: apps/people/views.py:445
 #, python-format
 msgid "%(name)s is a lead again."
 msgstr "%(name)s è di nuovo un contatto."
 
-#: apps/people/views.py:463
+#: apps/people/views.py:465
 #, python-format
 msgid ""
 "%(name)s archived. Nothing was deleted: Patients → Archived brings them back."
 msgstr "%(name)s archiviato. Non è stato cancellato nulla: Pazienti → Archiviati lo riporta indietro."
 
-#: apps/people/views.py:490 apps/people/views.py:502
+#: apps/people/views.py:492 apps/people/views.py:504
 msgid "Note saved."
 msgstr "Nota salvata."
 
-#: apps/people/views.py:492
+#: apps/people/views.py:494
 msgid "The note was empty, nothing saved."
 msgstr "La nota era vuota, non è stato salvato nulla."
 
-#: apps/people/views.py:521
+#: apps/people/views.py:523
 msgid "Note archived. It stays in the history."
 msgstr "Nota archiviata. Resta nella cronologia."
 
-#: apps/people/views.py:540
+#: apps/people/views.py:542
 msgid "Choose an Excel (.xlsx) or CSV file."
 msgstr "Scegli un file Excel (.xlsx) o CSV."
 
-#: apps/people/views.py:545
+#: apps/people/views.py:547
 msgid "This file could not be read. Save it again as .xlsx or .csv."
 msgstr "Impossibile leggere questo file. Salvalo di nuovo come .xlsx o .csv."
 
-#: apps/people/views.py:549
+#: apps/people/views.py:552
 #, python-format
 msgid ""
 "%(created)s new patients, %(matched)s already here, %(review)s to check in "
 "Duplicates, %(again)s imported before."
 msgstr "%(created)s nuovi pazienti, %(matched)s già presenti, %(review)s da controllare in Duplicati, %(again)s importati prima."
 
-#: apps/people/views.py:640
+#: apps/people/views.py:643
 #, python-format
 msgid "%(other)s joined into this file."
 msgstr "%(other)s unito a questa scheda."
@@ -7638,6 +7689,7 @@ msgid ""
 msgstr "Le poltrone o stanze della clinica. Un appuntamento può occuparne una; due appuntamenti previsti non condividono mai poltrona, medico o paziente nello stesso orario. Una poltrona non più usata si disattiva, non si elimina."
 
 #: templates/clinic/chairs.html:12 templates/clinic/doctors.html:14
+#: templates/people/patient_import.html:27
 msgid "Name"
 msgstr "Nome"
 
@@ -8304,7 +8356,7 @@ msgstr "Appuntamento"
 msgid "No doctors yet: add them in Settings → Doctors."
 msgstr "Ancora nessun medico: aggiungili in Impostazioni → Medici."
 
-#: templates/clinic/register.html:38
+#: templates/clinic/register.html:38 templates/people/patient_import.html:27
 msgid "What was done"
 msgstr "Cosa è stato fatto"
 
@@ -12028,53 +12080,79 @@ msgstr "Dal programma o foglio di calcolo usato prima dalla clinica. Prima riga:
 
 #: templates/people/patient_import.html:9
 msgid ""
-"The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, "
-"adresa, datëlindja, alergjitë, shënim, detyrimi, monedha."
-msgstr "Vanno bene anche gli stessi nomi in albanese: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrimi, monedha."
+"Debt: what the patient still owed in the old program. Credit: what they paid "
+"in advance. Each currency in its own column, never converted. They show in "
+"the patient's balance, once per patient and currency (importing the list "
+"again adds nothing), and never count as this period's work, money received "
+"or doctors' pay."
+msgstr "Debito: quanto il paziente doveva ancora nel vecchio programma. Credito: quanto ha pagato in anticipo. Ogni valuta nella sua colonna, mai convertita. Compaiono nel saldo del paziente, una volta per paziente e valuta (importare di nuovo la lista non aggiunge nulla), e non contano mai come lavoro, incassi o compensi dei medici del periodo."
 
 #: templates/people/patient_import.html:10
+msgid ""
+"The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, "
+"adresa, datëlindja, alergjitë, shënim, detyrim lek, detyrim euro, paradhënie "
+"lek, paradhënie euro."
+msgstr "Vanno bene anche gli stessi nomi in albanese: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrim lek, detyrim euro, paradhënie lek, paradhënie euro."
+
+#: templates/people/patient_import.html:11
 msgid "Download an empty Excel list"
 msgstr "Scarica un elenco Excel vuoto"
 
-#: templates/people/patient_import.html:13
+#: templates/people/patient_import.html:14
 msgid "Excel or CSV file"
 msgstr "File Excel o CSV"
 
-#: templates/people/patient_import.html:14
+#: templates/people/patient_import.html:15
 msgid "Check the list"
 msgstr "Controlla l'elenco"
 
-#: templates/people/patient_import.html:15
+#: templates/people/patient_import.html:16
 msgid "Import"
 msgstr "Importa"
 
-#: templates/people/patient_import.html:16
+#: templates/people/patient_import.html:17
 msgid ""
 "Check the list first: nothing is saved until you press Import (choose the "
 "file again for that)."
 msgstr "Controlla prima l'elenco: nulla viene salvato finché non premi Importa (scegli di nuovo il file per farlo)."
 
-#: templates/people/patient_import.html:20
+#: templates/people/patient_import.html:21
 #, python-format
 msgid "%(n)s row ready"
 msgid_plural "%(n)s rows ready"
 msgstr[0] "%(n)s riga pronta"
 msgstr[1] "%(n)s righe pronte"
 
-#: templates/people/patient_import.html:20
+#: templates/people/patient_import.html:21
 msgid "imported"
 msgstr "importati"
 
-#: templates/people/patient_import.html:22
+#: templates/people/patient_import.html:23
 #, python-format
 msgid "%(n)s row has a problem and is skipped:"
 msgid_plural "%(n)s rows have a problem and are skipped:"
 msgstr[0] "%(n)s riga ha un problema e viene saltata:"
 msgstr[1] "%(n)s righe hanno un problema e vengono saltate:"
 
-#: templates/people/patient_import.html:23
+#: templates/people/patient_import.html:27
 msgid "Row"
 msgstr "Riga"
+
+#: templates/people/patient_import.html:27
+msgid "What Import will do"
+msgstr "Cosa farà Importa"
+
+#: templates/people/patient_import.html:27
+msgid "Why"
+msgstr "Perché"
+
+#: templates/people/patient_import.html:27
+msgid "Opening balance"
+msgstr "Saldo iniziale"
+
+#: templates/people/patient_import.html:30
+msgid "already there: not added again"
+msgstr "già presente: non aggiunto di nuovo"
 
 #: templates/people/patient_list.html:19
 msgid "Next visit first"
@@ -13577,9 +13655,6 @@ msgstr "Archiviare questa visita? Non viene cancellato nulla e si può ripristin
 
 #~ msgid "It applies until the bank publishes its next rate."
 #~ msgstr "Vale finché la banca non pubblica il cambio successivo."
-
-#~ msgid "in advance"
-#~ msgstr "in anticipo"
 
 #~ msgid "none planned"
 #~ msgstr "nessuno pianificato"

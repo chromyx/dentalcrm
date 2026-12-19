@@ -29,7 +29,7 @@ def _new_receipt(visit):
     same second never get the same number."""
     ClinicSettings.get()
     ClinicSettings.objects.select_for_update().get(pk=1)
-    year = visit.date.year
+    year = (visit.date or timezone.localdate()).year  # an opening balance (people.importer) has no date
     seq = (Receipt.objects.filter(year=year).aggregate(m=Max("seq"))["m"] or 0) + 1
     return Receipt.objects.create(visit=visit, year=year, seq=seq)
 

@@ -26,6 +26,11 @@
       <small>{{ p.date|date:"d.m.Y" }}{% if p.visit %} · {{ p.visit.label }}{% endif %}{% if p.note %} · {{ p.note }}{% endif %}{% if p.currency != "EUR" and p.amount_eur %} · ≈ {% money p.amount_eur "EUR" %}{% endif %} · <a href="{% url 'finance:payment_receipt' p.pk %}">{% translate "receipt" %}</a>{% if user.is_superuser and not p.is_negative %} · <a href="{% url 'finance:payment_edit' p.pk %}">{% translate "Change or remove" %}</a>{% endif %}</small></div>
     <div class="m-amount{% if p.is_negative %} neg{% else %} pos{% endif %}">{% if p.is_negative %}−{% endif %}{% money p.amount p.currency %}</div>
   </div>
+{% elif p.status == "opening" %}
+  <div class="money-row">
+    <div class="m-main"><strong>{{ p.get_status_display }}</strong><small>{{ p.date|date:"d.m.Y" }}</small></div>
+    <div class="m-amount">{% money p.amount p.currency %}</div>
+  </div>
 {% endif %}{% empty %}<p class="muted">{% translate "No payments yet." %}</p>{% endfor %}
 
 <h3 class="h3">{% translate "Costs" %}</h3>

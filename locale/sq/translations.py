@@ -2044,7 +2044,7 @@ SQ.update({  # 2026-12-12: Stage 4 pilot support (note to Kartela, usage, what's
     'last login %(when)s': 'hyrja e fundit %(when)s',
     'never logged in': 'nuk ka hyrë kurrë',
     'Changes to Kartela that you will notice, newest first.': "Ndryshimet në Kartelë që do t'i vini re, më të rejat në fillim.",
-    'The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrimi, monedha.': 'Vlejnë edhe emrat shqip: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrimi, monedha.',
+    'The same names in Albanian work too: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrim lek, detyrim euro, paradhënie lek, paradhënie euro.': 'Vlejnë edhe emrat shqip: emri, mbiemri, telefoni, e-mail, adresa, datëlindja, alergjitë, shënim, detyrim lek, detyrim euro, paradhënie lek, paradhënie euro.',
     'Download an empty Excel list': 'Shkarko një listë Excel bosh',
     'Page': 'Faqja',
     'People': 'Persona',
@@ -3353,6 +3353,26 @@ SQ.update({  # 2026-12-18: the Owner changes or removes a saved payment
     "Write the new amount.": "Shkruani shumën e re.",
     "Payment changed.": "Pagesa u ndryshua.",
     "Payment removed.": "Pagesa u hoq.",
+})
+
+SQ.update({  # 2026-12-19: B2, import with opening balances
+    'Credit from the previous program': 'Paradhënie nga programi i mëparshëm',
+    'Fill in a patient already here': 'Plotëson një pacient që është këtu',
+    'Waits in Duplicates': 'Pret te Dublikatat',
+    'Skipped': 'Kapërcehet',
+    'the same phone as a patient already here (a family phone?)': 'i njëjti telefon si një pacient që është këtu (telefon familjeje?)',
+    'the same e-mail as a patient already here': 'i njëjti e-mail si një pacient që është këtu',
+    'the same name as a patient already here, and no date of birth or e-mail that tells them apart': 'i njëjti emër si një pacient që është këtu, pa datëlindje apo e-mail që i dallon',
+    'Opening debt': 'Detyrim fillestar',
+    'Opening credit': 'Paradhënie fillestare',
+    'imported before: nothing changes': 'importuar më parë: asgjë nuk ndryshon',
+    'the same patient as %(name)s (name and date of birth or e-mail): only empty fields are filled in': 'i njëjti pacient si %(name)s (emri dhe datëlindja ose e-mail): plotësohen vetëm fushat bosh',
+    'nobody here has this phone, e-mail or name': 'askush këtu nuk ka këtë telefon, e-mail apo emër',
+    "Debt: what the patient still owed in the old program. Credit: what they paid in advance. Each currency in its own column, never converted. They show in the patient's balance, once per patient and currency (importing the list again adds nothing), and never count as this period's work, money received or doctors' pay.": 'Detyrim: sa i detyrohej ende pacienti në programin e vjetër. Paradhënie: sa ka paguar përpara. Çdo monedhë në kolonën e vet, pa u këmbyer kurrë. Dalin në balancën e pacientit, një herë për pacient dhe monedhë (importimi i listës sërish nuk shton asgjë), dhe nuk llogariten kurrë si punë, para të marra apo pagë e doktorëve të periudhës.',
+    'What Import will do': 'Çfarë do të bëjë Importo',
+    'Why': 'Pse',
+    'Opening balance': 'Balanca fillestare',
+    'already there: not added again': 'ekziston: nuk shtohet përsëri',
 })
 
 if __name__ == "__main__":
