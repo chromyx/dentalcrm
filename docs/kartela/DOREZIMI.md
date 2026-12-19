@@ -2580,3 +2580,14 @@ Chair box on Klinika's next appointment + chair on the calendar; desk tabs Whats
 doctors parked (`apps/clinic/desk.py` `PARKED`). Review in `docs/REVIEW_2026-12-18.md`; fixed there with tests: the
 discount wiped when an Admin takes a payment, "10.000" read as 10 (`apps/core/money.plain_amount`), hidden people in the
 duplicate warning. **For Seat 2:** the review's open money items 3–9 and access items 2–4 sit in its apps.
+
+## 2026-12-19 · Seat 1 · Each device apart behind the proxy · **Ready for review (Seat 2)**
+Branch `claude/real-client-ip` from `develop` `5bda2e9`. No migration. Found in the production check (KONTROLLI.md,
+"Seat 1 · production check"): every request reaches Django from the proxy's private address, so the login lock and
+the reset limit treat all devices as one. `apps/core/middleware.client_ip` (set as `AXES_CLIENT_IP_CALLABLE` in
+`config/settings/base.py`) takes the last `X-Forwarded-For` entry only when `REMOTE_ADDR` is private; a public sender
+keeps its own address; a bad header falls back. Covers `apps/accounts/recovery.py` too (it calls axes' helper).
+Tests: `apps/core/tests/test_client_ip.py` (5 wrong passwords on one phone, another phone still logs in) +
+`apps/accounts` = 44 passed; full suite in the entry's commit message. **Reviewer, please check:** that Coolify's
+Traefik appends the real peer as the last entry (no `forwardedHeaders.insecure` in its args; I did not prove it with a
+live request), and that nothing else trusts `REMOTE_ADDR`. Rollback: remove the one setting line.

@@ -69,3 +69,15 @@ A5–A7 mbeten te L2, L1 dhe N1. Krahasimi K08 me kopje reale mbetet i hapur.
 | Q1-10 | Kredi, pastaj i njëjti çelës për vizitën B (Codex) | Refuzim; riprovimi i vizitës së paguar plotësisht pranohet | Kthehej kredia | `Payment.request_visit` (finance 0020) | po aty |
 | S1-1…5 | Gati me backup/hyrje në të ardhmen, hyrje para instalimit, `trial_until` që mungon, `paused` (Codex) | Jo gati | Gati | `clinic_setup.readiness` | `test_s1_onboarding.py` |
 | S1-6 | Leximi i statusit krijonte rreshtin `Subscription` | Leximi s'shkruan | Shkruante (ID e ruajtur) | ID nga HMAC i `SECRET_KEY` | `test_control.py` (dështonte), `test_s1_onboarding.py` |
+
+## Seat 1 · production check · 19 December 2026 (Claude, read-only, SSH + `manage.py shell`)
+
+| What | Found | Needs |
+|---|---|---|
+| Running commit | DREAM (`dentalcrm-app`) and duka (`duka-app`): web + worker on `5bda2e9` (Redeploy 18 Dec 21:51 UTC; holds the IBAN window `5e4e484`). Operator panel: `kartela-operator:6735ecf`. Website: `26cb40c`. | Operator panel to `5bda2e9` (Claude, after this check) |
+| Billing | DREAM: free pilot (not paused any more; a stored `paid_until` 2026-12-03 is overridden by the pilot), package **Pro v2 at €39.00**. duka: free pilot, Klinika v1, list price. | Owner: is €39 for DREAM's Pro intended? |
+| Backups | DREAM nightly #64 and #65 OK (19 Dec 01:30–01:42 UTC, 5,339 files, **3.28 GB** media, up from 2.14 GB: the two WeTransfer ZIPs). duka nightly #3, #4 OK; its first manual #1 failed (bucket setting), #2 OK. | Watch R2/B2 size as scans arrive (~0.6 GB each) |
+| Restore test | DREAM #10 OK 17 Dec (66 tables, 5,335 files; the weekly test runs Sunday). duka #1 OK 17 Dec. | Next Sunday's results |
+| Reset e-mail | DREAM: `EMAIL_URL` is Gmail SMTP and the 08:00 alert reached the Owner (18 Dec), so reset mail can leave. duka: `consolemail://`, no e-mail at all (its reset page sends people to the Owner). Not sent to a test account here. | Owner: `EMAIL_URL` on duka if it should send |
+| **Same device for everyone** | 195 of DREAM's last 200 logins carry the proxy's private address; `django-ipware` is not installed, so axes and the reset limit fall back to `REMOTE_ADDR`. Effect: 5 wrong passwords lock that username for 30 min **on every device** (anyone can lock reception out), the lock page wrongly says other devices are fine, and "10 resets per hour per device" is per clinic. | Code: `AXES_CLIENT_IP_CALLABLE = apps.core.middleware.client_ip` (last `X-Forwarded-For` entry, only when the sender is private), branch `claude/real-client-ip`, **Ready for review** in DOREZIMI |
+| Leftover | `/tmp/kcheck.py` (the read-only check script) could not be removed inside the two web containers (owned by root, app runs as another user); it goes with the next deploy. | — |

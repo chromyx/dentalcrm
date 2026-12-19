@@ -1,4 +1,21 @@
-"""Extra browser security headers (spec §21)."""
+"""Extra browser security headers (spec §21), and the visitor's real address behind the proxy."""
+
+import ipaddress
+
+
+def client_ip(request):
+    """The visitor's address for the login lock and the reset limit (AXES_CLIENT_IP_CALLABLE). On the server every
+    request reaches Django from the proxy's private address, so all devices looked like one (2026-12-19). Only when the
+    request comes from a private address (the proxy) is X-Forwarded-For used, and only its last entry: the one the proxy
+    added itself; anything a visitor typed into the header sits before it."""
+    remote = request.META.get("REMOTE_ADDR", "")
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[-1].strip()
+    try:
+        if forwarded and ipaddress.ip_address(remote).is_private:
+            return str(ipaddress.ip_address(forwarded))
+    except ValueError:
+        pass
+    return remote or None
 
 CSP = "; ".join([
     "default-src 'self'",

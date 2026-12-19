@@ -189,6 +189,13 @@ review rules are at the top of `docs/kartela/DOREZIMI.md`; read them before star
 
 ## Session log
 
+- **2026-12-19 · Seat 1: production check, each device apart (Claude).** Read-only check (KONTROLLI.md "Seat 1 ·
+  production check"): DREAM and duka on `5bda2e9`, both free pilot (DREAM's package Pro v2 at €39, asked), nightly
+  backups OK, restore tests OK 17 Dec, duka has no `EMAIL_URL`. Found: behind the proxy every device looked like one, so
+  5 wrong passwords locked a user out everywhere; fix `apps.core.middleware.client_ip` on branch
+  `claude/real-client-ip` (1363 tests pass), waiting for Seat 2's review. Operator panel moved to
+  `kartela-operator:5bda2e9` (dump `operator-before-5bda2e9.dump`, old compose `compose.yaml.6735ecf`): all three
+  copies on the same commit.
 - **2026-12-18 · Chairs, parked desk tabs, whole-app review (Claude).** Owner: "add chairs". Chairs already existed
   (Settings → Clinic → Chairs, K1b, picked on the calendar's "+" and on an appointment); now Klinika's next
   appointment has a chair box (only when the clinic has chairs; `RegisterForm.next_chair`, `record_visit(next_chair=)`)
