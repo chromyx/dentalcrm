@@ -28,9 +28,10 @@ def navigation(request):
     billing = billing if (billing != "due" or request.user.is_superuser) and (admin or billing == "paused") else None
     return {"nav_items": items, "nav_active": slug, "nav_counts": SimpleLazyObject(_counts),
             "is_admin": admin, "international_part": international, "page_help": HELP.get(slug),
-            "modules": {name: name in enabled for name in MODULES},
+            "modules": {name: name in enabled for name in (*MODULES, *plan_modules.OWN)},
             "billing": billing, "billing_date": billing_date,
             "pay": _pay(admin) if billing in ("overdue", "paused") else None,
+            "support_until": getattr(request, "support_until", None),  # A1: the "Leave support" bar
             "package_news": _package_news(request) if admin else None}
 
 

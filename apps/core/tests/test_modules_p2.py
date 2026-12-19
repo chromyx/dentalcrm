@@ -155,6 +155,6 @@ def test_the_old_visit_form_opens_klinika_without_preventiva(owner, arta):
 
 def test_an_unknown_plan_keeps_only_the_core(owner):
     plan("gold")
-    assert modules.enabled() == set()
+    assert modules.enabled() - set(modules.OWN) == set()
     assert owner.get(reverse("clinic:home")).status_code == 200
     assert blocked(owner.get(reverse("quotations:list")))

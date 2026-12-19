@@ -128,8 +128,10 @@ def _known(header):
 
 def read_mailbox():
     """The 5-minute job: read new mail from the lab. Safe to run twice (each Message-ID once)."""
+    from apps.core import modules
+
     box = LabMailbox.get()
-    if not box.ready:
+    if not box.ready or not modules.on("lab_mail"):  # A3: the clinic's switch, checked when the job runs
         return 0
     handled = 0
     try:

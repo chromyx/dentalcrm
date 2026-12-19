@@ -29,6 +29,9 @@ urlpatterns = [
     path("kartela/status/", views_control.control_status, name="control_status"),
     path("kartela/paid-until/", views_control.control_paid_until, name="control_paid_until"),
     path("kartela/package/", views_control.control_package, name="control_package"),
+    path("kartela/support/", views_control.control_support, name="control_support"),  # A1
+    path("kartela/support/<str:token>/", views_control.support_enter, name="support_enter"),
+    path("support/leave/", views_control.support_leave, name="support_leave"),
     path("settings/clinics/", views_control.clinics, name="clinics"),
     path("settings/clinics/new/", views_control.clinic_new, name="clinic_new"),
     path("settings/clinics/<int:pk>/steps/", views_control.clinic_steps, name="clinic_steps"),
@@ -37,5 +40,6 @@ urlpatterns = [
     path("settings/clinics/<int:pk>/billing/", views_control.clinic_billing, name="clinic_billing"),
     path("settings/clinics/<int:pk>/package/", views_control.clinic_package, name="clinic_package"),
     path("settings/clinics/<int:pk>/package/sync/", views_control.clinic_package_sync, name="clinic_package_sync"),
+    path("settings/clinics/<int:pk>/support/", views_control.clinic_support, name="clinic_support"),
     path("settings/clinics/<int:pk>/archive/", views_control.clinic_archive, name="clinic_archive"),
 ]

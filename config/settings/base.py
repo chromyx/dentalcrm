@@ -51,6 +51,7 @@ MIDDLEWARE = [
     # Every page needs a login unless its view is explicitly marked @login_not_required.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "apps.audit.middleware.CurrentUserMiddleware",
+    "apps.core.support.SupportMiddleware",  # A1: Kartela support only inside its open visit, an hour at most
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",

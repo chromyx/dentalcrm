@@ -12,8 +12,10 @@ from django.utils.translation import gettext_lazy as _
 MODULE = "module"  # tells the 403 page to say "not in this clinic's plan"
 SWITCHED_OFF = "switched-off"  # in the plan, but the clinic's Owner switched it off
 
+# A3: the clinic's own switches. In every package (no plan sells them), on until the Owner switches one off.
+OWN = {"lab_mail": _("Lab mailbox"), "waitlist": _("Waiting list"), "quote_followups": _("Quotation follow-ups")}
 # What the Owner can switch. "analytics" is not offered: it has no page or report yet, so a switch would do nothing.
-SWITCHES = ("preventiva", "leads", "campaigns", "meta", "travel")
+SWITCHES = ("preventiva", "leads", "campaigns", "meta", "travel", *OWN)
 
 # A page's view name, or its whole namespace, and the module it belongs to. A page not listed is core: always open.
 PAGES = {
@@ -36,6 +38,11 @@ PAGES = {
     "marketing:meta": "meta",
     "visits:plan_line": "preventiva",  # "+ Next visit" from an accepted preventiv's treatment plan
     "visits:plan": "preventiva",  # visits planned from a preventiv
+    "clinic:lab": "lab_mail",  # Settings → Lab mailbox (scans already filed stay in Lab scans and the patient's file)
+    "clinic:waitlist": "waitlist",
+    "clinic:wait_decide": "waitlist",
+    "clinic:quote_queue": "quote_followups",
+    "clinic:quote_action": "quote_followups",
 }
 # History stays readable: a preventiv already sent keeps its stored PDF open (GET only) while Preventiva is off, like
 # any other document in the patient's file. Drafts, the builder, lists and every change stay blocked.
@@ -56,17 +63,17 @@ def enabled():
 
 
 def enabled_for(package):
-    """The modules a package switches on (legacy copy without a plan: all; unknown plan: none)."""
+    """The modules a package switches on (legacy copy without a plan: all; unknown plan: none), and always OWN."""
     from .plans import MODULES, PRICES, effective
 
     if not package["plan"]:
-        return frozenset(MODULES)  # legacy copy: no plan, everything as before
+        return frozenset(MODULES).union(OWN)  # legacy copy: no plan, everything as before
     if package["plan"] not in PRICES:
-        return frozenset()
+        return frozenset(OWN)
     try:
-        return frozenset(effective(package["plan"], package["module_overrides"]))
+        return frozenset(effective(package["plan"], package["module_overrides"])).union(OWN)
     except ValidationError:  # a received package is checked on receipt; never crash a page over it: plan defaults
-        return frozenset(effective(package["plan"], {}))
+        return frozenset(effective(package["plan"], {})).union(OWN)
 
 
 def on(name):
@@ -91,10 +98,11 @@ def missed(name, moment):
 
 
 def refusal(name):
-    """Why a module that is off is off, for the 403 page."""
-    from .plans import held
+    """Why a module that is off is off, for the 403 page (one whose parent the package lacks: not in the plan)."""
+    from .plans import NEEDS, held
 
-    return SWITCHED_OFF if name in enabled_for(held()) else MODULE
+    allowed = enabled_for(held())
+    return SWITCHED_OFF if name in allowed and NEEDS.get(name, name) in allowed else MODULE
 
 
 def require(name):

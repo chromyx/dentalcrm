@@ -23,11 +23,16 @@ from .test_modules_p2 import as_role, sent
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("no_plan_in_settings")]
 URL = "/settings/features/"
-ALL = set(modules.SWITCHES)
+ALL = set(modules.SWITCHES) - set(modules.OWN)  # the package's modules; the clinic's own switches (A3) stay on
+
+
+def own(on):
+    """The clinic's own switches stay as they are (on): follow-ups only with Quotations, as on the page."""
+    return (*on, "lab_mail", "waitlist", *(["quote_followups"] if "preventiva" in on else []))
 
 
 def choose(*on):
-    return modules.save_choice(on, modules.token())
+    return modules.save_choice(own(on), modules.token())
 
 
 def off_by_clinic(response):
@@ -36,7 +41,7 @@ def off_by_clinic(response):
 
 def press(client, *on):
     """Continue, then Save, as a person does. Returns the review page's context."""
-    review = client.post(URL, {"on": on, "token": client.get(URL).context["token"]})
+    review = client.post(URL, {"on": own(on), "token": client.get(URL).context["token"]})
     assert review.status_code == 200, review.headers
     saved = client.post(URL, {"on": review.context["on"], "token": review.context["token"], "confirm": "1"})
     assert saved.status_code == 302
@@ -47,7 +52,7 @@ def test_nothing_changes_until_the_owner_chooses(owner):
     assert ALL <= modules.enabled() and not ClinicModules.objects.exists()
     assert owner.get(URL).status_code == 200 and not ClinicModules.objects.exists()  # looking writes nothing
     plan("klinika", preventiva=True)
-    assert modules.enabled() == {"preventiva"}
+    assert modules.enabled() - set(modules.OWN) == {"preventiva"}
 
 
 def test_leads_take_campaigns_and_meta_along_and_the_page_says_so_before_saving(owner):
@@ -60,7 +65,7 @@ def test_leads_take_campaigns_and_meta_along_and_the_page_says_so_before_saving(
     assert press(owner, *(ALL - {"leads"}))["go_off"] == ["leads", "campaigns", "meta"]
     assert modules.enabled() & ALL == {"preventiva", "travel"}
     from apps.core.control import copy_status
-    assert copy_status()["active_features"] == ["preventiva", "travel"]
+    assert copy_status()["active_features"] == ["lab_mail", "preventiva", "quote_followups", "travel", "waitlist"]
     for name in ("people:lead_board", "people:lead_list", "people:lead_create", "marketing:campaigns", "marketing:meta"):
         assert off_by_clinic(owner.get(reverse(name))), name
     assert not {"leads", "campaigns"} & menu(owner) and "quotations" in menu(owner)
@@ -105,9 +110,9 @@ def test_a_page_opened_before_another_change_saves_nothing(owner):
 def test_the_package_limits_and_never_changes_the_owners_choice(owner):
     plan("klinika", preventiva=True)
     page = owner.get(URL)
-    assert [r["key"] for r in page.context["rows"] if r["allowed"]] == ["preventiva"]
+    assert [r["key"] for r in page.context["rows"] if r["allowed"] and r["key"] in ALL] == ["preventiva"]
     choose("preventiva", "leads", "meta")  # a made-up request cannot open what the package does not include
-    assert modules.enabled() == {"preventiva"} and ClinicModules.objects.get().off == []
+    assert modules.enabled() - set(modules.OWN) == {"preventiva"} and ClinicModules.objects.get().off == []
     assert blocked(owner.get(reverse("people:lead_board")))  # "not in this clinic's plan", not "switched off"
     choose()
     assert off_by_clinic(owner.get(reverse("quotations:list")))
@@ -116,7 +121,7 @@ def test_the_package_limits_and_never_changes_the_owners_choice(owner):
     assert modules.enabled() & ALL == ALL - {"preventiva"}
     choose("campaigns", "leads")
     plan("klinika")
-    assert not modules.enabled()
+    assert not modules.enabled() & ALL
     package = ClinicPackage.objects.get()
     assert (package.plan, package.module_overrides) == ("klinika", {})  # the choice never reaches the package
     plan("pro")
@@ -306,8 +311,8 @@ def test_waiting_quote_reminders_rest_while_quotations_are_off(quote, client):
     assert len(before) == 2 and client.get(inbox).status_code == 200
     choose("leads")
     quote_queue.refresh()  # the job every 5 minutes
-    assert client.get(inbox).status_code == 404
-    assert client.post(reverse("clinic:quote_action", args=[before[0]["id"]]), {"action": "claim", "revision": 0}).status_code == 404
+    assert client.get(inbox).status_code == 403  # A3: follow-ups go off with Quotations
+    assert client.post(reverse("clinic:quote_action", args=[before[0]["id"]]), {"action": "claim", "revision": 0}).status_code == 403
     choose(*ALL)
     quote_queue.refresh()
     assert client.get(inbox).status_code == 200
@@ -327,7 +332,7 @@ def test_setup_offers_it_once_and_never_brings_the_box_back(owner):
 
     first, left = step()
     assert not first["done"]
-    assert owner.post(URL, {"on": list(ALL), "token": owner.get(URL).context["token"]}).status_code == 302  # all stay on
+    assert owner.post(URL, {"on": own(ALL), "token": owner.get(URL).context["token"]}).status_code == 302  # all stay on
     done, still_left = step()
     assert done["done"] and still_left == left and modules.enabled() >= ALL
 

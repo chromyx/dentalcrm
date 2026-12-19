@@ -186,11 +186,11 @@ def test_two_clinics_overrides_reset_plan_change_and_one_offline(operator, netwo
         alpha.refresh_from_db()
 
     deliver("klinika", {"preventiva": True}, "49", 1)  # an extra module
-    assert alpha.acknowledged_version == 2 and modules.enabled() == {"preventiva"}
+    assert alpha.acknowledged_version == 2 and modules.enabled() - set(modules.OWN) == {"preventiva"}
     deliver("klinika", {}, None, 2)  # back to the plan's defaults
-    assert alpha.acknowledged_version == 3 and modules.enabled() == set()
+    assert alpha.acknowledged_version == 3 and modules.enabled() - set(modules.OWN) == set()
     deliver("pro", {}, "0", 3)  # plan change: Pro at €0
-    assert alpha.acknowledged_version == 4 and modules.enabled() == set(plans.MODULES)
+    assert alpha.acknowledged_version == 4 and modules.enabled() - set(modules.OWN) == set(plans.MODULES)
     assert ClinicPackage.objects.get().monthly_price_eur == Decimal("0.00")
 
     beta.refresh_from_db()
@@ -219,11 +219,11 @@ def test_pilot_001_pro_at_zero_with_every_module_keeps_every_row(django_user_mod
     out = io.StringIO()
     call_command("kartela_snapshot", compare=str(before), stdout=out)
     assert out.getvalue().strip() == "Same rows in every table."
-    assert modules.enabled() == set(plans.MODULES)
+    assert modules.enabled() - set(modules.OWN) == set(plans.MODULES)
     owner = django_user_model.objects.create_superuser("owner", password="x" * 12)
     staff = django_user_model.objects.create_user("reception", password="x" * 12)
     card = own_plan(owner)
-    assert (card["plan"], card["price"], len(card["modules"])) == ("Pro", Decimal("0.00"), len(modules.SWITCHES))
+    assert (card["plan"], card["price"], len(card["modules"])) == ("Pro", Decimal("0.00"), len(plans.MODULES) - 1)  # no analytics
     assert own_plan(staff) is None  # Staff never see the price
 
 

@@ -87,15 +87,23 @@
       <span class="muted">({% if clinic.package_pending or not st.applied or not answered or ready.mismatch %}{% translate "Pending confirmation" %}{% else %}{% translate "Received by the clinic. Access may change immediately." %}{% endif %})</span>
       {% if clinic.plan %}<form method="post" action="{% url 'core:clinic_package_sync' clinic.pk %}">{% csrf_token %}
         <button class="btn small" type="submit">{% if clinic.package_pending %}{% translate "Send the package" %}{% else %}{% translate "Send again" %}{% endif %}</button></form>{% endif %}</dd>
+    <dt>{% translate "Kartela support" %}</dt>
+    <dd>{% if clinic.support_spent %}{% blocktranslate count n=clinic.support_spent.visits with m=clinic.support_spent.minutes %}{{ m }} min in {{ n }} visit{% plural %}{{ m }} min in {{ n }} visits{% endblocktranslate %}{% else %}—{% endif %}</dd>
+    <dt>{% translate "Health" %}</dt>
+    <dd>{% with h=st.health %}{% if h %}<span data-health>
+      {% translate "version" %} {{ h.version|default:"—" }} ·
+      {% translate "Background worker" %}: {% if h.worker_minutes == None %}<span class="ops-bad">{% translate "no heartbeat" %}</span>{% else %}{% blocktranslate with m=h.worker_minutes %}heartbeat {{ m }} min ago{% endblocktranslate %}{% endif %} ·
+      {% translate "Last successful backup" %}: {{ h.backup_at|date:"d.m.Y H:i"|default:"—" }} ·
+      {% translate "Restore test" %}: {% if h.restore_at %}{{ h.restore_at|date:"d.m.Y" }} {% if h.last_restore_ok %}<span class="ops-ok">OK</span>{% else %}<span class="ops-bad">{% translate "failed" %}</span>{% endif %}{% else %}—{% endif %} ·
+      {% translate "Failed backups in 7 days" %}: {% if h.failed_backups_7d %}<span class="ops-bad">{{ h.failed_backups_7d }}</span>{% else %}{{ h.failed_backups_7d|default_if_none:"—" }}{% endif %}</span>
+      {% if st.health_known_at %}<br><span class="muted small">{% blocktranslate with when=st.health_known_at|date:"d.m.Y H:i" %}last known at {{ when }}{% endblocktranslate %}</span>{% endif %}
+      {% else %}—{% endif %}{% endwith %}</dd>
     {% if answered and not ready.mismatch %}
     <dt>{% translate "Features" %}</dt>
     <dd>{% if st.feature_labels == None %}—{% else %}{{ st.feature_labels|join:", "|default:"0" }}{% endif %}</dd>
     <dt>{% translate "Connections" %}</dt>
     <dd>{% if st.red %}<span class="ops-bad">{% translate "Not working" %}: {{ st.red|join:", " }}</span>
-      {% elif st.checks_complete %}<span class="ops-ok">{% translate "Everything is running." %}</span>{% else %}{% translate "Current clinic report unavailable." %}{% endif %}
-      {% if st.version %}<span class="muted small">{% translate "version" %} {{ st.version }}</span>{% endif %}</dd>
-    <dt>{% translate "Last successful backup" %}</dt>
-    <dd>{{ st.backup_at|date:"d.m.Y H:i"|default:"—" }}</dd>
+      {% elif st.checks_complete %}<span class="ops-ok">{% translate "Everything is running." %}</span>{% else %}{% translate "Current clinic report unavailable." %}{% endif %}</dd>
     <dt>{% translate "Usage" %}</dt>
     <dd>{% if st.totals %}{% blocktranslate with p=st.totals.patients v=st.totals.visits r=st.totals.receipts l=st.totals.logins %}Last 4 weeks: {{ p }} new files, {{ v }} visits done, {{ r }} receipts, {{ l }} logins.{% endblocktranslate %}{% else %}{% translate "Usage data unavailable." %}{% endif %}
       {% if st.last_login %}{% blocktranslate with when=st.last_login|date:"d.m.Y H:i" %}Last login {{ when }}.{% endblocktranslate %}{% else %}{% translate "Nobody has logged in yet." %}{% endif %}
@@ -151,6 +159,8 @@
   <div class="ops-links">
     <a href="{% url 'core:clinic_steps' clinic.pk %}">{% translate "Steps" %}</a>
     <a href="{% url 'core:clinic_package' clinic.pk %}">{% translate "Review package" %}</a>
+    {% if clinic.installation_id %}<form method="post" action="{% url 'core:clinic_support' clinic.pk %}" target="_blank">{% csrf_token %}
+      <button class="btn small" type="submit" title="{% translate 'Opens this clinic as Admin for an hour at most, recorded in its History' %}">{% translate "Support" %}</button></form>{% endif %}
     {% if clinic.installation_id and ready.reported == clinic.installation_id %}
     <details class="small" data-pilot-workload>
       <summary>{% translate "Clinic workload" %}</summary>

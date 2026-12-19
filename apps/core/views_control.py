@@ -5,20 +5,23 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.audit import recorder
 
-from . import control, plans
+from . import control, plans, support
 from .models import ManagedClinic
 
 
@@ -81,6 +84,33 @@ def control_paid_until(request):
 
 @_keyed
 @require_POST
+def control_support(request):
+    """A1: a one-use support link for Kartela's panel (the path only: the panel knows this copy's address)."""
+    visit, token = support.make_link()
+    return JsonResponse({"path": reverse("core:support_enter", args=[token]), "visit": visit.pk})
+
+
+@login_not_required
+@never_cache
+def support_enter(request, token):
+    """A1: the operator's browser arrives with the one-use link and is logged in as Kartela support."""
+    user = support.support_user()
+    visit = support.enter(token, user)
+    if visit is None:
+        raise Http404
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session[support.SESSION_KEY] = visit.pk
+    return redirect("core:home")
+
+
+@require_POST
+def support_leave(request):
+    support.leave(request)
+    return redirect("accounts:login")
+
+
+@_keyed
+@require_POST
 def control_package(request):
     """P2b: receive the operator's package. "enforced" stays false: P2c (apps/core/modules.py) enforces it only in part."""
     try:
@@ -105,6 +135,7 @@ def operator_required(view):
 def clinics(request):
     from .clinic_setup import readiness
 
+    from . import modules
     from .plans import MODULES
 
     query = request.GET.get("q", "").strip()[:150]
@@ -114,15 +145,25 @@ def clinics(request):
             continue
         keys = st.get("active_features")
         if isinstance(keys, list):
-            st["feature_labels"] = [label for key, label in MODULES.items() if key in keys]
+            st["feature_labels"] = [label for key, label in {**MODULES, **modules.OWN}.items() if key in keys]
         rows.append((clinic, st, readiness(clinic, st)))
     with recorder.system():
-        for clinic, _st, ready in rows:  # only when it answered: no numbers are kept, they are always asked again
+        for clinic, st, ready in rows:  # only when it answered: no numbers are kept, they are always asked again
             if clinic.installation_id and ready["reported"] == clinic.installation_id:
                 row = ManagedClinic.objects.filter(pk=clinic.pk, archived_at=None, installation_id=ready["reported"]).first()
                 if row:  # still that clinic: not archived while the others were answering
-                    row.last_answer_at = timezone.now()
-                    row.save(update_fields=["last_answer_at"])
+                    row.last_answer_at, row.last_health = timezone.now(), control.health(st)
+                    row.save(update_fields=["last_answer_at", "last_health"])
+                    clinic.last_health = row.last_health
+                    support.note_minutes(row, st.get("support"))  # A1: the minutes of its support visits
+    spent = support.totals()
+    for clinic, st, ready in rows:
+        clinic.support_spent = spent.get(clinic.pk)
+        # A2: what it says now, else what it said last with its time (never zeros for a copy that does not answer)
+        live = ready["answer_ok"] and not ready["mismatch"]
+        facts = control.health(st) if live else clinic.last_health
+        st["health"] = control.health_view(facts) if facts else None
+        st["health_known_at"] = None if live else clinic.last_answer_at
     return render(request, "core/clinics.html", {"rows": rows, "query": query, "nav_active": "settings",
                                                  "kartela_domain": settings.KARTELA_DOMAIN,
                                                  "grace_days": settings.PAID_GRACE_DAYS, "today": timezone.localdate()})
@@ -197,6 +238,21 @@ def clinic_billing(request, pk):
         messages.success(request, _("%(clinic)s must pay now. Grace until %(date)s, then its copy can only be read.")
                          % {"clinic": clinic.name, "date": until})
     return redirect("core:clinics")
+
+
+@operator_required
+@require_POST
+def clinic_support(request, pk):
+    """A1: open this clinic's copy as Kartela support (a new tab), only on its confirmed installation."""
+    clinic = get_object_or_404(ManagedClinic, pk=pk, archived_at=None)
+    if not clinic.installation_id:
+        messages.error(request, _("Confirm this clinic's installation first (Steps)."))
+        return redirect("core:clinics")
+    try:
+        return redirect(support.start(clinic))
+    except control.ControlError as exc:
+        messages.error(request, _("%(clinic)s did not open support: %(reason)s") % {"clinic": clinic.name, "reason": exc})
+        return redirect("core:clinics")
 
 
 @operator_required

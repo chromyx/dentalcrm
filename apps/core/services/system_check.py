@@ -133,7 +133,7 @@ def check_connections() -> list[CheckResult]:
     if whatsapp:
         stored("WhatsApp", whatsapp, None, whatsapp.ready)
     lab = LabMailbox.objects.filter(pk=1).first()
-    if lab:
+    if lab and modules.on("lab_mail"):  # A3: switched off by the clinic, not checked or alerted on
         stored("Lab mailbox", lab, lab.last_checked, lab.ready)
     return results
 

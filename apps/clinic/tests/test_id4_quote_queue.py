@@ -70,7 +70,8 @@ def test_consent_removal_and_package_gate(quote, client, settings):
     quote_queue.refresh()
     assert list(set(QuoteTask.objects.values_list("outcome", flat=True))) == ["consent"]
     settings.KARTELA_PLAN = "klinika"
-    assert client.get(reverse("clinic:quote_queue")).status_code == 404
+    page = client.get(reverse("clinic:quote_queue"))  # A3: refused before the view, "not in this clinic's plan"
+    assert page.status_code == 403 and b"Switched off by the clinic" not in page.content
 
 
 @pytest.mark.parametrize("consent, said", [(True, b"A follow-up was planned."), (False, b"No follow-up was planned.")])

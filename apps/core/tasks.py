@@ -13,6 +13,9 @@ def worker_heartbeat():
     with connection.cursor() as cursor:
         cursor.execute("SELECT 1")
     cache.set(f"worker-heartbeat:{installation_id()}", timezone.now().isoformat(), timeout=300)
+    from .support import close_expired
+
+    close_expired()  # A1: a support visit whose hour ran out gets its end in the History within 2 minutes
 
 
 @shared_task(name="core.ping")

@@ -52,7 +52,7 @@ def blocked(response):
 
 
 def test_a_copy_without_a_plan_keeps_every_module(owner):
-    assert modules.enabled() == set(plans.MODULES)
+    assert modules.enabled() - set(modules.OWN) == set(plans.MODULES)
     for name in ["quotations:list", "marketing:campaigns", "marketing:meta", *LEADS]:
         assert owner.get(reverse(name)).status_code in (200, 302), name  # lead_excel sends to Settings → Data
     assert {"leads", "quotations", "campaigns"} <= menu(owner)
@@ -60,7 +60,7 @@ def test_a_copy_without_a_plan_keeps_every_module(owner):
 
 def test_klinika_blocks_the_pages_of_every_module_for_every_role(owner, arta, django_user_model, client):
     plan("klinika")
-    assert modules.enabled() == set()
+    assert modules.enabled() - set(modules.OWN) == set()
     for name in ["quotations:list", "marketing:campaigns", "marketing:spend_new", "marketing:meta", *LEADS]:
         assert blocked(owner.get(reverse(name))), name
     assert blocked(owner.post(reverse("quotations:create", args=[arta.pk])))  # a save, not only the page
